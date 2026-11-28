@@ -40,16 +40,6 @@
   right: 0.65rem;
 }
 
-.board::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: var(--selection);
-  opacity: var(--board-tint);
-  pointer-events: none;
-}
-
 .magnet {
   --magnet-x: 0px;
   --magnet-y: 0px;
@@ -214,6 +204,7 @@
    extrusion. It intentionally replaces the resting nav drop-shadow on mobile so
    active state never reads as several stacked plates. */
 .nav .active {
+  color: var(--active-nav-ink, var(--text));
   background: color-mix(in srgb, var(--selection) 60%, var(--primary) 40%);
   filter: none;
   box-shadow: 0 var(--nav-active-depth) 0 color-mix(in srgb, var(--primary) 64%, var(--outline) 36%);
@@ -494,10 +485,10 @@
 }
 
 :global([data-theme-stock='paper']) .nav .magnet {
-  color: var(--quiet-ink);
-  background-color: color-mix(in srgb, var(--quiet) 80%, var(--attention));
+  color: var(--nav-stock-ink);
+  background-color: var(--nav-stock);
 }
-:global([data-theme-stock='paper']) .nav .active { background-color: var(--selection); }
+:global([data-theme-stock='paper']) .nav .active { background-color: var(--selection); color: var(--selection-ink); }
 :global([data-theme-shape='strip']) .nav .active::after {
   content: '';
   position: absolute;

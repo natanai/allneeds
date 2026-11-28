@@ -164,3 +164,24 @@ test('migrates the old saved preset before the React bundle can paint', async ({
     paper: (root as HTMLElement).style.getPropertyValue('--surface-raised'),
   }))).toEqual({ primary: refrigeratorTheme.values.primary, paper: refrigeratorTheme.values.quiet });
 });
+
+for (const name of ['Classic', 'Pixel Art', 'Matrix', 'Blueprint']) {
+  test(`editable ${name} materials stay readable on phone worksheets and magnet boards`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    await page.getByLabel('Primary navigation magnets').getByRole('button', { name: 'Customizer' }).click();
+    const panel = page.getByRole('dialog', { name: 'Customizer' });
+    await panel.getByLabel('Preset', { exact: true }).selectOption(name);
+    await panel.getByRole('button', { name: 'Close customizer' }).click();
+    const failures: Record<string, string[]> = {};
+    for (const route of routes) {
+      await page.goto(route);
+      await expect(page.locator('html')).toHaveAttribute('data-app-state', 'ready');
+      await expect(page.getByRole('main').getByRole('heading', { level: 1 }).first()).toBeVisible();
+      const contrast = await lowContrastText(page);
+      if (contrast.length) failures[route] = contrast;
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), route).toBe(true);
+    }
+    expect(failures).toEqual({});
+  });
+}

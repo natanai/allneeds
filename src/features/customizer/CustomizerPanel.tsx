@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { useDialogFocus } from '../../app/useDialogFocus';
 import {
@@ -17,7 +17,8 @@ import {
 } from './customizerSettings';
 import { AdvancedAppearance } from './AdvancedAppearance';
 import { readAppearanceOptions, type AppearanceKey } from './appearanceOptions';
-import { colorFromDrag, hexToHsl, normalizeHex, type HslColor } from './colorDrag';
+import { normalizeHex } from './colorDrag';
+import { ColorSwatch } from './ColorSwatch';
 import { resolveThemePresetName, themePresets } from './themePresets';
 import styles from './CustomizerPanel.module.css';
 
@@ -29,17 +30,6 @@ const navLabels: Array<[NavItemId, string]> = [
 ];
 
 type CustomizerPanelProps = { onClose: () => void };
-
-type SwatchDrag = {
-  key: keyof ThemeValues;
-  pointerId: number;
-  startX: number;
-  startY: number;
-  startHsl: HslColor;
-  startHex: string;
-  previewHex: string;
-  moved: boolean;
-};
 
 type TiltPermissionState = {
   available: boolean;
@@ -236,8 +226,6 @@ export function CustomizerPanel({ onClose }: CustomizerPanelProps) {
   const [navSettings, setNavSettings] = useState(readNavSettings);
   const [tiltPermission, setTiltPermission] = useState(detectTiltPermission);
   const [orientationLock, setOrientationLock] = useState(detectOrientationLock);
-  const swatchDrag = useRef<SwatchDrag | null>(null);
-  const suppressSwatchClick = useRef(false);
   const panelRef = useDialogFocus<HTMLElement>({ open: true, onClose, modal: false });
 
   const lastTheme = useRef({ values, roundness, preset: matchedPreset, options, savedPresets });
@@ -304,51 +292,6 @@ export function CustomizerPanel({ onClose }: CustomizerPanelProps) {
     setSavedPresets(current => existing ? current.map(item => sameName(item) ? saved : item) : [...current, saved]);
     setPreset(saved.name);
     return '';
-  }
-
-  function beginSwatchDrag(event: ReactPointerEvent<HTMLInputElement>, key: keyof ThemeValues) {
-    if (event.button !== 0) return;
-    const startHex = values[key];
-    const startHsl = hexToHsl(startHex);
-    if (!startHsl) return;
-    swatchDrag.current = {
-      key,
-      pointerId: event.pointerId,
-      startX: event.clientX,
-      startY: event.clientY,
-      startHsl,
-      startHex,
-      previewHex: startHex,
-      moved: false,
-    };
-  }
-
-  function moveSwatch(event: ReactPointerEvent<HTMLInputElement>) {
-    const drag = swatchDrag.current;
-    if (!drag || event.pointerId !== drag.pointerId) return;
-    const deltaX = event.clientX - drag.startX;
-    const deltaY = event.clientY - drag.startY;
-    if (!drag.moved && Math.hypot(deltaX, deltaY) < 6) return;
-    if (!drag.moved) {
-      drag.moved = true;
-      try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* Pointer capture is optional. */ }
-    }
-    const nextHex = colorFromDrag(drag.startHsl, deltaX, deltaY, event.shiftKey);
-    if (nextHex === drag.previewHex) return;
-    drag.previewHex = nextHex;
-    setValues((current) => ({ ...current, [drag.key]: nextHex }));
-    setPreset('');
-  }
-
-  function finishSwatchDrag(event: ReactPointerEvent<HTMLInputElement>, commit: boolean) {
-    const drag = swatchDrag.current;
-    if (!drag || event.pointerId !== drag.pointerId) return;
-    if (drag.moved) {
-      try { event.currentTarget.releasePointerCapture(event.pointerId); } catch { /* Pointer capture is optional. */ }
-    }
-    if (!commit) setValues((current) => ({ ...current, [drag.key]: drag.startHex }));
-    suppressSwatchClick.current = commit && drag.moved;
-    swatchDrag.current = null;
   }
 
   function unlockOrientation() {
@@ -468,32 +411,15 @@ export function CustomizerPanel({ onClose }: CustomizerPanelProps) {
             {(Object.keys(values) as Array<keyof ThemeValues>).map((key) => (
               <div key={key} className={styles.colorField}>
                 <span className={styles.colorLabel}>{themeRoleMetadata[key].label}</span>
-                <input
-                  className={styles.swatch}
-                  type="color"
-                  value={values[key]}
-                  aria-label={`Adjust ${themeRoleMetadata[key].ariaLabel} color. Drag to change it, or tap to open the color picker.`}
-                  onPointerDown={(event) => beginSwatchDrag(event, key)}
-                  onPointerMove={moveSwatch}
-                  onPointerUp={(event) => finishSwatchDrag(event, true)}
-                  onPointerCancel={(event) => finishSwatchDrag(event, false)}
-                  onClick={(event) => {
-                    if (!suppressSwatchClick.current) return;
-                    event.preventDefault();
-                    suppressSwatchClick.current = false;
-                  }}
-                  onChange={(event) => {
-                    setValues((current) => ({ ...current, [key]: event.target.value.toUpperCase() }));
-                    setPreset('');
-                  }}
-                />
+                <ColorSwatch value={values[key]} label={`Adjust ${themeRoleMetadata[key].ariaLabel} color. Drag to change it, or tap to open the color picker.`}
+                  onChange={hex => updateHex(key, hex)} />
                 <input className={styles.hexInput} key={values[key]} type="text" defaultValue={values[key]} aria-label={themeRoleMetadata[key].ariaLabel} maxLength={7} pattern="^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$" title="Use a hex color like #A1B2C3" onBlur={(event) => updateHex(key, event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') event.currentTarget.blur(); }} />
               </div>
             ))}
           </div>
         </section>
 
-        <AdvancedAppearance savedNames={savedPresets.map(item => item.name)} options={options} onChange={updateOption} onSave={savePreset} />
+        <AdvancedAppearance values={values} savedNames={savedPresets.map(item => item.name)} options={options} onChange={updateOption} onSave={savePreset} />
 
         <section className={styles.compactSection} aria-labelledby="device-title">
           <div className={styles.sectionHeader}>

@@ -1,4 +1,5 @@
-import { appearanceChoices, appearanceRanges, choiceKeys, rangeKeys } from '../../src/features/customizer/appearanceOptions';
+import type { Locator } from '@playwright/test';
+import { appearanceChoices, appearanceColors, appearanceRanges, controlGroups, isColor, isRange, letteringTargets, type AppearanceKey, type AppearanceOptions } from '../../src/features/customizer/appearanceOptions';
 import { themeRoleMetadata, type ThemeValues } from '../../src/features/customizer/customizerSettings';
 import { themePresets } from '../../src/features/customizer/themePresets';
 import { expect, test } from './fixtures';
@@ -19,22 +20,25 @@ test('navigation stays below presets and a hand-built preset survives reload bef
   const advanced = panel.locator('details').filter({ has: page.locator('summary:text-is("Advanced")') }).first();
   await expect(advanced).not.toHaveAttribute('open', '');
   await panel.locator('summary:text-is("Advanced")').click();
-  for (const group of ['Boards and doorways', 'Word magnets', 'Pages and controls']) {
-    await panel.locator('summary').filter({ hasText: group }).click();
-  }
-  for (const key of choiceKeys) await expect(panel.getByLabel(appearanceChoices[key][0], { exact: true })).toBeVisible();
-  for (const key of rangeKeys) await expect(panel.getByRole('slider', { name: appearanceRanges[key][0], exact: true })).toBeVisible();
+  await panel.getByRole('slider', { name: 'Board sheen' }).press('End');
+  await panel.getByLabel('Enamel texture', { exact: true }).fill('67');
+  const sample = panel.getByRole('img', { name: 'Board finish preview' });
+  expect(await sample.evaluate(el => getComputedStyle(el).backgroundImage)).toContain('feDiffuseLighting');
+  await panel.getByLabel('Board color source').selectOption('custom');
+  const customColor = panel.getByLabel('Board color hex');
+  await customColor.fill('#325A53');
+  await customColor.press('Enter');
+  await panel.getByRole('radio', { name: 'Magnets', exact: true }).check();
   await panel.getByLabel('Magnet shape', { exact: true }).selectOption('strip');
   await panel.getByLabel('Feeling artwork', { exact: true }).selectOption('stamp');
-  await panel.getByLabel('Board finish', { exact: true }).selectOption('satin');
-  await panel.getByLabel('Enamel sheen', { exact: true }).press('End');
   await panel.getByLabel('Preset name', { exact: true }).fill('My printed symbols');
   await panel.getByRole('button', { name: 'Save preset', exact: true }).click();
   await expect(preset).toHaveValue('My printed symbols');
   await preset.selectOption('Default');
   await preset.selectOption('My printed symbols');
-  await expect(panel.getByLabel('Board color', { exact: true })).toHaveValue('light');
-  await expect(panel.getByLabel('Enamel sheen', { exact: true })).toHaveValue('14');
+  await panel.getByRole('radio', { name: 'Board', exact: true }).check();
+  await expect(panel.getByLabel('Board color picker')).toHaveValue('#325a53');
+  await expect(panel.getByLabel('Board sheen', { exact: true })).toHaveValue('14');
   await expect(journal).toBeChecked();
   await panel.getByRole('button', { name: 'Close customizer' }).click();
   const face = page.locator('main [data-magnet-id="feelings-hurt"]');
@@ -44,7 +48,8 @@ test('navigation stays below presets and a hand-built preset survives reload bef
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme-artwork', 'stamp');
   await expect(page.locator('html')).toHaveAttribute('data-theme-shape', 'strip');
-  await expect(page.locator('html')).toHaveAttribute('data-theme-board', 'light');
+  await expect(page.locator('html')).toHaveCSS('--board-base', '#325A53');
+  await expect(page.locator('html')).toHaveCSS('--enamel-relief', '67%');
   await expect(page.locator('html')).toHaveCSS('--enamel-sheen', '14%');
   await page.unroute('**/assets/index-*.js');
   await page.reload();
@@ -79,15 +84,30 @@ test('both corner endpoints work across the six presets on a narrow screen', asy
 });
 
 
+async function setControl(panel: Locator, key: AppearanceKey, settings: AppearanceOptions) {
+  if (isRange(key)) {
+    await panel.getByRole('slider', { name: appearanceRanges[key][0], exact: true }).fill(String(settings[key]));
+  } else if (isColor(key)) {
+    const label = appearanceColors[key][0];
+    const value = settings[key];
+    await panel.getByLabel(`${label} source`, { exact: true }).selectOption(value.startsWith('#') ? 'custom' : value);
+    if (value.startsWith('#')) {
+      const hex = panel.getByLabel(`${label} hex`, { exact: true });
+      await hex.fill(value);
+      await hex.press('Enter');
+    }
+  } else {
+    await panel.getByRole('combobox', { name: appearanceChoices[key][0], exact: true }).selectOption(settings[key]);
+  }
+}
+
 test('every built-in preset can be reconstructed through the same visible controls', async ({ page }) => {
   test.setTimeout(150_000);
   await page.goto('/');
   await page.getByLabel('Primary navigation magnets').getByRole('button', { name: 'Customizer' }).click();
   const panel = page.getByRole('dialog', { name: 'Customizer' });
   const picker = panel.getByRole('combobox', { name: 'Preset', exact: true });
-  for (const name of ['Advanced', 'Boards and doorways', 'Word magnets', 'Pages and controls']) {
-    await panel.locator('summary').filter({ hasText: name }).click();
-  }
+  await panel.locator('summary:text-is("Advanced")').click();
   const appearance = () => page.locator('html').evaluate(el => ({
     choices: Object.entries(el.dataset).filter(([name]) => name.startsWith('theme')),
     properties: el.style.cssText,
@@ -96,8 +116,21 @@ test('every built-in preset can be reconstructed through the same visible contro
     await picker.selectOption(target.name);
     const expected = await appearance();
     await picker.selectOption(target.name === 'Default' ? 'Classic' : 'Default');
-    for (const key of choiceKeys) await panel.getByLabel(appearanceChoices[key][0], { exact: true }).selectOption(target.options[key]);
-    for (const key of rangeKeys) await panel.getByLabel(appearanceRanges[key][0], { exact: true }).fill(String(target.options[key]));
+    for (const [section, keys] of Object.entries(controlGroups)) {
+      await panel.getByRole('radio', { name: section, exact: true }).check();
+      if (section === 'Lettering') {
+        for (const [name, letters] of Object.entries(letteringTargets)) {
+          await panel.getByRole('radio', { name, exact: true }).check();
+          for (const key of letters) await setControl(panel, key, target.options);
+        }
+      } else {
+        if (section === 'Magnets') await panel.getByRole('radio', { name: 'Feelings', exact: true }).check();
+        for (const key of keys) {
+          if (key === 'needInk') await panel.getByRole('radio', { name: 'Needs', exact: true }).check();
+          await setControl(panel, key, target.options);
+        }
+      }
+    }
     for (const role of Object.keys(target.values) as (keyof ThemeValues)[]) {
       const hex = panel.getByRole('textbox', { name: themeRoleMetadata[role].ariaLabel, exact: true });
       await hex.fill(target.values[role]);

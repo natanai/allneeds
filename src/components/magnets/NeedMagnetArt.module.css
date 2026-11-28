@@ -97,7 +97,7 @@
     100deg,
     color-mix(in srgb, var(--quiet) 62%, var(--selection) 38%),
     color-mix(in srgb, var(--selection) 66%, var(--action) 34%)
-  ));
+  ) var(--selection));
 }
 
 .face[data-need-slug='understanding']::before {
@@ -144,7 +144,7 @@
     100deg,
     color-mix(in srgb, var(--quiet) 84%, var(--selection) 16%),
     color-mix(in srgb, var(--selection) 76%, var(--positive) 24%)
-  ));
+  ) var(--selection));
 }
 
 .face[data-need-slug='clarity']::before {
@@ -196,7 +196,7 @@
     100deg,
     color-mix(in srgb, var(--quiet) 82%, var(--selection) 18%),
     color-mix(in srgb, var(--selection) 72%, var(--quiet) 28%)
-  ));
+  ) var(--selection));
 }
 
 .face[data-need-slug='honesty']::before {
@@ -231,7 +231,7 @@
     135deg,
     color-mix(in srgb, var(--quiet) 72%, var(--selection) 28%),
     color-mix(in srgb, var(--selection) 76%, var(--positive) 24%)
-  ));
+  ) var(--selection));
 }
 
 .face[data-need-slug='accountability']::before {

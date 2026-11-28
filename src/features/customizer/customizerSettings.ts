@@ -1,4 +1,7 @@
-import { appearanceAttributes, classicOptions, paperOptions, readAppearanceOptions, refrigeratorOptions, type AppearanceOptions } from './appearanceOptions';
+import { appearanceAttributes, classicOptions, paperOptions, readAppearanceOptions, previousPaperOptions, previousRefrigeratorOptions, type AppearanceOptions, type ColorKey } from './appearanceOptions';
+import { boardLayers, shadowProperties } from './material';
+import { builtInPresetNames, classicTheme, defaultTheme, paperPreset, refreshedPreset, type SavedThemePreset, type ThemeValues } from './themePresets';
+export { builtInPresetNames, classicTheme, defaultTheme, paperPreset, type SavedThemePreset, type ThemeValues } from './themePresets';
 import { normalizeHex } from './colorDrag';
 import refrigeratorTheme from './refrigeratorTheme.json' with { type: 'json' };
 
@@ -7,18 +10,6 @@ export const NAV_SETTINGS_KEY = 'nvcApp.navSettings';
 export const NAV_SETTINGS_CHANGED_EVENT = 'allneeds:nav-settings-changed';
 export const THEME_CHANGED_EVENT = 'allneeds:theme-changed';
 
-export const defaultTheme = {
-  primary: '#252624', quiet: '#F2F0E8', text: '#251E2B', secondary: '#514B53',
-  action: '#EFD7D8', positive: '#DAE3D1', attention: '#EEE4BC', selection: '#DCD5E3', outline: '#302D32',
-} as const;
-
-export const paperPreset = { name: 'Default', values: defaultTheme, roundness: 10, options: paperOptions } as const;
-export const classicTheme = {
-  primary: '#74569B', quiet: '#EDE4FF', text: '#1F1230', secondary: '#392351',
-  action: '#FFB3CB', positive: '#96FBC7', attention: '#F7FFAE', selection: '#D3F1FF', outline: '#12081F',
-} as const;
-
-export type ThemeValues = Record<keyof typeof defaultTheme, string>;
 export type ThemeState = {
   values: ThemeValues;
   roundness: number;
@@ -27,9 +18,6 @@ export type ThemeState = {
   options: AppearanceOptions;
   savedPresets: SavedThemePreset[];
 };
-export const builtInPresetNames = ['Default', 'Classic', refrigeratorTheme.name, 'Pixel Art', 'Matrix', 'Blueprint'] as const;
-export type SavedThemePreset = { name: string; values: ThemeValues; roundness: number; options: AppearanceOptions };
-
 function readSavedPresets(input: unknown): SavedThemePreset[] {
   if (!Array.isArray(input)) return [];
   const names = new Set<string>(builtInPresetNames.map(name => name.toLowerCase()));
@@ -185,23 +173,25 @@ export function readTheme(
   // Only old saves choose defaults by material name. Modern saves are complete
   // settings records, including when their preset label is stale or missing.
   const legacy = !parsed.options || typeof parsed.options !== 'object' || Array.isArray(parsed.options);
-  const defaults = !legacy ? classicOptions : parsed.appearance === 'paper' ? paperOptions
-    : parsed.appearance === 'refrigerator' || parsed.preset === refrigeratorTheme.name ? refrigeratorOptions : classicOptions;
+  const defaults = !legacy ? classicOptions : parsed.appearance === 'paper' ? previousPaperOptions
+    : parsed.appearance === 'refrigerator' || parsed.preset === refrigeratorTheme.name ? previousRefrigeratorOptions : classicOptions;
   const options = readAppearanceOptions(parsed.options, defaults);
-  let values = normalizeStoredThemeValues(parsed.values, (defaults === paperOptions || !legacy) ? defaultTheme : classicTheme);
+  let values = normalizeStoredThemeValues(parsed.values, (defaults === previousPaperOptions || !legacy) ? defaultTheme : classicTheme);
   // Upgrade only the untouched old preset. Individually edited colors remain user-owned.
   if (legacy && parsed.preset === refrigeratorTheme.name
     && (Object.keys(defaultTheme) as Array<keyof ThemeValues>).every((key) =>
       values[key] === refrigeratorTheme.previousValues[key])) {
     values = { ...refrigeratorTheme.values };
   }
+  const roundness = clampRoundness(parsed.roundness ?? (defaults === previousPaperOptions ? paperPreset.roundness : 100));
+  const preset = legacy && parsed.preset === 'Default' && defaults === classicOptions ? 'Classic'
+    : typeof parsed.preset === 'string' ? parsed.preset : '';
+  const oldFormat = legacy || !Object.hasOwn(parsed.options as object, 'sheen');
+  const refreshed = oldFormat ? refreshedPreset(preset, values, roundness, options) : undefined;
   return {
-    values,
-    roundness: clampRoundness(parsed.roundness ?? (defaults === paperOptions ? paperPreset.roundness : 100)),
-    preset: legacy && parsed.preset === 'Default' && defaults === classicOptions ? 'Classic'
-      : typeof parsed.preset === 'string' ? parsed.preset : '',
+    values: refreshed ? { ...refreshed.values } : values, roundness, preset,
     updatedAt: updatedAt(parsed),
-    options, savedPresets: readSavedPresets(parsed.savedPresets),
+    options: refreshed ? { ...refreshed.options } : options, savedPresets: readSavedPresets(parsed.savedPresets),
   };
 }
 
@@ -234,6 +224,16 @@ function contrastForeground(background: string, preferred?: string) {
 
 type ThemePresentation = Pick<ThemeState, 'values' | 'roundness'> & { options?: AppearanceOptions };
 
+export function surfaceColor(key: ColorKey, settings: AppearanceOptions, values: ThemeValues) {
+  const source = settings[key];
+  if (source.startsWith('#')) return source;
+  if (source === 'white') return '#FFFFFF';
+  if (source === 'palette') return values.selection;
+  if (source === 'paper') return key === 'stock' ? mixColor(values.quiet, values.selection, .28)
+    : mixColor('#FFFFFF', values.quiet, settings.paperTone / 100);
+  return values[source as keyof ThemeValues];
+}
+
 export function themeCssValues(theme: ThemePresentation) {
   const css: Record<string, string> = {};
   (Object.keys(themeVariables) as Array<keyof ThemeValues>).forEach((key) => {
@@ -241,22 +241,56 @@ export function themeCssValues(theme: ThemePresentation) {
   });
   const settings = theme.options ?? classicOptions;
   const quiet = css['--quiet']!;
-  const sheetTint = settings.sheets === 'paper' ? 68 : 12;
-  css['--surface-raised'] = settings.sheets === 'quiet' ? quiet : `color-mix(in srgb, ${quiet} ${sheetTint}%, #FFFFFF ${100 - sheetTint}%)`;
-  const sheetColor = mixColor(quiet, '#FFFFFF', settings.sheets === 'quiet' ? 0 : 1 - sheetTint / 100);
+  const sheetTint = settings.paperTone;
+  css['--surface-raised'] = sheetTint === 100 ? quiet : `color-mix(in srgb, ${quiet} ${sheetTint}%, #FFFFFF ${100 - sheetTint}%)`;
+  const sheetColor = mixColor('#FFFFFF', quiet, sheetTint / 100);
   css['--sheet-ink'] = contrastForeground(sheetColor, css['--text']);
+  css['--field-placeholder'] = contrastForeground(sheetColor, css['--secondary']);
+  const boardColor = surfaceColor('board', settings, theme.values);
+  const raised = settings.board === 'paper';
+  css['--board-base'] = raised ? 'color-mix(in srgb, var(--surface-raised) 85%, transparent)' : boardColor;
+  css['--board-play-base'] = raised ? 'color-mix(in srgb, var(--selection) 9%, var(--surface-raised) 91%)' : boardColor;
+  const tintedBoard = mixColor(boardColor, theme.values.selection, settings.tint / 100);
+  css['--board-foreground'] = contrastForeground(tintedBoard, raised ? css['--text'] : undefined);
+  css['--board-outline'] = raised ? 'var(--outline)' : 'color-mix(in srgb, var(--board-foreground) 18%, var(--board-base))';
+  css['--magnet-focus'] = 'var(--board-foreground)';
+  const coating = boardLayers(settings);
+  css['--board-background'] = coating + 'var(--board-base)';
+  css['--board-play-background'] = coating + 'var(--board-play-base)';
+  css['--board-edge'] = settings.sheen ? `inset 0 1px 0 color-mix(in srgb, var(--board-foreground) ${Math.abs(settings.sheen) * (settings.sheen > 0 ? 2 : 1)}%, transparent)` : 'var(--resting-board-edge)';
+  css['--board-tint'] = String(settings.tint / 100);
+  css['--enamel-sheen'] = `${settings.sheen}%`;
+  css['--enamel-relief'] = `${settings.relief}%`;
   css['--overlay-blur'] = `${settings.blur}px`;
-  css['--enamel-sheen'] = `${settings.gloss}%`;
   css['--feeling-art-opacity'] = String(settings.feelingInk / 100);
   css['--need-art-strength'] = String(settings.needInk / 100);
   css['--feature-role-share'] = `${settings.accent}%`;
+  css['--illustration-filter'] = settings.saturation === 100 ? 'none' : `grayscale(${1 - settings.saturation / 100})`;
+  css['--magnet-label-surface'] = settings.backing ? `color-mix(in srgb, var(--quiet) ${settings.backing}%, transparent)` : 'transparent';
+  css['--word-weight'] = String(settings.weight);
+  css['--nav-magnet-weight'] = String(settings.navweight);
+  css['--nav-magnet-spacing'] = `${settings.track / 100}em`;
+  for (const token of ['--border-strong', '--board-border-width', '--magnet-border-width', '--sheet-border-compact']) css[token] = `${settings.edges}px`;
+  css['--sheet-border-wide'] = `${1 + (settings.edges - 1) * 1.5}px`;
+  Object.assign(css, shadowProperties(settings.depth));
+  if (settings.grain < 0) {
+    const line = `color-mix(in srgb, var(--outline) ${-settings.grain * .13}%, transparent)`;
+    css['--paper-grain'] = `repeating-linear-gradient(0deg, transparent 0 15px, ${line} 15px 16px), repeating-linear-gradient(90deg, transparent 0 15px, ${line} 15px 16px)`;
+  } else {
+    css['--paper-grain'] = settings.grain ? `linear-gradient(106deg, color-mix(in srgb, var(--outline) ${settings.grain * .05}%, transparent), transparent 42%, color-mix(in srgb, var(--outline) ${settings.grain * .025}%, transparent))` : 'none';
+  }
   for (const role of ['selection', 'action', 'positive']) {
     const fill = css[`--${role}`]!;
     const base = contrastForeground(fill, css['--text']);
     const mixed = mixColor(base, fill, settings.accent / 200);
     css[`--${role}-print`] = contrastForeground(fill, mixed);
   }
-  css['--stock-color'] = mixColor(css['--quiet']!, css['--selection']!, .28);
+  css['--stock-color'] = surfaceColor('stock', settings, theme.values);
+  css['--nav-stock'] = settings.stock === 'paper' ? 'color-mix(in srgb, var(--quiet) 80%, var(--attention))' : css['--stock-color']!;
+  const navStock = settings.stock === 'paper' ? mixColor(css['--quiet']!, css['--attention']!, .2) : css['--stock-color']!;
+  css['--nav-stock-ink'] = contrastForeground(navStock, css['--text']);
+  css['--active-nav-ink'] = contrastForeground(mixColor(css['--selection']!, css['--primary']!, .4), css['--text']);
+  css['--selection-ink'] = contrastForeground(css['--selection']!, css['--text']);
   css['--stock-ink'] = contrastForeground(css['--stock-color']!, css['--text']);
   css['--quiet-ink'] = contrastForeground(css['--quiet']!, css['--text']);
   css['--quiet-secondary'] = contrastForeground(css['--quiet']!, css['--secondary']);
@@ -280,7 +314,7 @@ export function applyThemeToRoot(
   Object.entries(css).forEach(([property, value]) => root.style.setProperty(property, value));
   const settings = theme.options ?? classicOptions;
   for (const [attribute, value] of Object.entries(appearanceAttributes(settings))) root.setAttribute(attribute, value);
-  const chromeColor = settings.chrome === 'light' ? '#FFFFFF' : theme.values[settings.chrome];
+  const chromeColor = surfaceColor('chrome', settings, theme.values);
   root.ownerDocument?.querySelector('meta[name="theme-color"]')?.setAttribute('content', chromeColor);
   root.dataset.themePreapplied = 'true';
 }

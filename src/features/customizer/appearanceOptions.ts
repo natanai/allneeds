@@ -1,100 +1,160 @@
-/** Each value a preset can vary has a matching control. CSS consumes the
- * resolved choices, including when rendering a local Design Lab sample. */
-const options = {
+import { normalizeHex } from './colorDrag';
+
+const choices = {
   canvas: ['Page background', { solid: 'Solid canvas', wash: 'Color wash', enamel: 'Dark enamel' }],
-  board: ['Board color', { enamel: 'Primary color', light: 'Raised surface' }],
-  finish: ['Board finish', { satin: 'Satin enamel', flat: 'Matte', brushed: 'Brushed enamel' }],
-  tint: ['Board tint', { off: 'None', soft: 'Faint selection color', full: 'Full selection tint' }],
   mount: ['Home panel', { board: 'Magnet board', sheet: 'Reading sheet' }],
-  doors: ['Doorways', { paper: 'Paper cutouts', framed: 'Framed illustrations' }],
-  sheets: ['Reading surfaces', { paper: 'Warm paper', white: 'Light card', quiet: 'Quiet color' }],
+  doors: ['Doorway style', { paper: 'Paper cutouts', framed: 'Framed illustrations' }],
   layout: ['Page layout', { ruled: 'Ruled worksheets', cards: 'Framed cards' }],
   trail: ['Breadcrumbs', { inline: 'Inline path', panel: 'Framed panel' }],
   steps: ['Check-in outline', { list: 'Numbered list', tiles: 'Tiles' }],
   menu: ['Menu and panel headers', { print: 'Printed index', plain: 'Plain headers' }],
-  grain: ['Paper texture', { plain: 'Smooth', grain: 'Fine grain' }],
-  edges: ['Borders', { fine: 'Fine rules', bold: 'Bold outlines' }],
-  depth: ['Shadows', { flat: 'Flat edge', low: 'Shallow', raised: 'Raised' }],
   switch: ['Board switches', { print: 'Printed switch', enamel: 'Enamel switch', glass: 'Translucent switch' }],
   shape: ['Magnet shape', { strip: 'Thin word strips', tile: 'Full tiles' }],
-  stock: ['Magnet face', { paper: 'Tinted paper', palette: 'Role colors' }],
-  artwork: ['Feeling artwork', { stamp: 'Complete symbol beside word', full: 'Full-face illustration' }],
-  color: ['Illustration color', { color: 'Original color', mono: 'Monochrome' }],
-  backing: ['Word backing', { clear: 'Print directly on face', paper: 'Paper behind word' }],
+  artwork: ['Feeling artwork', { stamp: 'Symbol beside word', full: 'Full-face illustration' }],
   type: ['Magnet typeface', { mono: 'Typewriter', body: 'Reading type' }],
   navtype: ['Navigation typeface', { mono: 'Typewriter', display: 'Display type' }],
   wordcase: ['Magnet lettering', { lower: 'Lowercase', original: 'Original case' }],
   navcase: ['Navigation lettering', { lower: 'Lowercase', upper: 'Uppercase', original: 'Original case' }],
-  headings: ['Heading typography', { print: 'Typewritten', display: 'Display type' }],
-  titles: ['Heading case', { natural: 'Written case', upper: 'Display capitals' }],
-  track: ['Navigation letter spacing', { tight: 'Natural', spaced: 'Wide' }],
-  weight: ['Word weight', { regular: 'Regular', bold: 'Bold' }],
-  navweight: ['Navigation weight', { regular: 'Regular', medium: 'Medium', bold: 'Bold' }],
-  chrome: ['Browser bar color', { quiet: 'Quiet color', primary: 'Primary color', light: 'White' }],
-} as const;
-const ranges = {
-  gloss: ['Enamel sheen', 0, 14, '%'],
-  feelingInk: ['Feeling artwork strength', 0, 100, '%'],
-  needInk: ['Need artwork strength', 0, 100, '%'],
-  accent: ['Door icon accent mix', 0, 100, '%'],
-  blur: ['Overlay backdrop blur', 0, 8, 'px'],
+  headings: ['Heading typeface', { print: 'Typewriter', display: 'Display type' }],
+  titles: ['Heading lettering', { natural: 'Written case', upper: 'Uppercase' }],
 } as const;
 
-type ChoiceKey = keyof typeof options;
-type RangeKey = keyof typeof ranges;
-export type AppearanceKey = ChoiceKey | RangeKey;
-export type AppearanceOptions = { [K in ChoiceKey]: keyof (typeof options)[K][1] } & Record<RangeKey, number>;
-export const choiceKeys = Object.keys(options) as ChoiceKey[];
+// Label, minimum, maximum, displayed unit and native range step.
+const ranges = {
+  sheen: ['Board sheen', -14, 14, '%', 1],
+  relief: ['Enamel texture', 0, 100, '%', 1],
+  tint: ['Board tint', 0, 30, '%', .5],
+  paperTone: ['Paper tint', 0, 100, '%', 1],
+  grain: ['Paper texture', -100, 100, '%', 1],
+  edges: ['Border width', 1, 3, 'px', .25],
+  depth: ['Shadow depth', 0, 100, '%', 1],
+  saturation: ['Art saturation', 0, 100, '%', 1],
+  backing: ['Word backing', 0, 100, '%', 1],
+  weight: ['Magnet weight', 400, 700, '', 50],
+  navweight: ['Navigation weight', 400, 700, '', 50],
+  track: ['Navigation letter spacing', 0, 12, '%', .5],
+  feelingInk: ['Feeling artwork strength', 0, 100, '%', 1],
+  needInk: ['Need artwork strength', 0, 100, '%', 1],
+  accent: ['Door icon accent mix', 0, 100, '%', 1],
+  blur: ['Overlay backdrop blur', 0, 8, 'px', .5],
+} as const;
+
+const paletteSources = {
+  primary: 'Primary', quiet: 'Quiet', text: 'Text', secondary: 'Secondary',
+  action: 'Action', positive: 'Strategies', attention: 'Attention', selection: 'Selection', outline: 'Outline',
+} as const;
+const colors = {
+  board: ['Board color', { paper: 'Reading paper', ...paletteSources }],
+  stock: ['Magnet face', { palette: 'Individual role colors', paper: 'Mixed paper stock', ...paletteSources }],
+  chrome: ['Browser bar color', { white: 'White', paper: 'Reading paper', ...paletteSources }],
+} as const;
+
+export type ChoiceKey = keyof typeof choices;
+export type RangeKey = keyof typeof ranges;
+export type ColorKey = keyof typeof colors;
+export type AppearanceKey = ChoiceKey | RangeKey | ColorKey;
+export type SurfaceColor = keyof typeof paletteSources | 'paper' | 'palette' | 'white' | `#${string}`;
+export type AppearanceOptions = { [K in ChoiceKey]: keyof (typeof choices)[K][1] }
+  & Record<RangeKey, number> & Record<ColorKey, SurfaceColor>;
+export const choiceKeys = Object.keys(choices) as ChoiceKey[];
 export const rangeKeys = Object.keys(ranges) as RangeKey[];
-export const controlGroups: readonly [string, readonly AppearanceKey[]][] = [
-  ['Boards and doorways', ['canvas', 'board', 'finish', 'gloss', 'tint', 'mount', 'doors', 'accent', 'switch', 'chrome']],
-  ['Word magnets', ['shape', 'stock', 'artwork', 'feelingInk', 'needInk', 'color', 'backing', 'type', 'weight', 'wordcase', 'navtype', 'navweight', 'navcase', 'track']],
-  ['Pages and controls', ['sheets', 'layout', 'trail', 'steps', 'menu', 'grain', 'edges', 'depth', 'blur', 'headings', 'titles']],
-];
-export { options as appearanceChoices, ranges as appearanceRanges };
+export const colorKeys = Object.keys(colors) as ColorKey[];
+export const appearanceKeys: AppearanceKey[] = [...choiceKeys, ...rangeKeys, ...colorKeys];
+export { choices as appearanceChoices, ranges as appearanceRanges, colors as appearanceColors };
 export function isRange(key: AppearanceKey): key is RangeKey { return key in ranges; }
+export function isColor(key: AppearanceKey): key is ColorKey { return key in colors; }
+
+export const controlGroups = {
+  Board: ['board', 'sheen', 'relief', 'tint', 'switch'],
+  Paper: ['canvas', 'paperTone', 'grain', 'edges', 'depth', 'blur', 'chrome'],
+  Doorways: ['mount', 'doors', 'accent'],
+  Magnets: ['shape', 'stock', 'artwork', 'saturation', 'backing', 'feelingInk', 'needInk'],
+  Lettering: ['type', 'wordcase', 'weight', 'navtype', 'navcase', 'navweight', 'track', 'headings', 'titles'],
+  Layout: ['layout', 'trail', 'steps', 'menu'],
+} as const satisfies Record<string, readonly AppearanceKey[]>;
+
+export const letteringTargets = {
+  Words: ['type', 'wordcase', 'weight'],
+  Navigation: ['navtype', 'navcase', 'navweight', 'track'],
+  Headings: ['headings', 'titles'],
+} as const satisfies Record<string, readonly AppearanceKey[]>;
 
 export const classicOptions: AppearanceOptions = {
-  canvas: 'wash', board: 'light', finish: 'flat', gloss: 5, tint: 'full', mount: 'sheet', doors: 'framed',
-  sheets: 'white', layout: 'cards', trail: 'panel', steps: 'tiles', menu: 'plain', grain: 'plain', edges: 'bold', depth: 'raised', switch: 'glass',
-  shape: 'tile', stock: 'palette', artwork: 'full', color: 'color', backing: 'clear', type: 'body', navtype: 'display',
-  wordcase: 'original', navcase: 'upper', headings: 'display', titles: 'upper', track: 'spaced', weight: 'bold', navweight: 'medium', chrome: 'light',
+  canvas: 'wash', board: 'paper', sheen: 0, relief: 0, tint: 7, mount: 'sheet', doors: 'framed',
+  paperTone: 12, layout: 'cards', trail: 'panel', steps: 'tiles', menu: 'plain', grain: 0, edges: 3, depth: 100, switch: 'glass',
+  shape: 'tile', stock: 'palette', artwork: 'full', saturation: 100, backing: 0, type: 'body', navtype: 'display',
+  wordcase: 'original', navcase: 'upper', headings: 'display', titles: 'upper', track: 8, weight: 700, navweight: 500, chrome: 'white',
   feelingInk: 90, needInk: 100, accent: 58, blur: 4,
 };
 export const paperOptions: AppearanceOptions = {
-  ...classicOptions, canvas: 'solid', board: 'enamel', finish: 'satin', tint: 'off', mount: 'board', doors: 'paper',
-  sheets: 'paper', layout: 'ruled', trail: 'inline', steps: 'list', menu: 'print', edges: 'fine', depth: 'flat', switch: 'print',
+  ...classicOptions, canvas: 'solid', board: 'primary', sheen: 5, relief: 32, tint: 0, mount: 'board', doors: 'paper',
+  paperTone: 68, layout: 'ruled', trail: 'inline', steps: 'list', menu: 'print', edges: 1, depth: 0, switch: 'print',
   shape: 'strip', stock: 'paper', artwork: 'stamp', type: 'mono', navtype: 'mono', wordcase: 'lower', navcase: 'lower', headings: 'print',
-  titles: 'natural', track: 'tight', weight: 'regular', navweight: 'regular', chrome: 'quiet', feelingInk: 100, needInk: 68, accent: 20, blur: 0,
+  titles: 'natural', track: 0, weight: 400, navweight: 400, chrome: 'quiet', feelingInk: 100, needInk: 68, accent: 20, blur: 0,
 };
 export const refrigeratorOptions: AppearanceOptions = {
-  ...classicOptions, canvas: 'enamel', board: 'enamel', finish: 'brushed', tint: 'soft', sheets: 'quiet', grain: 'grain',
-  edges: 'fine', depth: 'low', switch: 'enamel', color: 'mono', backing: 'paper', type: 'mono', navtype: 'mono',
-  navcase: 'original', navweight: 'bold', track: 'tight', chrome: 'primary', feelingInk: 12, accent: 24, blur: 2,
+  ...classicOptions, canvas: 'enamel', board: 'primary', sheen: -8, relief: 68, tint: 2.5, paperTone: 100, grain: 42,
+  edges: 1, depth: 45, switch: 'enamel', saturation: 0, backing: 92, type: 'mono', navtype: 'mono',
+  navcase: 'original', navweight: 700, track: 0, chrome: 'primary', feelingInk: 29, accent: 24, blur: 2,
+};
+
+export const previousPaperOptions = { ...paperOptions, relief: 0 };
+export const previousRefrigeratorOptions = { ...refrigeratorOptions, sheen: -5, relief: 0, grain: 40, backing: 100, feelingInk: 12 };
+
+// Translate the previous selectors into the exact amounts they used. This applies
+// to both the active theme and its saved preset collection, once at the read boundary.
+const oldStops: Partial<Record<RangeKey, Record<string, number>>> = {
+  tint: { off: 0, soft: 2.5, full: 7 }, grain: { plain: 0, grain: 40 },
+  edges: { fine: 1, bold: 3 }, depth: { flat: 0, low: 45, raised: 100 },
+  backing: { clear: 0, paper: 100 }, weight: { regular: 400, bold: 700 },
+  navweight: { regular: 400, medium: 500, bold: 700 }, track: { tight: 0, spaced: 8 },
+  paperTone: { quiet: 100, paper: 68, white: 12 }, saturation: { color: 100, mono: 0 },
 };
 
 export function readAppearanceOptions(raw: unknown, defaults: AppearanceOptions = classicOptions): AppearanceOptions {
   const result = { ...defaults };
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return result;
-  const record = raw as Record<string, unknown>;
+  const data = raw as Record<string, unknown>;
   for (const key of choiceKeys) {
-    const value = record[key];
-    if (typeof value === 'string' && Object.hasOwn(options[key][1], value)) Object.assign(result, { [key]: value });
+    const value = data[key];
+    if (typeof value === 'string' && Object.hasOwn(choices[key][1], value)) Object.assign(result, { [key]: value });
+  }
+  for (const key of colorKeys) {
+    let value = data[key];
+    if (key === 'board' && value === 'enamel') value = 'primary';
+    if (key === 'board' && value === 'light') value = 'paper';
+    if (key === 'chrome' && value === 'light') value = 'white';
+    if (typeof value !== 'string') continue;
+    const hex = normalizeHex(value);
+    if (hex) result[key] = hex as SurfaceColor;
+    else if (Object.hasOwn(colors[key][1], value)) result[key] = value as SurfaceColor;
   }
   for (const key of rangeKeys) {
-    const value = record[key];
-    if (typeof value === 'number' && Number.isFinite(value)) {
-      const [, min, max] = ranges[key];
-      result[key] = Math.max(min, Math.min(max, Math.round(value)));
+    let value = data[key];
+    if (key === 'paperTone') value ??= data.sheets;
+    if (key === 'saturation') value ??= data.color;
+    if (key === 'sheen' && value === undefined && typeof data.finish === 'string') {
+      const gloss = typeof data.gloss === 'number' && Number.isFinite(data.gloss) ? Math.max(0, data.gloss) : 5;
+      if (data.finish === 'flat') value = 0;
+      if (data.finish === 'satin') value = gloss;
+      if (data.finish === 'brushed') value = -gloss;
     }
+    if (typeof value === 'string') value = oldStops[key]?.[value];
+    if (typeof value !== 'number' || !Number.isFinite(value)) continue;
+    const [, min, max, , step] = ranges[key];
+    result[key] = Math.max(min, Math.min(max, Math.round(value / step) * step));
   }
   return result;
 }
 
 export function appearanceAttributes(settings: AppearanceOptions): Record<string, string> {
-  return Object.fromEntries(choiceKeys.map(key => [`data-theme-${key}`, settings[key]]));
+  return {
+    ...Object.fromEntries(choiceKeys.map(key => [`data-theme-${key}`, settings[key]])),
+    'data-theme-stock': settings.stock === 'palette' ? 'palette' : 'paper',
+    'data-theme-backing': settings.backing >= 50 ? 'paper' : 'clear',
+  };
 }
 
 export function sameAppearance(a: AppearanceOptions, b: AppearanceOptions) {
-  return choiceKeys.every(key => a[key] === b[key]) && rangeKeys.every(key => a[key] === b[key]);
+  return appearanceKeys.every(key => a[key] === b[key]);
 }

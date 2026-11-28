@@ -116,9 +116,7 @@
   --sheet-border-compact: 3px;
   --sheet-shadow: 0 26px 0 var(--shadow);
   --paper-grain: none;
-  --editor-placeholder: color-mix(in srgb, var(--secondary) 50%, transparent);
-  --field-placeholder: color-mix(in srgb, var(--secondary) 58%, transparent);
-  --journal-route-background: transparent;
+  --field-placeholder: var(--secondary);
   --physics-off: color-mix(in srgb, var(--outline) 42%, transparent);
   --physics-on: color-mix(in srgb, var(--positive) 55%, transparent);
   --physics-thumb: color-mix(in srgb, var(--surface-raised) 88%, transparent);
@@ -131,77 +129,9 @@
 }
 
 [data-theme-canvas='enamel'] {
+  --trail-ink: var(--primary-fg);
   --html-background: radial-gradient(ellipse at 18% 0%, color-mix(in srgb, var(--quiet) 7%, transparent), transparent 62%), linear-gradient(112deg, var(--primary), color-mix(in srgb, var(--primary) 88%, var(--outline)) 60%, var(--primary));
   --body-background: var(--html-background);
-}
-
-[data-theme-board='enamel'] {
-  --board-base: var(--primary);
-  --board-play-base: var(--primary);
-  --board-foreground: var(--primary-fg);
-  --board-outline: color-mix(in srgb, var(--board-foreground) 18%, var(--primary));
-  --magnet-focus: var(--board-foreground);
-}
-
-[data-theme-finish='satin'] {
-  --surface-finish: linear-gradient(to bottom, color-mix(in srgb, var(--board-foreground) var(--enamel-sheen), transparent), transparent 4.5rem);
-  --board-background: var(--surface-finish), var(--board-base);
-  --board-play-background: var(--surface-finish), var(--board-play-base);
-  --board-edge: inset 0 1px 0 color-mix(in srgb, var(--board-foreground) calc(var(--enamel-sheen) * 2), transparent);
-}
-
-[data-theme-finish='brushed'] {
-  --surface-finish: linear-gradient(108deg, transparent, color-mix(in srgb, var(--board-foreground) var(--enamel-sheen), transparent) 42%, transparent 76%);
-  --board-background: var(--surface-finish), var(--board-base);
-  --board-play-background: var(--surface-finish), var(--board-play-base);
-  --board-edge: inset 0 1px 0 color-mix(in srgb, var(--board-foreground) var(--enamel-sheen), transparent);
-}
-
-[data-theme-tint='soft'] { --board-tint: .025; }
-[data-theme-tint='off'] { --board-tint: 0; }
-
-[data-theme-edges='fine'] {
-  --border-strong: 1px;
-  --magnet-border-width: 1px;
-  --board-border-width: 1px;
-  --sheet-border-wide: 1px;
-  --sheet-border-compact: 1px;
-}
-
-[data-theme-depth='flat'] {
-  --overlay-shadow: none;
-  --strip-shadow: none;
-  --resting-board-edge: none;
-  --nav-shadow-depth: 1px;
-  --nav-active-depth: 1px;
-  --nav-active-hover-depth: 1px;
-  --nav-active-held-depth: 2px;
-  --shadow-small: 0 1px 0 color-mix(in srgb, var(--outline) 18%, transparent);
-  --shadow-medium: 0 1px 0 color-mix(in srgb, var(--outline) 26%, transparent);
-  --shadow-tactile: var(--shadow-medium);
-  --shadow-tactile-hover: 0 2px 0 color-mix(in srgb, var(--outline) 34%, transparent);
-  --sheet-shadow: none;
-  --magnet-text-shadow: none;
-}
-
-[data-theme-depth='low'] {
-  --overlay-shadow: 0 2px 7px color-mix(in srgb, var(--outline) 24%, transparent);
-  --strip-shadow: drop-shadow(0 1px 1px var(--shadow));
-  --resting-board-edge: inset 0 1px 0 var(--shadow);
-  --nav-shadow-depth: 2px;
-  --nav-active-depth: 2px;
-  --nav-active-hover-depth: 3px;
-  --nav-active-held-depth: 4px;
-  --shadow-small: 0 2px 3px color-mix(in srgb, var(--outline) 20%, transparent);
-  --shadow-medium: 0 3px 5px color-mix(in srgb, var(--outline) 28%, transparent);
-  --shadow-tactile: 0 2px 2px color-mix(in srgb, var(--outline) 48%, transparent);
-  --shadow-tactile-hover: 0 4px 6px color-mix(in srgb, var(--outline) 45%, transparent);
-  --sheet-shadow: 0 5px 20px color-mix(in srgb, var(--outline) 38%, transparent);
-  --magnet-text-shadow: none;
-}
-
-[data-theme-grain='grain'] {
-  --paper-grain: linear-gradient(106deg, color-mix(in srgb, var(--outline) 2%, transparent), transparent 42%, color-mix(in srgb, var(--outline) 1%, transparent));
 }
 
 [data-theme-switch='print'] {
@@ -218,24 +148,11 @@
   --physics-target: var(--control-min);
 }
 
-[data-theme-sheets='quiet'],
-[data-theme-sheets='paper'] {
-  --editor-placeholder: var(--quiet-secondary);
-  --field-placeholder: var(--quiet-secondary);
-  --journal-route-background: var(--quiet);
-}
-
 [data-theme-type='mono'] { --font-magnet: var(--font-print); }
 [data-theme-navtype='mono'] { --font-nav-magnet: var(--font-print); }
 [data-theme-navcase='lower'] { --nav-magnet-case: lowercase; }
 [data-theme-navcase='original'] { --nav-magnet-case: none; }
-[data-theme-track='tight'] { --nav-magnet-spacing: 0em; }
-[data-theme-weight='regular'] { --word-weight: 400; }
-[data-theme-navweight='regular'] { --nav-magnet-weight: 400; }
-[data-theme-navweight='bold'] { --nav-magnet-weight: 700; }
 [data-theme-headings='print'] { --heading-font: var(--font-print); }
-[data-theme-color='mono'] { --illustration-filter: grayscale(1); }
-[data-theme-backing='paper'] { --magnet-label-surface: var(--quiet); }
 [data-theme-stock='paper'] { --printed-stock: var(--stock-color); }
 
 [data-theme-titles='natural'] {

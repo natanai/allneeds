@@ -1,47 +1,111 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 
-import { appearanceChoices, appearanceRanges, controlGroups, isRange, type AppearanceKey, type AppearanceOptions } from './appearanceOptions';
+import { appearanceChoices, appearanceColors, appearanceRanges, controlGroups, isColor, isRange, letteringTargets, type AppearanceKey, type AppearanceOptions, type RangeKey } from './appearanceOptions';
+import { normalizeHex } from './colorDrag';
+import { ColorSwatch } from './ColorSwatch';
+import { surfaceColor, type ThemeValues } from './customizerSettings';
 import styles from './CustomizerPanel.module.css';
 
 type Props = {
   options: AppearanceOptions;
+  values: ThemeValues;
   savedNames: string[];
   onChange: (key: AppearanceKey, value: string | number) => void;
   onSave: (name: string) => string;
 };
 
-export function AdvancedAppearance({ options, savedNames, onChange, onSave }: Props) {
+function rangeText(key: RangeKey, value: number) {
+  if (key === 'sheen') return value === 0 ? 'Matte' : `${value < 0 ? 'Brushed' : 'Satin'} ${Math.abs(value)}%`;
+  if (key === 'grain') return value === 0 ? 'Smooth' : `${value < 0 ? 'Grid' : 'Grain'} ${Math.abs(value)}%`;
+  return `${value}${appearanceRanges[key][3]}`;
+}
+
+function TargetPicker<T extends string>({ label, targets, value, onChange }: {
+  label: string; targets: readonly T[]; value: T; onChange: (value: T) => void;
+}) {
+  const name = useId();
+  return <fieldset className={styles.targetPicker}>
+    <legend>{label}</legend>
+    <div>{targets.map(target => <label key={target}>
+      <input type="radio" name={name} value={target} checked={value === target} onChange={() => onChange(target)} />
+      <span>{target}</span>
+    </label>)}</div>
+  </fieldset>;
+}
+
+type Section = keyof typeof controlGroups;
+type TextTarget = keyof typeof letteringTargets;
+const sections = Object.keys(controlGroups) as Section[];
+const textTargets = Object.keys(letteringTargets) as TextTarget[];
+
+export function AdvancedAppearance({ options, values, savedNames, onChange, onSave }: Props) {
+  const [section, setSection] = useState<Section>('Board');
+  const [textTarget, setTextTarget] = useState<TextTarget>('Words');
+  const [artTarget, setArtTarget] = useState<'Feelings' | 'Needs'>('Feelings');
   const [name, setName] = useState('');
   const [message, setMessage] = useState('');
   const existing = savedNames.some(saved => saved.toLowerCase() === name.trim().toLowerCase());
+
+  function control(key: AppearanceKey) {
+    if (isRange(key)) {
+      const [label, min, max, , step] = appearanceRanges[key];
+      const value = rangeText(key, options[key]);
+      return <label key={key} className={styles.optionRow}>
+        <span>{label} {key === 'relief' && <small className={styles.experimental}>(experimental)</small>}<output>{value}</output></span>
+        <span className={styles.rangeControl}>
+          <input type="range" aria-label={label} aria-valuetext={value} min={min} max={max} step={step} value={options[key]}
+            onChange={event => onChange(key, event.target.valueAsNumber)} />
+          {(key === 'sheen' || key === 'grain') && <small aria-hidden="true">
+            <span>{key === 'sheen' ? 'brushed' : 'grid'}</span><span>{key === 'sheen' ? 'matte' : 'smooth'}</span><span>{key === 'sheen' ? 'satin' : 'grain'}</span>
+          </small>}
+        </span>
+      </label>;
+    }
+    if (isColor(key)) {
+      const [label, sources] = appearanceColors[key];
+      const hex = surfaceColor(key, options, values);
+      const source = options[key];
+      return <div key={key} className={styles.optionRow}>
+        <label htmlFor={`source-${key}`}>{label}</label>
+        <span className={styles.colorSource}>
+          <ColorSwatch label={`${label} picker`} value={hex} onChange={value => onChange(key, value)} onCancel={() => onChange(key, source)} />
+          <select id={`source-${key}`} aria-label={`${label} source`} value={source.startsWith('#') ? 'custom' : source}
+            onChange={event => onChange(key, event.target.value === 'custom' ? hex : event.target.value)}>
+            {Object.entries(sources).map(([value, text]) => <option key={value} value={value}>{text}</option>)}
+            <option value="custom">Custom color</option>
+          </select>
+          {source.startsWith('#') && <input key={source} className={styles.surfaceHex} type="text" aria-label={`${label} hex`} maxLength={7} defaultValue={source}
+            onBlur={event => {
+              const next = normalizeHex(event.target.value);
+              if (next) onChange(key, next);
+              else event.target.value = source;
+            }}
+            onKeyDown={event => { if (event.key === 'Enter') event.currentTarget.blur(); }} />}
+        </span>
+      </div>;
+    }
+    const [label, choices] = appearanceChoices[key];
+    return <label key={key} className={styles.optionRow}>
+      <span>{label}</span>
+      <select aria-label={label} value={options[key]} onChange={event => onChange(key, event.target.value)}>
+        {Object.entries(choices).map(([value, text]) => <option key={value} value={value}>{text}</option>)}
+      </select>
+    </label>;
+  }
+
   return (
     <details className={styles.advanced}>
       <summary>Advanced</summary>
-      {controlGroups.map(([title, keys]) => (
-        <details key={title} className={styles.optionGroup}>
-          <summary>{title}</summary>
-          {keys.map(key => {
-            if (isRange(key)) {
-              const [label, min, max, unit] = appearanceRanges[key];
-              return (
-                <label key={key} className={styles.optionRow}>
-                  <span>{label} <output>{options[key]}{unit}</output></span>
-                  <input type="range" aria-label={label} min={min} max={max} value={options[key]} onChange={event => onChange(key, event.target.valueAsNumber)} />
-                </label>
-              );
-            }
-            const [label, choices] = appearanceChoices[key];
-            return (
-              <label key={key} className={styles.optionRow}>
-                <span>{label}</span>
-                <select aria-label={label} value={options[key]} onChange={event => onChange(key, event.target.value)}>
-                  {Object.entries(choices).map(([value, text]) => <option key={value} value={value}>{text}</option>)}
-                </select>
-              </label>
-            );
-          })}
-        </details>
-      ))}
+      <TargetPicker label="Edit appearance" targets={sections} value={section} onChange={setSection} />
+      {section === 'Board' && <div className={styles.materialSample} role="img" aria-label="Board finish preview"><span aria-hidden="true">needs</span></div>}
+      {section === 'Lettering' ? <>
+        <TargetPicker label="Lettering for" targets={textTargets} value={textTarget} onChange={setTextTarget} />
+        {letteringTargets[textTarget].map(control)}
+      </> : section === 'Magnets' ? <>
+        {control('shape')}{control('stock')}{control('saturation')}{control('backing')}
+        <TargetPicker label="Artwork for" targets={['Feelings', 'Needs'] as const} value={artTarget} onChange={setArtTarget} />
+        {artTarget === 'Feelings' ? <>{control('artwork')}{control('feelingInk')}</> : control('needInk')}
+      </> : controlGroups[section].map(control)}
       <form className={styles.savePreset} onSubmit={event => {
         event.preventDefault();
         const trimmed = name.trim();

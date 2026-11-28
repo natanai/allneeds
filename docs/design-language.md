@@ -61,7 +61,15 @@ Fresh visits, the Default preset, and Reset use the paper appearance. A saved vi
 - The untouched former green Refrigerator palette migrates to the replacement at the saved-theme read boundary, including first paint. Individually edited palettes and their timestamps are preserved. The runtime and embedded prepaint data consume one canonical `refrigeratorTheme.json`.
 - Cutout labels stay readable over artwork; active navigation remains dimension-neutral. Dark boards retain visible keyboard focus and a contrasting, 44px physics control. Play, drag, fling, touch scrolling, saved layouts, and all route functions remain the existing shared behavior.
 - Mobile History keeps a paper reading surface around its graph and controls. Full-screen Journal, sheets, account/settings controls, graph labels, and strategy cards use the same palette rather than inheriting dark text onto the enamel canvas.
-- Field placeholders retain readable printed ink. Browser/PWA theme-color metadata follows the enamel Primary color during first paint and live edits; switching to a standard preset restores the existing white browser-chrome fallback.
+- Field placeholders retain readable printed ink. The browser bar color control sets the PWA theme color during first paint and live edits. Refrigerator links it to Primary. Classic sets it to white.
+
+### Advanced appearance controls
+
+The six editors are Board, Paper, Doorways, Magnets, Lettering and Layout. The navigation-magnet switches sit directly below the preset picker. A person can edit typography separately for words, navigation or headings, and adjust Feeling and Need artwork independently. Native color pickers accept a fixed color for the board, magnet faces or browser bar. Choosing a palette role links that color to later palette edits.
+
+Board sheen runs from brushed through matte to satin. The experimental enamel texture slider adds a stationary fine pebble and a shallow painted edge. Its zero position removes both. The sample uses the same finish as the two home panels. Paper texture runs from drafting grid through smooth paper to grain. Border width, shadow depth, inks and lettering accept intermediate values. Keyboard, touch and first paint use the same settings.
+
+The paper default has a light enamel texture. Classic preserves its violet raised controls. Refrigerator uses stronger textured charcoal and cream. Pixel Art uses square, hard-edged tiles. Matrix uses compact monochrome print on green, and Blueprint uses drafting paper and fine blue rules. All six use the same controls as named personal presets.
 
 ## Need magnet identities
 

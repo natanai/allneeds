@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { appearanceAttributes, choiceKeys, classicOptions, controlGroups, rangeKeys, readAppearanceOptions, refrigeratorOptions } from './appearanceOptions';
+import { appearanceAttributes, appearanceKeys, classicOptions, controlGroups, readAppearanceOptions, refrigeratorOptions } from './appearanceOptions';
 import { builtInPresetNames, classicTheme, defaultTheme, paperPreset, themeCssValues } from './customizerSettings';
 import { resolveThemePresetName, themePresets } from './themePresets';
 
@@ -75,15 +75,17 @@ describe('customizer theme presets', () => {
     expect(new Set(themePresets.map((preset) => JSON.stringify([preset.roundness, preset.values]))).size)
       .toBe(themePresets.length);
 
+    expect(new Set(themePresets.map(preset => JSON.stringify(preset.options))).size).toBe(themePresets.length);
+
     themePresets.forEach((preset) => {
       expect(Object.keys(preset.values).sort()).toEqual(Object.keys(defaultTheme).sort());
       expect(Object.keys(preset.values)).toHaveLength(9);
       expect(preset.roundness).toBeGreaterThanOrEqual(0);
       expect(preset.roundness).toBeLessThanOrEqual(200);
       const css = themeCssValues(preset);
-      expect(css['--surface-raised']).toBe(preset.options.sheets === 'quiet'
+      expect(css['--surface-raised']).toBe(preset.options.paperTone === 100
         ? preset.values.quiet
-        : `color-mix(in srgb, ${preset.values.quiet} ${preset.options.sheets === 'paper' ? 68 : 12}%, #FFFFFF ${preset.options.sheets === 'paper' ? 32 : 88}%)`);
+        : `color-mix(in srgb, ${preset.values.quiet} ${preset.options.paperTone}%, #FFFFFF ${100 - preset.options.paperTone}%)`);
       expect(css['--btn-bg']).toBe(preset.values.action);
       expect(css['--corner-scale']).toBe(String(preset.roundness / 100));
       expect(css['--btn-fg']).toMatch(/^#[0-9A-F]{6}$/);
@@ -95,8 +97,8 @@ describe('customizer theme presets', () => {
 
 describe('presets as editable settings', () => {
   it('exposes every choice and numeric setting once', () => {
-    const editable = controlGroups.flatMap(([, keys]) => keys);
-    expect([...editable].sort()).toEqual([...choiceKeys, ...rangeKeys].sort());
+    const editable = Object.values(controlGroups).flat();
+    expect([...editable].sort()).toEqual([...appearanceKeys].sort());
     expect([...editable].sort()).toEqual(Object.keys(classicOptions).sort());
   });
 
@@ -105,14 +107,32 @@ describe('presets as editable settings', () => {
     expect(themeCssValues(custom)).toEqual(themeCssValues(preset));
     expect(appearanceAttributes(custom.options)).toEqual(appearanceAttributes(preset.options));
     expect(resolveThemePresetName(custom)).toBe(preset.name);
-    expect(resolveThemePresetName({ ...custom, options: { ...custom.options, gloss: 13 } })).toBe('');
+    expect(resolveThemePresetName({ ...custom, options: { ...custom.options, sheen: 13 } })).toBe('');
     for (const role of ['selection', 'action', 'positive'] as const) {
       expect(contrast(custom.values[role], themeCssValues(custom)[`--${role}-print`]!)).toBeGreaterThanOrEqual(4.5);
     }
   });
 
+  it('recreates former selector values and accepts independent intermediate amounts and colors', () => {
+    const original = { board: 'light', chrome: 'light', finish: 'brushed', gloss: 8, tint: 'soft', grain: 'grain', sheets: 'paper',
+      color: 'mono', backing: 'paper', depth: 'low', edges: 'fine', weight: 'bold', navweight: 'medium', track: 'spaced' };
+    expect(readAppearanceOptions(original)).toMatchObject({ board: 'paper', chrome: 'white', sheen: -8, relief: 0, tint: 2.5,
+      grain: 40, paperTone: 68, saturation: 0, backing: 100, depth: 45, edges: 1, weight: 700, navweight: 500, track: 8 });
+    const options = readAppearanceOptions({ ...original, board: '#3ab', stock: '#C55267', chrome: 'quiet',
+      sheen: -7, relief: 77, grain: -32, tint: 4.5, edges: 1.75, weight: 550, backing: 41 });
+    const css = themeCssValues({ ...paperPreset, options });
+    expect(options.board).toBe('#33AABB');
+    expect(css['--board-background']).toContain('feDiffuseLighting');
+    expect(css['--board-play-background']).toContain('108deg');
+    expect(css['--paper-grain']).toContain('repeating-linear-gradient');
+    expect(css['--word-weight']).toBe('550');
+    expect(css['--board-border-width']).toBe('1.75px');
+    expect(css['--magnet-label-surface']).toContain('41%');
+    expect(themeCssValues({ ...paperPreset, options: { ...options, relief: 0 } })['--board-background']).not.toContain('feDiffuseLighting');
+  });
+
   it('validates imported settings independently', () => {
-    expect(readAppearanceOptions({ board: 'missing', gloss: 200, feelingInk: -4, needInk: 'tomato', doors: 'paper' }))
-      .toEqual({ ...classicOptions, gloss: 14, feelingInk: 0, doors: 'paper' });
+    expect(readAppearanceOptions({ board: 'missing', sheen: 200, feelingInk: -4, needInk: 'tomato', doors: 'paper' }))
+      .toEqual({ ...classicOptions, sheen: 14, feelingInk: 0, doors: 'paper' });
   });
 });
