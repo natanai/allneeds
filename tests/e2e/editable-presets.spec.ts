@@ -272,3 +272,42 @@ test('physics switch paints only its track, not the touch target', async ({ page
     await label.click();
   }
 });
+
+test.describe('mobile Customizer field sizing', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 393, height: 852 } });
+  test('keeps all seven hex characters and built-in preset names visible without focus zoom', async ({ page }) => {
+    await page.goto('/');
+    await page.getByLabel('Primary navigation magnets').getByRole('button', { name: 'Customizer' }).click();
+    const panel = page.getByRole('dialog', { name: 'Customizer' });
+    const picker = panel.getByRole('combobox', { name: 'Preset', exact: true });
+    for (const width of [320, 375, 393, 430]) {
+      await page.setViewportSize({ width, height: 852 });
+      for (const { name } of themePresets) {
+        await picker.selectOption(name);
+        const fields = await panel.locator('input[type="text"][maxlength="7"], select[aria-label="Preset"]').evaluateAll(elements => {
+          const ctx = document.createElement('canvas').getContext('2d')!;
+          return elements.map(node => {
+            const el = node as HTMLInputElement | HTMLSelectElement;
+            const css = getComputedStyle(el);
+            const size = parseFloat(css.fontSize);
+            ctx.font = `${css.fontWeight} ${css.fontSize} ${css.fontFamily}`;
+            const value = el instanceof HTMLSelectElement ? el.selectedOptions[0]!.text : el.value;
+            const available = el.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight)
+              - (el instanceof HTMLSelectElement ? 24 : 0);
+            return { value, size, available, measured: ctx.measureText(value).width };
+          });
+        });
+        expect(fields).toHaveLength(10);
+        for (const f of fields) {
+          expect(f.size, `${width}px ${name} ${f.value}`).toBeGreaterThanOrEqual(16);
+          expect(f.available + 1, `${width}px ${name} ${f.value}`).toBeGreaterThanOrEqual(f.measured);
+        }
+        expect(await panel.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+      }
+    }
+    const hex = panel.getByRole('textbox', { name: 'Primary emphasis', exact: true });
+    await hex.fill('#123ABC');
+    await hex.press('Enter');
+    await expect(hex).toHaveValue('#123ABC');
+  });
+});
