@@ -74,6 +74,8 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 
       expect(entries[0].guidedSupport.terms).toEqual([{ label: 'Anxiety', role: 'feeling', decision: 'maybe' }]);
       expect(entries[0].guidedSupport.bodyClues).toHaveLength(1);
       expect(await readDraft(page)).toBeUndefined();
+      const expandNav = page.getByRole('button', { name: 'Navigation magnets', exact: true });
+      if (await expandNav.isVisible()) await expandNav.click();
       await page.getByLabel('Primary navigation magnets').getByRole('link', { name: 'Observations', exact: true }).click();
       await expect(page.getByRole('button', { name: 'Continue with check-in', exact: true })).toBeVisible();
       await expect(page.getByRole('button', { name: 'Use in this check-in', exact: true })).toHaveCount(0);
@@ -101,8 +103,10 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 
       await expect(page.getByRole('textbox', { name: 'What happened?', exact: true })).toBeVisible();
       await expect(choice).toHaveCount(0);
       await page.goto('/inventory/journal');
+      await page.getByRole('button', { name: 'History settings' }).click();
       await page.getByText('New entry preference', { exact: true }).click();
       await page.getByLabel('Start new entries with', { exact: true }).selectOption('writing');
+      await page.getByRole('button', { name: 'Close History settings' }).click();
       await page.getByRole('button', { name: 'New entry', exact: true }).click();
       await expect(page.getByRole('dialog', { name: 'Journal', exact: true }).getByLabel('Reflection', { exact: true })).toBeEmpty();
       expect(await page.evaluate((key) => localStorage.getItem(key), preferenceKey)).toBe('writing');

@@ -344,6 +344,7 @@ test('supplementary Journal History cards keep native fields inside their mobile
 
 test('context notes and export respect the visible period and exclude reflections until opted in', async ({ page }) => {
   await seed(page); await page.goto('/inventory/journal');
+  await page.getByLabel('Period', { exact: true }).selectOption('30');
   await page.getByRole('button', { name: 'History settings' }).click();
   await page.getByText('Context notes', { exact: true }).click();
   await page.getByLabel('Context note', { exact: true }).fill('A session to remember');
