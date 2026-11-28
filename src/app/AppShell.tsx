@@ -168,6 +168,7 @@ function AppShellContent() {
   const [navPlayMode, setNavPlayMode] = useState(() => readMagnetPlayPreference('site-nav'));
   const [customizerOpen, setCustomizerOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [historyNavExpanded, setHistoryNavExpanded] = useState(false);
   const profileReview = useProfileReview();
   const [inventoryCount, setInventoryCount] = useState(readInventoryCount);
   const [navSettings, setNavSettings] = useState(readNavSettings);
@@ -177,6 +178,7 @@ function AppShellContent() {
 
   useEffect(() => {
     setMenuOpen(false);
+    setHistoryNavExpanded(false);
   }, [pathname]);
 
   useEffect(() => {
@@ -390,7 +392,7 @@ function AppShellContent() {
   });
 
   return (
-    <div className={`${styles.app} ${fullBleedMobile ? styles.compactMobileFlow : ''} ${wheelRoute ? styles.wheelApp : ''}`}>
+    <div className={`${styles.app} ${fullBleedMobile ? styles.compactMobileFlow : ''} ${wheelRoute ? styles.wheelApp : ''} ${journalMobile ? styles.historyShell : ''}`}>
       <ScrollAndFocusManager />
       <JournalAutoBackup />
       <a className="skip-link" href="#main-content">Skip to content</a>
@@ -400,7 +402,14 @@ function AppShellContent() {
           <img src={assetPath('icons/favicon-16x16.png')} width="16" height="16" alt="" />
           {presentation.documentTitle}
         </div>
-        <div ref={navBoardWrapperRef} className={styles.navBoardWrapper}>
+        {journalMobile && <div className={styles.historyNavBar}>
+          <button type="button" aria-label="Open menu" aria-expanded={menuOpen} aria-controls="app-menu" onClick={() => setMenuOpen(true)}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
+          <button type="button" aria-expanded={historyNavExpanded} aria-controls="history-nav-board" onClick={() => setHistoryNavExpanded(value => !value)}>{historyNavExpanded ? 'Hide magnets' : 'Navigation magnets'}</button>
+          {navSettings.customizer && <button type="button" aria-label="Customizer" onClick={openCustomizer}>+</button>}
+        </div>}
+        <div ref={navBoardWrapperRef} id={journalMobile ? 'history-nav-board' : undefined} className={`${styles.navBoardWrapper} ${journalMobile && !historyNavExpanded ? styles.historyNavCollapsed : ''}`}>
           <MagnetBoard
             items={navItems}
             playMode={navPlayMode}

@@ -99,7 +99,7 @@ for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 
       const chart = page.getByTestId('history-chart');
       const chartBox = await chart.boundingBox();
       const periodBox = await page.getByLabel('Period', { exact: true }).boundingBox();
-      expect(chartBox && periodBox && chartBox.y < periodBox.y).toBe(true);
+      expect(chartBox && periodBox && chartBox.y > periodBox.y).toBe(true);
       await expect(chart).toContainText('Arousal');
       const lines = chart.getByTestId('history-series-line');
       await expect(lines).toHaveCount(2);
@@ -123,18 +123,25 @@ for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 
       await expect(journal).toBeVisible();
       await journal.getByRole('button', { name: 'Close full screen journal' }).click();
       await page.getByRole('button', { name: 'Back to all days' }).click();
+      await page.getByRole('button', { name: 'History settings' }).click();
       await page.getByText('Focus & compare', { exact: true }).click();
       await page.getByLabel('Compare with the previous equal-length period').check();
       await expect(page.getByLabel('Period comparison')).toContainText('Previous');
+      await page.getByRole('button', { name: 'Close History settings' }).click();
       await page.getByLabel('History measure').selectOption('frequency');
+      await page.getByText('Focus & compare', { exact: true }).click();
       await page.getByLabel('Graph feeling').selectOption('Relieved');
       await page.getByLabel('Tag', { exact: true }).selectOption('work');
+      await page.getByRole('button', { name: 'Close History settings' }).click();
       await chart.getByRole('button', { name: /^Relieved: 100%/ }).first().click();
       await expect(page.getByLabel('Entries on selected day')).toBeVisible();
       await page.getByLabel('Entries on selected day').getByRole('button', { name: /Open journal page/ }).first().click();
       await journal.getByRole('button', { name: 'Close full screen journal' }).click();
       await expect(page.getByLabel('History measure')).toHaveValue('frequency');
+      await page.getByRole('button', { name: 'History settings' }).click();
+      await page.getByText('Focus & compare', { exact: true }).click();
       await expect(page.getByLabel('Tag', { exact: true })).toHaveValue('work');
+      await page.getByRole('button', { name: 'Close History settings' }).click();
       await page.reload();
       await expect(page.getByLabel('History measure')).toHaveValue('frequency');
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
@@ -181,8 +188,10 @@ test('daily badges include unrated pages and selecting a day preserves history f
   });
   await page.reload();
   await page.getByLabel('Period', { exact: true }).selectOption('7');
-  await page.getByText('Focus & compare', { exact: true }).click();
+  await page.getByRole('button', { name: 'History settings' }).click();
+      await page.getByText('Focus & compare', { exact: true }).click();
   await page.getByLabel('Tag', { exact: true }).selectOption('work');
+  await page.getByRole('button', { name: 'Close History settings' }).click();
   const chart = page.getByTestId('history-chart');
   await expect(chart.getByRole('button', { name: `2 journal entries on ${day}. View day` })).toBeVisible();
   await chart.getByRole('button', { name: `2 journal entries on ${day}. View day` }).click();
@@ -190,11 +199,16 @@ test('daily badges include unrated pages and selecting a day preserves history f
   await expect(dayEntries.getByRole('button', { name: /Open journal page/ })).toHaveCount(2);
   await expect(dayEntries).toContainText('Second reflection without ratings');
   await expect(chart.getByRole('button', { name: /^Pleasantness: \+3,/ })).toHaveCount(1);
+  await page.getByRole('button', { name: 'History settings' }).click();
   await expect(page.getByLabel('Start date')).toHaveValue(day);
   await expect(page.getByLabel('End date')).toHaveValue(day);
+  await page.getByRole('button', { name: 'Close History settings' }).click();
   await page.getByRole('button', { name: 'Back to all days' }).click();
   await expect(page.getByLabel('Period', { exact: true })).toHaveValue('7');
+  await page.getByRole('button', { name: 'History settings' }).click();
+  await page.getByText('Focus & compare', { exact: true }).click();
   await expect(page.getByLabel('Tag', { exact: true })).toHaveValue('work');
+  await page.getByRole('button', { name: 'Close History settings' }).click();
   await expect(page.getByLabel('Entries on selected day')).toHaveCount(0);
 });
 
@@ -202,7 +216,7 @@ test('mobile history displays dated entry counts and allows drag and zoom withou
   await page.setViewportSize({ width: 390, height: 844 });
   await seed(page); await page.goto('/inventory/journal');
   const chart = page.getByTestId('history-chart');
-  const dated = chart.getByText(/ · 2 entries/);
+  const dated = chart.getByRole('button', { name: /2 journal entries on .* View day/ });
   await expect(dated).toBeVisible();
   // The count must belong to the entries' actual local date, even when the
   // date label must move left to stay inside a narrow mobile SVG.
@@ -212,8 +226,7 @@ test('mobile history displays dated entry counts and allows drag and zoom withou
     const two = (value: number) => String(value).padStart(2, '0');
     return `${recorded.getFullYear()}-${two(recorded.getMonth() + 1)}-${two(recorded.getDate())}`;
   });
-  const labelDate = await page.evaluate((day) => new Date(`${day}T12:00:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }), realDay);
-  await expect(chart.getByText(`${labelDate} · 2 entries`, { exact: true })).toBeVisible();
+  await expect(chart.getByRole('button', { name: `2 journal entries on ${realDay}. View day` })).toBeVisible();
   const guide = chart.locator(`[data-testid="history-day-guide"][data-day="${realDay}"]`);
   await expect(guide).toHaveCount(1);
   const guideX = Number(await guide.getAttribute('data-anchor-x'));
@@ -255,8 +268,8 @@ test('mobile history displays dated entry counts and allows drag and zoom withou
   await page.getByRole('button', { name: 'Zoom in' }).click();
   await expect(page.getByRole('button', { name: 'Reset zoom' })).toBeVisible();
   await page.getByRole('button', { name: 'Reset zoom' }).click();
-  await expect(page.getByLabel('Period', { exact: true })).toHaveValue('30');
-  await expect(chart.getByText(/ · 2 entries/)).toBeVisible();
+  await expect(page.getByLabel('Period', { exact: true })).toHaveValue('all');
+  await expect(chart.getByRole('button', { name: /2 journal entries on .* View day/ })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
 });
 
@@ -302,6 +315,7 @@ test('supplementary Journal History cards keep native fields inside their mobile
   for (const width of [320, 390, 430]) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto('/inventory/journal');
+    await page.getByRole('button', { name: 'History settings' }).click();
     const context = page.locator('details').filter({ has: page.getByText('Context notes', { exact: true }) });
     await context.locator('summary').click();
     await expect(context).toHaveAttribute('open', '');
@@ -330,6 +344,7 @@ test('supplementary Journal History cards keep native fields inside their mobile
 
 test('context notes and export respect the visible period and exclude reflections until opted in', async ({ page }) => {
   await seed(page); await page.goto('/inventory/journal');
+  await page.getByRole('button', { name: 'History settings' }).click();
   await page.getByText('Context notes', { exact: true }).click();
   await page.getByLabel('Context note', { exact: true }).fill('A session to remember');
   await page.getByRole('button', { name: 'Add note', exact: true }).click();
@@ -433,4 +448,18 @@ test('History and journal inherit every preset, stay within a narrow phone, and 
     expect(await journal.evaluate((dialog) => dialog.scrollWidth <= dialog.clientWidth + 1)).toBe(true);
     await page.keyboard.press('Escape'); await expect(journal).toHaveCount(0);
   }
+});
+
+test('History fits old records and keeps tools off the initial mobile screen', async ({ page }) => {
+  await page.setViewportSize({ width: 393, height: 852 });
+  await seed(page); await page.goto('/inventory/journal');
+  await expect(page.getByLabel('Period', { exact: true })).toHaveValue('all');
+  await expect(page.getByTestId('history-chart').getByRole('button', { name: /^Pleasantness: 0,/ })).toBeVisible();
+  await expect(page.getByLabel('Selected day summary')).toBeVisible();
+  await expect(page.getByLabel('Period summary')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Print / export' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'History settings' }).click();
+  await expect(page.getByLabel('Period summary')).toBeVisible();
+  await page.getByRole('button', { name: 'Close History settings' }).click();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
 });

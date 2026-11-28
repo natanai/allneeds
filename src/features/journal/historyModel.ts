@@ -34,7 +34,7 @@ export function defaultHistorySettings(entries: JournalRecord[], now = new Date(
   }));
   const common = [...counts.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))[0]?.name;
   return { metric: 'mood', feelings: common ? [common] : [],
-    period: '30', from: dateKey(addDays(new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime(), -29)), to: dateKey(now),
+    period: 'all', from: dateKey(addDays(new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime(), -29)), to: dateKey(now),
     grouping: 'day', query: '', feelingFilter: '', need: '', tag: '', minIntensity: 1, maxIntensity: 10, comparison: false, showAnnotations: true, sort: 'newest' };
 }
 export function historyWindow(settings: HistorySettings, entries: JournalRecord[], now = new Date()): DateWindow {
@@ -45,10 +45,14 @@ export function historyWindow(settings: HistorySettings, entries: JournalRecord[
     start = parseDay(settings.from) ?? start;
     end = addDays(parseDay(settings.to) ?? today, 1);
     if (end <= start) end = addDays(start, 1);
+  } else if (settings.period === 'all' && !entries.length) {
+    start = today;
   } else if (settings.period === 'all' && entries.length) {
     const dates = entries.map((entry) => Date.parse(journalDate(entry))).filter(Number.isFinite);
-    start = parseDay(dateKey(Math.min(...dates))) ?? start;
-    end = addDays(parseDay(dateKey(Math.max(...dates, today))) ?? today, 1);
+    if (dates.length) {
+      start = parseDay(dateKey(Math.min(...dates))) ?? start;
+      end = addDays(parseDay(dateKey(Math.max(...dates))) ?? today, 1);
+    }
   }
   return { start, end, days: calendarDay(end) - calendarDay(start) };
 }

@@ -145,3 +145,38 @@
   .printReport .chart { break-inside: avoid; }
   .printReport article { break-inside: avoid; }
 }
+
+/* Graph-first History: controls and supporting content no longer consume the plot. */
+.graphCard { gap: .4rem; padding: .35rem 0; background: transparent; border: 0; box-shadow: none; }
+.chartToolbar { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .35rem; align-items: center; }
+.chartToolbar .controls { grid-template-columns: minmax(0, .85fr) minmax(0, 1.45fr); gap: .3rem; }
+.chartToolbar select { font-size: 16px; font-weight: 500; padding-inline: .35rem; min-height: var(--control-min); }
+.toolsButton { position: relative; width: var(--control-min); display: grid; place-items: center; padding: 0 !important; }
+.toolsButton svg { width: 1.2rem; height: 1.2rem; }
+.toolsButton span { position: absolute; top: 0; right: 0; font-size: .65rem; }
+.visibleDates { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .15rem .4rem; color: var(--quiet-secondary); font-size: var(--text-xs); }
+.legend { justify-content: center; gap: .3rem .75rem; font-size: var(--text-xs); }
+.selectedCursor { stroke: var(--outline); stroke-opacity: .4; stroke-width: 1; stroke-dasharray: 3 4; pointer-events: none; }
+.densityBar { fill: var(--secondary); opacity: .55; }
+.series[data-series='1'] { stroke: var(--secondary); fill: var(--secondary); }
+.legend i[data-series='1'] { color: var(--secondary); }
+.dayPreview { display: grid; gap: .35rem; border-top: 1px solid var(--rule); padding-top: .35rem; }
+.workspace .dayPreviewAction { display: flex; align-items: center; justify-content: space-between; gap: .5rem; text-align: start; padding: .25rem 0; border: 0; background: transparent; color: var(--quiet-ink); }
+.dayPreviewAction small { display: block; font-weight: 400; font-size: var(--text-xs); }
+.dayPreviewAction > span:last-child { font-size: 1.5rem; }
+.previewScores { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
+.previewScores > span { display: grid; gap: .05rem; }
+.previewScores small { font-size: var(--text-xs); color: var(--quiet-secondary); }
+.previewScores strong { font-size: var(--text-lg); font-variant-numeric: tabular-nums; }
+.previewWords { display: flex; flex-wrap: wrap; gap: .25rem; }
+.previewWords > span { padding: .12rem .35rem; background: var(--nav-stock); color: var(--nav-stock-ink); border: 1px solid var(--outline); border-radius: var(--print-radius); font-family: var(--font-magnet); font-size: var(--text-sm); }
+.quickTimeline { display: flex; justify-content: center; gap: .3rem; flex-wrap: wrap; }
+.quickTimeline button { min-width: var(--control-min); font-size: var(--text-sm); padding: .1rem .5rem; }
+.emptyHint { margin: 0; color: var(--quiet-secondary); font-size: var(--text-sm); text-align: center; }
+@media (max-width: 640px) {
+  .graphCard { width: 100%; margin: 0; padding: .25rem 0; }
+  .graphCard > :not(.chart) { margin-inline: 0; }
+  .chartToolbar .controls { grid-template-columns: minmax(0, .85fr) minmax(0, 1.45fr); }
+  .chartToolbar select { font-size: 16px; }
+  .workspace :is(select, input:not([type='checkbox'])) { font-size: 16px; }
+}

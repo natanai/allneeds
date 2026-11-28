@@ -10,6 +10,16 @@ describe('emotional history semantics', () => {
     expect(defaultHistorySettings([entry('b', '2026-10-01', -2)]).metric).toBe('mood');
     expect(defaultHistorySettings([]).metric).toBe('mood');
   });
+  it('fits all history to the recorded local dates rather than today', () => {
+    const records = [entry('old', '2026-10-01', -1), entry('recent', '2026-10-04', 2)];
+    const now = new Date(2026, 11, 1);
+    expect(defaultHistorySettings(records, now).period).toBe('all');
+    expect(historyWindow(defaultHistorySettings(records, now), records, now)).toMatchObject({
+      start: parseDay('2026-10-01'), end: parseDay('2026-10-05'), days: 4,
+    });
+    expect(historyWindow(defaultHistorySettings(records.slice(0, 1), now), records.slice(0, 1), now).days).toBe(1);
+    expect(historyWindow(defaultHistorySettings([], now), [], now).days).toBe(1);
+  });
   it('keeps neutral scores and connects recorded points across unscored or missing days', () => {
     const records = [entry('a', '2026-10-01', 0), { ...entry('b', '2026-10-02'), mood: { kind: 'mixed' as const } }, entry('c', '2026-10-03', -2), entry('d', '2026-10-05', 4)];
     const settings = defaultHistorySettings(records);
