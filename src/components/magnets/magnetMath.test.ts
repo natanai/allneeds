@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  clearMagnetObstacle,
   getAabbCollision,
   getMagnetTilt,
   limitVector,
@@ -14,6 +15,16 @@ import {
 } from './magnetMath';
 
 describe('magnet math', () => {
+  it('clears the switch while preserving a settled word immediately below it', () => {
+    const switchBounds = { x: 150, y: 0, width: 50, height: 44 };
+    const settled = { id: 'settled', x: 130, y: 45, width: 70, height: 44 };
+    const blocked = { id: 'blocked', x: 120, y: 10, width: 60, height: 44 };
+    const result = clearMagnetObstacle([blocked, settled], switchBounds, 200, 100);
+    expect(result?.[0]).toEqual({ ...blocked, x: 90, y: 1 });
+    expect(result?.[1]).toBe(settled);
+    expect(clearMagnetObstacle([blocked], switchBounds, 60, 30)).toBeNull();
+  });
+
   it('keeps a magnet identity deterministic across renders', () => {
     expect(stableHash('calm')).toBe(stableHash('calm'));
     expect(getMagnetTilt('calm')).toBe(getMagnetTilt('calm'));

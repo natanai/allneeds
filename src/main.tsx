@@ -13,10 +13,15 @@ import { applyThemeToRoot, readTheme, THEME_CHANGED_EVENT, THEME_KEY } from './f
 import './styles/fonts.css';
 import './styles/tokens.css';
 import './styles/global.css';
+import './styles/windowControls.css';
 
 const applyStoredTheme = () => applyThemeToRoot(readTheme());
 applyStoredTheme();
-window.addEventListener(THEME_CHANGED_EVENT, applyStoredTheme);
+// writeTheme applies locally, including when browser storage is unavailable.
+// A profile import can also announce a change without a payload.
+window.addEventListener(THEME_CHANGED_EVENT, event => {
+  if (!(event instanceof CustomEvent) || !event.detail) applyStoredTheme();
+});
 window.addEventListener('storage', (event) => {
   if (!event.key || event.key === THEME_KEY) applyStoredTheme();
 });

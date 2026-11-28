@@ -95,7 +95,7 @@ export function OverlayShell({
           onLostPointerCapture={resetDrag}
         >
           {variant === 'sheet' ? <div className={styles.handle} aria-hidden="true" /> : null}
-          <header className={styles.header}>
+          <header className={styles.header} data-window-caption>
             <h2 id={headingId}>{title}</h2>
             <button type="button" className={styles.close} onClick={onClose} aria-label={closeLabel} {...(closeInitialFocus ? { 'data-dialog-initial-focus': true } : {})}>×</button>
           </header>

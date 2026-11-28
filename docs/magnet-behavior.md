@@ -47,6 +47,7 @@ There is deliberately **no special held-neighbor velocity cap**. Normal engine d
 - Pickup position and pickup scale belong in one CSS transform chain. Current content-magnet pickup is a `-12px` lift and `1.065` scale with increased z-index/shadow. Do **not** reintroduce a separate CSS individual `scale:` property on an already translated magnet; that previously scaled the translation itself and caused deep-page magnets to jump vertically.
 - Current transform order is position translation → wobble translation → rotation → scale. Preserve the fact that scaling does not alter board coordinates.
 - Direct drag samples release velocity, then fling/release uses a `0.85` release scale, `780px/s` maximum release speed, and `7px/s` dead zone.
+- Preserve the native tap on touch down. A drag claims pointer capture after crossing the movement threshold, so Safari can activate an ordinary word or navigation button on a stationary tap.
 - A moved magnet suppresses its activation click for `320ms` so a drag does not accidentally navigate/activate the underlying link/button.
 
 ## Pressure propagation while held
@@ -57,7 +58,7 @@ The held-pressure effect is continuous, not a one-time shove.
 2. Apply outward acceleration from the held magnet toward the resting magnet. Faster approach increases the force modestly.
 3. Keep the held magnet pointer-attached; resting magnets yield to it rather than pushing it off the pointer.
 4. Continue normal resting-resting surface coupling and hard AABB collision response during the hold.
-5. Let those contacts propagate the disturbance through the board, so a packed group can ripple beyond the immediate neighbor.
+5. Let those contacts propagate the disturbance through the board, so more than the immediate neighbor can move in a packed group.
 6. Let normal damping, mass, edge restitution, and collision restitution settle the board naturally.
 
 The board should therefore feel like one small physics engine. A tightly packed arrangement is not a reason for the effect to disappear; packed magnets should transmit the disturbance.
@@ -76,7 +77,7 @@ Empty board space is also an interaction surface.
 - An unpressed pointer can create a mild local surface influence; this is secondary to direct manipulation.
 - Device tilt may bias resting magnet velocity when supported.
 - Resting magnets collide physically with each other and board edges.
-- Collision/release energy can produce wobble and visible surface ripple feedback.
+- Collision and release can move the physical magnets. The board finish stays still during taps, dragging, and collisions in every preset.
 - Releasing a moved magnet emits a physical drop wave whose strength is related to release speed. This is distinct from the continuous held-pressure field and should remain so.
 - Reduced-motion preference may remove decorative animation, but it must not silently break the core direct-manipulation semantics.
 
@@ -97,12 +98,14 @@ Canonical visual implementation: `src/components/magnets/MagnetBoard.module.css`
 - Magnets remain hidden until the board has valid measured geometry (`data-ready=true`). Users should not see magnets animate outward from the top-left during initial load.
 - Layout measurement and packing happen at the component/lifecycle source; do not patch first paint with runtime-injected CSS.
 - Saved magnet layouts are viewport-class specific. Compact/mobile and wide/desktop coordinates remain independent.
-- Saved positions restore inside the current board bounds. Navigation also persists/restores its visual order where applicable.
+- Play restores positions all the way to the board edge. Packing uses an inset. A width change restores the matching coordinates before physics resumes and discards impulses from the previous layout. Navigation also restores its visual order.
 - Turning off an optional navigation magnet must not erase its saved compact/wide coordinates or its place in the order. Hidden magnets are not part of physics/layout measurement but keep their last persisted positions for when enabled again; any restored position is still clamped to the live board bounds.
 - Semantic/presentation changes such as active route, ARIA state, menu state, or callback identity must not repack navigation when geometry did not change.
+- In the thin word strip shape, transparent space around a word is part of its physical button. Board measurement uses the full hit target. A font or preset change can resize ordinary and compound magnets; coalesce those size notifications on the next frame, after the browser delivers them. First layout remains synchronous when fonts are ready.
+- The complete Feeling symbol can print beside the word or span the face. The shared Need renderer applies approved artwork by Need slug on every board. Word backing, printed stock, illustration strength, typeface, weight, case, and strip geometry are editable separately. Compact Words rating strips retain their reserved slider and action spaces.
 - Long need labels must remain inside the board and may wrap; do not restore global `white-space: nowrap` behavior that lets a long need overflow its container.
 - Magnets with action/detail text or role badges cap their minimum width at the available surface width. Their label, icon and role badge can wrap onto separate rows as text grows; badges must not cover the detail text or disappear to make the magnet fit. Layout measures that resulting geometry normally.
-- Initial packing measures the physics control's live bounds. A first magnet too wide to share that row starts below the control, and a wrapped row clears its full measured height. If a restored layout intersects the control, use the board's packed placements together so recovery cannot stack a repaired magnet on another restored magnet. Valid saved layouts retain their positions. This preserves the control when text enlargement changes its size, without changing forces or direct manipulation.
+- Initial packing measures the physics control's live bounds. A first magnet too wide to share that row starts below the control, and a wrapped row clears its full measured height. In Play, a saved word that intersects the switch moves into the nearest free space. Other saved words keep their positions. A board with insufficient space or a rest layout obstructing the switch uses its measured packing.
 
 ## Accessibility and gesture ownership
 

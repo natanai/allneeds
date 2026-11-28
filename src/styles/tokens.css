@@ -1,5 +1,5 @@
 :root,
-[data-theme-appearance='standard'] {
+[data-theme-canvas] {
   color-scheme: light;
   --primary: #74569b;
   --quiet: #ede4ff;
@@ -21,20 +21,25 @@
   --chip-bg: color-mix(in srgb, var(--surface-raised) 86%, var(--selection) 14%);
   --chip-fg: #000000;
   --corner-scale: 1;
-  --radius-xs: calc(var(--corner-scale) * 8px);
-  --radius-sm: calc(var(--corner-scale) * 10px);
-  --radius-md: calc(var(--corner-scale) * 12px);
-  --radius-md-plus: calc(var(--corner-scale) * 14px);
-  --radius-lg: calc(var(--corner-scale) * 16px);
-  --radius-xl: calc(var(--corner-scale) * 18px);
-  --radius-2xl: calc(var(--corner-scale) * 20px);
-  --radius-3xl: calc(var(--corner-scale) * 24px);
-  --radius-4xl: calc(var(--corner-scale) * 26px);
-  /* 24px is fully pill-shaped at the default 44px magnet height while still
-     making the full 0–200% Customizer range visually meaningful. */
-  --radius-pill: calc(var(--corner-scale) * 24px);
+  /* Corners keep their familiar midpoint. The upper half softens edges more
+     gradually so clipped panels have room for controls near their corners. */
+  --surface-curve: min(var(--corner-scale), calc(.65 + var(--corner-scale) * .35));
+  --radius-xs: calc(var(--surface-curve) * 8px);
+  --radius-sm: calc(var(--surface-curve) * 10px);
+  --radius-md: calc(var(--surface-curve) * 12px);
+  --radius-md-plus: calc(var(--surface-curve) * 14px);
+  --radius-lg: calc(var(--surface-curve) * 16px);
+  --radius-xl: calc(var(--surface-curve) * 18px);
+  --radius-2xl: calc(var(--surface-curve) * 20px);
+  --radius-3xl: calc(var(--surface-curve) * 24px);
+  --radius-4xl: calc(var(--surface-curve) * 26px);
+  --radius-pill: calc(var(--surface-curve) * 24px);
+  --radius-icon-control: calc(var(--corner-scale) * 11px);
+  --radius-board: calc(var(--surface-curve) * 20px);
+  --print-radius: calc(var(--corner-scale) * 4.5px);
   --font-body: 'Atkinson Hyperlegible', 'Trebuchet MS', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-display: 'Manrope', 'Atkinson Hyperlegible', 'Segoe UI', sans-serif;
+  --font-screen-display: 'Manrope', 'Atkinson Hyperlegible', 'Segoe UI', sans-serif;
+  --font-display: var(--font-screen-display);
   --layout-max: 960px;
 
   /* Semantic aliases are available to feature slices that prefer a color namespace. */
@@ -67,19 +72,35 @@
   --shadow-tactile-hover: 0 13px 0 color-mix(in srgb, var(--outline) 28%, transparent);
   --motion-fast: 140ms ease;
 
-  /* Material roles inherit the editable palette; presets can change the material
+  /* Material roles inherit the editable palette; the appearance controls change each material
      without introducing a second set of feature colors. */
-  --html-background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 65%, #000 5%) 0%, color-mix(in srgb, var(--primary) 55%, #fff 20%) 60%, color-mix(in srgb, var(--primary) 45%, #fff 35%) 100%);
-  --body-background: radial-gradient(circle at top left, color-mix(in srgb, var(--quiet) 60%, transparent) 0 30%, transparent 60%), linear-gradient(135deg, color-mix(in srgb, var(--primary) 75%, #000 5%) 0%, color-mix(in srgb, var(--primary) 55%, #fff 20%) 60%, color-mix(in srgb, var(--primary) 45%, #fff 35%) 100%);
-  --board-background: color-mix(in srgb, var(--surface-raised) 85%, transparent);
-  --board-play-background: color-mix(in srgb, var(--selection) 9%, var(--surface-raised) 91%);
-  --board-foreground: var(--text);
+  --html-background: linear-gradient(135deg, color-mix(in srgb, var(--canvas-color, var(--primary)) 65%, #000 5%) 0%, color-mix(in srgb, var(--canvas-color, var(--primary)) 55%, #fff 20%) 60%, color-mix(in srgb, var(--canvas-color, var(--primary)) 45%, #fff 35%) 100%);
+  --body-background: radial-gradient(circle at top left, color-mix(in srgb, var(--quiet) 60%, transparent) 0 30%, transparent 60%), linear-gradient(135deg, color-mix(in srgb, var(--canvas-color, var(--primary)) 75%, #000 5%) 0%, color-mix(in srgb, var(--canvas-color, var(--primary)) 55%, #fff 20%) 60%, color-mix(in srgb, var(--canvas-color, var(--primary)) 45%, #fff 35%) 100%);
+  --board-base: color-mix(in srgb, var(--surface-raised) 85%, transparent);
+  --board-play-base: color-mix(in srgb, var(--selection) 9%, var(--surface-raised) 91%);
+  --board-background: var(--board-base);
+  --board-play-background: var(--board-play-base);
+  --board-foreground: var(--sheet-ink, var(--text));
+  --font-system: 'MS Sans Serif', 'Microsoft Sans Serif', Tahoma, Arial, sans-serif;
+  --font-print: 'Courier New', Courier, monospace;
+  --heading-font: var(--font-display);
+  --word-weight: 700;
+  --printed-stock: initial;
+  --magnet-art-radius: initial;
+  --enamel-sheen: 5%;
   --board-outline: var(--outline);
   --board-border-width: 3px;
-  --board-surface-opacity: 1;
+  --board-edge: var(--resting-board-edge);
+  --board-tint: .07;
+  --overlay-shadow: 0 12px 26px color-mix(in srgb, var(--outline) 25%, transparent);
+  --strip-shadow: drop-shadow(0 2px 0 var(--shadow));
+  --resting-board-edge: inset 0 12px 0 color-mix(in srgb, var(--outline) 14%, transparent);
   --magnet-border-width: 3px;
   --font-magnet: var(--font-body);
-  --font-nav-magnet: var(--font-display);
+  --heading-case: uppercase;
+  --heading-spacing: .06em;
+  --rule: color-mix(in srgb, var(--outline) 32%, var(--quiet));
+  --font-nav-magnet: var(--font-screen-display);
   --nav-magnet-weight: 500;
   --nav-magnet-spacing: .08em;
   --nav-magnet-case: uppercase;
@@ -91,59 +112,84 @@
   --magnet-text-shadow: 0 1px 0 color-mix(in srgb, var(--surface-raised) 80%, transparent);
   --magnet-focus: color-mix(in srgb, var(--outline) 34%, transparent);
   --feeling-art-opacity: .9;
-  --feeling-art-filter: none;
+  --illustration-filter: none;
   --feature-role-share: 58%;
   --sheet-border-wide: 4px;
   --sheet-border-compact: 3px;
   --sheet-shadow: 0 26px 0 var(--shadow);
   --paper-grain: none;
-  --editor-placeholder: color-mix(in srgb, var(--secondary) 50%, transparent);
-  --field-placeholder: color-mix(in srgb, var(--secondary) 58%, transparent);
-  --journal-route-background: transparent;
+  --field-placeholder: var(--secondary);
   --physics-off: color-mix(in srgb, var(--outline) 42%, transparent);
   --physics-on: color-mix(in srgb, var(--positive) 55%, transparent);
   --physics-thumb: color-mix(in srgb, var(--surface-raised) 88%, transparent);
   --physics-target: 0px;
 }
 
-[data-theme-appearance='refrigerator'] {
-  --html-background: radial-gradient(ellipse at 18% 0%, color-mix(in srgb, var(--quiet) 7%, transparent), transparent 62%), linear-gradient(112deg, var(--primary), color-mix(in srgb, var(--primary) 88%, var(--outline)) 60%, var(--primary));
+/* One stationary reflection behind the paper and controls. The transparent
+   tail fades into the board color on long lists, without repeating the image. */
+:where(
+  [data-theme-enamel='on'] [data-enamel-surface='board'],
+  [data-theme-enamel='on'][data-theme-mount='board'] [data-enamel-surface='home'],
+  [data-theme-enamel='on'][data-theme-menu='print'][data-theme-caption='off'] header[data-window-caption],
+  [data-theme-enamel='on'][data-theme-layout='ruled'] [data-enamel-surface='ruled']
+) {
+  position: relative;
+  isolation: isolate;
+
+  &::before {
+    --reflection-height: clamp(24rem, 74vw, 48rem);
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: min(100%, var(--reflection-height));
+    z-index: -1;
+    pointer-events: none;
+    border-radius: inherit;
+    background: url('../assets/enamel-reflection.webp') center var(--enamel-position, top) / 100% var(--reflection-height) no-repeat;
+    opacity: var(--enamel-opacity);
+  }
+}
+
+[data-theme-canvas='solid'] {
+  --html-background: var(--canvas-color, var(--quiet));
   --body-background: var(--html-background);
-  --board-background: radial-gradient(ellipse at 22% 12%, color-mix(in srgb, var(--quiet) 5%, transparent), transparent 65%), var(--primary);
-  --board-play-background: var(--board-background);
-  --board-foreground: var(--primary-fg);
-  --board-outline: color-mix(in srgb, var(--quiet) 24%, var(--primary));
-  --board-border-width: 1px;
-  --board-surface-opacity: .15;
-  --magnet-border-width: 1px;
-  --font-magnet: 'Courier New', Courier, monospace;
-  --font-nav-magnet: var(--font-magnet);
-  --nav-magnet-weight: 700;
-  --nav-magnet-spacing: 0em;
-  --nav-magnet-case: none;
-  --nav-shadow-depth: 2px;
-  --nav-active-depth: 2px;
-  --nav-active-hover-depth: 3px;
-  --nav-active-held-depth: 4px;
-  --magnet-label-surface: var(--quiet);
-  --magnet-text-shadow: none;
-  --magnet-focus: var(--board-foreground);
-  --feeling-art-opacity: .12;
-  --feeling-art-filter: grayscale(1);
-  --feature-role-share: 24%;
-  --sheet-border-wide: 1px;
-  --sheet-border-compact: 1px;
-  --sheet-shadow: 0 5px 20px color-mix(in srgb, var(--outline) 38%, transparent);
-  --shadow-small: 0 2px 3px color-mix(in srgb, var(--outline) 20%, transparent);
-  --shadow-medium: 0 3px 5px color-mix(in srgb, var(--outline) 28%, transparent);
-  --shadow-tactile: 0 2px 2px color-mix(in srgb, var(--outline) 48%, transparent);
-  --shadow-tactile-hover: 0 4px 6px color-mix(in srgb, var(--outline) 45%, transparent);
-  --paper-grain: linear-gradient(106deg, color-mix(in srgb, var(--outline) 2%, transparent), transparent 42%, color-mix(in srgb, var(--outline) 1%, transparent));
-  --editor-placeholder: var(--secondary);
-  --field-placeholder: var(--secondary);
-  --journal-route-background: var(--quiet);
+  --trail-ink: var(--canvas-ink);
+}
+
+[data-theme-canvas='enamel'] {
+  --trail-ink: var(--canvas-ink);
+  --html-background: radial-gradient(ellipse at 18% 0%, color-mix(in srgb, var(--quiet) 7%, transparent), transparent 62%), linear-gradient(112deg, var(--canvas-color, var(--primary)), color-mix(in srgb, var(--canvas-color, var(--primary)) 88%, var(--outline)) 60%, var(--canvas-color, var(--primary)));
+  --body-background: var(--html-background);
+}
+
+[data-theme-switch='print'] {
+  --physics-off: color-mix(in srgb, var(--primary-fg) 50%, var(--primary));
+  --physics-on: var(--positive);
+  --physics-thumb: var(--quiet-ink);
+  --physics-target: var(--control-min);
+}
+
+[data-theme-switch='enamel'] {
   --physics-off: color-mix(in srgb, var(--quiet) 40%, var(--primary));
   --physics-on: color-mix(in srgb, var(--quiet) 70%, var(--primary));
   --physics-thumb: var(--primary);
   --physics-target: var(--control-min);
 }
+
+[data-theme-type='mono'] { --font-magnet: var(--font-print); }
+[data-theme-navtype='mono'] { --font-nav-magnet: var(--font-print); }
+[data-theme-navcase='lower'] { --nav-magnet-case: lowercase; }
+[data-theme-navcase='original'] { --nav-magnet-case: none; }
+[data-theme-headings='print'] { --heading-font: var(--font-print); }
+[data-theme-stock='paper'] { --printed-stock: var(--stock-color); }
+
+[data-theme-titles='natural'] {
+  --heading-case: none;
+  --heading-spacing: normal;
+}
+
+[data-theme-bodytype='system'] { --font-body: var(--font-system); }
+[data-theme-bodytype='mono'] { --font-body: var(--font-print); }
+[data-theme-type='system'] { --font-magnet: var(--font-system); }
+[data-theme-navtype='system'] { --font-nav-magnet: var(--font-system); }
+[data-theme-headings='system'] { --heading-font: var(--font-system); --font-display: var(--font-system); }

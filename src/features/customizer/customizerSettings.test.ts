@@ -1,18 +1,21 @@
+import { resolveThemePresetName, themePresets } from './themePresets';
 import { describe, expect, it } from 'vitest';
 
 import {
+  classicTheme,
   defaultNavSettings,
   defaultTheme,
   NAV_SETTINGS_KEY,
   palettes,
+  paperPreset,
   readNavSettings,
   readTheme,
   synchronizeCustomizerMirrors,
   THEME_KEY,
   themeCssValues,
   themeRoleMetadata,
-  themeAppearance,
 } from './customizerSettings';
+import { classicOptions, paperOptions, previousPaperOptions, previousRefrigeratorOptions, refrigeratorOptions } from './appearanceOptions';
 import refrigeratorTheme from './refrigeratorTheme.json' with { type: 'json' };
 
 function memoryStorage(initial: Record<string, string> = {}) {
@@ -25,6 +28,58 @@ function memoryStorage(initial: Record<string, string> = {}) {
 }
 
 describe('saved customizer settings', () => {
+  it('starts in paper and preserves the material of saved Default and custom themes', () => {
+    expect(readTheme(null, null)).toEqual({
+      values: paperPreset.values, roundness: paperPreset.roundness, options: paperOptions, savedPresets: [], preset: 'Default', updatedAt: 0,
+    });
+    const stored = (record: object) => memoryStorage({ [THEME_KEY]: JSON.stringify(record) });
+    expect(readTheme(stored({ preset: 'Default', values: classicTheme, roundness: 100, updatedAt: 7 }), null))
+      .toEqual({ values: classicTheme, roundness: 100, preset: 'Classic', updatedAt: 7, options: classicOptions, savedPresets: [] });
+    expect(readTheme(stored({ preset: '', appearance: 'paper', values: { primary: '#234' }, roundness: 143, updatedAt: 8 }), null))
+      .toEqual({ values: { ...defaultTheme, primary: '#223344' }, roundness: 143, preset: '', options: previousPaperOptions, savedPresets: [], updatedAt: 8 });
+  });
+  it('updates only a complete named legacy recipe and migrates independent settings in its saved library', () => {
+    const old = { ...classicOptions, board: 'light', chrome: 'light', finish: 'flat', gloss: 5, tint: 'full' };
+    const options = Object.fromEntries(Object.entries(old).filter(([key]) => !['sheen', 'relief'].includes(key)));
+    const pixel = themePresets.find(preset => preset.name === 'Pixel Art')!;
+    const edited = { ...options, finish: 'brushed', gloss: 11, edges: 'fine', stock: 'paper' };
+    const saved = { name: 'Saved mix', values: pixel.values, roundness: 0, options: edited };
+    const read = (active: object) => readTheme(memoryStorage({ [THEME_KEY]: JSON.stringify({
+      preset: pixel.name, values: pixel.values, roundness: 0, options: active, savedPresets: [saved], updatedAt: 42,
+    }) }), null);
+    expect(read(options).options).toEqual(pixel.options);
+    expect(read(edited).options).toMatchObject({ board: 'paper', sheen: -11, edges: 1, relief: 0, stock: 'paper' });
+    expect(read(options).savedPresets[0]?.options).toEqual(read(edited).options);
+    expect(read(edited).updatedAt).toBe(42);
+  });
+
+  it('refreshes an original Matrix palette and preserves an edited or personally named copy', () => {
+    const old = {
+      primary: '#0B3D1F', quiet: '#D8FFD8', text: '#061A0B', secondary: '#164D24',
+      action: '#39FF14', positive: '#7CFF6B', attention: '#C6FF00', selection: '#A8FFCF', outline: '#031007',
+    };
+    const current = themePresets.find(preset => preset.name === 'Matrix')!;
+    const stored = (name: string, values: typeof old) => readTheme(memoryStorage({ [THEME_KEY]: JSON.stringify({
+      preset: name, values, roundness: 0, updatedAt: 18,
+    }) }), null);
+    expect(stored('Matrix', old)).toMatchObject({ values: current.values, options: current.options });
+    const edited = { ...old, action: '#AABBAA' };
+    expect(stored('Matrix', edited)).toMatchObject({ values: edited, options: classicOptions, updatedAt: 18 });
+    expect(stored('My saved green', old)).toMatchObject({ values: old, options: classicOptions });
+  });
+
+  it('keeps a personal Win95 preset when the built-in takes that name', () => {
+    const original = { name: 'Win95', roundness: 21, values: defaultTheme, options: previousPaperOptions };
+    const other = { ...original, name: 'Win95 (personal)', roundness: 75 };
+    const current = readTheme(memoryStorage({ [THEME_KEY]: JSON.stringify({
+      ...original, preset: original.name, savedPresets: [original, other],
+    }) }), null);
+    expect(current.savedPresets.map(preset => [preset.name, preset.roundness])).toEqual([
+      ['Win95 (personal 2)', 21], ['Win95 (personal)', 75],
+    ]);
+    expect(resolveThemePresetName(current)).toBe('Win95 (personal 2)');
+  });
+
   it('uses the newest valid local or session theme mirror', () => {
     const local = memoryStorage({
       [THEME_KEY]: JSON.stringify({ values: { primary: '#111111' }, roundness: 80, preset: 'Older', updatedAt: 10 }),
@@ -39,8 +94,8 @@ describe('saved customizer settings', () => {
     });
 
     expect(readTheme(local, session)).toEqual({
-      values: { ...defaultTheme, primary: '#AABBCC' },
-      roundness: 200,
+      values: { ...classicTheme, primary: '#AABBCC' },
+      roundness: 200, options: classicOptions, savedPresets: [],
       preset: 'Newest',
       updatedAt: 20,
     });
@@ -53,7 +108,7 @@ describe('saved customizer settings', () => {
     const session = memoryStorage({ [THEME_KEY]: '{broken json' });
 
     expect(readTheme(local, session)).toMatchObject({
-      values: { ...defaultTheme, attention: '#123456' },
+      values: { ...classicTheme, attention: '#123456' },
       roundness: 50,
       updatedAt: 7,
     });
@@ -91,7 +146,7 @@ describe('saved customizer settings', () => {
     }) });
     expect(readTheme(storage, null)).toEqual({
       values: refrigeratorTheme.values, preset: 'Refrigerator', roundness: 0, updatedAt: 40,
-      appearance: 'refrigerator',
+      options: refrigeratorOptions, savedPresets: [],
     });
   });
 
@@ -103,13 +158,13 @@ describe('saved customizer settings', () => {
     const theme = readTheme(storage, null);
     expect(theme.values).toEqual(values);
     expect(theme.roundness).toBe(150);
-    expect(themeAppearance(theme)).toBe('refrigerator');
+    expect(theme.options).toEqual(previousRefrigeratorOptions);
     expect(themeCssValues(theme)['--surface-raised']).toBe(values.quiet);
 
     const editedOld = { ...refrigeratorTheme.previousValues, action: '#ABCDEF' };
     const old = memoryStorage({ [THEME_KEY]: JSON.stringify({ values: editedOld, preset: 'Refrigerator' }) });
     expect(readTheme(old, null).values).toEqual(editedOld);
-    expect(themeAppearance({ preset: 'Default' })).toBe('standard');
+    expect(readTheme(old, null).options).toEqual(previousRefrigeratorOptions);
   });
 
   it('keeps all palette collections on the same compact nine-role semantic model', () => {
@@ -182,7 +237,7 @@ describe('saved customizer settings', () => {
       '--corner-scale': '1.3',
       '--shadow': `color-mix(in srgb, ${defaultTheme.outline} 55%, transparent)`,
     });
-    expect(Object.keys(light).some((key) => /plum|lavender|ink|rose|mint|gold|sky|peach/i.test(key))).toBe(false);
+    expect(Object.keys(light).some((key) => /^--(?:plum|lavender|ink|inkSoft|rose|mint|gold|sky|peach)$/i.test(key))).toBe(false);
 
     const dark = themeCssValues({ values: { ...defaultTheme, action: '#000000' }, roundness: -20 });
     expect(dark['--btn-fg']).toBe('#FFFFFF');

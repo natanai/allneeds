@@ -47,7 +47,7 @@ export function FauxFeelingDetailPage() {
     to: `/needs/${need.slug}`,
     kind: 'need',
     tone: 'selection',
-    iconUrl: assetPath(`icons/needs/${need.slug}.svg`),
+    needSlug: need.slug,
   })) ?? [], [fauxFeeling]);
 
   if (!fauxFeeling) {

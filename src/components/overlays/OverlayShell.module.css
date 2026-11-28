@@ -4,7 +4,7 @@
   inset: 0;
   display: grid;
   background: color-mix(in srgb, var(--outline) 34%, transparent);
-  backdrop-filter: blur(3px);
+  backdrop-filter: blur(var(--overlay-blur));
 }
 .dialogBackdrop, .alertBackdrop { padding: 1rem; place-items: center; }
 .sheetBackdrop { align-items: end; justify-items: center; }
@@ -21,15 +21,15 @@
   background: var(--surface-raised);
   background-image: var(--paper-grain);
   color: var(--text);
-  box-shadow: 0 18px 40px color-mix(in srgb, var(--outline) 20%, transparent);
+  box-shadow: var(--overlay-shadow);
 }
 .dialog { width: min(34rem, 100%); max-height: min(42rem, calc(100dvh - 2rem)); }
 .alert {
   width: min(24rem, 100%);
   max-height: calc(100dvh - 2rem);
   border-width: 1px;
-  border-radius: .9rem;
-  box-shadow: 0 12px 32px color-mix(in srgb, var(--outline) 24%, transparent);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--overlay-shadow);
 }
 .alert .header { min-height: 0; padding: .9rem 1rem .3rem; border-bottom: 0; }
 .alert .header h2 { font-size: 1.05rem; }
@@ -41,7 +41,7 @@
   padding-bottom: env(safe-area-inset-bottom);
   border-width: 1px 1px 0;
   border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
-  box-shadow: 0 -10px 34px color-mix(in srgb, var(--outline) 18%, transparent);
+  box-shadow: var(--overlay-shadow);
 }
 .fullscreen { width: 100%; height: 100%; border: 0; border-radius: 0; box-shadow: none; }
 .wide { width: min(100%, 64rem); }
@@ -65,7 +65,7 @@
   height: var(--control-min);
   padding: 0;
   border: 1.5px solid var(--outline);
-  border-radius: 50%;
+  border-radius: var(--radius-icon-control);
   background: var(--surface-raised);
   color: var(--text);
   font: 700 1.3rem/1 var(--font-body);
@@ -104,3 +104,7 @@
   .toolbar { padding: .65rem .7rem 0; }
   .body { padding: .65rem .7rem max(.75rem, env(safe-area-inset-bottom)); }
 }
+
+:global([data-theme-menu='print']) .header { background: var(--board-background); color: var(--board-foreground); }
+:global([data-theme-menu='print']) .header .close { color: inherit; background: transparent; border-color: currentColor; }
+:global([data-theme-menu='print']) .header h2 { font-family: var(--heading-font); }

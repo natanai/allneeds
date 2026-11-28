@@ -23,7 +23,7 @@
   font-family: var(--font-display);
   font-size: clamp(1.25rem, calc(var(--text-xs) + 3.6vw), 2.5rem);
   letter-spacing: 0.06em;
-  text-transform: uppercase;
+  text-transform: var(--heading-case);
   text-wrap: balance;
 }
 
@@ -76,7 +76,7 @@
   margin: 0;
   font-size: var(--text-lg);
   letter-spacing: 0.06em;
-  text-transform: uppercase;
+  text-transform: var(--heading-case);
 }
 
 .wheelLink {
@@ -158,3 +158,14 @@
   }
 
 }
+
+.wheelLink { width: auto; height: auto; min-height: var(--control-min); padding-inline: .35rem; gap: .4rem; color: inherit; }
+:global([data-theme-layout='ruled']) .topline { flex-wrap: wrap; }
+:global([data-theme-layout='ruled']) .sectionHeader { border-block: 1px solid var(--rule); padding-block: .15rem; }
+:global([data-theme-layout='ruled']) .wheelLink,
+:global([data-theme-layout='ruled']) .altLink {
+  min-height: var(--control-min); border: 0; box-shadow: none; background: transparent;
+  color: var(--quiet-ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em;
+}
+:global([data-theme-layout='ruled']) .wheelIcon { width: 1.4rem; height: 1.4rem; }
+:global([data-theme-layout='ruled']) .altLink { margin-left: auto; }

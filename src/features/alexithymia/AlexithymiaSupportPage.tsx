@@ -376,7 +376,7 @@ export function AlexithymiaSupportPage() {
       badge: 'Need',
       kind: 'need' as const,
       tone: 'positive' as const,
-      iconUrl: assetPath(`icons/needs/${slug}.svg`),
+      needSlug: slug,
       onActivate: () => openReference(`/needs/${slug}`),
       ariaLabel: `${need.title}, selected Need, open ways to support it`,
     }] : [];
@@ -416,7 +416,7 @@ export function AlexithymiaSupportPage() {
         detail: source,
         tone: selected ? 'positive' : 'selection',
         selected,
-        iconUrl: assetPath(`icons/needs/${need.slug}.svg`),
+        needSlug: need.slug,
         ariaLabel: `${need.title}, possible Need, ${source}${selected ? ', selected' : ''}`,
         onActivate: () => toggleNeed(need.slug),
       };

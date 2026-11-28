@@ -187,7 +187,7 @@ export function BodyCuesPage() {
           <section className={styles.regions} aria-label="Body cue sliders">
             {bodyRegions.map((region) => (
               <section className={styles.region} key={region.id}>
-                <header className={styles.regionHeader}>
+                <header className={styles.regionHeader} data-enamel-surface="ruled">
                   <h3>{region.label}</h3>
                   <p>{region.prompt}</p>
                 </header>

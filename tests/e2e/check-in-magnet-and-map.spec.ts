@@ -1,5 +1,32 @@
 import { expect, test, openCheckInReview } from './fixtures';
 
+test('all three paper door symbols paint on a fresh phone visit without an image request', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route('**/icons/feature-*.svg', route => route.abort());
+  await page.goto('/');
+  for (const name of ['Observations', 'Feelings', 'Needs']) {
+    const symbol = page.getByRole('main').getByRole('link', { name, exact: true }).locator('span[style]');
+    const png = await symbol.screenshot();
+    const inkPixels = await page.evaluate(async base64 => {
+      const image = new Image();
+      image.src = 'data:image/png;base64,' + base64;
+      await image.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = image.width;
+      canvas.height = image.height;
+      const context = canvas.getContext('2d')!;
+      context.drawImage(image, 0, 0);
+      const pixels = context.getImageData(0, 0, image.width, image.height).data;
+      let ink = 0;
+      for (let offset = 0; offset < pixels.length; offset += 4) {
+        if (Math.max(pixels[offset]!, pixels[offset + 1]!, pixels[offset + 2]!) < 120) ink++;
+      }
+      return ink;
+    }, png.toString('base64'));
+    expect(inkPixels, name).toBeGreaterThan(35);
+  }
+});
+
 test('Check-In is an opt-in navigation magnet with persistent direct routing', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
@@ -21,7 +48,7 @@ test('Check-In is an opt-in navigation magnet with persistent direct routing', a
   // Both masks must resolve to the same canonical SVG.
   const doorwayMask = await doorwayPulse.evaluate((element) => getComputedStyle(element).maskImage);
   const magnetMask = await magnetPulse.evaluate((element) => getComputedStyle(element).maskImage);
-  expect(doorwayMask).toContain('feature-feelings.svg');
+  expect(doorwayMask).toContain('data:image/svg+xml');
   expect(magnetMask).toBe(doorwayMask);
   // Oversizing the mask (formerly 116%) clips the SVG's end circle.
   // Both presentations must fit the full artwork into their icon slots.

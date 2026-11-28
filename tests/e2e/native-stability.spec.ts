@@ -401,6 +401,31 @@ test('content magnet locations survive reload and stay independent across viewpo
   expect(runtimeProblems).toEqual([]);
 });
 
+test('a saved magnet at the edge stays there when its viewport is restored', async ({ page }) => {
+  await page.addInitScript(() => {
+    const key = 'magnetPositions:/feelings/:0';
+    if (localStorage.getItem(key)) return;
+    localStorage.setItem(key, JSON.stringify({
+      layoutVersion: 7,
+      layouts: { wide: {
+        boardWidth: 850, boardHeight: 475, savedAt: '2026-01-01T00:00:00Z',
+        magnets: { 'feelings-hurt': { x: 0, y: 0, xPct: 0, yPct: 0 } },
+      } },
+      meta: { playActive: true },
+    }));
+  });
+  await page.goto('/feelings');
+  const board = page.getByLabel('Feelings magnet board');
+  const word = board.locator('[data-magnet-id="feelings-hurt"]');
+  await expectPositionNear(board, word, { x: 0, y: 0 }, 0.25);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect.poll(() => relativePosition(board, word)).toEqual({ x: 12, y: 12 });
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await expectPositionNear(board, word, { x: 0, y: 0 }, 0.25);
+  await page.reload();
+  await expectPositionNear(board, word, { x: 0, y: 0 }, 0.25);
+});
+
 test('a held magnet pushes nearby magnets before the drop restores contact', async ({ page }) => {
   const runtimeProblems = collectRuntimeProblems(page);
   await page.goto('/feelings');

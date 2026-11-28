@@ -1,0 +1,274 @@
+import type { Locator } from '@playwright/test';
+import { appearanceChoices, appearanceColors, appearanceRanges, controlGroups, isColor, isRange, letteringTargets, type AppearanceKey, type AppearanceOptions } from '../../src/features/customizer/appearanceOptions';
+import { themeRoleMetadata, type ThemeValues } from '../../src/features/customizer/customizerSettings';
+import { themePresets } from '../../src/features/customizer/themePresets';
+import { expect, test } from './fixtures';
+
+test('navigation stays below presets and a hand-built preset survives reload before React mounts', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/feelings');
+  const nav = page.getByLabel('Primary navigation magnets');
+  await nav.getByRole('button', { name: 'Customizer' }).click();
+  const panel = page.getByRole('dialog', { name: 'Customizer' });
+  const preset = panel.getByLabel('Preset', { exact: true });
+  expect(await preset.evaluate(el => el.closest('section')?.nextElementSibling?.getAttribute('aria-labelledby'))).toBe('navigation-title');
+  const journal = panel.getByRole('switch', { name: 'Journal', exact: true });
+  await journal.locator('..').click();
+  await expect(journal).toBeChecked();
+  await preset.selectOption('Classic');
+  await expect(journal).toBeChecked();
+  const advanced = panel.locator('details').filter({ has: page.locator('summary:text-is("Advanced")') }).first();
+  await expect(advanced).not.toHaveAttribute('open', '');
+  await panel.locator('summary:text-is("Advanced")').click();
+  await panel.getByRole('slider', { name: 'Board sheen' }).press('End');
+  const gloss = panel.getByLabel('Enamel gloss', { exact: true });
+  await gloss.fill('0');
+  const sample = panel.getByRole('img', { name: 'Board finish preview' });
+  await expect(sample).toHaveCSS('--enamel-opacity', '0');
+  await gloss.fill('67');
+  const coating = await sample.evaluate(async el => {
+    const light = getComputedStyle(el, '::before');
+    const photo = new Image();
+    photo.src = light.backgroundImage.slice(5, -2);
+    await photo.decode();
+    return { width: photo.naturalWidth, repeat: light.backgroundRepeat, opacity: Number(light.opacity), hit: light.pointerEvents };
+  });
+  expect(coating.width).toBeGreaterThan(0);
+  expect(coating.repeat).toBe('no-repeat');
+  expect(coating.opacity).toBeGreaterThan(0);
+  expect(coating.hit).toBe('none');
+  await panel.getByLabel('Board color source').selectOption('custom');
+  const customColor = panel.getByLabel('Board color hex');
+  await customColor.fill('#325A53');
+  await customColor.press('Enter');
+  await panel.getByRole('radio', { name: 'Magnets', exact: true }).check();
+  await panel.getByLabel('Magnet shape', { exact: true }).selectOption('strip');
+  await panel.getByLabel('Feeling artwork', { exact: true }).selectOption('stamp');
+  await panel.getByLabel('Preset name', { exact: true }).fill('My printed symbols');
+  await panel.getByRole('button', { name: 'Save preset', exact: true }).click();
+  await expect(preset).toHaveValue('My printed symbols');
+  await preset.selectOption('Default');
+  await preset.selectOption('My printed symbols');
+  await panel.getByRole('radio', { name: 'Board', exact: true }).check();
+  await expect(panel.getByLabel('Board color picker')).toHaveValue('#325a53');
+  await expect(panel.getByLabel('Board sheen', { exact: true })).toHaveValue('14');
+  await expect(journal).toBeChecked();
+  await panel.getByRole('button', { name: 'Close customizer' }).click();
+  const face = page.locator('main [data-magnet-id="feelings-hurt"]');
+  await expect(face).toBeVisible();
+  expect(await face.evaluate(el => getComputedStyle(el, '::after').backgroundSize)).toBe('contain');
+  await page.route('**/assets/index-*.js', route => route.abort());
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme-artwork', 'stamp');
+  await expect(page.locator('html')).toHaveAttribute('data-theme-shape', 'strip');
+  await expect(page.locator('html')).toHaveCSS('--board-base', '#325A53');
+  await expect(page.locator('html')).toHaveCSS('--enamel-relief', '67%');
+  await expect(page.locator('html')).toHaveCSS('--enamel-sheen', '14%');
+  await page.unroute('**/assets/index-*.js');
+  await page.reload();
+  await nav.getByRole('button', { name: 'Customizer' }).click();
+  await expect(preset).toHaveValue('My printed symbols');
+  await expect(journal).toBeChecked();
+});
+
+test('both corner endpoints work across all presets on a narrow screen', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 760 });
+  await page.goto('/needs');
+  const nav = page.getByLabel('Primary navigation magnets');
+  const panel = page.getByRole('dialog', { name: 'Customizer' });
+  const board = page.getByLabel('Needs magnet board', { exact: true });
+  for (const { name } of themePresets) {
+    await nav.getByRole('button', { name: 'Customizer' }).click();
+    await panel.getByLabel('Preset', { exact: true }).selectOption(name);
+    for (const key of ['Home', 'End']) {
+      await panel.getByLabel(/Corner roundness/).press(key);
+      await panel.getByRole('button', { name: 'Close customizer' }).click();
+      const state = await nav.evaluate(el => {
+        const toggle = el.querySelector('input[role=switch]')!.parentElement!;
+        const r = toggle.getBoundingClientRect();
+        return { radius: parseFloat(getComputedStyle(el).borderTopLeftRadius), inside: toggle.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)), overflow: Math.max(0, document.documentElement.scrollWidth - innerWidth) };
+      });
+      expect(state, name).toEqual({ radius: key === 'Home' ? 0 : 27, inside: true, overflow: 0 });
+      expect(await board.locator('[data-need-slug="connection"]').evaluate(el => getComputedStyle(el, '::after').maskImage)).toContain('connection-constellation');
+      await nav.getByRole('button', { name: 'Customizer' }).click();
+    }
+    await panel.getByRole('button', { name: 'Close customizer' }).click();
+  }
+});
+
+
+async function setControl(panel: Locator, key: AppearanceKey, settings: AppearanceOptions) {
+  if (isRange(key)) {
+    await panel.getByRole('slider', { name: appearanceRanges[key][0], exact: true }).fill(String(settings[key]));
+  } else if (isColor(key)) {
+    const label = appearanceColors[key][0];
+    const value = settings[key];
+    await panel.getByLabel(`${label} source`, { exact: true }).selectOption(value.startsWith('#') ? 'custom' : value);
+    if (value.startsWith('#')) {
+      const hex = panel.getByLabel(`${label} hex`, { exact: true });
+      await hex.fill(value);
+      await hex.press('Enter');
+    }
+  } else {
+    await panel.getByRole('combobox', { name: appearanceChoices[key][0], exact: true }).selectOption(settings[key]);
+  }
+}
+
+test('every built-in preset can be reconstructed through the same visible controls', async ({ page }) => {
+  test.setTimeout(150_000);
+  await page.goto('/');
+  await page.getByLabel('Primary navigation magnets').getByRole('button', { name: 'Customizer' }).click();
+  const panel = page.getByRole('dialog', { name: 'Customizer' });
+  const picker = panel.getByRole('combobox', { name: 'Preset', exact: true });
+  await panel.locator('summary:text-is("Advanced")').click();
+  const appearance = () => page.locator('html').evaluate(el => ({
+    choices: Object.entries(el.dataset).filter(([name]) => name.startsWith('theme')),
+    properties: el.style.cssText,
+  }));
+  for (const target of themePresets) {
+    await picker.selectOption(target.name);
+    const expected = await appearance();
+    await picker.selectOption(target.name === 'Default' ? 'Classic' : 'Default');
+    for (const [section, keys] of Object.entries(controlGroups)) {
+      await panel.getByRole('radio', { name: section, exact: true }).check();
+      if (section === 'Lettering') {
+        for (const [name, letters] of Object.entries(letteringTargets)) {
+          await panel.getByRole('radio', { name, exact: true }).check();
+          for (const key of letters) await setControl(panel, key, target.options);
+        }
+      } else {
+        if (section === 'Magnets') await panel.getByRole('radio', { name: 'Feelings', exact: true }).check();
+        for (const key of keys) {
+          if (key === 'needInk') await panel.getByRole('radio', { name: 'Needs', exact: true }).check();
+          await setControl(panel, key, target.options);
+        }
+      }
+    }
+    for (const role of Object.keys(target.values) as (keyof ThemeValues)[]) {
+      const hex = panel.getByRole('textbox', { name: themeRoleMetadata[role].ariaLabel, exact: true });
+      await hex.fill(target.values[role]);
+      await hex.press('Enter');
+    }
+    await panel.getByLabel(/Corner roundness/).fill(String(target.roundness));
+    await expect(picker).toHaveValue(target.name);
+    expect(await appearance()).toEqual(expected);
+  }
+});
+
+test.describe('phone magnet activation', () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
+
+  test('a touch opens the Customizer and a Feeling while the board surface stays still', async ({ page }) => {
+    await page.goto('/feelings');
+    const nav = page.getByLabel('Primary navigation magnets');
+    await nav.getByRole('button', { name: 'Customizer' }).tap();
+    const panel = page.getByRole('dialog', { name: 'Customizer' });
+    await expect(panel.getByRole('switch', { name: 'Check-In', exact: true })).toBeVisible();
+    await panel.getByRole('button', { name: 'Close customizer' }).tap();
+    const board = page.getByLabel('Feelings magnet board');
+    await expect(board.getByRole('switch')).toBeChecked();
+    expect(await board.evaluate(el => [el, ...el.querySelectorAll(':scope > [aria-hidden=true]')].every(layer =>
+      getComputedStyle(layer).animationName === 'none' && getComputedStyle(layer, '::before').animationName === 'none'))).toBe(true);
+    await board.getByRole('link', { name: 'Hurt', exact: true }).tap();
+    await expect(page).toHaveURL(/\/feelings\/hurt$/);
+  });
+});
+
+test('desktop shortcuts, Start and the editable taskbar use the existing pages and controls', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const nav = page.getByLabel('Primary navigation magnets');
+  await nav.getByRole('button', { name: 'Customizer' }).click();
+  const panel = page.getByRole('dialog', { name: 'Customizer' });
+  const preset = panel.getByLabel('Preset', { exact: true });
+  await preset.selectOption('Win95');
+  await panel.getByRole('button', { name: 'Close customizer' }).click();
+  const dock = page.getByRole('navigation', { name: 'Taskbar' });
+  const start = dock.getByRole('button', { name: 'Start' });
+  const root = page.locator('html');
+  await expect(root).toHaveCSS('--canvas-color', '#008080');
+  await expect(root).toHaveCSS('--caption-color', '#000080');
+  await expect(page.getByRole('main')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await page.getByRole('main').getByRole('link', { name: 'Observations', exact: true }).click();
+  await expect(page).toHaveURL(/\/observations$/);
+  const editor = page.locator('[contenteditable="true"]');
+  await expect(editor).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(editor.locator('..')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await start.click();
+  const menu = page.getByRole('dialog', { name: 'allneeds.app menu' });
+  await expect(menu).toBeVisible();
+  await expect(menu.getByRole('button', { name: 'Close menu' })).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(menu.getByRole('link', { name: 'Home', exact: true })).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(menu.getByRole('link', { name: 'Observations', exact: true })).toBeFocused();
+  await page.keyboard.press('End');
+  await expect(menu.getByRole('button', { name: 'Customize…', exact: false })).toBeFocused();
+  await page.keyboard.press('Home');
+  await expect(menu.getByRole('link', { name: 'Home', exact: true })).toBeFocused();
+  await page.keyboard.press('ArrowUp');
+  await expect(menu.getByRole('button', { name: 'Customize…', exact: false })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(start).toBeFocused();
+  await start.click();
+  await menu.getByRole('link', { name: 'Needs', exact: true }).click();
+  const field = page.getByPlaceholder('Search needs');
+  await field.fill('connection');
+  await expect(page.getByLabel('Needs magnet board').getByRole('link', { name: 'Connection', exact: true })).toBeVisible();
+  await dock.getByRole('button', { name: 'Focus Needs' }).click();
+  await expect(page.getByRole('main')).toBeFocused();
+
+  await dock.getByRole('button', { name: 'Customize appearance' }).click();
+  await panel.locator('summary:text-is("Advanced")').click();
+  await panel.getByRole('radio', { name: 'Windows', exact: true }).check();
+  await panel.getByLabel('Title bar color source').selectOption('action');
+  await panel.getByLabel('Field color source').selectOption('custom');
+  const hex = panel.getByLabel('Field color hex');
+  await hex.fill('#FFF9D0');
+  await hex.press('Enter');
+  await panel.getByRole('slider', { name: 'Bevel strength' }).fill('38');
+  await panel.getByLabel('Keyboard focus').selectOption('solid');
+  await panel.getByLabel('Taskbar', { exact: true }).selectOption('top');
+  await panel.getByRole('button', { name: 'Close customizer' }).click();
+  await page.reload();
+  await expect(field).toHaveCSS('background-color', 'rgb(255, 249, 208)');
+  await expect(dock).toHaveCSS('top', '0px');
+  await expect(root).toHaveCSS('--caption-color', '#D4D0C8');
+  await expect(root).toHaveAttribute('data-theme-focus', 'solid');
+  expect(await root.evaluate(el => el.style.getPropertyValue('--bevel-raised'))).toContain('38%');
+  await dock.getByRole('button', { name: 'Customize appearance' }).click();
+  await preset.selectOption('Default');
+  await panel.getByRole('button', { name: 'Close customizer' }).click();
+  await expect(dock).toHaveCount(0);
+  await expect(root).toHaveAttribute('data-theme-caption', 'off');
+  await expect(root).toHaveAttribute('data-theme-doors', 'paper');
+});
+
+test('physics switch paints only its track, not the touch target', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/needs');
+  const board = page.getByLabel('Primary navigation magnets');
+  const panel = page.getByRole('dialog', { name: 'Customizer' });
+  for (const { name } of themePresets) {
+    await board.getByRole('button', { name: 'Customizer' }).click();
+    await panel.getByLabel('Preset', { exact: true }).selectOption(name);
+    await panel.getByRole('button', { name: 'Close customizer' }).click();
+    const control = board.getByRole('switch');
+    const label = control.locator('..');
+    const paint = await label.evaluate(el => {
+      const style = getComputedStyle(el);
+      const track = el.querySelector('span[aria-hidden="true"]')!;
+      return { background: style.backgroundColor, shadow: style.boxShadow,
+        blur: style.backdropFilter, trackShadow: getComputedStyle(track).boxShadow };
+    });
+    expect(paint.background, name).toBe('rgba(0, 0, 0, 0)');
+    expect(paint.shadow, name).toBe('none');
+    expect(paint.blur, name).toBe('none');
+    expect(paint.trackShadow, name).not.toBe('none');
+    const checked = await control.isChecked();
+    await label.click();
+    if (checked) await expect(control).not.toBeChecked();
+    else await expect(control).toBeChecked();
+    await label.click();
+  }
+});

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { MouseEvent } from 'react';
+import type { KeyboardEvent, MouseEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 
 import { useDialogFocus } from '../../app/useDialogFocus';
@@ -55,6 +55,21 @@ type MenuLinkProps = {
 function isCurrentPath(pathname: string, to: string) {
   if (to === '/') return pathname === '/';
   return pathname === to || pathname.startsWith(`${to}/`);
+}
+
+function moveCommandFocus(event: KeyboardEvent<HTMLElement>) {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+      !['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+  const commands = Array.from(event.currentTarget.querySelectorAll<HTMLElement>(`nav .${styles.row}:not(:disabled)`));
+  if (!commands.length) return;
+  const active = commands.findIndex(command => command === event.currentTarget.ownerDocument.activeElement);
+  const last = commands.length - 1;
+  let next = 0;
+  if (event.key === 'End') next = last;
+  if (event.key === 'ArrowDown') next = (active + 1) % commands.length;
+  if (event.key === 'ArrowUp') next = active <= 0 ? last : active - 1;
+  event.preventDefault();
+  commands[next]?.focus();
 }
 
 function MenuLink({ to, label, note, count, pathname, onClose }: MenuLinkProps) {
@@ -297,9 +312,10 @@ export function AppMenu({
         tabIndex={-1}
       >
         {view === 'root' ? (
-          <div className={styles.view}>
-            <header className={styles.header}>
-              <div><p className={styles.eyebrow}>allneeds.app</p><h2>Menu</h2></div>
+          <div className={styles.view} data-menu-root onKeyDown={moveCommandFocus}>
+            <span className={styles.menuRail} aria-hidden="true" translate="no">allneeds.app</span>
+            <header className={styles.header} data-window-caption>
+              <div><p className={`${styles.eyebrow} ${styles.brand}`} translate="no">allneeds.app</p><h2>Menu</h2></div>
               <button type="button" className={styles.close} onClick={onClose} aria-label="Close menu" data-dialog-initial-focus>×</button>
             </header>
 
@@ -353,7 +369,7 @@ export function AppMenu({
           </div>
         ) : (
           <div className={styles.view}>
-            <header className={`${styles.header} ${styles.subheader}`}>
+            <header className={`${styles.header} ${styles.subheader}`} data-window-caption>
               <button type="button" className={styles.back} onClick={() => { setView('root'); setStatus(null); setShareEmailReady(false); }} aria-label="Back to Menu"><span aria-hidden="true">‹</span> Menu</button>
               <button type="button" className={styles.close} onClick={onClose} aria-label="Close menu">×</button>
             </header>

@@ -33,13 +33,18 @@ test('recap magnets preserve roles and choices through dragging, previews, physi
   await expect(board.getByRole('button', { name: `${customWord}, Your word, Fits, show description`, exact: true })).toBeVisible();
 
   await anxiety.scrollIntoViewIfNeeded();
-  const before = await anxiety.evaluate(element => ({ x: parseFloat((element as HTMLElement).style.getPropertyValue('--magnet-x')), y: parseFloat((element as HTMLElement).style.getPropertyValue('--magnet-y')) }));
+  const before = await anxiety.evaluate(element => ({
+    x: parseFloat((element as HTMLElement).style.getPropertyValue('--magnet-x')),
+    y: parseFloat((element as HTMLElement).style.getPropertyValue('--magnet-y')),
+    maxX: element.parentElement!.clientWidth - (element as HTMLElement).offsetWidth,
+  }));
   const box = (await anxiety.boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.down();
   await page.mouse.move(box.x + box.width / 2 + 32, box.y + box.height / 2 + 24, { steps: 5 });
   const during = await anxiety.evaluate(element => ({ x: parseFloat((element as HTMLElement).style.getPropertyValue('--magnet-x')), y: parseFloat((element as HTMLElement).style.getPropertyValue('--magnet-y')) }));
-  expect(during.x - before.x).toBeGreaterThan(20);
+  // A long illustrated word can reach the right edge before the pointer does.
+  expect(during.x).toBeCloseTo(Math.min(before.x + 32, before.maxX), 0);
   expect(during.y - before.y).toBeGreaterThan(12);
   await page.mouse.up();
   await expect(page.getByRole('dialog')).toHaveCount(0);

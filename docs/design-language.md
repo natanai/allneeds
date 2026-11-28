@@ -42,16 +42,36 @@ allneeds should feel tactile, calm, compact, and app-like rather than like a col
 - Checks and text inherit Customizer-owned foregrounds. Do not introduce fixed rescue colors or overwrite a person's saved palette. Identical fill roles must work; an arbitrary palette with unreadable text/foreground contrast is a separate constraint, not solved by a checkmark.
 - Shared Need icon masks use the current foreground ink rather than fixed black, preserving the same glyph while remaining visible on dark faces. Approved identity-specific artwork and ink treatments keep their existing ownership.
 
+## Paper default for allneeds.app
+
+The default places glossy charcoal boards on a light paper canvas. A broad, cool daylight reflection and a dimmer warm reflection give the smooth coating depth. Board tint and enamel stay still during interaction. A band of the canvas separates the persistent navigation from the lower home panel. Each home doorway is an arch-shaped paper cutout with the existing eye, pulse, or sprout. The arches share a baseline. Plain lowercase captions sit just below the paper, inside the same link. The smaller, underlined alexithymia support link has its own touch target.
+
+Across the site, reading surfaces stay light. Navigation and word magnets use close-trimmed lowercase typewriter lettering. Transparent space around ordinary word strips belongs to the physical control. Choosing a word, picking it up, changing an intensity, and focusing from the keyboard retain their distinct cues. The existing Need identities, Journal, graph, wheel, and check-in controls keep their own geometry and functional colors.
+
+Fresh visits, the Default preset, and Reset use the paper appearance. A saved violet Default remains available as Classic. Saved customizations retain their palette, corners, and material. The prepaint and mounted app share the same theme reader. The installed icon continues to use the three-door mark.
+
 ## Refrigerator material preset
 
 **Replacement requested 2026-10-14.** The user's reference is a black refrigerator holding cream printed sheets, small cutout word magnets, and occasional keepsakes. The `Refrigerator` preset now uses charcoal enamel for the canvas and magnet boards, warm paper for reading surfaces and magnet faces, dark printed text, thin paper edges, restrained shadows, and typewriter-style magnet labels. Body text retains the site's readable font. The three home doorways and approved Need artwork remain their canonical identities.
 
 - The nine editable color roles remain authoritative. Material gradients, paper grain, shadows, focus, and physics-switch colors derive from those roles; the photo itself is not a site asset.
-- `appearance: refrigerator` persists separately from the preset name so editing colors or corners keeps the selected material. Choosing another preset or Reset restores the standard material. No additional color controls are introduced.
+- Presets store the nine color roles, corner percentage, and the complete editable appearance record. Both first paint and the mounted app render those values. Legacy material labels are read only when migrating older profiles.
+- The preset picker is immediately followed by the always-open navigation-magnet switches. Choosing a visual preset leaves these personal navigation choices intact. Advanced contains the board finish and sheen, home and reading surfaces, illustrations, typography, and component treatments. Users can save their own named combinations with their profile.
+- The inline breadcrumb, printed section headers, ruled practice pages, and ordered check-in outline each have independent controls. The corner slider spans 0–200%. Board corners soften more slowly above 100% so edge controls and thin printed faces keep their usable area.
 - The untouched former green Refrigerator palette migrates to the replacement at the saved-theme read boundary, including first paint. Individually edited palettes and their timestamps are preserved. The runtime and embedded prepaint data consume one canonical `refrigeratorTheme.json`.
 - Cutout labels stay readable over artwork; active navigation remains dimension-neutral. Dark boards retain visible keyboard focus and a contrasting, 44px physics control. Play, drag, fling, touch scrolling, saved layouts, and all route functions remain the existing shared behavior.
 - Mobile History keeps a paper reading surface around its graph and controls. Full-screen Journal, sheets, account/settings controls, graph labels, and strategy cards use the same palette rather than inheriting dark text onto the enamel canvas.
-- Field placeholders retain readable printed ink. Browser/PWA theme-color metadata follows the enamel Primary color during first paint and live edits; switching to a standard preset restores the existing white browser-chrome fallback.
+- Field placeholders retain readable printed ink. The browser bar color control sets the PWA theme color during first paint and live edits. Refrigerator links it to Primary. Classic sets it to white.
+
+### Advanced appearance controls
+
+The seven editors are Board, Paper, Doorways, Magnets, Lettering, Layout and Windows. The navigation-magnet switches sit directly below the preset picker. A person can edit typography separately for reading, words, navigation or headings, and adjust Feeling and Need artwork independently. Native color pickers accept a fixed color for the canvas, board, magnet faces, title bars, fields or browser bar. Choosing a palette role links that color to later palette edits.
+
+Board sheen runs from brushed through matte to satin. The experimental Enamel gloss slider adjusts a fixed photographic reflection over the chosen board color. A single field of reflected light fades into the pigment on long boards. At zero the coating and its painted edge disappear. The Board sample, navigation, home and word boards share the same material. Paper texture runs from drafting grid through smooth paper to grain. Border width, shadow depth, inks and lettering accept intermediate values. Keyboard, touch and first paint use the same settings.
+
+The paper default has a light enamel gloss. Classic preserves its violet raised controls. Refrigerator pairs a stronger gloss with cream paper. Pixel Art uses square, hard-edged tiles. Matrix uses compact monochrome print on green, and Blueprint uses drafting paper and fine blue rules. Win95 uses a teal desktop, silver window frames, solid navy title bars, desktop shortcuts and a Start button that opens the app menu. All seven use the same controls as named personal presets.
+
+In Windows, title bars, field color, bevel strength, keyboard focus, taskbar placement and browser bar color can be edited independently. Taskbar buttons open the existing menu and Customizer or focus the current page. Layout also offers a compact desktop menu with a vertical app label and highlighted commands. The menu accepts arrow keys, Home, End and Escape alongside its usual Tab navigation. Paper sets the canvas color. Doorways offers an open desktop and icon shortcuts. Lettering offers classic system sans. The design references the original [Windows 95 desktop](https://www.computerhistory.org/revolution/artifact/303/1205) and [Microsoft’s usability study of the Start button and taskbar](https://chi1996.acm.org/proceedings/desbrief/Sullivan/kds_txt.html).
 
 ## Need magnet identities
 
@@ -82,7 +102,7 @@ allneeds should feel tactile, calm, compact, and app-like rather than like a col
 - This is an enhancement to the existing physics, not a replacement: preserve pickup alignment, direct drag tracking, fling/release behavior, collisions, wobble, empty-space pushing, persistence, and Play/rest semantics.
 - The held magnet remains attached to the pointer and is conceptually above the surface, so resting magnets yield to its pressure rather than pushing the held magnet off the pointer.
 - Pressure reach scales from the physical sizes of the interacting magnets instead of using a separate displacement target. The held interaction applies acceleration/force; normal damping, mass, edge restitution, and collision response dissipate the energy.
-- Do not impose a special held-state speed cap on neighboring magnets. The board is one physics system: while one magnet is held, all resting magnets must continue their ordinary surface coupling and hard-contact response so motion can propagate beyond the first neighbor as a visible ripple through tightly packed magnets.
+- Do not impose a special held-state speed cap on neighboring magnets. The board is one physics system: while one magnet is held, all resting magnets must continue their ordinary surface coupling and hard-contact response so motion can propagate beyond the first neighbor through several tightly packed magnets.
 - The response should be clearly perceptible on both desktop and touch without becoming an unbounded explosion; tune force, damping, mass, and restitution rather than stopping propagation with an artificial per-neighbor cap or by disabling resting-resting collisions.
 - Pointer pickup is direct manipulation, not a focus treatment. A pointer-held magnet must not acquire an extra focus/selection ring; keyboard focus remains visibly indicated when navigating without pointer pickup. Do not implement this by hiding a held-state focus ring in CSS—prevent pointer pickup from creating/retaining that focus state at the interaction source.
 
@@ -259,6 +279,8 @@ The visible swatch itself is the native `input[type=color]`; do not replace it w
 ## Primary feature marks
 
 **Testing on `site-test` beginning 2026-10-11.** The home threshold uses three original marks: an unframed eye for Observations, the approved uninterrupted signal trace for Feelings (superseding its former ending node), and sprout for Needs.
+
+The app bundles the three small marks from their canonical SVGs so a fresh visit paints every doorway immediately. The optional Check-In magnet and the Feelings doorway use the same bundled pulse.
 
 - These marks identify the app's three primary doorways. They do not create a mandate to illustrate every route or navigation magnet.
 - Each mark uses one 64 × 64 safe area and the same 2.5-unit rounded feature stroke, but is optically centered rather than forced into identical visual dimensions. The Observations eye has no viewfinder corners, and the Needs sprout has no geometric stand or decorative root base.
@@ -519,7 +541,7 @@ See `docs/journal-history.md` for persistence, calculations, and review checks.
 - Connection's Constellation treatment became the first approved Need-magnet identity: full-face node/path artwork with the existing link icon, all derived from functional Customizer roles without changing the shared magnet shell or physics.
 - Need-magnet concept work now belongs in the deployed Design Lab rather than standalone preview HTML by default; controls are removed when no longer useful, and approved designs leave the active review set after promotion.
 - Theme internals now use functional Customizer roles site-wide instead of hue-named runtime tokens. Legacy hue-keyed saved themes are migrated only at the read/prepaint boundary, and the Design Lab inherits the live Customizer palette and roundness rather than maintaining duplicate controls.
-- Held magnets now act as pressure sources above a single shared physics surface: local force pushes nearby magnets outward, resting-resting coupling and collisions remain active so the disturbance can ripple through a packed board, and the former lifted-neighbor speed cap/suppression code is removed. Pointer pickup continues to suppress pointer-created focus at the interaction source rather than hiding a held focus ring.
+- Held magnets now act as pressure sources above a single shared physics surface: local force pushes nearby magnets outward, resting-resting coupling and collisions remain active so physical contact can travel through a packed board, and the former lifted-neighbor speed cap/suppression code is removed. Pointer pickup continues to suppress pointer-created focus at the interaction source rather than hiding a held focus ring.
 
 ### 2026-08-24
 

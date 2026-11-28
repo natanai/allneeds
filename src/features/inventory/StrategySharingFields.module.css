@@ -81,7 +81,7 @@
 
 .localStatus {
   min-width: 0;
-  color: color-mix(in srgb, var(--secondary) 78%, transparent);
+  color: var(--quiet-secondary);
   font: 610 var(--text-xs)/1.25 var(--font-body);
 }
 

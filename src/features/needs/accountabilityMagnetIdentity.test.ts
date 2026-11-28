@@ -3,19 +3,19 @@ import { describe, expect, it } from 'vitest';
 
 import { needMagnetAuditCandidates } from '../designLab/needMagnetAuditCandidates';
 
-const css = readFileSync('src/features/needs/NeedsPage.module.css', 'utf8');
+const css = readFileSync('src/components/magnets/NeedMagnetArt.module.css', 'utf8');
 const icon = readFileSync('public/icons/needs/accountability.svg', 'utf8');
 const art = readFileSync('public/icons/needs/art/accountability-responsibility-mosaic.svg', 'utf8');
 
 describe('approved Accountability magnet identity', () => {
   it('ships Responsibility Mosaic A1 through the canonical Need identity owner', () => {
-    expect(css).toContain("data-magnet-id='needs-accountability'");
+    expect(css).toContain("data-need-slug='accountability'");
     expect(css).toContain("--magnet-icon: url('/icons/needs/accountability.svg')");
     expect(css).toContain("mask: url('/icons/needs/art/accountability-responsibility-mosaic.svg')");
     expect(css).toContain('var(--quiet) 72%');
     expect(css).toContain('var(--selection) 76%');
     expect(css).toContain('var(--primary) 82%');
-    expect(css).toContain('opacity: 0.34');
+    expect(css).toContain('opacity: calc(0.34 * var(--need-art-strength, 1))');
   });
 
   it('uses the approved four-piece icon and full-face mosaic geometry', () => {

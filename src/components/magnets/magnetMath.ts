@@ -87,6 +87,19 @@ export function scalePointerDelta(
   };
 }
 
+/** Check restored positions only against items in the same vertical band. */
+export function hasOverlappingPlacements(placements: readonly MagnetPlacement[]) {
+  const sorted = [...placements].sort((a, b) => a.y - b.y);
+  for (const [index, item] of sorted.entries()) {
+    for (let next = index + 1; next < sorted.length; next += 1) {
+      const other = sorted[next]!;
+      if (other.y >= item.y + item.height) break;
+      if (getAabbCollision(item, other)) return true;
+    }
+  }
+  return false;
+}
+
 export function getAabbCollision(a: CollisionBox, b: CollisionBox): AabbCollision | null {
   const overlapX = Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x);
   const overlapY = Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y);
@@ -110,6 +123,43 @@ export function getAabbCollision(a: CollisionBox, b: CollisionBox): AabbCollisio
     normalY: aCenterY <= bCenterY ? 1 : -1,
     depth: overlapY,
   };
+}
+
+/** Restore a word clear of the switch without pushing a different saved word. */
+export function clearMagnetObstacle(placements: MagnetPlacement[], obstacle: CollisionBox, width: number, height: number) {
+  const occupied: CollisionBox[] = [obstacle, ...placements.filter(word => !getAabbCollision(word, obstacle))];
+  const result: MagnetPlacement[] = [];
+  for (const word of placements) {
+    if (!getAabbCollision(word, obstacle)) {
+      result.push(word);
+      continue;
+    }
+    // The nearest free rectangle touches a board edge, another rectangle,
+    // or one of the word's original coordinates on each axis.
+    const xs = new Set([word.x, 0, width - word.width]);
+    const ys = new Set([word.y, 0, height - word.height]);
+    for (const box of occupied) {
+      xs.add(box.x - word.width).add(box.x + box.width);
+      ys.add(box.y - word.height).add(box.y + box.height);
+    }
+    let nearest: MagnetPlacement | undefined;
+    let distance = Infinity;
+    for (const y of ys) {
+      if (y < 0 || y + word.height > height || (y - word.y) ** 2 >= distance) continue;
+      for (const x of xs) {
+        const delta = (x - word.x) ** 2 + (y - word.y) ** 2;
+        if (x < 0 || x + word.width > width || delta >= distance) continue;
+        const candidate = { ...word, x, y };
+        if (occupied.some(box => getAabbCollision(box, candidate))) continue;
+        nearest = candidate;
+        distance = delta;
+      }
+    }
+    if (!nearest) return null;
+    occupied.push(nearest);
+    result.push(nearest);
+  }
+  return result;
 }
 
 export function orderMagnetsByVisualRows<T extends MagnetPlacement>(

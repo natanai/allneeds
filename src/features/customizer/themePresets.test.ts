@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { defaultTheme, themeCssValues } from './customizerSettings';
+import { appearanceAttributes, appearanceKeys, classicOptions, controlGroups, readAppearanceOptions, refrigeratorOptions } from './appearanceOptions';
+import { builtInPresetNames, classicTheme, defaultTheme, paperPreset, themeCssValues } from './customizerSettings';
 import { resolveThemePresetName, themePresets } from './themePresets';
 
 function luminance(hex: string) {
@@ -15,23 +16,27 @@ function contrast(left: string, right: string) {
 }
 
 describe('customizer theme presets', () => {
-  it('keeps a focused set of five meaningful presets', () => {
-    expect(themePresets.map((preset) => preset.name)).toEqual([
+  it('offers the new default and every previous preset', () => {
+    expect(themePresets.map((preset) => preset.name)).toEqual(builtInPresetNames);
+    expect(builtInPresetNames).toEqual([
       'Default',
+      'Classic',
       'Refrigerator',
       'Pixel Art',
       'Matrix',
       'Blueprint',
+      'Win95',
     ]);
   });
 
   it('keeps Default identical to the production palette', () => {
     const preset = themePresets.find(({ name }) => name === 'Default');
-    expect(preset).toMatchObject({ values: defaultTheme, roundness: 100 });
+    expect(preset).toMatchObject(paperPreset);
   });
 
   it('recognizes untouched default values while leaving older custom themes unnamed', () => {
-    expect(resolveThemePresetName({ values: { ...defaultTheme }, roundness: 100, preset: '' })).toBe('Default');
+    expect(resolveThemePresetName({ ...paperPreset, preset: '' })).toBe('Default');
+    expect(resolveThemePresetName({ values: classicTheme, roundness: 100, preset: '' })).toBe('Classic');
     expect(resolveThemePresetName({
       values: { ...defaultTheme, action: '#FFFFFF' },
       roundness: 100,
@@ -44,7 +49,7 @@ describe('customizer theme presets', () => {
     const paperWhite = '#F3F0E7';
     expect(preset).toMatchObject({
       roundness: 0,
-      appearance: 'refrigerator',
+      options: refrigeratorOptions,
       values: {
         primary: '#20211F',
         quiet: paperWhite,
@@ -71,20 +76,107 @@ describe('customizer theme presets', () => {
     expect(new Set(themePresets.map((preset) => JSON.stringify([preset.roundness, preset.values]))).size)
       .toBe(themePresets.length);
 
+    expect(new Set(themePresets.map(preset => JSON.stringify(preset.options))).size).toBe(themePresets.length);
+
     themePresets.forEach((preset) => {
       expect(Object.keys(preset.values).sort()).toEqual(Object.keys(defaultTheme).sort());
       expect(Object.keys(preset.values)).toHaveLength(9);
       expect(preset.roundness).toBeGreaterThanOrEqual(0);
       expect(preset.roundness).toBeLessThanOrEqual(200);
       const css = themeCssValues(preset);
-      expect(css['--surface-raised']).toBe(preset.appearance === 'refrigerator'
+      expect(css['--surface-raised']).toBe(preset.options.paperTone === 100
         ? preset.values.quiet
-        : `color-mix(in srgb, ${preset.values.quiet} 12%, #FFFFFF 88%)`);
+        : `color-mix(in srgb, ${preset.values.quiet} ${preset.options.paperTone}%, #FFFFFF ${100 - preset.options.paperTone}%)`);
       expect(css['--btn-bg']).toBe(preset.values.action);
       expect(css['--corner-scale']).toBe(String(preset.roundness / 100));
       expect(css['--btn-fg']).toMatch(/^#[0-9A-F]{6}$/);
       expect(contrast(preset.values.primary, css['--primary-fg']!)).toBeGreaterThanOrEqual(4.5);
       expect(contrast(css['--btn-bg']!, css['--btn-fg']!)).toBeGreaterThanOrEqual(4.5);
     });
+  });
+});
+
+describe('presets as editable settings', () => {
+  it('exposes every choice and numeric setting once', () => {
+    const editable = Object.values(controlGroups).flat();
+    expect([...editable].sort()).toEqual([...appearanceKeys].sort());
+    expect([...editable].sort()).toEqual(Object.keys(classicOptions).sort());
+  });
+
+  it.each(themePresets)('reproduces $name entirely from editable values with no label', preset => {
+    const custom = { values: { ...preset.values }, roundness: preset.roundness, options: readAppearanceOptions({ ...preset.options }), preset: '' };
+    expect(themeCssValues(custom)).toEqual(themeCssValues(preset));
+    expect(appearanceAttributes(custom.options)).toEqual(appearanceAttributes(preset.options));
+    expect(resolveThemePresetName(custom)).toBe(preset.name);
+    expect(resolveThemePresetName({ ...custom, options: { ...custom.options, sheen: 13 } })).toBe('');
+    for (const role of ['selection', 'action', 'positive'] as const) {
+      expect(contrast(custom.values[role], themeCssValues(custom)[`--${role}-print`]!)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it('recreates former selector values and accepts independent intermediate amounts and colors', () => {
+    const original = { board: 'light', chrome: 'light', finish: 'brushed', gloss: 8, tint: 'soft', grain: 'grain', sheets: 'paper',
+      color: 'mono', backing: 'paper', depth: 'low', edges: 'fine', weight: 'bold', navweight: 'medium', track: 'spaced' };
+    expect(readAppearanceOptions(original)).toMatchObject({ board: 'paper', chrome: 'white', sheen: -8, relief: 0, tint: 2.5,
+      grain: 40, paperTone: 68, saturation: 0, backing: 100, depth: 45, edges: 1, weight: 700, navweight: 500, track: 8 });
+    const options = readAppearanceOptions({ ...original, board: '#3ab', stock: '#C55267', chrome: 'quiet',
+      sheen: -7, relief: 77, grain: -32, tint: 4.5, edges: 1.75, weight: 550, backing: 41 });
+    const css = themeCssValues({ ...paperPreset, options });
+    expect(options.board).toBe('#33AABB');
+    expect(Number(css['--enamel-opacity'])).toBeGreaterThan(0);
+    expect(css['--board-background']).toContain('var(--enamel-shade)');
+    expect(css['--board-play-background']).toContain('108deg');
+    expect(css['--paper-grain']).toContain('repeating-linear-gradient');
+    expect(css['--word-weight']).toBe('550');
+    expect(css['--board-border-width']).toBe('1.75px');
+    expect(css['--magnet-label-surface']).toContain('41%');
+    const matte = themeCssValues({ ...paperPreset, options: { ...options, relief: 0 } });
+    expect(matte['--enamel-opacity']).toBe('0');
+    expect(matte['--enamel-shade']).toBe('transparent');
+    expect(matte['--board-background']).not.toContain('--enamel-shade');
+  });
+
+  it('keeps board captions readable from the darkest enamel to the strongest reflection', () => {
+    const gray = (channel: number): `#${string}` => `#${Math.round(channel).toString(16).padStart(2, '0').repeat(3)}`;
+    for (const pigment of [0, 37, 110, 117, 128, 208, 255]) {
+      for (const relief of [32, 68, 100]) {
+        const options = { ...paperPreset.options, board: gray(pigment), sheen: 0, tint: 0, relief };
+        const css = themeCssValues({ ...paperPreset, options });
+        const shade = Number(css['--enamel-shade']!.match(/\/ ([\d.]+)\)/)![1]);
+        const darkest = Math.round(pigment * (1 - shade));
+        const brightest = darkest + (255 - darkest) * .45 * Number(css['--enamel-opacity']);
+        for (const surface of [darkest, brightest]) {
+          expect(contrast(css['--board-foreground']!, gray(surface))).toBeGreaterThanOrEqual(4.5);
+        }
+      }
+    }
+  });
+
+  it('validates imported settings independently', () => {
+    expect(readAppearanceOptions({ board: 'missing', sheen: 200, feelingInk: -4, needInk: 'tomato', doors: 'paper' }))
+      .toEqual({ ...classicOptions, sheen: 14, feelingInk: 0, doors: 'paper' });
+  });
+});
+
+describe('stronger editable preset materials', () => {
+  it('uses existing appearance controls for the three distinctive recipes', () => {
+    const pixel = themePresets.find(preset => preset.name === 'Pixel Art')!;
+    const matrix = themePresets.find(preset => preset.name === 'Matrix')!;
+    const blueprint = themePresets.find(preset => preset.name === 'Blueprint')!;
+    expect(pixel.options).toMatchObject({ edges: 3, depth: 100, headings: 'print', doors: 'framed' });
+    expect(matrix.options).toMatchObject({ canvas: 'solid', type: 'mono', titles: 'upper', relief: 0 });
+    expect(blueprint.options).toMatchObject({ grain: -100, headings: 'print', saturation: 0 });
+    const drafting = themeCssValues(blueprint);
+    expect(drafting['--board-background']).toContain('repeating-linear-gradient');
+    expect(drafting['--paper-grain']).toContain('repeating-linear-gradient');
+    expect(themeCssValues({ ...blueprint, options: { ...blueprint.options, grain: 0 } })['--board-background'])
+      .not.toContain('repeating-linear-gradient');
+    for (const preset of [pixel, matrix, blueprint]) {
+      expect(contrast(preset.values.quiet, preset.values.text)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(preset.values.quiet, preset.values.secondary)).toBeGreaterThanOrEqual(4.5);
+      const css = themeCssValues(preset);
+      expect(contrast(css['--stock-color']!, css['--stock-ink']!)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(css['--canvas-color']!, css['--canvas-ink']!)).toBeGreaterThanOrEqual(4.5);
+    }
   });
 });

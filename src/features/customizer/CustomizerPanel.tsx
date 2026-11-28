@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { useDialogFocus } from '../../app/useDialogFocus';
 import {
   defaultNavSettings,
-  defaultTheme,
+  paperPreset,
   NAV_SETTINGS_CHANGED_EVENT,
+  NAV_SETTINGS_KEY,
+  THEME_KEY,
   readNavSettings,
   readTheme,
   themeRoleMetadata,
@@ -13,7 +15,10 @@ import {
   type NavItemId,
   type ThemeValues,
 } from './customizerSettings';
-import { colorFromDrag, hexToHsl, normalizeHex, type HslColor } from './colorDrag';
+import { AdvancedAppearance } from './AdvancedAppearance';
+import { readAppearanceOptions, type AppearanceKey } from './appearanceOptions';
+import { normalizeHex } from './colorDrag';
+import { ColorSwatch } from './ColorSwatch';
 import { resolveThemePresetName, themePresets } from './themePresets';
 import styles from './CustomizerPanel.module.css';
 
@@ -25,17 +30,6 @@ const navLabels: Array<[NavItemId, string]> = [
 ];
 
 type CustomizerPanelProps = { onClose: () => void };
-
-type SwatchDrag = {
-  key: keyof ThemeValues;
-  pointerId: number;
-  startX: number;
-  startY: number;
-  startHsl: HslColor;
-  startHex: string;
-  previewHex: string;
-  moved: boolean;
-};
 
 type TiltPermissionState = {
   available: boolean;
@@ -222,26 +216,54 @@ function ResetIcon() {
 }
 
 export function CustomizerPanel({ onClose }: CustomizerPanelProps) {
-  const initial = readTheme();
-  const initialPreset = resolveThemePresetName(initial);
+  const [initial] = useState(readTheme);
   const [values, setValues] = useState<ThemeValues>(initial.values);
   const [roundness, setRoundness] = useState(initial.roundness);
-  const [preset, setPreset] = useState(initialPreset);
-  const [appearance, setAppearance] = useState(initial.appearance);
+  const [preset, setPreset] = useState(initial.preset);
+  const [options, setOptions] = useState(initial.options);
+  const [savedPresets, setSavedPresets] = useState(initial.savedPresets);
+  const matchedPreset = resolveThemePresetName({ values, roundness, options, preset, savedPresets });
   const [navSettings, setNavSettings] = useState(readNavSettings);
   const [tiltPermission, setTiltPermission] = useState(detectTiltPermission);
   const [orientationLock, setOrientationLock] = useState(detectOrientationLock);
-  const swatchDrag = useRef<SwatchDrag | null>(null);
-  const suppressSwatchClick = useRef(false);
   const panelRef = useDialogFocus<HTMLElement>({ open: true, onClose, modal: false });
 
+  const lastTheme = useRef({ values, roundness, preset: matchedPreset, options, savedPresets });
+  const lastNavigation = useRef(navSettings);
   useEffect(() => {
-    writeTheme({ values, roundness, preset, appearance });
-  }, [preset, roundness, values, appearance]);
+    const previous = lastTheme.current;
+    if (values === previous.values && roundness === previous.roundness && matchedPreset === previous.preset
+      && options === previous.options && savedPresets === previous.savedPresets) return;
+    const next = { values, roundness, preset: matchedPreset, options, savedPresets };
+    lastTheme.current = next;
+    writeTheme(next);
+  }, [matchedPreset, roundness, values, options, savedPresets]);
 
   useEffect(() => {
+    if (lastNavigation.current === navSettings) return;
+    lastNavigation.current = navSettings;
     try { writeNavSettings(navSettings); } catch { window.dispatchEvent(new CustomEvent(NAV_SETTINGS_CHANGED_EVENT, { detail: navSettings })); }
   }, [navSettings]);
+
+  useEffect(() => {
+    function synchronize(event: StorageEvent) {
+      if (event.key === THEME_KEY || event.key === null) {
+        const next = readTheme();
+        lastTheme.current = { ...next, preset: resolveThemePresetName(next) };
+        setValues(next.values);
+        setOptions(next.options);
+        setRoundness(next.roundness);
+        setPreset(next.preset);
+        setSavedPresets(next.savedPresets);
+      }
+      if (event.key === NAV_SETTINGS_KEY || event.key === null) {
+        lastNavigation.current = readNavSettings();
+        setNavSettings(lastNavigation.current);
+      }
+    }
+    window.addEventListener('storage', synchronize);
+    return () => window.removeEventListener('storage', synchronize);
+  }, []);
 
   function updateHex(key: keyof ThemeValues, raw: string) {
     const next = normalizeHex(raw);
@@ -249,57 +271,27 @@ export function CustomizerPanel({ onClose }: CustomizerPanelProps) {
   }
 
   function choosePreset(name: string) {
-    const match = themePresets.find((candidate) => candidate.name === name);
+    const match = [...themePresets, ...savedPresets].find((candidate) => candidate.name === name);
     if (!match) { setPreset(''); return; }
     setPreset(match.name);
-    setAppearance(match.appearance);
+    setOptions({ ...match.options });
     setValues({ ...match.values });
     setRoundness(match.roundness);
   }
 
-  function beginSwatchDrag(event: ReactPointerEvent<HTMLInputElement>, key: keyof ThemeValues) {
-    if (event.button !== 0) return;
-    const startHex = values[key];
-    const startHsl = hexToHsl(startHex);
-    if (!startHsl) return;
-    swatchDrag.current = {
-      key,
-      pointerId: event.pointerId,
-      startX: event.clientX,
-      startY: event.clientY,
-      startHsl,
-      startHex,
-      previewHex: startHex,
-      moved: false,
-    };
-  }
-
-  function moveSwatch(event: ReactPointerEvent<HTMLInputElement>) {
-    const drag = swatchDrag.current;
-    if (!drag || event.pointerId !== drag.pointerId) return;
-    const deltaX = event.clientX - drag.startX;
-    const deltaY = event.clientY - drag.startY;
-    if (!drag.moved && Math.hypot(deltaX, deltaY) < 6) return;
-    if (!drag.moved) {
-      drag.moved = true;
-      try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* Pointer capture is optional. */ }
-    }
-    const nextHex = colorFromDrag(drag.startHsl, deltaX, deltaY, event.shiftKey);
-    if (nextHex === drag.previewHex) return;
-    drag.previewHex = nextHex;
-    setValues((current) => ({ ...current, [drag.key]: nextHex }));
+  function updateOption(key: AppearanceKey, value: string | number) {
+    setOptions(current => readAppearanceOptions({ ...current, [key]: value }, current));
     setPreset('');
   }
 
-  function finishSwatchDrag(event: ReactPointerEvent<HTMLInputElement>, commit: boolean) {
-    const drag = swatchDrag.current;
-    if (!drag || event.pointerId !== drag.pointerId) return;
-    if (drag.moved) {
-      try { event.currentTarget.releasePointerCapture(event.pointerId); } catch { /* Pointer capture is optional. */ }
-    }
-    if (!commit) setValues((current) => ({ ...current, [drag.key]: drag.startHex }));
-    suppressSwatchClick.current = commit && drag.moved;
-    swatchDrag.current = null;
+  function savePreset(name: string) {
+    const sameName = (item: { name: string }) => item.name.toLowerCase() === name.toLowerCase();
+    if (themePresets.some(sameName)) return 'Choose a name other than a built-in preset.';
+    const existing = savedPresets.find(sameName);
+    const saved = { name: existing?.name ?? name, values: { ...values }, roundness, options: { ...options } };
+    setSavedPresets(current => existing ? current.map(item => sameName(item) ? saved : item) : [...current, saved]);
+    setPreset(saved.name);
+    return '';
   }
 
   function unlockOrientation() {
@@ -310,10 +302,7 @@ export function CustomizerPanel({ onClose }: CustomizerPanelProps) {
   }
 
   function reset() {
-    setValues({ ...defaultTheme });
-    setRoundness(100);
-    setPreset('Default');
-    setAppearance(undefined);
+    choosePreset(paperPreset.name);
     setNavSettings({ ...defaultNavSettings });
     if (orientationLock.locked) unlockOrientation();
   }
@@ -355,6 +344,7 @@ export function CustomizerPanel({ onClose }: CustomizerPanelProps) {
     if (!window.confirm('Delete all allneeds.app data stored on this local origin? Export a backup first if you want to keep it.')) return;
     window.localStorage.clear();
     window.sessionStorage.clear();
+    setSavedPresets([]);
     reset();
     window.dispatchEvent(new CustomEvent('allneeds:inventory-changed', { detail: { count: 0 } }));
     window.dispatchEvent(new CustomEvent('allneeds:journal-changed', { detail: { count: 0 } }));
@@ -365,7 +355,7 @@ export function CustomizerPanel({ onClose }: CustomizerPanelProps) {
 
   return (
     <section ref={panelRef} className={styles.panel} role="dialog" aria-modal="false" aria-labelledby="customizer-title" tabIndex={-1}>
-      <header className={styles.header}>
+      <header className={styles.header} data-window-caption>
         <p id="customizer-title" className={styles.title}>Customizer</p>
         <button type="button" className={styles.close} onClick={onClose} aria-label="Close customizer" data-dialog-initial-focus>×</button>
       </header>
@@ -375,52 +365,15 @@ export function CustomizerPanel({ onClose }: CustomizerPanelProps) {
           <label className={styles.settingsRow}>
             <span className={styles.rowIcon}><PresetIcon /></span>
             <span className={styles.rowCopy}><span>Preset</span></span>
-            <select className={styles.compactSelect} value={preset} aria-label="Preset" onChange={(event) => choosePreset(event.target.value)}>
-              <option value="">Current colors</option>
+            <select className={styles.compactSelect} value={matchedPreset} aria-label="Preset" onChange={(event) => choosePreset(event.target.value)}>
+              <option value="" disabled>Custom settings</option>
               {themePresets.map((themePreset) => <option key={themePreset.name} value={themePreset.name}>{themePreset.name}</option>)}
+              {savedPresets.length > 0 && <optgroup label="Your presets">
+                {savedPresets.map(item => <option key={item.name} value={item.name}>{item.name}</option>)}
+              </optgroup>}
             </select>
           </label>
 
-          <label className={styles.settingsRow}>
-            <span className={styles.rowIcon}><CornersIcon /></span>
-            <span className={styles.rowCopy}><span>Corners</span><output>{roundness}%</output></span>
-            <input className={styles.inlineRange} type="range" min="0" max="200" value={roundness} aria-label={`Corner roundness ${roundness}%`} onChange={(event) => { setRoundness(Number(event.target.value)); setPreset(''); }} />
-          </label>
-        </section>
-
-        <section className={styles.compactSection} aria-labelledby="colors-title">
-          <div className={styles.sectionHeader}>
-            <span className={styles.sectionIcon}><PaletteIcon /></span>
-            <h2 id="colors-title">Colors</h2>
-            <small>Drag swatch · tap for picker</small>
-          </div>
-          <div className={styles.colors}>
-            {(Object.keys(values) as Array<keyof ThemeValues>).map((key) => (
-              <div key={key} className={styles.colorField}>
-                <span className={styles.colorLabel}>{themeRoleMetadata[key].label}</span>
-                <input
-                  className={styles.swatch}
-                  type="color"
-                  value={values[key]}
-                  aria-label={`Adjust ${themeRoleMetadata[key].ariaLabel} color. Drag to change it, or tap to open the color picker.`}
-                  onPointerDown={(event) => beginSwatchDrag(event, key)}
-                  onPointerMove={moveSwatch}
-                  onPointerUp={(event) => finishSwatchDrag(event, true)}
-                  onPointerCancel={(event) => finishSwatchDrag(event, false)}
-                  onClick={(event) => {
-                    if (!suppressSwatchClick.current) return;
-                    event.preventDefault();
-                    suppressSwatchClick.current = false;
-                  }}
-                  onChange={(event) => {
-                    setValues((current) => ({ ...current, [key]: event.target.value.toUpperCase() }));
-                    setPreset('');
-                  }}
-                />
-                <input className={styles.hexInput} key={values[key]} type="text" defaultValue={values[key]} aria-label={themeRoleMetadata[key].ariaLabel} maxLength={7} pattern="^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$" title="Use a hex color like #A1B2C3" onBlur={(event) => updateHex(key, event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') event.currentTarget.blur(); }} />
-              </div>
-            ))}
-          </div>
         </section>
 
         <section className={styles.compactSection} aria-labelledby="navigation-title">
@@ -439,6 +392,34 @@ export function CustomizerPanel({ onClose }: CustomizerPanelProps) {
             ))}
           </div>
         </section>
+
+        <section className={styles.settingsGroup} aria-label="Corners">
+          <label className={styles.settingsRow}>
+            <span className={styles.rowIcon}><CornersIcon /></span>
+            <span className={styles.rowCopy}><span>Corners</span><output>{roundness}%</output></span>
+            <input className={styles.inlineRange} type="range" min="0" max="200" value={roundness} aria-label={`Corner roundness ${roundness}%`} onChange={(event) => { setRoundness(Number(event.target.value)); setPreset(''); }} />
+          </label>
+        </section>
+
+        <section className={styles.compactSection} aria-labelledby="colors-title">
+          <div className={styles.sectionHeader}>
+            <span className={styles.sectionIcon}><PaletteIcon /></span>
+            <h2 id="colors-title">Colors</h2>
+            <small>Drag swatch · tap for picker</small>
+          </div>
+          <div className={styles.colors}>
+            {(Object.keys(values) as Array<keyof ThemeValues>).map((key) => (
+              <div key={key} className={styles.colorField}>
+                <span className={styles.colorLabel}>{themeRoleMetadata[key].label}</span>
+                <ColorSwatch value={values[key]} label={`Adjust ${themeRoleMetadata[key].ariaLabel} color. Drag to change it, or tap to open the color picker.`}
+                  onChange={hex => updateHex(key, hex)} />
+                <input className={styles.hexInput} key={values[key]} type="text" defaultValue={values[key]} aria-label={themeRoleMetadata[key].ariaLabel} maxLength={7} pattern="^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$" title="Use a hex color like #A1B2C3" onBlur={(event) => updateHex(key, event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') event.currentTarget.blur(); }} />
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <AdvancedAppearance values={values} savedNames={savedPresets.map(item => item.name)} options={options} onChange={updateOption} onSave={savePreset} />
 
         <section className={styles.compactSection} aria-labelledby="device-title">
           <div className={styles.sectionHeader}>

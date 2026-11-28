@@ -6,7 +6,7 @@ import { MagnetBoard } from '../../components/magnets/MagnetBoard';
 import type { MagnetBoardItem } from '../../components/magnets/MagnetBoard';
 import { OverlayShell } from '../../components/overlays/OverlayShell';
 import { IntensitySlider, formatIntensityRating } from '../../components/intensity/IntensitySlider';
-import { assetPath, needs } from '../../data/catalog';
+import { needs } from '../../data/catalog';
 import type { CandidateClueScore, ShapeSelections } from './alexithymiaMath';
 import { roundedMatchPercent } from './alexithymiaMath';
 import type { ShapeDimension } from './alexithymiaData';
@@ -435,7 +435,7 @@ export function NeedCatalogSheet({
     label: need.title,
     kind: 'need',
     tone: selected.includes(need.slug) ? 'positive' : 'selection',
-    iconUrl: assetPath(`icons/needs/${need.slug}.svg`),
+    needSlug: need.slug,
     selected: selected.includes(need.slug),
     ariaLabel: `${need.title}${selected.includes(need.slug) ? ', selected' : ''}`,
     onActivate: () => onSelectedChange(selected.includes(need.slug)

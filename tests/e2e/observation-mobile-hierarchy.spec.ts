@@ -195,13 +195,13 @@ test('grouped introduction references open and focus each matching source repeat
 test('the approved guide remains usable with the current Refrigerator material', async ({ page }) => {
   await page.addInitScript((theme) => {
     localStorage.setItem('nvcApp.theme', JSON.stringify({
-      values: theme.values, preset: theme.name, appearance: theme.appearance, roundness: 0, updatedAt: 123,
+      values: theme.values, preset: theme.name, appearance: 'refrigerator', roundness: 0, updatedAt: 123,
     }));
   }, refrigeratorTheme);
   for (const width of [320, 390, 1280]) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto('/observations');
-    await expect(page.locator('html')).toHaveAttribute('data-theme-appearance', 'refrigerator');
+    await expect(page.locator('html')).toHaveAttribute('data-theme-canvas', 'enamel');
     const guide = page.locator('#observation-guide');
     await guide.locator(':scope > summary').click();
     const picker = guide.getByRole('combobox', { name: 'Research topic', exact: true });

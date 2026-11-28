@@ -1,6 +1,5 @@
 {
   "name": "Refrigerator",
-  "appearance": "refrigerator",
   "roundness": 0,
   "values": {
     "primary": "#20211F",
