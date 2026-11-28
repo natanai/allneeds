@@ -284,7 +284,7 @@ test.describe('mobile Customizer field sizing', () => {
       await page.setViewportSize({ width, height: 852 });
       for (const { name } of themePresets) {
         await picker.selectOption(name);
-        const fields = await panel.locator('input[type="text"][maxlength="7"], select[aria-label="Preset"]').evaluateAll(elements => {
+        const fields = await panel.locator('section[aria-labelledby="colors-title"] input[type="text"][maxlength="7"], select[aria-label="Preset"]').evaluateAll(elements => {
           const ctx = document.createElement('canvas').getContext('2d')!;
           return elements.map(node => {
             const el = node as HTMLInputElement | HTMLSelectElement;
