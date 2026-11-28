@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } f
 import { useDialogFocus } from '../../app/useDialogFocus';
 import {
   defaultNavSettings,
-  defaultTheme,
+  paperPreset,
   NAV_SETTINGS_CHANGED_EVENT,
   readNavSettings,
   readTheme,
@@ -310,10 +310,7 @@ export function CustomizerPanel({ onClose }: CustomizerPanelProps) {
   }
 
   function reset() {
-    setValues({ ...defaultTheme });
-    setRoundness(100);
-    setPreset('Default');
-    setAppearance(undefined);
+    choosePreset(paperPreset.name);
     setNavSettings({ ...defaultNavSettings });
     if (orientationLock.locked) unlockOrientation();
   }

@@ -34,7 +34,9 @@ async function lowContrastText(page: Page) {
       const c = color.slice(0, 3).map((v) => v / 255).map((v) => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
       return .2126 * c[0]! + .7152 * c[1]! + .0722 * c[2]!;
     }
-    const base = rgba(getComputedStyle(document.documentElement).getPropertyValue('--primary').trim());
+    const root = document.documentElement;
+    const canvasRole = root.dataset.themeAppearance === 'paper' ? '--quiet' : '--primary';
+    const base = rgba(getComputedStyle(root).getPropertyValue(canvasRole).trim());
     const failures: string[] = [];
     for (const element of document.querySelectorAll<HTMLElement>('main *, nav *, [role="dialog"] *')) {
       const placeholder = element.matches('input, textarea') && !(element as HTMLInputElement).value
@@ -71,24 +73,27 @@ const routes = ['/', '/needs', '/needs/connection', '/needs/safety', '/feelings'
 for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 }]) {
   test.describe(`${viewport.width}px refrigerator material`, () => {
     test.use({ viewport });
-    test('keeps all page families readable and within the viewport', async ({ page }) => {
-      test.setTimeout(90_000);
-      await seedTheme(page);
-      const problems: string[] = [];
-      const contrastProblems: Record<string, string[]> = {};
-      page.on('pageerror', (error) => problems.push(error.message));
-      for (const route of routes) {
-        await page.goto(route);
-        await expect(page.locator('html')).toHaveAttribute('data-app-state', 'ready');
-        await expect(page.getByLabel('Primary navigation magnets')).toHaveAttribute('data-ready', 'true');
-        await expect(page.locator('main').getByRole('heading', { level: 1 }).first()).toBeVisible();
-        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), route).toBe(true);
-        const contrast = await lowContrastText(page);
-        if (contrast.length) contrastProblems[route] = contrast;
-      }
-      expect(problems).toEqual([]);
-      expect(contrastProblems).toEqual({});
-    });
+    for (const material of ['paper', 'refrigerator']) {
+      test(`keeps ${material} page families readable and within the viewport`, async ({ page }) => {
+        test.setTimeout(90_000);
+        if (material === 'refrigerator') await seedTheme(page);
+        const problems: string[] = [];
+        const contrastProblems: Record<string, string[]> = {};
+        page.on('pageerror', (error) => problems.push(error.message));
+        for (const route of [...routes, '/design-lab/need-magnets', '/page-not-found']) {
+          await page.goto(route);
+          await expect(page.locator('html')).toHaveAttribute('data-app-state', 'ready');
+          await expect(page.locator('html')).toHaveAttribute('data-theme-appearance', material);
+          await expect(page.getByLabel('Primary navigation magnets')).toHaveAttribute('data-ready', 'true');
+          await expect(page.locator('main').getByRole('heading', { level: 1 }).first()).toBeVisible();
+          expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), route).toBe(true);
+          const contrast = await lowContrastText(page);
+          if (contrast.length) contrastProblems[route] = contrast;
+        }
+        expect(problems).toEqual([]);
+        expect(contrastProblems).toEqual({});
+      });
+    }
 
     test('retains material when customizing and restores standard presentation on another preset', async ({ page }) => {
       await page.goto('/needs');
@@ -113,7 +118,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 
       await nav.getByRole('button', { name: 'Customizer', exact: true }).click();
       await expect(customizer.getByRole('textbox', { name: 'Action emphasis', exact: true })).toHaveValue('#DED8C8');
       expect(await lowContrastText(page)).toEqual([]);
-      await customizer.getByLabel('Preset', { exact: true }).selectOption('Default');
+      await customizer.getByLabel('Preset', { exact: true }).selectOption('Classic');
       await customizer.getByRole('button', { name: 'Close customizer' }).click();
       await expect(page.locator('html')).toHaveAttribute('data-theme-appearance', 'standard');
       await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#FFFFFF');

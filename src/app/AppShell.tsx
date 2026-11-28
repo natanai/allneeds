@@ -411,7 +411,7 @@ function AppShellContent() {
 
       <main
         id="main-content"
-        className={`${styles.main} ${fullBleedMobile ? styles.fullBleedMobile : ''} ${journalMobile ? styles.journalMobile : ''}`}
+        className={`${styles.main} ${pathname === '/' ? styles.homeMain : ''} ${fullBleedMobile ? styles.fullBleedMobile : ''} ${journalMobile ? styles.journalMobile : ''}`}
         tabIndex={-1}
         aria-label={presentation.label}
       >

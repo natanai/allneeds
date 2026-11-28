@@ -7,6 +7,12 @@ export const NAV_SETTINGS_CHANGED_EVENT = 'allneeds:nav-settings-changed';
 export const THEME_CHANGED_EVENT = 'allneeds:theme-changed';
 
 export const defaultTheme = {
+  primary: '#252624', quiet: '#F2F0E8', text: '#251E2B', secondary: '#514B53',
+  action: '#EFD7D8', positive: '#DAE3D1', attention: '#EEE4BC', selection: '#DCD5E3', outline: '#302D32',
+} as const;
+
+export const paperPreset = { name: 'Default', values: defaultTheme, roundness: 10, appearance: 'paper' } as const;
+export const classicTheme = {
   primary: '#74569B', quiet: '#EDE4FF', text: '#1F1230', secondary: '#392351',
   action: '#FFB3CB', positive: '#96FBC7', attention: '#F7FFAE', selection: '#D3F1FF', outline: '#12081F',
 } as const;
@@ -17,7 +23,7 @@ export type ThemeState = {
   roundness: number;
   preset: string;
   updatedAt: number;
-  appearance?: 'refrigerator';
+  appearance?: 'paper' | 'refrigerator';
 };
 export type NavItemId = 'home' | 'customizer' | 'journal' | 'checkIn' | 'inventory' | 'observations' | 'fauxFeelings' | 'feelings' | 'needs' | 'bodyCues' | 'journalDashboard';
 export type NavSettings = Record<NavItemId, boolean>;
@@ -131,11 +137,11 @@ function newestStored(local: StorageLike | null, session: StorageLike | null, ke
   return updatedAt(sessionValue) > updatedAt(localValue) ? sessionValue : localValue;
 }
 
-function normalizeStoredThemeValues(raw: unknown): ThemeValues {
+function normalizeStoredThemeValues(raw: unknown, defaults: ThemeValues): ThemeValues {
   const stored = raw && typeof raw === 'object' && !Array.isArray(raw)
     ? raw as Record<string, unknown>
     : {};
-  const values = { ...defaultTheme } as ThemeValues;
+  const values = { ...defaults };
   (Object.keys(defaultTheme) as Array<keyof ThemeValues>).forEach((key) => {
     const modern = stored[key];
     const legacy = stored[legacyThemeValueKeys[key]];
@@ -156,7 +162,11 @@ export function readTheme(
   const parsed = newestStored(local, session, THEME_KEY) as {
     values?: unknown; roundness?: unknown; preset?: unknown; updatedAt?: unknown; appearance?: unknown;
   } | null;
-  let values = normalizeStoredThemeValues(parsed?.values);
+  if (!parsed || !parsed.values || typeof parsed.values !== 'object' || Array.isArray(parsed.values)) {
+    return { values: { ...paperPreset.values }, roundness: paperPreset.roundness, appearance: paperPreset.appearance, preset: paperPreset.name, updatedAt: 0 };
+  }
+  const appearance = themeAppearance({ appearance: parsed.appearance, preset: parsed.preset });
+  let values = normalizeStoredThemeValues(parsed.values, appearance === 'paper' ? defaultTheme : classicTheme);
   // Upgrade only the untouched old preset. Individually edited colors remain user-owned.
   if (parsed?.preset === refrigeratorTheme.name
     && (Object.keys(defaultTheme) as Array<keyof ThemeValues>).every((key) =>
@@ -165,12 +175,11 @@ export function readTheme(
   }
   return {
     values,
-    roundness: clampRoundness(parsed?.roundness),
-    preset: typeof parsed?.preset === 'string' ? parsed.preset : '',
+    roundness: clampRoundness(parsed.roundness ?? (appearance === 'paper' ? paperPreset.roundness : 100)),
+    preset: parsed.preset === 'Default' && appearance === 'standard' ? 'Classic'
+      : typeof parsed.preset === 'string' ? parsed.preset : '',
     updatedAt: updatedAt(parsed),
-    ...(parsed?.appearance === 'refrigerator' || parsed?.preset === refrigeratorTheme.name
-      ? { appearance: 'refrigerator' as const }
-      : {}),
+    ...(appearance === 'standard' ? {} : { appearance }),
   };
 }
 
@@ -191,7 +200,8 @@ function contrastForeground(background: string) {
 type ThemePresentation = Pick<ThemeState, 'values' | 'roundness'>
   & Partial<Pick<ThemeState, 'appearance' | 'preset'>>;
 
-export function themeAppearance(theme: Partial<Pick<ThemeState, 'appearance' | 'preset'>>) {
+export function themeAppearance(theme: { appearance?: unknown; preset?: unknown }) {
+  if (theme.appearance === 'paper') return 'paper';
   return theme.appearance === 'refrigerator' || theme.preset === refrigeratorTheme.name
     ? 'refrigerator' : 'standard';
 }
@@ -224,18 +234,20 @@ export function applyThemeToRoot(
   Object.entries(css).forEach(([property, value]) => root.style.setProperty(property, value));
   root.dataset.themeAppearance = themeAppearance(theme);
   root.ownerDocument?.querySelector('meta[name="theme-color"]')?.setAttribute(
-    'content', themeAppearance(theme) === 'refrigerator' ? css['--primary']! : '#FFFFFF',
+    'content', root.dataset.themeAppearance === 'paper' ? css['--quiet']!
+      : root.dataset.themeAppearance === 'refrigerator' ? css['--primary']! : '#FFFFFF',
   );
   root.dataset.themePreapplied = 'true';
 }
 
 export function writeTheme(theme: Pick<ThemeState, 'values' | 'roundness' | 'preset' | 'appearance'>) {
+  const appearance = themeAppearance(theme);
   const payload: ThemeState = {
     values: { ...defaultTheme },
     roundness: clampRoundness(theme.roundness),
     preset: theme.preset,
     updatedAt: Date.now(),
-    ...(themeAppearance(theme) === 'refrigerator' ? { appearance: 'refrigerator' as const } : {}),
+    ...(appearance === 'standard' ? {} : { appearance }),
   };
   (Object.keys(defaultTheme) as Array<keyof ThemeValues>).forEach((key) => {
     payload.values[key] = normalizeHex(theme.values[key]) ?? defaultTheme[key];

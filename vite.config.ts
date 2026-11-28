@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 import react from '@vitejs/plugin-react';
+import { buildSync } from 'esbuild';
 import { defineConfig, type Plugin } from 'vite';
 import { compileFeelingCatalog } from './src/data/compileFeelingCatalog.mjs';
 
@@ -290,8 +291,11 @@ function savedThemePrepaintPlugin(): Plugin {
   return {
     name: 'allneeds-saved-theme-prepaint',
     transformIndexHtml(html) {
-      const theme = readFileSync(resolve('src/features/customizer/refrigeratorTheme.json'), 'utf8');
-      return html.replace('/* allneeds:refrigerator-theme */ null', JSON.stringify(JSON.parse(theme)));
+      const { outputFiles } = buildSync({
+        entryPoints: ['src/features/customizer/prepaint.ts'],
+        bundle: true, write: false, format: 'iife', minify: true, target: 'es2020',
+      });
+      return html.replace('/* allneeds:theme-prepaint */', () => outputFiles[0]!.text);
     },
   };
 }

@@ -42,12 +42,20 @@ allneeds should feel tactile, calm, compact, and app-like rather than like a col
 - Checks and text inherit Customizer-owned foregrounds. Do not introduce fixed rescue colors or overwrite a person's saved palette. Identical fill roles must work; an arbitrary palette with unreadable text/foreground contrast is a separate constraint, not solved by a checkmark.
 - Shared Need icon masks use the current foreground ink rather than fixed black, preserving the same glyph while remaining visible on dark faces. Approved identity-specific artwork and ink treatments keep their existing ownership.
 
+## Paper default for allneeds.app
+
+The default places flat charcoal boards on a light paper canvas. A band of the canvas separates the persistent navigation from the lower home panel. Each home doorway is an arch-shaped paper cutout with the existing eye, pulse, or sprout. The arches share a baseline. Plain lowercase captions sit just below the paper, inside the same link. The smaller, underlined alexithymia support link has its own touch target.
+
+Across the site, reading surfaces stay light. Navigation and word magnets use close-trimmed lowercase typewriter lettering. Transparent space around ordinary word strips belongs to the physical control. Choosing a word, picking it up, changing an intensity, and focusing from the keyboard retain their distinct cues. The existing Need identities, Journal, graph, wheel, and check-in controls keep their own geometry and functional colors.
+
+Fresh visits, the Default preset, and Reset use the paper appearance. A saved violet Default remains available as Classic. Saved customizations retain their palette, corners, and material. The prepaint and mounted app share the same theme reader. The installed icon continues to use the three-door mark.
+
 ## Refrigerator material preset
 
 **Replacement requested 2026-10-14.** The user's reference is a black refrigerator holding cream printed sheets, small cutout word magnets, and occasional keepsakes. The `Refrigerator` preset now uses charcoal enamel for the canvas and magnet boards, warm paper for reading surfaces and magnet faces, dark printed text, thin paper edges, restrained shadows, and typewriter-style magnet labels. Body text retains the site's readable font. The three home doorways and approved Need artwork remain their canonical identities.
 
 - The nine editable color roles remain authoritative. Material gradients, paper grain, shadows, focus, and physics-switch colors derive from those roles; the photo itself is not a site asset.
-- `appearance: refrigerator` persists separately from the preset name so editing colors or corners keeps the selected material. Choosing another preset or Reset restores the standard material. No additional color controls are introduced.
+- `appearance: refrigerator` persists separately from the preset name so editing colors or corners keeps the selected material. Choosing another preset applies that preset’s material. Reset selects the paper Default.
 - The untouched former green Refrigerator palette migrates to the replacement at the saved-theme read boundary, including first paint. Individually edited palettes and their timestamps are preserved. The runtime and embedded prepaint data consume one canonical `refrigeratorTheme.json`.
 - Cutout labels stay readable over artwork; active navigation remains dimension-neutral. Dark boards retain visible keyboard focus and a contrasting, 44px physics control. Play, drag, fling, touch scrolling, saved layouts, and all route functions remain the existing shared behavior.
 - Mobile History keeps a paper reading surface around its graph and controls. Full-screen Journal, sheets, account/settings controls, graph labels, and strategy cards use the same palette rather than inheriting dark text onto the enamel canvas.

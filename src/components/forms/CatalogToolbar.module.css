@@ -14,7 +14,7 @@
   width: 100%;
   min-height: 3.25rem;
   padding: .65rem .9rem;
-  border: 3px solid var(--outline);
+  border: var(--border-strong) solid var(--outline);
   border-radius: var(--radius-lg);
   background: var(--surface-raised);
   box-shadow: var(--shadow-medium);
@@ -35,7 +35,7 @@
   .searchField input {
     min-height: var(--control-min);
     padding: .48rem .68rem;
-    border-width: 2px;
+    border-width: min(2px, var(--border-strong));
     box-shadow: var(--shadow-small);
     font-size: var(--text-sm);
   }

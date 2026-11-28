@@ -35,7 +35,7 @@
 
 .breadcrumbs {
   padding: 0.5rem 0.85rem;
-  border: 3px solid var(--outline);
+  border: var(--border-strong) solid var(--outline);
   border-radius: var(--radius-md);
   background: color-mix(in srgb, var(--surface-raised) 65%, transparent);
   box-shadow: var(--shadow-tactile);
@@ -102,6 +102,15 @@
 
 .journalMobile { background: var(--surface-raised); }
 
+:global([data-theme-appearance='paper']) .homeMain {
+  background: var(--board-background);
+  border: var(--board-border-width) solid var(--board-outline);
+  box-shadow: var(--board-edge);
+}
+:global([data-theme-appearance='paper']) .app:has(.homeMain) {
+  gap: clamp(1.1rem, 3vw, 1.35rem);
+}
+
 .pageStage {
   min-width: 0;
   animation: page-enter var(--motion-fast);
@@ -124,7 +133,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 3px solid var(--outline);
+  border: var(--border-strong) solid var(--outline);
   border-radius: 50%;
   background: color-mix(in srgb, var(--surface-raised) 92%, var(--quiet) 8%);
   box-shadow: var(--shadow-medium);

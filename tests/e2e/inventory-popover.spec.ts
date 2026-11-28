@@ -140,8 +140,8 @@ test('direct Edit links prefill the exact strategy search and use the strategy p
     };
   });
   expect(styles.bottomGap).toBeLessThanOrEqual(1);
-  expect(styles.cardBackground).toBe('rgb(150, 251, 199)');
-  expect(styles.strategyColor).toBe('#96FBC7');
+  const expectedRGB = styles.strategyColor.slice(1).match(/../g)!.map((channel) => parseInt(channel, 16));
+  expect(styles.cardBackground).toBe(`rgb(${expectedRGB.join(', ')})`);
   expect(styles.textareaBorder).toBe('0px');
   expect(styles.textareaDisplay).toBe('block');
 });

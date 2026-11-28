@@ -1,5 +1,5 @@
 :root,
-[data-theme-appearance='standard'] {
+[data-theme-appearance] {
   color-scheme: light;
   --primary: #74569b;
   --quiet: #ede4ff;
@@ -76,6 +76,7 @@
   --board-foreground: var(--text);
   --board-outline: var(--outline);
   --board-border-width: 3px;
+  --board-edge: inset 0 12px 0 color-mix(in srgb, var(--outline) 14%, transparent);
   --board-surface-opacity: 1;
   --magnet-border-width: 3px;
   --font-magnet: var(--font-body);
@@ -145,5 +146,46 @@
   --physics-off: color-mix(in srgb, var(--quiet) 40%, var(--primary));
   --physics-on: color-mix(in srgb, var(--quiet) 70%, var(--primary));
   --physics-thumb: var(--primary);
+  --physics-target: var(--control-min);
+}
+
+[data-theme-appearance='paper'] {
+  --html-background: var(--quiet);
+  --body-background: var(--quiet);
+  --board-background: var(--primary);
+  --board-play-background: var(--board-background);
+  --board-foreground: var(--primary-fg);
+  --board-outline: var(--outline);
+  --board-border-width: 1px;
+  --board-edge: inset 0 1px 0 color-mix(in srgb, var(--primary-fg) 20%, var(--primary));
+  --border-strong: 1px;
+  --magnet-border-width: 1px;
+  --font-magnet: 'Courier New', Courier, monospace;
+  --font-nav-magnet: var(--font-magnet);
+  --nav-magnet-weight: 400;
+  --nav-magnet-spacing: 0em;
+  --nav-magnet-case: lowercase;
+  --nav-shadow-depth: 1px;
+  --nav-active-depth: 1px;
+  --nav-active-hover-depth: 1px;
+  --nav-active-held-depth: 2px;
+  --magnet-text-shadow: none;
+  --magnet-focus: var(--board-foreground);
+  --magnet-label-surface: var(--quiet);
+  --feeling-art-opacity: .18;
+  --feature-role-share: 20%;
+  --sheet-border-wide: 1px;
+  --sheet-border-compact: 1px;
+  --sheet-shadow: none;
+  --shadow-small: 0 1px 0 color-mix(in srgb, var(--outline) 18%, transparent);
+  --shadow-medium: 0 1px 0 color-mix(in srgb, var(--outline) 26%, transparent);
+  --shadow-tactile: var(--shadow-medium);
+  --shadow-tactile-hover: 0 2px 0 color-mix(in srgb, var(--outline) 34%, transparent);
+  --editor-placeholder: var(--secondary);
+  --field-placeholder: var(--secondary);
+  --journal-route-background: var(--quiet);
+  --physics-off: color-mix(in srgb, var(--primary-fg) 50%, var(--primary));
+  --physics-on: var(--positive);
+  --physics-thumb: var(--text);
   --physics-target: var(--control-min);
 }

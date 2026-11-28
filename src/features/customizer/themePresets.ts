@@ -1,4 +1,4 @@
-import { defaultTheme, type ThemeState, type ThemeValues } from './customizerSettings';
+import { classicTheme, defaultTheme, paperPreset, themeAppearance, type ThemeState, type ThemeValues } from './customizerSettings';
 import refrigeratorTheme from './refrigeratorTheme.json' with { type: 'json' };
 
 export type ThemePreset = Readonly<{
@@ -9,9 +9,10 @@ export type ThemePreset = Readonly<{
 }>;
 
 export const themePresets: readonly ThemePreset[] = [
+  paperPreset,
   {
-    name: 'Default',
-    values: { ...defaultTheme },
+    name: 'Classic',
+    values: classicTheme,
     roundness: 100,
   },
   {
@@ -69,12 +70,9 @@ export const themePresets: readonly ThemePreset[] = [
 
 const themeKeys = Object.keys(defaultTheme) as Array<keyof ThemeValues>;
 
-export function resolveThemePresetName(theme: Pick<ThemeState, 'values' | 'roundness' | 'preset'>) {
-  const named = themePresets.find(({ name }) => name === theme.preset);
-  if (named) return named.name;
-
+export function resolveThemePresetName(theme: Pick<ThemeState, 'values' | 'roundness' | 'preset' | 'appearance'>) {
   const exact = themePresets.find((candidate) =>
-    candidate.roundness === theme.roundness
+    themeAppearance(candidate) === themeAppearance(theme) && candidate.roundness === theme.roundness
       && themeKeys.every((key) => candidate.values[key].toUpperCase() === theme.values[key].toUpperCase()),
   );
   return exact?.name ?? '';

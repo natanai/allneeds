@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  classicTheme,
   defaultNavSettings,
   defaultTheme,
   NAV_SETTINGS_KEY,
   palettes,
+  paperPreset,
   readNavSettings,
   readTheme,
   synchronizeCustomizerMirrors,
@@ -25,6 +27,16 @@ function memoryStorage(initial: Record<string, string> = {}) {
 }
 
 describe('saved customizer settings', () => {
+  it('starts in paper and preserves the material of saved Default and custom themes', () => {
+    expect(readTheme(null, null)).toEqual({
+      values: paperPreset.values, roundness: paperPreset.roundness, appearance: 'paper', preset: 'Default', updatedAt: 0,
+    });
+    const stored = (record: object) => memoryStorage({ [THEME_KEY]: JSON.stringify(record) });
+    expect(readTheme(stored({ preset: 'Default', values: classicTheme, roundness: 100, updatedAt: 7 }), null))
+      .toEqual({ values: classicTheme, roundness: 100, preset: 'Classic', updatedAt: 7 });
+    expect(readTheme(stored({ preset: '', appearance: 'paper', values: { primary: '#234' }, roundness: 143, updatedAt: 8 }), null))
+      .toEqual({ values: { ...defaultTheme, primary: '#223344' }, roundness: 143, preset: '', appearance: 'paper', updatedAt: 8 });
+  });
   it('uses the newest valid local or session theme mirror', () => {
     const local = memoryStorage({
       [THEME_KEY]: JSON.stringify({ values: { primary: '#111111' }, roundness: 80, preset: 'Older', updatedAt: 10 }),
@@ -39,7 +51,7 @@ describe('saved customizer settings', () => {
     });
 
     expect(readTheme(local, session)).toEqual({
-      values: { ...defaultTheme, primary: '#AABBCC' },
+      values: { ...classicTheme, primary: '#AABBCC' },
       roundness: 200,
       preset: 'Newest',
       updatedAt: 20,
@@ -53,7 +65,7 @@ describe('saved customizer settings', () => {
     const session = memoryStorage({ [THEME_KEY]: '{broken json' });
 
     expect(readTheme(local, session)).toMatchObject({
-      values: { ...defaultTheme, attention: '#123456' },
+      values: { ...classicTheme, attention: '#123456' },
       roundness: 50,
       updatedAt: 7,
     });

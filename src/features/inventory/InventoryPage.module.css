@@ -136,7 +136,7 @@
   .needRow:not([data-covered='true']) .needText small { display: none; }
   .needLabel { font-size: var(--text-sm); line-height: 1.18; text-wrap: balance; }
   .needText small { font-size: var(--text-xs); }
-  .chevron { color: color-mix(in srgb, var(--secondary) 72%, transparent); font-size: var(--text-lg); }
+  .chevron { font-size: var(--text-lg); }
   .needDetail { padding: .72rem .75rem; }
   .detailHeader { align-items: flex-start; }
   .detailHeader a { width: 100%; }

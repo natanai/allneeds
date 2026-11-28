@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { defaultTheme, themeCssValues } from './customizerSettings';
+import { classicTheme, defaultTheme, paperPreset, themeCssValues } from './customizerSettings';
 import { resolveThemePresetName, themePresets } from './themePresets';
 
 function luminance(hex: string) {
@@ -15,9 +15,10 @@ function contrast(left: string, right: string) {
 }
 
 describe('customizer theme presets', () => {
-  it('keeps a focused set of five meaningful presets', () => {
+  it('offers the new default and every previous preset', () => {
     expect(themePresets.map((preset) => preset.name)).toEqual([
       'Default',
+      'Classic',
       'Refrigerator',
       'Pixel Art',
       'Matrix',
@@ -27,11 +28,12 @@ describe('customizer theme presets', () => {
 
   it('keeps Default identical to the production palette', () => {
     const preset = themePresets.find(({ name }) => name === 'Default');
-    expect(preset).toMatchObject({ values: defaultTheme, roundness: 100 });
+    expect(preset).toMatchObject(paperPreset);
   });
 
   it('recognizes untouched default values while leaving older custom themes unnamed', () => {
-    expect(resolveThemePresetName({ values: { ...defaultTheme }, roundness: 100, preset: '' })).toBe('Default');
+    expect(resolveThemePresetName({ ...paperPreset, preset: '' })).toBe('Default');
+    expect(resolveThemePresetName({ values: classicTheme, roundness: 100, preset: '' })).toBe('Classic');
     expect(resolveThemePresetName({
       values: { ...defaultTheme, action: '#FFFFFF' },
       roundness: 100,

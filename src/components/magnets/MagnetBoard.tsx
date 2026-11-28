@@ -493,6 +493,7 @@ export function MagnetBoard({
     let cancelled = false;
     let fontsReady = !document.fonts || document.fonts.status === 'loaded';
     let observedWidth = boardRef.current?.clientWidth ?? 0;
+    let resizeFrame = 0;
     const run = () => {
       if (!cancelled && fontsReady) {
         layout(false, true, variant === 'nav' && !playMode);
@@ -521,16 +522,22 @@ export function MagnetBoard({
           if (magnet && (Math.abs(element.offsetWidth - magnet.width) >= 0.5 || Math.abs(element.offsetHeight - magnet.height) >= 0.5)) changed = true;
         }
       }
-      if (changed) run();
+      // Layout writes the board height. Let this delivery finish before writing
+      // so a material or font change cannot feed back into WebKit's observer.
+      if (changed && !resizeFrame) {
+        resizeFrame = requestAnimationFrame(() => {
+          resizeFrame = 0;
+          run();
+        });
+      }
     });
     if (boardRef.current) observer.observe(boardRef.current);
-    elementsRef.current.forEach((element) => {
-      if (element.dataset.compound) observer.observe(element);
-    });
+    elementsRef.current.forEach((element) => observer.observe(element, { box: 'border-box' }));
     if (controlFocusRef.current && !magnetsRef.current.has(controlFocusRef.current)) controlFocusRef.current = null;
     if (controlPointerRef.current && !magnetsRef.current.has(controlPointerRef.current.id)) controlPointerRef.current = null;
     return () => {
       cancelled = true;
+      cancelAnimationFrame(resizeFrame);
       observer.disconnect();
     };
   }, [layout, playMode, variant]);

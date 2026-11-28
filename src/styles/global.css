@@ -39,7 +39,7 @@ textarea {
   font: inherit;
 }
 
-html[data-theme-appearance='refrigerator'] :is(input, textarea)::placeholder {
+html:is([data-theme-appearance='refrigerator'], [data-theme-appearance='paper']) :is(input, textarea)::placeholder {
   color: var(--secondary);
   opacity: 1;
 }
