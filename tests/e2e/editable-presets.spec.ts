@@ -243,3 +243,32 @@ test('desktop shortcuts, Start and the editable taskbar use the existing pages a
   await expect(root).toHaveAttribute('data-theme-caption', 'off');
   await expect(root).toHaveAttribute('data-theme-doors', 'paper');
 });
+
+test('physics switch paints only its track, not the touch target', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/needs');
+  const board = page.getByLabel('Primary navigation magnets');
+  const panel = page.getByRole('dialog', { name: 'Customizer' });
+  for (const { name } of themePresets) {
+    await board.getByRole('button', { name: 'Customizer' }).click();
+    await panel.getByLabel('Preset', { exact: true }).selectOption(name);
+    await panel.getByRole('button', { name: 'Close customizer' }).click();
+    const control = board.getByRole('switch');
+    const label = control.locator('..');
+    const paint = await label.evaluate(el => {
+      const style = getComputedStyle(el);
+      const track = el.querySelector('span[aria-hidden="true"]')!;
+      return { background: style.backgroundColor, shadow: style.boxShadow,
+        blur: style.backdropFilter, trackShadow: getComputedStyle(track).boxShadow };
+    });
+    expect(paint.background, name).toBe('rgba(0, 0, 0, 0)');
+    expect(paint.shadow, name).toBe('none');
+    expect(paint.blur, name).toBe('none');
+    expect(paint.trackShadow, name).not.toBe('none');
+    const checked = await control.isChecked();
+    await label.click();
+    if (checked) await expect(control).not.toBeChecked();
+    else await expect(control).toBeChecked();
+    await label.click();
+  }
+});

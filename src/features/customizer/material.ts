@@ -1,6 +1,6 @@
 import type { AppearanceOptions } from './appearanceOptions';
 
-export function boardLayers({ sheen, relief, tint }: AppearanceOptions) {
+export function boardLayers({ sheen, relief, tint, grain }: AppearanceOptions) {
   const layers: string[] = [];
   if (tint) {
     const ink = 'color-mix(in srgb, var(--selection) calc(var(--board-tint) * 100%), transparent)';
@@ -17,6 +17,13 @@ export function boardLayers({ sheen, relief, tint }: AppearanceOptions) {
     const light = `color-mix(in srgb, var(--board-foreground) ${Math.abs(sheen)}%, transparent)`;
     layers.push(sheen > 0 ? `linear-gradient(to bottom, ${light}, transparent 4.5rem)`
       : `linear-gradient(108deg, transparent, ${light} 42%, transparent 76%)`);
+  }
+  // The negative texture range is drafting grid paper, including magnet boards.
+  // Use the board's contrasting ink so the same setting works on light and dark colors.
+  if (grain < 0) {
+    const line = `color-mix(in srgb, var(--board-foreground) ${-grain * .13}%, transparent)`;
+    layers.push(`repeating-linear-gradient(0deg, transparent 0 15px, ${line} 15px 16px)`,
+      `repeating-linear-gradient(90deg, transparent 0 15px, ${line} 15px 16px)`);
   }
   return layers.length ? layers.join(', ') + ', ' : '';
 }

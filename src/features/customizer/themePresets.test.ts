@@ -157,3 +157,26 @@ describe('presets as editable settings', () => {
       .toEqual({ ...classicOptions, sheen: 14, feelingInk: 0, doors: 'paper' });
   });
 });
+
+describe('stronger editable preset materials', () => {
+  it('uses existing appearance controls for the three distinctive recipes', () => {
+    const pixel = themePresets.find(preset => preset.name === 'Pixel Art')!;
+    const matrix = themePresets.find(preset => preset.name === 'Matrix')!;
+    const blueprint = themePresets.find(preset => preset.name === 'Blueprint')!;
+    expect(pixel.options).toMatchObject({ edges: 3, depth: 100, headings: 'print', doors: 'framed' });
+    expect(matrix.options).toMatchObject({ canvas: 'solid', type: 'mono', titles: 'upper', relief: 0 });
+    expect(blueprint.options).toMatchObject({ grain: -100, headings: 'print', saturation: 0 });
+    const drafting = themeCssValues(blueprint);
+    expect(drafting['--board-background']).toContain('repeating-linear-gradient');
+    expect(drafting['--paper-grain']).toContain('repeating-linear-gradient');
+    expect(themeCssValues({ ...blueprint, options: { ...blueprint.options, grain: 0 } })['--board-background'])
+      .not.toContain('repeating-linear-gradient');
+    for (const preset of [pixel, matrix, blueprint]) {
+      expect(contrast(preset.values.quiet, preset.values.text)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(preset.values.quiet, preset.values.secondary)).toBeGreaterThanOrEqual(4.5);
+      const css = themeCssValues(preset);
+      expect(contrast(css['--stock-color']!, css['--stock-ink']!)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(css['--canvas-color']!, css['--canvas-ink']!)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+});
