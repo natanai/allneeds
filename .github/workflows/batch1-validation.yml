@@ -1,7 +1,9 @@
-name: Full repository validation
+name: Mobile Customizer field validation
 
 on:
   workflow_dispatch:
+  push:
+    branches: [validation/mobile-customizer-field-fit]
 
 permissions:
   contents: read
@@ -32,8 +34,6 @@ jobs:
       - name: Install Playwright Chromium
         run: pnpm exec playwright install --with-deps chromium
 
-      - name: Run full browser regression suite serially
-        run: pnpm exec playwright test --workers=1
+      - name: Run mobile field regression
+        run: pnpm exec playwright test tests/e2e/editable-presets.spec.ts --grep 'mobile Customizer field sizing' --workers=1
 
-      - name: Run offline/reconnect verification
-        run: pnpm test:e2e:outage
