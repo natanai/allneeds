@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test, openCheckInReview } from './fixtures';
+import { themePresets } from '../../src/features/customizer/themePresets';
 
 const checkInKey = 'allneeds.v2.alexithymia.draft';
 const journalKey = 'allneeds.v2.journal.draft';
@@ -322,4 +323,45 @@ test('the optional Journal magnet and menu use the same doorway and remembered p
   await expect(choice).toHaveCount(0);
   await page.goBack();
   await expect(page).toHaveURL(/\/$/);
+});
+
+test('journal entry choices have equal button affordance across editable presets', async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.setViewportSize({ width: 393, height: 852 });
+  await page.goto('/inventory/journal');
+  for (const preset of themePresets) {
+    await page.evaluate(theme => {
+      const value = JSON.stringify({ ...theme, preset: theme.name, updatedAt: Date.now(), savedPresets: [] });
+      localStorage.setItem('nvcApp.theme', value);
+      sessionStorage.setItem('nvcApp.theme', value);
+    }, preset);
+    await page.reload();
+    await page.getByRole('button', { name: 'New entry', exact: true }).click();
+    const choice = page.getByRole('dialog', { name: 'New entry', exact: true });
+    const guided = choice.getByRole('button', { name: 'Guided check-in', exact: true });
+    const direct = choice.getByRole('button', { name: 'Write directly in Journal', exact: true });
+    await expect(guided).toBeVisible();
+    await expect(direct).toBeVisible();
+    const inspect = (button: HTMLElement) => {
+      const css = getComputedStyle(button);
+      const title = getComputedStyle(button.querySelector('strong')!);
+      const bounds = button.getBoundingClientRect();
+      return { width: bounds.width, height: bounds.height, fill: css.backgroundColor,
+        color: css.color, border: css.borderTopWidth, font: title.fontFamily,
+        arrow: !!button.querySelector('svg[aria-hidden="true"]') };
+    };
+    const a = await guided.evaluate(inspect), b = await direct.evaluate(inspect);
+    expect(a.width, preset.name).toBeCloseTo(b.width, 0);
+    expect(a.height).toBeGreaterThanOrEqual(44);
+    expect(b.height).toBeGreaterThanOrEqual(44);
+    expect(a.fill).toBe(b.fill);
+    expect(a.fill).not.toBe('rgba(0, 0, 0, 0)');
+    expect(a.color).toBe(b.color);
+    expect(a.font).toBe(b.font);
+    expect(parseFloat(a.border)).toBeGreaterThanOrEqual(1);
+    expect(a.border).toBe(b.border);
+    expect(a.arrow && b.arrow).toBe(true);
+    expect(await choice.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+    await choice.getByRole('button', { name: 'Close New entry' }).click();
+  }
 });

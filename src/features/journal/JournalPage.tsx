@@ -172,10 +172,15 @@ export function JournalPage() {
     <DisclosureRow variant="card" title="Backup & restore"><p className={styles.localNote}>Journal entries are saved on this device. {session ? 'Saved entries also back up to your profile automatically when online; Account & data shows the last confirmed backup.' : 'Signed out; your entries stay here when you sign in.'} Export or import your journal, inventory, and customizer settings.</p><div className={styles.backupActions}><button type="button" onClick={() => { downloadBrowserBackup(); setFeedback({ kind: 'success', message: `Exported a backup with ${entries.length} journal entries.` }); }}>Export</button><button type="button" onClick={() => importRef.current?.click()}>Import</button><input ref={importRef} type="file" accept="application/json,.json" className="visually-hidden" onChange={importAll} /></div></DisclosureRow>
     <OverlayShell open={entryChoice} id="journal-entry-choice" variant="dialog" title="New entry" onClose={closeEntryChoice} closeInitialFocus>
       <div className={styles.entryChoices}>
-        <p>Start with a guided check-in, or write in your own way.</p>
-        <button type="button" className={styles.guidedEntry} onClick={() => startEntry('check-in', rememberChoice)}><strong>Guided check-in</strong><span>Notice body clues, find words, and explore Needs.</span></button>
-        <button type="button" className={styles.directEntry} onClick={() => startEntry('writing', rememberChoice)}>Write directly in Journal</button>
-        <label className={styles.rememberChoice}><input type="checkbox" checked={rememberChoice} onChange={(event) => setRememberChoice(event.target.checked)} />Use this as my starting preference</label>
+        <button type="button" className={styles.entryChoice} aria-label="Guided check-in" aria-describedby="journal-guided-description" onClick={() => startEntry('check-in', rememberChoice)}>
+          <span className={styles.choiceCopy}><strong>Guided check-in</strong><span id="journal-guided-description">Explore body cues, feelings and needs.</span></span>
+          <svg className={styles.choiceArrow} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+        </button>
+        <button type="button" className={styles.entryChoice} aria-label="Write directly in Journal" aria-describedby="journal-writing-description" onClick={() => startEntry('writing', rememberChoice)}>
+          <span className={styles.choiceCopy}><strong>Write directly in Journal</strong><span id="journal-writing-description">Start with a blank page.</span></span>
+          <svg className={styles.choiceArrow} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+        </button>
+        <label className={styles.rememberChoice}><input type="checkbox" checked={rememberChoice} onChange={(event) => setRememberChoice(event.target.checked)} />Remember my choice</label>
         {feedback?.kind === 'error' ? <p role="alert">{feedback.message}</p> : null}
       </div>
     </OverlayShell>
