@@ -25,7 +25,7 @@ const choices = {
 // Label, minimum, maximum, displayed unit and native range step.
 const ranges = {
   sheen: ['Board sheen', -14, 14, '%', 1],
-  relief: ['Enamel texture', 0, 100, '%', 1],
+  relief: ['Enamel gloss', 0, 100, '%', 1],
   tint: ['Board tint', 0, 30, '%', .5],
   paperTone: ['Paper tint', 0, 100, '%', 1],
   grain: ['Paper texture', -100, 100, '%', 1],
@@ -162,6 +162,7 @@ export function appearanceAttributes(settings: AppearanceOptions): Record<string
     ...Object.fromEntries(choiceKeys.map(key => [`data-theme-${key}`, settings[key]])),
     'data-theme-caption': settings.caption === 'none' ? 'off' : 'on',
     'data-theme-field': settings.field === 'auto' ? 'auto' : 'custom',
+    'data-theme-enamel': settings.relief ? 'on' : 'off',
     'data-theme-bevel': settings.bevel ? 'on' : 'off',
     'data-theme-stock': settings.stock === 'palette' ? 'palette' : 'paper',
     'data-theme-backing': settings.backing >= 50 ? 'paper' : 'clear',

@@ -232,6 +232,26 @@ function contrastForeground(background: string, preferred?: string) {
 
 type ThemePresentation = Pick<ThemeState, 'values' | 'roundness'> & { options?: AppearanceOptions };
 
+// Bound the strongest part of the coating against the same ink used for the
+// captions. Mid-tone custom board colors have less contrast to spare.
+function readableOpacity(base: string, ink: string, overlay: string, amount: number) {
+  const foreground = relativeLuminance(ink);
+  const lighterInk = foreground > relativeLuminance(base);
+  function readable(opacity: number) {
+    const surface = relativeLuminance(mixColor(base, overlay, opacity));
+    return (lighterInk ? (foreground + .05) / (surface + .05) : (surface + .05) / (foreground + .05)) >= 4.5;
+  }
+  if (readable(amount)) return amount;
+  let low = 0;
+  let high = amount;
+  for (let i = 0; i < 8; i++) {
+    const mid = (low + high) / 2;
+    if (readable(mid)) low = mid;
+    else high = mid;
+  }
+  return low;
+}
+
 export function surfaceColor(key: ColorKey, settings: AppearanceOptions, values: ThemeValues) {
   const source = settings[key];
   if (source.startsWith('#')) return source;
@@ -275,6 +295,21 @@ export function themeCssValues(theme: ThemePresentation) {
   css['--board-foreground'] = contrastForeground(tintedBoard, raised ? css['--text'] : undefined);
   css['--board-outline'] = raised ? 'var(--outline)' : 'color-mix(in srgb, var(--board-foreground) 18%, var(--board-base))';
   css['--magnet-focus'] = 'var(--board-foreground)';
+  if (settings.relief) {
+    const level = settings.relief / 100;
+    const gloss = level * (1.6 - .6 * level);
+    const ink = css['--board-foreground'];
+    const shadeDepth = .11 + .55 * (1 - Math.sqrt(relativeLuminance(tintedBoard))) ** 2;
+    const shade = readableOpacity(tintedBoard, ink, '#000000', gloss * shadeDepth);
+    const shaded = mixColor(tintedBoard, '#000000', shade);
+    // Peak alpha of the reflected daylight in the optical map.
+    const peak = .45;
+    css['--enamel-opacity'] = String(readableOpacity(shaded, ink, '#FFFFFF', gloss * peak) / peak);
+    css['--enamel-shade'] = `rgb(0 0 0 / ${shade})`;
+  } else {
+    css['--enamel-opacity'] = '0';
+    css['--enamel-shade'] = 'transparent';
+  }
   const coating = boardLayers(settings);
   css['--board-background'] = coating + 'var(--board-base)';
   css['--board-play-background'] = coating + 'var(--board-play-base)';

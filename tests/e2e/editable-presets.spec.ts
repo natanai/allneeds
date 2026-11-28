@@ -21,9 +21,22 @@ test('navigation stays below presets and a hand-built preset survives reload bef
   await expect(advanced).not.toHaveAttribute('open', '');
   await panel.locator('summary:text-is("Advanced")').click();
   await panel.getByRole('slider', { name: 'Board sheen' }).press('End');
-  await panel.getByLabel('Enamel texture', { exact: true }).fill('67');
+  const gloss = panel.getByLabel('Enamel gloss', { exact: true });
+  await gloss.fill('0');
   const sample = panel.getByRole('img', { name: 'Board finish preview' });
-  expect(await sample.evaluate(el => getComputedStyle(el).backgroundImage)).toContain('feDiffuseLighting');
+  await expect(sample).toHaveCSS('--enamel-opacity', '0');
+  await gloss.fill('67');
+  const coating = await sample.evaluate(async el => {
+    const light = getComputedStyle(el, '::before');
+    const photo = new Image();
+    photo.src = light.backgroundImage.slice(5, -2);
+    await photo.decode();
+    return { width: photo.naturalWidth, repeat: light.backgroundRepeat, opacity: Number(light.opacity), hit: light.pointerEvents };
+  });
+  expect(coating.width).toBeGreaterThan(0);
+  expect(coating.repeat).toBe('no-repeat');
+  expect(coating.opacity).toBeGreaterThan(0);
+  expect(coating.hit).toBe('none');
   await panel.getByLabel('Board color source').selectOption('custom');
   const customColor = panel.getByLabel('Board color hex');
   await customColor.fill('#325A53');

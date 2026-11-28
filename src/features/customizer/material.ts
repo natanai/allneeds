@@ -1,20 +1,5 @@
 import type { AppearanceOptions } from './appearanceOptions';
 
-/** Rasterized as one small, seamless tile. Both the light and the grain are fixed
- * to the painted panel, including while a magnet or the pointer moves over it. */
-function enamelTile(strength: number) {
-  const tile = `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
-    <filter id="grain" filterUnits="userSpaceOnUse" x="0" y="0" width="96" height="96" color-interpolation-filters="sRGB">
-      <feTurbulence baseFrequency=".30 .27" numOctaves="2" seed="12" stitchTiles="stitch"/>
-      <feColorMatrix type="luminanceToAlpha"/>
-      <feDiffuseLighting surfaceScale="1.75" diffuseConstant="1" lighting-color="white"><feDistantLight azimuth="225" elevation="42"/></feDiffuseLighting>
-      <feComponentTransfer><feFuncR type="linear" slope="2.45" intercept="-1.14"/><feFuncG type="linear" slope="2.45" intercept="-1.14"/><feFuncB type="linear" slope="2.45" intercept="-1.14"/></feComponentTransfer>
-    </filter>
-    <rect width="96" height="96" opacity="${strength * .00165}" filter="url(#grain)"/>
-  </svg>`;
-  return `url("data:image/svg+xml,${encodeURIComponent(tile)}") 0 0 / 74px 74px repeat`;
-}
-
 export function boardLayers({ sheen, relief, tint }: AppearanceOptions) {
   const layers: string[] = [];
   if (tint) {
@@ -25,7 +10,8 @@ export function boardLayers({ sheen, relief, tint }: AppearanceOptions) {
     const light = `color-mix(in srgb, white ${relief * .16}%, transparent)`;
     const dark = `color-mix(in srgb, black ${relief * .20}%, transparent)`;
     layers.push(`linear-gradient(to right, ${light}, transparent 2px, transparent calc(100% - 2px), ${dark})`,
-      `linear-gradient(to bottom, ${light}, transparent 2px, transparent calc(100% - 3px), ${dark})`, enamelTile(relief));
+      `linear-gradient(to bottom, ${light}, transparent 2px, transparent calc(100% - 3px), ${dark})`,
+      'linear-gradient(var(--enamel-shade), var(--enamel-shade))');
   }
   if (sheen) {
     const light = `color-mix(in srgb, var(--board-foreground) ${Math.abs(sheen)}%, transparent)`;

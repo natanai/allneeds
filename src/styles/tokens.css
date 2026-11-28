@@ -125,6 +125,29 @@
   --physics-target: 0px;
 }
 
+/* One stationary reflection behind the paper and controls. The transparent
+   tail fades into the board color on long lists, without repeating the image. */
+:where(
+  [data-theme-enamel='on'] [data-enamel-surface='board'],
+  [data-theme-enamel='on'][data-theme-mount='board'] [data-enamel-surface='home'],
+  [data-theme-enamel='on'][data-theme-menu='print'][data-theme-caption='off'] header[data-window-caption],
+  [data-theme-enamel='on'][data-theme-layout='ruled'] [data-enamel-surface='ruled']
+) {
+  position: relative;
+  isolation: isolate;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: inherit;
+    background: url('../assets/enamel-reflection.webp') center var(--enamel-position, top) / 100% clamp(24rem, 74vw, 48rem) no-repeat;
+    opacity: var(--enamel-opacity);
+  }
+}
+
 [data-theme-canvas='solid'] {
   --html-background: var(--canvas-color, var(--quiet));
   --body-background: var(--html-background);

@@ -1301,6 +1301,7 @@ export function MagnetBoard({
   return (
     <div
       ref={boardRef}
+      data-enamel-surface="board"
       className={`${styles.board} ${styles[variant]} ${playMode ? styles.playMode : ''} ${className}`}
       style={{ visibility: layoutReady ? 'visible' : 'hidden' }}
       aria-label={ariaLabel}

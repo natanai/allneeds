@@ -123,13 +123,33 @@ describe('presets as editable settings', () => {
       sheen: -7, relief: 77, grain: -32, tint: 4.5, edges: 1.75, weight: 550, backing: 41 });
     const css = themeCssValues({ ...paperPreset, options });
     expect(options.board).toBe('#33AABB');
-    expect(css['--board-background']).toContain('feDiffuseLighting');
+    expect(Number(css['--enamel-opacity'])).toBeGreaterThan(0);
+    expect(css['--board-background']).toContain('var(--enamel-shade)');
     expect(css['--board-play-background']).toContain('108deg');
     expect(css['--paper-grain']).toContain('repeating-linear-gradient');
     expect(css['--word-weight']).toBe('550');
     expect(css['--board-border-width']).toBe('1.75px');
     expect(css['--magnet-label-surface']).toContain('41%');
-    expect(themeCssValues({ ...paperPreset, options: { ...options, relief: 0 } })['--board-background']).not.toContain('feDiffuseLighting');
+    const matte = themeCssValues({ ...paperPreset, options: { ...options, relief: 0 } });
+    expect(matte['--enamel-opacity']).toBe('0');
+    expect(matte['--enamel-shade']).toBe('transparent');
+    expect(matte['--board-background']).not.toContain('--enamel-shade');
+  });
+
+  it('keeps board captions readable from the darkest enamel to the strongest reflection', () => {
+    const gray = (channel: number): `#${string}` => `#${Math.round(channel).toString(16).padStart(2, '0').repeat(3)}`;
+    for (const pigment of [0, 37, 110, 117, 128, 208, 255]) {
+      for (const relief of [32, 68, 100]) {
+        const options = { ...paperPreset.options, board: gray(pigment), sheen: 0, tint: 0, relief };
+        const css = themeCssValues({ ...paperPreset, options });
+        const shade = Number(css['--enamel-shade']!.match(/\/ ([\d.]+)\)/)![1]);
+        const darkest = Math.round(pigment * (1 - shade));
+        const brightest = darkest + (255 - darkest) * .45 * Number(css['--enamel-opacity']);
+        for (const surface of [darkest, brightest]) {
+          expect(contrast(css['--board-foreground']!, gray(surface))).toBeGreaterThanOrEqual(4.5);
+        }
+      }
+    }
   });
 
   it('validates imported settings independently', () => {

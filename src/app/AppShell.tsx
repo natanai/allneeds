@@ -416,6 +416,7 @@ function AppShellContent() {
 
       <main
         id="main-content"
+        data-enamel-surface={pathname === '/' ? 'home' : undefined}
         className={`${styles.main} ${pathname === '/' ? styles.homeMain : ''} ${fullBleedMobile ? styles.fullBleedMobile : ''} ${journalMobile ? styles.journalMobile : ''}`}
         tabIndex={-1}
         aria-label={presentation.label}

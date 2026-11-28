@@ -97,7 +97,7 @@ export function AdvancedAppearance({ options, values, savedNames, onChange, onSa
     <details className={styles.advanced}>
       <summary>Advanced</summary>
       <TargetPicker label="Edit appearance" targets={sections} value={section} onChange={setSection} />
-      {section === 'Board' && <div className={styles.materialSample} role="img" aria-label="Board finish preview"><span aria-hidden="true">needs</span></div>}
+      {section === 'Board' && <div className={styles.materialSample} data-enamel-surface="board" role="img" aria-label="Board finish preview"><span aria-hidden="true">needs</span></div>}
       {section === 'Lettering' ? <>
         <TargetPicker label="Lettering for" targets={textTargets} value={textTarget} onChange={setTextTarget} />
         {letteringTargets[textTarget].map(control)}

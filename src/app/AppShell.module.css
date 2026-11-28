@@ -106,6 +106,7 @@
 :global([data-theme-mount='board']) .homeMain {
   color: var(--board-foreground);
   background: var(--board-background);
+  --enamel-position: min(0px, 100%);
   border: var(--board-border-width) solid var(--board-outline);
   box-shadow: var(--board-edge);
 }
