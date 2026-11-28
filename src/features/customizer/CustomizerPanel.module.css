@@ -599,7 +599,7 @@
 .savePreset output { grid-column: 1 / -1; font-size: var(--text-sm); }
 .savePreset button { cursor: pointer; }
 @media (any-pointer: coarse) {
-  .optionRow select, .compactSelect, .savePreset input { font-size: max(16px, 1em); }
+  .optionRow select, .savePreset input { font-size: max(16px, 1em); }
 }
 
 :global([data-theme-menu='print']) .header { background: var(--board-background); color: var(--board-foreground); }
