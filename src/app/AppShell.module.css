@@ -293,3 +293,16 @@
 :global([data-theme-headings='system']) .pageStage :is(h1, h2, h3) { font-family: var(--heading-font); }
 
 .windowCaption img, .start img { image-rendering: pixelated; background: var(--surface-raised); }
+
+.historyNavBar { display: none; }
+@media (max-width: 640px) {
+  .historyShell { gap: .25rem; }
+  .historyShell .breadcrumbs { display: none; }
+  .historyShell .nav { gap: .25rem; position: relative; }
+  .historyNavBar { display: flex; align-items: center; gap: .35rem; }
+  .historyNavBar button { min-width: var(--control-min); min-height: var(--control-min); border: var(--magnet-border-width) solid var(--outline); border-radius: var(--print-radius); background: var(--nav-stock); color: var(--nav-stock-ink); font: var(--nav-magnet-weight) var(--text-sm)/1.2 var(--font-nav-magnet); cursor: pointer; }
+  .historyNavBar button:nth-child(2) { margin-right: auto; padding-inline: .5rem; }
+  .historyNavBar svg { width: 1.2rem; height: 1.2rem; vertical-align: middle; }
+  .historyNavCollapsed { position: absolute; top: 0; left: 0; width: 100%; visibility: hidden; pointer-events: none; }
+  .historyShell .journalMobile { padding: .35rem .25rem .8rem; }
+}

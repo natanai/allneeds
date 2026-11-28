@@ -10,9 +10,9 @@ import { journalDate, type JournalRecord } from './journalRepository';
 import { MAX_VISIBLE_MS, MIN_VISIBLE_MS, panHistory, visibleWindow, zoomHistory } from './historyViewport';
 import styles from './HistoryWorkspace.module.css';
 
-type Props = { entries: JournalRecord[]; onOpenEntry: (id: string) => void };
+type Props = { entries: JournalRecord[]; onOpenEntry: (id: string) => void; journalSettings?: React.ReactNode };
 const number = (value: number | null) => value === null ? '—' : String(Math.round(value * 10) / 10);
-export function HistoryWorkspace({ entries, onOpenEntry }: Props) {
+export function HistoryWorkspace({ entries, onOpenEntry, journalSettings }: Props) {
   const [settings, setSettings] = useState(() => readHistorySettings(defaultHistorySettings(entries)));
   const [annotations, setAnnotations] = useState(readHistoryAnnotations);
   const [annotationDate, setAnnotationDate] = useState(() => dateKey(new Date()));
@@ -23,17 +23,20 @@ export function HistoryWorkspace({ entries, onOpenEntry }: Props) {
   const [viewport, setViewport] = useState<DateWindow | null>(null);
   const changeViewport = useCallback((next: DateWindow) => setViewport(next), []);
   const [exportOpen, setExportOpen] = useState(false);
+  const [toolsOpen, setToolsOpen] = useState(false);
+  const [selectedDay, setSelectedDay] = useState<string | null>(null);
   const [includeText, setIncludeText] = useState(false);
   const [feedback, setFeedback] = useState('');
   useEffect(() => { writeHistorySettings(settings); setSelection(null); }, [settings]);
   const patch = (value: Partial<HistorySettings>) => setSettings((current) => ({ ...current, ...value }));
-  const changePeriod = (value: Partial<HistorySettings>) => { setReturnView(null); setViewport(null); patch(value); };
+  const changePeriod = (value: Partial<HistorySettings>) => { setSelectedDay(null); setReturnView(null); setViewport(null); patch(value); };
   const savedRange = useMemo(() => historyWindow(settings, entries), [entries, settings]);
   const range = viewport ?? savedRange;
   const isSingleDay = historyGrouping(settings, range) === 'entry' || range.days === 1 || range.end - range.start <= 86400000;
   const gestureZoom = (factor: number) => setViewport(zoomHistory(range, factor, .75));
   const drillIntoDay = (day: string) => {
     if (isSingleDay) return;
+    setSelectedDay(day);
     setReturnView({ period: settings.period, from: settings.from, to: settings.to, viewport });
     setViewport(null);
     patch({ period: 'custom', from: day, to: day });
@@ -57,6 +60,19 @@ export function HistoryWorkspace({ entries, onOpenEntry }: Props) {
     feelings: [...new Map(entries.flatMap((entry) => entry.feelings.map((item) => [item.feeling.toLocaleLowerCase(), item.feeling] as const))).values()].sort((a, b) => a.localeCompare(b)),
     needs: [...new Set(entries.flatMap((entry) => entry.needs))].sort(), tags: [...new Set(entries.flatMap((entry) => entry.tags))].sort(),
   }), [entries]);
+  const latestDay = matching.reduce<string | null>((latest, entry) => {
+    const day = dateKey(journalDate(entry));
+    return latest === null || day > latest ? day : latest;
+  }, null);
+  const activeDay = selectedDay && matching.some(entry => dateKey(journalDate(entry)) === selectedDay) ? selectedDay : latestDay;
+  const selectedRecords = activeDay ? matching.filter(entry => dateKey(journalDate(entry)) === activeDay) : [];
+  const selectedScores = (settings.metric === 'mood' ? ['Pleasantness', 'Arousal'] : settings.feelings.slice(0, 3)).map(name => {
+    const values = selectedRecords.map(entry => reportedValue(entry, settings.metric, name)).filter((value): value is number => value !== undefined);
+    return { name, value: settings.metric === 'frequency' ? selectedRecords.length ? selectedRecords.filter(entry => entry.feelings.some(item => item.feeling.toLowerCase() === name.toLowerCase())).length / selectedRecords.length * 100 : null
+      : values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null };
+  });
+  const selectedFeelings = [...new Set(selectedRecords.flatMap(entry => entry.feelings.map(item => item.feeling)))];
+  const selectedNeeds = [...new Set(selectedRecords.flatMap(entry => entry.needs))];
   const visibleEntries = [...matching].sort((a, b) => {
     if (settings.sort === 'highest' || settings.sort === 'lowest') {
       const av = reportedValue(a, settings.metric, settings.feelings[0] ?? ''), bv = reportedValue(b, settings.metric, settings.feelings[0] ?? '');
@@ -100,7 +116,7 @@ export function HistoryWorkspace({ entries, onOpenEntry }: Props) {
     const link = document.createElement('a'); link.href = url; link.download = `allneeds-history-${dateKey(range.start)}-${dateKey(addDays(range.end, -1))}.csv`; link.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000); setFeedback(`Exported ${matching.length} matching entries${includeText ? ' with reflections' : ' without reflections'}.`);
   };
-  const entryButton = (entry: JournalRecord, showNote = false) => <button type="button" className={styles.entryButton} key={entry.id} onClick={() => onOpenEntry(entry.id)}>
+  const entryButton = (entry: JournalRecord, showNote = false) => <button type="button" className={styles.entryButton} key={entry.id} onClick={() => { setToolsOpen(false); onOpenEntry(entry.id); }}>
     <time dateTime={journalDate(entry)}>{formatJournalDate(journalDate(entry))}</time>
     {entry.experiencedAtISO && dateKey(entry.experiencedAtISO) !== dateKey(entry.createdAtISO ?? entry.dateISO) ? <small>Plotted by experienced date · originally saved {formatJournalDate(entry.createdAtISO ?? entry.dateISO)}</small> : null}
     <strong>{entry.feelings.map((item) => `${item.feeling}${item.ratingSource === 'unknown' ? ' · not rated' : ` ${item.intensity}/10`}`).join(' · ') || 'Reflection'}</strong>
@@ -111,20 +127,47 @@ export function HistoryWorkspace({ entries, onOpenEntry }: Props) {
 
   return <section className={styles.workspace} aria-label="Emotional history">
     <div className={styles.graphCard} data-history-print>
-      {returnView ? <div className={styles.dayNavigation}><button type="button" aria-label="Back to all days" onClick={backToPeriod}>← All days</button><span>{currentDates}</span></div> : null}
-      <HistoryChart series={series} previousSeries={previousSeries} entries={matching} settings={settings} range={range} annotations={annotations} onSelect={selectPoints} onSelectDay={drillIntoDay} onViewChange={changeViewport} />
-      {isSingleDay ? <section className={styles.dayEntries} aria-label="Entries on selected day"><header><strong>{matching.length} {matching.length === 1 ? 'entry' : 'entries'} · {currentDates}</strong></header>{dayRanges.length ? <div className={styles.dayRanges} aria-label="Recorded rating ranges">{dayRanges.map(({ name, low, high, rated }) => <p key={name}><strong>{name}:</strong> {formatScore(low)} to {formatScore(high)} across {rated} recorded ratings</p>)}</div> : null}<div className={styles.entryList}>{visibleEntries.map((entry) => entryButton(entry, true))}</div>{!matching.length ? <p className={styles.subtle}>No entries match these filters in this time window.</p> : null}</section> : null}
-      {selection ? <section className={styles.selection} aria-label="Selected graph entries"><header><strong>{selection.label}</strong><button type="button" onClick={() => setSelection(null)}>Dismiss</button></header><p>{selection.ids.length} {selection.ids.length === 1 ? 'page' : 'pages'} at this part of the graph.</p><div className={styles.selectionList}>{entries.filter((entry) => selection.ids.includes(entry.id)).map((entry) => entryButton(entry))}</div></section> : null}
-      <div className={styles.graphControls} aria-label="Graph controls">
-        <div className={styles.controlHeading}><strong>Change the view</strong><button type="button" onClick={() => { setIncludeText(false); setExportOpen(true); }}>Print / export</button></div>
-        <form className={styles.controls} onSubmit={(event) => event.preventDefault()}>
-          <label>Period<select aria-label="Period" value={viewport ? 'exploring' : settings.period} onChange={(event) => changePeriod({ period: event.target.value as HistorySettings['period'] })}>{viewport ? <option value="exploring">Exploring</option> : null}<option value="7">7 days</option><option value="30">30 days</option><option value="90">90 days</option><option value="all">All time</option><option value="custom">Custom dates</option></select></label>
-          <label>Show<select aria-label="History measure" value={settings.metric} onChange={(event) => {
+      <div className={styles.chartToolbar}>        <form className={styles.controls} onSubmit={(event) => event.preventDefault()}>
+          <label><span className="visually-hidden">Period</span><select aria-label="Period" value={viewport ? 'exploring' : settings.period} onChange={(event) => { const period = event.target.value as HistorySettings['period']; changePeriod({ period }); if (period === 'custom') setToolsOpen(true); }}>{viewport ? <option value="exploring">Exploring</option> : null}<option value="7">7 days</option><option value="30">30 days</option><option value="90">90 days</option><option value="all">All history</option><option value="custom">Custom</option></select></label>
+          <label><span className="visually-hidden">Show</span><select aria-label="History measure" value={settings.metric} onChange={(event) => {
             const metric = event.target.value as HistorySettings['metric'];
             patch({ metric, feelings: settings.feelings.length ? settings.feelings : options.feelings.slice(0, 1) });
-          }}><option value="mood">Pleasantness &amp; arousal</option><option value="intensity">Feeling intensity</option><option value="frequency">Feeling frequency</option></select></label>
+            if (metric !== 'mood') setToolsOpen(true);
+          }}><option value="mood">Coordinates</option><option value="intensity">Intensity</option><option value="frequency">Frequency</option></select></label>
           
         </form>
+        <button type="button" className={styles.toolsButton} aria-label="History settings" aria-haspopup="dialog" onClick={() => setToolsOpen(true)}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/><circle cx="8" cy="6" r="2" fill="var(--surface-raised)"/><circle cx="16" cy="12" r="2" fill="var(--surface-raised)"/><circle cx="10" cy="18" r="2" fill="var(--surface-raised)"/></svg>
+          {focusCount ? <span>{focusCount}</span> : null}
+        </button>
+      </div>
+      {returnView ? <div className={styles.dayNavigation}><button type="button" aria-label="Back to all days" onClick={backToPeriod}>← All days</button><span>{currentDates}</span></div> : null}
+      <HistoryChart series={series} previousSeries={previousSeries} entries={matching} settings={settings} range={range} annotations={annotations} onSelect={selectPoints} onSelectDay={drillIntoDay} onViewChange={changeViewport} selectedDay={isSingleDay ? undefined : activeDay ?? undefined} />
+      {!returnView && <div className={styles.visibleDates}><span>{currentDates}</span><span>{matching.length} {matching.length === 1 ? 'entry' : 'entries'}{focusCount ? ' · filtered' : ''}</span></div>}
+      {activeDay && !returnView && <section className={styles.dayPreview} aria-label="Selected day summary">
+        <button type="button" className={styles.dayPreviewAction} onClick={() => isSingleDay ? selectedRecords.length === 1 ? onOpenEntry(selectedRecords[0]!.id) : setSelection({ ids: selectedRecords.map(entry => entry.id), label: new Date(activeDay + 'T12:00:00').toLocaleDateString() }) : drillIntoDay(activeDay)}>
+          <span><strong>{new Date(activeDay + 'T12:00:00').toLocaleDateString(undefined, { month: 'long', day: 'numeric' })}</strong><small>{selectedRecords.length} {selectedRecords.length === 1 ? 'entry' : 'entries'}{selectedRecords.length > 1 && settings.metric !== 'frequency' ? ' · averages' : ''}</small></span>
+          <span aria-hidden="true">›</span>
+        </button>
+        <div className={styles.previewScores}>{selectedScores.map(({name, value}, index) => <span key={name} data-series={index}><small>{name}</small><strong>{value === null ? '—' : settings.metric === 'frequency' ? Math.round(value) + '%' : formatScore(value)}</strong></span>)}</div>
+        {selectedFeelings.length > 0 && <div className={styles.previewWords} aria-label="Recorded feelings"><small>Feelings</small>{selectedFeelings.map(word => <span key={word}>{word}</span>)}</div>}
+        {selectedNeeds.length > 0 && <div className={styles.previewWords} aria-label="Recorded needs"><small>Needs</small>{selectedNeeds.map(slug => <span key={slug}>{needsBySlug.get(slug)?.title ?? slug}</span>)}</div>}
+      </section>}
+      {isSingleDay && (returnView || settings.period !== 'all') ? <section className={styles.dayEntries} aria-label="Entries on selected day"><header><strong>{matching.length} {matching.length === 1 ? 'entry' : 'entries'} · {currentDates}</strong></header>{dayRanges.length ? <div className={styles.dayRanges} aria-label="Recorded rating ranges">{dayRanges.map(({ name, low, high, rated }) => <p key={name}><strong>{name}:</strong> {formatScore(low)} to {formatScore(high)} across {rated} recorded ratings</p>)}</div> : null}<div className={styles.entryList}>{visibleEntries.map((entry) => entryButton(entry, true))}</div>{!matching.length ? <p className={styles.subtle}>No entries match these filters in this time window.</p> : null}</section> : null}
+      {selection ? <section className={styles.selection} aria-label="Selected graph entries"><header><strong>{selection.label}</strong><button type="button" onClick={() => setSelection(null)}>Dismiss</button></header><p>{selection.ids.length} {selection.ids.length === 1 ? 'page' : 'pages'} at this part of the graph.</p><div className={styles.selectionList}>{entries.filter((entry) => selection.ids.includes(entry.id)).map((entry) => entryButton(entry))}</div></section> : null}
+      <div className={styles.quickTimeline}>
+        <button type="button" aria-label="Previous period" onClick={() => viewport ? setViewport(panHistory(range, -1)) : patch(shiftWindow(range, -1))}>‹</button>
+        <button type="button" aria-label="Zoom out" onClick={() => gestureZoom(2)} disabled={range.end - range.start >= MAX_VISIBLE_MS}>−</button>
+        <button type="button" aria-label="Zoom in" onClick={() => gestureZoom(.5)} disabled={range.end - range.start <= MIN_VISIBLE_MS}>+</button>
+        <button type="button" aria-label="Next period" onClick={() => viewport ? setViewport(panHistory(range, 1)) : patch(shiftWindow(range, 1))}>›</button>
+        {viewport && <button type="button" onClick={() => { setViewport(null); setReturnView(null); }}>Reset zoom</button>}
+      </div>
+    </div>
+    <OverlayShell open={toolsOpen} variant="sheet" title="History settings" onClose={() => setToolsOpen(false)}>
+    <div className={styles.workspace}>
+      <div className={styles.graphControls} aria-label="Graph controls">
+        <div className={styles.controlHeading}><strong>View options</strong><button type="button" onClick={() => { setToolsOpen(false); setIncludeText(false); setExportOpen(true); }}>Print / export</button></div>
+
         <p className={styles.detailHint}>{isSingleDay ? settings.metric === 'frequency' ? 'Frequency among recorded entries · zoom or drag to explore time' : 'Individual recorded moments · zoom or drag to explore time' : settings.metric === 'frequency' ? 'Daily share · pinch or drag the graph to explore time' : 'Daily averages · pinch or drag the graph to explore time'}</p>
         {!viewport && settings.period === 'custom' ? <div className={styles.dateRange}><label>From<input aria-label="Start date" type="date" value={settings.from} max={settings.to || undefined} onChange={(event) => changePeriod({ from: event.target.value })} /></label><label>Through<input aria-label="End date" type="date" min={settings.from || undefined} value={settings.to} onChange={(event) => changePeriod({ to: event.target.value })} /></label></div> : null}
         {settings.metric !== 'mood' ? <div className={styles.seriesControls} aria-label="Feelings on the graph">
@@ -133,7 +176,7 @@ export function HistoryWorkspace({ entries, onOpenEntry }: Props) {
             patch({ feelings: [...new Set(next.filter(Boolean))] });
           }}><option value="">{index === 0 ? 'Choose a feeling' : 'None'}</option>{options.feelings.filter((feeling) => feeling === settings.feelings[index] || !settings.feelings.includes(feeling)).map((feeling) => <option key={feeling}>{feeling}</option>)}</select></label>)}
         </div> : null}
-        <div className={styles.timelineNav}><button type="button" aria-label="Previous period" onClick={() => viewport ? setViewport(panHistory(range, -1)) : patch(shiftWindow(range, -1))}>←</button><strong>{currentDates}</strong><button type="button" aria-label="Next period" onClick={() => viewport ? setViewport(panHistory(range, 1)) : patch(shiftWindow(range, 1))}>→</button><button type="button" onClick={() => gestureZoom(.5)} disabled={range.end - range.start <= MIN_VISIBLE_MS}>Zoom in</button><button type="button" onClick={() => gestureZoom(2)} disabled={range.end - range.start >= MAX_VISIBLE_MS}>Zoom out</button>{viewport ? <button type="button" onClick={() => { setViewport(null); setReturnView(null); }}>Reset zoom</button> : null}</div>
+
         {settings.metric === 'mood' && !entries.some((entry) => entry.mood?.kind === 'rated') ? <p className={styles.subtle}>Place a point in the Journal to begin the pleasantness and arousal lines.</p> : null}
       </div>
       <div className={styles.reviewSummary} aria-label="Period summary">
@@ -152,7 +195,7 @@ export function HistoryWorkspace({ entries, onOpenEntry }: Props) {
           <label>Maximum intensity<select aria-label="Maximum intensity" value={settings.maxIntensity} onChange={(event) => patch({ maxIntensity: Number(event.target.value), minIntensity: Math.min(settings.minIntensity, Number(event.target.value)) })}>{Array.from({ length: 10 }, (_, i) => <option key={i + 1}>{i + 1}</option>)}</select></label>
           <p className={styles.subtle}>Intensity filters keep entries with a reported rating in this range for a plotted feeling, or any feeling in the mood view.</p>
           <label className={styles.check}><input type="checkbox" checked={settings.comparison} onChange={(event) => patch({ comparison: event.target.checked })} />Compare with the previous equal-length period</label>
-          <button type="button" onClick={() => { setReturnView(null); setSettings(defaultHistorySettings(entries)); setFeedback('View reset to the default 30 days.'); }}>Reset view</button>
+          <button type="button" onClick={() => { setReturnView(null); setViewport(null); setSelectedDay(null); setSettings(defaultHistorySettings(entries)); setFeedback('View reset to all history.'); }}>Reset view</button>
         </form>
       </DisclosureRow>
       {focusCount ? <div className={styles.activeFilters} aria-label="Active history filters">{settings.query ? <span>Search: {settings.query}</span> : null}{settings.feelingFilter ? <span>Feeling: {settings.feelingFilter}</span> : null}{settings.need ? <span>Need: {needsBySlug.get(settings.need)?.title ?? settings.need}</span> : null}{settings.tag ? <span>Tag: #{settings.tag}</span> : null}{settings.minIntensity !== 1 || settings.maxIntensity !== 10 ? <span>Intensity: {settings.minIntensity}–{settings.maxIntensity}</span> : null}<button type="button" onClick={() => patch({ query: '', feelingFilter: '', need: '', tag: '', minIntensity: 1, maxIntensity: 10 })}>Clear filters</button></div> : null}
@@ -160,8 +203,7 @@ export function HistoryWorkspace({ entries, onOpenEntry }: Props) {
         <tr><th scope="row">Entries</th><td>{summary.entries}</td><td>{priorSummary.entries}</td></tr><tr><th scope="row">Days with entries</th><td>{summary.loggedDays} / {range.days}</td><td>{priorSummary.loggedDays} / {range.days}</td></tr>
         {settings.metric === 'frequency' ? <tr><th scope="row">Mentions / entries</th><td>{summary.mentioned} / {summary.entries}</td><td>{priorSummary.mentioned} / {priorSummary.entries}</td></tr> : settings.metric === 'mood' ? <><tr><th scope="row">Median pleasantness</th><td>{number(summary.median)} · {summary.rated} ratings</td><td>{number(priorSummary.median)} · {priorSummary.rated} ratings</td></tr><tr><th scope="row">Median arousal</th><td>{number(summary.arousalMedian)} · {summary.arousalRated} ratings</td><td>{number(priorSummary.arousalMedian)} · {priorSummary.arousalRated} ratings</td></tr></> : <><tr><th scope="row">Median · first series</th><td>{number(summary.median)} · {summary.rated} ratings</td><td>{number(priorSummary.median)} · {priorSummary.rated} ratings</td></tr><tr><th scope="row">Reported range</th><td>{summary.low === null ? '—' : `${number(summary.low)} to ${number(summary.high)}`}</td><td>{priorSummary.low === null ? '—' : `${number(priorSummary.low)} to ${number(priorSummary.high)}`}</td></tr></>}
       </tbody></table></div></section> : null}
-    </div>
-    {!isSingleDay ? <DisclosureRow variant="card" title="Journal entries" description={`${matching.length} pages in this view · open a page in the Journal`} defaultOpen={!entries.length}>
+    {(!isSingleDay || (!returnView && settings.period === 'all')) ? <DisclosureRow variant="card" title="Journal entries" description={`${matching.length} pages in this view · open a page in the Journal`} defaultOpen={!entries.length}>
       <label className={styles.sort}>Sort<select aria-label="Sort" value={settings.sort} onChange={(event) => patch({ sort: event.target.value as HistorySettings['sort'] })}><option value="newest">Newest</option><option value="oldest">Oldest</option><option value="highest">Highest plotted rating</option><option value="lowest">Lowest plotted rating</option></select></label>
       <div className={styles.entryList}>{visibleEntries.map((entry) => entryButton(entry, true))}</div>
       {!visibleEntries.length ? <p className={styles.subtle}>{entries.length ? 'No matching entries.' : 'No entries yet.'}</p> : null}
@@ -176,7 +218,10 @@ export function HistoryWorkspace({ entries, onOpenEntry }: Props) {
     <DisclosureRow variant="card" title="How to read this history" description="Scales, gaps, and recorded moments">
       <div className={styles.methods}><p>Valence describes how unpleasant (−5) or pleasant (+5) a moment felt. Arousal describes activation or energy, from very low (−5) to very high (+5). They are separate from the strength of a named feeling. Mixed feelings and Not sure do not become neutral scores.</p><p>The two lines share the same −5 to +5 scale. Older pages may have valence without arousal; those pages remain valid and contribute no arousal point.</p><p>Feeling intensity uses the 1–10 ratings you entered for each feeling. A feeling that was not selected has no intensity measurement. Older labels without a recorded intensity stay visible as unscored pages.</p><p>Feeling frequency counts mentions in the entries that match your filters. Daily percentages use each day’s logged entries as their denominator. No entries means no measurement.</p><p>Periods longer than one day show daily means of available ratings; those averages can conceal variation between entries. Select a day to see the original recorded moments and a written range when ratings varied. Entry-count labels include unrated entries. A one-day view plots those moments separately. Lines connect recorded points in chronological order; they do not estimate ratings between them.</p><p>These are recorded moments, not a continuous measure of your life. More or fewer entries, missing dates, and changing what you choose to write can affect a comparison.</p></div>
     </DisclosureRow>
+    {journalSettings}
     {feedback ? <p role="status" className={styles.subtle}>{feedback}</p> : null}
+    </div>
+    </OverlayShell>
     <OverlayShell open={exportOpen} variant="sheet" title="Print or export history" onClose={() => setExportOpen(false)}>
       <div className={styles.exportBody}><p>{currentDates} · {matching.length} matching entries. The current measure, date range, and filters are included.</p><label className={styles.check}><input type="checkbox" checked={includeText} onChange={(event) => setIncludeText(event.target.checked)} />Include written reflections</label><small>Off by default. Choose what you want to bring to a session or keep for yourself.</small><div className={styles.exportActions}><button type="button" onClick={exportCsv}>Download CSV</button><button type="button" onClick={() => window.print()}>Print graph & recap</button></div><div className={styles.printReport} data-history-print>
         <h2>allneeds · Emotional history</h2><p>{currentDates}</p><p>{settings.metric === 'mood' ? 'Pleasantness & arousal' : settings.metric === 'intensity' ? 'Feeling intensity' : 'Feeling frequency'} · {historyGrouping(settings, range) === 'entry' ? 'Each entry' : 'Daily'}{settings.metric !== 'mood' ? ` · ${settings.feelings.join(', ')}` : ''} · {matching.length} entries · {summary.loggedDays}/{range.days} days with entries</p>

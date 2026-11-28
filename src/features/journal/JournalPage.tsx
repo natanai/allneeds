@@ -161,7 +161,7 @@ export function JournalPage() {
       {entryPreference !== 'ask' ? <button type="button" className={styles.entryAlternative} onClick={() => startEntry(entryPreference === 'check-in' ? 'writing' : 'check-in')}>{entryPreference === 'check-in' ? 'Write directly' : 'Guided check-in'}</button> : null}
     </div></header>
     {feedback ? <p className={`${styles.feedback} ${styles[feedback.kind]}`} role="status">{feedback.message}</p> : null}
-    <HistoryWorkspace entries={entries} onOpenEntry={openEntry} />
+    <HistoryWorkspace entries={entries} onOpenEntry={openEntry} journalSettings={<>
     <DisclosureRow variant="card" title="New entry preference" description={entryPreference === 'check-in' ? 'Guided check-in · This device' : entryPreference === 'writing' ? 'Direct writing · This device' : 'Choose each time'}>
       <div className={styles.entryPreference}><label htmlFor="journal-entry-start">Start new entries with</label><select id="journal-entry-start" value={entryPreference} onChange={(event) => {
         const value = event.target.value as JournalEntryPreference;
@@ -170,6 +170,7 @@ export function JournalPage() {
       }}><option value="ask">Choose each time</option><option value="check-in">Guided check-in</option><option value="writing">Direct writing</option></select></div>
     </DisclosureRow>
     <DisclosureRow variant="card" title="Backup & restore"><p className={styles.localNote}>Journal entries are saved on this device. {session ? 'Saved entries also back up to your profile automatically when online; Account & data shows the last confirmed backup.' : 'Signed out; your entries stay here when you sign in.'} Export or import your journal, inventory, and customizer settings.</p><div className={styles.backupActions}><button type="button" onClick={() => { downloadBrowserBackup(); setFeedback({ kind: 'success', message: `Exported a backup with ${entries.length} journal entries.` }); }}>Export</button><button type="button" onClick={() => importRef.current?.click()}>Import</button><input ref={importRef} type="file" accept="application/json,.json" className="visually-hidden" onChange={importAll} /></div></DisclosureRow>
+    </>} />
     <OverlayShell open={entryChoice} id="journal-entry-choice" variant="dialog" title="New entry" onClose={closeEntryChoice} closeInitialFocus>
       <div className={styles.entryChoices}>
         <button type="button" className={styles.entryChoice} aria-label="Guided check-in" aria-describedby="journal-guided-description" onClick={() => startEntry('check-in', rememberChoice)}>

@@ -63,3 +63,9 @@
 .entryPreference { display: grid; gap: .5rem; max-width: 28rem; }
 .entryPreference select { min-height: var(--control-min); padding: .5rem; background: var(--surface-raised); color: var(--text); border: 1px solid var(--outline); border-radius: var(--radius-md); font: inherit; }
 @media (max-width: 720px) { .newEntry { min-height: var(--control-min); } }
+
+@media (max-width: 640px) {
+  .page { gap: .3rem; }
+  .header { gap: .35rem; }
+  .newEntry { min-height: var(--control-min); padding: .35rem .65rem; color: var(--nav-stock-ink); background: var(--nav-stock); border-width: var(--magnet-border-width); }
+}
