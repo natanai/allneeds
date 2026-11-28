@@ -10,15 +10,55 @@
 .backupActions { display: flex; gap: .5rem; margin-top: .6rem; }
 .backupActions button { min-height: var(--control-min); padding: .45rem .75rem; border: 1px solid color-mix(in srgb, var(--outline) 30%, transparent); border-radius: var(--radius-md); background: var(--surface-raised); color: var(--text); font: inherit; font-weight: 700; cursor: pointer; }
 .modalBody { min-height: 0; padding: 0; overflow: hidden; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
-.entryChoices { display: grid; gap: var(--space-3); }
+.entryChoices { min-width: 0; display: grid; gap: var(--space-2); }
 .entryActions { display: grid; justify-items: end; }
 .entryAlternative { min-height: var(--control-min); padding: .25rem .4rem; border: 0; background: transparent; color: var(--secondary); font: inherit; font-size: var(--text-sm); text-decoration: underline; text-underline-offset: .16em; cursor: pointer; }
 .entryChoices p { margin: 0; line-height: 1.5; }
-.entryChoices button { min-height: var(--control-min); padding: .8rem; border: 1px solid var(--outline); border-radius: var(--radius-md); font: inherit; cursor: pointer; }
-.entryChoices .guidedEntry { display: grid; gap: .3rem; text-align: start; background: var(--action); color: var(--text); box-shadow: var(--shadow-small); }
-.guidedEntry span { font-size: var(--text-sm); }
-.entryChoices .directEntry { padding: .4rem; border: 0; background: transparent; color: var(--text); text-decoration: underline; text-underline-offset: .16em; }
-.rememberChoice { min-height: var(--control-min); display: flex; align-items: center; gap: .65rem; font-size: var(--text-sm); }
+/* Both ways of starting a page are equal actions, using the same material
+   and lettering settings as the navigation magnets, without physics. */
+.entryChoice {
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--control-min);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .55rem;
+  padding: .65rem .7rem;
+  border: var(--magnet-border-width) solid var(--outline);
+  border-radius: var(--radius-md);
+  background: var(--quiet);
+  color: var(--quiet-ink);
+  box-shadow: var(--shadow-small);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform var(--motion-fast), box-shadow var(--motion-fast);
+}
+:global([data-theme-stock='paper']) .entryChoice {
+  background: var(--nav-stock);
+  color: var(--nav-stock-ink);
+}
+.choiceCopy { min-width: 0; display: grid; gap: .18rem; overflow-wrap: anywhere; }
+.choiceCopy strong {
+  font-family: var(--font-nav-magnet);
+  font-weight: var(--nav-magnet-weight);
+  font-size: var(--text-base);
+  line-height: 1.25;
+}
+.choiceCopy > span { font-size: var(--text-sm); line-height: 1.35; }
+.choiceArrow { width: 1.1rem; height: 1.1rem; flex-shrink: 0; }
+@media (hover: hover) and (pointer: fine) {
+  .entryChoice:hover { box-shadow: var(--shadow-medium); transform: translateY(-1px); }
+}
+.entryChoice:active { box-shadow: none; transform: translateY(1px); }
+.entryChoice:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+@media (prefers-reduced-motion: reduce) {
+  .entryChoice:is(:hover, :active) { transform: none; }
+}
+.rememberChoice { min-height: var(--control-min); display: flex; align-items: center; gap: .55rem; font-size: var(--text-sm); cursor: pointer; }
 .rememberChoice input { flex-shrink: 0; width: 1.2rem; height: 1.2rem; accent-color: var(--selection); }
 .entryPreference { display: grid; gap: .5rem; max-width: 28rem; }
 .entryPreference select { min-height: var(--control-min); padding: .5rem; background: var(--surface-raised); color: var(--text); border: 1px solid var(--outline); border-radius: var(--radius-md); font: inherit; }
