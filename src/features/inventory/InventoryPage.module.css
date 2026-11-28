@@ -113,7 +113,7 @@
   .feedback { margin-inline: .95rem; }
   .overview { padding: 0; gap: var(--space-1); border: 0; border-radius: 0; background: transparent; box-shadow: none; }
   .viewSwitch { min-height: var(--control-min); margin: 0 .95rem; padding: 0; gap: 0; border: 0; border-bottom: 1px solid color-mix(in srgb, var(--outline) 18%, transparent); border-radius: 0; background: transparent; box-shadow: none; }
-  .viewSwitch button { min-height: var(--control-min); padding: .42rem .55rem .48rem; border-radius: 0; color: color-mix(in srgb, var(--secondary) 82%, transparent); font-size: var(--text-sm); font-weight: 760; }
+  .viewSwitch button { min-height: var(--control-min); padding: .42rem .55rem .48rem; border-radius: 0; color: var(--quiet-secondary); font-size: var(--text-sm); font-weight: 760; }
   .viewSwitch button[aria-selected='true'] { background: transparent; box-shadow: none; color: var(--text); }
   .viewSwitch button[aria-selected='true']::after { content: ''; position: absolute; left: 30%; right: 30%; bottom: -1px; height: 3px; border-radius: var(--radius-pill); background: var(--primary); }
   .viewSwitch button span { min-width: 0; padding: 0; background: transparent; font-size: var(--text-xs); }

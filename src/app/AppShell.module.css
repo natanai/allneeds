@@ -234,3 +234,61 @@
 :global([data-theme-titles='natural']) .pageStage :is(h1, h2, h3) { text-transform: none; letter-spacing: normal; }
 :global([data-theme-trail='inline']) .breadcrumbs li::after { color: currentColor; }
 :global([data-theme-trail='panel']) .breadcrumbs { color: var(--sheet-ink); }
+
+.windowCaption, .taskbar { display: none; }
+:global([data-theme-caption='on']) .windowCaption {
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  min-height: 1.5rem;
+  padding: .2rem .4rem;
+  font: 700 var(--text-sm)/1.15 var(--heading-font);
+}
+:global([data-theme-caption='on']) .nav { gap: 0; }
+:global([data-theme-bevel='on']) :is(.nav, .main, .wheelApp, .breadcrumbs) { box-shadow: var(--bevel-raised); }
+:global([data-theme-bevel='on']) .nav { padding: 3px; background: var(--surface-raised); }
+:global([data-theme-trail='inline']) .breadcrumbs { box-shadow: none; }
+:global([data-theme-mount='canvas']) .homeMain {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--canvas-ink);
+}
+:global([data-theme-dock='bottom']) .app { padding-bottom: calc(var(--control-min) + .75rem + env(safe-area-inset-bottom)); }
+:global([data-theme-dock='top']) .app { padding-top: calc(var(--control-min) + .75rem + env(safe-area-inset-top)); }
+:global([data-theme-dock='bottom']) .taskbar { bottom: 0; padding-top: 3px; padding-bottom: max(3px, env(safe-area-inset-bottom)); }
+:global([data-theme-dock='top']) .taskbar { top: 0; padding-bottom: 3px; padding-top: max(3px, env(safe-area-inset-top)); }
+:global(:is([data-theme-dock='bottom'], [data-theme-dock='top'])) .taskbar {
+  position: fixed;
+  z-index: 39;
+  inset-inline: 0;
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  padding-inline: max(4px, env(safe-area-inset-left)) max(4px, env(safe-area-inset-right));
+  background: var(--surface-raised);
+  color: var(--sheet-ink);
+  box-shadow: var(--bevel-raised);
+  border: 1px solid var(--rule);
+  font: 400 var(--text-sm)/1.15 var(--font-body);
+}
+:global(:is([data-theme-dock='bottom'], [data-theme-dock='top'])) .customizerButton { display: none; }
+.taskbar button {
+  min-height: var(--control-min);
+  padding: 2px .65rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-xs);
+  background: var(--surface-raised);
+  color: var(--sheet-ink);
+  cursor: pointer;
+}
+.taskbar .start { display: inline-flex; gap: .35rem; align-items: center; font-weight: 700; }
+.taskbar .task {
+  flex: 1; max-width: 24rem; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  text-align: start; font-weight: 700; margin-inline-start: 4px;
+}
+.taskbar button:last-child { margin-inline-start: auto; }
+:global([data-theme-bevel='on']) .taskbar .task { box-shadow: var(--bevel-inset); }
+:global([data-theme-headings='system']) .pageStage :is(h1, h2, h3) { font-family: var(--heading-font); }
+
+.windowCaption img, .start img { image-rendering: pixelated; background: var(--surface-raised); }

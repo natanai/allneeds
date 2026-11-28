@@ -1,5 +1,5 @@
 import { appearanceAttributes, classicOptions, paperOptions, readAppearanceOptions, previousPaperOptions, previousRefrigeratorOptions, type AppearanceOptions, type ColorKey } from './appearanceOptions';
-import { boardLayers, shadowProperties } from './material';
+import { bevelProperties, boardLayers, shadowProperties } from './material';
 import { builtInPresetNames, classicTheme, defaultTheme, paperPreset, refreshedPreset, type SavedThemePreset, type ThemeValues } from './themePresets';
 export { builtInPresetNames, classicTheme, defaultTheme, paperPreset, type SavedThemePreset, type ThemeValues } from './themePresets';
 import { normalizeHex } from './colorDrag';
@@ -23,7 +23,15 @@ function readSavedPresets(input: unknown): SavedThemePreset[] {
   const names = new Set<string>(builtInPresetNames.map(name => name.toLowerCase()));
   return input.flatMap(item => {
     if (!item || typeof item.name !== 'string' || !item.name.trim() || !item.values || typeof item.values !== 'object') return [];
-    const name = item.name.trim().slice(0, 64);
+    let name = item.name.trim().slice(0, 64);
+    // Win95 became a built-in after personal presets shipped. Keep any older namesake.
+    if (name.toLowerCase() === 'win95') {
+      const inLibrary = (candidate: string) => names.has(candidate.toLowerCase())
+        || input.some(other => typeof other?.name === 'string' && other.name.trim().toLowerCase() === candidate.toLowerCase());
+      let suffix = 1;
+      while (inLibrary(suffix === 1 ? 'Win95 (personal)' : `Win95 (personal ${suffix})`)) suffix++;
+      name = suffix === 1 ? 'Win95 (personal)' : `Win95 (personal ${suffix})`;
+    }
     if (names.has(name.toLowerCase())) return [];
     names.add(name.toLowerCase());
     return [{ name, values: normalizeStoredThemeValues(item.values, defaultTheme), roundness: clampRoundness(item.roundness), options: readAppearanceOptions(item.options) }];
@@ -227,6 +235,9 @@ type ThemePresentation = Pick<ThemeState, 'values' | 'roundness'> & { options?: 
 export function surfaceColor(key: ColorKey, settings: AppearanceOptions, values: ThemeValues) {
   const source = settings[key];
   if (source.startsWith('#')) return source;
+  if (source === 'none') return values.primary;
+  if (source === 'auto') return key === 'desktop' ? (settings.canvas === 'solid' ? values.quiet : values.primary)
+    : mixColor('#FFFFFF', values.quiet, settings.paperTone / 100);
   if (source === 'white') return '#FFFFFF';
   if (source === 'palette') return values.selection;
   if (source === 'paper') return key === 'stock' ? mixColor(values.quiet, values.selection, .28)
@@ -245,7 +256,17 @@ export function themeCssValues(theme: ThemePresentation) {
   css['--surface-raised'] = sheetTint === 100 ? quiet : `color-mix(in srgb, ${quiet} ${sheetTint}%, #FFFFFF ${100 - sheetTint}%)`;
   const sheetColor = mixColor('#FFFFFF', quiet, sheetTint / 100);
   css['--sheet-ink'] = contrastForeground(sheetColor, css['--text']);
-  css['--field-placeholder'] = contrastForeground(sheetColor, css['--secondary']);
+  const canvas = surfaceColor('desktop', settings, theme.values);
+  const caption = surfaceColor('caption', settings, theme.values);
+  const field = surfaceColor('field', settings, theme.values);
+  css['--canvas-color'] = canvas;
+  css['--canvas-ink'] = contrastForeground(canvas, css['--text']);
+  css['--caption-color'] = caption;
+  css['--caption-ink'] = contrastForeground(caption);
+  css['--field-color'] = field;
+  css['--field-ink'] = contrastForeground(field, css['--text']);
+  css['--field-placeholder'] = contrastForeground(field, css['--secondary']);
+  Object.assign(css, bevelProperties(settings.bevel));
   const boardColor = surfaceColor('board', settings, theme.values);
   const raised = settings.board === 'paper';
   css['--board-base'] = raised ? 'color-mix(in srgb, var(--surface-raised) 85%, transparent)' : boardColor;
@@ -299,6 +320,7 @@ export function themeCssValues(theme: ThemePresentation) {
   css['--btn-bg'] = css['--action']!;
   css['--chip-bg'] = `color-mix(in srgb, ${css['--surface-raised']} 86%, ${css['--selection']} 14%)`;
   css['--primary-fg'] = contrastForeground(css['--primary']!);
+  css['--secondary-fg'] = contrastForeground(css['--secondary']!);
   css['--text-fg'] = contrastForeground(css['--text']!);
   css['--btn-fg'] = contrastForeground(css['--btn-bg']!);
   css['--chip-fg'] = contrastForeground(mixColor(sheetColor, css['--selection']!, .14), css['--btn-fg']);

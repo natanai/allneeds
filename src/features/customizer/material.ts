@@ -35,6 +35,20 @@ export function boardLayers({ sheen, relief, tint }: AppearanceOptions) {
   return layers.length ? layers.join(', ') + ', ' : '';
 }
 
+export function bevelProperties(strength: number): Record<string, string> {
+  const edge = (ink: string) => `color-mix(in srgb, ${ink} ${strength}%, transparent)`;
+  const light = edge('white');
+  const face = edge('color-mix(in srgb, var(--quiet) 55%, white)');
+  const shadow = edge('color-mix(in srgb, var(--quiet) 66.67%, var(--outline))');
+  const dark = edge('var(--outline)');
+  const rim = (upper: string, lower: string, innerUpper: string, innerLower: string) =>
+    `inset 1px 1px ${upper}, inset -1px -1px ${lower}, inset 2px 2px ${innerUpper}, inset -2px -2px ${innerLower}`;
+  return {
+    '--bevel-raised': strength ? rim(light, dark, face, shadow) : 'none',
+    '--bevel-inset': strength ? rim(shadow, light, dark, face) : 'none',
+  };
+}
+
 type Stops = readonly [number, number, number];
 /** Interpolate through the original flat, shallow and raised shadow profiles. */
 export function shadowProperties(depth: number): Record<string, string> {

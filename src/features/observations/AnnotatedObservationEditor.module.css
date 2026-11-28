@@ -252,3 +252,7 @@
 
 :global([data-theme-layout='ruled']) .root { border: 1px solid var(--rule); border-inline-start: 3px solid var(--rule); box-shadow: none; }
 :global([data-theme-layout='ruled']) .surface { color: var(--sheet-ink); }
+
+:global([data-theme-field='custom']) .root { background-color: var(--field-color); }
+:global([data-theme-field='custom']) .surface { color: var(--field-ink); caret-color: var(--field-ink); }
+:global([data-theme-bevel='on']) .root { box-shadow: var(--bevel-inset); }

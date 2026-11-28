@@ -38,7 +38,8 @@
   --radius-board: calc(var(--surface-curve) * 20px);
   --print-radius: calc(var(--corner-scale) * 4.5px);
   --font-body: 'Atkinson Hyperlegible', 'Trebuchet MS', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-display: 'Manrope', 'Atkinson Hyperlegible', 'Segoe UI', sans-serif;
+  --font-screen-display: 'Manrope', 'Atkinson Hyperlegible', 'Segoe UI', sans-serif;
+  --font-display: var(--font-screen-display);
   --layout-max: 960px;
 
   /* Semantic aliases are available to feature slices that prefer a color namespace. */
@@ -73,13 +74,14 @@
 
   /* Material roles inherit the editable palette; the appearance controls change each material
      without introducing a second set of feature colors. */
-  --html-background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 65%, #000 5%) 0%, color-mix(in srgb, var(--primary) 55%, #fff 20%) 60%, color-mix(in srgb, var(--primary) 45%, #fff 35%) 100%);
-  --body-background: radial-gradient(circle at top left, color-mix(in srgb, var(--quiet) 60%, transparent) 0 30%, transparent 60%), linear-gradient(135deg, color-mix(in srgb, var(--primary) 75%, #000 5%) 0%, color-mix(in srgb, var(--primary) 55%, #fff 20%) 60%, color-mix(in srgb, var(--primary) 45%, #fff 35%) 100%);
+  --html-background: linear-gradient(135deg, color-mix(in srgb, var(--canvas-color, var(--primary)) 65%, #000 5%) 0%, color-mix(in srgb, var(--canvas-color, var(--primary)) 55%, #fff 20%) 60%, color-mix(in srgb, var(--canvas-color, var(--primary)) 45%, #fff 35%) 100%);
+  --body-background: radial-gradient(circle at top left, color-mix(in srgb, var(--quiet) 60%, transparent) 0 30%, transparent 60%), linear-gradient(135deg, color-mix(in srgb, var(--canvas-color, var(--primary)) 75%, #000 5%) 0%, color-mix(in srgb, var(--canvas-color, var(--primary)) 55%, #fff 20%) 60%, color-mix(in srgb, var(--canvas-color, var(--primary)) 45%, #fff 35%) 100%);
   --board-base: color-mix(in srgb, var(--surface-raised) 85%, transparent);
   --board-play-base: color-mix(in srgb, var(--selection) 9%, var(--surface-raised) 91%);
   --board-background: var(--board-base);
   --board-play-background: var(--board-play-base);
   --board-foreground: var(--sheet-ink, var(--text));
+  --font-system: 'MS Sans Serif', 'Microsoft Sans Serif', Tahoma, Arial, sans-serif;
   --font-print: 'Courier New', Courier, monospace;
   --heading-font: var(--font-display);
   --word-weight: 700;
@@ -98,7 +100,7 @@
   --heading-case: uppercase;
   --heading-spacing: .06em;
   --rule: color-mix(in srgb, var(--outline) 32%, var(--quiet));
-  --font-nav-magnet: var(--font-display);
+  --font-nav-magnet: var(--font-screen-display);
   --nav-magnet-weight: 500;
   --nav-magnet-spacing: .08em;
   --nav-magnet-case: uppercase;
@@ -124,13 +126,14 @@
 }
 
 [data-theme-canvas='solid'] {
-  --html-background: var(--quiet);
-  --body-background: var(--quiet);
+  --html-background: var(--canvas-color, var(--quiet));
+  --body-background: var(--html-background);
+  --trail-ink: var(--canvas-ink);
 }
 
 [data-theme-canvas='enamel'] {
-  --trail-ink: var(--primary-fg);
-  --html-background: radial-gradient(ellipse at 18% 0%, color-mix(in srgb, var(--quiet) 7%, transparent), transparent 62%), linear-gradient(112deg, var(--primary), color-mix(in srgb, var(--primary) 88%, var(--outline)) 60%, var(--primary));
+  --trail-ink: var(--canvas-ink);
+  --html-background: radial-gradient(ellipse at 18% 0%, color-mix(in srgb, var(--quiet) 7%, transparent), transparent 62%), linear-gradient(112deg, var(--canvas-color, var(--primary)), color-mix(in srgb, var(--canvas-color, var(--primary)) 88%, var(--outline)) 60%, var(--canvas-color, var(--primary)));
   --body-background: var(--html-background);
 }
 
@@ -159,3 +162,9 @@
   --heading-case: none;
   --heading-spacing: normal;
 }
+
+[data-theme-bodytype='system'] { --font-body: var(--font-system); }
+[data-theme-bodytype='mono'] { --font-body: var(--font-print); }
+[data-theme-type='system'] { --font-magnet: var(--font-system); }
+[data-theme-navtype='system'] { --font-nav-magnet: var(--font-system); }
+[data-theme-headings='system'] { --heading-font: var(--font-system); --font-display: var(--font-system); }

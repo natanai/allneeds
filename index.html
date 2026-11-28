@@ -119,19 +119,19 @@
         color: var(--secondary, #51445f);
         font: 600 0.9rem/1.35 'Atkinson Hyperlegible', 'Segoe UI', sans-serif;
       }
-      html[data-theme-canvas='solid'] .app-boot {
-        background: var(--quiet);
+      html:is([data-theme-canvas='solid'], [data-theme-canvas='enamel']) .app-boot { background: var(--canvas-color); }
+      html[data-theme-preapplied] .app-boot__card {
+        background: var(--surface-raised); color: var(--sheet-ink);
+        border-width: var(--border-strong); box-shadow: var(--sheet-shadow);
       }
-      html[data-theme-canvas='enamel'] .app-boot { background: var(--primary); }
-      html[data-theme-edges='fine'] .app-boot__card { border-width: 1px; }
-      html[data-theme-depth='flat'] .app-boot__card { box-shadow: none; }
-      html[data-theme-depth='low'] .app-boot__card { box-shadow: 0 2px 4px var(--shadow); }
-      html[data-theme-preapplied] .app-boot__card { background: var(--surface-raised); color: var(--sheet-ink); }
+      html[data-theme-preapplied] .app-boot__track { border-width: var(--border-strong); border-radius: calc(var(--corner-scale) * .6rem); }
+      html[data-theme-bodytype='system'] .app-boot__label, html[data-theme-headings='system'] .app-boot strong {
+        font-family: 'MS Sans Serif', 'Microsoft Sans Serif', Tahoma, Arial, sans-serif; letter-spacing: normal;
+      }
       html[data-theme-headings='print'] .app-boot strong { font-family: 'Courier New', Courier, monospace; letter-spacing: normal; }
-      html[data-theme-edges='fine'] .app-boot__track {
-        border-width: 1px;
-        border-radius: var(--radius-xs, 2px);
-      }
+      html[data-theme-caption='on'] .app-boot strong { padding: .2rem .4rem; background: var(--caption-color); color: var(--caption-ink); text-align: start; }
+      html[data-theme-bevel='on'] .app-boot__card { box-shadow: var(--bevel-raised); }
+      html[data-theme-bevel='on'] .app-boot__track { box-shadow: var(--bevel-inset); }
       @keyframes app-boot-progress {
         from { transform: translateX(-20%); }
         to { transform: translateX(184%); }

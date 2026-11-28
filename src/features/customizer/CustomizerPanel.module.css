@@ -587,3 +587,5 @@
 :global([data-theme-menu='print']) .header { background: var(--board-background); color: var(--board-foreground); }
 :global([data-theme-menu='print']) .header .close { color: inherit; background: transparent; border-color: currentColor; }
 :global([data-theme-menu='print']) .title { font-family: var(--heading-font); }
+
+.targetPicker > div:has(> label:nth-child(7)) { grid-template-columns: repeat(auto-fit, minmax(4.1rem, 1fr)); }

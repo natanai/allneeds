@@ -395,6 +395,10 @@ function AppShellContent() {
       <a className="skip-link" href="#main-content">Skip to content</a>
 
       <nav className={styles.nav} aria-label="Primary">
+        <div className={styles.windowCaption} data-window-caption aria-hidden="true">
+          <img src={assetPath('icons/favicon-16x16.png')} width="16" height="16" alt="" />
+          {presentation.documentTitle}
+        </div>
         <div ref={navBoardWrapperRef} className={styles.navBoardWrapper}>
           <MagnetBoard
             items={navItems}
@@ -430,6 +434,20 @@ function AppShellContent() {
         <span aria-hidden="true">+</span>
         <span className="visually-hidden">Open customizer</span>
       </button>
+      <nav className={styles.taskbar} aria-label="Taskbar">
+        <button type="button" className={styles.start} aria-expanded={menuOpen} aria-controls="app-menu" onClick={() => setMenuOpen(true)}>
+          <img src={assetPath('icons/favicon-16x16.png')} width="16" height="16" alt="" /> Start
+        </button>
+        <button type="button" className={styles.task} aria-label={`Focus ${presentation.label}`}
+          onClick={() => {
+            const main = document.getElementById('main-content');
+            main?.focus({ preventScroll: true });
+            main?.scrollIntoView({ block: 'start' });
+          }}>
+          {presentation.documentTitle}
+        </button>
+        <button type="button" onClick={openCustomizer} aria-expanded={customizerOpen} aria-label="Customize appearance">Customize…</button>
+      </nav>
       <AppMenu
         open={menuOpen}
         pathname={pathname}

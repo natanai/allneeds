@@ -533,3 +533,8 @@
 :global([data-theme-stock='paper']) :is(.need, .feeling) :is(.detail, .selectionCheck) { color: inherit; }
 
 :global([data-theme-backing='paper']) .label { color: var(--quiet-ink); text-shadow: none; }
+
+:global([data-theme-bevel='on']) .board { box-shadow: var(--bevel-inset); }
+:global([data-theme-bevel='on']) .nav { box-shadow: var(--bevel-raised); }
+:global([data-theme-bevel='on'][data-theme-shape='tile']) .board .magnet:not(.compound) { box-shadow: var(--bevel-raised); }
+:global([data-theme-bevel='on'][data-theme-shape='tile']) .board .magnet:is(:active, .active, [aria-pressed='true']) { box-shadow: var(--bevel-inset); }

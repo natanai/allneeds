@@ -1,0 +1,36 @@
+/* Window materials apply to the same controls in a page, dialog or saved theme.
+   Pointer, keyboard, and native form behavior stays with the original element. */
+html[data-theme-caption='on'] [data-window-caption] {
+  background: var(--caption-color);
+  color: var(--caption-ink);
+}
+html[data-theme-caption='on'] [data-window-caption] :is(h2, p) { color: inherit; }
+html[data-theme-caption='on'] [data-window-caption] button {
+  color: var(--sheet-ink);
+  background: var(--surface-raised);
+}
+html[data-theme-bevel='on'] :is(button, select):not([data-magnet-id], [role='switch']),
+html[data-theme-bevel='on'] :is([role='dialog'], [role='alertdialog']) {
+  box-shadow: var(--bevel-raised);
+}
+html[data-theme-bevel='on'] button:not([data-magnet-id], [role='switch']):is(:active, [aria-pressed='true'], [aria-selected='true'], [aria-expanded='true']),
+html[data-theme-bevel='on'] :is(textarea, input:is(:not([type]), [type='text'], [type='search'], [type='url'], [type='email'], [type='number'], [type='date'])) {
+  box-shadow: var(--bevel-inset);
+}
+html[data-theme-field='custom'] :is(textarea, select, input:is(:not([type]), [type='text'], [type='search'], [type='url'], [type='email'], [type='number'], [type='date'])) {
+  background-color: var(--field-color);
+  color: var(--field-ink);
+}
+html:is([data-theme-focus='dot'], [data-theme-focus='solid']) :is(a, button, input, select, textarea, summary, [tabindex='0']):focus-visible {
+  outline: 2px var(--focus-line) currentColor;
+  outline-offset: -3px;
+}
+[data-theme-focus='dot'] { --focus-line: dotted; }
+[data-theme-focus='solid'] { --focus-line: solid; }
+
+html[data-theme-dock='top'] { scroll-padding-top: calc(var(--control-min) + .6rem + env(safe-area-inset-top)); }
+html[data-theme-dock='bottom'] { scroll-padding-bottom: calc(var(--control-min) + .6rem + env(safe-area-inset-bottom)); }
+@media (forced-colors: active) {
+  html[data-theme-bevel='on'] :is(button, select, input, textarea) { outline: 1px solid ButtonText; }
+  html[data-theme-bevel='on'] :focus-visible { outline: 2px solid Highlight; }
+}

@@ -14,7 +14,7 @@ export const classicTheme = {
 } as const;
 
 export type ThemeValues = Record<keyof typeof defaultTheme, string>;
-export const builtInPresetNames = ['Default', 'Classic', refrigeratorTheme.name, 'Pixel Art', 'Matrix', 'Blueprint'] as const;
+export const builtInPresetNames = ['Default', 'Classic', refrigeratorTheme.name, 'Pixel Art', 'Matrix', 'Blueprint', 'Win95'] as const;
 export type SavedThemePreset = { name: string; values: ThemeValues; roundness: number; options: AppearanceOptions };
 
 export type ThemePreset = Readonly<SavedThemePreset>;
@@ -86,6 +86,21 @@ export const themePresets: readonly ThemePreset[] = [
       outline: '#1C3C55',
     },
     roundness: 25,
+  },
+  {
+    name: 'Win95',
+    values: {
+      primary: '#000080', quiet: '#C0C0C0', text: '#000000', secondary: '#303030',
+      action: '#D4D0C8', positive: '#B5CEBF', attention: '#FFFFD7', selection: '#B4C8DE', outline: '#000000',
+    },
+    roundness: 0,
+    options: {
+      ...classicOptions, canvas: 'solid', desktop: '#008080', board: 'quiet', chrome: '#008080', tint: 0,
+      mount: 'canvas', doors: 'icons', stock: 'quiet', paperTone: 100, grain: 0, edges: 1, depth: 0,
+      caption: 'primary', field: 'white', bevel: 100, focus: 'dot', dock: 'bottom', menu: 'desktop', blur: 0, switch: 'print',
+      bodytype: 'system', type: 'system', headings: 'system', navtype: 'system', navcase: 'original',
+      navweight: 400, weight: 400, track: 0, titles: 'natural', artwork: 'stamp', feelingInk: 100, needInk: 75,
+    },
   },
 ];
 

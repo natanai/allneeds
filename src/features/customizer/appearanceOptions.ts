@@ -2,20 +2,23 @@ import { normalizeHex } from './colorDrag';
 
 const choices = {
   canvas: ['Page background', { solid: 'Solid canvas', wash: 'Color wash', enamel: 'Dark enamel' }],
-  mount: ['Home panel', { board: 'Magnet board', sheet: 'Reading sheet' }],
-  doors: ['Doorway style', { paper: 'Paper cutouts', framed: 'Framed illustrations' }],
+  mount: ['Home panel', { board: 'Magnet board', sheet: 'Reading sheet', canvas: 'Open desktop' }],
+  doors: ['Doorway style', { paper: 'Paper cutouts', framed: 'Framed illustrations', icons: 'Desktop icons' }],
   layout: ['Page layout', { ruled: 'Ruled worksheets', cards: 'Framed cards' }],
   trail: ['Breadcrumbs', { inline: 'Inline path', panel: 'Framed panel' }],
   steps: ['Check-in outline', { list: 'Numbered list', tiles: 'Tiles' }],
-  menu: ['Menu and panel headers', { print: 'Printed index', plain: 'Plain headers' }],
+  menu: ['Menu and panel headers', { print: 'Printed index', plain: 'Plain headers', desktop: 'Desktop menu' }],
   switch: ['Board switches', { print: 'Printed switch', enamel: 'Enamel switch', glass: 'Translucent switch' }],
   shape: ['Magnet shape', { strip: 'Thin word strips', tile: 'Full tiles' }],
   artwork: ['Feeling artwork', { stamp: 'Symbol beside word', full: 'Full-face illustration' }],
-  type: ['Magnet typeface', { mono: 'Typewriter', body: 'Reading type' }],
-  navtype: ['Navigation typeface', { mono: 'Typewriter', display: 'Display type' }],
+  bodytype: ['Reading typeface', { reading: 'Site reading type', system: 'Classic system sans', mono: 'Typewriter' }],
+  dock: ['Taskbar', { off: 'Off', bottom: 'Bottom of screen', top: 'Top of screen' }],
+  focus: ['Keyboard focus', { default: 'Standard outline', dot: 'Dotted outline', solid: 'Solid outline' }],
+  type: ['Magnet typeface', { mono: 'Typewriter', body: 'Reading type', system: 'Classic system sans' }],
+  navtype: ['Navigation typeface', { mono: 'Typewriter', display: 'Display type', system: 'Classic system sans' }],
   wordcase: ['Magnet lettering', { lower: 'Lowercase', original: 'Original case' }],
   navcase: ['Navigation lettering', { lower: 'Lowercase', upper: 'Uppercase', original: 'Original case' }],
-  headings: ['Heading typeface', { print: 'Typewriter', display: 'Display type' }],
+  headings: ['Heading typeface', { print: 'Typewriter', display: 'Display type', system: 'Classic system sans' }],
   titles: ['Heading lettering', { natural: 'Written case', upper: 'Uppercase' }],
 } as const;
 
@@ -26,6 +29,7 @@ const ranges = {
   tint: ['Board tint', 0, 30, '%', .5],
   paperTone: ['Paper tint', 0, 100, '%', 1],
   grain: ['Paper texture', -100, 100, '%', 1],
+  bevel: ['Bevel strength', 0, 100, '%', 1],
   edges: ['Border width', 1, 3, 'px', .25],
   depth: ['Shadow depth', 0, 100, '%', 1],
   saturation: ['Art saturation', 0, 100, '%', 1],
@@ -44,6 +48,9 @@ const paletteSources = {
   action: 'Action', positive: 'Strategies', attention: 'Attention', selection: 'Selection', outline: 'Outline',
 } as const;
 const colors = {
+  desktop: ['Canvas color', { auto: 'Page background color', ...paletteSources }],
+  caption: ['Title bar color', { none: 'No title bars', ...paletteSources }],
+  field: ['Field color', { auto: 'Original field color', paper: 'Reading paper', white: 'White', ...paletteSources }],
   board: ['Board color', { paper: 'Reading paper', ...paletteSources }],
   stock: ['Magnet face', { palette: 'Individual role colors', paper: 'Mixed paper stock', ...paletteSources }],
   chrome: ['Browser bar color', { white: 'White', paper: 'Reading paper', ...paletteSources }],
@@ -53,7 +60,7 @@ export type ChoiceKey = keyof typeof choices;
 export type RangeKey = keyof typeof ranges;
 export type ColorKey = keyof typeof colors;
 export type AppearanceKey = ChoiceKey | RangeKey | ColorKey;
-export type SurfaceColor = keyof typeof paletteSources | 'paper' | 'palette' | 'white' | `#${string}`;
+export type SurfaceColor = keyof typeof paletteSources | 'paper' | 'palette' | 'white' | 'auto' | 'none' | `#${string}`;
 export type AppearanceOptions = { [K in ChoiceKey]: keyof (typeof choices)[K][1] }
   & Record<RangeKey, number> & Record<ColorKey, SurfaceColor>;
 export const choiceKeys = Object.keys(choices) as ChoiceKey[];
@@ -66,20 +73,23 @@ export function isColor(key: AppearanceKey): key is ColorKey { return key in col
 
 export const controlGroups = {
   Board: ['board', 'sheen', 'relief', 'tint', 'switch'],
-  Paper: ['canvas', 'paperTone', 'grain', 'edges', 'depth', 'blur', 'chrome'],
+  Paper: ['canvas', 'desktop', 'paperTone', 'grain', 'edges', 'depth'],
   Doorways: ['mount', 'doors', 'accent'],
   Magnets: ['shape', 'stock', 'artwork', 'saturation', 'backing', 'feelingInk', 'needInk'],
-  Lettering: ['type', 'wordcase', 'weight', 'navtype', 'navcase', 'navweight', 'track', 'headings', 'titles'],
+  Lettering: ['bodytype', 'type', 'wordcase', 'weight', 'navtype', 'navcase', 'navweight', 'track', 'headings', 'titles'],
   Layout: ['layout', 'trail', 'steps', 'menu'],
+  Windows: ['caption', 'field', 'bevel', 'focus', 'dock', 'blur', 'chrome'],
 } as const satisfies Record<string, readonly AppearanceKey[]>;
 
 export const letteringTargets = {
+  Reading: ['bodytype'],
   Words: ['type', 'wordcase', 'weight'],
   Navigation: ['navtype', 'navcase', 'navweight', 'track'],
   Headings: ['headings', 'titles'],
 } as const satisfies Record<string, readonly AppearanceKey[]>;
 
 export const classicOptions: AppearanceOptions = {
+  desktop: 'auto', caption: 'none', field: 'auto', bevel: 0, focus: 'default', dock: 'off', bodytype: 'reading',
   canvas: 'wash', board: 'paper', sheen: 0, relief: 0, tint: 7, mount: 'sheet', doors: 'framed',
   paperTone: 12, layout: 'cards', trail: 'panel', steps: 'tiles', menu: 'plain', grain: 0, edges: 3, depth: 100, switch: 'glass',
   shape: 'tile', stock: 'palette', artwork: 'full', saturation: 100, backing: 0, type: 'body', navtype: 'display',
@@ -150,6 +160,9 @@ export function readAppearanceOptions(raw: unknown, defaults: AppearanceOptions 
 export function appearanceAttributes(settings: AppearanceOptions): Record<string, string> {
   return {
     ...Object.fromEntries(choiceKeys.map(key => [`data-theme-${key}`, settings[key]])),
+    'data-theme-caption': settings.caption === 'none' ? 'off' : 'on',
+    'data-theme-field': settings.field === 'auto' ? 'auto' : 'custom',
+    'data-theme-bevel': settings.bevel ? 'on' : 'off',
     'data-theme-stock': settings.stock === 'palette' ? 'palette' : 'paper',
     'data-theme-backing': settings.backing >= 50 ? 'paper' : 'clear',
   };

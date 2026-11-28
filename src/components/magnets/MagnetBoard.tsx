@@ -16,6 +16,7 @@ import type {
 import { Link } from 'react-router';
 
 import {
+  clearMagnetObstacle,
   getAabbCollision,
   getMagnetTilt,
   hasOverlappingPlacements,
@@ -361,6 +362,7 @@ export function MagnetBoard({
       && lastStorageKeyRef.current === storageKey
       && Math.abs(lastLayoutWidthRef.current - boardWidth) < 0.5;
     if (!canReuseCurrent) {
+      dropWavesRef.current = [];
       pointerFieldRef.current.active = false;
       pointerFieldRef.current.pressed = false;
       pointerFieldRef.current.vx = 0;
@@ -424,9 +426,12 @@ export function MagnetBoard({
     });
     const minimumHeight = variant === 'nav' ? 78 : 112;
     const boardHeight = Math.max(packed.height, minimumHeight);
+    const playHeight = boardHeight - (board.offsetHeight - board.clientHeight);
     const sameStoredSize = stored
       && Math.abs(stored.boardWidth - boardWidth) < 1
       && Math.abs(stored.boardHeight - boardHeight) < 1;
+    // Play lets a magnet reach the edge. Only a packed layout has an inset.
+    const restoreInset = playMode ? 0 : padding;
     const restoredPlacements = packed.placements.map((placement) => {
       const current = canReuseCurrent ? magnetsRef.current.get(placement.id) : null;
       const saved = packNavAtRest ? undefined : stored?.magnets[placement.id];
@@ -437,8 +442,8 @@ export function MagnetBoard({
       if (restoredX === undefined || restoredY === undefined) return placement;
       return {
         ...placement,
-        x: clamp(restoredX, padding, boardWidth - padding - placement.width),
-        y: clamp(restoredY, padding, boardHeight - padding - placement.height),
+        x: clamp(restoredX, restoreInset, boardWidth - restoreInset - placement.width),
+        y: clamp(restoredY, restoreInset, (playMode ? playHeight : boardHeight) - restoreInset - placement.height),
       };
     });
     const blocksToggle = toggleBounds && restoredPlacements.some(placement => getAabbCollision(placement, toggleBounds));
@@ -452,11 +457,7 @@ export function MagnetBoard({
     if (!playMode && (blocksToggle || (resizedAtRest && hasOverlappingPlacements(placements)))) {
       placements = packed.placements;
     } else if (blocksToggle && toggleBounds) {
-      // One saved word can brush the switch after resizing. Preserve the
-      // arrangement and move just that word below the control.
-      placements = placements.map(placement => getAabbCollision(placement, toggleBounds)
-        ? { ...placement, y: clamp(toggleBounds.y + toggleBounds.height, padding, boardHeight - placement.height) }
-        : placement);
+      placements = clearMagnetObstacle(placements, toggleBounds, boardWidth, playHeight) ?? packed.placements;
     }
 
     board.style.height = `${boardHeight}px`;
@@ -620,6 +621,12 @@ export function MagnetBoard({
     const tick = (time: number) => {
       const dt = Math.min(Math.max((time - previousTime) / 1000, 0), 0.034);
       previousTime = time;
+      // The resize observer restores the matching layout on the next frame.
+      // Until then these positions belong to the previous board dimensions.
+      if (!readyRef.current || board.clientWidth !== lastLayoutWidthRef.current) {
+        frame = window.requestAnimationFrame(tick);
+        return;
+      }
       const magnets = [...magnetsRef.current.values()];
       const stepCount = Math.max(1, Math.min(4, Math.ceil(dt / (1 / 100))));
       const step = dt / stepCount;

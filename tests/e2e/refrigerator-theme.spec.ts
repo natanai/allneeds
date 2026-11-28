@@ -35,8 +35,7 @@ async function lowContrastText(page: Page) {
       return .2126 * c[0]! + .7152 * c[1]! + .0722 * c[2]!;
     }
     const root = document.documentElement;
-    const canvasRole = root.dataset.themeCanvas === 'solid' ? '--quiet' : '--primary';
-    const base = rgba(getComputedStyle(root).getPropertyValue(canvasRole).trim());
+    const base = rgba(getComputedStyle(root).getPropertyValue('--canvas-color').trim());
     const failures: string[] = [];
     for (const element of document.querySelectorAll<HTMLElement>('main *, nav *, [role="dialog"] *')) {
       const placeholder = element.matches('input, textarea') && !(element as HTMLInputElement).value
@@ -165,7 +164,7 @@ test('migrates the old saved preset before the React bundle can paint', async ({
   }))).toEqual({ primary: refrigeratorTheme.values.primary, paper: refrigeratorTheme.values.quiet });
 });
 
-for (const name of ['Classic', 'Pixel Art', 'Matrix', 'Blueprint']) {
+for (const name of ['Classic', 'Pixel Art', 'Matrix', 'Blueprint', 'Win95']) {
   test(`editable ${name} materials stay readable on phone worksheets and magnet boards`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');

@@ -58,7 +58,7 @@ test('navigation stays below presets and a hand-built preset survives reload bef
   await expect(journal).toBeChecked();
 });
 
-test('both corner endpoints work across the six presets on a narrow screen', async ({ page }) => {
+test('both corner endpoints work across all presets on a narrow screen', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 760 });
   await page.goto('/needs');
   const nav = page.getByLabel('Primary navigation magnets');
@@ -159,4 +159,74 @@ test.describe('phone magnet activation', () => {
     await board.getByRole('link', { name: 'Hurt', exact: true }).tap();
     await expect(page).toHaveURL(/\/feelings\/hurt$/);
   });
+});
+
+test('desktop shortcuts, Start and the editable taskbar use the existing pages and controls', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const nav = page.getByLabel('Primary navigation magnets');
+  await nav.getByRole('button', { name: 'Customizer' }).click();
+  const panel = page.getByRole('dialog', { name: 'Customizer' });
+  const preset = panel.getByLabel('Preset', { exact: true });
+  await preset.selectOption('Win95');
+  await panel.getByRole('button', { name: 'Close customizer' }).click();
+  const dock = page.getByRole('navigation', { name: 'Taskbar' });
+  const start = dock.getByRole('button', { name: 'Start' });
+  const root = page.locator('html');
+  await expect(root).toHaveCSS('--canvas-color', '#008080');
+  await expect(root).toHaveCSS('--caption-color', '#000080');
+  await expect(page.getByRole('main')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await page.getByRole('main').getByRole('link', { name: 'Observations', exact: true }).click();
+  await expect(page).toHaveURL(/\/observations$/);
+  const editor = page.locator('[contenteditable="true"]');
+  await expect(editor).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(editor.locator('..')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await start.click();
+  const menu = page.getByRole('dialog', { name: 'allneeds.app menu' });
+  await expect(menu).toBeVisible();
+  await expect(menu.getByRole('button', { name: 'Close menu' })).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(menu.getByRole('link', { name: 'Home', exact: true })).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(menu.getByRole('link', { name: 'Observations', exact: true })).toBeFocused();
+  await page.keyboard.press('End');
+  await expect(menu.getByRole('button', { name: 'Customize…', exact: false })).toBeFocused();
+  await page.keyboard.press('Home');
+  await expect(menu.getByRole('link', { name: 'Home', exact: true })).toBeFocused();
+  await page.keyboard.press('ArrowUp');
+  await expect(menu.getByRole('button', { name: 'Customize…', exact: false })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(start).toBeFocused();
+  await start.click();
+  await menu.getByRole('link', { name: 'Needs', exact: true }).click();
+  const field = page.getByPlaceholder('Search needs');
+  await field.fill('connection');
+  await expect(page.getByLabel('Needs magnet board').getByRole('link', { name: 'Connection', exact: true })).toBeVisible();
+  await dock.getByRole('button', { name: 'Focus Needs' }).click();
+  await expect(page.getByRole('main')).toBeFocused();
+
+  await dock.getByRole('button', { name: 'Customize appearance' }).click();
+  await panel.locator('summary:text-is("Advanced")').click();
+  await panel.getByRole('radio', { name: 'Windows', exact: true }).check();
+  await panel.getByLabel('Title bar color source').selectOption('action');
+  await panel.getByLabel('Field color source').selectOption('custom');
+  const hex = panel.getByLabel('Field color hex');
+  await hex.fill('#FFF9D0');
+  await hex.press('Enter');
+  await panel.getByRole('slider', { name: 'Bevel strength' }).fill('38');
+  await panel.getByLabel('Keyboard focus').selectOption('solid');
+  await panel.getByLabel('Taskbar', { exact: true }).selectOption('top');
+  await panel.getByRole('button', { name: 'Close customizer' }).click();
+  await page.reload();
+  await expect(field).toHaveCSS('background-color', 'rgb(255, 249, 208)');
+  await expect(dock).toHaveCSS('top', '0px');
+  await expect(root).toHaveCSS('--caption-color', '#D4D0C8');
+  await expect(root).toHaveAttribute('data-theme-focus', 'solid');
+  expect(await root.evaluate(el => el.style.getPropertyValue('--bevel-raised'))).toContain('38%');
+  await dock.getByRole('button', { name: 'Customize appearance' }).click();
+  await preset.selectOption('Default');
+  await panel.getByRole('button', { name: 'Close customizer' }).click();
+  await expect(dock).toHaveCount(0);
+  await expect(root).toHaveAttribute('data-theme-caption', 'off');
+  await expect(root).toHaveAttribute('data-theme-doors', 'paper');
 });

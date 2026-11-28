@@ -65,11 +65,13 @@ Fresh visits, the Default preset, and Reset use the paper appearance. A saved vi
 
 ### Advanced appearance controls
 
-The six editors are Board, Paper, Doorways, Magnets, Lettering and Layout. The navigation-magnet switches sit directly below the preset picker. A person can edit typography separately for words, navigation or headings, and adjust Feeling and Need artwork independently. Native color pickers accept a fixed color for the board, magnet faces or browser bar. Choosing a palette role links that color to later palette edits.
+The seven editors are Board, Paper, Doorways, Magnets, Lettering, Layout and Windows. The navigation-magnet switches sit directly below the preset picker. A person can edit typography separately for reading, words, navigation or headings, and adjust Feeling and Need artwork independently. Native color pickers accept a fixed color for the canvas, board, magnet faces, title bars, fields or browser bar. Choosing a palette role links that color to later palette edits.
 
 Board sheen runs from brushed through matte to satin. The experimental enamel texture slider adds a stationary fine pebble and a shallow painted edge. Its zero position removes both. The sample uses the same finish as the two home panels. Paper texture runs from drafting grid through smooth paper to grain. Border width, shadow depth, inks and lettering accept intermediate values. Keyboard, touch and first paint use the same settings.
 
-The paper default has a light enamel texture. Classic preserves its violet raised controls. Refrigerator uses stronger textured charcoal and cream. Pixel Art uses square, hard-edged tiles. Matrix uses compact monochrome print on green, and Blueprint uses drafting paper and fine blue rules. All six use the same controls as named personal presets.
+The paper default has a light enamel texture. Classic preserves its violet raised controls. Refrigerator uses stronger textured charcoal and cream. Pixel Art uses square, hard-edged tiles. Matrix uses compact monochrome print on green, and Blueprint uses drafting paper and fine blue rules. Win95 uses a teal desktop, silver window frames, solid navy title bars, desktop shortcuts and a Start button that opens the app menu. All seven use the same controls as named personal presets.
+
+In Windows, title bars, field color, bevel strength, keyboard focus, taskbar placement and browser bar color can be edited independently. Taskbar buttons open the existing menu and Customizer or focus the current page. Layout also offers a compact desktop menu with a vertical app label and highlighted commands. The menu accepts arrow keys, Home, End and Escape alongside its usual Tab navigation. Paper sets the canvas color. Doorways offers an open desktop and icon shortcuts. Lettering offers classic system sans. The design references the original [Windows 95 desktop](https://www.computerhistory.org/revolution/artifact/303/1205) and [Microsoft’s usability study of the Start button and taskbar](https://chi1996.acm.org/proceedings/desbrief/Sullivan/kds_txt.html).
 
 ## Need magnet identities
 

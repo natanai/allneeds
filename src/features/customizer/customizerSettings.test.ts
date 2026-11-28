@@ -1,4 +1,4 @@
-import { themePresets } from './themePresets';
+import { resolveThemePresetName, themePresets } from './themePresets';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -66,6 +66,18 @@ describe('saved customizer settings', () => {
     const edited = { ...old, action: '#AABBAA' };
     expect(stored('Matrix', edited)).toMatchObject({ values: edited, options: classicOptions, updatedAt: 18 });
     expect(stored('My saved green', old)).toMatchObject({ values: old, options: classicOptions });
+  });
+
+  it('keeps a personal Win95 preset when the built-in takes that name', () => {
+    const original = { name: 'Win95', roundness: 21, values: defaultTheme, options: previousPaperOptions };
+    const other = { ...original, name: 'Win95 (personal)', roundness: 75 };
+    const current = readTheme(memoryStorage({ [THEME_KEY]: JSON.stringify({
+      ...original, preset: original.name, savedPresets: [original, other],
+    }) }), null);
+    expect(current.savedPresets.map(preset => [preset.name, preset.roundness])).toEqual([
+      ['Win95 (personal 2)', 21], ['Win95 (personal)', 75],
+    ]);
+    expect(resolveThemePresetName(current)).toBe('Win95 (personal 2)');
   });
 
   it('uses the newest valid local or session theme mirror', () => {

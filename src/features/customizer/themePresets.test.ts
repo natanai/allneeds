@@ -25,6 +25,7 @@ describe('customizer theme presets', () => {
       'Pixel Art',
       'Matrix',
       'Blueprint',
+      'Win95',
     ]);
   });
 

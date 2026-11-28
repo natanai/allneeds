@@ -13,6 +13,7 @@ import { applyThemeToRoot, readTheme, THEME_CHANGED_EVENT, THEME_KEY } from './f
 import './styles/fonts.css';
 import './styles/tokens.css';
 import './styles/global.css';
+import './styles/windowControls.css';
 
 const applyStoredTheme = () => applyThemeToRoot(readTheme());
 applyStoredTheme();
