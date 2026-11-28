@@ -5,7 +5,7 @@
   min-height: var(--control-min);
   padding: .62rem .8rem;
   border: 1px solid var(--outline);
-  border-radius: .65rem;
+  border-radius: var(--radius-md);
   background: var(--surface-raised);
   color: var(--text);
   font: 700 var(--text-sm)/1.2 var(--font-body);
@@ -20,7 +20,7 @@
   min-height: var(--control-min);
   padding: .55rem .7rem;
   border: 1px solid var(--outline);
-  border-radius: .65rem;
+  border-radius: var(--radius-md);
   background: var(--surface-raised);
   color: var(--text);
   font: 750 1.35rem/1 var(--font-body);

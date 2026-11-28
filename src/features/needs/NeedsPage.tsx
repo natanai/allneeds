@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { CatalogToolbar } from '../../components/forms/CatalogToolbar';
 import { MagnetBoard } from '../../components/magnets/MagnetBoard';
 import type { MagnetBoardItem } from '../../components/magnets/MagnetBoard';
-import { assetPath, needs } from '../../data/catalog';
+import { needs } from '../../data/catalog';
 import { readBrowseQuery, writeBrowseQuery } from '../../persistence/browseState';
 import { readMagnetPlayPreference } from '../../persistence/magnetLayoutStore';
 import styles from './NeedsPage.module.css';
@@ -26,7 +26,7 @@ export function NeedsPage() {
     to: `/needs/${need.slug}`,
     kind: 'need',
     tone: 'selection',
-    iconUrl: assetPath(`icons/needs/${need.slug}.svg`),
+    needSlug: need.slug,
   })), [visibleNeeds]);
 
   return (

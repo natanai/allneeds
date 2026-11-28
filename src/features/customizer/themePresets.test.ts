@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { classicTheme, defaultTheme, paperPreset, themeCssValues } from './customizerSettings';
+import { appearanceAttributes, choiceKeys, classicOptions, controlGroups, rangeKeys, readAppearanceOptions, refrigeratorOptions } from './appearanceOptions';
+import { builtInPresetNames, classicTheme, defaultTheme, paperPreset, themeCssValues } from './customizerSettings';
 import { resolveThemePresetName, themePresets } from './themePresets';
 
 function luminance(hex: string) {
@@ -16,7 +17,8 @@ function contrast(left: string, right: string) {
 
 describe('customizer theme presets', () => {
   it('offers the new default and every previous preset', () => {
-    expect(themePresets.map((preset) => preset.name)).toEqual([
+    expect(themePresets.map((preset) => preset.name)).toEqual(builtInPresetNames);
+    expect(builtInPresetNames).toEqual([
       'Default',
       'Classic',
       'Refrigerator',
@@ -46,7 +48,7 @@ describe('customizer theme presets', () => {
     const paperWhite = '#F3F0E7';
     expect(preset).toMatchObject({
       roundness: 0,
-      appearance: 'refrigerator',
+      options: refrigeratorOptions,
       values: {
         primary: '#20211F',
         quiet: paperWhite,
@@ -79,14 +81,38 @@ describe('customizer theme presets', () => {
       expect(preset.roundness).toBeGreaterThanOrEqual(0);
       expect(preset.roundness).toBeLessThanOrEqual(200);
       const css = themeCssValues(preset);
-      expect(css['--surface-raised']).toBe(preset.appearance === 'refrigerator'
+      expect(css['--surface-raised']).toBe(preset.options.sheets === 'quiet'
         ? preset.values.quiet
-        : `color-mix(in srgb, ${preset.values.quiet} 12%, #FFFFFF 88%)`);
+        : `color-mix(in srgb, ${preset.values.quiet} ${preset.options.sheets === 'paper' ? 68 : 12}%, #FFFFFF ${preset.options.sheets === 'paper' ? 32 : 88}%)`);
       expect(css['--btn-bg']).toBe(preset.values.action);
       expect(css['--corner-scale']).toBe(String(preset.roundness / 100));
       expect(css['--btn-fg']).toMatch(/^#[0-9A-F]{6}$/);
       expect(contrast(preset.values.primary, css['--primary-fg']!)).toBeGreaterThanOrEqual(4.5);
       expect(contrast(css['--btn-bg']!, css['--btn-fg']!)).toBeGreaterThanOrEqual(4.5);
     });
+  });
+});
+
+describe('presets as editable settings', () => {
+  it('exposes every choice and numeric setting once', () => {
+    const editable = controlGroups.flatMap(([, keys]) => keys);
+    expect([...editable].sort()).toEqual([...choiceKeys, ...rangeKeys].sort());
+    expect([...editable].sort()).toEqual(Object.keys(classicOptions).sort());
+  });
+
+  it.each(themePresets)('reproduces $name entirely from editable values with no label', preset => {
+    const custom = { values: { ...preset.values }, roundness: preset.roundness, options: readAppearanceOptions({ ...preset.options }), preset: '' };
+    expect(themeCssValues(custom)).toEqual(themeCssValues(preset));
+    expect(appearanceAttributes(custom.options)).toEqual(appearanceAttributes(preset.options));
+    expect(resolveThemePresetName(custom)).toBe(preset.name);
+    expect(resolveThemePresetName({ ...custom, options: { ...custom.options, gloss: 13 } })).toBe('');
+    for (const role of ['selection', 'action', 'positive'] as const) {
+      expect(contrast(custom.values[role], themeCssValues(custom)[`--${role}-print`]!)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it('validates imported settings independently', () => {
+    expect(readAppearanceOptions({ board: 'missing', gloss: 200, feelingInk: -4, needInk: 'tomato', doors: 'paper' }))
+      .toEqual({ ...classicOptions, gloss: 14, feelingInk: 0, doors: 'paper' });
   });
 });

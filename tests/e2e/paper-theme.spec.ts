@@ -6,14 +6,14 @@ for (const width of [320, 390, 1280]) {
     await page.setViewportSize({ width, height: 850 });
     await page.goto('/');
     const main = page.locator('main');
-    await expect(page.locator('html')).toHaveAttribute('data-theme-appearance', 'paper');
+    await expect(page.locator('html')).toHaveAttribute('data-theme-canvas', 'solid');
     const menu = page.getByLabel('Primary navigation magnets');
     await expect(menu).toHaveAttribute('data-ready', 'true');
     const panel = (await main.boundingBox())!;
     const nav = (await menu.boundingBox())!;
     expect(panel.y - nav.y - nav.height).toBeGreaterThanOrEqual(16);
-    await expect(main).toHaveCSS('background-image', 'none');
-    await expect(menu).toHaveCSS('background-image', 'none');
+    await expect(main).toHaveCSS('background-image', /linear-gradient/);
+    await expect(menu).toHaveCSS('background-image', /linear-gradient/);
 
     let baseline: number | undefined;
     for (const path of ['observations', 'feelings', 'needs']) {
@@ -53,7 +53,7 @@ test('first paint and live selection agree for an existing Classic profile and a
   const root = page.locator('html');
   await page.route('**/assets/index-*.js', route => route.abort());
   await page.goto('/');
-  await expect(root).toHaveAttribute('data-theme-appearance', 'standard');
+  await expect(root).toHaveAttribute('data-theme-canvas', 'wash');
   await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#FFFFFF');
   await page.unroute('**/assets/index-*.js');
   await page.reload();
@@ -61,14 +61,14 @@ test('first paint and live selection agree for an existing Classic profile and a
   const dialog = page.getByRole('dialog', { name: 'Customizer' });
   await expect(dialog.getByLabel('Preset', { exact: true })).toHaveValue('Classic');
   await dialog.getByLabel('Preset', { exact: true }).selectOption('Default');
-  await expect(root).toHaveAttribute('data-theme-appearance', 'paper');
+  await expect(root).toHaveAttribute('data-theme-canvas', 'solid');
   await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', defaultTheme.quiet);
   const swatch = dialog.getByRole('textbox', { name: 'Quiet emphasis', exact: true });
   await swatch.fill('#E8DFCE');
   await swatch.press('Enter');
   await page.route('**/assets/index-*.js', route => route.abort());
   await page.reload();
-  await expect(root).toHaveAttribute('data-theme-appearance', 'paper');
+  await expect(root).toHaveAttribute('data-theme-canvas', 'solid');
   await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#E8DFCE');
 });
 

@@ -31,7 +31,9 @@ import {
   readMagnetViewportLayout,
   writeMagnetViewportLayout,
 } from '../../persistence/magnetLayoutStore';
+import { assetPath } from '../../data/catalog';
 import styles from './MagnetBoard.module.css';
+import needArt from './NeedMagnetArt.module.css';
 import { PhysicsToggle } from './PhysicsToggle';
 
 export type MagnetTone = 'action' | 'positive' | 'attention' | 'selection' | 'quiet' | 'primary';
@@ -48,6 +50,7 @@ export type MagnetBoardItem = {
   kind?: MagnetKind;
   icon?: ReactNode;
   iconUrl?: string;
+  needSlug?: string;
   active?: boolean;
   selected?: boolean;
   ariaLabel?: string;
@@ -222,7 +225,6 @@ export function MagnetBoard({
   className = '',
 }: MagnetBoardProps) {
   const boardRef = useRef<HTMLDivElement>(null);
-  const surfaceRef = useRef<HTMLSpanElement>(null);
   const elementsRef = useRef(new Map<string, MagnetElement>());
   const magnetsRef = useRef(new Map<string, KineticMagnet>());
   const dragRef = useRef<DragState | null>(null);
@@ -233,7 +235,7 @@ export function MagnetBoard({
   // Slider values and choice feedback are not geometry. Keep the live native
   // controls mounted and measured while their values change under a pointer.
   const layoutItems = items.some((item) => item.controls || item.actions)
-    ? JSON.stringify(items.map((item) => [item.id, item.label, item.detail, item.badge, item.kind, item.iconUrl, Boolean(item.actions), Boolean(item.controls)]))
+    ? JSON.stringify(items.map((item) => [item.id, item.label, item.detail, item.badge, item.kind, item.needSlug, item.iconUrl, Boolean(item.actions), Boolean(item.controls)]))
     : items;
   const controlIsActive = useCallback((id: string) => {
     const drag = dragRef.current;
@@ -254,7 +256,6 @@ export function MagnetBoard({
   const dropWavesRef = useRef<DropWave[]>([]);
   const motionDirtyRef = useRef(false);
   const settledSinceRef = useRef(0);
-  const lastCollisionRippleRef = useRef(0);
   const readyRef = useRef(false);
   const lastLayoutWidthRef = useRef(0);
   const lastLayoutHeightRef = useRef(0);
@@ -264,25 +265,13 @@ export function MagnetBoard({
   const previousShuffleVersionRef = useRef(shuffleVersion);
   const [layoutReady, setLayoutReady] = useState(false);
 
-  const emitRipple = useCallback((x: number, y: number, intensity = 0.5) => {
-    const surface = surfaceRef.current;
-    if (!surface || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const ripple = document.createElement('span');
-    const strength = clamp(intensity, 0.18, 1);
-    ripple.className = styles.ripple ?? '';
-    ripple.style.left = `${x.toFixed(1)}px`;
-    ripple.style.top = `${y.toFixed(1)}px`;
-    ripple.style.setProperty('--ripple-size', `${64 + strength * 94}px`);
-    ripple.style.setProperty('--ripple-opacity', `${0.045 + strength * 0.085}`);
-    surface.append(ripple);
-    window.setTimeout(() => ripple.remove(), 1_350);
-  }, []);
-
   const persist = useCallback((layoutWidth?: number, layoutHeight?: number) => {
     const board = boardRef.current;
     if (!board || !readyRef.current) return;
-    const width = Math.max(layoutWidth ?? board.clientWidth, 1);
-    const height = Math.max(layoutHeight ?? board.clientHeight, 1);
+    // Coordinates belong to the last completed measurement, including during
+    // the frame between a viewport resize and its scheduled board layout.
+    const width = Math.max(layoutWidth ?? lastLayoutWidthRef.current, 1);
+    const height = Math.max(layoutHeight ?? lastLayoutHeightRef.current, 1);
     const magnets: Record<string, { x: number; y: number; xPct: number; yPct: number }> = {};
 
     magnetsRef.current.forEach((magnet) => {
@@ -459,8 +448,16 @@ export function MagnetBoard({
         return previous && (previous.width !== item.width || previous.height !== item.height);
       })
     );
-    const placements = blocksToggle || (resizedAtRest && hasOverlappingPlacements(restoredPlacements))
-      ? packed.placements : restoredPlacements;
+    let placements = restoredPlacements;
+    if (!playMode && (blocksToggle || (resizedAtRest && hasOverlappingPlacements(placements)))) {
+      placements = packed.placements;
+    } else if (blocksToggle && toggleBounds) {
+      // One saved word can brush the switch after resizing. Preserve the
+      // arrangement and move just that word below the control.
+      placements = placements.map(placement => getAabbCollision(placement, toggleBounds)
+        ? { ...placement, y: clamp(toggleBounds.y + toggleBounds.height, padding, boardHeight - placement.height) }
+        : placement);
+    }
 
     board.style.height = `${boardHeight}px`;
     const next = new Map<string, KineticMagnet>();
@@ -852,10 +849,6 @@ export function MagnetBoard({
             kickWobble(a, -Math.min(impulse * 0.08, 55));
             kickWobble(b, Math.min(impulse * 0.08, 55));
 
-            if (impulse > 190 && time - lastCollisionRippleRef.current > 220) {
-              lastCollisionRippleRef.current = time;
-              emitRipple((aCenterX + bCenterX) / 2, (aCenterY + bCenterY) / 2, impulse / 700);
-            }
           }
         }
 
@@ -906,7 +899,7 @@ export function MagnetBoard({
       window.cancelAnimationFrame(frame);
       persist();
     };
-  }, [controlIsActive, emitRipple, persist, playMode]);
+  }, [controlIsActive, persist, playMode]);
 
   useEffect(() => {
     const saveBeforeLeaving = () => persist();
@@ -955,11 +948,6 @@ export function MagnetBoard({
           strength: 0.65 + (speed / MAX_RELEASE_SPEED) * 0.55,
           reached: new Set([magnet.id]),
         });
-        emitRipple(
-          centerX,
-          centerY,
-          0.2 + (speed / MAX_RELEASE_SPEED) * 0.34,
-        );
         motionDirtyRef.current = true;
       } else if (cancelled) {
         magnet.vx = 0;
@@ -982,7 +970,7 @@ export function MagnetBoard({
       // Pointer capture can already be gone after a browser gesture cancel.
     }
     persist();
-  }, [emitRipple, persist]);
+  }, [persist]);
 
   const updatePointerField = useCallback((
     board: HTMLDivElement,
@@ -1114,9 +1102,9 @@ export function MagnetBoard({
       pointerScale,
       moved: false,
     };
-    // A compound label is a real button. Leave touch down on that button so
-    // WebKit can produce its native tap; lift and capture only once it drags.
-    if (handle && event.pointerType === 'touch') return;
+    // WebKit synthesizes a native click only if touch down is left alone.
+    // The browser implicitly captures the touch until we claim a real drag.
+    if (event.pointerType === 'touch') return;
     // Pointer pickup is a direct-manipulation state, not keyboard focus.
     // Clear any existing keyboard focus and suppress native pointer focusing so
     // a held magnet never needs a CSS rule that merely hides a focus ring.
@@ -1150,6 +1138,8 @@ export function MagnetBoard({
         drag.pickedUp = true;
         drag.element.dataset.pickedUp = 'true';
         if (document.activeElement instanceof HTMLElement && drag.element.contains(document.activeElement)) document.activeElement.blur();
+      }
+      if (event.pointerType === 'touch') {
         try { drag.captureTarget.setPointerCapture(event.pointerId); } catch { /* Window cleanup still owns release. */ }
       }
       drag.moved = true;
@@ -1311,7 +1301,6 @@ export function MagnetBoard({
       onPointerMove={handleBoardPointerMove}
       onPointerLeave={handleBoardPointerLeave}
     >
-      <span ref={surfaceRef} className={styles.surface} aria-hidden="true" />
       <PhysicsToggle
         checked={playMode}
         onChange={handlePlayModeChange}
@@ -1319,12 +1308,15 @@ export function MagnetBoard({
       />
       {items.map((item) => {
         const compound = variant === 'content' && Boolean(item.actions || item.controls);
+        const iconUrl = item.needSlug ? assetPath(`icons/needs/${item.needSlug}.svg`) : item.iconUrl;
         const customProperties = {
           '--magnet-tilt': `${getMagnetTilt(item.id)}deg`,
-          ...(item.iconUrl ? { '--magnet-icon': `url("${item.iconUrl}")` } : {}),
+          ...(iconUrl ? { '--magnet-icon': `url("${iconUrl}")` } : {}),
         } as CSSProperties;
         const classes = [
           styles.magnet,
+          item.needSlug ? needArt.face : '',
+          item.kind === 'feeling' && iconUrl ? styles.printedFeeling : '',
           styles[item.tone ?? 'quiet'],
           styles[item.kind ?? 'default'],
           item.detail ? styles.hasDetail : '',
@@ -1333,7 +1325,7 @@ export function MagnetBoard({
         const content = (
           <>
             {item.icon ? <span className={styles.icon} aria-hidden="true">{item.icon}</span> : null}
-            <span className={styles.label}>
+            <span className={styles.label} data-magnet-label="">
               {item.label}
               {item.detail ? <span className={styles.detail}>{item.detail}</span> : null}
             </span>
@@ -1347,7 +1339,7 @@ export function MagnetBoard({
         if (compound) {
           return <div key={item.id}
             className={`${classes} ${styles.compound} ${item.controls ? styles.compoundWithControls : ''}`} style={customProperties}
-            data-magnet-id={item.id} data-compound="true" role="group" aria-label={`${item.label} controls`}
+            data-magnet-id={item.id} data-need-slug={item.needSlug} data-compound="true" role="group" aria-label={`${item.label} controls`}
             ref={(element) => { if (element) elementsRef.current.set(item.id, element); else elementsRef.current.delete(item.id); }}
             onPointerDownCapture={(event) => {
               if (playMode && (event.target as Element).closest('[data-magnet-controls]')) controlPointerRef.current = { id: item.id, pointer: event.pointerId };
@@ -1382,6 +1374,7 @@ export function MagnetBoard({
           className: classes,
           style: customProperties,
           'data-magnet-id': item.id,
+          'data-need-slug': item.needSlug,
           'aria-label': item.ariaLabel,
           'aria-current': item.active ? ('page' as const) : undefined,
           'aria-pressed': !item.to && item.selected !== undefined ? item.selected : undefined,

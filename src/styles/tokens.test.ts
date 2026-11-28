@@ -7,7 +7,7 @@ const tokens = readFileSync(tokensPath, 'utf8');
 
 describe('shared radius tokens', () => {
   it('keeps pill corners responsive across the Customizer roundness range', () => {
-    expect(tokens).toContain('--radius-pill: calc(var(--corner-scale) * 24px);');
+    expect(tokens).toContain('--radius-pill: calc(var(--surface-curve) * 24px);');
     expect(tokens).not.toContain('--radius-pill: calc(var(--corner-scale) * 999px);');
   });
 });

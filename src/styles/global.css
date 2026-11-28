@@ -39,8 +39,8 @@ textarea {
   font: inherit;
 }
 
-html:is([data-theme-appearance='refrigerator'], [data-theme-appearance='paper']) :is(input, textarea)::placeholder {
-  color: var(--secondary);
+html:is([data-theme-sheets='quiet'], [data-theme-sheets='paper']) :is(input, textarea)::placeholder {
+  color: var(--field-placeholder);
   opacity: 1;
 }
 

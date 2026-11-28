@@ -1,3 +1,4 @@
+import { appearanceAttributes } from '../customizer/appearanceOptions';
 import type { CSSProperties } from 'react';
 
 import magnetStyles from '../../components/magnets/MagnetBoard.module.css';
@@ -12,7 +13,7 @@ import styles from './NeedMagnetAuditPage.module.css';
 
 type CustomProperties = CSSProperties & Record<`--${string}`, string | number>;
 
-function themeStyle(theme: Pick<ThemeState, 'values' | 'roundness'>): CSSProperties {
+function themeStyle(theme: Pick<ThemeState, 'values' | 'roundness' | 'options'>): CSSProperties {
   return themeCssValues(theme) as CSSProperties;
 }
 
@@ -67,7 +68,7 @@ function CandidateCard({ candidate }: { candidate: NeedMagnetAuditCandidate }) {
         <span className={styles.presetLabel}>presets</span>
         <div className={styles.presetGrid}>
           {themePresets.map((preset) => (
-            <div key={preset.name} className={styles.presetItem} style={themeStyle(preset)} data-theme-appearance={preset.appearance ?? 'standard'}>
+            <div key={preset.name} className={styles.presetItem} style={themeStyle(preset)} {...appearanceAttributes(preset.options)}>
               <AuditMagnet candidate={candidate} />
               <span>{preset.name}</span>
             </div>

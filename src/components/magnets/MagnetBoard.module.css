@@ -8,21 +8,16 @@
   overflow: hidden;
   overscroll-behavior: contain;
   border: var(--board-border-width) solid var(--board-outline);
-  border-radius: var(--radius-2xl);
+  border-radius: var(--radius-board);
   background: var(--board-background);
   color: var(--board-foreground);
   box-shadow: var(--board-edge);
-  transition: background var(--motion-fast);
 }
 
 .nav {
   min-height: 4.35rem;
   padding: 1rem 1rem 0.55rem;
-  border-radius: clamp(
-    calc(var(--corner-scale) * 1.5rem),
-    calc(var(--corner-scale) * 4vw),
-    calc(var(--corner-scale) * 2.75rem)
-  );
+  border-radius: var(--radius-board);
 }
 
 .playMode {
@@ -45,39 +40,14 @@
   right: 0.65rem;
 }
 
-.surface {
+.board::before {
+  content: '';
   position: absolute;
-  z-index: 0;
   inset: 0;
-  overflow: hidden;
   border-radius: inherit;
-  background:
-    radial-gradient(circle at 16% 22%, color-mix(in srgb, var(--selection) 22%, transparent) 0 1px, transparent 34%),
-    radial-gradient(circle at 78% 70%, color-mix(in srgb, var(--quiet) 19%, transparent) 0 1px, transparent 38%);
-  opacity: 0;
+  background: var(--selection);
+  opacity: var(--board-tint);
   pointer-events: none;
-  transition: opacity 240ms ease;
-}
-
-.playMode .surface {
-  opacity: var(--board-surface-opacity);
-  animation: surface-breathe 5.5s ease-in-out infinite alternate;
-}
-
-.ripple {
-  --ripple-size: 112px;
-  --ripple-opacity: 0.1;
-  position: absolute;
-  width: var(--ripple-size);
-  height: var(--ripple-size);
-  border: 1px solid color-mix(in srgb, var(--outline) 34%, transparent);
-  border-radius: 50%;
-  box-shadow:
-    0 0 0 5px color-mix(in srgb, var(--selection) 10%, transparent),
-    inset 0 0 0 4px color-mix(in srgb, var(--surface-raised) 18%, transparent);
-  opacity: var(--ripple-opacity);
-  transform: translate(-50%, -50%) scale(0.12);
-  animation: surface-ripple 1.25s cubic-bezier(0.2, 0.64, 0.3, 1) forwards;
 }
 
 .magnet {
@@ -106,7 +76,7 @@
   font: inherit;
   font-family: var(--font-magnet);
   font-size: var(--text-sm);
-  font-weight: 700;
+  font-weight: var(--word-weight);
   line-height: 1.2;
   text-align: center;
   text-decoration: none;
@@ -172,25 +142,6 @@
   touch-action: none;
 }
 
-@keyframes surface-ripple {
-  0% {
-    opacity: var(--ripple-opacity);
-    transform: translate(-50%, -50%) scale(0.12);
-  }
-  72% {
-    opacity: 0.035;
-  }
-  100% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(1);
-  }
-}
-
-@keyframes surface-breathe {
-  from { filter: saturate(0.92); }
-  to { filter: saturate(1.08); }
-}
-
 .action { background: var(--action); }
 .positive { background: var(--positive); }
 .attention { background: var(--attention); }
@@ -216,7 +167,7 @@
   background-repeat: no-repeat;
   background-size: 120%;
   opacity: var(--feeling-art-opacity);
-  filter: var(--feeling-art-filter);
+  filter: var(--illustration-filter);
   pointer-events: none;
 }
 
@@ -244,11 +195,7 @@
 
 .nav .magnet {
   padding: 0.55rem 1rem;
-  border-radius: clamp(
-    calc(var(--corner-scale) * 2.5rem),
-    calc(var(--corner-scale) * 8vw),
-    calc(var(--corner-scale) * 3.75rem)
-  );
+  border-radius: var(--radius-pill);
   background: color-mix(in srgb, var(--quiet) 65%, var(--surface-raised) 35%);
   box-shadow: none;
   filter: drop-shadow(0 var(--nav-shadow-depth) 0 var(--shadow));
@@ -517,56 +464,81 @@
     transition: none;
   }
 
-  .playMode .surface,
-  .ripple {
-    animation: none;
-  }
 }
 
 /* Transparent edges belong to the measured button. Paper stays close to the
    word while the full target still handles touch, keyboard focus, and pickup. */
-:global([data-theme-appearance='paper']) .surface { background: none; animation: none; }
-:global([data-theme-appearance='paper']) .ripple { border-color: var(--board-foreground); }
-:global([data-theme-appearance='paper']) .compoundWithControls {
+:global([data-theme-shape='strip']) .compoundWithControls {
   padding-inline: clamp(4px, .3rem, 7px);
   column-gap: 4px;
 }
-:global([data-theme-appearance='paper']) .board .magnet {
-  font-weight: 400;
-}
-:global([data-theme-appearance='paper']) .board .magnet:not(.hasDetail) .label {
+:global([data-theme-wordcase='lower']) .board:not(.nav) .magnet:not(.hasDetail) .label {
   text-transform: lowercase;
 }
-:global([data-theme-appearance='paper']) .board .magnet:not(.compound):not(.hasDetail):not(:has(> .badge)) {
+:global([data-theme-shape='strip']) .board .magnet:not(.compound):not(.hasDetail):not(:has(> .badge)) {
   min-width: var(--control-min);
   min-height: var(--control-min);
   padding: .07rem .3rem;
   border: solid transparent;
-  border-width: .6rem 1px;
+  --target-inset-y: .6rem;
+  --target-inset-x: 1px;
+  --magnet-art-radius: var(--print-radius);
+  border-width: var(--target-inset-y) var(--target-inset-x);
+  border-radius: calc(var(--print-radius) + var(--target-inset-x)) / calc(var(--print-radius) + var(--target-inset-y));
   background-clip: padding-box;
   box-shadow: none;
+  filter: var(--strip-shadow);
 }
-:global([data-theme-appearance='paper']) .nav .magnet {
+:global([data-theme-shape='strip']) .nav .magnet {
   gap: .2rem;
-  background-color: color-mix(in srgb, var(--quiet) 80%, var(--attention));
-  filter: none;
 }
-:global([data-theme-appearance='paper']) .nav .label { background: transparent; }
-:global([data-theme-appearance='paper']) .nav .active { background-color: var(--selection); }
-:global([data-theme-appearance='paper']) .nav .active::after {
+
+:global([data-theme-stock='paper']) .nav .magnet {
+  color: var(--quiet-ink);
+  background-color: color-mix(in srgb, var(--quiet) 80%, var(--attention));
+}
+:global([data-theme-stock='paper']) .nav .active { background-color: var(--selection); }
+:global([data-theme-shape='strip']) .nav .active::after {
   content: '';
   position: absolute;
   inset: auto .25rem 0;
   height: 2px;
   background: currentColor;
 }
-:global([data-theme-appearance='paper']) .nav .magnet:is([data-magnet-id='nav-menu'], [data-magnet-id='nav-home'], [data-magnet-id='nav-customizer']) {
+:global([data-theme-shape='strip']) .nav .magnet:is([data-magnet-id='nav-menu'], [data-magnet-id='nav-home'], [data-magnet-id='nav-customizer']) {
   padding: 0;
-  border-width: .42rem;
+  --target-inset-y: .42rem;
+  --target-inset-x: .42rem;
 }
-:global([data-theme-appearance='paper']) .nav .icon,
-:global([data-theme-appearance='paper']) .nav [data-magnet-id='nav-customizer'] .label {
+:global([data-theme-shape='strip']) .nav .icon,
+:global([data-theme-shape='strip']) .nav [data-magnet-id='nav-customizer'] .label {
   width: 1rem;
   height: 1rem;
 }
-:global([data-theme-appearance='paper']) .nav [data-magnet-id='nav-customizer'] .label { font-size: 1.25rem; }
+:global([data-theme-shape='strip']) .nav [data-magnet-id='nav-customizer'] .label { font-size: 1.25rem; }
+
+/* Print a complete Feeling mark at the end of the strip reserved for the art.
+   The word and image share one face. The compound rating strips have no art. */
+:global([data-theme-stock='paper']) .board :is(.need, .feeling) {
+  color: var(--stock-ink);
+  background-color: var(--stock-color);
+}
+:global([data-theme-artwork='stamp']) .printedFeeling::after {
+  position: static;
+  order: -1;
+  flex: 0 0 1.12rem;
+  width: 1.12rem;
+  height: 1.12rem;
+  z-index: auto;
+  border-radius: 0;
+  background-size: contain;
+  opacity: var(--feeling-art-opacity);
+}
+:global([data-theme-artwork='stamp']) .printedFeeling { gap: .26rem; }
+:global([data-theme-stock='paper']) .need .label {
+  text-shadow: 0 1px 1px var(--stock-color), 0 -1px 1px var(--stock-color),
+    1px 0 1px var(--stock-color), -1px 0 1px var(--stock-color);
+}
+:global([data-theme-stock='paper']) :is(.need, .feeling) :is(.detail, .selectionCheck) { color: inherit; }
+
+:global([data-theme-backing='paper']) .label { color: var(--quiet-ink); text-shadow: none; }

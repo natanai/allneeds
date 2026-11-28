@@ -299,7 +299,7 @@ export function AppMenu({
         {view === 'root' ? (
           <div className={styles.view}>
             <header className={styles.header}>
-              <div><p className={styles.eyebrow}>allneeds.app</p><h2>Menu</h2></div>
+              <div><p className={`${styles.eyebrow} ${styles.brand}`} translate="no">allneeds.app</p><h2>Menu</h2></div>
               <button type="button" className={styles.close} onClick={onClose} aria-label="Close menu" data-dialog-initial-focus>×</button>
             </header>
 

@@ -4,7 +4,7 @@ import { Link, useParams } from 'react-router';
 import { MagnetBoard } from '../../components/magnets/MagnetBoard';
 import type { MagnetBoardItem } from '../../components/magnets/MagnetBoard';
 import { ShuffleButton } from '../../components/forms/ShuffleButton';
-import { assetPath, feelingsBySlug } from '../../data/catalog';
+import { feelingsBySlug } from '../../data/catalog';
 import reverseInferenceJson from '../../data/reverse-inference.json';
 import { readMagnetPlayPreference } from '../../persistence/magnetLayoutStore';
 import { FeelingInference } from './FeelingInference';
@@ -28,7 +28,7 @@ export function FeelingDetailPage() {
     to: `/needs/${need.slug}`,
     kind: 'need',
     tone: 'selection',
-    iconUrl: assetPath(`icons/needs/${need.slug}.svg`),
+    needSlug: need.slug,
   })), [feeling]);
   const inference = useMemo(
     () => resolveFeelingInference(reverseInferenceJson as ReverseInferenceIndex, slug),

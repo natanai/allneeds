@@ -1,5 +1,5 @@
 :root,
-[data-theme-appearance] {
+[data-theme-canvas] {
   color-scheme: light;
   --primary: #74569b;
   --quiet: #ede4ff;
@@ -21,18 +21,22 @@
   --chip-bg: color-mix(in srgb, var(--surface-raised) 86%, var(--selection) 14%);
   --chip-fg: #000000;
   --corner-scale: 1;
-  --radius-xs: calc(var(--corner-scale) * 8px);
-  --radius-sm: calc(var(--corner-scale) * 10px);
-  --radius-md: calc(var(--corner-scale) * 12px);
-  --radius-md-plus: calc(var(--corner-scale) * 14px);
-  --radius-lg: calc(var(--corner-scale) * 16px);
-  --radius-xl: calc(var(--corner-scale) * 18px);
-  --radius-2xl: calc(var(--corner-scale) * 20px);
-  --radius-3xl: calc(var(--corner-scale) * 24px);
-  --radius-4xl: calc(var(--corner-scale) * 26px);
-  /* 24px is fully pill-shaped at the default 44px magnet height while still
-     making the full 0–200% Customizer range visually meaningful. */
-  --radius-pill: calc(var(--corner-scale) * 24px);
+  /* Corners keep their familiar midpoint. The upper half softens edges more
+     gradually so clipped panels have room for controls near their corners. */
+  --surface-curve: min(var(--corner-scale), calc(.65 + var(--corner-scale) * .35));
+  --radius-xs: calc(var(--surface-curve) * 8px);
+  --radius-sm: calc(var(--surface-curve) * 10px);
+  --radius-md: calc(var(--surface-curve) * 12px);
+  --radius-md-plus: calc(var(--surface-curve) * 14px);
+  --radius-lg: calc(var(--surface-curve) * 16px);
+  --radius-xl: calc(var(--surface-curve) * 18px);
+  --radius-2xl: calc(var(--surface-curve) * 20px);
+  --radius-3xl: calc(var(--surface-curve) * 24px);
+  --radius-4xl: calc(var(--surface-curve) * 26px);
+  --radius-pill: calc(var(--surface-curve) * 24px);
+  --radius-icon-control: calc(var(--corner-scale) * 11px);
+  --radius-board: calc(var(--surface-curve) * 20px);
+  --print-radius: calc(var(--corner-scale) * 4.5px);
   --font-body: 'Atkinson Hyperlegible', 'Trebuchet MS', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-display: 'Manrope', 'Atkinson Hyperlegible', 'Segoe UI', sans-serif;
   --layout-max: 960px;
@@ -67,19 +71,33 @@
   --shadow-tactile-hover: 0 13px 0 color-mix(in srgb, var(--outline) 28%, transparent);
   --motion-fast: 140ms ease;
 
-  /* Material roles inherit the editable palette; presets can change the material
+  /* Material roles inherit the editable palette; the appearance controls change each material
      without introducing a second set of feature colors. */
   --html-background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 65%, #000 5%) 0%, color-mix(in srgb, var(--primary) 55%, #fff 20%) 60%, color-mix(in srgb, var(--primary) 45%, #fff 35%) 100%);
   --body-background: radial-gradient(circle at top left, color-mix(in srgb, var(--quiet) 60%, transparent) 0 30%, transparent 60%), linear-gradient(135deg, color-mix(in srgb, var(--primary) 75%, #000 5%) 0%, color-mix(in srgb, var(--primary) 55%, #fff 20%) 60%, color-mix(in srgb, var(--primary) 45%, #fff 35%) 100%);
-  --board-background: color-mix(in srgb, var(--surface-raised) 85%, transparent);
-  --board-play-background: color-mix(in srgb, var(--selection) 9%, var(--surface-raised) 91%);
-  --board-foreground: var(--text);
+  --board-base: color-mix(in srgb, var(--surface-raised) 85%, transparent);
+  --board-play-base: color-mix(in srgb, var(--selection) 9%, var(--surface-raised) 91%);
+  --board-background: var(--board-base);
+  --board-play-background: var(--board-play-base);
+  --board-foreground: var(--sheet-ink, var(--text));
+  --font-print: 'Courier New', Courier, monospace;
+  --heading-font: var(--font-display);
+  --word-weight: 700;
+  --printed-stock: initial;
+  --magnet-art-radius: initial;
+  --enamel-sheen: 5%;
   --board-outline: var(--outline);
   --board-border-width: 3px;
-  --board-edge: inset 0 12px 0 color-mix(in srgb, var(--outline) 14%, transparent);
-  --board-surface-opacity: 1;
+  --board-edge: var(--resting-board-edge);
+  --board-tint: .07;
+  --overlay-shadow: 0 12px 26px color-mix(in srgb, var(--outline) 25%, transparent);
+  --strip-shadow: drop-shadow(0 2px 0 var(--shadow));
+  --resting-board-edge: inset 0 12px 0 color-mix(in srgb, var(--outline) 14%, transparent);
   --magnet-border-width: 3px;
   --font-magnet: var(--font-body);
+  --heading-case: uppercase;
+  --heading-spacing: .06em;
+  --rule: color-mix(in srgb, var(--outline) 32%, var(--quiet));
   --font-nav-magnet: var(--font-display);
   --nav-magnet-weight: 500;
   --nav-magnet-spacing: .08em;
@@ -92,7 +110,7 @@
   --magnet-text-shadow: 0 1px 0 color-mix(in srgb, var(--surface-raised) 80%, transparent);
   --magnet-focus: color-mix(in srgb, var(--outline) 34%, transparent);
   --feeling-art-opacity: .9;
-  --feeling-art-filter: none;
+  --illustration-filter: none;
   --feature-role-share: 58%;
   --sheet-border-wide: 4px;
   --sheet-border-compact: 3px;
@@ -107,85 +125,120 @@
   --physics-target: 0px;
 }
 
-[data-theme-appearance='refrigerator'] {
+[data-theme-canvas='solid'] {
+  --html-background: var(--quiet);
+  --body-background: var(--quiet);
+}
+
+[data-theme-canvas='enamel'] {
   --html-background: radial-gradient(ellipse at 18% 0%, color-mix(in srgb, var(--quiet) 7%, transparent), transparent 62%), linear-gradient(112deg, var(--primary), color-mix(in srgb, var(--primary) 88%, var(--outline)) 60%, var(--primary));
   --body-background: var(--html-background);
-  --board-background: radial-gradient(ellipse at 22% 12%, color-mix(in srgb, var(--quiet) 5%, transparent), transparent 65%), var(--primary);
-  --board-play-background: var(--board-background);
+}
+
+[data-theme-board='enamel'] {
+  --board-base: var(--primary);
+  --board-play-base: var(--primary);
   --board-foreground: var(--primary-fg);
-  --board-outline: color-mix(in srgb, var(--quiet) 24%, var(--primary));
-  --board-border-width: 1px;
-  --board-surface-opacity: .15;
+  --board-outline: color-mix(in srgb, var(--board-foreground) 18%, var(--primary));
+  --magnet-focus: var(--board-foreground);
+}
+
+[data-theme-finish='satin'] {
+  --surface-finish: linear-gradient(to bottom, color-mix(in srgb, var(--board-foreground) var(--enamel-sheen), transparent), transparent 4.5rem);
+  --board-background: var(--surface-finish), var(--board-base);
+  --board-play-background: var(--surface-finish), var(--board-play-base);
+  --board-edge: inset 0 1px 0 color-mix(in srgb, var(--board-foreground) calc(var(--enamel-sheen) * 2), transparent);
+}
+
+[data-theme-finish='brushed'] {
+  --surface-finish: linear-gradient(108deg, transparent, color-mix(in srgb, var(--board-foreground) var(--enamel-sheen), transparent) 42%, transparent 76%);
+  --board-background: var(--surface-finish), var(--board-base);
+  --board-play-background: var(--surface-finish), var(--board-play-base);
+  --board-edge: inset 0 1px 0 color-mix(in srgb, var(--board-foreground) var(--enamel-sheen), transparent);
+}
+
+[data-theme-tint='soft'] { --board-tint: .025; }
+[data-theme-tint='off'] { --board-tint: 0; }
+
+[data-theme-edges='fine'] {
+  --border-strong: 1px;
   --magnet-border-width: 1px;
-  --font-magnet: 'Courier New', Courier, monospace;
-  --font-nav-magnet: var(--font-magnet);
-  --nav-magnet-weight: 700;
-  --nav-magnet-spacing: 0em;
-  --nav-magnet-case: none;
+  --board-border-width: 1px;
+  --sheet-border-wide: 1px;
+  --sheet-border-compact: 1px;
+}
+
+[data-theme-depth='flat'] {
+  --overlay-shadow: none;
+  --strip-shadow: none;
+  --resting-board-edge: none;
+  --nav-shadow-depth: 1px;
+  --nav-active-depth: 1px;
+  --nav-active-hover-depth: 1px;
+  --nav-active-held-depth: 2px;
+  --shadow-small: 0 1px 0 color-mix(in srgb, var(--outline) 18%, transparent);
+  --shadow-medium: 0 1px 0 color-mix(in srgb, var(--outline) 26%, transparent);
+  --shadow-tactile: var(--shadow-medium);
+  --shadow-tactile-hover: 0 2px 0 color-mix(in srgb, var(--outline) 34%, transparent);
+  --sheet-shadow: none;
+  --magnet-text-shadow: none;
+}
+
+[data-theme-depth='low'] {
+  --overlay-shadow: 0 2px 7px color-mix(in srgb, var(--outline) 24%, transparent);
+  --strip-shadow: drop-shadow(0 1px 1px var(--shadow));
+  --resting-board-edge: inset 0 1px 0 var(--shadow);
   --nav-shadow-depth: 2px;
   --nav-active-depth: 2px;
   --nav-active-hover-depth: 3px;
   --nav-active-held-depth: 4px;
-  --magnet-label-surface: var(--quiet);
-  --magnet-text-shadow: none;
-  --magnet-focus: var(--board-foreground);
-  --feeling-art-opacity: .12;
-  --feeling-art-filter: grayscale(1);
-  --feature-role-share: 24%;
-  --sheet-border-wide: 1px;
-  --sheet-border-compact: 1px;
-  --sheet-shadow: 0 5px 20px color-mix(in srgb, var(--outline) 38%, transparent);
   --shadow-small: 0 2px 3px color-mix(in srgb, var(--outline) 20%, transparent);
   --shadow-medium: 0 3px 5px color-mix(in srgb, var(--outline) 28%, transparent);
   --shadow-tactile: 0 2px 2px color-mix(in srgb, var(--outline) 48%, transparent);
   --shadow-tactile-hover: 0 4px 6px color-mix(in srgb, var(--outline) 45%, transparent);
+  --sheet-shadow: 0 5px 20px color-mix(in srgb, var(--outline) 38%, transparent);
+  --magnet-text-shadow: none;
+}
+
+[data-theme-grain='grain'] {
   --paper-grain: linear-gradient(106deg, color-mix(in srgb, var(--outline) 2%, transparent), transparent 42%, color-mix(in srgb, var(--outline) 1%, transparent));
-  --editor-placeholder: var(--secondary);
-  --field-placeholder: var(--secondary);
-  --journal-route-background: var(--quiet);
+}
+
+[data-theme-switch='print'] {
+  --physics-off: color-mix(in srgb, var(--primary-fg) 50%, var(--primary));
+  --physics-on: var(--positive);
+  --physics-thumb: var(--quiet-ink);
+  --physics-target: var(--control-min);
+}
+
+[data-theme-switch='enamel'] {
   --physics-off: color-mix(in srgb, var(--quiet) 40%, var(--primary));
   --physics-on: color-mix(in srgb, var(--quiet) 70%, var(--primary));
   --physics-thumb: var(--primary);
   --physics-target: var(--control-min);
 }
 
-[data-theme-appearance='paper'] {
-  --html-background: var(--quiet);
-  --body-background: var(--quiet);
-  --board-background: var(--primary);
-  --board-play-background: var(--board-background);
-  --board-foreground: var(--primary-fg);
-  --board-outline: var(--outline);
-  --board-border-width: 1px;
-  --board-edge: inset 0 1px 0 color-mix(in srgb, var(--primary-fg) 20%, var(--primary));
-  --border-strong: 1px;
-  --magnet-border-width: 1px;
-  --font-magnet: 'Courier New', Courier, monospace;
-  --font-nav-magnet: var(--font-magnet);
-  --nav-magnet-weight: 400;
-  --nav-magnet-spacing: 0em;
-  --nav-magnet-case: lowercase;
-  --nav-shadow-depth: 1px;
-  --nav-active-depth: 1px;
-  --nav-active-hover-depth: 1px;
-  --nav-active-held-depth: 2px;
-  --magnet-text-shadow: none;
-  --magnet-focus: var(--board-foreground);
-  --magnet-label-surface: var(--quiet);
-  --feeling-art-opacity: .18;
-  --feature-role-share: 20%;
-  --sheet-border-wide: 1px;
-  --sheet-border-compact: 1px;
-  --sheet-shadow: none;
-  --shadow-small: 0 1px 0 color-mix(in srgb, var(--outline) 18%, transparent);
-  --shadow-medium: 0 1px 0 color-mix(in srgb, var(--outline) 26%, transparent);
-  --shadow-tactile: var(--shadow-medium);
-  --shadow-tactile-hover: 0 2px 0 color-mix(in srgb, var(--outline) 34%, transparent);
-  --editor-placeholder: var(--secondary);
-  --field-placeholder: var(--secondary);
+[data-theme-sheets='quiet'],
+[data-theme-sheets='paper'] {
+  --editor-placeholder: var(--quiet-secondary);
+  --field-placeholder: var(--quiet-secondary);
   --journal-route-background: var(--quiet);
-  --physics-off: color-mix(in srgb, var(--primary-fg) 50%, var(--primary));
-  --physics-on: var(--positive);
-  --physics-thumb: var(--text);
-  --physics-target: var(--control-min);
+}
+
+[data-theme-type='mono'] { --font-magnet: var(--font-print); }
+[data-theme-navtype='mono'] { --font-nav-magnet: var(--font-print); }
+[data-theme-navcase='lower'] { --nav-magnet-case: lowercase; }
+[data-theme-navcase='original'] { --nav-magnet-case: none; }
+[data-theme-track='tight'] { --nav-magnet-spacing: 0em; }
+[data-theme-weight='regular'] { --word-weight: 400; }
+[data-theme-navweight='regular'] { --nav-magnet-weight: 400; }
+[data-theme-navweight='bold'] { --nav-magnet-weight: 700; }
+[data-theme-headings='print'] { --heading-font: var(--font-print); }
+[data-theme-color='mono'] { --illustration-filter: grayscale(1); }
+[data-theme-backing='paper'] { --magnet-label-surface: var(--quiet); }
+[data-theme-stock='paper'] { --printed-stock: var(--stock-color); }
+
+[data-theme-titles='natural'] {
+  --heading-case: none;
+  --heading-spacing: normal;
 }

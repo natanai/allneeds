@@ -3,7 +3,7 @@
   z-index: 500;
   inset: 0;
   background: color-mix(in srgb, var(--outline) 14%, transparent);
-  backdrop-filter: blur(5px);
+  backdrop-filter: blur(var(--overlay-blur));
 }
 
 .sheet {
@@ -17,7 +17,7 @@
   border: 2px solid color-mix(in srgb, var(--outline) 82%, transparent);
   border-radius: var(--radius-3xl);
   background: color-mix(in srgb, var(--surface-raised) 94%, var(--quiet) 6%);
-  box-shadow: 0 8px 0 color-mix(in srgb, var(--outline) 15%, transparent), 0 24px 64px color-mix(in srgb, var(--outline) 22%, transparent);
+  box-shadow: var(--overlay-shadow);
   color: var(--text);
   outline: none;
   -webkit-overflow-scrolling: touch;
@@ -83,7 +83,7 @@
   width: var(--control-min);
   min-width: var(--control-min);
   padding: 0;
-  border-radius: 50%;
+  border-radius: var(--radius-icon-control);
   font-size: 1.35rem;
   line-height: 1;
 }
@@ -330,7 +330,7 @@
     margin: 0;
     border-width: 1.5px 0 0;
     border-radius: var(--radius-3xl) var(--radius-3xl) 0 0;
-    box-shadow: 0 -18px 52px color-mix(in srgb, var(--outline) 22%, transparent);
+    box-shadow: var(--overlay-shadow);
   }
 
   .view {
@@ -355,4 +355,32 @@
   .actionPair {
     grid-template-columns: 1fr;
   }
+}
+
+.brand { text-transform: none; letter-spacing: normal; }
+:global([data-theme-menu='print']) .header {
+  padding: .55rem .75rem;
+  align-items: center;
+  background: var(--board-background);
+  color: var(--board-foreground);
+  border-bottom: 1px solid var(--board-outline);
+}
+:global([data-theme-menu='print']) .header :is(h2, .brand) { font-family: var(--heading-font); }
+:global([data-theme-menu='print']) .header :is(.eyebrow, .back, .close) { color: inherit; }
+:global([data-theme-menu='print']) .section > h3,
+:global([data-theme-menu='print']) .systemSection > h3 {
+  color: var(--quiet-secondary); font-family: var(--heading-font);
+  text-transform: var(--heading-case); letter-spacing: var(--heading-spacing);
+}
+:global([data-theme-menu='print']) .rowTitle { font-weight: 600; }
+:global([data-theme-menu='print']) .current {
+  outline: 0;
+  box-shadow: inset 3px 0 var(--quiet-ink);
+  background: color-mix(in srgb, var(--selection) 36%, var(--surface-raised));
+}
+:global([data-theme-menu='print']) .row:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
+
+:global([data-theme-menu='print']) .header :is(.back, .close):is(:hover, :focus-visible) {
+  color: inherit;
+  background: color-mix(in srgb, var(--board-foreground) 12%, transparent);
 }

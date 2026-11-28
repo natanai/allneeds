@@ -79,7 +79,7 @@
   align-items: center;
   justify-content: center;
   border: 1.5px solid color-mix(in srgb, var(--outline) 26%, transparent);
-  border-radius: 50%;
+  border-radius: var(--radius-icon-control);
   background: var(--surface-raised);
   color: var(--secondary);
   font: 800 var(--text-lg)/1 var(--font-body);

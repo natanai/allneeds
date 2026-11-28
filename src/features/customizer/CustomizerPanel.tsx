@@ -5,6 +5,8 @@ import {
   defaultNavSettings,
   paperPreset,
   NAV_SETTINGS_CHANGED_EVENT,
+  NAV_SETTINGS_KEY,
+  THEME_KEY,
   readNavSettings,
   readTheme,
   themeRoleMetadata,
@@ -13,6 +15,8 @@ import {
   type NavItemId,
   type ThemeValues,
 } from './customizerSettings';
+import { AdvancedAppearance } from './AdvancedAppearance';
+import { readAppearanceOptions, type AppearanceKey } from './appearanceOptions';
 import { colorFromDrag, hexToHsl, normalizeHex, type HslColor } from './colorDrag';
 import { resolveThemePresetName, themePresets } from './themePresets';
 import styles from './CustomizerPanel.module.css';
@@ -222,12 +226,13 @@ function ResetIcon() {
 }
 
 export function CustomizerPanel({ onClose }: CustomizerPanelProps) {
-  const initial = readTheme();
-  const initialPreset = resolveThemePresetName(initial);
+  const [initial] = useState(readTheme);
   const [values, setValues] = useState<ThemeValues>(initial.values);
   const [roundness, setRoundness] = useState(initial.roundness);
-  const [preset, setPreset] = useState(initialPreset);
-  const [appearance, setAppearance] = useState(initial.appearance);
+  const [preset, setPreset] = useState(initial.preset);
+  const [options, setOptions] = useState(initial.options);
+  const [savedPresets, setSavedPresets] = useState(initial.savedPresets);
+  const matchedPreset = resolveThemePresetName({ values, roundness, options, preset, savedPresets });
   const [navSettings, setNavSettings] = useState(readNavSettings);
   const [tiltPermission, setTiltPermission] = useState(detectTiltPermission);
   const [orientationLock, setOrientationLock] = useState(detectOrientationLock);
@@ -235,13 +240,42 @@ export function CustomizerPanel({ onClose }: CustomizerPanelProps) {
   const suppressSwatchClick = useRef(false);
   const panelRef = useDialogFocus<HTMLElement>({ open: true, onClose, modal: false });
 
+  const lastTheme = useRef({ values, roundness, preset: matchedPreset, options, savedPresets });
+  const lastNavigation = useRef(navSettings);
   useEffect(() => {
-    writeTheme({ values, roundness, preset, appearance });
-  }, [preset, roundness, values, appearance]);
+    const previous = lastTheme.current;
+    if (values === previous.values && roundness === previous.roundness && matchedPreset === previous.preset
+      && options === previous.options && savedPresets === previous.savedPresets) return;
+    const next = { values, roundness, preset: matchedPreset, options, savedPresets };
+    lastTheme.current = next;
+    writeTheme(next);
+  }, [matchedPreset, roundness, values, options, savedPresets]);
 
   useEffect(() => {
+    if (lastNavigation.current === navSettings) return;
+    lastNavigation.current = navSettings;
     try { writeNavSettings(navSettings); } catch { window.dispatchEvent(new CustomEvent(NAV_SETTINGS_CHANGED_EVENT, { detail: navSettings })); }
   }, [navSettings]);
+
+  useEffect(() => {
+    function synchronize(event: StorageEvent) {
+      if (event.key === THEME_KEY || event.key === null) {
+        const next = readTheme();
+        lastTheme.current = { ...next, preset: resolveThemePresetName(next) };
+        setValues(next.values);
+        setOptions(next.options);
+        setRoundness(next.roundness);
+        setPreset(next.preset);
+        setSavedPresets(next.savedPresets);
+      }
+      if (event.key === NAV_SETTINGS_KEY || event.key === null) {
+        lastNavigation.current = readNavSettings();
+        setNavSettings(lastNavigation.current);
+      }
+    }
+    window.addEventListener('storage', synchronize);
+    return () => window.removeEventListener('storage', synchronize);
+  }, []);
 
   function updateHex(key: keyof ThemeValues, raw: string) {
     const next = normalizeHex(raw);
@@ -249,12 +283,27 @@ export function CustomizerPanel({ onClose }: CustomizerPanelProps) {
   }
 
   function choosePreset(name: string) {
-    const match = themePresets.find((candidate) => candidate.name === name);
+    const match = [...themePresets, ...savedPresets].find((candidate) => candidate.name === name);
     if (!match) { setPreset(''); return; }
     setPreset(match.name);
-    setAppearance(match.appearance);
+    setOptions({ ...match.options });
     setValues({ ...match.values });
     setRoundness(match.roundness);
+  }
+
+  function updateOption(key: AppearanceKey, value: string | number) {
+    setOptions(current => readAppearanceOptions({ ...current, [key]: value }, current));
+    setPreset('');
+  }
+
+  function savePreset(name: string) {
+    const sameName = (item: { name: string }) => item.name.toLowerCase() === name.toLowerCase();
+    if (themePresets.some(sameName)) return 'Choose a name other than a built-in preset.';
+    const existing = savedPresets.find(sameName);
+    const saved = { name: existing?.name ?? name, values: { ...values }, roundness, options: { ...options } };
+    setSavedPresets(current => existing ? current.map(item => sameName(item) ? saved : item) : [...current, saved]);
+    setPreset(saved.name);
+    return '';
   }
 
   function beginSwatchDrag(event: ReactPointerEvent<HTMLInputElement>, key: keyof ThemeValues) {
@@ -352,6 +401,7 @@ export function CustomizerPanel({ onClose }: CustomizerPanelProps) {
     if (!window.confirm('Delete all allneeds.app data stored on this local origin? Export a backup first if you want to keep it.')) return;
     window.localStorage.clear();
     window.sessionStorage.clear();
+    setSavedPresets([]);
     reset();
     window.dispatchEvent(new CustomEvent('allneeds:inventory-changed', { detail: { count: 0 } }));
     window.dispatchEvent(new CustomEvent('allneeds:journal-changed', { detail: { count: 0 } }));
@@ -372,12 +422,35 @@ export function CustomizerPanel({ onClose }: CustomizerPanelProps) {
           <label className={styles.settingsRow}>
             <span className={styles.rowIcon}><PresetIcon /></span>
             <span className={styles.rowCopy}><span>Preset</span></span>
-            <select className={styles.compactSelect} value={preset} aria-label="Preset" onChange={(event) => choosePreset(event.target.value)}>
-              <option value="">Current colors</option>
+            <select className={styles.compactSelect} value={matchedPreset} aria-label="Preset" onChange={(event) => choosePreset(event.target.value)}>
+              <option value="" disabled>Custom settings</option>
               {themePresets.map((themePreset) => <option key={themePreset.name} value={themePreset.name}>{themePreset.name}</option>)}
+              {savedPresets.length > 0 && <optgroup label="Your presets">
+                {savedPresets.map(item => <option key={item.name} value={item.name}>{item.name}</option>)}
+              </optgroup>}
             </select>
           </label>
 
+        </section>
+
+        <section className={styles.compactSection} aria-labelledby="navigation-title">
+          <div className={styles.sectionHeader}>
+            <span className={styles.sectionIcon}><NavigationIcon /></span>
+            <h2 id="navigation-title">Navigation</h2>
+            <small>Menu always on</small>
+          </div>
+          <div className={styles.navGrid}>
+            {navLabels.map(([key, label]) => (
+              <label key={key} className={styles.navOption}>
+                <span>{label}</span>
+                <input type="checkbox" role="switch" checked={navSettings[key]} onChange={(event) => setNavSettings((current) => ({ ...current, [key]: event.target.checked }))} />
+                <span className={styles.toggleTrack} aria-hidden="true" />
+              </label>
+            ))}
+          </div>
+        </section>
+
+        <section className={styles.settingsGroup} aria-label="Corners">
           <label className={styles.settingsRow}>
             <span className={styles.rowIcon}><CornersIcon /></span>
             <span className={styles.rowCopy}><span>Corners</span><output>{roundness}%</output></span>
@@ -420,22 +493,7 @@ export function CustomizerPanel({ onClose }: CustomizerPanelProps) {
           </div>
         </section>
 
-        <section className={styles.compactSection} aria-labelledby="navigation-title">
-          <div className={styles.sectionHeader}>
-            <span className={styles.sectionIcon}><NavigationIcon /></span>
-            <h2 id="navigation-title">Navigation</h2>
-            <small>Menu always on</small>
-          </div>
-          <div className={styles.navGrid}>
-            {navLabels.map(([key, label]) => (
-              <label key={key} className={styles.navOption}>
-                <span>{label}</span>
-                <input type="checkbox" role="switch" checked={navSettings[key]} onChange={(event) => setNavSettings((current) => ({ ...current, [key]: event.target.checked }))} />
-                <span className={styles.toggleTrack} aria-hidden="true" />
-              </label>
-            ))}
-          </div>
-        </section>
+        <AdvancedAppearance savedNames={savedPresets.map(item => item.name)} options={options} onChange={updateOption} onSave={savePreset} />
 
         <section className={styles.compactSection} aria-labelledby="device-title">
           <div className={styles.sectionHeader}>

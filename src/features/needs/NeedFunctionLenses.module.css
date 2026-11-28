@@ -67,7 +67,7 @@
   font-family: var(--font-display);
   font-size: var(--text-sm);
   letter-spacing: 0.12em;
-  text-transform: uppercase;
+  text-transform: var(--heading-case);
 }
 
 @media (max-width: 640px) {

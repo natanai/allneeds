@@ -1,0 +1,129 @@
+import { appearanceChoices, appearanceRanges, choiceKeys, rangeKeys } from '../../src/features/customizer/appearanceOptions';
+import { themeRoleMetadata, type ThemeValues } from '../../src/features/customizer/customizerSettings';
+import { themePresets } from '../../src/features/customizer/themePresets';
+import { expect, test } from './fixtures';
+
+test('navigation stays below presets and a hand-built preset survives reload before React mounts', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/feelings');
+  const nav = page.getByLabel('Primary navigation magnets');
+  await nav.getByRole('button', { name: 'Customizer' }).click();
+  const panel = page.getByRole('dialog', { name: 'Customizer' });
+  const preset = panel.getByLabel('Preset', { exact: true });
+  expect(await preset.evaluate(el => el.closest('section')?.nextElementSibling?.getAttribute('aria-labelledby'))).toBe('navigation-title');
+  const journal = panel.getByRole('switch', { name: 'Journal', exact: true });
+  await journal.locator('..').click();
+  await expect(journal).toBeChecked();
+  await preset.selectOption('Classic');
+  await expect(journal).toBeChecked();
+  const advanced = panel.locator('details').filter({ has: page.locator('summary:text-is("Advanced")') }).first();
+  await expect(advanced).not.toHaveAttribute('open', '');
+  await panel.locator('summary:text-is("Advanced")').click();
+  for (const group of ['Boards and doorways', 'Word magnets', 'Pages and controls']) {
+    await panel.locator('summary').filter({ hasText: group }).click();
+  }
+  for (const key of choiceKeys) await expect(panel.getByLabel(appearanceChoices[key][0], { exact: true })).toBeVisible();
+  for (const key of rangeKeys) await expect(panel.getByRole('slider', { name: appearanceRanges[key][0], exact: true })).toBeVisible();
+  await panel.getByLabel('Magnet shape', { exact: true }).selectOption('strip');
+  await panel.getByLabel('Feeling artwork', { exact: true }).selectOption('stamp');
+  await panel.getByLabel('Board finish', { exact: true }).selectOption('satin');
+  await panel.getByLabel('Enamel sheen', { exact: true }).press('End');
+  await panel.getByLabel('Preset name', { exact: true }).fill('My printed symbols');
+  await panel.getByRole('button', { name: 'Save preset', exact: true }).click();
+  await expect(preset).toHaveValue('My printed symbols');
+  await preset.selectOption('Default');
+  await preset.selectOption('My printed symbols');
+  await expect(panel.getByLabel('Board color', { exact: true })).toHaveValue('light');
+  await expect(panel.getByLabel('Enamel sheen', { exact: true })).toHaveValue('14');
+  await expect(journal).toBeChecked();
+  await panel.getByRole('button', { name: 'Close customizer' }).click();
+  const face = page.locator('main [data-magnet-id="feelings-hurt"]');
+  await expect(face).toBeVisible();
+  expect(await face.evaluate(el => getComputedStyle(el, '::after').backgroundSize)).toBe('contain');
+  await page.route('**/assets/index-*.js', route => route.abort());
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme-artwork', 'stamp');
+  await expect(page.locator('html')).toHaveAttribute('data-theme-shape', 'strip');
+  await expect(page.locator('html')).toHaveAttribute('data-theme-board', 'light');
+  await expect(page.locator('html')).toHaveCSS('--enamel-sheen', '14%');
+  await page.unroute('**/assets/index-*.js');
+  await page.reload();
+  await nav.getByRole('button', { name: 'Customizer' }).click();
+  await expect(preset).toHaveValue('My printed symbols');
+  await expect(journal).toBeChecked();
+});
+
+test('both corner endpoints work across the six presets on a narrow screen', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 760 });
+  await page.goto('/needs');
+  const nav = page.getByLabel('Primary navigation magnets');
+  const panel = page.getByRole('dialog', { name: 'Customizer' });
+  const board = page.getByLabel('Needs magnet board', { exact: true });
+  for (const { name } of themePresets) {
+    await nav.getByRole('button', { name: 'Customizer' }).click();
+    await panel.getByLabel('Preset', { exact: true }).selectOption(name);
+    for (const key of ['Home', 'End']) {
+      await panel.getByLabel(/Corner roundness/).press(key);
+      await panel.getByRole('button', { name: 'Close customizer' }).click();
+      const state = await nav.evaluate(el => {
+        const toggle = el.querySelector('input[role=switch]')!.parentElement!;
+        const r = toggle.getBoundingClientRect();
+        return { radius: parseFloat(getComputedStyle(el).borderTopLeftRadius), inside: toggle.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)), overflow: Math.max(0, document.documentElement.scrollWidth - innerWidth) };
+      });
+      expect(state, name).toEqual({ radius: key === 'Home' ? 0 : 27, inside: true, overflow: 0 });
+      expect(await board.locator('[data-need-slug="connection"]').evaluate(el => getComputedStyle(el, '::after').maskImage)).toContain('connection-constellation');
+      await nav.getByRole('button', { name: 'Customizer' }).click();
+    }
+    await panel.getByRole('button', { name: 'Close customizer' }).click();
+  }
+});
+
+
+test('every built-in preset can be reconstructed through the same visible controls', async ({ page }) => {
+  test.setTimeout(150_000);
+  await page.goto('/');
+  await page.getByLabel('Primary navigation magnets').getByRole('button', { name: 'Customizer' }).click();
+  const panel = page.getByRole('dialog', { name: 'Customizer' });
+  const picker = panel.getByRole('combobox', { name: 'Preset', exact: true });
+  for (const name of ['Advanced', 'Boards and doorways', 'Word magnets', 'Pages and controls']) {
+    await panel.locator('summary').filter({ hasText: name }).click();
+  }
+  const appearance = () => page.locator('html').evaluate(el => ({
+    choices: Object.entries(el.dataset).filter(([name]) => name.startsWith('theme')),
+    properties: el.style.cssText,
+  }));
+  for (const target of themePresets) {
+    await picker.selectOption(target.name);
+    const expected = await appearance();
+    await picker.selectOption(target.name === 'Default' ? 'Classic' : 'Default');
+    for (const key of choiceKeys) await panel.getByLabel(appearanceChoices[key][0], { exact: true }).selectOption(target.options[key]);
+    for (const key of rangeKeys) await panel.getByLabel(appearanceRanges[key][0], { exact: true }).fill(String(target.options[key]));
+    for (const role of Object.keys(target.values) as (keyof ThemeValues)[]) {
+      const hex = panel.getByRole('textbox', { name: themeRoleMetadata[role].ariaLabel, exact: true });
+      await hex.fill(target.values[role]);
+      await hex.press('Enter');
+    }
+    await panel.getByLabel(/Corner roundness/).fill(String(target.roundness));
+    await expect(picker).toHaveValue(target.name);
+    expect(await appearance()).toEqual(expected);
+  }
+});
+
+test.describe('phone magnet activation', () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
+
+  test('a touch opens the Customizer and a Feeling while the board surface stays still', async ({ page }) => {
+    await page.goto('/feelings');
+    const nav = page.getByLabel('Primary navigation magnets');
+    await nav.getByRole('button', { name: 'Customizer' }).tap();
+    const panel = page.getByRole('dialog', { name: 'Customizer' });
+    await expect(panel.getByRole('switch', { name: 'Check-In', exact: true })).toBeVisible();
+    await panel.getByRole('button', { name: 'Close customizer' }).tap();
+    const board = page.getByLabel('Feelings magnet board');
+    await expect(board.getByRole('switch')).toBeChecked();
+    expect(await board.evaluate(el => [el, ...el.querySelectorAll(':scope > [aria-hidden=true]')].every(layer =>
+      getComputedStyle(layer).animationName === 'none' && getComputedStyle(layer, '::before').animationName === 'none'))).toBe(true);
+    await board.getByRole('link', { name: 'Hurt', exact: true }).tap();
+    await expect(page).toHaveURL(/\/feelings\/hurt$/);
+  });
+});

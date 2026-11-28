@@ -18,7 +18,7 @@
   font-family: var(--font-display);
   font-size: clamp(1.25rem, calc(var(--text-xs) + 3.6vw), 2.5rem);
   letter-spacing: 0.06em;
-  text-transform: uppercase;
+  text-transform: var(--heading-case);
   text-wrap: balance;
 }
 
@@ -36,7 +36,7 @@
   font-family: var(--font-display);
   font-size: clamp(var(--text-base), 3vw, 1.35rem);
   letter-spacing: 0.08em;
-  text-transform: uppercase;
+  text-transform: var(--heading-case);
 }
 
 .evidence {
@@ -73,7 +73,7 @@
   font-family: var(--font-display);
   font-size: var(--text-sm);
   letter-spacing: 0.1em;
-  text-transform: uppercase;
+  text-transform: var(--heading-case);
   list-style: none;
   cursor: pointer;
   transition: transform var(--motion-fast), box-shadow var(--motion-fast);
@@ -132,7 +132,7 @@
   font-family: var(--font-display);
   font-size: var(--text-sm);
   letter-spacing: 0.12em;
-  text-transform: uppercase;
+  text-transform: var(--heading-case);
 }
 
 .sources a {
@@ -213,7 +213,7 @@
   font-family: var(--font-display);
   font-size: var(--text-sm);
   letter-spacing: 0.11em;
-  text-transform: uppercase;
+  text-transform: var(--heading-case);
 }
 
 .quickActions a:hover,
@@ -455,7 +455,7 @@
   min-height: var(--control-min);
   padding: 0;
   border: 1.5px solid color-mix(in srgb, var(--outline) 76%, transparent);
-  border-radius: var(--radius-circle, 50%);
+  border-radius: var(--radius-icon-control);
   background: color-mix(in srgb, var(--quiet) 30%, var(--surface-raised) 70%);
   box-shadow: var(--shadow-small);
   color: var(--text);

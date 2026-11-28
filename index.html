@@ -119,15 +119,16 @@
         color: var(--secondary, #51445f);
         font: 600 0.9rem/1.35 'Atkinson Hyperlegible', 'Segoe UI', sans-serif;
       }
-      html[data-theme-appearance='paper'] .app-boot {
+      html[data-theme-canvas='solid'] .app-boot {
         background: var(--quiet);
       }
-      html[data-theme-appearance='paper'] .app-boot__card {
-        border-width: 1px;
-        box-shadow: none;
-        background: var(--surface-raised);
-      }
-      html[data-theme-appearance='paper'] .app-boot__track {
+      html[data-theme-canvas='enamel'] .app-boot { background: var(--primary); }
+      html[data-theme-edges='fine'] .app-boot__card { border-width: 1px; }
+      html[data-theme-depth='flat'] .app-boot__card { box-shadow: none; }
+      html[data-theme-depth='low'] .app-boot__card { box-shadow: 0 2px 4px var(--shadow); }
+      html[data-theme-sheets] .app-boot__card { background: var(--surface-raised); color: var(--sheet-ink); }
+      html[data-theme-headings='print'] .app-boot strong { font-family: 'Courier New', Courier, monospace; letter-spacing: normal; }
+      html[data-theme-edges='fine'] .app-boot__track {
         border-width: 1px;
         border-radius: var(--radius-xs, 2px);
       }

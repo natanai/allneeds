@@ -9,13 +9,13 @@ async function seedTheme(page: Page, previous = false) {
     localStorage.setItem('nvcApp.theme', JSON.stringify({
       values: previous ? theme.previousValues : theme.values,
       preset: theme.name, roundness: 0, updatedAt: 123,
-      ...(previous ? {} : { appearance: theme.appearance }),
+      ...(previous ? {} : { appearance: 'refrigerator' }),
     }));
   }, { theme: refrigeratorTheme, previous });
 }
 
 // Check rendered text against its composed background, including translucent
-// controls and color-mix values. Decorative art is guarded by opaque label paper.
+// controls and color-mix values. Illustration legibility is checked on the rendered faces.
 async function lowContrastText(page: Page) {
   return page.evaluate(() => {
     const canvas = document.createElement('canvas');
@@ -35,7 +35,7 @@ async function lowContrastText(page: Page) {
       return .2126 * c[0]! + .7152 * c[1]! + .0722 * c[2]!;
     }
     const root = document.documentElement;
-    const canvasRole = root.dataset.themeAppearance === 'paper' ? '--quiet' : '--primary';
+    const canvasRole = root.dataset.themeCanvas === 'solid' ? '--quiet' : '--primary';
     const base = rgba(getComputedStyle(root).getPropertyValue(canvasRole).trim());
     const failures: string[] = [];
     for (const element of document.querySelectorAll<HTMLElement>('main *, nav *, [role="dialog"] *')) {
@@ -83,7 +83,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 
         for (const route of [...routes, '/design-lab/need-magnets', '/page-not-found']) {
           await page.goto(route);
           await expect(page.locator('html')).toHaveAttribute('data-app-state', 'ready');
-          await expect(page.locator('html')).toHaveAttribute('data-theme-appearance', material);
+          await expect(page.locator('html')).toHaveAttribute('data-theme-canvas', material === 'paper' ? 'solid' : 'enamel');
           await expect(page.getByLabel('Primary navigation magnets')).toHaveAttribute('data-ready', 'true');
           await expect(page.locator('main').getByRole('heading', { level: 1 }).first()).toBeVisible();
           expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), route).toBe(true);
@@ -101,7 +101,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 
       await nav.getByRole('button', { name: 'Customizer', exact: true }).click();
       const customizer = page.getByRole('dialog', { name: 'Customizer', exact: true });
       await customizer.getByLabel('Preset', { exact: true }).selectOption('Refrigerator');
-      await expect(page.locator('html')).toHaveAttribute('data-theme-appearance', 'refrigerator');
+      await expect(page.locator('html')).toHaveAttribute('data-theme-canvas', 'enamel');
       const color = customizer.getByRole('textbox', { name: 'Action emphasis', exact: true });
       await color.fill('#DED8C8');
       await color.press('Enter');
@@ -114,13 +114,13 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 
       expect(toggleBox?.width).toBeGreaterThanOrEqual(43.9);
       expect(toggleBox?.height).toBeGreaterThanOrEqual(43.9);
       await page.reload();
-      await expect(page.locator('html')).toHaveAttribute('data-theme-appearance', 'refrigerator');
+      await expect(page.locator('html')).toHaveAttribute('data-theme-canvas', 'enamel');
       await nav.getByRole('button', { name: 'Customizer', exact: true }).click();
       await expect(customizer.getByRole('textbox', { name: 'Action emphasis', exact: true })).toHaveValue('#DED8C8');
       expect(await lowContrastText(page)).toEqual([]);
       await customizer.getByLabel('Preset', { exact: true }).selectOption('Classic');
       await customizer.getByRole('button', { name: 'Close customizer' }).click();
-      await expect(page.locator('html')).toHaveAttribute('data-theme-appearance', 'standard');
+      await expect(page.locator('html')).toHaveAttribute('data-theme-canvas', 'wash');
       await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#FFFFFF');
       await expect(nav.locator('[data-magnet-id="nav-needs"]')).toHaveCSS('text-transform', 'uppercase');
     });
@@ -157,7 +157,7 @@ test('migrates the old saved preset before the React bundle can paint', async ({
   await seedTheme(page, true);
   await page.route('**/assets/index-*.js', (route) => route.abort());
   await page.goto('/', { waitUntil: 'domcontentloaded' });
-  await expect(page.locator('html')).toHaveAttribute('data-theme-appearance', 'refrigerator');
+  await expect(page.locator('html')).toHaveAttribute('data-theme-canvas', 'enamel');
   await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', refrigeratorTheme.values.primary);
   expect(await page.locator('html').evaluate((root) => ({
     primary: (root as HTMLElement).style.getPropertyValue('--primary'),

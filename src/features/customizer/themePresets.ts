@@ -1,28 +1,25 @@
-import { classicTheme, defaultTheme, paperPreset, themeAppearance, type ThemeState, type ThemeValues } from './customizerSettings';
+import { classicOptions, refrigeratorOptions, sameAppearance } from './appearanceOptions';
+import { classicTheme, defaultTheme, paperPreset, type SavedThemePreset, type ThemeState, type ThemeValues } from './customizerSettings';
 import refrigeratorTheme from './refrigeratorTheme.json' with { type: 'json' };
 
-export type ThemePreset = Readonly<{
-  name: string;
-  values: ThemeValues;
-  roundness: number;
-  appearance?: ThemeState['appearance'];
-}>;
+export type ThemePreset = Readonly<SavedThemePreset>;
 
 export const themePresets: readonly ThemePreset[] = [
   paperPreset,
   {
     name: 'Classic',
     values: classicTheme,
+    options: classicOptions,
     roundness: 100,
   },
   {
     name: refrigeratorTheme.name,
     values: refrigeratorTheme.values,
     roundness: refrigeratorTheme.roundness,
-    appearance: 'refrigerator',
+    options: refrigeratorOptions,
   },
   {
-    name: 'Pixel Art',
+    name: 'Pixel Art', options: classicOptions,
     values: {
       primary: '#2B1B46',
       quiet: '#F6E6FF',
@@ -37,7 +34,7 @@ export const themePresets: readonly ThemePreset[] = [
     roundness: 0,
   },
   {
-    name: 'Matrix',
+    name: 'Matrix', options: classicOptions,
     values: {
       primary: '#0B3D1F',
       quiet: '#D8FFD8',
@@ -52,7 +49,7 @@ export const themePresets: readonly ThemePreset[] = [
     roundness: 0,
   },
   {
-    name: 'Blueprint',
+    name: 'Blueprint', options: classicOptions,
     values: {
       primary: '#0B4F8A',
       quiet: '#EAF5FF',
@@ -70,10 +67,11 @@ export const themePresets: readonly ThemePreset[] = [
 
 const themeKeys = Object.keys(defaultTheme) as Array<keyof ThemeValues>;
 
-export function resolveThemePresetName(theme: Pick<ThemeState, 'values' | 'roundness' | 'preset' | 'appearance'>) {
-  const exact = themePresets.find((candidate) =>
-    themeAppearance(candidate) === themeAppearance(theme) && candidate.roundness === theme.roundness
-      && themeKeys.every((key) => candidate.values[key].toUpperCase() === theme.values[key].toUpperCase()),
-  );
+export function resolveThemePresetName(theme: Pick<ThemeState, 'values' | 'roundness' | 'preset'> & Partial<Pick<ThemeState, 'options' | 'savedPresets'>>) {
+  const matches = (candidate: ThemePreset) => candidate.roundness === theme.roundness
+    && sameAppearance(candidate.options, theme.options ?? classicOptions)
+    && themeKeys.every(key => candidate.values[key].toUpperCase() === theme.values[key].toUpperCase());
+  const presets = [...themePresets, ...(theme.savedPresets ?? [])];
+  const exact = presets.find(candidate => candidate.name === theme.preset && matches(candidate)) ?? presets.find(matches);
   return exact?.name ?? '';
 }

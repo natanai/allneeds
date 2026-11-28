@@ -258,25 +258,24 @@
 
 /* These printed arches sit directly on the board. The native link owns both
    pieces so either the art or the separate caption activates the doorway. */
-:global([data-theme-appearance='paper']) .page {
-  color: var(--board-foreground);
+:global([data-theme-doors='paper']) .page {
   gap: clamp(1rem, 3vw, 1.4rem);
 }
-:global([data-theme-appearance='paper']) .prompt { flex-direction: column; row-gap: .12rem; }
-:global([data-theme-appearance='paper']) .prompt span { white-space: normal; }
-:global([data-theme-appearance='paper']) .doorGrid {
+:global([data-theme-doors='paper']) .prompt { flex-direction: column; row-gap: .12rem; }
+:global([data-theme-doors='paper']) .prompt span { white-space: normal; }
+:global([data-theme-doors='paper']) .doorGrid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(.35rem, 2vw, 1rem);
   max-width: 36rem;
 }
-:global([data-theme-appearance='paper']) .doorCard {
+:global([data-theme-doors='paper']) .doorCard {
   padding: 0;
   border: 0;
   background: transparent;
   box-shadow: none;
   transform: none;
 }
-:global([data-theme-appearance='paper']) .doorLink {
+:global([data-theme-doors='paper']) .doorLink {
   min-height: 0;
   padding: 0;
   align-items: center;
@@ -285,8 +284,8 @@
   text-decoration: none;
   touch-action: manipulation;
 }
-:global([data-theme-appearance='paper']) .observations { --door-fill: var(--selection); }
-:global([data-theme-appearance='paper']) .door {
+:global([data-theme-doors='paper']) .observations { --door-fill: var(--selection); }
+:global([data-theme-doors='paper']) .door {
   width: min(100%, 9.75rem);
   aspect-ratio: 100 / 157;
   padding: 0;
@@ -297,7 +296,7 @@
     0 2px 0 color-mix(in srgb, var(--door-fill) 68%, var(--outline));
   transition: transform var(--motion-fast), box-shadow var(--motion-fast);
 }
-:global([data-theme-appearance='paper']) .artwork {
+:global([data-theme-doors='paper']) .artwork {
   top: 53%;
   width: 56%;
   border: 0;
@@ -305,35 +304,35 @@
   background: transparent;
   box-shadow: none;
 }
-:global([data-theme-appearance='paper']) .artwork::before { content: none; }
-:global([data-theme-appearance='paper']) .icon { width: 100%; background: var(--text); }
-:global([data-theme-appearance='paper']) .label {
+:global([data-theme-doors='paper']) .artwork::before { content: none; }
+:global([data-theme-doors='paper']) .icon { width: 100%; background: var(--paper-door-ink); }
+:global([data-theme-doors='paper']) .label {
   padding: 0;
   font: 400 var(--text-sm)/1.25 var(--font-body);
   letter-spacing: normal;
   text-transform: lowercase;
   overflow-wrap: anywhere;
 }
-:global([data-theme-appearance='paper']) .doorLink:focus-visible {
-  outline: 2px solid var(--board-foreground);
+:global([data-theme-doors='paper']) .doorLink:focus-visible {
+  outline: 2px solid currentColor;
   outline-offset: 3px;
 }
 @media (hover: hover) and (pointer: fine) {
-  :global([data-theme-appearance='paper']) .doorLink:hover .door { transform: translateY(-1px); }
+  :global([data-theme-doors='paper']) .doorLink:hover .door { transform: translateY(-1px); }
 }
-:global([data-theme-appearance='paper']) .doorLink:active .door {
+:global([data-theme-doors='paper']) .doorLink:active .door {
   transform: translateY(2px);
   box-shadow: none;
 }
-:global([data-theme-appearance='paper']) .support { display: none; }
-:global([data-theme-appearance='paper']) .mobileSupport {
+:global([data-theme-doors='paper']) .support { display: none; }
+:global([data-theme-doors='paper']) .mobileSupport {
   display: block;
   margin: 0;
   font: 400 .72rem/1.35 var(--font-body);
   text-transform: lowercase;
   letter-spacing: normal;
 }
-:global([data-theme-appearance='paper']) .mobileSupport a {
+:global([data-theme-doors='paper']) .mobileSupport a {
   min-height: var(--control-min);
   display: inline-flex;
   align-items: center;
@@ -342,7 +341,11 @@
   text-underline-offset: .14em;
   text-decoration-color: currentColor;
 }
-:global([data-theme-appearance='paper']) .mobileSupport a:focus-visible { outline-color: currentColor; }
+:global([data-theme-doors='paper']) .mobileSupport a:focus-visible { outline-color: currentColor; }
 @media (prefers-reduced-motion: reduce) {
-  :global([data-theme-appearance='paper']) .doorLink:is(:hover, :active) .door { transform: none; }
+  :global([data-theme-doors='paper']) .doorLink:is(:hover, :active) .door { transform: none; }
 }
+
+.observations { --paper-door-ink: var(--selection-print); }
+.feelings { --paper-door-ink: var(--action-print); }
+.needs { --paper-door-ink: var(--positive-print); }

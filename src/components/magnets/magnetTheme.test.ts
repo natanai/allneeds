@@ -35,8 +35,8 @@ describe('magnet theme styling', () => {
   });
 
   it('keeps navigation surfaces and corners connected to Customizer roles', () => {
-    expect(ruleBody('.nav')).toContain('var(--corner-scale)');
-    expect(ruleBody('.nav .magnet')).toContain('var(--corner-scale)');
+    expect(ruleBody('.nav')).toContain('var(--radius-board)');
+    expect(ruleBody('.nav .magnet')).toContain('var(--radius-pill)');
     expect(ruleBody('.nav .magnet')).toContain('var(--surface-raised)');
     expect(ruleBody('.nav .action')).toContain('var(--action)');
     expect(ruleBody('.nav .action')).toContain('var(--surface-raised)');
