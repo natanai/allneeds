@@ -1,14 +1,16 @@
 import type { CSSProperties } from 'react';
 import { Link } from 'react-router';
 
-import { assetPath } from '../../data/catalog';
+import eye from '../../../public/icons/feature-observation-eye.svg?inline';
+import pulse from '../../../public/icons/feature-feelings.svg?inline';
+import sprout from '../../../public/icons/feature-needs.svg?inline';
 import { ALEXITHYMIA_SUPPORT_LABEL } from '../../data/productLanguage';
 import styles from './HomePage.module.css';
 
 const doorways = [
-  { to: '/observations', label: 'Observations', tone: 'observations', icon: 'icons/feature-observation-eye.svg' },
-  { to: '/feelings', label: 'Feelings', tone: 'feelings', icon: 'icons/feature-feelings.svg' },
-  { to: '/needs', label: 'Needs', tone: 'needs', icon: 'icons/feature-needs.svg' },
+  { to: '/observations', label: 'Observations', tone: 'observations', icon: eye },
+  { to: '/feelings', label: 'Feelings', tone: 'feelings', icon: pulse },
+  { to: '/needs', label: 'Needs', tone: 'needs', icon: sprout },
 ] as const;
 
 export function HomePage() {
@@ -28,7 +30,7 @@ export function HomePage() {
                 <span className={styles.artwork}>
                   <span
                     className={styles.icon}
-                    style={{ '--door-icon': `url("${assetPath(doorway.icon)}")` } as CSSProperties}
+                    style={{ '--door-icon': `url("${doorway.icon}")` } as CSSProperties}
                   />
                 </span>
               </span>

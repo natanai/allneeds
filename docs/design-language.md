@@ -280,6 +280,8 @@ The visible swatch itself is the native `input[type=color]`; do not replace it w
 
 **Testing on `site-test` beginning 2026-10-11.** The home threshold uses three original marks: an unframed eye for Observations, the approved uninterrupted signal trace for Feelings (superseding its former ending node), and sprout for Needs.
 
+The app bundles the three small marks from their canonical SVGs so a fresh visit paints every doorway immediately. The optional Check-In magnet and the Feelings doorway use the same bundled pulse.
+
 - These marks identify the app's three primary doorways. They do not create a mandate to illustrate every route or navigation magnet.
 - Each mark uses one 64 × 64 safe area and the same 2.5-unit rounded feature stroke, but is optically centered rather than forced into identical visual dimensions. The Observations eye has no viewfinder corners, and the Needs sprout has no geometric stand or decorative root base.
 - Each drawing sits in the same small framed-art composition rather than floating as a utility icon. Its ink, field, border, and background shapes are mixtures of its doorway role (`Primary`, `Action`, or `Positive`) with `Outline` and `Surface`; the assets contain no independent palette.

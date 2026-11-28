@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { Link, Outlet, useLocation, useNavigationType } from 'react-router';
 
 import { assetPath } from '../data/catalog';
+import pulse from '../../public/icons/feature-feelings.svg?inline';
 import { MagnetBoard } from '../components/magnets/MagnetBoard';
 import type { MagnetBoardItem } from '../components/magnets/MagnetBoard';
 import { CustomizerPanel } from '../features/customizer/CustomizerPanel';
@@ -286,7 +287,7 @@ function AppShellContent() {
         kind: 'nav',
         ariaLabel: 'Feeling check-in',
         // Reuse the exact homepage Feelings doorway SVG, not a separate glyph.
-        iconUrl: assetPath('icons/feature-feelings.svg'),
+        iconUrl: pulse,
         icon: <span className={styles.checkInPulse} />,
       },
       {
