@@ -87,6 +87,19 @@ export function scalePointerDelta(
   };
 }
 
+/** Check restored positions only against items in the same vertical band. */
+export function hasOverlappingPlacements(placements: readonly MagnetPlacement[]) {
+  const sorted = [...placements].sort((a, b) => a.y - b.y);
+  for (const [index, item] of sorted.entries()) {
+    for (let next = index + 1; next < sorted.length; next += 1) {
+      const other = sorted[next]!;
+      if (other.y >= item.y + item.height) break;
+      if (getAabbCollision(item, other)) return true;
+    }
+  }
+  return false;
+}
+
 export function getAabbCollision(a: CollisionBox, b: CollisionBox): AabbCollision | null {
   const overlapX = Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x);
   const overlapY = Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y);

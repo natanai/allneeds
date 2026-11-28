@@ -72,19 +72,22 @@ test('first paint and live selection agree for an existing Classic profile and a
   await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#E8DFCE');
 });
 
-test('switching word-strip materials remeasures resting navigation even when the board width stays fixed', async ({ page }) => {
+test('switching materials remeasures resting magnets and preserves usable placements', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/needs');
   const nav = page.getByLabel('Primary navigation magnets');
-  await nav.getByRole('switch', { name: 'Disable magnet physics' }).locator('..').click();
-  await expect(nav.getByRole('switch')).not.toBeChecked();
+  const boards = [nav, page.getByLabel('Needs magnet board', { exact: true })];
+  for (const board of boards) {
+    await board.getByRole('switch', { name: 'Disable magnet physics' }).locator('..').click();
+    await expect(board.getByRole('switch')).not.toBeChecked();
+  }
   await nav.getByRole('button', { name: 'Customizer' }).click();
   const preset = page.getByRole('dialog', { name: 'Customizer' }).getByLabel('Preset', { exact: true });
-  for (const name of ['Refrigerator', 'Default']) {
+  for (const name of ['Refrigerator', 'Default', 'Matrix']) {
     await preset.selectOption(name);
-    await expect.poll(() => nav.evaluate(board => {
+    for (const target of boards) await expect.poll(() => target.evaluate(board => {
       const items = [...board.querySelectorAll<HTMLElement>('[data-magnet-id]')].map(el => ({
         x: parseFloat(el.style.getPropertyValue('--magnet-x')), y: parseFloat(el.style.getPropertyValue('--magnet-y')),
         width: el.offsetWidth, height: el.offsetHeight,

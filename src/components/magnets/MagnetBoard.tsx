@@ -18,6 +18,7 @@ import { Link } from 'react-router';
 import {
   getAabbCollision,
   getMagnetTilt,
+  hasOverlappingPlacements,
   limitVector,
   mergeVisibleMagnetOrder,
   NAV_REST_PACKING,
@@ -451,9 +452,15 @@ export function MagnetBoard({
         y: clamp(restoredY, padding, boardHeight - padding - placement.height),
       };
     });
-    const placements = toggleBounds && restoredPlacements.some((placement) => getAabbCollision(placement, toggleBounds))
-      ? packed.placements
-      : restoredPlacements;
+    const blocksToggle = toggleBounds && restoredPlacements.some(placement => getAabbCollision(placement, toggleBounds));
+    const resizedAtRest = !playMode && !packNavAtRest && (
+      (stored && !sameStoredSize) || measured.some(item => {
+        const previous = magnetsRef.current.get(item.id);
+        return previous && (previous.width !== item.width || previous.height !== item.height);
+      })
+    );
+    const placements = blocksToggle || (resizedAtRest && hasOverlappingPlacements(restoredPlacements))
+      ? packed.placements : restoredPlacements;
 
     board.style.height = `${boardHeight}px`;
     const next = new Map<string, KineticMagnet>();
