@@ -131,7 +131,11 @@ export function HistoryChart({ series: currentSeries, previousSeries = [], entri
   unscored.forEach((entry) => { const day = dateKey(journalDate(entry)); missingGroups.set(day, [...(missingGroups.get(day) ?? []), entry]); });
   const choose = (point: HistoryPoint, name: string, clientX?: number) => {
     if (broad && point.periodStart !== undefined && point.periodEnd !== undefined && onSelectPeriod) {
-      onSelectPeriod(point.periodStart, point.periodEnd); return;
+      const bounds = ref.current?.getBoundingClientRect();
+      const targetX = clientX === undefined || !bounds?.width ? x(point.time) : (clientX - bounds.left) / bounds.width * width;
+      const selected = all.filter(item => item.name === name && item.point.periodStart !== undefined && item.point.periodEnd !== undefined)
+        .reduce((best, item) => Math.abs(x(item.point.time) - targetX) < Math.abs(x(best.time) - targetX) ? item.point : best, point);
+      onSelectPeriod(selected.periodStart!, selected.periodEnd!); return;
     }
     if (!detail) {
       // Wide touch targets may overlap on compact 30/90-day charts. Use the tapped

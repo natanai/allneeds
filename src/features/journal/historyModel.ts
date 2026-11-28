@@ -131,6 +131,7 @@ export function historyUsageGaps(entries: JournalRecord[], range: DateWindow) {
   const gaps: { start: number; end: number; trailing: boolean }[] = [];
   let cursor = range.start;
   for (const day of logged) {
+    if (addDays(day, 1) <= range.start || day >= range.end) continue;
     if (day > cursor) gaps.push({ start: cursor, end: Math.min(day, range.end), trailing: false });
     cursor = Math.max(cursor, addDays(day, 1));
   }

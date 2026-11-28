@@ -370,6 +370,7 @@ test('context notes and export respect the visible period and exclude reflection
   await page.emulateMedia({ media: 'screen' });
   await sheet.getByRole('button', { name: 'Close Print or export history' }).click();
   await page.reload();
+  await page.getByRole('button', { name: 'History settings' }).click();
   await page.getByText('Context notes', { exact: true }).click();
   await expect(page.getByRole('button', { name: 'Remove context note: A session to remember' })).toBeVisible();
 });
