@@ -35,5 +35,5 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium
 
       - name: Run history gap and zoom regression
-        run: pnpm exec playwright test tests/e2e/journal-history.spec.ts --grep 'wide history aggregates|daily means|History fits old records|mobile history displays' --workers=2
+        run: pnpm exec playwright test tests/e2e/journal-history.spec.ts --grep 'wide history aggregates|daily means|History fits old records|mobile history displays|context notes and export' --workers=2
 
