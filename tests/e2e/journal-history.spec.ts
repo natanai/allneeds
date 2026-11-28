@@ -370,6 +370,7 @@ test('context notes and export respect the visible period and exclude reflection
   await page.emulateMedia({ media: 'screen' });
   await sheet.getByRole('button', { name: 'Close Print or export history' }).click();
   await page.reload();
+  await page.getByRole('button', { name: 'History settings' }).click();
   await page.getByText('Context notes', { exact: true }).click();
   await expect(page.getByRole('button', { name: 'Remove context note: A session to remember' })).toBeVisible();
 });
@@ -463,4 +464,33 @@ test('History fits old records and keeps tools off the initial mobile screen', a
   await expect(page.getByLabel('Period summary')).toBeVisible();
   await page.getByRole('button', { name: 'Close History settings' }).click();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+});
+
+test('wide history aggregates sparse entries and visibly preserves the interval through today', async ({page}) => {
+  await page.setViewportSize({width:393,height:852});
+  await seed(page); await page.goto('/inventory/journal');
+  await page.evaluate(() => {
+    const key = 'allneeds.v2.journal', stored = JSON.parse(localStorage.getItem(key)!);
+    const now = new Date();
+    stored.data.entries = stored.data.entries.map((entry: {id:string;dateISO:string}) => {
+      const date = new Date(now);
+      date.setDate(date.getDate() - (entry.id === 'old' ? 330 : 20 + (entry.id === 'before' ? 10 : 0)));
+      date.setHours(12,0,0,0);
+      return {...entry,dateISO:date.toISOString(),experiencedAtISO:date.toISOString()};
+    });
+    localStorage.setItem(key, JSON.stringify(stored));
+  });
+  await page.reload();
+  const chart = page.getByTestId('history-chart');
+  await expect(chart).toHaveAttribute('data-history-grouping','month');
+  await expect(chart.getByText('Today',{exact:true})).toBeVisible();
+  await expect(chart.locator('[data-testid="history-usage-gap"][data-trailing="true"]')).toHaveCount(1);
+  const collapsed = page.locator('#history-nav-board');
+  await expect(collapsed).toHaveCSS('opacity','0');
+  const plot = await chart.boundingBox(), nav = await page.getByRole('button',{name:'Navigation magnets',exact:true}).boundingBox();
+  expect(plot && nav && plot.y > nav.y + nav.height).toBe(true);
+  await page.getByRole('button',{name:'Navigation magnets',exact:true}).click();
+  await expect(collapsed).toHaveCSS('opacity','1');
+  await page.getByRole('button',{name:'Hide magnets',exact:true}).click();
+  await expect(collapsed).toHaveCSS('opacity','0');
 });

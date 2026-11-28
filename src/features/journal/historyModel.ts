@@ -1,7 +1,7 @@
 import { journalDate, type JournalRecord } from './journalRepository';
 
 export type HistoryMetric = 'mood' | 'intensity' | 'frequency';
-export type HistoryGrouping = 'entry' | 'day' | 'week';
+export type HistoryGrouping = 'entry' | 'day' | 'week' | 'month';
 export type HistorySettings = {
   metric: HistoryMetric; feelings: string[]; period: '7' | '30' | '90' | 'all' | 'custom'; from: string; to: string;
   grouping: HistoryGrouping; query: string; feelingFilter: string; need: string; tag: string;
@@ -12,6 +12,7 @@ export type DateWindow = { start: number; end: number; days: number };
 export type HistoryPoint = {
   id: string; time: number; value: number; low: number; high: number; count: number; total: number;
   entryIds: string[]; label: string; day: number;
+  firstDay?: number; lastDay?: number; periodStart?: number; periodEnd?: number;
 };
 export type HistorySeries = { name: string; points: HistoryPoint[]; segments: HistoryPoint[][] };
 const dayMs = 86400000;
@@ -51,7 +52,7 @@ export function historyWindow(settings: HistorySettings, entries: JournalRecord[
     const dates = entries.map((entry) => Date.parse(journalDate(entry))).filter(Number.isFinite);
     if (dates.length) {
       start = parseDay(dateKey(Math.min(...dates))) ?? start;
-      end = addDays(parseDay(dateKey(Math.max(...dates))) ?? today, 1);
+      end = addDays(parseDay(dateKey(Math.max(...dates, today))) ?? today, 1);
     }
   }
   return { start, end, days: calendarDay(end) - calendarDay(start) };
@@ -119,14 +120,29 @@ export function historySummary(entries: JournalRecord[], settings: HistorySettin
     mentioned: settings.feelings[0] ? entries.filter((entry) => entry.feelings.some((item) => lower(item.feeling) === lower(settings.feelings[0]!))).length : 0,
     mixed: entries.filter((entry) => entry.mood?.kind === 'mixed').length, unsure: entries.filter((entry) => entry.mood?.kind === 'unsure').length };
 }
-/** Wider periods show one observation per logged day; a single calendar day shows its original moments. */
+/** Change resolution with elapsed time, never invent ratings for an empty bucket. */
 export function historyGrouping(settings: HistorySettings, range: DateWindow): HistoryGrouping {
-  // A sub-day viewport can straddle midnight. Use actual elapsed time for detail.
-  return (range.days === 1 || range.end - range.start <= 86400000) && settings.metric !== 'frequency' ? 'entry' : 'day';
+  if ((range.days === 1 || range.end - range.start <= 86400000) && settings.metric !== 'frequency') return 'entry';
+  return range.days > 180 ? 'month' : range.days > 45 ? 'week' : 'day';
 }
+/** Full missing local days, including the interval after the most recent entry. */
+export function historyUsageGaps(entries: JournalRecord[], range: DateWindow) {
+  const logged = [...new Set(entries.map(entry => parseDay(dateKey(journalDate(entry)))).filter((day): day is number => day !== null))].sort((a,b) => a-b);
+  const gaps: { start: number; end: number; trailing: boolean }[] = [];
+  let cursor = range.start;
+  for (const day of logged) {
+    if (addDays(day, 1) <= range.start || day >= range.end) continue;
+    if (day > cursor) gaps.push({ start: cursor, end: Math.min(day, range.end), trailing: false });
+    cursor = Math.max(cursor, addDays(day, 1));
+  }
+  if (cursor < range.end) gaps.push({ start: cursor, end: range.end, trailing: true });
+  return gaps.filter(gap => gap.end > gap.start);
+}
+const MAX_CONNECTED_DAY_DISTANCE = 7;
 function bucketStart(time: number, grouping: HistoryGrouping) {
   const date = new Date(time); date.setHours(0, 0, 0, 0);
   if (grouping === 'week') date.setDate(date.getDate() - (date.getDay() + 6) % 7);
+  if (grouping === 'month') date.setDate(1);
   return date.getTime();
 }
 export function buildHistorySeries(entries: JournalRecord[], settings: HistorySettings, range: DateWindow): HistorySeries[] {
@@ -144,24 +160,41 @@ export function buildHistorySeries(entries: JournalRecord[], settings: HistorySe
         append(value === undefined ? null : { id: `${name}-${entry.id}`, time, value, low: value, high: value, count: 1, total: 1, entryIds: [entry.id], label: new Date(time).toLocaleString(), day: calendarDay(time) });
       });
     } else {
-      const buckets = new Map<number, JournalRecord[]>();
-      entries.forEach((entry) => { const time = bucketStart(Date.parse(journalDate(entry)), grouping); buckets.set(time, [...(buckets.get(time) ?? []), entry]); });
-      [...buckets].sort(([a], [b]) => a - b).forEach(([start, records]) => {
+      const buckets: { start: number; records: JournalRecord[] }[] = [];
+      [...entries].sort((a,b) => Date.parse(journalDate(a)) - Date.parse(journalDate(b))).forEach(entry => {
+        const time = Date.parse(journalDate(entry)), start = bucketStart(time, grouping);
+        const last = buckets.at(-1), previous = last?.records.at(-1);
+        if (!last || last.start !== start || (previous && calendarDay(time) - calendarDay(journalDate(previous)) > MAX_CONNECTED_DAY_DISTANCE)) buckets.push({ start, records: [entry] });
+        else last.records.push(entry);
+      });
+      buckets.forEach(({start, records}) => {
         const values = records.map((entry) => reportedValue(entry, settings.metric, name)).filter((value): value is number => value !== undefined);
         const mentions = records.filter((entry) => entry.feelings.some((item) => lower(item.feeling) === lower(name))).length;
         if (!values.length && settings.metric !== 'frequency') { append(null); return; }
-        const from = Math.max(range.start, start), to = Math.min(range.end, addDays(start, grouping === 'week' ? 7 : 1));
-        const time = from + (to - from) / 2;
+        const first = parseDay(dateKey(journalDate(records[0]!)))!;
+        const last = parseDay(dateKey(journalDate(records.at(-1)!)))!;
+        const bucketEnd = grouping === 'month' ? new Date(new Date(start).getFullYear(), new Date(start).getMonth() + 1, 1).getTime() : addDays(start, grouping === 'week' ? 7 : 1);
+        const from = Math.max(range.start, start), to = Math.min(range.end, bucketEnd);
+        // Center on the actually recorded days, not the middle of an empty month.
+        const firstVisible = Math.max(from, first), lastVisible = Math.min(to, addDays(last, 1));
+        const time = firstVisible + (lastVisible - firstVisible) / 2;
         const value = settings.metric === 'frequency' ? mentions / records.length * 100 : values.reduce((sum, item) => sum + item, 0) / values.length;
-        append({ id: `${name}-${start}`, time, value, low: settings.metric === 'frequency' ? value : Math.min(...values), high: settings.metric === 'frequency' ? value : Math.max(...values),
+        const rated = settings.metric === 'frequency' ? records : records.filter(entry => reportedValue(entry, settings.metric, name) !== undefined);
+        append({ id: `${name}-${start}-${first}`, time, value, low: settings.metric === 'frequency' ? value : Math.min(...values), high: settings.metric === 'frequency' ? value : Math.max(...values),
           count: settings.metric === 'frequency' ? mentions : values.length, total: records.length, entryIds: records.map((entry) => entry.id), day: calendarDay(start),
-          label: grouping === 'week' ? `${new Date(from).toLocaleDateString()} – ${new Date(addDays(to, -1)).toLocaleDateString()}` : new Date(start).toLocaleDateString() });
+          firstDay: calendarDay(journalDate(rated[0]!)), lastDay: calendarDay(journalDate(rated.at(-1)!)),
+          periodStart: first, periodEnd: addDays(last, 1),
+          label: grouping === 'day' || first === last ? new Date(first).toLocaleDateString() : `${new Date(first).toLocaleDateString()} – ${new Date(last).toLocaleDateString()}` });
       });
     }
-    // Connect recorded observations across elapsed time. Missing days remain
-    // visually empty; the straight segment is a guide between known points,
-    // not an inferred score for the dates between them.
-    return { name, points, segments: points.length ? [points] : [] };
+    // Never bridge a long interval without reported observations.
+    const segments: HistoryPoint[][] = [];
+    for (const point of points) {
+      const segment = segments.at(-1), previous = segment?.at(-1);
+      if (!segment || !previous || (point.firstDay ?? point.day) - (previous.lastDay ?? previous.day) > MAX_CONNECTED_DAY_DISTANCE) segments.push([point]);
+      else segment.push(point);
+    }
+    return { name, points, segments };
   });
 }
 
