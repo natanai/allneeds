@@ -1178,6 +1178,9 @@ export function MagnetBoard({
   };
 
   const finishDrag = (event: ReactPointerEvent<MagnetElement>) => {
+    // Claiming a moving touch on the button releases implicit capture from
+    // its child label. That child's bubbling event is not the end of the drag.
+    if (event.type === 'lostpointercapture' && event.target !== dragRef.current?.captureTarget) return;
     completeDrag(event.pointerId, event.type === 'pointercancel');
   };
 
