@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
-import { addDays, calendarDay, dateKey, historyGrouping, type DateWindow, type HistoryPoint, type HistorySeries, type HistorySettings } from './historyModel';
+import { addDays, calendarDay, dateKey, historyGrouping, historyUsageGaps, type DateWindow, type HistoryPoint, type HistorySeries, type HistorySettings } from './historyModel';
 import { journalDate, type JournalRecord } from './journalRepository';
 import { fingerSeparation, gestureHistory, panHistory, zoomHistory } from './historyViewport';
 import type { HistoryAnnotation } from './historyRepository';
 import styles from './HistoryWorkspace.module.css';
 
-type Props = { series: HistorySeries[]; previousSeries?: HistorySeries[]; entries: JournalRecord[]; settings: HistorySettings; range: DateWindow; annotations: HistoryAnnotation[]; printMode?: boolean; onSelect: (ids: string[], label: string, aggregate: boolean) => void; onSelectDay: (day: string) => void; onViewChange?: (view: DateWindow) => void; selectedDay?: string };
-export function HistoryChart({ series: currentSeries, previousSeries = [], entries, settings, range, annotations, printMode = false, onSelect, onSelectDay, onViewChange, selectedDay }: Props) {
+type Props = { series: HistorySeries[]; previousSeries?: HistorySeries[]; entries: JournalRecord[]; settings: HistorySettings; range: DateWindow; annotations: HistoryAnnotation[]; printMode?: boolean; onSelect: (ids: string[], label: string, aggregate: boolean) => void; onSelectDay: (day: string) => void; onViewChange?: (view: DateWindow) => void; selectedDay?: string; onSelectPeriod?: (start: number, end: number) => void };
+export function HistoryChart({ series: currentSeries, previousSeries = [], entries, settings, range, annotations, printMode = false, onSelect, onSelectDay, onViewChange, selectedDay, onSelectPeriod }: Props) {
   const series = [...currentSeries, ...previousSeries];
   const ref = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
@@ -22,7 +22,9 @@ export function HistoryChart({ series: currentSeries, previousSeries = [], entri
     const observer = new ResizeObserver(([entry]) => { if (entry) setWidth(Math.max(280, entry.contentRect.width)); });
     observer.observe(ref.current); return () => observer.disconnect();
   }, [printMode]);
-  const detail = historyGrouping(settings, range) === 'entry';
+  const grouping = historyGrouping(settings, range);
+  const detail = grouping === 'entry';
+  const broad = grouping === 'week' || grouping === 'month';
   const height = width < 500 ? 300 : 365, left = width < 500 ? 35 : 48, right = width - 14, top = printMode ? 28 : 16, bottom = height - 48;
   const min = settings.metric === 'mood' ? -5 : 0, max = settings.metric === 'frequency' ? 100 : settings.metric === 'mood' ? 5 : 10;
   const x = (time: number) => left + (time - range.start) / (range.end - range.start) * (right - left);
@@ -128,6 +130,9 @@ export function HistoryChart({ series: currentSeries, previousSeries = [], entri
   const missingGroups = new Map<string, JournalRecord[]>();
   unscored.forEach((entry) => { const day = dateKey(journalDate(entry)); missingGroups.set(day, [...(missingGroups.get(day) ?? []), entry]); });
   const choose = (point: HistoryPoint, name: string, clientX?: number) => {
+    if (broad && point.periodStart !== undefined && point.periodEnd !== undefined && onSelectPeriod) {
+      onSelectPeriod(point.periodStart, point.periodEnd); return;
+    }
     if (!detail) {
       // Wide touch targets may overlap on compact 30/90-day charts. Use the tapped
       // horizontal position to resolve the nearest *logged day*, not DOM paint order.
@@ -147,6 +152,8 @@ export function HistoryChart({ series: currentSeries, previousSeries = [], entri
   const duration = range.end - range.start;
   const showHour = duration <= 36 * 3600000;
   const dateTicks = Array.from({ length: tickCount }, (_, i) => range.start + (duration - 1) * i / (tickCount - 1));
+  const gaps = !detail && entries.length ? historyUsageGaps(entries, range) : [];
+  const todayAtEnd = !showHour && dateKey(range.end - 1) === dateKey(new Date());
   const dateLabel = (time: number) => {
     const date = new Date(time);
     if (showHour) return dateKey(range.start) !== dateKey(range.end - 1)
@@ -159,11 +166,14 @@ export function HistoryChart({ series: currentSeries, previousSeries = [], entri
   const barWidth = Math.max(3, Math.min(42, (right - left) / Math.max(1, range.days) * .65 / Math.max(1, series.length)));
   const shape = (index: number, cx: number, cy: number) => index === 1 ? <rect x={cx - 4} y={cy - 4} width={8} height={8} /> : index === 2 ? <path d={`M${cx},${cy - 5} l5,5 -5,5 -5,-5 Z`} /> : <circle cx={cx} cy={cy} r={4.5} />;
 
-  return <div ref={ref} className={styles.chart} data-testid="history-chart">
+  return <div ref={ref} className={styles.chart} data-testid="history-chart" data-history-grouping={grouping}>
     <svg ref={svgRef} className={onViewChange && !printMode ? styles.interactivePlot : undefined} width="100%" height={height} viewBox={`0 0 ${width} ${height}`} role="group" aria-label={`${settings.metric === 'mood' ? 'Valence and arousal, both minus 5 to plus 5' : settings.metric === 'intensity' ? 'Feeling intensity, 0 to 10' : 'Feeling mentions, percent of logged entries'} over time. Drag horizontally to move through time or pinch to zoom. Tap a day to explore its entries.`} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerEnd} onPointerCancel={pointerEnd} onClickCapture={(event) => { if (suppressPointerClick.current && event.detail) { event.preventDefault(); event.stopPropagation(); suppressPointerClick.current = false; } }}>
       {printMode && <text className={styles.axisTitle} x={left} y={14}>{settings.metric === 'mood' ? 'Pleasantness / arousal · −5 to +5' : settings.metric === 'intensity' ? 'Intensity · 0–10' : 'Entries mentioning feeling · %'}</text>}
+      {gaps.filter(gap => gap.trailing || calendarDay(gap.end) - calendarDay(gap.start) >= 3).map(gap => <rect key={gap.start}
+        data-testid="history-usage-gap" data-trailing={gap.trailing} data-start={dateKey(gap.start)} data-end={dateKey(gap.end - 1)}
+        x={x(gap.start)} y={top} width={Math.max(0,x(gap.end)-x(gap.start))} height={bottom-top} className={styles.usageGap} pointerEvents="none" />)}
       {ticks.map((value) => <g key={value}><line className={value === 0 && settings.metric === 'mood' ? styles.zeroLine : styles.gridLine} x1={left} x2={right} y1={y(value)} y2={y(value)} /><text className={styles.axisText} x={left - 9} y={y(value) + 4} textAnchor="end">{format(value)}</text></g>)}
-      {dateTicks.map((time, i) => <g key={time}><line className={styles.gridLine} x1={x(time)} x2={x(time)} y1={top} y2={bottom} /><text className={styles.axisText} x={x(time)} y={bottom + 35} textAnchor={i === 0 ? 'start' : i === dateTicks.length - 1 ? 'end' : 'middle'}>{dateLabel(time)}</text></g>)}
+      {dateTicks.map((time, i) => <g key={time}><line className={styles.gridLine} x1={x(time)} x2={x(time)} y1={top} y2={bottom} /><text className={styles.axisText} x={x(time)} y={bottom + 35} textAnchor={i === 0 ? 'start' : i === dateTicks.length - 1 ? 'end' : 'middle'}>{todayAtEnd && i === dateTicks.length - 1 ? 'Today' : dateLabel(time)}</text></g>)}
       {settings.showAnnotations ? annotations.filter((annotation) => {
         const time = new Date(`${annotation.date}T12:00:00`).getTime(); return time >= range.start && time < range.end;
       }).map((annotation) => <g key={annotation.id}><line className={styles.annotationLine} x1={x(new Date(`${annotation.date}T12:00:00`).getTime())} x2={x(new Date(`${annotation.date}T12:00:00`).getTime())} y1={top} y2={bottom} /><text className={styles.axisText} x={x(new Date(`${annotation.date}T12:00:00`).getTime())} y={top - 4} textAnchor="middle">◇<title>{annotation.date}: {annotation.label}</title></text></g>) : null}
@@ -177,7 +187,7 @@ export function HistoryChart({ series: currentSeries, previousSeries = [], entri
           {settings.metric === 'frequency' ? <rect x={x(point.time) + (index - (series.length - 1) / 2) * barWidth - barWidth / 2} y={y(point.value)} width={barWidth} height={Math.max(2, bottom - y(point.value))} fillOpacity={.32 + index * .12} /> : <>
             {shape(index % Math.max(1, currentSeries.length), x(point.time), y(point.value))}
           </>}
-          {index < currentSeries.length && !printMode ? <rect className={styles.pointTarget} role="button" tabIndex={0} aria-label={`${item.name}: ${format(point.value)}, ${point.label}.${!detail && point.count > 1 && point.low !== point.high ? ` Reported range ${format(point.low)} to ${format(point.high)} across ${point.count} ratings.` : ''} ${detail ? 'Open journal entry' : `${point.total} entries; view day`}`} x={x(point.time) - 22} y={y(point.value) - 22} width={44} height={44} onClick={(event) => choose(point, item.name, event.clientX)} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); choose(point, item.name); } }}><title>{item.name}: {format(point.value)} · {point.label}{!detail && point.count > 1 && point.low !== point.high ? ` · reported range ${format(point.low)} to ${format(point.high)}` : ''} · ${point.count}/${point.total} ${settings.metric === 'frequency' ? 'mention' : 'rating'} count</title></rect> : null}
+          {index < currentSeries.length && !printMode ? <rect className={styles.pointTarget} role="button" tabIndex={0} aria-label={`${item.name}: ${format(point.value)}, ${point.label}.${!detail && point.count > 1 && point.low !== point.high ? ` Reported range ${format(point.low)} to ${format(point.high)} across ${point.count} ratings.` : ''} ${detail ? 'Open journal entry' : `${point.total} entries; view ${broad ? 'period' : 'day'}`}`} x={x(point.time) - 22} y={y(point.value) - 22} width={44} height={44} onClick={(event) => choose(point, item.name, event.clientX)} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); choose(point, item.name); } }}><title>{item.name}: {format(point.value)} · {point.label}{!detail && point.count > 1 && point.low !== point.high ? ` · reported range ${format(point.low)} to ${format(point.high)}` : ''} · ${point.count}/${point.total} ${settings.metric === 'frequency' ? 'mention' : 'rating'} count</title></rect> : null}
         </g>)}
       </g>)}
       {missingGroups.size && detail ? <>
@@ -189,9 +199,10 @@ export function HistoryChart({ series: currentSeries, previousSeries = [], entri
           return <g key={day}><path className={styles.missingMark} d={`M${cx - 4},${cy - 4} l8,8 M${cx - 4},${cy + 4} l8,-8`} /><rect className={styles.pointTarget} x={cx - 22} y={cy - 22} width={44} height={44} role="button" tabIndex={0} aria-label={`${records.length} unscored ${records.length === 1 ? 'page' : 'pages'} on ${day}. ${!detail ? 'View day' : 'Open journal'}`} onClick={() => !detail ? onSelectDay(day) : onSelect(records.map((entry) => entry.id), `Unscored pages · ${day}`, records.length > 1)} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); if (!detail) onSelectDay(day); else onSelect(records.map((entry) => entry.id), `Unscored pages · ${day}`, records.length > 1); } }} /></g>;
         })}
       </> : null}
+      {!detail && <line x1={left} x2={right} y1={bottom + 19} y2={bottom + 19} className={styles.densityBaseline} />}
       {!detail ? countCandidates.map(({ day, count, center }) => {
-        const h = Math.min(15, 3 + count * 3);
-        const bw = Math.max(2, Math.min(10, plotWidth / Math.max(range.days, 1) * .75));
+        const h = Math.min(18, 7 + count * 3);
+        const bw = Math.max(1.5, Math.min(9, plotWidth / Math.max(range.days, 1) * .8));
         return <g key={day} className={styles.densityMark}>
           <rect data-testid="history-day-guide" data-day={day} data-anchor-x={center} x={center - bw / 2} y={bottom + 19 - h} width={bw} height={h} rx="1" className={styles.densityBar}/>
           {!printMode && <rect className={styles.pointTarget} x={center - Math.min(22, plotWidth / Math.max(range.days, 1) / 2)} y={bottom + 1} width={Math.max(4, Math.min(44, plotWidth / Math.max(range.days, 1)))} height={22} role="button" tabIndex={0} aria-label={`${count} journal ${count === 1 ? 'entry' : 'entries'} on ${day}. View day`} onClick={() => onSelectDay(day)} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onSelectDay(day); } }} />}
@@ -199,8 +210,8 @@ export function HistoryChart({ series: currentSeries, previousSeries = [], entri
       }) : null}
       {!all.length ? <text className={styles.emptyChart} x={(left + right) / 2} y={(top + bottom) / 2} textAnchor="middle">{entries.length ? 'No numeric ratings in this view' : 'Your history will grow here'}</text> : null}
     </svg>
-    <div className={styles.legend}>{currentSeries.map((item, index) => <span key={item.name}><i data-series={index} aria-hidden="true">{index === 1 ? '■ ┄' : index === 2 ? '◆ ⋯' : '● ━'}</i>{item.name}</span>)}{previousSeries.length ? <span>┄ Previous period · lighter</span> : null}{!detail ? <span><i aria-hidden="true">▮</i> Entries</span> : null}{!detail && settings.metric !== 'frequency' ? <span className="visually-hidden">Points = daily averages</span> : null}</div>
-    <p className={printMode ? styles.chartNote : 'visually-hidden'}>{detail ? 'Individual recorded moments · tap a point or entry to read its page.' : 'Daily averages · tap a point or entry-count bar to explore that day.'} {onViewChange && !printMode ? 'Drag sideways or pinch to explore time.' : ''}{settings.metric === 'frequency' ? ' Frequency shows mentions among logged entries.' : ''}{unscored.length ? ` ${unscored.length} unscored ${unscored.length === 1 ? 'page' : 'pages'} included in entry counts.` : ''}</p>
+    <div className={styles.legend}>{currentSeries.map((item, index) => <span key={item.name}><i data-series={index} aria-hidden="true">{index === 1 ? '■ ┄' : index === 2 ? '◆ ⋯' : '● ━'}</i>{item.name}</span>)}{previousSeries.length ? <span>┄ Previous period · lighter</span> : null}{!detail ? <span><i aria-hidden="true">▮</i> Entries</span> : null}{!detail && settings.metric !== 'frequency' ? <span className="visually-hidden">Points = {grouping === 'month' ? 'monthly' : grouping === 'week' ? 'weekly' : 'daily'} averages</span> : null}</div>
+    <p className={printMode ? styles.chartNote : 'visually-hidden'}>{detail ? 'Individual recorded moments · tap a point or entry to read its page.' : `${grouping === 'month' ? 'Monthly' : grouping === 'week' ? 'Weekly' : 'Daily'} averages · tap a point or entry-count bar to explore its recorded dates.`} {onViewChange && !printMode ? 'Drag sideways or pinch to explore time.' : ''}{settings.metric === 'frequency' ? ' Frequency shows mentions among logged entries.' : ''}{unscored.length ? ` ${unscored.length} unscored ${unscored.length === 1 ? 'page' : 'pages'} included in entry counts.` : ''}</p>
     <span className="visually-hidden">{settings.metric === 'mood' ? '−5 to +5. ' : ''}Dates are spaced by elapsed time. {range.days} calendar days, {new Set(entries.map((entry) => calendarDay(journalDate(entry)))).size} with logged entries.</span>
   </div>;
 }

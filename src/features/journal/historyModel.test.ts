@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, buildHistorySeries, dateKey, defaultHistorySettings, filterHistory, historyCsv, historySummary, historyWindow, historyGrouping, parseDay, previousWindow, shiftWindow, zoomWindow } from './historyModel';
+import { addDays, buildHistorySeries, dateKey, defaultHistorySettings, filterHistory, historyCsv, historySummary, historyWindow, historyGrouping, historyUsageGaps, parseDay, previousWindow, shiftWindow, zoomWindow } from './historyModel';
 import { createJournalRecord, type JournalRecord } from './journalRepository';
 
 const entry = (id: string, day: string, mood?: number, feelings: JournalRecord['feelings'] = [], arousal?: number): JournalRecord => ({ ...createJournalRecord({ notes: id, feelings, ...(mood === undefined ? {} : { mood: { kind: 'rated', value: mood, ...(arousal === undefined ? {} : { arousal }) } }) }), id, dateISO: `${day}T12:00:00.000Z` });
@@ -10,15 +10,29 @@ describe('emotional history semantics', () => {
     expect(defaultHistorySettings([entry('b', '2026-10-01', -2)]).metric).toBe('mood');
     expect(defaultHistorySettings([]).metric).toBe('mood');
   });
-  it('fits all history to the recorded local dates rather than today', () => {
+  it('keeps the unrecorded interval through today in all history', () => {
     const records = [entry('old', '2026-10-01', -1), entry('recent', '2026-10-04', 2)];
     const now = new Date(2026, 11, 1);
     expect(defaultHistorySettings(records, now).period).toBe('all');
     expect(historyWindow(defaultHistorySettings(records, now), records, now)).toMatchObject({
-      start: parseDay('2026-10-01'), end: parseDay('2026-10-05'), days: 4,
+      start: parseDay('2026-10-01'), end: parseDay('2026-12-02'), days: 62,
     });
-    expect(historyWindow(defaultHistorySettings(records.slice(0, 1), now), records.slice(0, 1), now).days).toBe(1);
+    expect(historyWindow(defaultHistorySettings(records.slice(0, 1), now), records.slice(0, 1), now).days).toBe(62);
     expect(historyWindow(defaultHistorySettings([], now), [], now).days).toBe(1);
+  });
+  it('aggregates close records at wider scales without bridging long gaps or inventing observations', () => {
+    const records = [entry('a', '2025-12-20', -2, [], -4), entry('b', '2026-10-30', -3, [], 2), entry('c', '2026-11-01', 1, [], 4), entry('d', '2026-11-03', -1, [], -2), entry('e', '2026-11-20', 3, [], 1)];
+    const settings = defaultHistorySettings(records, new Date(2026,10,28));
+    const all = historyWindow(settings, records, new Date(2026,10,28));
+    expect(historyGrouping(settings, all)).toBe('month');
+    const pleasantness = buildHistorySeries(records, settings, all)[0]!;
+    expect(pleasantness.points.map(p => p.value)).toEqual([-2,-3,0,3]);
+    expect(pleasantness.segments.map(s => s.length)).toEqual([1,2,1]);
+    expect(pleasantness.points[2]!.entryIds).toEqual(['c','d']);
+    expect(historyUsageGaps(records, all).at(-1)).toEqual({ start: parseDay('2026-11-21'), end: parseDay('2026-11-29'), trailing: true });
+    expect(historyUsageGaps(records, all)).toContainEqual({ start: parseDay('2025-12-21'), end: parseDay('2026-10-30'), trailing: false });
+    expect(historyGrouping(settings, { ...all, days: 90 })).toBe('week');
+    expect(historyGrouping(settings, { ...all, days: 30 })).toBe('day');
   });
   it('keeps neutral scores and connects recorded points across unscored or missing days', () => {
     const records = [entry('a', '2026-10-01', 0), { ...entry('b', '2026-10-02'), mood: { kind: 'mixed' as const } }, entry('c', '2026-10-03', -2), entry('d', '2026-10-05', 4)];

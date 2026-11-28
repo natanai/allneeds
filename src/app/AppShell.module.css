@@ -303,6 +303,7 @@
   .historyNavBar button { min-width: var(--control-min); min-height: var(--control-min); border: var(--magnet-border-width) solid var(--outline); border-radius: var(--print-radius); background: var(--nav-stock); color: var(--nav-stock-ink); font: var(--nav-magnet-weight) var(--text-sm)/1.2 var(--font-nav-magnet); cursor: pointer; }
   .historyNavBar button:nth-child(2) { margin-right: auto; padding-inline: .5rem; }
   .historyNavBar svg { width: 1.2rem; height: 1.2rem; vertical-align: middle; }
-  .historyNavCollapsed { position: absolute; top: 0; left: 0; width: 100%; visibility: hidden; pointer-events: none; }
+  .historyShell .historyNavCollapsed { position: absolute; top: 0; left: 0; width: 100%; visibility: hidden; opacity: 0; clip-path: inset(0 0 100% 0); pointer-events: none; }
+  .historyShell .historyNavCollapsed * { visibility: hidden; pointer-events: none; }
   .historyShell .journalMobile { padding: .35rem .25rem .8rem; }
 }
