@@ -389,7 +389,7 @@ export function AnnotatedObservationEditor({
         </div>
       ) : null}
 
-      <div className={styles.root} data-empty={!value}>
+      <div className={styles.root} data-material-role="writing-field" data-empty={!value}>
         {placeholder && !value ? <div className={styles.placeholder} aria-hidden="true">{placeholder}</div> : null}
         <div
           ref={editorRef}

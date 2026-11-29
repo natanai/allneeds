@@ -17,8 +17,10 @@ test('shared material recipe reaches paper, cards, controls and display without 
   const strength = panel.getByRole('slider',{name:'Material shadow strength',exact:true});
   await strength.fill('0');
   await expect(paper).toHaveCSS('box-shadow','none');
+  await expect(page.locator('[data-strategy-deck] [data-position="active"]')).toHaveCSS('box-shadow','none');
   await strength.fill('75');
   expect(await paper.evaluate(el => getComputedStyle(el).boxShadow)).not.toBe(before);
+  await expect(page.locator('[data-strategy-deck] [data-position="active"]')).not.toHaveCSS('box-shadow','none');
   await panel.getByRole('button',{name:'Close customizer'}).click();
   await page.goto('/observations');
   await expect(nav).toBeVisible();
@@ -48,4 +50,21 @@ test('all previous presets use original panels and physical arrangement is edita
   await page.goto('/needs');
   await expect(nav).toBeVisible();
   await expect(page.locator('main')).toHaveAttribute('data-page-surface','objects');
+});
+
+test('physical reference sheets have one material face and keep the original panel composition editable', async ({ page }) => {
+  await page.goto('/needs/connection');
+  const sheet = page.locator('[data-material-group="sheet"]');
+  const evidence = sheet.locator('[data-material-part="body"]');
+  await expect(sheet).toHaveCSS('display', 'grid');
+  await expect(evidence).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(evidence).toHaveCSS('box-shadow', 'none');
+  await evidence.getByText('Details', { exact: false }).first().click();
+  await expect(evidence.locator('details').first()).toHaveAttribute('open', '');
+  await page.getByLabel('Primary navigation magnets').getByRole('button', {name:'Customizer', exact:true}).click();
+  const panel = page.getByRole('dialog', {name:'Customizer'});
+  await panel.getByLabel('Preset', {exact:true}).selectOption('Classic');
+  await panel.getByRole('button', {name:'Close customizer'}).click();
+  await expect(sheet).toHaveCSS('display','contents');
+  await expect(evidence).not.toHaveCSS('background-color','rgba(0, 0, 0, 0)');
 });

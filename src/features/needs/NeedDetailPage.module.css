@@ -768,3 +768,5 @@
   box-shadow: var(--material-card-shadow);
 }
 :global(html:not([data-theme-surfaces='panels'])) .deck:not(.list) .stack > .strategyCard:not([data-position='active']) { box-shadow: none; }
+
+:global(html:not([data-theme-surfaces='panels'])) .titleIcon { background: currentColor; }

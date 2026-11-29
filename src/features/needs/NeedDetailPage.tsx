@@ -552,7 +552,8 @@ export function NeedDetailPage() {
 
   return (
     <article className={styles.page} aria-labelledby="need-title">
-      <header className={styles.pageHeader} data-material-role="paper-heading">
+      <div data-material-role="paper" data-material-group="sheet">
+      <header className={styles.pageHeader} data-material-part="heading">
         <h1 id="need-title" className={styles.pageTitle}>
           <span className={styles.titleIcon} style={iconStyle} aria-hidden="true" />
           <span>Need for {need.title}</span>
@@ -560,7 +561,7 @@ export function NeedDetailPage() {
       </header>
 
       {need.evidence && (need.evidence.claimSummary || need.evidence.narrative || need.evidence.sources.length) ? (
-        <section className={styles.evidence} data-material-role="paper" aria-labelledby="need-evidence-heading">
+        <section className={styles.evidence} data-material-part="body" aria-labelledby="need-evidence-heading">
           <h2 id="need-evidence-heading" className={styles.sectionTitle}>Evidence</h2>
           {need.evidence.claimSummary ? <p className={styles.claim}>{need.evidence.claimSummary}</p> : null}
           {need.evidence.narrative ? (
@@ -599,6 +600,8 @@ export function NeedDetailPage() {
           ) : null}
         </section>
       ) : null}
+
+      </div>
 
       <NeedFunctionLenses lenses={need.evidence?.lenses ?? []} />
 

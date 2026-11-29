@@ -88,6 +88,7 @@ In Windows, title bars, field color, bevel strength, keyboard focus, taskbar pla
 
 
 Approved systemic material direction: Surface arrangement (Original panels, Attached to board, Lifted sheets, Match the activity) is a single editable recipe property. Match the activity places catalogs and reference objects on the board while sustained writing and reading use lifted sheets. The same palette, stock, edges, depth, recess and key settings govern material roles across routes. Existing named and custom recipes retain original panels unless explicitly migrated; untouched former Default upgrades. Material paint is centralized rather than preset-specific. Actions alongside paper use word magnets; measurement controls use physical keys. Preserve the persistent navigation, native actions, data semantics and special Journal behavior. Review the whole migration before a single release merge.
+A physical reference sheet groups its title and evidence as one paper face with a printed divider; its legacy panel composition uses the same semantic children without a wrapper box. A lifted writing sheet uses unframed sheet bodies and printed sections, with a subtle writing-field rule and native focus feedback. These composition roles share the material engine, not route-specific color and shadow recipes.
 ## Need magnet identities
 
 **Accepted 2026-08-25; refined 2026-08-27.** Need magnets may develop distinct full-face identities while preserving the shared physical magnet shell.

@@ -22,6 +22,26 @@ html:not([data-theme-surfaces='panels']) :is([data-material-role='paper'],[data-
   box-shadow: var(--material-sheet-shadow);
 }
 html:not([data-theme-surfaces='panels']) [data-material-role='paper-heading'] { padding: clamp(.65rem, 2.4vw, 1rem); }
+/* A printed sheet has parts, not a stack of independently framed panels.
+   The preserved composition keeps its historical grid children. */
+html[data-theme-surfaces='panels'] [data-material-group='sheet'] { display: contents; }
+html:not([data-theme-surfaces='panels']) [data-material-group='sheet'] {
+  min-width: 0; display: grid;
+  gap: var(--material-object-gap); padding: clamp(.8rem, 3vw, 1.5rem);
+}
+html:not([data-theme-surfaces='panels']) [data-material-group='sheet'] > [data-material-part],
+html:not([data-theme-surfaces='panels']) [data-material-role='sheet-body'] {
+  margin: 0; background: transparent; border: 0; border-radius: 0; box-shadow: none;
+}
+html:not([data-theme-surfaces='panels']) [data-material-group='sheet'] > [data-material-part] { padding: 0; }
+html:not([data-theme-surfaces='panels']) [data-material-group='sheet'] > [data-material-part='heading']:has(+ [data-material-part='body']) {
+  border-block-end: var(--material-sheet-edge) solid var(--rule);
+  padding-block-end: var(--material-object-gap);
+}
+html:not([data-theme-surfaces='panels']) [data-material-role='writing-field'] {
+  background: transparent; border: var(--material-sheet-edge) solid var(--rule);
+  border-radius: var(--material-sheet-radius); box-shadow: none;
+}
 html:not([data-theme-surfaces='panels']) [data-material-role='journal-paper'] { border: 0; box-shadow: none; }
 html:not([data-theme-surfaces='panels']) [data-material-role='collection'] {
   background: transparent; border: 0; box-shadow: none; padding: 0;
