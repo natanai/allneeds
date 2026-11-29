@@ -5,7 +5,7 @@ export function orderedJournalPages(entries: JournalRecord[]) {
   return [...entries].sort((a,b) => journalDate(b).localeCompare(journalDate(a)) || b.id.localeCompare(a.id));
 }
 
-/** Left swipes go back in time; right swipes return towards the overview.
+/** Right swipes go back in time; left swipes return towards the overview.
  * The graph and its controls own their own gestures. Never intercept text editing,
  * multi-touch, vertical scroll or a browser edge-back gesture. */
 export function usePageTurn(older: () => void, newer?: () => void, enabled = true) {
@@ -28,7 +28,7 @@ export function usePageTurn(older: () => void, newer?: () => void, enabled = tru
       if (!enabled || !s || s.id!==event.pointerId) return;
       const dx=event.clientX-s.x,dy=event.clientY-s.y;
       if (Math.abs(dx)<48 || Math.abs(dx)<Math.abs(dy)*1.6) return;
-      if (dx<0) older(); else newer?.();
+      if (dx>0) older(); else newer?.();
     },
     onPointerCancel: () => { start.current=null; },
   };

@@ -600,15 +600,23 @@ test('e-ink History stays in flow and turns directly between History and saved p
   await expect(journal).toHaveCount(0); await expect(screen).toBeVisible();
   // Simulate directional touch on a noninteractive part of the History page.
   const graphSurface=page.getByTestId('history-chart');
-  await graphSurface.dispatchEvent('pointerdown',{pointerId:7,pointerType:'touch',isPrimary:true,clientX:290,clientY:300});
-  await graphSurface.dispatchEvent('pointerup',{pointerId:7,pointerType:'touch',isPrimary:true,clientX:90,clientY:300});
+  await graphSurface.dispatchEvent('pointerdown',{pointerId:7,pointerType:'touch',isPrimary:true,clientX:90,clientY:300});
+  await graphSurface.dispatchEvent('pointerup',{pointerId:7,pointerType:'touch',isPrimary:true,clientX:290,clientY:300});
   await expect(journal).toHaveCount(0);
   const header=page.getByRole('heading',{name:'History',exact:true});
-  await header.dispatchEvent('pointerdown',{pointerId:8,pointerType:'touch',isPrimary:true,clientX:290,clientY:300});
-  await header.dispatchEvent('pointerup',{pointerId:8,pointerType:'touch',isPrimary:true,clientX:90,clientY:300});
+  const swipe = async (surface: Locator, from: number, to: number) => {
+    await surface.dispatchEvent('pointerdown',{pointerId:8,pointerType:'touch',isPrimary:true,clientX:from,clientY:300});
+    await surface.dispatchEvent('pointerup',{pointerId:8,pointerType:'touch',isPrimary:true,clientX:to,clientY:300});
+  };
+  await swipe(header,290,90);
+  await expect(journal).toHaveCount(0);
+  await swipe(header,90,290);
   await expect(journal.getByText('Today’s private reflection',{exact:true})).toBeVisible();
   const paper=journal.getByLabel('Saved journal page');
-  await paper.dispatchEvent('pointerdown',{pointerId:9,pointerType:'touch',isPrimary:true,clientX:90,clientY:300});
-  await paper.dispatchEvent('pointerup',{pointerId:9,pointerType:'touch',isPrimary:true,clientX:290,clientY:300});
+  await swipe(paper,90,290);
+  await expect(journal.getByText('Yesterday’s page',{exact:true})).toBeVisible();
+  await swipe(paper,290,90);
+  await expect(journal.getByText('Today’s private reflection',{exact:true})).toBeVisible();
+  await swipe(paper,290,90);
   await expect(journal).toHaveCount(0);
 });
