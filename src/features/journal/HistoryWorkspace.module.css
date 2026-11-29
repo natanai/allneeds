@@ -138,8 +138,8 @@
 .selectedCursor { stroke: var(--outline); stroke-opacity: .4; stroke-width: 1; stroke-dasharray: 3 4; pointer-events: none; }
 .densityBar { fill: var(--quiet-ink); opacity: .72; }
 .densityBaseline { stroke: var(--outline); stroke-opacity: .18; stroke-width: 1; pointer-events: none; }
-.series[data-series='1'] { stroke: var(--history-arousal); fill: var(--history-arousal); }
-.legend i[data-series='1'] { color: var(--history-arousal); }
+.series[data-series='1'] { stroke: var(--display-series-secondary, var(--history-arousal)); fill: var(--display-series-secondary, var(--history-arousal)); }
+.legend i[data-series='1'] { color: var(--display-series-secondary, var(--history-arousal)); }
 .dayPreview { display: grid; gap: .35rem; border-top: 1px solid var(--rule); padding-top: .35rem; }
 .workspace .dayPreviewAction { display: flex; align-items: center; justify-content: space-between; gap: .5rem; text-align: start; padding: .25rem 0; border: 0; background: transparent; color: var(--quiet-ink); }
 .dayPreviewAction small { display: block; font-weight: 400; font-size: var(--text-xs); }
@@ -181,7 +181,7 @@
 .overviewLabels span {white-space:nowrap;}
 .previewScores {gap:.5rem;align-items:center;flex-wrap:nowrap;margin-inline-start:auto}
 .previewScores > span {display:flex;align-items:center;gap:.2rem;}
-.previewScores > span[data-series='1'] {color:var(--history-arousal);}
+.previewScores > span[data-series='1'] {color:var(--display-series-secondary, var(--history-arousal));}
 .previewScores i {font-style:normal;font-size:.65rem;}
 .previewScores strong {font-size:var(--text-base);}
 .workspace .dayPreviewAction {justify-content:flex-start;gap:.5rem;}

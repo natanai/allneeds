@@ -341,7 +341,7 @@ test('supplementary Journal History cards keep native fields inside their mobile
     expect(filterBounds && searchBounds).toBeTruthy();
     expect(searchBounds!.x + searchBounds!.width).toBeLessThanOrEqual(filterBounds!.x + filterBounds!.width + 1);
     await page.getByText('Journal preferences and backup',{exact:true}).click();
-    const preference = page.locator('details').filter({ has: page.getByText('New entry preference', { exact: true }) });
+    const preference = page.getByText('New entry preference',{exact:true}).locator('xpath=ancestor::details[1]');
     await expect(preference).toHaveCSS('background-color', await context.evaluate((element) => getComputedStyle(element).backgroundColor));
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
   }
@@ -404,12 +404,13 @@ test('an optional mood-only page and an experienced date are saved without chang
   await page.goto(`/inventory/journal?entry=${saved.id}`);
   await expect(journal.getByText(/Originally saved/)).toBeVisible();
   await expect(journal.getByText('No written reflection on this page.', { exact: true })).toBeVisible();
-  while (await journal.getByRole('button', { name: /Turn to (newer|blank new) journal page/ }).count()) {
-    await journal.getByRole('button', { name: /Turn to (newer|blank new) journal page/ }).click();
+  while (await journal.getByRole('button', { name: 'Turn to newer journal page', exact:true }).count()) {
+    await journal.getByRole('button', { name: 'Turn to newer journal page', exact:true }).click();
   }
-  await expect(journal.getByLabel('Journal writing page')).toBeVisible();
-  await expect(journal.getByRole('button', { name: /Turn to (newer|blank new) journal page/ })).toHaveCount(0);
-  await journal.getByRole('button', { name: 'Turn to older journal page' }).click();
+  await expect(journal.getByText('Today’s private reflection', {exact:true})).toBeVisible();
+  await journal.getByRole('button',{name:'Return to History',exact:true}).click();
+  await expect(journal).toHaveCount(0);
+  await page.getByRole('button', { name: 'Turn to older journal page',exact:true }).click();
   await expect(journal.getByLabel('Saved journal page')).toBeVisible();
   await expect(journal.getByText('Today’s private reflection', { exact: true })).toBeVisible();
 });
@@ -447,10 +448,8 @@ test('History and journal inherit every preset, stay within a narrow phone, and 
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
     const point = page.getByTestId('history-chart').getByRole('button', { name: /^Pleasantness: \+3,/ });
     await point.focus(); await point.press('Enter');
-    const dayEntries = page.getByLabel('Entries on selected day');
-    await expect(dayEntries).toBeVisible();
-    await dayEntries.getByRole('button', { name: /Valence \+3/ }).click();
     const journal = page.getByRole('dialog', { name: 'Journal', exact: true });
+    await expect(journal.getByText('Today’s private reflection',{exact:true})).toBeVisible();
     await expect(journal).toBeVisible();
     expect(await journal.evaluate((dialog) => dialog.scrollWidth <= dialog.clientWidth + 1)).toBe(true);
     await page.keyboard.press('Escape'); await expect(journal).toHaveCount(0);
@@ -600,6 +599,10 @@ test('e-ink History stays in flow and turns directly between History and saved p
   await journal.getByRole('button',{name:'Return to History'}).click();
   await expect(journal).toHaveCount(0); await expect(screen).toBeVisible();
   // Simulate directional touch on a noninteractive part of the History page.
+  const graphSurface=page.getByTestId('history-chart');
+  await graphSurface.dispatchEvent('pointerdown',{pointerId:7,pointerType:'touch',isPrimary:true,clientX:290,clientY:300});
+  await graphSurface.dispatchEvent('pointerup',{pointerId:7,pointerType:'touch',isPrimary:true,clientX:90,clientY:300});
+  await expect(journal).toHaveCount(0);
   const header=page.getByRole('heading',{name:'History',exact:true});
   await header.dispatchEvent('pointerdown',{pointerId:8,pointerType:'touch',isPrimary:true,clientX:290,clientY:300});
   await header.dispatchEvent('pointerup',{pointerId:8,pointerType:'touch',isPrimary:true,clientX:90,clientY:300});

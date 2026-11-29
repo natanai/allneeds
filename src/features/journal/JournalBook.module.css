@@ -228,4 +228,4 @@
 }
 
 /* Horizontal page turns are isolated from editing and native vertical scroll. */
-.book { touch-action: pan-y; }
+.book, .paper { touch-action: pan-y; }
