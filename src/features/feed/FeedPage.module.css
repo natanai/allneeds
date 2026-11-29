@@ -64,32 +64,9 @@
   text-transform: var(--heading-case);
 }
 
-.controlRow select {
-  width: 100%;
-  min-width: 0;
-  min-height: var(--control-min);
-  padding: .38rem 1.55rem .38rem .55rem;
-  border: 1px solid color-mix(in srgb, var(--outline) 30%, transparent);
-  border-radius: var(--radius-lg);
-  background: var(--surface-raised);
-  color: var(--text);
-  font: 720 var(--text-xs)/1.1 var(--font-body);
-}
 
-.refreshButton {
-  width: var(--control-min);
-  min-width: var(--control-min);
-  height: var(--control-min);
-  padding: 0;
-  display: inline-grid;
-  place-items: center;
-  border: 1px solid color-mix(in srgb, var(--outline) 30%, transparent);
-  border-radius: var(--radius-lg);
-  background: var(--surface-raised);
-  color: var(--text);
-  cursor: pointer;
-  transition: transform var(--motion-fast), border-color var(--motion-fast), background var(--motion-fast);
-}
+
+
 
 .refreshIcon {
   width: 1.08rem;
@@ -99,17 +76,9 @@
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20 6v5h-5M4 18v-5h5M6.1 8.2A7 7 0 0 1 18.8 7L20 11M4 13l1.2 4A7 7 0 0 0 17.9 15.8' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
-.refreshButton:hover,
-.refreshButton:focus-visible {
-  transform: translateY(-1px);
-  border-color: color-mix(in srgb, var(--outline) 58%, transparent);
-  background: color-mix(in srgb, var(--surface-raised) 88%, var(--primary) 12%);
-}
 
-.refreshButton:disabled {
-  cursor: wait;
-  opacity: .5;
-}
+
+
 
 .refreshButton:disabled .refreshIcon {
   animation: refreshSpin .9s linear infinite;
@@ -128,7 +97,6 @@
   padding-inline: .1rem;
 }
 
-.status,
 .authHint {
   margin: 0;
   color: var(--secondary);
@@ -136,9 +104,7 @@
   line-height: 1.25;
 }
 
-.status {
-  font-weight: 720;
-}
+
 
 .authHint {
   opacity: .84;
@@ -153,17 +119,7 @@
   text-transform: var(--heading-case);
 }
 
-.adminReviewButton {
-  width: fit-content;
-  min-height: var(--control-min);
-  padding: .34rem .58rem;
-  border: 1px solid color-mix(in srgb, var(--outline) 28%, transparent);
-  border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--surface-raised) 86%, var(--attention) 14%);
-  color: var(--text);
-  font: 720 var(--text-xs)/1.1 var(--font-body);
-  cursor: pointer;
-}
+.adminReviewButton { width:fit-content; }
 
 .feed {
   min-width: 0;
@@ -406,18 +362,7 @@
   box-shadow: 0 8px 22px color-mix(in srgb, var(--outline) 12%, transparent);
 }
 
-.adminMenuPopover button {
-  width: 100%;
-  min-height: var(--control-min);
-  padding: .4rem .52rem;
-  border: 0;
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--attention) 14%, var(--surface-raised) 86%);
-  color: var(--text);
-  font: 700 var(--text-xs)/1.2 var(--font-body);
-  text-align: left;
-  cursor: pointer;
-}
+
 
 .authorMeta {
   max-width: 100%;

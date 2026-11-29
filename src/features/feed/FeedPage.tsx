@@ -1,4 +1,4 @@
-import { StrategyCard } from '../../components/materials/StrategyCard';
+import { StrategyCard, Action, SelectField, Surface, Notice } from '../../ui';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 
@@ -213,49 +213,49 @@ export function FeedPage() {
 
   return (
     <div className={styles.page}>
-      <header className={styles.header} data-material-role="paper-heading">
+      <Surface as="header" className={styles.header} material="paperHeading">
         <div>
           <h1>Shared strategies</h1>
           <p>{reviewHidden ? 'Hidden community strategies' : 'Strategies shared by the community'}</p>
         </div>
-      </header>
+      </Surface>
 
-      <section className={styles.controls} data-material-role="paper" aria-label="Shared strategy filters">
+      <Surface as="section" className={styles.controls} material="paper" aria-label="Shared strategy filters">
         {!reviewHidden ? (
           <div className={styles.controlRow}>
             <label>
               <span>Show</span>
-              <select data-material-role="field" value={scope} onChange={(event) => setScope(event.target.value)}>
+              <SelectField value={scope} onChange={(event) => setScope(event.target.value)}>
                 <option value="follows" disabled={!session}>From people you follow</option>
                 <option value="public">Everyone</option>
-              </select>
+              </SelectField>
             </label>
             <label>
               <span>Sort by</span>
-              <select data-material-role="field" value={sort} onChange={(event) => setSort(event.target.value)}>
+              <SelectField value={sort} onChange={(event) => setSort(event.target.value)}>
                 <option value="recent">Recent</option>
                 <option value="popular">Most saved</option>
-              </select>
+              </SelectField>
             </label>
-            <button
+            <Action
               className={styles.refreshButton}
-              type="button"
+              material="key" size="icon"
               disabled={loading}
               onClick={() => void refreshFeed()}
               aria-label="Refresh shared strategies"
               title="Refresh shared strategies"
             >
               <span className={styles.refreshIcon} aria-hidden="true" />
-            </button>
+            </Action>
           </div>
         ) : <p className={styles.adminReviewLabel}>Admin review · hidden from community</p>}
         {session?.admin ? (
-          <button className={styles.adminReviewButton} type="button" onClick={() => setReviewHidden((current) => !current)}>
+          <Action className={styles.adminReviewButton} type="button" onClick={() => setReviewHidden((current) => !current)}>
             {reviewHidden ? 'Back to community feed' : 'Review hidden strategies'}
-          </button>
+          </Action>
         ) : null}
         <div className={styles.controlMeta}>
-          {status ? <p className={styles.status} role="status">{status}</p> : null}
+          {status ? <Notice>{status}</Notice> : null}
           {!reviewHidden ? (
             <p className={styles.authHint}>
               {session
@@ -264,7 +264,7 @@ export function FeedPage() {
             </p>
           ) : null}
         </div>
-      </section>
+      </Surface>
 
       <section
         className={styles.feed}
@@ -333,11 +333,11 @@ export function FeedPage() {
                   {session?.admin ? (
                     <details className={styles.adminMenu}>
                       <summary aria-label={`Admin actions for ${strategyTitle}`} title="Admin actions">⋯</summary>
-                      <div className={styles.adminMenuPopover} data-material-role="paper" data-material-actions="words">
-                        <button type="button" onClick={() => void (reviewHidden ? restore(strategy) : hide(strategy))}>
+                      <Surface className={styles.adminMenuPopover} material="paper">
+                        <Action type="button" onClick={() => void (reviewHidden ? restore(strategy) : hide(strategy))}>
                           {reviewHidden ? 'Restore to community' : 'Hide from community'}
-                        </button>
-                      </div>
+                        </Action>
+                      </Surface>
                     </details>
                   ) : null}
                   {!reviewHidden ? (

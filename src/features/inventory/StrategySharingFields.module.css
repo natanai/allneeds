@@ -48,23 +48,9 @@
   font: 520 var(--text-xs)/1.2 var(--font-body);
 }
 
-.profileSharing select,
-.exportVisibility select {
-  min-width: 6.8rem;
-  min-height: var(--control-min);
-  padding: .28rem 1.45rem .28rem .48rem;
-  border: 1px solid color-mix(in srgb, var(--outline) 28%, transparent);
-  border-radius: var(--radius-md);
-  background: var(--surface-raised);
-  color: var(--text);
-  font: 680 var(--text-xs)/1 var(--font-body);
-}
+.profileSharing select, .exportVisibility select { min-width:6.8rem; }
 
-.profileSharing select:focus-visible,
-.exportVisibility select:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--primary) 52%, transparent);
-  outline-offset: 2px;
-}
+
 
 .utilityRow {
   order: 90;
@@ -135,30 +121,9 @@
   box-shadow: 0 8px 20px color-mix(in srgb, var(--outline) 16%, transparent);
 }
 
-.actionMenuPanel button,
-.actionMenuPanel a {
-  width: 100%;
-  min-height: var(--control-min);
-  padding: .48rem .58rem;
-  display: flex;
-  align-items: center;
-  border: 0;
-  border-radius: var(--radius-md);
-  background: transparent;
-  color: var(--text);
-  font: 680 var(--text-xs)/1.25 var(--font-body);
-  text-align: left;
-  text-decoration: none;
-  cursor: pointer;
-}
 
-.actionMenuPanel button:hover,
-.actionMenuPanel button:focus-visible,
-.actionMenuPanel a:hover,
-.actionMenuPanel a:focus-visible {
-  background: color-mix(in srgb, var(--selection) 18%, transparent);
-  outline: none;
-}
+
+
 
 .exportVisibility {
   min-height: 46px;

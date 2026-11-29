@@ -1,4 +1,4 @@
-import { StrategyCard } from '../../components/materials/StrategyCard';
+import { StrategyCard, Action, Surface, Notice } from '../../ui';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, FormEvent, KeyboardEvent, PointerEvent } from 'react';
 import { Link, useParams } from 'react-router';
@@ -552,7 +552,7 @@ export function NeedDetailPage() {
 
   return (
     <article className={styles.page} aria-labelledby="need-title">
-      <div data-material-role="paper" data-material-group="sheet">
+      <Surface material="paper" data-material-group="sheet">
       <header className={styles.pageHeader} data-material-part="heading">
         <h1 id="need-title" className={styles.pageTitle}>
           <span className={styles.titleIcon} style={iconStyle} aria-hidden="true" />
@@ -567,11 +567,11 @@ export function NeedDetailPage() {
           {need.evidence.narrative ? (
             <details className={styles.details}>
               <summary className={styles.detailsToggle} data-material-role="word">Details<span className="visually-hidden"> about the evidence</span></summary>
-              <div className={styles.rewrite} data-material-role="printed-section">
+              <Surface className={styles.rewrite} material="printedSection">
                 {need.evidence.narrative.split(/\n{2,}/).map((paragraph, index) => (
                   <p key={`${need.slug}-evidence-${index}`}>{paragraph}</p>
                 ))}
-              </div>
+              </Surface>
             </details>
           ) : null}
           {need.evidence.sources.length ? (
@@ -601,7 +601,7 @@ export function NeedDetailPage() {
         </section>
       ) : null}
 
-      </div>
+      </Surface>
 
       <NeedFunctionLenses lenses={need.evidence?.lenses ?? []} />
 
@@ -615,9 +615,9 @@ export function NeedDetailPage() {
                 setStrategyOrder((current) => shuffled(current));
                 setActiveIndex(0);
               }} />
-              <button type="button" data-material-role="word" aria-pressed={showAll} onClick={() => setShowAll((current) => !current)}>
+              <Action type="button" aria-pressed={showAll} onClick={() => setShowAll((current) => !current)}>
                 {showAll ? 'View one at a time' : 'View all'}
-              </button>
+              </Action>
             </div>
           ) : null}
         </div>
@@ -719,16 +719,16 @@ export function NeedDetailPage() {
                   );
                 })}
               </div>
-              <div className={styles.deckControls} data-material-controls="keys">
-                <button type="button" onClick={() => move(-1)} aria-label="Previous strategy">←</button>
-                <span data-strategy-counter data-material-role="readout">{activeIndex + 1} of {orderedStrategies.length}</span>
-                <button type="button" onClick={() => move(1)} aria-label="Next strategy">→</button>
+              <div className={styles.deckControls} >
+                <Action material="key" size="icon" onClick={() => move(-1)} aria-label="Previous strategy">←</Action>
+                <Surface as="span" data-strategy-counter material="readout">{activeIndex + 1} of {orderedStrategies.length}</Surface>
+                <Action material="key" size="icon" onClick={() => move(1)} aria-label="Next strategy">→</Action>
               </div>
             </div>
           </>
         ) : <p>No shared strategies have been added for this need yet.</p>}
 
-        {feedback ? <p className={`${styles.feedback} ${styles[feedback.kind]}`} role="status">{feedback.message}</p> : null}
+        {feedback ? <Notice tone={feedback.kind} role="status">{feedback.message}</Notice> : null}
       </section>
 
       <section className={styles.suggestion} aria-labelledby="suggestion-heading">
@@ -741,7 +741,7 @@ export function NeedDetailPage() {
           onDraftChange={setFormDraft}
           onSubmit={handlePersonalStrategy}
         />
-        {formFeedback ? <p className={`${styles.feedback} ${styles[formFeedback.kind]}`} role="status">{formFeedback.message}</p> : null}
+        {formFeedback ? <Notice tone={formFeedback.kind} role="status">{formFeedback.message}</Notice> : null}
       </section>
     </article>
   );

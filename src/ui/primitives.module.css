@@ -101,3 +101,9 @@
 
 .hexField { min-height:1.72rem; padding:.16rem 3px; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:max(16px,.8rem); font-weight:400; letter-spacing:normal; text-transform:uppercase; font-variant-numeric:tabular-nums; }
 .actionSample { cursor:default; pointer-events:none; }
+
+/* Native selection remains identifiable even when the selected pigment equals the ordinary face. */
+:global(html[data-theme-surfaces='panels']) .action:is([aria-pressed='true'],[aria-selected='true'],[aria-checked='true']) {
+  background:var(--selection); color:var(--selection-ink); outline:2px solid currentColor; outline-offset:-4px;
+}
+.command[aria-expanded='true'] { outline:2px solid currentColor; outline-offset:-4px; }

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Action, ActionAnchor, SelectField, Surface } from '../../ui';
 
 import type { InventoryVisibility } from './inventoryRepository';
 import { readInventory } from './inventoryRepository';
@@ -113,7 +114,7 @@ export function StrategySharingFields({
             <strong>{signedIn ? 'Bluesky sharing' : 'Sharing audience'}</strong>
             <small>{signedIn ? 'Audience after profile sync' : 'Export visibility'}</small>
           </span>
-          <select
+          <SelectField
             value={visibility}
             aria-label={signedIn ? 'Bluesky sharing audience' : 'Strategy sharing audience'}
             onChange={(event) => updateVisibility(event.target.value as InventoryVisibility)}
@@ -124,7 +125,7 @@ export function StrategySharingFields({
               <option value="followers" disabled>Followers (sign in to change)</option>
             ) : null}
             <option value="public">Public</option>
-          </select>
+          </SelectField>
         </label>
       ) : null}
 
@@ -134,26 +135,26 @@ export function StrategySharingFields({
           <summary aria-label="More strategy actions" title="More strategy actions">
             <span aria-hidden="true">•••</span>
           </summary>
-          <div className={styles.actionMenuPanel}>
+          <Surface className={styles.actionMenuPanel} material="paper">
             {!signedIn ? (
               <label className={styles.exportVisibility}>
                 <span>
                   <strong>Export visibility</strong>
                   <small>Advanced sharing setting</small>
                 </span>
-                <select
+                <SelectField
                   value={visibility === 'public' ? 'public' : 'private'}
                   aria-label="Strategy export visibility"
                   onChange={(event) => updateVisibility(event.target.value as InventoryVisibility)}
                 >
                   <option value="private">Private</option>
                   <option value="public">Public</option>
-                </select>
+                </SelectField>
               </label>
             ) : null}
-            <button type="button" onClick={shareCurrentStrategyWithNat}>Share this strategy with Nat…</button>
-            {emailReady ? <a href={personalStrategiesEmailHref()}>Start email to Nat</a> : null}
-          </div>
+            <Action material="command" onClick={shareCurrentStrategyWithNat}>Share this strategy with Nat…</Action>
+            {emailReady ? <ActionAnchor material="command" href={personalStrategiesEmailHref()}>Start email to Nat</ActionAnchor> : null}
+          </Surface>
         </details>
       </div> : null}
     </div>
