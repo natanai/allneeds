@@ -206,7 +206,12 @@ test('non-default presets retain their original homepage layouts at phone and de
       await expect(face).toBeVisible();
       await expect(link.locator('[data-shortcut-key]')).toHaveCount(0);
       const metrics = await face.evaluate(el => ({ ratio: getComputedStyle(el).aspectRatio, width: el.getBoundingClientRect().width }));
-      if (name === 'Win95') expect(metrics.width).toBeLessThan(45);
+      if (name === 'Win95') {
+        expect(metrics.width).toBeLessThan(45);
+        await expect(page.getByRole('navigation', { name: 'Taskbar' })).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Customize appearance' })).toHaveCount(0);
+        await expect(page.getByLabel('Primary navigation magnets').getByRole('button', { name: 'Customizer' })).toBeVisible();
+      }
       else expect(metrics.ratio).toBe('3 / 5');
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
     }
