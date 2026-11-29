@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Action, ActionLink, Surface, CueRating, Notice } from '../../ui';
+import { Action, Surface, CueRating, Notice, Readout, MatchResult } from '../../ui';
 
 import bodyRegionsRaw from '../../data/body-regions.json';
 import { alexithymiaCandidateByKey, alexithymiaCandidates } from '../alexithymia/alexithymiaData';
@@ -104,12 +104,11 @@ export function BodyCuesPage() {
         <p>Notice what stands out, then compare possible Feeling words.</p>
       </header>
       <div className={styles.explorer}>
-        <section
-          className={styles.resultsPanel}
+        <Surface as="section" material="paper" className={styles.resultsPanel}
           data-pinned={resultsPinned ? 'true' : 'false'}
           aria-labelledby="possible-words-heading"
         >
-          <div className={styles.resultsContent}>
+          <Surface material="sheetBody" className={styles.resultsContent}>
             <header className={styles.resultsHeader}>
               <h2 id="possible-words-heading">Possible words</h2>
               <p aria-live="polite">
@@ -129,21 +128,7 @@ export function BodyCuesPage() {
                 const candidate = alexithymiaCandidateByKey.get(match.key);
                 const name = candidate?.display ?? match.key;
                 const slug = candidate?.catalogSlug;
-                const content = (
-                  <>
-                    <span className={styles.matchIdentity}>
-                      <span className={styles.matchName}>{name}</span>
-                      <span className={styles.matchRole}>
-                        {candidate?.role === 'feeling' ? 'Feeling' : 'Other emotion word'}
-                      </span>
-                    </span>
-                    <span className={styles.matchPercent}>{Math.round(match.percent)}% clue match</span>
-                  </>
-                );
-                const className = `${styles.match} ${index === 0 ? styles.topMatch : ''}`;
-                return slug
-                  ? <ActionLink className={className} key={match.key} to={`/feelings/${slug}`}>{content}</ActionLink>
-                  : <div className={className} key={match.key}>{content}</div>;
+                return <MatchResult key={match.key} className={styles.match} title={name} description={candidate?.role === 'feeling' ? 'Feeling' : 'Other emotion word'} reading={`${Math.round(match.percent)}% clue match`} leading={index===0} to={slug ? `/feelings/${slug}` : undefined} />;
               })}
             </div>
 
@@ -152,7 +137,7 @@ export function BodyCuesPage() {
                 {showAll ? 'Show fewer matches' : `Show ${Math.min(18, matches.length) - 5} more matches`}
               </Action>
             ) : null}
-          </div>
+          </Surface>
 
           <div className={styles.resultActions}>
             <Action
@@ -170,29 +155,29 @@ export function BodyCuesPage() {
             </Action>
             <Action type="button" className={styles.reset} onClick={reset} aria-label="Reset all cues">Reset</Action>
           </div>
-        </section>
+        </Surface>
 
         <Surface as="section" className={styles.sliderPanel} material="instrument" aria-labelledby="body-cues-heading">
           <header className={styles.sliderHeader}>
             <h2 id="body-cues-heading">Cue intensity</h2>
             <p className={styles.instructions}>Move a slider above zero when you notice a sensation. Leave other sensations at zero.</p>
-            <p className={styles.activeCount}>{activeCount} {activeCount === 1 ? 'cue' : 'cues'} selected</p>
+            <Readout className={styles.activeCount} active={activeCount>0}>{activeCount} {activeCount === 1 ? 'cue' : 'cues'} selected</Readout>
           </header>
 
           <section className={styles.regions} aria-label="Body cue sliders">
             {bodyRegions.map((region) => (
-              <section className={styles.region} key={region.id}>
-                <header className={styles.regionHeader} data-enamel-surface="ruled">
+              <Surface as="section" material="paper" className={styles.region} key={region.id}>
+                <Surface as="header" material="printedSection" className={styles.regionHeader}>
                   <h3>{region.label}</h3>
                   <p>{region.prompt}</p>
-                </header>
+                </Surface>
                 <div className={styles.options}>
                   {region.options.map((option) => {
                     const value = selected[option.id] ?? 0;
                     return <CueRating key={option.id} title={option.title} note={option.note} heading="h4" value={value / 10} onChange={(rating) => updateCue(option.id, Math.round(rating * 10))} />;
                   })}
                 </div>
-              </section>
+              </Surface>
             ))}
           </section>
         </Surface>

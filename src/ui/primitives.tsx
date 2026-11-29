@@ -136,3 +136,13 @@ export function WordLabel({className,...props}:ComponentPropsWithRef<'span'>) {
 export function UndoNotice({children,onUndo,className}: {children:React.ReactNode;onUndo:()=>void;className?:string}) {
   return <Surface material="status" role="status" data-status="warning" className={[styles.undoNotice,className].filter(Boolean).join(' ')}><span>{children}</span><Action material="text" onClick={onUndo}>Undo</Action></Surface>;
 }
+
+/** A result can link to evidence or remain a printed reading. Its score
+ * never becomes a selected state simply because it ranks first. */
+export function MatchResult({title,description,reading,leading=false,to,className}: {title:string;description:string;reading:string;leading?:boolean;to?:string;className?:string}) {
+  const classes=[styles.matchResult,className].filter(Boolean).join(' ');
+  const content=<><span className={styles.matchIdentity}><strong>{title}</strong><small>{description}</small></span><Readout className={styles.matchReading}>{reading}</Readout></>;
+  return to
+    ? <ActionLink material="command" to={to} className={classes} data-result-leading={leading?'true':undefined}>{content}</ActionLink>
+    : <Surface material="printedSection" className={classes} data-result-leading={leading?'true':undefined}>{content}</Surface>;
+}

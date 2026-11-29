@@ -36,7 +36,8 @@ async function flush(page:Page) {
 }
 async function visitRoute(page:Page,route:string) {
   await page.goto(route);
-  await expect(page.locator('html')).toHaveAttribute('data-app-state','ready');
+  // Instrumented full-catalog jobs may contend for CPU; still require actual readiness.
+  await expect(page.locator('html')).toHaveAttribute('data-app-state','ready',{timeout:20000});
   await expect(page.locator('main')).toBeVisible();
   await expect(page.getByLabel('Primary navigation magnets').and(page.locator('[data-ready="true"]'))).toBeVisible();
   await expect(page.getByText('Loading page…',{exact:true})).toBeHidden();

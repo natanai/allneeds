@@ -250,3 +250,12 @@ html[data-theme-surfaces='mounted'] [data-ui-owner='PageShell']:not([data-page-f
 
 html [data-page-material='board'] [data-enamel-surface='board'] { background:transparent; border-color:transparent; box-shadow:none; }
 html [data-page-material='board'] [data-enamel-surface='board']::before { content:none; }
+
+/* Ordinary material stock in the retained panel recipe as well as physical
+ * recipes. Feature layouts may choose a surface, but not supply its pigment. */
+html[data-theme-surfaces='panels'] [data-ui-owner='Surface']:is([data-ui-role='paper'],[data-ui-role='instrument']) {
+  background:var(--surface-raised);
+  border:var(--material-sheet-edge) solid var(--outline);
+  border-radius:var(--material-sheet-radius);
+  box-shadow:var(--material-sheet-shadow);
+}

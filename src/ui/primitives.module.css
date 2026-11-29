@@ -191,3 +191,11 @@
 :global(html[data-theme-surfaces='panels']) .undoNotice { background:var(--attention); color:var(--material-attention-ink); border-inline-start:3px solid currentColor; }
 .action[role='radio'][aria-checked='true'] { text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:.22em; }
 :global(html[data-theme-surfaces='panels']) .action[data-ui-selection-tone='positive'][aria-pressed='true'] { background:var(--positive); color:var(--material-card-ink); }
+
+.matchResult { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:var(--space-2); padding:var(--space-2); min-height:var(--control-min); text-align:start; }
+.matchIdentity { min-width:0; display:grid; gap:.15rem; }
+.matchIdentity strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:var(--text-sm); }
+.matchIdentity small { font-size:var(--text-xs); font-weight:400; color:var(--secondary); line-height:1.25; }
+.matchResult[data-result-leading='true'] { border-inline-start:3px solid currentColor; }
+.matchReading { max-width:100%; white-space:nowrap; }
+@media(max-width:640px) { .matchResult { padding:.4rem .5rem; } .matchIdentity strong { font-size:var(--text-xs); } }
