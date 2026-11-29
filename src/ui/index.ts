@@ -21,3 +21,5 @@ export { PageFrame, PageFrameBar, PageCustomizerAction } from './PageFrame';
 export { PlotSurface, PlotTarget, PlotLink, RangeTrack, RangeHandle, CoordinatePlane, CoordinatePoint } from './PlotControls';
 
 export { ColorSwatch } from './ColorSwatch';
+
+export { BreadcrumbTrail, SkipLink, FloatingCustomizerAction, TaskDock, DockAction } from './NavigationChrome';

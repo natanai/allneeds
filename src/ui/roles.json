@@ -44,7 +44,8 @@
     "src/ui/CueRating.tsx": "CueRating",
     "src/ui/PageFrame.tsx": "route material face and immersive customizer launcher",
     "src/ui/PlotControls.tsx": "interactive plot, coordinate input and range handles",
-    "src/ui/ColorSwatch.tsx": "native color input and drag adjustment"
+    "src/ui/ColorSwatch.tsx": "native color input and drag adjustment",
+    "src/ui/NavigationChrome.tsx": "breadcrumb, skip navigation, floating launcher, desktop task dock"
   },
   "paintOwners": [
     "src/components/materials/materialSurfaces.css",
@@ -69,7 +70,8 @@
     "src/ui/primitives.module.css",
     "src/ui/CueRating.module.css",
     "src/ui/PlotControls.module.css",
-    "src/ui/ColorSwatch.module.css"
+    "src/ui/ColorSwatch.module.css",
+    "src/ui/NavigationChrome.module.css"
   ],
   "reviewedExceptions": []
 }

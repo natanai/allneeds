@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Link, Outlet, useLocation, useNavigationType } from 'react-router';
+import { Outlet, useLocation, useNavigationType } from 'react-router';
 
 import { assetPath } from '../data/catalog';
 import pulse from '../../public/icons/feature-feelings.svg?inline';
@@ -26,6 +26,7 @@ import {
 import { INVENTORY_CHANGED_EVENT, INVENTORY_STORAGE_KEY, readInventory } from '../features/inventory/inventoryRepository';
 import { InventoryMark } from '../features/inventory/InventoryMark';
 import { readMagnetPlayPreference } from '../persistence/magnetLayoutStore';
+import { BreadcrumbTrail, SkipLink, FloatingCustomizerAction, TaskDock, DockAction } from '../ui/NavigationChrome';
 import styles from './AppShell.module.css';
 
 function readInventoryCount() {
@@ -129,26 +130,7 @@ function Breadcrumbs() {
       to: `/${segments.slice(0, index + 1).join('/')}`,
     }));
 
-  return (
-    <nav className={`${styles.breadcrumbs} ${pathname === '/observations' || pathname === '/inventory' ? styles.mobileHiddenBreadcrumb : ''}`} aria-label="Breadcrumb">
-      <ol>
-        <li><Link to="/">Home</Link></li>
-        {crumbs.map((crumb, index) => {
-          const current = index === crumbs.length - 1;
-          return (
-            <li key={crumb.to} aria-current={current ? 'page' : undefined}>
-              {current ? (
-                <span className={styles.breadcrumbLabel}>
-                  {crumb.to === '/inventory/journal' ? <JournalMark className={styles.breadcrumbIcon} /> : null}
-                  {crumb.label}
-                </span>
-              ) : <Link to={crumb.to}>{crumb.label}</Link>}
-            </li>
-          );
-        })}
-      </ol>
-    </nav>
-  );
+  return <BreadcrumbTrail className={`${styles.breadcrumbs} ${pathname === '/observations' || pathname === '/inventory' ? styles.mobileHiddenBreadcrumb : ''}`} items={[{to:'/',label:'Home'},...crumbs.map(crumb=>({...crumb,icon:crumb.to==='/inventory/journal'?<JournalMark className={styles.breadcrumbIcon}/>:undefined}))]} />;
 }
 
 export function AppShell() {
@@ -399,7 +381,7 @@ function AppShellContent() {
     <div className={`${styles.app} ${fullBleedMobile ? styles.compactMobileFlow : ''} ${wheelRoute ? styles.wheelApp : ''} ${journalMobile ? styles.historyShell : ''}`}>
       <ScrollAndFocusManager />
       <JournalAutoBackup />
-      <a className="skip-link" href="#main-content">Skip to content</a>
+      <SkipLink target="#main-content" />
 
       <nav className={styles.nav} aria-label="Primary">
         <div className={styles.windowCaption} data-window-caption aria-hidden="true">
@@ -435,28 +417,17 @@ function AppShellContent() {
       </PageShell>
       </PageAppearanceProvider>
 
-      <button
-        type="button"
-        className={`${styles.customizerButton} ${menuOpen || customizerOpen ? styles.launcherHidden : ''}`}
-        onClick={openCustomizer}
-        aria-expanded={customizerOpen}
-      >
-        <span aria-hidden="true">+</span>
-        <span className="visually-hidden">Open customizer</span>
-      </button>
-      <nav className={styles.taskbar} aria-label="Taskbar">
-        <button type="button" className={styles.start} aria-expanded={menuOpen} aria-controls="app-menu" onClick={() => setMenuOpen(true)}>
+      <FloatingCustomizerAction hidden={menuOpen || customizerOpen} expanded={customizerOpen} onClick={openCustomizer} />
+      <TaskDock>
+        <DockAction aria-expanded={menuOpen} aria-controls="app-menu" onClick={() => setMenuOpen(true)}>
           <img src={assetPath('icons/favicon-16x16.png')} width="16" height="16" alt="" /> Start
-        </button>
-        <button type="button" className={styles.task} aria-label={`Focus ${presentation.label}`}
-          onClick={() => {
-            const main = document.getElementById('main-content');
-            main?.focus({ preventScroll: true });
-            main?.scrollIntoView({ block: 'start' });
-          }}>
-          {presentation.documentTitle}
-        </button>
-      </nav>
+        </DockAction>
+        <DockAction active aria-label={`Focus ${presentation.label}`} onClick={() => {
+          const main = document.getElementById('main-content');
+          main?.focus({ preventScroll: true });
+          main?.scrollIntoView({ block: 'start' });
+        }}>{presentation.documentTitle}</DockAction>
+      </TaskDock>
       <AppMenu
         open={menuOpen}
         pathname={pathname}
