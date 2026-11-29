@@ -16,47 +16,8 @@
   line-height: 1.2;
 }
 
-.inputCard {
-  padding: 0;
-  display: block;
-  overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--outline) 28%, transparent);
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--surface-raised) 94%, var(--positive) 6%);
-  box-shadow: none;
-}
-
-.inputCard:focus-within {
-  outline: 2px solid color-mix(in srgb, var(--primary) 52%, transparent);
-  outline-offset: 1px;
-}
-
-.needsFormField .inputCard { overflow: visible; }
-.inputCard input,
-.inputCard textarea,
-.inputCard select {
-  width: 100%;
-  min-height: var(--control-min);
-  padding: .42rem .58rem;
-  border: 0;
-  outline: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-}
-
-.inputCard textarea { min-height: 4.75rem; display: block; resize: vertical; }
-.inputCard select { appearance: none; }
-.form input[type='text'],
-.form textarea {
-  min-height: var(--control-min);
-  padding: .5rem .58rem;
-  color: var(--text);
-  font-size: var(--text-sm);
-  line-height: 1.35;
-}
-.form textarea { min-height: 5.75rem; }
-
+.inputCard { min-width:0; display:block; }
+.form textarea { min-height:5.75rem; }
 .formRow {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

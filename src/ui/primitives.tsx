@@ -18,18 +18,18 @@ type ActionProps = ComponentPropsWithRef<'button'> & { material?: ActionRole; in
 export function Action({ material = 'word', intent = 'ordinary', size = 'normal', type = 'button', className, ...props }: ActionProps) {
   return <button {...props} className={[styles.action,className].filter(Boolean).join(' ')} type={type} data-ui-size={size} data-material-role={roles.action[material]} data-ui-owner="Action" data-ui-role={material} data-ui-intent={intent} />;
 }
-export function ActionLink({ material = 'word', ...props }: LinkProps & { material?: ActionRole }) {
-  return <Link {...props} data-material-role={roles.action[material]} data-ui-owner="ActionLink" data-ui-role={material} />;
+export function ActionLink({ material = 'word', className, ...props }: LinkProps & { material?: ActionRole }) {
+  return <Link {...props} className={[styles.action,className].filter(Boolean).join(' ')} data-material-role={roles.action[material]} data-ui-owner="ActionLink" data-ui-role={material} />;
 }
 type FieldProps<T extends 'input' | 'textarea' | 'select'> = ComponentPropsWithRef<T> & { material?: FieldRole };
-export function Field({ material = 'recess', ...props }: FieldProps<'input'>) {
-  return <input {...props} data-material-role={roles.field[material]} data-ui-owner="Field" data-ui-role={material} />;
+export function Field({ material = 'recess', className, ...props }: FieldProps<'input'>) {
+  return <input {...props} className={[material === 'writing' ? styles.writing : styles.field,className].filter(Boolean).join(' ')} data-material-role={roles.field[material]} data-ui-owner="Field" data-ui-role={material} />;
 }
 export function WritingField({ material = 'writing', className, ...props }: FieldProps<'textarea'>) {
   return <textarea {...props} className={[styles.writing,className].filter(Boolean).join(' ')} data-material-role={roles.field[material]} data-ui-owner="WritingField" data-ui-role={material} />;
 }
-export function SelectField({ material = 'recess', ...props }: FieldProps<'select'>) {
-  return <select {...props} data-material-role={roles.field[material]} data-ui-owner="SelectField" data-ui-role={material} />;
+export function SelectField({ material = 'recess', className, ...props }: FieldProps<'select'>) {
+  return <select {...props} className={[styles.field,className].filter(Boolean).join(' ')} data-material-role={roles.field[material]} data-ui-owner="SelectField" data-ui-role={material} />;
 }
 /** Transitional assembly for existing choice rows. Child actions must still
  * use Action to graduate from the audit; a parent marker does not certify them. */

@@ -1,3 +1,4 @@
+import { Surface, ActionLink } from '../../ui';
 import { Link } from 'react-router';
 
 import { DisclosureRow } from '../../components/disclosure/DisclosureRow';
@@ -124,11 +125,10 @@ export function EmotionsWheelPage() {
   return (
     <div className={styles.page}>
       <header className={styles.header}>
-        <h1>Interactive<br />{' '}emotions wheel</h1>
-        <p>Each wheel segment is clickable and opens an existing feelings or faux feelings page.</p>
+        <h1>Emotions wheel</h1>
       </header>
 
-      <section className={styles.shell} data-material-role="paper" aria-label="Emotion and feeling wheel">
+      <Surface as="section" className={styles.shell} material="paper" aria-label="Emotion and feeling wheel">
         <div className={styles.wheel}>
           <svg viewBox={`0 0 ${size} ${size}`} role="img" aria-label="Interactive emotion and feeling wheel">
             {groups.map((group, groupIndex) => {
@@ -154,15 +154,14 @@ export function EmotionsWheelPage() {
             <text className={styles.centerText} x={center} y={center + 5}>Feelings</text>
           </svg>
         </div>
-        <p className={styles.help}>Tip: the outer ring includes a few synonyms that route to existing supported pages.</p>
-      </section>
+      </Surface>
 
       <DisclosureRow variant="card" title="Browse as a list" description="The same words in a readable layout" defaultOpen>
         <div className={styles.listGrid}>
           {groups.map((group) => (
             <section key={group.label} className={styles.listGroup} style={{ '--group-color': group.color } as React.CSSProperties}>
               <h2><Link to={group.to}>{group.label}</Link></h2>
-              <div>{[...group.ring2, ...group.ring3].map((entry) => <Link key={`${entry.label}:${entry.to}`} to={entry.to}>{entry.label}</Link>)}</div>
+              <div>{[...group.ring2, ...group.ring3].map((entry) => <ActionLink key={`${entry.label}:${entry.to}`} to={entry.to}>{entry.label}</ActionLink>)}</div>
             </section>
           ))}
         </div>

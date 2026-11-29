@@ -22,12 +22,7 @@
   text-transform: uppercase;
 }
 
-.shell {
-  padding: 1rem;
-  border: 1px solid color-mix(in srgb, var(--outline) 28%, transparent);
-  border-radius: var(--radius-2xl);
-  background: color-mix(in srgb, var(--surface-raised) 84%, var(--quiet));
-}
+.shell { padding:clamp(.25rem,1.2vw,.7rem); }
 
 .wheel {
   width: min(100%, 900px);
@@ -82,17 +77,14 @@
   text-anchor: middle;
 }
 
-.help {
-  margin: 0.85rem 0 0;
-  color: var(--secondary);
-}
+
 
 .listGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: var(--space-3); }
 .listGroup { padding: .7rem; border-left: var(--border-strong) solid var(--group-color); border-radius: var(--radius-md); background: color-mix(in srgb, var(--group-color) 16%, var(--surface-raised) 84%); }
 .listGroup h2 { margin: 0 0 .5rem; font-size: var(--text-base); }
 .listGroup h2 a { text-decoration: underline; text-underline-offset: .18em; }
 .listGroup div { display: flex; flex-wrap: wrap; gap: var(--space-1); }
-.listGroup div a { min-height: var(--control-min); padding: .35rem .55rem; display: inline-flex; align-items: center; border: 1px solid color-mix(in srgb, var(--outline) 22%, transparent); border-radius: var(--radius-pill); background: var(--surface-raised); font-size: var(--text-sm); }
+
 
 @media (max-width: 520px) {
   .header h1 {
@@ -109,8 +101,4 @@
     font-weight: 700;
   }
 
-  .help {
-    padding-inline: 0.4rem;
-    font-size: var(--text-sm);
-  }
 }

@@ -1,7 +1,7 @@
+import { Action, ActionLink, Field, Surface, WritingField } from '../../ui';
 import { usePageTurn, orderedJournalPages } from './journalPageTurn';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { Link } from 'react-router';
 import { NeedCatalogPicker } from '../../components/forms/NeedCatalogPicker';
 import { DisclosureRow } from '../../components/disclosure/DisclosureRow';
 import { OverlayShell } from '../../components/overlays/OverlayShell';
@@ -124,13 +124,13 @@ export function JournalBook({ entries, initialEntryId, signedIn, onSave, onRemov
     if (event.key === 'ArrowLeft') { event.preventDefault(); older(); }
     if (event.key === 'ArrowRight') { event.preventDefault(); newer(); }
   }}>
-    <section ref={paperRef} className={styles.paper} data-material-role="journal-paper" aria-label={isForm ? 'Journal writing page' : 'Saved journal page'}>
+    <Surface as="section" ref={paperRef} className={styles.paper} material="journalPaper" aria-label={isForm ? 'Journal writing page' : 'Saved journal page'}>
       <div className={styles.paperContent} key={`${pageId ?? 'new'}-${editing}`}>
         <header className={styles.paperHeader}><h3>{isForm ? editing ? 'Edit entry' : 'New entry' : entry ? formatJournalDate(journalDate(entry)) : 'Page unavailable'}</h3></header>
         {isForm ? <form onSubmit={save} className={styles.form}>
           <div className={styles.formPages}>
             <section className={styles.reflectionSheet}>
-              <label><span>Reflection</span><textarea aria-label="Reflection" data-dialog-initial-focus value={draft.notes} onChange={(event) => patch({ notes: event.target.value })} /></label>
+              <label><span>Reflection</span><WritingField aria-label="Reflection" data-dialog-initial-focus value={draft.notes} onChange={(event) => patch({ notes: event.target.value })} /></label>
             </section>
             <aside className={styles.sidebar}>
               {error ? <p role="alert" className={styles.error}>{error}</p> : null}
@@ -139,11 +139,11 @@ export function JournalBook({ entries, initialEntryId, signedIn, onSave, onRemov
               </DisclosureRow>
               <div className={styles.metadata}>
                 <div className={styles.metaRow}><label>Feeling</label><div className={styles.catalogControl}>
-                  <button type="button" aria-label="Feeling" aria-expanded={picker} onClick={() => setPicker(!picker)}><span>{draft.feelings?.length ? draft.feelings.map((item) => item.feeling).join(', ') : 'Choose feelings'}</span><i aria-hidden="true" /></button>
+                  <Action type="button" aria-label="Feeling" aria-expanded={picker} onClick={() => setPicker(!picker)}><span>{draft.feelings?.length ? draft.feelings.map((item) => item.feeling).join(', ') : 'Choose feelings'}</span><i aria-hidden="true" /></Action>
                   <OverlayShell open={picker} variant="sheet" title="Feelings" onClose={() => setPicker(false)} bodyClassName={styles.pickerSheetBody}>
                     <div className={styles.pickerSheet}>
                     <p className={styles.pickerInstructions}>Move a slider above zero to include a feeling and record its intensity.</p>
-                    <input className={styles.pickerSearch} type="search" aria-label="Search feelings" placeholder="Search feelings" value={feelingSearch} onChange={(event) => setFeelingSearch(event.target.value)} autoComplete="off" />
+                    <Field className={styles.pickerSearch} type="search" aria-label="Search feelings" placeholder="Search feelings" value={feelingSearch} onChange={(event) => setFeelingSearch(event.target.value)} autoComplete="off" />
                     <div className={styles.feelingOptions}>
                       {catalog.filter((item) => item.title.toLowerCase().includes(feelingSearch.toLowerCase().trim())).map((item) => {
                         const rating = draft.feelings?.find((selected) => selected.feeling.toLowerCase() === item.title.toLowerCase());
@@ -167,20 +167,20 @@ export function JournalBook({ entries, initialEntryId, signedIn, onSave, onRemov
                           {rating?.ratingSource === 'unknown' ? <small className={styles.unknownRating}>This intensity was not recorded. Move the slider to rate it.</small> : null}
                         </div>;
                       })}
-                    </div><div className={styles.pickerActions}><button type="button" onClick={() => patch({ feelings: [] })}>Clear</button><button type="button" onClick={() => setPicker(false)}>Done</button></div>
+                    </div><div className={styles.pickerActions}><Action type="button" onClick={() => patch({ feelings: [] })}>Clear</Action><Action type="button" intent="primary" onClick={() => setPicker(false)}>Done</Action></div>
                     </div>
                   </OverlayShell>
                 </div></div>
                 <div className={styles.metaRow}><label id="journal-needs">Needs</label><div onPointerDown={() => setPicker(false)}><NeedCatalogPicker labelId="journal-needs" selectedNeeds={draft.selectedNeeds} onChange={(selectedNeeds) => patch({ selectedNeeds })} presentation="sheet" /></div></div>
-                <div className={styles.metaRow}><label htmlFor="journal-tags">Tags</label><div><input id="journal-tags" list="journal-tag-suggestions" value={draft.tags} onChange={(event) => patch({ tags: event.target.value })} placeholder="Add tags" aria-description="Separate tags with commas" /></div><datalist id="journal-tag-suggestions">{tags.map((tag) => <option key={tag} value={tag} />)}</datalist></div>
+                <div className={styles.metaRow}><label htmlFor="journal-tags">Tags</label><div><Field id="journal-tags" list="journal-tag-suggestions" value={draft.tags} onChange={(event) => patch({ tags: event.target.value })} placeholder="Add tags" aria-description="Separate tags with commas" /></div><datalist id="journal-tag-suggestions">{tags.map((tag) => <option key={tag} value={tag} />)}</datalist></div>
               </div>
               <DisclosureRow title="Date & reflection prompts">
-                <label className={styles.dateField}>When was this moment?<input type="datetime-local" value={draft.experiencedAt ?? ''} onChange={(event) => patch({ experiencedAt: event.target.value })} /></label>
+                <label className={styles.dateField}>When was this moment?<Field type="datetime-local" value={draft.experiencedAt ?? ''} onChange={(event) => patch({ experiencedAt: event.target.value })} /></label>
                 <small>Leave blank to use {editing && entry ? 'the original entry date' : 'the time you save'}. The original save time is kept separately.</small>
                 <ul className={styles.prompts}><li>What did you notice in your body, thoughts, or emotions?</li><li>What was happening when you noticed it?</li><li>What would be useful to understand, request, or do next?</li></ul>
               </DisclosureRow>
-              {editing ? <button type="button" onClick={() => turn(pageId)}>Back to saved page</button> : null}
-              <div className={styles.actions} data-material-controls="words"><button type="button" onClick={clear}>Clear</button><button type="submit">Save</button></div>
+              {editing ? <Action type="button" onClick={() => turn(pageId)}>Back to saved page</Action> : null}
+              <div className={styles.actions}><Action type="button" onClick={clear}>Clear</Action><Action type="submit" intent="primary">Save</Action></div>
               <small>Save keeps this entry on this device. {signedIn ? 'When online, saved entries are also backed up to your profile automatically. Check Account & data for the confirmed time.' : 'Signed out; export a backup or sign in to back up to your profile.'}</small>
               <p className="visually-hidden" role="status">{draftStatus}</p>
             </aside>
@@ -199,18 +199,18 @@ export function JournalBook({ entries, initialEntryId, signedIn, onSave, onRemov
           <aside className={styles.sidebar}>
             {entry.mood ? <div className={styles.savedMood}><small>Emotional coordinates</small><strong>{entry.mood.kind === 'rated' ? `Valence ${entry.mood.value > 0 ? '+' : ''}${entry.mood.value}${entry.mood.arousal === undefined ? ' · Arousal not recorded' : ` · Arousal ${entry.mood.arousal > 0 ? '+' : ''}${entry.mood.arousal}`}` : entry.mood.kind === 'mixed' ? 'Mixed feelings' : 'Not sure'}</strong></div> : <small>Emotional coordinates were not recorded.</small>}
             <div className={styles.chips}>{entry.feelings.map((item) => <span key={item.feeling}>{item.feeling} · {item.ratingSource === 'unknown' ? 'intensity not recorded' : `${item.intensity}/10`}</span>)}</div>
-            <div className={styles.chips}>{entry.needs.map((slug) => <Link key={slug} to={`/needs/${slug}`}>{needsBySlug.get(slug)?.title ?? slug}</Link>)}{entry.tags.map((tag) => <span key={tag}>#{tag}</span>)}</div>
+            <div className={styles.chips}>{entry.needs.map((slug) => <ActionLink key={slug} to={`/needs/${slug}`}>{needsBySlug.get(slug)?.title ?? slug}</ActionLink>)}{entry.tags.map((tag) => <span key={tag}>#{tag}</span>)}</div>
             {entry.sensations.length ? <p>Body sensations: {entry.sensations.join(', ')}</p> : null}
             {entry.strategies.length ? <p>Strategies: {entry.strategies.join(', ')}</p> : null}
             <small>Originally saved {formatJournalDate(entry.createdAtISO ?? entry.dateISO)}</small>
-            <div className={styles.actions}><button type="button" onClick={startEdit}>Edit entry</button><button type="button" onClick={() => { if (onRemove(entry)) turn(null); }}>Delete entry</button></div>
+            <div className={styles.actions}><Action type="button" onClick={startEdit}>Edit entry</Action><Action type="button" onClick={() => { if (onRemove(entry)) turn(null); }}>Delete entry</Action></div>
           </aside>
         </div> : <p>This entry is no longer on this device. Your draft remains on the blank newest page.</p>}
       </div>
-    </section>
+    </Surface>
     {canTurnOlder || canTurnNewer ? <footer className={styles.pageFooter}><nav className={styles.pageNav} aria-label="Journal pages">
-      {canTurnOlder ? <button type="button" className={styles.olderTurn} onClick={older} aria-label="Turn to older journal page">←</button> : <span />}
-      {canTurnNewer ? <button type="button" className={styles.newerTurn} onClick={newer} aria-label={pageIndex > 0 ? 'Turn to newer journal page' : onReturnHistory ? 'Return to History' : 'Turn to blank new journal page'}>→</button> : null}
+      {canTurnOlder ? <Action type="button" className={styles.olderTurn} onClick={older} aria-label="Turn to older journal page">←</Action> : <span />}
+      {canTurnNewer ? <Action type="button" className={styles.newerTurn} onClick={newer} aria-label={pageIndex > 0 ? 'Turn to newer journal page' : onReturnHistory ? 'Return to History' : 'Turn to blank new journal page'}>→</Action> : null}
     </nav></footer> : null}
   </div>;
 }
