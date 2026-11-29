@@ -68,3 +68,5 @@ Body cues, journal readings, disclosure roots, native inputs, plot controls, col
 The approved design language is the acceptance criterion. Check-in instruction lists use NumberedGuide, reading/selection sections use printed-section material, and its rails no longer supply an independent blur or pigment. The shared page frame owns those appearances. Domain content, input and workflow geometry are retained.
 
 History plot grid, axis text, series, density bars, range rail and selection now use shared PlotControls mark renderers. Their ink derives from the e-ink display's foreground and secondary series values; data coordinates and time-window interaction stay local. Removed unused day-count styling rather than retaining legacy paint.
+
+Feeling inference uses shared static word stock, printed sections, controlled disclosure marks and passive RangeReading with the slider's actual track and fill recipe. Its band is a descriptive range, not an interactive control. The source audit now emits the exact remaining non-CSS occurrences in CI logs as well as the full JSON inventory.

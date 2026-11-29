@@ -45,7 +45,8 @@
     "src/ui/PageFrame.tsx": "route material face and immersive customizer launcher",
     "src/ui/PlotControls.tsx": "interactive plot, coordinate input and range handles",
     "src/ui/ColorSwatch.tsx": "native color input and drag adjustment",
-    "src/ui/NavigationChrome.tsx": "breadcrumb, skip navigation, floating launcher, desktop task dock"
+    "src/ui/NavigationChrome.tsx": "breadcrumb, skip navigation, floating launcher, desktop task dock",
+    "src/ui/RangeReading.tsx": "passive intensity band with shared rating track"
   },
   "paintOwners": [
     "src/components/materials/materialSurfaces.css",

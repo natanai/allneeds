@@ -129,8 +129,8 @@ export function DisclosureTrigger({ variant = 'word', className, children, ...pr
 }
 
 /** Recorded words and clues are physical labels, not actionable magnets. */
-export function WordLabel({className,...props}:ComponentPropsWithRef<'span'>) {
-  return <span {...props} className={[styles.wordLabel,className].filter(Boolean).join(' ')} data-ui-owner="WordLabel" data-ui-role="wordLabel" />;
+export function WordLabel({className,emphasis='ordinary',...props}:ComponentPropsWithRef<'span'> & {emphasis?:'ordinary'|'primary'}) {
+  return <span {...props} className={[styles.wordLabel,className].filter(Boolean).join(' ')} data-ui-owner="WordLabel" data-ui-role="wordLabel" data-label-emphasis={emphasis} />;
 }
 /** Recoverable changes use the same status material as ordinary notices. */
 export function UndoNotice({children,onUndo,className}: {children:React.ReactNode;onUndo:()=>void;className?:string}) {
@@ -179,4 +179,9 @@ export function FileField(props:Omit<ComponentPropsWithRef<'input'>,'type'|'valu
 /** Ordered instructions share a single printed list, including the editable step presentation. */
 export function NumberedGuide({items,className,...props}:Omit<ComponentPropsWithRef<'ol'>,'children'> & {items:readonly {label:string;note:string}[]}) {
   return <ol {...props} className={[styles.numberedGuide,className].filter(Boolean).join(' ')} data-ui-owner="NumberedGuide" data-ui-role="orderedGuide">{items.map((item,index)=><li key={item.label}><span aria-hidden="true">{index+1}</span><div><strong>{item.label}</strong><small>{item.note}</small></div></li>)}</ol>;
+}
+
+/** A controlled disclosure uses the same visible mark as a native summary. */
+export function ExpandAction({children,...props}:ActionProps & {'aria-expanded':boolean}) {
+  return <Action {...props}>{children}<span aria-hidden="true" className={styles.disclosureMark}/></Action>;
 }

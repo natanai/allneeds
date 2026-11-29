@@ -122,6 +122,7 @@ export function runAudit({strict=false,output='test-results/ui-audit/source.json
   const report={summary,markup,css,bootMarkup,bootCss,open:open.map(r=>({...r,key:key(r)})),staleExceptions:stale,unknownOwners};
   mkdirSync(dirname(output),{recursive:true});writeFileSync(output,JSON.stringify(report,null,2)+'\n');
   console.log(JSON.stringify(summary,null,2));
+  for(const item of open.filter(r=>r.classification!=='local-paint-review')) console.log(`OPEN ${item.classification} ${item.path}:${item.line}:${item.column??1} ${item.tag??item.selector}`);
   console.log('Complete source inventory: '+output);
   if(strict&&(open.length||stale.length||unknownOwners.length)) process.exitCode=1;
   return report;

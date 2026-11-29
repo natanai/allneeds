@@ -293,3 +293,6 @@
 }
 :global([data-theme-steps='list']) .numberedGuide li > div { display: flex; align-items: baseline; flex-wrap: wrap; gap: .1rem .55rem; }
 :global([data-theme-steps='list']) .numberedGuide small { margin: 0; }
+
+.action[aria-expanded='true'] > .disclosureMark::after { content:'−'; }
+.wordLabel[data-label-emphasis='primary'] { outline:1px solid currentColor; outline-offset:-3px; font-weight:700; }
