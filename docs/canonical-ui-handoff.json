@@ -343,7 +343,7 @@
         "Verify appearance is supplied by allowed shared owner/material/setting derivation, not page-specific rescue CSS.",
         "Audit shared owner internals and shared CSS too; registry membership alone is not proof."
       ],
-      "gap": "Six provenance pilot tests passed at c1ded0d, including synthetic CSSOM, boot, real app, CDP matching and direct same-value perturbation. Exact winner/context attribution, variables, shorthands, all states and WebKit remain open."
+      "gap": "Six earlier Chromium pilot tests passed. Extended portable causal audit to shared-owner rules and inline paint, with per-occurrence structural identity and role/material context. New tests and WebKit portable runs pending. Exact allowed context, variable/shorthand winner semantics, indirect geometry, full coverage remain open."
     },
     {
       "id": "P03",
@@ -651,6 +651,13 @@
       "kind": "implementation",
       "baseCommit": "40abc3b77b6427a13e336a721dfde6d9d7802218",
       "summary": "Added actual field-color editor perturbation pilot, across five real routes including Observation writing, Check-in and catalog/inventory search, two distinct colors, Default/Win95 and both widths, persistence via reload. Shared SearchField glyph now gets the exact same color rule as its native field in physical/custom/e-ink contexts. CI includes Chromium and WebKit (first WebKit coverage; not complete). New tests pending, no exceptions or deployment.",
+      "nextTask": "T01"
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "implementation",
+      "baseCommit": "8e4609a8795a7ef7afe9b922f2065f8b02915b33",
+      "summary": "Portable CSSOM probe now optionally includes shared styles and shared inline/presentation internals, separates shared/local/unmapped provenance, records per-occurrence ordinal and structural DOM address plus role/material context. Synthetic repeated-owner defect and actual Observation shared paint tests added. WebKit job also executes portable provenance; CDP reports unsupported explicitly. Shared effects remain unreviewed rather than auto-approved; CI pending.",
       "nextTask": "T01"
     }
   ],

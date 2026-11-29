@@ -140,3 +140,53 @@ test('priority-preserving paint perturbation distinguishes same-value winning an
  expect(()=>assertNoUnauthorizedPaint(report)).toThrow();
  expect(await page.locator('button').evaluate(el=>getComputedStyle(el).backgroundColor)).toBe('rgb(255, 255, 255)');
 });
+
+test('shared owner internals are auditable and repeated occurrences remain distinguishable',async({page})=>{
+ await page.setContent('<style>'+
+ '.canonical{--allneeds-audit-origin:"src/ui/primitives.module.css:1";color:rgb(9, 80, 110)}'+
+ '.canonical.special{--allneeds-audit-origin:"src/ui/primitives.module.css:2";color:red}'+
+ '</style><main data-page-material="paper"><button class="canonical" data-ui-owner="Action" data-ui-role="word" data-ui-source="src/ui/primitives.tsx:1:1">first</button><button class="canonical special" data-ui-owner="Action" data-ui-role="word" data-ui-source="src/ui/primitives.tsx:1:1" style="opacity:.7">second</button></main>');
+ const localOnly=await probePaint(page,'button');
+ expect(localOnly.sharedScopeRequested).toBe(false);
+ expect(localOnly.sharedRulesProbed).toBe(0);
+ expect(localOnly.contributions).toEqual([]);
+ const complete=await probePaint(page,'button',{includeShared:true,declarations:true,perturbDirectPaint:true});
+ expect(complete.sharedScopeRequested).toBe(true);
+ expect(complete.sharedRulesProbed).toBe(2);
+ expect(complete.contributions.some(c=>c.ownership==='shared'&&c.selector==='.canonical.special'&&c.changes.some(x=>x.targetOrdinal===1&&x.pageMaterial==='paper'&&x.role==='word'))).toBe(true);
+ expect(complete.contributions.some(c=>c.ownership==='shared'&&c.kind==='inline'&&c.changes.some(x=>x.targetOrdinal===1&&x.property==='opacity'))).toBe(true);
+ const first=complete.contributions.flatMap(c=>c.changes).find(x=>x.targetOrdinal===0);
+ const second=complete.contributions.flatMap(c=>c.changes).find(x=>x.targetOrdinal===1);
+ expect(first?.domPath).toBeTruthy();
+ expect(second?.domPath).toBeTruthy();
+ expect(first?.domPath).not.toBe(second?.domPath);
+ expect(complete.unstableTargets).toBe(0);
+ // Shared provenance is evidence, not an automatic exception or a pass.
+ expect(()=>assertNoUnauthorizedPaint(complete)).toThrow();
+});
+
+test('shared and feature paint both traced on the real Observation editor',async({page},info)=>{
+ test.skip(process.env.ALLNEEDS_UI_AUDIT!=='1','Requires audit build');
+ test.setTimeout(120000);
+ await page.setViewportSize({width:390,height:844});
+ await page.goto('/observations');
+ await expect(page.locator('html')).toHaveAttribute('data-app-state','ready',{timeout:20000});
+ await expect(page.locator('#app-boot')).toBeHidden();
+ const editor=page.getByRole('textbox',{name:'What did you notice?'});
+ await expect(editor).toBeVisible();
+ const report=await probePaint(page,'[data-ui-owner="EditableText"],[data-material-role="writing-field"]',{includeShared:true,declarations:true});
+ expect(report.targetCount).toBeGreaterThan(0);
+ expect(report.sharedRulesProbed).toBeGreaterThan(0);
+ expect(report.contributions.some(c=>c.ownership==='shared')).toBe(true);
+ expect(report.unstableTargets).toBe(0);
+ await info.attach('observation-shared-and-local-paint',{body:JSON.stringify(report,null,2),contentType:'application/json'});
+});
+
+test('matched declaration protocol limitations are explicit outside Chromium',async({page,browserName})=>{
+ test.skip(browserName==='chromium','Unsupported-protocol assertion is for other engines');
+ await page.setContent('<button>synthetic</button>');
+ const report=await captureMatchedPaint(page,'button');
+ expect(report.status).toBe('unsupported');
+ expect(report.reason).toContain('Chromium CDP');
+ expect(report.totalTargets).toBeNull();
+});
