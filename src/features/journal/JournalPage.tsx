@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ChangeEvent } from 'react';
-import { useLocation, useNavigate, useOutletContext } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import { DisclosureRow } from '../../components/disclosure/DisclosureRow';
 import { OverlayShell } from '../../components/overlays/OverlayShell';
 import { downloadBrowserBackup, restoreBrowserBackup } from '../../persistence/browserBackup';
@@ -48,7 +48,6 @@ function clearCompletedAlexithymiaCheckIn(entry: JournalRecord) {
   clearAlexithymiaDraft();
 }
 export function JournalPage() {
-  const outlet = useOutletContext<{historyNavigation?: React.ReactNode} | undefined>();
   const session = useBlueskySession();
   const { search, key: locationKey } = useLocation();
   const context = useCheckInReturnContext();
@@ -159,7 +158,7 @@ export function JournalPage() {
   return <article className={styles.page}>
 
     {feedback ? <p className={`${styles.feedback} ${styles[feedback.kind]}`} role="status">{feedback.message}</p> : null}
-    <HistoryWorkspace entries={entries} onOpenEntry={openEntry} headerNavigation={outlet?.historyNavigation} entryActions={<div className={styles.entryActions}>
+    <HistoryWorkspace entries={entries} onOpenEntry={openEntry} entryActions={<div className={styles.entryActions}>
       <button type="button" className={styles.newEntry} aria-label="New entry" title="New entry" onClick={newEntry} aria-expanded={open || entryChoice} aria-controls={entryChoice ? 'journal-entry-choice' : 'journal-layer'}><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
       {entryPreference !== 'ask' ? <button type="button" className={styles.entryAlternative} aria-label={entryPreference === 'check-in' ? 'Write directly' : 'Guided check-in'} title={entryPreference === 'check-in' ? 'Write directly' : 'Guided check-in'} onClick={() => startEntry(entryPreference === 'check-in' ? 'writing' : 'check-in')}><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d={entryPreference === 'check-in' ? 'M4 20l4-1 12-12-3-3L5 16z' : 'M2 12h4l3-6 4 12 3-6h6'}/></svg></button> : null}
     </div>} journalSettings={<>

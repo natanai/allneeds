@@ -294,17 +294,8 @@
 
 .windowCaption img, .start img { image-rendering: pixelated; background: var(--surface-raised); }
 
-.historyNavBar { display: none; }
 @media (max-width: 640px) {
   .historyShell { gap: .25rem; }
   .historyShell .breadcrumbs { display: none; }
-  .historyShell .nav { gap: .25rem; position: relative; }
-  .historyNavBar { display: flex; align-items: center; gap: .1rem; }
-  .historyShell .nav:has(.historyNavCollapsed) { height: 0; min-height: 0; padding: 0; border: 0; overflow: visible; }
-  .historyShell .nav:has(.historyNavCollapsed) .windowCaption { display: none; }
-  .historyNavBar button { width: var(--control-min); min-height: var(--control-min); padding:0; display:grid; place-items:center; border: 0; border-radius: var(--print-radius); background: transparent; color: var(--quiet-ink); cursor: pointer; }
-  .historyNavBar svg { width: 1.2rem; height: 1.2rem; vertical-align: middle; }
-  .historyShell .historyNavCollapsed { position: absolute; top: 0; left: 0; width: 100%; visibility: hidden; opacity: 0; clip-path: inset(0 0 100% 0); pointer-events: none; }
-  .historyShell .historyNavCollapsed * { visibility: hidden; pointer-events: none; }
   .historyShell .journalMobile { padding: .35rem .25rem .8rem; }
 }
