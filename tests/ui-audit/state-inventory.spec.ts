@@ -9,6 +9,23 @@ const selected=process.env.ALLNEEDS_UI_AUDIT_PRESET?manifest.presets.filter(p=>p
 if(!selected.length)throw new Error('Unknown audit preset');
 const expected=manifest.states.filter(s=>s.implementation==='scenario');
 const pending=manifest.states.filter(s=>s.implementation==='pending');
+// Independent route/workflow groups prevent one broken locator or genuine
+// regression from suppressing all unrelated scenario evidence in the matrix.
+const groups=[
+ {id:'customizer',prefixes:['customizer.']},
+ {id:'menu',prefixes:['menu.']},
+ {id:'observations',prefixes:['observations.']},
+ {id:'wheel',prefixes:['wheel.']},
+ {id:'checkin',prefixes:['checkin.']},
+ {id:'journal',prefixes:['history.','journal.']},
+ {id:'inventory',prefixes:['inventory.']},
+ {id:'feed',prefixes:['feed.']},
+ {id:'missing',prefixes:['route.']},
+] as const;
+for(const state of expected){
+ const owners=groups.filter(g=>g.prefixes.some(prefix=>state.id.startsWith(prefix)));
+ if(owners.length!==1)throw new Error('Scenario must belong to exactly one workflow: '+state.id);
+}
 
 async function visit(page:Page,route:string){
  await page.goto(route);
@@ -18,14 +35,17 @@ async function visit(page:Page,route:string){
  await expect(page.getByText('Loading page…',{exact:true})).toBeHidden();
  await page.evaluate(async()=>{await document.fonts.ready;});
 }
-for(const preset of selected)for(const viewport of manifest.viewports)test('explicit state inventory / '+preset+' / '+viewport.width,async({page},info)=>{
+for(const preset of selected)for(const viewport of manifest.viewports)for(const group of groups)test('explicit state inventory / '+preset+' / '+viewport.width+' / '+group.id,async({page},info)=>{
+ test.setTimeout(240000);
+ page.setDefaultTimeout(20000);
+ const groupExpected=expected.filter(s=>group.prefixes.some(prefix=>s.id.startsWith(prefix)));
  test.skip(process.env.ALLNEEDS_UI_AUDIT!=='1','Requires audit build');
  await page.setViewportSize(viewport);
  await page.emulateMedia({reducedMotion:'reduce'});
  const reached=new Set<string>();
  const nav=page.getByLabel('Primary navigation magnets');
  const capture=async(id:string,target:Locator)=>{
-   const state=expected.find(s=>s.id===id);
+   const state=groupExpected.find(s=>s.id===id);
    if(!state||reached.has(id))throw new Error('Unexpected or repeated scenario '+id);
    await expect(target).toBeVisible();
    expect(new URL(page.url()).pathname).toBe(state.route);
@@ -43,10 +63,15 @@ for(const preset of selected)for(const viewport of manifest.viewports)test('expl
    await nav.getByRole('button',{name:'Customizer',exact:true}).click();
    let panel=page.getByRole('dialog',{name:'Customizer'});
    await panel.getByLabel('Preset',{exact:true}).selectOption(preset);
-   await capture('customizer.context',panel.getByRole('region',{name:'This page'}));
-   await panel.getByText('Advanced',{exact:true}).click();
-   await capture('customizer.advanced',panel.getByRole('group',{name:'Edit appearance',exact:true}));
+   // Every workflow starts from an independent browser context and selects
+   // its preset using the actual editor; do not seed a second theme model.
+   if(group.id==='customizer'){
+     await capture('customizer.context',panel.getByRole('region',{name:'This page'}));
+     await panel.getByText('Advanced',{exact:true}).click();
+     await capture('customizer.advanced',panel.getByRole('group',{name:'Edit appearance',exact:true}));
+   }
    await panel.getByRole('button',{name:'Close customizer'}).click();
+   if(group.id==='menu'){
    await nav.getByRole('button',{name:'Open menu',exact:true}).click();
    const menu=page.getByRole('dialog',{name:'allneeds.app menu'});
    await capture('menu.root',menu.getByRole('heading',{name:'Menu',exact:true}));
@@ -54,6 +79,8 @@ for(const preset of selected)for(const viewport of manifest.viewports)test('expl
    await capture('menu.account',menu.getByRole('heading',{name:'Account & data',exact:true}));
    await menu.getByRole('button',{name:'Close menu'}).click();
 
+   }
+   if(group.id==='observations'){
    await visit(page,'/observations');
    const editor=page.getByRole('textbox',{name:'What did you notice?'});
    await expect(editor).toBeEmpty();
@@ -67,10 +94,14 @@ for(const preset of selected)for(const viewport of manifest.viewports)test('expl
    await page.getByText('Research behind observations',{exact:true}).click();
    await capture('observations.research',page.getByRole('navigation',{name:'Research topics'}));
 
+   }
+   if(group.id==='wheel'){
    await visit(page,'/feelings/emotions-wheel');
    await capture('wheel.graph',page.getByRole('img',{name:'Interactive emotion and feeling wheel'}));
    await capture('wheel.list',page.locator('details[open]').filter({hasText:'Browse as a list'}).first());
 
+   }
+   if(group.id==='checkin'){
    await visit(page,'/alexithymia-support');
    await page.getByRole('button',{name:'Start check-in',exact:true}).click();
    const frame=page.locator('article[data-page-immersive="true"]');
@@ -116,6 +147,8 @@ for(const preset of selected)for(const viewport of manifest.viewports)test('expl
    await page.getByRole('button',{name:'Continue to your words',exact:true}).click();
    await stage(5);
 
+   }
+   if(group.id==='journal'){
    await visit(page,'/inventory/journal');
    const history=page.getByLabel('Emotional history',{exact:true});
    await capture('history.empty',history.getByRole('heading',{name:'History',exact:true}));
@@ -135,6 +168,8 @@ for(const preset of selected)for(const viewport of manifest.viewports)test('expl
    await choice.getByRole('button',{name:'Write directly in Journal',exact:true}).click();
    await capture('journal.writing',page.getByRole('dialog',{name:'Journal',exact:true}).getByLabel('Journal writing page'));
 
+   }
+   if(group.id==='inventory'){
    await visit(page,'/inventory');
    await page.getByRole('tab',{name:/Strategies/}).click();
    await capture('inventory.empty',page.getByText('Nothing saved yet. Add a personal strategy or save one from a need page.',{exact:true}));
@@ -154,12 +189,17 @@ for(const preset of selected)for(const viewport of manifest.viewports)test('expl
    await card.getByRole('button',{name:'Edit',exact:true}).click();
    await capture('inventory.edit',card.getByLabel('Strategy name'));
 
+   }
+   if(group.id==='feed'){
    await visit(page,'/feed');
    await capture('feed.empty',page.getByText('No shared strategies found for this view yet.',{exact:true}));
+   }
+   if(group.id==='missing'){
    await visit(page,'/__ui-audit-not-found__');
    await capture('route.missing',page.locator('main h1'));
-   expect([...reached].sort()).toEqual(expected.map(s=>s.id).sort());
+   }
+   expect([...reached].sort()).toEqual(groupExpected.map(s=>s.id).sort());
  }finally{
-   await info.attach('state-coverage',{body:JSON.stringify({preset,viewport,reached:[...reached],missing:expected.filter(s=>!reached.has(s.id)).map(s=>s.id),unimplemented:pending.map(s=>s.id)},null,2),contentType:'application/json'});
+   await info.attach('state-coverage',{body:JSON.stringify({preset,viewport,workflow:group.id,expected:groupExpected.map(s=>s.id),reached:[...reached],missing:groupExpected.filter(s=>!reached.has(s.id)).map(s=>s.id),unimplemented:pending.map(s=>s.id)},null,2),contentType:'application/json'});
  }
 });

@@ -364,7 +364,7 @@
         "Capture all routes, detail templates/records and missing paths; menus, dialogs, all five Check-in stages and sheets, resumed drafts, Journal editing/reading/history, inventory and strategy management, observation and wheel interactions, selected/disabled/hover/focus/empty/error/loading states.",
         "Report uncovered reachable states, never equate a mounted route with all state coverage."
       ],
-      "gap": "32 implemented scenarios, 15 pending families. Previous matrix had an accessible group mismatch, now also corrected Menu magnet locator from Menu to actual Open menu. Rerun required; no state coverage claimed."
+      "gap": "32 implemented scenarios now partitioned into nine independent workflow tests per preset and viewport. Exactly-one group coverage is enforced and reports identify missing scenarios per workflow, so a failure cannot suppress unrelated groups. New CI pending; 15 pending coverage families still block P04."
     },
     {
       "id": "P05",
@@ -627,6 +627,13 @@
       "kind": "implementation",
       "baseCommit": "a6900c468a5e07d3fc2c030380a55b5b0236b451",
       "summary": "Added opt-in direct paint perturbation to CSSOM probe: two valid contrasting values at unchanged priority, per-declaration removal response, exact restoration, explicit skipped-property counts, and strict assertion catches effective substitutions. Synthetic negative test distinguishes identical-value winning !important from losing local declarations and skips variable-valued paint. No runtime code change; CI pending; not a complete cascade solver.",
+      "nextTask": "T01"
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "implementation",
+      "baseCommit": "432f2803cb73e1edd8230d9702f5a13bae575e0d",
+      "summary": "Split monolithic state matrix into nine independent workflow groups per preset/viewport with fresh browser contexts and actual preset selection. Manifest scenario assignment is exhaustive and unique, each group reports its own expected/reached/missing states, bounded interaction and group timeouts prevent one failure from monopolizing the job. Existing scenario assertions preserved; pending families retained. Full matrix validation pending.",
       "nextTask": "T01"
     }
   ],
