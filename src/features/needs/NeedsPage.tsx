@@ -55,7 +55,7 @@ export function NeedsPage() {
             />
           </div>
         ) : (
-          <p className={styles.empty} role="status">No needs match “{query}”.</p>
+          <p className={styles.empty} data-material-role="paper" role="status">No needs match “{query}”.</p>
         )}
         <p className="visually-hidden" aria-live="polite">
           Showing {items.length} of {needs.length} needs.

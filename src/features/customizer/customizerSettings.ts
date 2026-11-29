@@ -356,7 +356,10 @@ export function themeCssValues(theme: ThemePresentation) {
     const face = surfaceColor(key, settings, theme.values);
     const artworkSurface = settings.doorscreen === 'on' ? shortcutInsert : face;
     const preferred = settings.doormark === 'auto' ? mixColor(contrastForeground(artworkSurface, mark), face, settings.accent / 200) : mark;
-    if (tone === 'observations') css['--material-instrument-ink'] = contrastForeground(face, css['--text']);
+    if (tone === 'observations') {
+      css['--material-instrument-ink'] = contrastForeground(face, css['--text']);
+      css['--material-instrument-secondary'] = contrastForeground(face, css['--secondary']);
+    }
     css[`--shortcut-${tone}`] = face;
     css[`--shortcut-${tone}-foreground`] = contrastForeground(artworkSurface, preferred);
   }

@@ -15,7 +15,7 @@ import {
   themeCssValues,
   themeRoleMetadata,
 } from './customizerSettings';
-import { classicOptions, paperOptions, oldPaperOptions, previousPaperOptions, previousRefrigeratorOptions, refrigeratorOptions } from './appearanceOptions';
+import { classicOptions, paperOptions, oldPaperOptions, previousMoldedOptions, previousPaperOptions, previousRefrigeratorOptions, refrigeratorOptions } from './appearanceOptions';
 import refrigeratorTheme from './refrigeratorTheme.json' with { type: 'json' };
 
 function memoryStorage(initial: Record<string, string> = {}) {
@@ -277,4 +277,13 @@ it('upgrades only the untouched former Default shortcut recipe and keeps persona
   }) });
   expect(readTheme(stored(old), null).options).toEqual(paperOptions);
   expect(readTheme(stored({ ...old, sheen: 9 }), null).options).toMatchObject({ doors: 'paper', doorscreen: 'off', sheen: 9 });
+});
+
+it('migrates the untouched molded Default while preserving an edited personal recipe', () => {
+  const old = Object.fromEntries(Object.entries(previousMoldedOptions).filter(([key]) => key !== 'surfaces'));
+  const stored = (options: object) => memoryStorage({ [THEME_KEY]: JSON.stringify({
+    preset: 'Default', values: defaultTheme, roundness: paperPreset.roundness, updatedAt: 9, options,
+  }) });
+  expect(readTheme(stored(old), null).options).toEqual(paperOptions);
+  expect(readTheme(stored({ ...old, doorsheen: 19 }), null).options).toMatchObject({ surfaces: 'panels', doorsheen: 19 });
 });

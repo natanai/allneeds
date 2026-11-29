@@ -38,8 +38,8 @@ export function FeelingsPage() {
         <div className={styles.topline}>
           <h1 id="feelings-title" className={styles.pageTitle}>Feelings</h1>
           <div className={styles.actions}>
-            <Link className={styles.action} to="/alexithymia-support">Support</Link>
-            <Link className={`${styles.action} ${styles.actionGhost}`} to="/inventory/journal">Journal</Link>
+            <Link className={styles.action} data-material-role="word" to="/alexithymia-support">Support</Link>
+            <Link className={`${styles.action} ${styles.actionGhost}`} data-material-role="word" to="/inventory/journal">Journal</Link>
           </div>
         </div>
       </header>
@@ -68,7 +68,7 @@ export function FeelingsPage() {
               <span>Emotion wheel</span>
             </Link>
           </h2>
-          <Link className={styles.altLink} to="/feelings/body-cues" aria-label="Open body cues page">
+          <Link className={styles.altLink} data-material-role="word" to="/feelings/body-cues" aria-label="Open body cues page">
             Body cues
           </Link>
         </div>
@@ -92,7 +92,7 @@ export function FeelingsPage() {
             />
           </div>
         ) : (
-          <p className={styles.empty} role="status">No feelings match “{query}”.</p>
+          <p className={styles.empty} data-material-role="paper" role="status">No feelings match “{query}”.</p>
         )}
         <p className="visually-hidden" aria-live="polite">
           Showing {items.length} of {feelings.length} feelings.

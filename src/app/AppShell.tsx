@@ -415,7 +415,7 @@ function AppShellContent() {
 
       <main
         id="main-content"
-        data-enamel-surface={pathname === '/' ? 'home' : undefined}
+        data-enamel-surface={pathname === '/' ? 'home' : 'page'}
         data-page-surface={pathname === '/' ? 'home' : /^\/(needs|feelings|faux-feelings)(\/[^/]+)?$/.test(pathname) && !['/feelings/body-cues','/feelings/emotions-wheel'].includes(pathname) ? 'objects' : ['/feed','/inventory'].includes(pathname) ? 'cards' : 'reading'}
         className={`${styles.main} ${pathname === '/' ? styles.homeMain : ''} ${fullBleedMobile ? styles.fullBleedMobile : ''} ${journalMobile ? styles.journalMobile : ''}`}
         tabIndex={-1}

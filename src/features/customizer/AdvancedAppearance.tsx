@@ -120,7 +120,7 @@ export function AdvancedAppearance({ options, values, savedNames, onChange, onSa
       <summary>Advanced</summary>
       <TargetPicker label="Edit appearance" targets={sections} value={section} onChange={setSection} />
       {section === 'Board' && <div className={styles.materialSample} data-enamel-surface="board" role="img" aria-label="Board finish preview"><span aria-hidden="true">needs</span></div>}
-      {section === 'Materials' && <div className={styles.materialSample} data-enamel-surface="board" aria-label="Shared material preview">
+      {section === 'Materials' && <div className={`${styles.materialSample} ${styles.materialOverview}`} data-enamel-surface="board" aria-label="Shared material preview">
         <div data-material-role="paper">Reading paper <button type="button" data-material-role="word">details</button></div>
         <div data-material-role="cardstock">Strategy card</div>
         <div data-material-role="instrument"><div data-material-role="readout">1 of 7</div><button type="button" data-material-role="key" aria-label="Preview key">START</button></div>

@@ -5,6 +5,9 @@ html:is([data-theme-surfaces='mounted'],[data-theme-surfaces='lifted'],[data-the
 html:not([data-theme-surfaces='panels']) :is([data-material-role='paper'],[data-material-role='paper-heading'],[data-material-role='journal-paper']) {
   --text: var(--material-paper-ink);
   --secondary: var(--material-paper-secondary);
+  --quiet-ink: var(--material-paper-ink);
+  --quiet-secondary: var(--material-paper-secondary);
+  --rule: color-mix(in srgb, var(--material-paper-ink) 25%, transparent);
   color: var(--material-paper-ink);
   background: var(--surface-raised);
   background-image: var(--paper-grain);
@@ -19,6 +22,8 @@ html:not([data-theme-surfaces='panels']) [data-material-role='printed-section'] 
 }
 html:not([data-theme-surfaces='panels']) [data-material-role='cardstock'] {
   --text: var(--material-card-ink); --secondary: var(--material-card-secondary);
+  --quiet-ink: var(--material-card-ink); --quiet-secondary: var(--material-card-secondary);
+  --rule: color-mix(in srgb, var(--material-card-ink) 25%, transparent);
   color: var(--material-card-ink); background: var(--positive); background-image: var(--paper-grain);
   border: var(--material-sheet-edge) solid var(--material-edge-ink); border-radius: var(--material-card-radius); box-shadow: var(--material-card-shadow);
 }
@@ -42,7 +47,9 @@ html:not([data-theme-surfaces='panels']) :is([data-material-role='key'],[data-ma
 html:not([data-theme-surfaces='panels']) [data-material-role='instrument'] {
   border: var(--material-sheet-edge) solid var(--material-edge-ink); border-radius: var(--material-card-radius); background: var(--shortcut-observations);
   background-image: linear-gradient(165deg, color-mix(in srgb, white var(--shortcut-sheen), transparent), transparent 24%);
-  color: var(--material-instrument-ink, var(--text));
+  --text: var(--material-instrument-ink); --secondary: var(--material-instrument-secondary);
+  --quiet-ink: var(--material-instrument-ink); --quiet-secondary: var(--material-instrument-secondary);
+  color: var(--material-instrument-ink);
   box-shadow: inset 0 var(--shortcut-edge) var(--shortcut-edge) color-mix(in srgb, white var(--shortcut-edge-light), transparent), inset 0 calc(var(--shortcut-edge) * -1) var(--shortcut-edge) color-mix(in srgb, black var(--shortcut-edge-dark), transparent), var(--material-card-shadow);
 }
 html:not([data-theme-surfaces='panels']) [data-material-role='field'] {

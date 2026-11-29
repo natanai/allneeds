@@ -309,7 +309,7 @@
    reading insets, while the kinetic objects can travel to every edge. */
 .main:has([data-home-magnetic-panel]) { padding: 0; }
 
-:global(html[data-theme-surfaces='mounted']) .main:not(.homeMain),
+:global(html[data-theme-surfaces='mounted']) .main:not(.homeMain):not([data-page-surface='reading']),
 :global(html[data-theme-surfaces='adaptive']) .main:is([data-page-surface='objects'],[data-page-surface='cards']) {
   background: var(--board-background);
   color: var(--board-foreground);
@@ -321,6 +321,7 @@
   --rule: color-mix(in srgb, var(--board-foreground) 25%, transparent);
 }
 :global(html[data-theme-surfaces='lifted']) .main:not(.homeMain),
+:global(html[data-theme-surfaces='mounted']) .main[data-page-surface='reading'],
 :global(html[data-theme-surfaces='adaptive']) .main[data-page-surface='reading'] {
   background: var(--surface-raised);
   background-image: var(--paper-grain);
@@ -339,3 +340,6 @@
   border-color: transparent;
   box-shadow: none;
 }
+
+:global(html[data-theme-surfaces='mounted']) .main[data-page-surface='objects'] :global([data-enamel-surface='board'])::before,
+:global(html[data-theme-surfaces='adaptive']) .main[data-page-surface='objects'] :global([data-enamel-surface='board'])::before { content: none; }

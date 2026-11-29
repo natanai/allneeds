@@ -191,7 +191,8 @@
         "src/features/feed/FeedPage.tsx"
       ],
       "tests": [
-        "src/features/customizer/themePresets.test.ts"
+        "src/features/customizer/themePresets.test.ts",
+        "tests/e2e/material-system.spec.ts"
       ]
     },
     {
@@ -363,7 +364,9 @@
         "src/features/customizer/CustomizerPanel.tsx"
       ],
       "tests": [
-        "src/features/customizer/themePresets.test.ts"
+        "src/features/customizer/themePresets.test.ts",
+        "tests/e2e/material-system.spec.ts",
+        "src/features/customizer/customizerSettings.test.ts"
       ]
     }
   ],
@@ -545,7 +548,7 @@
           "heading": "### Advanced appearance controls",
           "lines": [
             "",
-            "The seven editors are Board, Paper, Doorways, Magnets, Lettering, Layout and Windows. The navigation-magnet switches sit directly below the preset picker. A person can edit typography separately for reading, words, navigation or headings, and adjust Feeling and Need artwork independently. Native color pickers accept a fixed color for the canvas, board, magnet faces, title bars, fields or browser bar. Choosing a palette role links that color to later palette edits.",
+            "The eight editors are Board, Paper, Materials, Doorways, Magnets, Lettering, Layout and Windows. The shared material properties formerly scoped to Doorways now appear in Materials; local shape and composition remain in Doorways. The navigation-magnet switches sit directly below the preset picker. A person can edit typography separately for reading, words, navigation or headings, and adjust Feeling and Need artwork independently. Native color pickers accept a fixed color for the canvas, board, magnet faces, title bars, fields or browser bar. Choosing a palette role links that color to later palette edits.",
             "",
             "**Approved 2026-11-28.** Home shortcuts have independent silhouette, pigment, dimensions, edge relief, sheen, contact shadow, inset visibility/geometry, artwork ink/size/position, START visibility/geometry/ink, caption backing/type/spacing and press settings. The same material composition paints the homepage and Customizer sample in every preset; hiding the inset or key never changes the selected material or destination. Default uses solid matte pigment rather than polished LCD simulation. Colors accept arbitrary hex or linked semantic roles. Continuous values use sliders; small categorical sets use radio controls, and dropdowns in Advanced require at least four meaningful alternatives. Presets are editable recipes, not preset-name CSS branches. The normal native link preserves keyboard, modified-click and reduced-motion behavior.",
             "",

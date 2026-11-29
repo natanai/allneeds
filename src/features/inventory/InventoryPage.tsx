@@ -539,7 +539,7 @@ export function InventoryPage() {
         )}
       </section>
 
-      <details ref={addFormShellRef} className={styles.formShell} id="inventory-form-shell">
+      <details ref={addFormShellRef} className={styles.formShell} data-material-role="paper" id="inventory-form-shell">
         <summary><span>Add a personal strategy</span><span aria-hidden="true">+</span></summary>
         <div className={styles.formBody}>
           <StrategyForm
