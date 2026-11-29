@@ -1,8 +1,8 @@
-import { Action, Field, SelectField, CheckField, Notice, Surface, WordLabel, MetricReading, SearchField } from '../../ui';
+import { Action, Field, SelectField, CheckField, Notice, Surface, WordLabel, MetricReading, SearchField, PageTurnSurface } from '../../ui';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { DisclosureRow } from '../../components/disclosure/DisclosureRow';
 import { EInkDisplay } from '../../components/materials/EInkDisplay';
-import { usePageTurn, orderedJournalPages } from './journalPageTurn';
+import { orderedJournalPages } from './journalPageTurn';
 import { needsBySlug } from '../../data/catalog';
 import { formatJournalDate } from './JournalBook';
 import { HistoryChart } from './HistoryChart';
@@ -29,7 +29,6 @@ export function HistoryWorkspace({ entries, onOpenEntry, journalSettings, entryA
   const [toolsOpen, setToolsOpen] = useState(false);
   const [hiddenSeries, setHiddenSeries] = useState<string[]>([]);
   const latestEntry = useMemo(() => orderedJournalPages(entries)[0], [entries]);
-  const pageTurn = usePageTurn(() => { if (latestEntry) onOpenEntry(latestEntry.id); });
   const toggleSeries = (name: string) => setHiddenSeries(current => current.includes(name) ? current.filter(item => item !== name) : [...current, name]);
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
   const [includeText, setIncludeText] = useState(false);
@@ -149,7 +148,7 @@ export function HistoryWorkspace({ entries, onOpenEntry, journalSettings, entryA
     <span className={styles.openPage}>Open journal page →</span>
   </Action>;
 
-  return <section className={`${styles.workspace}`} aria-label="Emotional history" data-history-period={viewport ? 'exploring' : settings.period} data-history-measure={settings.metric} {...pageTurn}>
+  return <PageTurnSurface as="section" older={()=>{if(latestEntry)onOpenEntry(latestEntry.id);}} className={`${styles.workspace}`} aria-label="Emotional history" data-history-period={viewport ? 'exploring' : settings.period} data-history-measure={settings.metric}>
     <header className={styles.historyHeader}><h1>History</h1><div className={styles.headerActions}>{entryActions}</div></header>
     <EInkDisplay className={styles.graphCard}>
       <div className={styles.displayHeader}><label className={styles.displayPeriod}><span className="visually-hidden">Period</span><SelectField aria-label="Period" value={viewport ? 'exploring' : settings.period} onChange={(event) => { const period = event.target.value as HistorySettings['period']; changePeriod({ period }); if (period === 'custom') setToolsOpen(true); }}>{viewport ? <option value="exploring">Exploring</option> : null}<option value="recent">Recent</option><option value="7">7 days</option><option value="30">30 days</option><option value="90">90 days</option><option value="all">All history</option><option value="custom">Custom</option></SelectField></label><Action type="button" className={styles.toolsButton} material="quiet" size="icon" aria-label={toolsOpen ? 'Close History settings' : 'History settings'} aria-expanded={toolsOpen} aria-controls="history-display-settings" onClick={() => { setToolsOpen(value => !value); setExportOpen(false); }}>
@@ -265,5 +264,5 @@ export function HistoryWorkspace({ entries, onOpenEntry, journalSettings, entryA
 
     </EInkDisplay>
     {latestEntry && <nav className={styles.pageTurn} aria-label="Journal pages"><Action type="button" material="quiet" size="icon" aria-label="Turn to older journal page" onClick={() => onOpenEntry(latestEntry.id)}>←</Action><span>{formatJournalDate(journalDate(latestEntry))}</span></nav>}
-  </section>;
+  </PageTurnSurface>;
 }

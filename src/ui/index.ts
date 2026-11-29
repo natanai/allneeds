@@ -28,3 +28,6 @@ export { RangeReading } from './RangeReading';
 
 export { ModalBackdrop } from './ModalBackdrop';
 export { CommandGroup } from './CommandGroup';
+
+export { StrategyDeck } from './StrategyDeck';
+export { PageTurnSurface } from './PageTurnSurface';

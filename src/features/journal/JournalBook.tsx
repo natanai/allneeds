@@ -1,5 +1,5 @@
-import { Action, ActionLink, Field, Surface, WritingField, SearchField, Readout, WordLabel, Notice, MetricReading } from '../../ui';
-import { usePageTurn, orderedJournalPages } from './journalPageTurn';
+import { Action, ActionLink, Field, Surface, WritingField, SearchField, Readout, WordLabel, Notice, MetricReading, PageTurnSurface } from '../../ui';
+import { orderedJournalPages } from './journalPageTurn';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { NeedCatalogPicker } from '../../components/forms/NeedCatalogPicker';
@@ -79,7 +79,6 @@ export function JournalBook({ entries, initialEntryId, signedIn, onSave, onRemov
   };
   const older = () => { if (pages[pageId ? pageIndex + 1 : 0]) turn(pages[pageId ? pageIndex + 1 : 0]!.id); };
   const newer = () => { if (!pageId) return; if (pageIndex === 0 && onReturnHistory) { flush(); onReturnHistory(); return; } turn(pageIndex > 0 ? pages[pageIndex - 1]!.id : null); };
-  const pageTurn = usePageTurn(older, newer, Boolean(pageId) && !editing && !picker);
   const startEdit = () => {
     if (!entry) return;
     setDraft(readJournalDraft(undefined, entry.id) ?? {
@@ -119,11 +118,7 @@ export function JournalBook({ entries, initialEntryId, signedIn, onSave, onRemov
   const canTurnOlder = Boolean(pages[pageId ? pageIndex + 1 : 0]);
   const canTurnNewer = Boolean(pageId);
 
-  return <div className={styles.book} {...pageTurn} onKeyDown={(event) => {
-    if (!event.altKey || (event.target as HTMLElement).closest('input, textarea, select, [contenteditable]')) return;
-    if (event.key === 'ArrowLeft') { event.preventDefault(); older(); }
-    if (event.key === 'ArrowRight') { event.preventDefault(); newer(); }
-  }}>
+  return <PageTurnSurface className={styles.book} older={older} newer={newer} enabled={Boolean(pageId) && !editing && !picker} keyboard>
     <Surface as="section" ref={paperRef} className={styles.paper} material="journalPaper" aria-label={isForm ? 'Journal writing page' : 'Saved journal page'}>
       <div className={styles.paperContent} key={`${pageId ?? 'new'}-${editing}`}>
         <header className={styles.paperHeader}><h3>{isForm ? editing ? 'Edit entry' : 'New entry' : entry ? formatJournalDate(journalDate(entry)) : 'Page unavailable'}</h3></header>
@@ -212,5 +207,5 @@ export function JournalBook({ entries, initialEntryId, signedIn, onSave, onRemov
       {canTurnOlder ? <Action type="button" material="quiet" size="icon" className={styles.olderTurn} onClick={older} aria-label="Turn to older journal page">←</Action> : <span />}
       {canTurnNewer ? <Action type="button" material="quiet" size="icon" className={styles.newerTurn} onClick={newer} aria-label={pageIndex > 0 ? 'Turn to newer journal page' : onReturnHistory ? 'Return to History' : 'Turn to blank new journal page'}>→</Action> : null}
     </nav></footer> : null}
-  </div>;
+  </PageTurnSurface>;
 }

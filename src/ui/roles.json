@@ -48,7 +48,9 @@
     "src/ui/NavigationChrome.tsx": "breadcrumb, skip navigation, floating launcher, desktop task dock",
     "src/ui/RangeReading.tsx": "passive intensity band with shared rating track",
     "src/ui/ModalBackdrop.tsx": "shared modal surround and dismissal",
-    "src/ui/CommandGroup.tsx": "keyboard command traversal"
+    "src/ui/CommandGroup.tsx": "keyboard command traversal",
+    "src/ui/StrategyDeck.tsx": "card deck gestures, stack and navigation",
+    "src/ui/PageTurnSurface.tsx": "page turn gestures and keyboard navigation"
   },
   "paintOwners": [
     "src/components/materials/materialSurfaces.css",
@@ -75,7 +77,8 @@
     "src/ui/PlotControls.module.css",
     "src/ui/ColorSwatch.module.css",
     "src/ui/NavigationChrome.module.css",
-    "src/ui/ModalBackdrop.module.css"
+    "src/ui/ModalBackdrop.module.css",
+    "src/ui/StrategyDeck.module.css"
   ],
   "reviewedExceptions": []
 }
