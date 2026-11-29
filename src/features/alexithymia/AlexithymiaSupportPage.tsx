@@ -664,7 +664,7 @@ export function AlexithymiaSupportPage() {
   ) : null;
 
   return (
-    <PageFrame as="article" immersive fallbackMaterial="paper" ref={pageRef} className={mobileWords ? `${styles.page} ${styles.wordsPage}` : styles.page} aria-label={`${ALEXITHYMIA_SUPPORT_LABEL}: ${stageTitle}`}>
+    <PageFrame as="article" immersive fallbackMaterial="paper" data-workflow-stage={draft.stage} ref={pageRef} className={mobileWords ? `${styles.page} ${styles.wordsPage}` : styles.page} aria-label={`${ALEXITHYMIA_SUPPORT_LABEL}: ${stageTitle}`}>
       <PageFrameBar as="header" className={styles.appBar}>
         <Action type="button" material="key" size="icon" className={styles.iconButton} aria-label="Back" onClick={() => {
           if (draft.stage <= 1) void navigate('/alexithymia-support', { state: null });

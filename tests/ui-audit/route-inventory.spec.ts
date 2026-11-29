@@ -110,6 +110,29 @@ for(const preset of selected) for(const viewport of sizes) {
         await expectedPreset();
       });
     }
+    // Capture the actual active Check-in stages, not only the route's landing card.
+    await test.step('active check-in material states',async()=>{
+      await visitRoute(page,'/alexithymia-support');
+      await page.getByRole('button',{name:'Start check-in',exact:true}).click();
+      const frame=page.locator('article[data-page-immersive="true"]');
+      const launcher=viewport.width<=640 ? page.getByRole('button',{name:'Customize this page'}) : nav.getByRole('button',{name:'Customizer',exact:true});
+      const observation=page.getByRole('textbox',{name:'What happened?',exact:true});
+      await observation.fill('Synthetic audit observation.');
+      for(const stage of [1,2]){
+        if(stage===2)await page.getByRole('button',{name:'Continue',exact:true}).click();
+        await expect(frame).toHaveAttribute('data-workflow-stage',String(stage));
+        for(const material of Object.keys(pageMaterials)){
+          await launcher.click();
+          await panel.getByRole('region',{name:'This page'}).getByLabel('Check-in material',{exact:true}).selectOption(material);
+          await panel.getByRole('button',{name:'Close customizer'}).click();
+          await expect(frame).toHaveAttribute('data-page-material',material);
+          await expect(frame).toHaveAttribute('data-workflow-stage',String(stage));
+          if(stage===1)await expect(observation).toHaveValue('Synthetic audit observation.');
+          await flush(page);
+          await page.screenshot({path:info.outputPath('check-in-stage-'+stage+'-'+material+'.png')});
+        }
+      }
+    });
     await info.attach('route-coverage',{body:JSON.stringify({preset,viewport,smoke:process.env.ALLNEEDS_UI_AUDIT_SMOKE==='1',routes:[...visited]},null,2),contentType:'application/json'});
   });
 }

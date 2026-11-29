@@ -3,7 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 
 type Entry = Record<string, unknown>;
-type Snapshot = { route: string; preset: string; arrangement: string; pageMaterial:string; viewport: string; elements: Entry[] };
+type Snapshot = { route: string; preset: string; arrangement: string; pageMaterial:string; workflowStage:string; viewport: string; elements: Entry[] };
 
 /** Opt-in, synthetic browser-test evidence. No user-entered text, values,
  * record ids, URLs with query strings, or real profile data are recorded. */
@@ -12,7 +12,7 @@ export async function attachUiAudit(page: Page, info: TestInfo) {
   const snapshots = new Map<string, Snapshot>();
   const routeMatrix = process.env.ALLNEEDS_UI_ROUTE_MATRIX === '1';
   await page.exposeBinding('__recordUiAudit', (_source, snap: Snapshot) => {
-    snapshots.set(routeMatrix ? [snap.route,snap.preset,snap.viewport,snap.arrangement,snap.pageMaterial].join('|') : JSON.stringify(snap), snap);
+    snapshots.set(routeMatrix ? [snap.route,snap.preset,snap.viewport,snap.arrangement,snap.pageMaterial,snap.workflowStage].join('|') : JSON.stringify(snap), snap);
   });
   await page.addInitScript((routeMatrix) => {
     type AuditWindow = Window & { __recordUiAudit?: (snapshot: unknown) => Promise<void>; __flushUiAudit?: () => Promise<void> };
@@ -26,7 +26,7 @@ export async function attachUiAudit(page: Page, info: TestInfo) {
         const visible = !!el.getClientRects().length && style.visibility !== 'hidden' && style.display !== 'none';
         const entry = {
           tag: el.localName, source: el.getAttribute('data-ui-source'), callsite: el.getAttribute('data-ui-callsite'), owner: el.getAttribute('data-ui-owner'), material: el.getAttribute('data-material-role'),
-          pageMaterial:el.getAttribute('data-page-material'), pagePart:el.getAttribute('data-page-part'), pageKey:el.getAttribute('data-page-key'),
+          pageMaterial:el.getAttribute('data-page-material'), pagePart:el.getAttribute('data-page-part'), pageKey:el.getAttribute('data-page-key'), workflowStage:el.getAttribute('data-workflow-stage'),
           group: el.getAttribute('data-material-controls'), role: el.getAttribute('role'),
           classes: [...el.classList].sort().join(' '),
           selected: el.getAttribute('aria-selected') ?? el.getAttribute('aria-pressed') ?? el.getAttribute('aria-checked'),
@@ -43,14 +43,14 @@ export async function attachUiAudit(page: Page, info: TestInfo) {
         const stored=JSON.parse(localStorage.getItem('nvcApp.theme')??'{}').preset;
         if(stored) preset=['Default','Classic','Refrigerator','Pixel Art','Matrix','Blueprint','Win95'].includes(stored)?stored:'custom';
       } catch {}
-      await win.__recordUiAudit?.({route:location.pathname,preset,arrangement:document.documentElement.dataset.themeSurfaces??'original',pageMaterial:[...root.querySelectorAll('[data-page-material]')].map(el=>el.getAttribute('data-page-material')).join('/'),viewport:innerWidth+'x'+innerHeight,elements:[...elements.values()]});
+      await win.__recordUiAudit?.({route:location.pathname,preset,arrangement:document.documentElement.dataset.themeSurfaces??'original',pageMaterial:[...root.querySelectorAll('[data-page-material]')].map(el=>el.getAttribute('data-page-material')).join('/'),workflowStage:root.querySelector('[data-workflow-stage]')?.getAttribute('data-workflow-stage')??'entry',viewport:innerWidth+'x'+innerHeight,elements:[...elements.values()]});
     };
     win.__flushUiAudit = collect;
     if (routeMatrix) return; // Explicit stable route captures, not transitional animation frames.
     let timer: ReturnType<typeof setTimeout>;
     const queue = () => { clearTimeout(timer); timer=setTimeout(()=>{void collect().catch(()=>{});},150); };
     const observer = new MutationObserver(queue);
-    observer.observe(document,{subtree:true,childList:true,attributes:true,attributeFilter:['class','data-app-state','data-material-role','data-page-material','data-page-part','data-ui-owner','data-theme-surfaces','aria-selected','aria-pressed','aria-checked','aria-expanded','disabled','open','hidden']});
+    observer.observe(document,{subtree:true,childList:true,attributes:true,attributeFilter:['class','data-app-state','data-material-role','data-page-material','data-page-part','data-workflow-stage','data-ui-owner','data-theme-surfaces','aria-selected','aria-pressed','aria-checked','aria-expanded','disabled','open','hidden']});
     window.addEventListener('load',queue);
   }, routeMatrix);
   return async () => {

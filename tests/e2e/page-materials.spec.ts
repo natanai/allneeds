@@ -1,4 +1,5 @@
 import { test, expect } from './fixtures';
+import { pageMaterials } from '../../src/features/customizer/pageAppearance';
 test('contextual material editor and Advanced Pages edit the same saved recipe without affecting other routes',async({page})=>{
   await page.setViewportSize({width:390,height:844});
   await page.goto('/alexithymia-support');
@@ -47,4 +48,35 @@ test('contextual material editor and Advanced Pages edit the same saved recipe w
   await panel.getByRole('button',{name:'Close customizer'}).click();
   await expect(page.getByRole('textbox',{name:'What happened?',exact:true})).toHaveValue('A test observation');
   await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+});
+
+for(const width of [320,390]) test('active Check-in retains input and stage across all materials at '+width+'px',async({page})=>{
+  await page.setViewportSize({width,height:844});
+  await page.goto('/alexithymia-support');
+  await page.getByRole('button',{name:'Start check-in',exact:true}).click();
+  const observation=page.getByRole('textbox',{name:'What happened?',exact:true});
+  await observation.fill('A sample observation for material verification.');
+  const panel=page.getByRole('dialog',{name:'Customizer'});
+  const frame=page.locator('article[data-page-immersive="true"]');
+  const swap=async(material:string)=>{
+    await page.getByRole('button',{name:'Customize this page'}).click();
+    await panel.getByRole('region',{name:'This page'}).getByLabel('Check-in material',{exact:true}).selectOption(material);
+    await panel.getByRole('button',{name:'Close customizer'}).click();
+    await expect(frame).toHaveAttribute('data-page-material',material);
+    await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  };
+  for(const material of Object.keys(pageMaterials)){
+    await swap(material);
+    await expect(observation).toHaveValue('A sample observation for material verification.');
+    await expect(frame).toHaveAttribute('data-workflow-stage','1');
+  }
+  await page.getByRole('button',{name:'Continue',exact:true}).click();
+  for(const material of Object.keys(pageMaterials)){
+    await swap(material);
+    await expect(frame).toHaveAttribute('data-workflow-stage','2');
+    await expect(page.getByRole('button',{name:/Body clues/})).toBeVisible();
+    await expect(page.getByRole('button',{name:'Continue to words',exact:true})).toBeVisible();
+  }
+  await page.getByRole('button',{name:'Back',exact:true}).click();
+  await expect(observation).toHaveValue('A sample observation for material verification.');
 });
