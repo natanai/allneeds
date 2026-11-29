@@ -1,0 +1,63 @@
+{
+  "surface": {
+    "paper": "paper",
+    "paperHeading": "paper-heading",
+    "journalPaper": "journal-paper",
+    "cardstock": "cardstock",
+    "instrument": "instrument",
+    "readout": "readout",
+    "printedSection": "printed-section",
+    "sheetBody": "sheet-body",
+    "collection": "collection",
+    "writingSurface": "writing-surface",
+    "writingLine": "writing-line",
+    "writingField": "writing-field",
+    "status": "status"
+  },
+  "action": {
+    "word": "word",
+    "key": "key"
+  },
+  "field": {
+    "recess": "field",
+    "writing": "writing-field"
+  },
+  "sharedOwners": {
+    "src/ui/primitives.tsx": "surface, action, native field, choice group",
+    "src/components/magnets/MagnetBoard.tsx": "physical word and navigation magnets",
+    "src/components/magnets/PhysicsToggle.tsx": "physics switch",
+    "src/components/intensity/IntensitySlider.tsx": "continuous intensity rating",
+    "src/components/materials/ShortcutVisual.tsx": "molded device face",
+    "src/components/materials/PreservedShortcutLayout.tsx": "original shortcut composition",
+    "src/components/materials/EInkDisplay.tsx": "display assembly",
+    "src/components/materials/StrategyCard.tsx": "strategy face",
+    "src/components/forms/SaveControl.tsx": "save destination",
+    "src/components/forms/ShuffleButton.tsx": "shuffle action",
+    "src/components/forms/CatalogToolbar.tsx": "catalog tools",
+    "src/components/forms/NeedCatalogPicker.tsx": "need chooser",
+    "src/components/overlays/OverlayShell.tsx": "dialog behavior",
+    "src/components/disclosure/DisclosureRow.tsx": "disclosure behavior"
+  },
+  "paintOwners": [
+    "src/components/materials/materialSurfaces.css",
+    "src/components/forms/NativeControls.module.css",
+    "src/styles/tokens.css",
+    "src/styles/global.css",
+    "src/styles/windowControls.css",
+    "src/styles/fonts.css",
+    "src/components/magnets/MagnetBoard.module.css",
+    "src/components/magnets/NeedMagnetArt.module.css",
+    "src/components/magnets/PhysicsToggle.module.css",
+    "src/components/intensity/IntensitySlider.module.css",
+    "src/components/materials/ShortcutVisual.module.css",
+    "src/components/materials/PreservedShortcutLayout.module.css",
+    "src/components/materials/EInkDisplay.module.css",
+    "src/components/forms/SaveControl.module.css",
+    "src/components/forms/ShuffleButton.module.css",
+    "src/components/forms/CatalogToolbar.module.css",
+    "src/components/forms/NeedCatalogPicker.module.css",
+    "src/components/overlays/OverlayShell.module.css",
+    "src/components/disclosure/DisclosureRow.module.css"
+  ],
+  "reviewedExceptions": []
+}

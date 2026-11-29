@@ -27,7 +27,9 @@
     "check:all": "pnpm check && pnpm test:e2e",
     "docs:generate": "node scripts/design-contracts.mjs --write",
     "check:contracts": "node scripts/design-contracts.mjs --check",
-    "audit:controls": "node scripts/design-contracts.mjs --audit-controls"
+    "audit:controls": "node scripts/design-contracts.mjs --audit-controls",
+    "audit:ui": "node scripts/audit-ui.mjs",
+    "check:ui": "node scripts/audit-ui.mjs --strict"
   },
   "dependencies": {
     "react": "19.2.8",

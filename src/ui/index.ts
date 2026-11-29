@@ -1,0 +1,13 @@
+// Feature-facing public UI API. Existing specialized implementations remain
+// the owners of their actual interaction and geometry; do not wrap or clone.
+export { Surface, Action, ActionLink, Field, WritingField, SelectField, ActionGroup } from './primitives';
+export type { SurfaceRole, ActionRole, FieldRole } from './primitives';
+export { MagnetBoard } from '../components/magnets/MagnetBoard';
+export { IntensitySlider } from '../components/intensity/IntensitySlider';
+export { EInkDisplay } from '../components/materials/EInkDisplay';
+export { StrategyCard } from '../components/materials/StrategyCard';
+export { SaveControl } from '../components/forms/SaveControl';
+export { CatalogToolbar } from '../components/forms/CatalogToolbar';
+export { ShuffleButton } from '../components/forms/ShuffleButton';
+export { OverlayShell } from '../components/overlays/OverlayShell';
+export { DisclosureRow } from '../components/disclosure/DisclosureRow';

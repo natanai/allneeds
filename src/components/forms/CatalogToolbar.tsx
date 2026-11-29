@@ -1,3 +1,4 @@
+import { Field } from '../../ui/primitives';
 import styles from './CatalogToolbar.module.css';
 import { ShuffleButton } from './ShuffleButton';
 
@@ -18,8 +19,8 @@ export function CatalogToolbar({
     <div className={styles.toolbar}>
       <label className={styles.searchField}>
         <span className="visually-hidden">{searchLabel}</span>
-        <input
-          data-material-role="field"
+        <Field
+          material="recess"
           type="search"
           value={query}
           onChange={(event) => onQueryChange(event.target.value)}

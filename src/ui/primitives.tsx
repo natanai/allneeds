@@ -1,0 +1,37 @@
+import { createElement, type ComponentPropsWithRef } from 'react';
+import { Link, type LinkProps } from 'react-router';
+import roles from './roles.json';
+
+export type SurfaceRole = keyof typeof roles.surface;
+export type ActionRole = keyof typeof roles.action;
+export type FieldRole = keyof typeof roles.field;
+type SurfaceTag = 'div' | 'section' | 'article' | 'aside' | 'header' | 'footer' | 'form' | 'span' | 'p' | 'h1' | 'h2' | 'h3' | 'fieldset';
+type SurfaceProps<T extends SurfaceTag> = Omit<ComponentPropsWithRef<T>, 'as' | 'material'> & { as?: T; material: SurfaceRole };
+
+/** The only ordinary surface renderer. Native semantics come from the
+ * requested tag; visual identity comes from the canonical material role. */
+export function Surface<T extends SurfaceTag = 'div'>({ as, material, ...props }: SurfaceProps<T>) {
+  return createElement(as ?? 'div', { ...props, 'data-material-role': roles.surface[material], 'data-ui-owner': 'Surface', 'data-ui-role': material });
+}
+type ActionProps = ComponentPropsWithRef<'button'> & { material?: ActionRole };
+export function Action({ material = 'word', type = 'button', ...props }: ActionProps) {
+  return <button {...props} type={type} data-material-role={roles.action[material]} data-ui-owner="Action" data-ui-role={material} />;
+}
+export function ActionLink({ material = 'word', ...props }: LinkProps & { material?: ActionRole }) {
+  return <Link {...props} data-material-role={roles.action[material]} data-ui-owner="ActionLink" data-ui-role={material} />;
+}
+type FieldProps<T extends 'input' | 'textarea' | 'select'> = ComponentPropsWithRef<T> & { material?: FieldRole };
+export function Field({ material = 'recess', ...props }: FieldProps<'input'>) {
+  return <input {...props} data-material-role={roles.field[material]} data-ui-owner="Field" data-ui-role={material} />;
+}
+export function WritingField({ material = 'writing', ...props }: FieldProps<'textarea'>) {
+  return <textarea {...props} data-material-role={roles.field[material]} data-ui-owner="WritingField" data-ui-role={material} />;
+}
+export function SelectField({ material = 'recess', ...props }: FieldProps<'select'>) {
+  return <select {...props} data-material-role={roles.field[material]} data-ui-owner="SelectField" data-ui-role={material} />;
+}
+/** Transitional assembly for existing choice rows. Child actions must still
+ * use Action to graduate from the audit; a parent marker does not certify them. */
+export function ActionGroup({ material = 'word', ...props }: ComponentPropsWithRef<'div'> & { material?: ActionRole }) {
+  return <div {...props} data-material-controls={material === 'key' ? 'keys' : 'words'} data-ui-owner="ActionGroup" data-ui-role={material} />;
+}
