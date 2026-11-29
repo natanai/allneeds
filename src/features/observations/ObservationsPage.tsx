@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Action, ActionLink, InfoAction, SelectField, Surface, Notice, ReferenceLink, DisclosureTrigger, Disclosure } from '../../ui';
+import { Action, ActionLink, InfoAction, SelectField, Surface, Notice, ReferenceLink, DisclosureTrigger, Disclosure, CheckStatusRow, ExpandAction } from '../../ui';
 
 import { DisclosureRow } from '../../components/disclosure/DisclosureRow';
 import { OverlayShell } from '../../components/overlays/OverlayShell';
@@ -53,7 +53,7 @@ function focusGuideSource(sourceId: string) {
   source?.scrollIntoView({ block: 'nearest' });
 }
 
-export function GuideText({ text }: { text: string }) {
+export function GuideText({ text, onReference }: { text: string; onReference?:(id:string)=>void }) {
   return text.split(/(\[\d+(?:,\d+)*\])/g).map((part, index) => {
     const match = /^\[(\d+(?:,\d+)*)\]$/.exec(part);
     const numbers = match?.[1];
@@ -61,15 +61,15 @@ export function GuideText({ text }: { text: string }) {
     return <span key={index} className={styles.guideCitations}>{numbers.split(',').map((number) => {
       const source = guide.sources[Number(number) - 1];
       if (!source) throw new Error(`Unknown Observation guide reference: ${number}`);
-      return <ReferenceLink key={number} href={`#observation-guide-source-${source.id}`} aria-label={`Reference ${number}: ${source.authors}`}>[{number}]</ReferenceLink>;
+      return <ReferenceLink key={number} href={`#observation-guide-source-${source.id}`} onClick={onReference ? event=>{if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();onReference(`observation-guide-source-${source.id}`);} : undefined} aria-label={`Reference ${number}: ${source.authors}`}>[{number}]</ReferenceLink>;
     })}</span>;
   });
 }
 
-export function GuideContent({ blocks }: { blocks: GuideBlock[] }) {
+export function GuideContent({ blocks, onReference }: { blocks: GuideBlock[]; onReference?:(id:string)=>void }) {
   return blocks.map((block, blockIndex) => {
-    if (block.type === 'paragraph') return <p key={blockIndex}><GuideText text={block.text} /></p>;
-    return <div key={blockIndex} className={styles.guideExamples}>{block.items.map((item, itemIndex) => <article key={itemIndex}><p><strong>Starting wording:</strong> {item.evaluation}</p><p><strong>Added event detail:</strong> {item.observation}</p></article>)}</div>;
+    if (block.type === 'paragraph') return <p key={blockIndex}><GuideText text={block.text} onReference={onReference} /></p>;
+    return <div key={blockIndex} className={styles.guideExamples}>{block.items.map((item, itemIndex) => <Surface as="article" material="printedSection" key={itemIndex}><p><strong>Starting wording:</strong> {item.evaluation}</p><p><strong>Added event detail:</strong> {item.observation}</p></Surface>)}</div>;
   });
 }
 
@@ -127,6 +127,13 @@ export function ObservationsPage() {
     });
     return () => window.cancelAnimationFrame(frame);
   }, [guideOpen, guideSection]);
+
+  function openGuideSource(sourceId:string) {
+    if(guideSection==='references') {
+      pendingSourceRef.current=null;
+      window.requestAnimationFrame(()=>focusGuideSource(sourceId));
+    } else { pendingSourceRef.current=sourceId; setGuideSection('references'); }
+  }
 
   const analysis = useMemo(() => analyzeObservation(text, feelingsMode), [feelingsMode, text]);
   const canLoad = Boolean(text.trim());
@@ -323,14 +330,14 @@ export function ObservationsPage() {
                           <section className={styles.resultPanel} data-testid="observation-feelings">
                             <h3>Possible Feelings</h3>
                             {analysis.suggestions.feelings.length ? <div className={styles.chips}>{analysis.suggestions.feelings.map((feeling) => <ActionLink key={feeling.slug} to={`/feelings/${feeling.slug}`}>{feeling.title}</ActionLink>)}</div> : <p>No specific Feeling suggestions from this wording yet.</p>}
-                            <div className={styles.modeControl}>
+                            <Surface material="printedSection" className={styles.modeControl}>
                               <p className={styles.modePrompt}>If these Needs are</p>
                               <div className={styles.modeToggle} role="radiogroup" aria-label="Need status">
                                 <Action type="button" role="radio" aria-checked={feelingsMode === 'unmet'} onClick={() => setFeelingsMode('unmet')}>Unmet</Action>
                                 <Action type="button" role="radio" aria-checked={feelingsMode === 'met'} onClick={() => setFeelingsMode('met')}>Met</Action>
                               </div>
                               <p className={styles.modeHelp}>Changes Feeling possibilities only.</p>
-                            </div>
+                            </Surface>
                           </section>
                         </div>
                         <DisclosureRow title="Why these?" description="How these were chosen" bodyClassName={styles.basis}>
@@ -369,21 +376,14 @@ export function ObservationsPage() {
                   {slotDefinitions.map((slot) => {
                     const satisfied = analysis.slots[slot.id].satisfied;
                     return (
-                      <div key={slot.id} className={styles.slot} data-complete={satisfied} role="listitem">
-                        <span aria-hidden="true" />
-                        <span className={styles.slotLabel}>
-                          <strong>{slot.label}</strong>
-                          <InfoAction onClick={() => setHelpTopic(slot.id)} aria-label={`About ${slot.label}`} />
-                        </span>
-                        <small>{satisfied ? 'Found' : slot.missing}</small>
-                      </div>
+                      <CheckStatusRow key={slot.id} complete={satisfied} label={slot.label} description={satisfied ? 'Found' : slot.missing} onHelp={()=>setHelpTopic(slot.id)} />
                     );
                   })}
                 </div>
               </Surface>
 
               <div className={styles.example}>
-                <Action material="command" onClick={() => setShowExample((current) => !current)} aria-expanded={showExample}><span><strong>{showExample ? 'Hide example sentence' : 'Show an example sentence'}</strong><small>Writing example</small></span><span aria-hidden="true">›</span></Action>
+                <ExpandAction material="command" onClick={() => setShowExample((current) => !current)} aria-expanded={showExample}><span><strong>{showExample ? 'Hide example sentence' : 'Show an example sentence'}</strong><small>Writing example</small></span></ExpandAction>
                 {showExample ? <div><p>“{EXAMPLE}”</p><Action type="button" onClick={() => updateText(EXAMPLE)}>Insert this example</Action></div> : null}
               </div>
 
@@ -393,13 +393,13 @@ export function ObservationsPage() {
           <footer className={styles.footer}>
             <span className="visually-hidden" aria-live="polite">{resultsOpen ? hasSuggestions ? 'Possibilities loaded and updating.' : 'No specific Feeling or Need matches are available from this wording yet.' : canLoad ? 'Ready to explore feelings and needs.' : 'Enter an observation to explore feelings and needs.'}</span>
             {storageError || draftError ? <Notice tone="error">{storageError || draftError}</Notice> : null}
-            {canLoad ? <section className={styles.journalHandoff} aria-labelledby="journal-handoff-title">
+            {canLoad ? <Surface as="section" material="printedSection" className={styles.journalHandoff} aria-labelledby="journal-handoff-title">
               <span><strong id="journal-handoff-title">Continue your reflection</strong><span>Take this observation and its possibilities into the check-in, then review and save in Journal.</span></span>
               <div className={styles.handoffActions}>
                 <Action intent="primary" onClick={continueCheckIn}>{updatingCheckIn ? 'Use in this check-in' : 'Continue with check-in'}</Action>
                 <Action type="button" material="text" onClick={convertToJournal}>Write directly in Journal</Action>
               </div>
-            </section> : null}
+            </Surface> : null}
           </footer>
         </Surface>
       </Surface>
@@ -412,24 +412,10 @@ export function ObservationsPage() {
 
       <Disclosure id="observation-guide" className={styles.guide} open={guideOpen} onToggle={(event) => setGuideOpen(event.currentTarget.open)}>
         <DisclosureTrigger variant="row"><strong>Research behind observations</strong></DisclosureTrigger>
-        {guideOpen ? <div className={styles.guideCard} onClick={(event) => {
-          const target = event.target as Element;
-          const link = target.closest<HTMLAnchorElement>('a[href^="#observation-guide-source-"]');
-          if (!link) return;
-          const sourceId = link.getAttribute('href')?.slice(1);
-          if (!sourceId) return;
-          event.preventDefault();
-          if (guideSection === 'references') {
-            pendingSourceRef.current = null;
-            window.requestAnimationFrame(() => focusGuideSource(sourceId));
-          } else {
-            pendingSourceRef.current = sourceId;
-            setGuideSection('references');
-          }
-        }}>
+        {guideOpen ? <div className={styles.guideCard}>
           <header className={styles.guideIntro}>
             <h2>{guide.intro.title}</h2>
-            {guide.intro.paragraphs.map((paragraph, index) => <p key={index}><GuideText text={paragraph} /></p>)}
+            {guide.intro.paragraphs.map((paragraph, index) => <p key={index}><GuideText text={paragraph} onReference={openGuideSource} /></p>)}
           </header>
           <div className={styles.guideNavigation}>
             <label htmlFor="observation-research-topic">Research topic</label>
@@ -442,11 +428,11 @@ export function ObservationsPage() {
               ))}
             </nav>
           </div>
-          {activeGuideSection ? <Surface as="section" id="observation-guide-panel" className={styles.guidePanel} material="sheetBody" aria-label={activeGuideSection.title}>
+          {activeGuideSection ? <Surface as="section" id="observation-guide-panel" className={styles.guidePanel} material="printedSection" aria-label={activeGuideSection.title}>
             <div className={styles.guidePanelHeading}>
               <h3>{activeGuideSection.title}</h3>
             </div>
-            <GuideContent blocks={activeGuideSection.content} />
+            <GuideContent blocks={activeGuideSection.content} onReference={openGuideSource} />
             {activeGuideSection.id === 'references' ? <ol className={styles.guideSources}>
               {guide.sources.map((source, index) => <li key={source.id} id={`observation-guide-source-${source.id}`} tabIndex={-1}>
                 <p>[{index + 1}] {source.citation}</p>

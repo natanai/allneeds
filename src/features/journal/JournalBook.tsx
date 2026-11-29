@@ -171,7 +171,7 @@ export function JournalBook({ entries, initialEntryId, signedIn, onSave, onRemov
                     </div>
                   </OverlayShell>
                 </div></div>
-                <div className={styles.metaRow}><label id="journal-needs">Needs</label><div onPointerDown={() => setPicker(false)}><NeedCatalogPicker labelId="journal-needs" selectedNeeds={draft.selectedNeeds} onChange={(selectedNeeds) => patch({ selectedNeeds })} presentation="sheet" /></div></div>
+                <div className={styles.metaRow}><label id="journal-needs">Needs</label><div><NeedCatalogPicker onOpen={()=>setPicker(false)} labelId="journal-needs" selectedNeeds={draft.selectedNeeds} onChange={(selectedNeeds) => patch({ selectedNeeds })} presentation="sheet" /></div></div>
                 <div className={styles.metaRow}><label htmlFor="journal-tags">Tags</label><div><Field id="journal-tags" list="journal-tag-suggestions" value={draft.tags} onChange={(event) => patch({ tags: event.target.value })} placeholder="Add tags" aria-description="Separate tags with commas" /></div><datalist id="journal-tag-suggestions">{tags.map((tag) => <option key={tag} value={tag} />)}</datalist></div>
               </div>
               <DisclosureRow title="Date & reflection prompts">

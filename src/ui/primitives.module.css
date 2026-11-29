@@ -296,3 +296,9 @@
 
 .action[aria-expanded='true'] > .disclosureMark::after { content:'−'; }
 .wordLabel[data-label-emphasis='primary'] { outline:1px solid currentColor; outline-offset:-3px; font-weight:700; }
+
+.checkStatusRow { min-width:0; display:flex; align-items:center; flex-wrap:wrap; gap:var(--space-2); min-height:var(--control-min); padding:.48rem .12rem; border-block-start:var(--material-sheet-edge) solid var(--rule); font-size:var(--text-sm); }
+.checkStatusMark { width:1rem;height:1rem;display:grid;place-items:center;flex:none;border:var(--material-sheet-edge) solid currentColor;border-radius:var(--material-key-radius);font-size:var(--text-xs);line-height:1; }
+.checkStatusRow[data-complete='true'] .checkStatusMark {background:var(--positive);color:var(--material-card-ink);}
+.checkStatusLabel {min-width:0;flex:1 1 10ch;display:inline-flex;align-items:center;gap:.1rem;}
+.checkStatusRow small {margin-inline-start:auto;color:var(--secondary);font-size:var(--text-xs);font-weight:700;text-align:end;}

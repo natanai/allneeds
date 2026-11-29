@@ -34,10 +34,9 @@
 
 .editorCard {
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--outline) 12%, transparent);
-  border-radius: var(--radius-2xl);
-  background: color-mix(in srgb, var(--quiet) 72%, transparent);
-  box-shadow: 0 12px 28px color-mix(in srgb, var(--outline) 10%, transparent);
+
+
+
 }
 
 .editorGrid {
@@ -132,7 +131,6 @@
   align-items: center;
   flex-wrap: wrap;
   gap: .3rem .45rem;
-  border-top: 1px solid color-mix(in srgb, var(--outline) 10%, transparent);
 }
 
 .modePrompt {
@@ -234,13 +232,7 @@
   font-weight: 400;
 }
 
-.example > button > span:last-child {
-  transition: transform var(--motion-fast);
-}
 
-.example > button[aria-expanded='true'] > span:last-child {
-  transform: rotate(90deg);
-}
 
 .example > div {
   padding: .2rem .12rem .8rem;
@@ -335,59 +327,14 @@
 .slots {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  border-block: 1px solid color-mix(in srgb, var(--outline) 13%, transparent);
 }
 
-.slot {
-  flex-wrap: wrap;
-  min-height: 46px;
-  padding: .48rem .12rem;
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  color: var(--secondary);
-  font-size: var(--text-sm);
-}
 
-.slot + .slot {
-  border-top: 1px solid color-mix(in srgb, var(--outline) 9%, transparent);
-}
 
-.slot > span:first-child {
-  width: .72rem;
-  height: .72rem;
-  flex: 0 0 auto;
-  border: 2px solid color-mix(in srgb, var(--outline) 38%, transparent);
-  border-radius: 50%;
-}
 
-.slot strong {
-  color: var(--text);
-  font-weight: 650;
-}
 
-.slotLabel {
-  min-width: 0;
-  flex: 1 1 10ch;
-  max-width: calc(100% - .72rem - var(--space-2));
-  display: inline-flex;
-  align-items: center;
-  gap: .1rem;
-}
 
-.slot small {
-  margin-inline-start: auto;
-  color: var(--secondary);
-  font-size: var(--text-xs);
-  font-weight: 700;
-  text-align: end;
-}
 
-.slot[data-complete='true'] > span:first-child {
-  border-color: var(--outline);
-  background: var(--positive);
-  box-shadow: inset 0 0 0 2px var(--quiet);
-}
 
 .example > div {
   display: grid;
@@ -406,8 +353,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
-  border-top: 1px solid color-mix(in srgb, var(--outline) 12%, transparent);
-  background: color-mix(in srgb, var(--action) 13%, var(--quiet));
+
 }
 
 .journalHandoff > span {
@@ -498,7 +444,6 @@
 .guidePanel {
   min-width: 0;
   padding-block: .7rem;
-  border-top: 1px solid color-mix(in srgb, var(--outline) 18%, transparent);
   overflow-wrap: anywhere;
 }
 
@@ -541,8 +486,7 @@
 
 .guideExamples article {
   padding: .65rem;
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--selection) 10%, var(--quiet));
+
 }
 
 .guideExamples p {
@@ -638,10 +582,9 @@
 
   .editorCard {
     overflow: visible;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
+
+
+
   }
 
   .editorGrid {
@@ -722,5 +665,4 @@
   .overview summary strong { font-weight:500; }
 }
 
-:global([data-theme-layout='ruled']) .editorCard { box-shadow: none; }
 :global([data-theme-layout='ruled']) :is(.editorLabel, .slotHeader) { font-family: var(--heading-font); color: var(--quiet-secondary); }

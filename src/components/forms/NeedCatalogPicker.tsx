@@ -10,11 +10,12 @@ type NeedCatalogPickerProps = {
   selectedNeeds: string[];
   onChange: (selectedNeeds: string[]) => void;
   presentation?: 'popover' | 'sheet';
+  onOpen?:()=>void;
 };
 
 const sortedNeeds = [...needs].sort((left, right) => left.title.localeCompare(right.title));
 
-export function NeedCatalogPicker({ labelId, selectedNeeds, onChange, presentation = 'popover' }: NeedCatalogPickerProps) {
+export function NeedCatalogPicker({ labelId, selectedNeeds, onChange, presentation = 'popover', onOpen }: NeedCatalogPickerProps) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const rootRef = useRef<HTMLDivElement>(null);
@@ -102,7 +103,7 @@ export function NeedCatalogPicker({ labelId, selectedNeeds, onChange, presentati
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls={popoverId}
-        onClick={() => setOpen((current) => !current)}
+        onClick={() => {if(!open)onOpen?.();setOpen(!open);}}
       >
         <span className={selectedTitles.length ? styles.value : styles.placeholder}>
           {selectedTitles.length ? selectedTitles.join(', ') : 'Choose needs'}

@@ -185,3 +185,8 @@ export function NumberedGuide({items,className,...props}:Omit<ComponentPropsWith
 export function ExpandAction({children,...props}:ActionProps & {'aria-expanded':boolean}) {
   return <Action {...props}>{children}<span aria-hidden="true" className={styles.disclosureMark}/></Action>;
 }
+
+/** A status check reports detected evidence; it is not a checkbox the user toggles. */
+export function CheckStatusRow({complete,label,description,onHelp}: {complete:boolean;label:string;description:string;onHelp?:()=>void}) {
+  return <div className={styles.checkStatusRow} data-ui-owner="CheckStatusRow" data-ui-role="checkStatus" data-complete={complete} role="listitem"><span className={styles.checkStatusMark} aria-hidden="true">{complete?'✓':''}</span><span className={styles.checkStatusLabel}><strong>{label}</strong>{onHelp?<InfoAction onClick={onHelp} aria-label={`About ${label}`}/>:null}</span><small>{description}</small></div>;
+}
