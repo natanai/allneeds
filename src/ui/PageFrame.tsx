@@ -4,8 +4,8 @@ import { housingKey, type PageKey, type PageMaterial } from '../features/customi
 import { Action, type SurfaceRole } from './primitives';
 import roles from './roles.json';
 
-type PageContext = { material:PageMaterial; pigment:string; housingInk:string; openCustomizer:()=>void };
-const Context=createContext<PageContext>({material:'inherit',pigment:'var(--shortcut-feelings)',housingInk:'var(--palette-text)',openCustomizer:()=>{}});
+type PageContext = { page:PageKey; material:PageMaterial; pigment:string; housingInk:string; openCustomizer:()=>void };
+const Context=createContext<PageContext>({page:'pageNotFound',material:'inherit',pigment:'var(--shortcut-feelings)',housingInk:'var(--palette-text)',openCustomizer:()=>{}});
 export function usePageAppearanceTheme() {
   const [theme,setTheme]=useState(readTheme);
   useEffect(()=>{
@@ -19,7 +19,7 @@ export function usePageAppearanceTheme() {
 }
 export function PageAppearanceProvider({page,theme,openCustomizer,children}:{page:PageKey;theme:ThemeState;openCustomizer:()=>void;children:ReactNode}) {
   const pigment=surfaceColor(housingKey(page),theme.options,theme.values);
-  return <Context.Provider value={{material:theme.options[page],pigment,housingInk:contrastForeground(pigment,theme.values.text),openCustomizer}}>{children}</Context.Provider>;
+  return <Context.Provider value={{page,material:theme.options[page],pigment,housingInk:contrastForeground(pigment,theme.values.text),openCustomizer}}>{children}</Context.Provider>;
 }
 /** Same physical page face, wherever the route actually starts. The immersive
  * check-in uses its actual fixed article instead of framing an invisible ancestor. */
@@ -43,6 +43,6 @@ export function PageFrameBar<T extends 'header'|'footer'|'div' = 'div'>({as, ...
 
 /** The route composition and selected face share one owner. */
 export function PageShell({surface,...props}:ComponentPropsWithRef<'main'> & {surface:'home'|'objects'|'cards'|'reading'}) {
-  const {material}=useContext(Context);
-  return <main {...props} data-ui-owner="PageShell" data-ui-role="pageComposition" data-page-surface={surface} data-page-frame-active={material!=='inherit'?'true':undefined} />;
+  const {page,material}=useContext(Context);
+  return <main {...props} data-ui-owner="PageShell" data-ui-role="pageComposition" data-page-key={page} data-page-surface={surface} data-page-frame-active={material!=='inherit'?'true':undefined} />;
 }

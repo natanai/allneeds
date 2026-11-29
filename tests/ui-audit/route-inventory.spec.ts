@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 import ts from 'typescript';
 import { test, expect } from '../e2e/fixtures';
 import type { Page } from '@playwright/test';
+import { pageAppearance, pageKeyForPath, pageMaterials } from '../../src/features/customizer/pageAppearance';
+import { themePresets } from '../../src/features/customizer/themePresets';
 
 const source=ts.createSourceFile('App.tsx',readFileSync('src/app/App.tsx','utf8'),ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);
 const routes=new Set<string>();
@@ -56,10 +58,17 @@ for(const preset of selected) for(const viewport of sizes) {
     await flush(page);
     await panel.getByRole('button',{name:'Close customizer'}).click();
     const visited=new Set<string>();
+    const templateRoutes=new Map<string,string>();
+    const recipe=themePresets.find(candidate=>candidate.name===preset)!;
     const expectedPreset = async () => expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('nvcApp.theme') ?? '{}').preset ?? 'Default')).toBe(preset);
     await expectedPreset();
     const capture = async (route:string) => {
       await visitRoute(page,route); await expectedPreset(); visited.add(route);
+      const key=pageKeyForPath(route);
+      await expect(page.locator('main')).toHaveAttribute('data-page-key',key);
+      await expect(page.locator('main')).toHaveAttribute('data-page-surface',pageAppearance[key].composition);
+      await expect(page.locator('main [data-ui-owner="PageFrame"]').last()).toHaveAttribute('data-page-material',recipe.options[key]);
+      if(!templateRoutes.has(key))templateRoutes.set(key,route);
     };
     for(const route of routes) {
       await test.step(route,async()=>{await capture(route);
@@ -76,6 +85,29 @@ for(const preset of selected) for(const viewport of sizes) {
       }
       const missing=catalog+'/__ui-audit-missing__';
       await capture(missing);
+    }
+    // Exercise the actual contextual editor for every template and material.
+    // Restore the original recipe between pages; no synthetic CSS injection.
+    for(const route of templateRoutes.values()) {
+      const key=pageKeyForPath(route);
+      await test.step('material choices / '+key,async()=>{
+        await visitRoute(page,route);
+        await nav.getByRole('button',{name:'Customizer',exact:true}).click();
+        const local=panel.getByRole('region',{name:'This page'});
+        const selector=local.getByLabel(pageAppearance[key].label+' material',{exact:true});
+        await expect(selector).toHaveValue(recipe.options[key]);
+        for(const material of Object.keys(pageMaterials)) {
+          await selector.selectOption(material);
+          await expect(page.locator('main [data-ui-owner="PageFrame"]').last()).toHaveAttribute('data-page-material',material);
+          await panel.getByRole('button',{name:'Close customizer'}).click();
+          await flush(page);
+          if(key==='pageCheckIn')await page.screenshot({path:info.outputPath('check-in-'+material+'.png')});
+          await nav.getByRole('button',{name:'Customizer',exact:true}).click();
+        }
+        await panel.getByLabel('Preset',{exact:true}).selectOption(preset);
+        await panel.getByRole('button',{name:'Close customizer'}).click();
+        await expectedPreset();
+      });
     }
     await info.attach('route-coverage',{body:JSON.stringify({preset,viewport,smoke:process.env.ALLNEEDS_UI_AUDIT_SMOKE==='1',routes:[...visited]},null,2),contentType:'application/json'});
   });

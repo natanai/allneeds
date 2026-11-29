@@ -1,22 +1,22 @@
 /** One registry for route-template settings, preset serialization and the two editors.
  * Catalog records deliberately share their detail template's material. */
 export const pageAppearance = {
-  pageHome: { label:'Home', path:'/', doorway:'doorobservation' },
-  pageObservations: { label:'Observations', path:'/observations', doorway:'doorobservation' },
-  pageCheckIn: { label:'Check-in', path:'/alexithymia-support', doorway:'doorfeeling' },
-  pageFeelings: { label:'Feelings', path:'/feelings', doorway:'doorfeeling' },
-  pageFeelingDetail: { label:'Feeling details', path:'/feelings/:slug', doorway:'doorfeeling' },
-  pageBodyCues: { label:'Body cues', path:'/feelings/body-cues', doorway:'doorfeeling' },
-  pageEmotionsWheel: { label:'Emotions wheel', path:'/feelings/emotions-wheel', doorway:'doorfeeling' },
-  pageNeeds: { label:'Needs', path:'/needs', doorway:'doorneed' },
-  pageNeedDetail: { label:'Need details', path:'/needs/:slug', doorway:'doorneed' },
-  pageFauxFeelings: { label:'Faux feelings', path:'/faux-feelings', doorway:'doorfeeling' },
-  pageFauxFeelingDetail: { label:'Faux feeling details', path:'/faux-feelings/:slug', doorway:'doorfeeling' },
-  pageInventory: { label:'Inventory', path:'/inventory', doorway:'doorneed' },
-  pageHistory: { label:'History / Journal', path:'/inventory/journal', doorway:'doorfeeling' },
-  pageFeed: { label:'Shared strategies', path:'/feed', doorway:'doorneed' },
-  pageDesignLab: { label:'Need magnet audit', path:'/design-lab/need-magnets', doorway:'doorneed' },
-  pageNotFound: { label:'Not found', path:'*', doorway:'doorobservation' },
+  pageHome: { composition:'home', label:'Home', path:'/', doorway:'doorobservation' },
+  pageObservations: { composition:'reading', label:'Observations', path:'/observations', doorway:'doorobservation' },
+  pageCheckIn: { composition:'reading', label:'Check-in', path:'/alexithymia-support', doorway:'doorfeeling' },
+  pageFeelings: { composition:'objects', label:'Feelings', path:'/feelings', doorway:'doorfeeling' },
+  pageFeelingDetail: { composition:'objects', label:'Feeling details', path:'/feelings/:slug', doorway:'doorfeeling' },
+  pageBodyCues: { composition:'reading', label:'Body cues', path:'/feelings/body-cues', doorway:'doorfeeling' },
+  pageEmotionsWheel: { composition:'reading', label:'Emotions wheel', path:'/feelings/emotions-wheel', doorway:'doorfeeling' },
+  pageNeeds: { composition:'objects', label:'Needs', path:'/needs', doorway:'doorneed' },
+  pageNeedDetail: { composition:'objects', label:'Need details', path:'/needs/:slug', doorway:'doorneed' },
+  pageFauxFeelings: { composition:'objects', label:'Faux feelings', path:'/faux-feelings', doorway:'doorfeeling' },
+  pageFauxFeelingDetail: { composition:'objects', label:'Faux feeling details', path:'/faux-feelings/:slug', doorway:'doorfeeling' },
+  pageInventory: { composition:'cards', label:'Inventory', path:'/inventory', doorway:'doorneed' },
+  pageHistory: { composition:'reading', label:'History / Journal', path:'/inventory/journal', doorway:'doorfeeling' },
+  pageFeed: { composition:'cards', label:'Shared strategies', path:'/feed', doorway:'doorneed' },
+  pageDesignLab: { composition:'reading', label:'Need magnet audit', path:'/design-lab/need-magnets', doorway:'doorneed' },
+  pageNotFound: { composition:'reading', label:'Not found', path:'*', doorway:'doorobservation' },
 } as const;
 export type PageKey = keyof typeof pageAppearance;
 export type PageHousingKey = `${PageKey}Housing`;
