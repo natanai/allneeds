@@ -557,6 +557,25 @@ export function MagnetBoard({
         });
       }
     });
+    // Spacing tokens can change without changing any measured object dimensions.
+    // Observe only the two home packing values, not unrelated theme edits.
+    const homeSpacing = () => {
+      const current = boardRef.current;
+      if (!current) return '';
+      const style = getComputedStyle(current);
+      return style.getPropertyValue('--shortcut-gap') + '/' + style.getPropertyValue('--shortcut-label-gap');
+    };
+    let lastSpacing = homeSpacing();
+    const themeObserver = variant === 'home' ? new MutationObserver(() => {
+      const next = homeSpacing();
+      if (next === lastSpacing) return;
+      lastSpacing = next;
+      if (!resizeFrame) resizeFrame = requestAnimationFrame(() => {
+        resizeFrame = 0;
+        run();
+      });
+    }) : null;
+    themeObserver?.observe(document.documentElement, { attributes: true });
     if (boardRef.current) observer.observe(boardRef.current);
     elementsRef.current.forEach((element) => observer.observe(element, { box: 'border-box' }));
     if (controlFocusRef.current && !magnetsRef.current.has(controlFocusRef.current)) controlFocusRef.current = null;
@@ -565,6 +584,7 @@ export function MagnetBoard({
       cancelled = true;
       cancelAnimationFrame(resizeFrame);
       observer.disconnect();
+      themeObserver?.disconnect();
     };
   }, [layout, playMode, variant]);
 
@@ -983,6 +1003,7 @@ export function MagnetBoard({
         motionDirtyRef.current = true;
       }
     }
+    if (cancelled) itemsRef.current.find(item => item.id === drag.id)?.home?.onDrag();
     if (drag.moved) {
       suppressClickUntilRef.current.set(drag.id, performance.now() + CLICK_SUPPRESSION_MS);
     }

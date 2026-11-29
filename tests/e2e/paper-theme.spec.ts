@@ -245,3 +245,24 @@ test('home objects are independent, never activate on drag and reset on return',
   await expect(board).toHaveAttribute('data-ready', 'true');
   expect(await position('home-caption-feelings')).toEqual(initial);
 });
+
+test('empty home surface can push a word magnet with the shared solver', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const board = page.getByLabel('Home shortcuts', { exact: true });
+  await expect(board).toHaveAttribute('data-ready', 'true');
+  const caption = board.locator('[data-magnet-id="home-caption-feelings"]');
+  await caption.scrollIntoViewIfNeeded();
+  const surface = (await board.boundingBox())!;
+  const target = (await caption.boundingBox())!;
+  const y = () => caption.evaluate(el => Number.parseFloat((el as HTMLElement).style.getPropertyValue('--magnet-y')));
+  const initial = await y();
+  const x = target.x + target.width / 2;
+  await page.mouse.move(x, surface.y + surface.height - 5);
+  await page.mouse.down();
+  await expect(board).toHaveAttribute('data-pushing', 'true');
+  await page.mouse.move(x, target.y + target.height + 3, { steps: 10 });
+  await expect.poll(async () => Math.abs(await y() - initial)).toBeGreaterThan(1);
+  await page.mouse.up();
+  await expect(page).toHaveURL(/\/$/);
+});
