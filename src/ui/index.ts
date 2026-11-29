@@ -15,3 +15,5 @@ export { InstrumentChoice } from './InstrumentChoice';
 export { SwitchControl, PhysicsToggle } from '../components/magnets/PhysicsToggle';
 
 export { CueRating } from './CueRating';
+
+export { PageFrame, PageCustomizerAction } from './PageFrame';

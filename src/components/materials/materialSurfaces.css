@@ -134,3 +134,41 @@ html:not([data-theme-surfaces='panels']) [data-material-actions='words'] :is(but
 html:not([data-theme-surfaces='panels']) [data-material-role='word'][data-ui-intent='attention']:not([aria-pressed='true'],[aria-selected='true'],[aria-checked='true']) { --material-control-ink:var(--material-attention-ink); background:var(--attention); color:var(--material-control-ink); }
 html:not([data-theme-surfaces='panels']) [data-material-role='word'][data-ui-selection-tone='action']:is([aria-pressed='true'],[aria-selected='true'],[aria-checked='true']) { --material-control-ink:var(--material-action-ink); background:var(--action); color:var(--material-control-ink); }
 html:not([data-theme-surfaces='panels']) [data-material-role='word'][data-ui-selection-tone='positive']:is([aria-pressed='true'],[aria-selected='true'],[aria-checked='true']) { --material-control-ink:var(--material-card-ink); background:var(--positive); color:var(--material-control-ink); }
+
+/* PageFrame is a composition choice, not a page-specific skin. Every route
+ * consumes the same physical stock, optics and typography as other objects. */
+html [data-page-frame-active='true'] {
+  background:transparent; border-color:transparent; box-shadow:none;
+}
+html [data-page-material='paper'] {
+  background:var(--surface-raised); background-image:var(--paper-grain);
+  color:var(--material-paper-ink); --text:var(--material-paper-ink); --secondary:var(--material-paper-secondary);
+  --rule:color-mix(in srgb,var(--material-paper-ink) 25%,transparent);
+  border:var(--material-sheet-edge) solid var(--outline);
+  border-radius:var(--material-sheet-radius); box-shadow:var(--material-sheet-shadow);
+}
+html [data-page-material='device'] {
+  --text:var(--material-field-ink); --secondary:var(--material-field-ink);
+  --rule:color-mix(in srgb,var(--material-field-ink) 25%,transparent);
+  color:var(--material-field-ink);
+  border:clamp(4px,1.2vw,12px) solid transparent;
+  border-radius:var(--material-card-radius);
+  background:linear-gradient(var(--shortcut-insert),var(--shortcut-insert)) padding-box,
+    linear-gradient(165deg,color-mix(in srgb,white var(--shortcut-sheen),transparent),transparent 24%) border-box,
+    linear-gradient(var(--page-housing-pigment),var(--page-housing-pigment)) border-box;
+  box-shadow:var(--material-card-shadow),var(--material-recess-shadow);
+}
+html [data-page-material='board'] {
+  --text:var(--board-foreground); --secondary:var(--board-foreground);
+  background:var(--board-background); color:var(--board-foreground);
+  border:var(--board-border-width) solid var(--board-outline); border-radius:var(--material-card-radius); box-shadow:var(--board-edge);
+}
+html [data-page-material='canvas'] {
+  background:transparent; border-color:transparent; box-shadow:none; color:var(--text);
+}
+/* Non-immersive page-stage wrappers need breathing room; article workflows
+ * already provide their own content geometry. */
+html div[data-page-material]:is([data-page-material='paper'],[data-page-material='device'],[data-page-material='board']) { padding:var(--material-object-gap); }
+@media (max-width:640px) {
+  html article[data-page-material='device'] { border-radius:0; }
+}

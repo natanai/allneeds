@@ -1,16 +1,18 @@
 import { useId, useState } from 'react';
-import { Action, ActionSample, Field, HexField, IntensitySlider, SelectField, Surface, RadioChoice, Readout, Notice, DisclosureTrigger } from '../../ui';
+import { Action, ActionSample, Field, IntensitySlider, SelectField, Surface, RadioChoice, Readout, Notice, DisclosureTrigger } from '../../ui';
 
-import { appearanceChoices, appearanceColors, appearanceRanges, controlGroups, isColor, isRange, letteringTargets, shortcutTargets, type AppearanceKey, type AppearanceOptions, type RangeKey } from './appearanceOptions';
-import { normalizeHex } from './colorDrag';
-import { ColorSwatch } from './ColorSwatch';
+import { appearanceChoices, appearanceRanges, controlGroups, isColor, isRange, letteringTargets, shortcutTargets, type AppearanceKey, type AppearanceOptions, type RangeKey } from './appearanceOptions';
+import { AppearanceColorField } from './AppearanceColorField';
+import { PageAppearancePicker } from './PageAppearanceFields';
+import type { PageKey } from './pageAppearance';
 import { ShortcutVisual, shortcutDestinations, type ShortcutDestination } from '../../components/materials/ShortcutVisual';
 import { useShortcutPress } from '../../components/materials/useShortcutPress';
 import { PreservedShortcutSample } from '../../components/materials/PreservedShortcutLayout';
-import { surfaceColor, type ThemeValues } from './customizerSettings';
+import { type ThemeValues } from './customizerSettings';
 import styles from './CustomizerPanel.module.css';
 
 type Props = {
+  currentPage: PageKey;
   options: AppearanceOptions;
   values: ThemeValues;
   savedNames: string[];
@@ -53,7 +55,8 @@ type TextTarget = keyof typeof letteringTargets;
 const sections = Object.keys(controlGroups) as Section[];
 const textTargets = Object.keys(letteringTargets) as TextTarget[];
 
-export function AdvancedAppearance({ options, values, savedNames, onChange, onSave }: Props) {
+export function AdvancedAppearance({ currentPage, options, values, savedNames, onChange, onSave }: Props) {
+  const [page, setPage] = useState(currentPage);
   const [section, setSection] = useState<Section>('Board');
   const [textTarget, setTextTarget] = useState<TextTarget>('Words');
   const [shortcutTarget, setShortcutTarget] = useState<keyof typeof shortcutTargets>('Housing');
@@ -78,29 +81,7 @@ export function AdvancedAppearance({ options, values, savedNames, onChange, onSa
         </div>
       </div>;
     }
-    if (isColor(key)) {
-      const [label, sources] = appearanceColors[key];
-      const hex = surfaceColor(key, options, values);
-      const source = options[key];
-      return <div key={key} className={styles.optionRow}>
-        <label htmlFor={`source-${key}`}>{label}</label>
-        <span className={styles.colorSource}>
-          <ColorSwatch label={`${label} picker`} value={hex} onChange={value => onChange(key, value)} onCancel={() => onChange(key, source)} />
-          <SelectField id={`source-${key}`} aria-label={`${label} source`} value={source.startsWith('#') ? 'custom' : source}
-            onChange={event => onChange(key, event.target.value === 'custom' ? hex : event.target.value)}>
-            {Object.entries(sources).map(([value, text]) => <option key={value} value={value}>{text}</option>)}
-            <option value="custom">Custom color</option>
-          </SelectField>
-          {source.startsWith('#') && <HexField key={source} className={styles.surfaceHex} aria-label={`${label} hex`} maxLength={7} defaultValue={source}
-            onBlur={event => {
-              const next = normalizeHex(event.target.value);
-              if (next) onChange(key, next);
-              else event.target.value = source;
-            }}
-            onKeyDown={event => { if (event.key === 'Enter') event.currentTarget.blur(); }} />}
-        </span>
-      </div>;
-    }
+    if (isColor(key)) return <AppearanceColorField key={key} setting={key} options={options} values={values} onChange={onChange} />;
     const [label, choices] = appearanceChoices[key];
     if (Object.keys(choices).length < 4) return <SmallChoicePicker key={key} label={label} options={choices} value={options[key]} onChange={value => onChange(key, value)} />;
     return <label key={key} className={styles.optionRow}>
@@ -122,7 +103,7 @@ export function AdvancedAppearance({ options, values, savedNames, onChange, onSa
         <Surface material="cardstock">Strategy card</Surface>
         <Surface material="instrument"><Surface material="readout">1 of 7</Surface><Action material="key" aria-label="Preview key">START</Action></Surface>
       </div>}
-      {section === 'Doorways' ? <>
+      {section === 'Pages' ? <PageAppearancePicker page={page} onPageChange={setPage} options={options} values={values} onChange={onChange} /> : section === 'Doorways' ? <>
         <div className={styles.shortcutSample}>
           {shortcutDestinations.map(destination => options.doorcomposition === 'preserved'
             ? <PreservedShortcutSample key={destination.to} destination={destination} />

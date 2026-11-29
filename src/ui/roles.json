@@ -41,7 +41,8 @@
     "src/components/overlays/OverlayShell.tsx": "dialog behavior",
     "src/components/disclosure/DisclosureRow.tsx": "disclosure behavior",
     "src/ui/InstrumentChoice.tsx": "instrument activation using the shared home device face",
-    "src/ui/CueRating.tsx": "CueRating"
+    "src/ui/CueRating.tsx": "CueRating",
+    "src/ui/PageFrame.tsx": "route material face and immersive customizer launcher"
   },
   "paintOwners": [
     "src/components/materials/materialSurfaces.css",

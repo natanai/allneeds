@@ -6,6 +6,8 @@ import pulse from '../../public/icons/feature-feelings.svg?inline';
 import { MagnetBoard } from '../components/magnets/MagnetBoard';
 import type { MagnetBoardItem } from '../components/magnets/MagnetBoard';
 import { CustomizerPanel } from '../features/customizer/CustomizerPanel';
+import { pageKeyForPath } from '../features/customizer/pageAppearance';
+import { PageAppearanceProvider, PageFrame, usePageAppearanceTheme } from '../ui/PageFrame';
 import { ProfileReview } from '../features/account/ProfileReview';
 import { JournalAutoBackup } from '../features/account/JournalAutoBackup';
 import { useProfileReview } from '../features/account/blueskyAccount';
@@ -157,6 +159,8 @@ function AppShellContent() {
   const { pathname, search } = useLocation();
   const suspendedCheckIn = checkInResumeState(useCheckInReturnContext());
   const presentation = routePresentation(pathname, search);
+  const pageKey = pageKeyForPath(pathname);
+  const pageTheme = usePageAppearanceTheme();
   const wheelRoute = pathname === '/feelings/emotions-wheel';
   const fullBleedMobile = pathname === '/observations'
     || pathname === '/inventory'
@@ -420,13 +424,16 @@ function AppShellContent() {
         id="main-content"
         data-enamel-surface={pathname === '/' ? 'home' : 'page'}
         data-page-surface={routeMaterialSurface(pathname)}
+        data-page-frame-active={pageTheme.options[pageKey] !== 'inherit' ? 'true' : undefined}
         className={`${styles.main} ${pathname === '/' ? styles.homeMain : ''} ${fullBleedMobile ? styles.fullBleedMobile : ''} ${journalMobile ? styles.journalMobile : ''}`}
         tabIndex={-1}
         aria-label={presentation.label}
       >
-        <div key={pathname} className={`${styles.pageStage} ${pathname === '/alexithymia-support' ? styles.checkInStage : ''}`}>
-          <Outlet />
-        </div>
+        <PageAppearanceProvider page={pageKey} theme={pageTheme} openCustomizer={openCustomizer}>
+          <PageFrame key={pathname} unframed={pageKey === 'pageCheckIn'} className={`${styles.pageStage} ${pathname === '/alexithymia-support' ? styles.checkInStage : ''}`}>
+            <Outlet />
+          </PageFrame>
+        </PageAppearanceProvider>
       </main>
 
       <button
@@ -458,7 +465,7 @@ function AppShellContent() {
         onClose={closeMenu}
         onOpenCustomizer={openCustomizer}
       />
-      {customizerOpen ? <CustomizerPanel onClose={() => setCustomizerOpen(false)} /> : null}
+      {customizerOpen ? <CustomizerPanel page={pageKey} onClose={() => setCustomizerOpen(false)} /> : null}
       <UxDiagnostics />
       <ProfileReview />
     </div>

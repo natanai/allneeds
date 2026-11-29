@@ -18,6 +18,8 @@ import {
 } from './customizerSettings';
 import { AdvancedAppearance } from './AdvancedAppearance';
 import { readAppearanceOptions, type AppearanceKey } from './appearanceOptions';
+import { pageAppearance, type PageKey } from './pageAppearance';
+import { PageAppearanceFields } from './PageAppearanceFields';
 import { normalizeHex } from './colorDrag';
 import { ColorSwatch } from './ColorSwatch';
 import { resolveThemePresetName, themePresets } from './themePresets';
@@ -30,7 +32,7 @@ const navLabels: Array<[NavItemId, string]> = [
   ['bodyCues', 'Body cues'], ['journalDashboard', 'History'],
 ];
 
-type CustomizerPanelProps = { onClose: () => void };
+type CustomizerPanelProps = { onClose: () => void; page: PageKey };
 
 type TiltPermissionState = {
   available: boolean;
@@ -216,7 +218,7 @@ function ResetIcon() {
   );
 }
 
-export function CustomizerPanel({ onClose }: CustomizerPanelProps) {
+export function CustomizerPanel({ onClose, page }: CustomizerPanelProps) {
   const [initial] = useState(readTheme);
   const [values, setValues] = useState<ThemeValues>(initial.values);
   const [roundness, setRoundness] = useState(initial.roundness);
@@ -362,6 +364,10 @@ export function CustomizerPanel({ onClose }: CustomizerPanelProps) {
       </header>
 
       <div className={styles.scrollBody} data-customizer-scroll-body>
+        <section className={styles.compactSection} aria-label="This page">
+          <div className={styles.sectionHeader}><h2>This page · {pageAppearance[page].label}</h2></div>
+          <PageAppearanceFields page={page} options={options} values={values} onChange={updateOption} />
+        </section>
         <section className={styles.settingsGroup} aria-label="Appearance">
           <label className={styles.settingsRow}>
             <span className={styles.rowIcon}><PresetIcon /></span>
@@ -418,7 +424,7 @@ export function CustomizerPanel({ onClose }: CustomizerPanelProps) {
           </div>
         </section>
 
-        <AdvancedAppearance values={values} savedNames={savedPresets.map(item => item.name)} options={options} onChange={updateOption} onSave={savePreset} />
+        <AdvancedAppearance currentPage={page} values={values} savedNames={savedPresets.map(item => item.name)} options={options} onChange={updateOption} onSave={savePreset} />
 
         <section className={styles.compactSection} aria-labelledby="device-title">
           <div className={styles.sectionHeader}>

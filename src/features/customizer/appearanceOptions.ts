@@ -1,6 +1,8 @@
 import { normalizeHex } from './colorDrag';
+import { pageAppearance, pageKeys, pageMaterialChoices, pageMaterialDefaults, pageHousingDefaults, housingKey, type PageHousingKey } from './pageAppearance';
 
 const choices = {
+  ...pageMaterialChoices,
   canvas: ['Page background', { solid: 'Solid canvas', wash: 'Color wash', enamel: 'Dark enamel' }],
   mount: ['Home panel', { board: 'Magnet board', sheet: 'Reading sheet', canvas: 'Open desktop' }],
   doorcomposition: ['Shortcut composition', { preserved: 'Original layout', modular: 'Customizable instruments' }],
@@ -77,7 +79,10 @@ const paletteSources = {
   primary: 'Primary', quiet: 'Quiet', text: 'Text', secondary: 'Secondary',
   action: 'Action', positive: 'Strategies', attention: 'Attention', selection: 'Selection', outline: 'Outline',
 } as const;
+const pageHousingSources = { doorway: 'Matching doorway', ...paletteSources } as const;
+const pageHousingChoices = Object.fromEntries(pageKeys.map(key=>[housingKey(key),[pageAppearance[key].label+' housing color',pageHousingSources]])) as Record<PageHousingKey, readonly [string, typeof pageHousingSources]>;
 const colors = {
+  ...pageHousingChoices,
   desktop: ['Canvas color', { auto: 'Page background color', ...paletteSources }],
   caption: ['Title bar color', { none: 'No title bars', ...paletteSources }],
   field: ['Field color', { auto: 'Original field color', paper: 'Reading paper', white: 'White', ...paletteSources }],
@@ -99,7 +104,7 @@ export type ChoiceKey = keyof typeof choices;
 export type RangeKey = keyof typeof ranges;
 export type ColorKey = keyof typeof colors;
 export type AppearanceKey = ChoiceKey | RangeKey | ColorKey;
-export type SurfaceColor = keyof typeof paletteSources | 'paper' | 'palette' | 'white' | 'auto' | 'none' | `#${string}`;
+export type SurfaceColor = keyof typeof paletteSources | 'paper' | 'palette' | 'white' | 'auto' | 'none' | 'doorway' | `#${string}`;
 export type AppearanceOptions = { [K in ChoiceKey]: keyof (typeof choices)[K][1] }
   & Record<RangeKey, number> & Record<ColorKey, SurfaceColor>;
 export const choiceKeys = Object.keys(choices) as ChoiceKey[];
@@ -111,6 +116,7 @@ export function isRange(key: AppearanceKey): key is RangeKey { return key in ran
 export function isColor(key: AppearanceKey): key is ColorKey { return key in colors; }
 
 export const controlGroups = {
+  Pages: pageKeys.flatMap(key=>[key,housingKey(key)]),
   Board: ['board', 'sheen', 'relief', 'tint', 'switch'],
   Paper: ['canvas', 'desktop', 'paperTone', 'grain', 'edges', 'depth'],
   Materials: ['doorgap', 'doorrelief', 'doorsheen', 'doorthick', 'doorshadow', 'doorsoft', 'doorscreenrelief', 'doorinsert', 'doorbutton', 'doorbuttonink', 'doorkeydepth', 'doorpress', 'doormotion'],
@@ -170,6 +176,7 @@ export const moldedShortcutOptions = {
 } as const satisfies ShortcutSettings;
 
 export const classicOptions: AppearanceOptions = {
+  ...pageMaterialDefaults, ...pageHousingDefaults,
   ...framedShortcutOptions,
   desktop: 'auto', caption: 'none', field: 'auto', bevel: 0, focus: 'default', dock: 'off', bodytype: 'reading',
   canvas: 'wash', board: 'paper', sheen: 0, relief: 0, tint: 7, mount: 'sheet',
@@ -185,7 +192,7 @@ export const oldPaperOptions: AppearanceOptions = {
   titles: 'natural', track: 0, weight: 400, navweight: 400, chrome: 'quiet', feelingInk: 100, needInk: 68, accent: 20, blur: 0,
 };
 export const previousMoldedOptions: AppearanceOptions = { ...oldPaperOptions, ...moldedShortcutOptions };
-export const paperOptions: AppearanceOptions = { ...previousMoldedOptions, surfaces: 'adaptive', depth: previousMoldedOptions.doorshadow };
+export const paperOptions: AppearanceOptions = { ...previousMoldedOptions, surfaces: 'adaptive', pageCheckIn: 'device', depth: previousMoldedOptions.doorshadow };
 export const refrigeratorOptions: AppearanceOptions = {
   ...classicOptions, canvas: 'enamel', board: 'primary', sheen: -8, relief: 68, tint: 2.5, paperTone: 100, grain: 42,
   edges: 1, depth: 45, switch: 'enamel', saturation: 0, backing: 92, type: 'mono', navtype: 'mono',
@@ -253,6 +260,8 @@ export function readAppearanceOptions(raw: unknown, defaults: AppearanceOptions 
     const [, min, max, , step] = ranges[key];
     result[key] = Math.max(min, Math.min(max, Math.round(value / step) * step));
   }
+  // The physical activity recipe gains its matching device when loading a pre-page-settings theme.
+  if (!Object.hasOwn(data,'pageCheckIn') && data.surfaces === 'adaptive') result.pageCheckIn = 'device';
   // Original panels keep their independent historic shadow settings. A
   // physical recipe has just one shadow strength; canonicalize the obsolete
   // panel amount so presets can still be reproduced exactly from visible controls.

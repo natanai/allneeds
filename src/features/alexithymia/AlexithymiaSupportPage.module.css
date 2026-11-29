@@ -985,3 +985,12 @@ button[aria-pressed='true'] > .choiceCheck { visibility: visible; }
 :global([data-theme-steps='list']) .entryJourney li > div { display: flex; align-items: baseline; flex-wrap: wrap; gap: .1rem .55rem; }
 :global([data-theme-steps='list']) .entryJourney small { margin: 0; }
 :global([data-theme-layout='ruled']) :is(.eyebrow, .sectionLabel, .regionPickerLabel, .regionEyebrow) { font-family: var(--heading-font); color: var(--quiet-secondary); }
+
+/* Only the immersive header needs another launcher for the same + popup. */
+@media (max-width:640px) {
+  .appBar:has([data-page-customizer]) { grid-template-columns:44px minmax(0,1fr) repeat(3,44px); }
+}
+@media (max-width:370px) {
+  .appBar:has([data-page-customizer]) { grid-template-columns:40px minmax(0,1fr) repeat(3,40px); }
+  .appBar:has([data-page-customizer]) .appBarTitle { flex-wrap:wrap; }
+}

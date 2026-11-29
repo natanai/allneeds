@@ -3,6 +3,7 @@ import { bevelProperties, boardLayers, shadowProperties, shortcutMaterialPropert
 import { builtInPresetNames, classicTheme, defaultTheme, paperPreset, refreshedPreset, type SavedThemePreset, type ThemeValues } from './themePresets';
 export { builtInPresetNames, classicTheme, defaultTheme, paperPreset, type SavedThemePreset, type ThemeValues } from './themePresets';
 import { normalizeHex } from './colorDrag';
+import { pageAppearance, pageForHousingKey } from './pageAppearance';
 import refrigeratorTheme from './refrigeratorTheme.json' with { type: 'json' };
 
 export const THEME_KEY = 'nvcApp.theme';
@@ -262,6 +263,10 @@ function readableOpacity(base: string, ink: string, overlay: string, amount: num
 
 export function surfaceColor(key: ColorKey, settings: AppearanceOptions, values: ThemeValues) {
   const source = settings[key];
+  if (source === 'doorway') {
+    const page = pageForHousingKey(key);
+    return page ? surfaceColor(pageAppearance[page].doorway, settings, values) : values.primary;
+  }
   if (source.startsWith('#')) return source;
   if (source === 'none') return values.primary;
   if (source === 'auto' && key === 'doormark') return values.text;

@@ -1,4 +1,4 @@
-import { Action, ActionLink, SearchField, StepProgress, Notice, Surface, DisclosureTrigger, ReferenceLink, WritingField, InstrumentChoice } from '../../ui';
+import { Action, ActionLink, SearchField, StepProgress, Notice, Surface, DisclosureTrigger, ReferenceLink, WritingField, InstrumentChoice, PageFrame, PageCustomizerAction } from '../../ui';
 import { type MouseEvent, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 
@@ -609,7 +609,7 @@ export function AlexithymiaSupportPage() {
   if (entryVisible) {
     const hasDraft = draft.stage > 0;
     return (
-      <article className={styles.entry} aria-labelledby="alexithymia-title">
+      <PageFrame as="article" className={styles.entry} aria-labelledby="alexithymia-title">
         <div className={styles.entryMain}>
           <header>
             <p className={styles.eyebrow}>{ALEXITHYMIA_SUPPORT_LABEL}</p>
@@ -649,7 +649,7 @@ export function AlexithymiaSupportPage() {
           <p className={styles.helperLink}><ReferenceLink href="#matching-explanation" aria-haspopup="dialog" onClick={(event) => { event.preventDefault(); setSheet('matching'); }}>How matching works</ReferenceLink></p>
         </SupportSheet>
         <MatchingSheet open={sheet === 'matching'} onClose={() => setSheet(null)} />
-      </article>
+      </PageFrame>
     );
   }
 
@@ -664,7 +664,7 @@ export function AlexithymiaSupportPage() {
   ) : null;
 
   return (
-    <Surface as="article" material="paper" ref={pageRef} className={mobileWords ? `${styles.page} ${styles.wordsPage}` : styles.page} aria-label={`${ALEXITHYMIA_SUPPORT_LABEL}: ${stageTitle}`}>
+    <PageFrame as="article" fallbackMaterial="paper" ref={pageRef} className={mobileWords ? `${styles.page} ${styles.wordsPage}` : styles.page} aria-label={`${ALEXITHYMIA_SUPPORT_LABEL}: ${stageTitle}`}>
       <header className={styles.appBar}>
         <Action type="button" material="key" size="icon" className={styles.iconButton} aria-label="Back" onClick={() => {
           if (draft.stage <= 1) void navigate('/alexithymia-support', { state: null });
@@ -676,6 +676,7 @@ export function AlexithymiaSupportPage() {
           <StepProgress labels={stageSteps.map(step => step.label)} step={draft.stage} label={`${draft.stage} of ${CHECK_IN_STAGE_COUNT}, ${stageTitle}`} />
         </div>
         <Action type="button" material="key" size="icon" className={styles.iconButton} aria-label="About this check-in" onClick={() => setSheet('info')}><InfoIcon /></Action>
+        {compactViewport && <PageCustomizerAction className={styles.iconButton} />}
         <Action type="button" material="key" size="icon" className={styles.iconButton} aria-label="Close check-in" onClick={() => openReference('/feelings')}><CloseIcon /></Action>
       </header>
 
@@ -1089,6 +1090,6 @@ export function AlexithymiaSupportPage() {
           <Action type="button" intent="primary" className={styles.primaryButton} onClick={() => buildSentence(true)}>Replace with this draft</Action>
         </div>
       </SupportSheet>
-    </Surface>
+    </PageFrame>
   );
 }
