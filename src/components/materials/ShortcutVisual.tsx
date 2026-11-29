@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import eye from '../../../public/icons/feature-observation-eye.svg?inline';
 import pulse from '../../../public/icons/feature-feelings.svg?inline';
 import sprout from '../../../public/icons/feature-needs.svg?inline';
@@ -10,21 +10,28 @@ export const shortcutDestinations = [
   { to: '/needs', label: 'Needs', tone: 'needs', icon: sprout },
 ] as const;
 export type ShortcutDestination = typeof shortcutDestinations[number];
+type DeviceTone = ShortcutDestination['tone'];
 
 /** One visual composition for every silhouette, preset, and the Customizer sample.
  * The wrapping link/button owns all interaction and the accessible label. */
-export function ShortcutFace({ destination }: { destination: ShortcutDestination }) {
+export function DeviceFace({ tone, iconUrl, symbol }: { tone: DeviceTone; iconUrl?: string; symbol?: ReactNode }) {
   return (
-    <span aria-hidden="true" data-shortcut-face="" className={`${styles.housing} ${styles[destination.tone]}`}>
+    <span aria-hidden="true" data-shortcut-face="" className={`${styles.housing} ${styles[tone]}`}>
       <span className={styles.inset} data-shortcut-art="">
-        <span className={styles.icon} style={{ '--shortcut-icon': `url("${destination.icon}")` } as CSSProperties} />
+        {iconUrl ? <span className={styles.icon} style={{ '--shortcut-icon': `url("${iconUrl}")` } as CSSProperties} /> : <span className={styles.symbol}>{symbol}</span>}
       </span>
       <span className={styles.key} data-shortcut-key="">START</span>
     </span>
   );
 }
+export function ShortcutFace({ destination }: { destination: ShortcutDestination }) {
+  return <DeviceFace tone={destination.tone} iconUrl={destination.icon} />;
+}
+export function DeviceCaption({ children }: { children: ReactNode }) {
+  return <span className={styles.caption} data-shortcut-caption="">{children}</span>;
+}
 export function ShortcutCaption({ destination }: { destination: ShortcutDestination }) {
-  return <span className={styles.caption} data-shortcut-caption="">{destination.label}</span>;
+  return <DeviceCaption>{destination.label}</DeviceCaption>;
 }
 export function ShortcutVisual({ destination }: { destination: ShortcutDestination }) {
   return <><ShortcutFace destination={destination} /><ShortcutCaption destination={destination} /></>;

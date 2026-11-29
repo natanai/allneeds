@@ -1,6 +1,7 @@
 import { createElement, type ComponentPropsWithRef } from 'react';
 import { Link, type LinkProps } from 'react-router';
 import roles from './roles.json';
+import styles from './primitives.module.css';
 
 export type SurfaceRole = keyof typeof roles.surface;
 export type ActionRole = keyof typeof roles.action;
@@ -13,9 +14,9 @@ type SurfaceProps<T extends SurfaceTag> = Omit<ComponentPropsWithRef<T>, 'as' | 
 export function Surface<T extends SurfaceTag = 'div'>({ as, material, ...props }: SurfaceProps<T>) {
   return createElement(as ?? 'div', { ...props, 'data-material-role': roles.surface[material], 'data-ui-owner': 'Surface', 'data-ui-role': material });
 }
-type ActionProps = ComponentPropsWithRef<'button'> & { material?: ActionRole; intent?: 'primary' | 'ordinary' };
-export function Action({ material = 'word', intent = 'ordinary', type = 'button', ...props }: ActionProps) {
-  return <button {...props} type={type} data-material-role={roles.action[material]} data-ui-owner="Action" data-ui-role={material} data-ui-intent={intent} />;
+type ActionProps = ComponentPropsWithRef<'button'> & { material?: ActionRole; intent?: 'primary' | 'ordinary'; size?: 'normal' | 'icon' };
+export function Action({ material = 'word', intent = 'ordinary', size = 'normal', type = 'button', className, ...props }: ActionProps) {
+  return <button {...props} className={[styles.action,className].filter(Boolean).join(' ')} type={type} data-ui-size={size} data-material-role={roles.action[material]} data-ui-owner="Action" data-ui-role={material} data-ui-intent={intent} />;
 }
 export function ActionLink({ material = 'word', ...props }: LinkProps & { material?: ActionRole }) {
   return <Link {...props} data-material-role={roles.action[material]} data-ui-owner="ActionLink" data-ui-role={material} />;
@@ -24,8 +25,8 @@ type FieldProps<T extends 'input' | 'textarea' | 'select'> = ComponentPropsWithR
 export function Field({ material = 'recess', ...props }: FieldProps<'input'>) {
   return <input {...props} data-material-role={roles.field[material]} data-ui-owner="Field" data-ui-role={material} />;
 }
-export function WritingField({ material = 'writing', ...props }: FieldProps<'textarea'>) {
-  return <textarea {...props} data-material-role={roles.field[material]} data-ui-owner="WritingField" data-ui-role={material} />;
+export function WritingField({ material = 'writing', className, ...props }: FieldProps<'textarea'>) {
+  return <textarea {...props} className={[styles.writing,className].filter(Boolean).join(' ')} data-material-role={roles.field[material]} data-ui-owner="WritingField" data-ui-role={material} />;
 }
 export function SelectField({ material = 'recess', ...props }: FieldProps<'select'>) {
   return <select {...props} data-material-role={roles.field[material]} data-ui-owner="SelectField" data-ui-role={material} />;

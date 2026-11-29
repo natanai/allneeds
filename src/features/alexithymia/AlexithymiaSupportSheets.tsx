@@ -1,4 +1,4 @@
-import { Action, SelectField } from '../../ui/primitives';
+import { Action, Field, SelectField, Surface } from '../../ui';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 
@@ -129,13 +129,13 @@ export function BodyClueSheet({
         </div>
       </div>
       <div className={styles.sheetFooterSplit}>
-        {selectedCount ? <button type="button" className={styles.textButton} onClick={() => { setAreaFilter('all'); onClear(); }}>Clear body clues</button>
-          : <button type="button" className={styles.textButton} onClick={() => { setAreaFilter('all'); onNothingClear(); }}>Nothing clear in my body</button>}
+        {selectedCount ? <Action type="button" className={styles.textButton} onClick={() => { setAreaFilter('all'); onClear(); }}>Clear body clues</Action>
+          : <Action type="button" className={styles.textButton} onClick={() => { setAreaFilter('all'); onNothingClear(); }}>Nothing clear in my body</Action>}
         <Action type="button" intent="primary" className={styles.primaryButton} onClick={close}>Done</Action>
       </div>
       <details className={styles.separateTool}><summary>Separate Body Cues tool</summary>
         <p>The full tool also compares possible emotion words. You can bring your selections back to this check-in.</p>
-        <button type="button" className={styles.helpButton} onClick={onOpenFull}>Open Body Cues</button>
+        <Action type="button" className={styles.helpButton} onClick={onOpenFull}>Open Body Cues</Action>
       </details>
     </SupportSheet>
   );
@@ -203,13 +203,13 @@ function ShapeScale({
       </div>
       <p className={styles.scaleSelection} aria-live="polite">{value === undefined ? 'No rating selected' : selectedPosition < 0 ? 'Previous rating retained' : `Selected: ${selectedPosition + 1} of 5`}</p>
       <div id={`alex-shape-endpoints-${dimension}`} className={styles.shapeEndpoints}><span>{low}</span>{' '}<span>{high}</span></div>
-      <button
+      <Action
         type="button"
         className={styles.notSureButton}
         onClick={() => onChange(undefined)}
       >
         Not sure
-      </button>
+      </Action>
     </fieldset>
   );
 }
@@ -360,10 +360,10 @@ export function CandidateSheet({
               />
             </section>
           ) : null}
-          {!previewOnly ? <div className={styles.decisionButtons} data-material-controls="words" role="group" aria-label={`Does ${term.label} fit?`}>
-            {term.role !== 'feeling' ? <button type="button" aria-pressed={decision === 'fits'} onClick={() => decideAndClose('fits')}><span className={styles.choiceCheck} aria-hidden="true">✓</span>Fits</button> : null}
-            <button type="button" aria-pressed={decision === 'maybe'} onClick={() => decideAndClose('maybe')}><span className={styles.choiceCheck} aria-hidden="true">✓</span>Maybe</button>
-            <button type="button" aria-pressed={decision === 'not-this-time'} onClick={() => decideAndClose('not-this-time')}><span className={styles.choiceCheck} aria-hidden="true">✓</span>Not this time</button>
+          {!previewOnly ? <div className={styles.decisionButtons} role="group" aria-label={`Does ${term.label} fit?`}>
+            {term.role !== 'feeling' ? <Action type="button" aria-pressed={decision === 'fits'} onClick={() => decideAndClose('fits')}><span className={styles.choiceCheck} aria-hidden="true">✓</span>Fits</Action> : null}
+            <Action type="button" aria-pressed={decision === 'maybe'} onClick={() => decideAndClose('maybe')}><span className={styles.choiceCheck} aria-hidden="true">✓</span>Maybe</Action>
+            <Action type="button" aria-pressed={decision === 'not-this-time'} onClick={() => decideAndClose('not-this-time')}><span className={styles.choiceCheck} aria-hidden="true">✓</span>Not this time</Action>
           </div> : null}
 
           {!previewOnly && term.role !== 'faux-feeling' && term.candidate ? (
@@ -447,13 +447,13 @@ export function NeedCatalogSheet({
     <SupportSheet open={open} title="What matters to you here?" titleId="alex-needs-sheet-title" onClose={onClose} wide fillHeight
       footer={<div className={styles.needPickerActions}>
         <p className={styles.selectedCount} aria-live="polite">{selected.length} {selected.length === 1 ? 'Need' : 'Needs'} selected</p>
-        {selected.length ? <button type="button" className={styles.pickerClear} aria-label="Clear selected Needs" onClick={onClear}>Clear</button> : null}
+        {selected.length ? <Action type="button" className={styles.pickerClear} aria-label="Clear selected Needs" onClick={onClear}>Clear</Action> : null}
         <Action type="button" intent="primary" className={styles.primaryButton} onClick={onClose}>Done</Action>
       </div>}
       toolbar={<label className={styles.sheetSearch}>
         <span className="visually-hidden">Search all needs</span>
         <SearchIcon />
-        <input
+        <Field
           type="search"
           value={query}
           placeholder="Search all needs"

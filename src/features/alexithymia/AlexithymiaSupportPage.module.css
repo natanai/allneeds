@@ -140,7 +140,6 @@
 
 .entryAsideIcon svg,
 .iconButton svg,
-.clueIcon svg,
 .wordSearch svg,
 .sheetSearch svg,
 .composerActions svg {
@@ -166,48 +165,7 @@
   text-underline-offset: .18rem;
 }
 
-.primaryButton,
-.textButton,
-.smallAction,
-.buildButton,
-.customWordButton,
-.notSureButton {
-  min-height: var(--control-min);
-  padding: .62rem .88rem;
-  border: 1.5px solid var(--outline);
-  border-radius: var(--radius-lg);
-  color: var(--text);
-  font: 800 var(--text-xs) / 1.1 var(--font-display);
-  cursor: pointer;
-  box-shadow: var(--shadow-small);
-}
-
-.primaryButton { background: var(--action); }
-.textButton,
-.smallAction,
-.notSureButton { background: color-mix(in srgb, var(--quiet) 38%, var(--surface-raised) 62%); }
-
-.primaryButton:disabled,
-.textButton:disabled,
-.composerActions button:disabled {
-  opacity: .42;
-  cursor: not-allowed;
-  box-shadow: none;
-}
-
-.iconButton {
-  width: var(--control-min);
-  height: var(--control-min);
-  padding: calc(var(--control-min) * .22);
-  display: inline-grid;
-  place-items: center;
-  flex: 0 0 auto;
-  border: 1px solid color-mix(in srgb, var(--outline) 42%, transparent);
-  border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--surface-raised) 92%, var(--quiet) 8%);
-  color: var(--text);
-  cursor: pointer;
-}
+.smallAction { flex:0 0 auto; }
 
 .page {
   display: grid;
@@ -370,28 +328,9 @@
 }
 
 .observationField textarea,
-.composer textarea {
-  width: 100%;
-  min-height: 9rem;
-  padding: .82rem .88rem;
-  resize: vertical;
-  border: 1.5px solid color-mix(in srgb, var(--outline) 62%, transparent);
-  border-radius: var(--radius-xl);
-  outline: none;
-  background: color-mix(in srgb, var(--surface-raised) 95%, var(--selection) 5%);
-  color: var(--text);
-  font: inherit;
-  font-size: var(--text-base);
-  line-height: 1.48;
-  box-shadow: inset 0 2px 0 color-mix(in srgb, var(--outline) 7%, transparent);
-}
-
-.observationField textarea:focus,
-.composer textarea:focus,
-.wordSearch:focus-within,
-.sheetSearch:focus-within {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--selection) 42%, transparent);
+.composer textarea { min-height:9rem; }
+.wordSearch:focus-within, .sheetSearch:focus-within {
+  outline:2px solid currentColor; outline-offset:2px;
 }
 
 .detectedTerms,
@@ -509,53 +448,16 @@
 
 .stickyActions .textButton {
   margin-right: auto;
-  border-color: transparent;
-  box-shadow: none;
 }
 
 .stickyActions > button { min-width: 0; padding-inline: .5rem; }
 
 .clueCards {
-  display: grid;
-  gap: var(--space-2);
+  display:grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap:var(--material-object-gap);
+  align-items:start;
 }
-
-.clueCards > button {
-  min-height: 68px;
-  padding: .68rem .72rem;
-  display: grid;
-  grid-template-columns: 40px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--space-2);
-  border: 1px solid color-mix(in srgb, var(--outline) 30%, transparent);
-  border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--surface-raised) 90%, var(--selection) 10%);
-  color: var(--text);
-  text-align: left;
-  cursor: pointer;
-  box-shadow: var(--shadow-small);
-}
-
-.clueCards > button:nth-child(2) {
-  margin: 0;
-  background: color-mix(in srgb, var(--surface-raised) 92%, var(--positive) 8%);
-}
-
-.clueCards strong,
-.clueCards small { display: block; }
-.clueCards strong { font: 800 var(--text-sm) / 1.1 var(--font-display); }
-.clueCards small { margin-top: .2rem; color: var(--secondary); font-size: var(--text-xs); line-height: 1.3; }
-
-.clueIcon {
-  width: var(--control-min);
-  height: var(--control-min);
-  padding: .48rem;
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--primary) 10%, var(--surface-raised) 90%);
-  color: var(--primary);
-}
-
-.cardArrow { color: var(--primary); font: 700 1.35rem / 1 var(--font-display); }
 
 .noClueMessage,
 .emptyMessage,
@@ -687,7 +589,7 @@
 .needPickerActions { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto var(--control-min); align-items: center; column-gap: var(--space-2); }
 .needPickerActions .selectedCount { margin: 0; }
 .needPickerActions .primaryButton { grid-column: 2; grid-row: 1 / span 2; }
-.needPickerActions .pickerClear { justify-self: start; }
+.needPickerActions .pickerClear { justify-self:start; }
 .pickerClear { min-height: var(--control-min); padding: .25rem; border: 0; background: transparent; color: var(--text); font: inherit; font-size: var(--text-xs); text-decoration: underline; text-underline-offset: .15em; cursor: pointer; }
 
 .partialWords {
@@ -697,11 +599,7 @@
 
 .partialWords header { display: grid; gap: var(--space-1); }
 
-.customWordButton,
-.buildButton {
-  justify-self: start;
-  background: var(--positive);
-}
+.customWordButton, .buildButton { justify-self:start; }
 
 .selectionSection,
 .composer {
@@ -728,27 +626,9 @@
   line-height: 1.35;
 }
 
-.smallAction {
-  min-height: var(--control-min);
-  padding: .42rem .58rem;
-  flex: 0 0 auto;
-  box-shadow: none;
-}
+.smallAction { flex:0 0 auto; }
 
-.editChoiceButton {
-  min-height: var(--control-min);
-  padding: .3rem 0;
-  flex: 0 0 auto;
-  align-self: flex-end;
-  border: 0;
-  background: transparent;
-  color: var(--primary);
-  font: inherit;
-  font-size: var(--text-xs);
-  text-decoration: underline;
-  text-underline-offset: .18rem;
-  cursor: pointer;
-}
+.editChoiceButton { flex:0 0 auto; align-self:flex-end; }
 
 .noWordSelection { justify-self: start; }
 
@@ -967,7 +847,7 @@
 .shapeEndpoints { display: flex; justify-content: space-between; gap: var(--space-4); color: var(--secondary); font-size: var(--text-xs); line-height: 1.2; }
 .shapeEndpoints span:last-child { text-align: right; }
 
-.notSureButton { min-height: var(--control-min); margin-top: .4rem; padding-block: .36rem; border-width: 1px; box-shadow: none; font-size: var(--text-xs); }
+.notSureButton { margin-top:.4rem; }
 
 .termHeading { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
 .termHeading > strong { color: var(--primary); font: 800 var(--text-sm) / 1 var(--font-display); }
@@ -1161,8 +1041,6 @@ button[aria-pressed='true'] > .choiceCheck { visibility: visible; }
   }
 
   .clueCards { gap: var(--space-2); }
-  .clueCards > button,
-  .clueCards > button:nth-child(2) { min-height: 64px; }
   .clueTray,
   .wordTray { padding: .6rem; }
 
@@ -1230,7 +1108,7 @@ button[aria-pressed='true'] > .choiceCheck { visibility: visible; }
 .bodyViewActions { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin-block: var(--space-2); }
 .bodyViewActions > span { color: var(--secondary); font-size: var(--text-xs); }
 .bodyAreaContent { min-width: 0; display: grid; gap: var(--space-4); }
-.helpButton { padding: 0; min-height: var(--control-min); border: 0; background: transparent; color: var(--primary); text-align: left; text-decoration: underline; font: inherit; font-weight: 750; cursor: pointer; }
+.helpButton { justify-self:start; text-align:start; }
 .separateTool { margin-top: var(--space-3); border-top: 1px solid color-mix(in srgb, var(--outline) 18%, transparent); font-size: var(--text-xs); color: var(--secondary); }
 .separateTool > summary { min-height: var(--control-min); display: flex; align-items: center; cursor: pointer; text-decoration: underline; }
 .notice, .returnNotice {

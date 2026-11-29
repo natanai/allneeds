@@ -1,5 +1,5 @@
 import { fauxFeelingsBySlug, feelingsBySlug, needsBySlug } from '../data/catalog';
-import { ALEXITHYMIA_SUPPORT_LABEL } from '../data/productLanguage';
+import { ALEXITHYMIA_SUPPORT_LABEL, PRODUCT_NAME } from '../data/productLanguage';
 
 export type RoutePresentation = {
   label: string;
@@ -85,7 +85,7 @@ export function routePresentation(pathname: string, search = ''): RoutePresentat
   const label = labelForRoute(normalizedPathname(pathname), search);
   return {
     label,
-    documentTitle: label === 'Home' ? 'allneeds.app' : `${label} • allneeds.app`,
+    documentTitle: label === 'Home' ? PRODUCT_NAME : `${label} • ${PRODUCT_NAME}`,
   };
 }
 

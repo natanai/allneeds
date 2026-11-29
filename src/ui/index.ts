@@ -11,3 +11,4 @@ export { CatalogToolbar } from '../components/forms/CatalogToolbar';
 export { ShuffleButton } from '../components/forms/ShuffleButton';
 export { OverlayShell } from '../components/overlays/OverlayShell';
 export { DisclosureRow } from '../components/disclosure/DisclosureRow';
+export { InstrumentChoice } from './InstrumentChoice';

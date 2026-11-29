@@ -36,7 +36,8 @@
     "src/components/forms/CatalogToolbar.tsx": "catalog tools",
     "src/components/forms/NeedCatalogPicker.tsx": "need chooser",
     "src/components/overlays/OverlayShell.tsx": "dialog behavior",
-    "src/components/disclosure/DisclosureRow.tsx": "disclosure behavior"
+    "src/components/disclosure/DisclosureRow.tsx": "disclosure behavior",
+    "src/ui/InstrumentChoice.tsx": "instrument activation using the shared home device face"
   },
   "paintOwners": [
     "src/components/materials/materialSurfaces.css",
@@ -57,7 +58,8 @@
     "src/components/forms/CatalogToolbar.module.css",
     "src/components/forms/NeedCatalogPicker.module.css",
     "src/components/overlays/OverlayShell.module.css",
-    "src/components/disclosure/DisclosureRow.module.css"
+    "src/components/disclosure/DisclosureRow.module.css",
+    "src/ui/primitives.module.css"
   ],
   "reviewedExceptions": []
 }

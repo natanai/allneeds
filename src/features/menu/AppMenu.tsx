@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from '../../data/productLanguage';
 import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent, MouseEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
@@ -309,18 +310,18 @@ export function AppMenu({
         data-material-role="paper"
         role="dialog"
         aria-modal="true"
-        aria-label="allneeds.app menu"
+        aria-label={`${PRODUCT_NAME} menu`}
         tabIndex={-1}
       >
         {view === 'root' ? (
           <div className={styles.view} data-menu-root onKeyDown={moveCommandFocus}>
-            <span className={styles.menuRail} aria-hidden="true" translate="no">allneeds.app</span>
+            <span className={styles.menuRail} aria-hidden="true" translate="no">{PRODUCT_NAME}</span>
             <header className={styles.header} data-window-caption>
-              <div><p className={`${styles.eyebrow} ${styles.brand}`} translate="no">allneeds.app</p><h2>Menu</h2></div>
+              <div><p className={`${styles.eyebrow} ${styles.brand}`} translate="no">{PRODUCT_NAME}</p><h2>Menu</h2></div>
               <button type="button" className={styles.close} data-material-role="key" onClick={onClose} aria-label="Close menu" data-dialog-initial-focus>×</button>
             </header>
 
-            <nav aria-label="allneeds.app menu">
+            <nav aria-label={`${PRODUCT_NAME} menu`}>
               <section className={styles.section} aria-labelledby="menu-explore">
                 <h3 id="menu-explore">Explore</h3>
                 <MenuLink to="/" label="Home" pathname={pathname} onClose={onClose} />
