@@ -17,3 +17,8 @@ describe('canonical UI inventory',()=>{
     expect(rules[1].paint.map(r=>r.property)).toEqual(['background','border']);
   });
 });
+
+it('includes direct router links and dynamic element construction in the audit',()=>{
+  const source='import { Link as RouterLink } from "react-router"; const X=()=> <RouterLink to="/x">x</RouterLink>; const Y=()=>createElement("button",{});';
+  expect(scanJsx('src/features/Page.tsx',source,registry).map(n=>n.classification)).toEqual(['unowned-control','dynamic-element-review']);
+});

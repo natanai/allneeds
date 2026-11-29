@@ -12,3 +12,5 @@ This branch does not publish. The runtime source is `src/ui/roles.json` and `src
 - Use a single final squash merge only after strict audit, full behavioral tests, rendered state/preset review, and actual user approval.
 
 No broad visual or structural exception has been preapproved. Existing preserved layouts and specialist internals need explicit review at their true scope. Existing design contract remains a record of intent; the executable renderer and audit enforce its implementation.
+
+Audit builds additionally annotate native JSX elements and forwarded primitive calls with exact source locations; ordinary builds have no debug annotations. Runtime evidence includes body-level portal content. The source report also inventories boot HTML and inline boot CSS, direct router links and dynamic createElement calls. The initial report measured 2,197 JSX sites and 2,317 CSS rules with 1,463 review candidates; the expanded scanner may report more debt rather than implying a regression. The source inventory and 422 unit tests passed on the initial implementation.

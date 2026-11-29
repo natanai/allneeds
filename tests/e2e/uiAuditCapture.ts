@@ -1,5 +1,6 @@
 import type { Page, TestInfo } from '@playwright/test';
-import { writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { dirname } from 'node:path';
 
 type Entry = Record<string, unknown>;
 type Snapshot = { route: string; preset: string; viewport: string; elements: Entry[] };
@@ -16,14 +17,14 @@ export async function attachUiAudit(page: Page, info: TestInfo) {
     type AuditWindow = Window & { __recordUiAudit?: (snapshot: unknown) => Promise<void>; __flushUiAudit?: () => Promise<void> };
     const win = window as AuditWindow;
     const collect = async () => {
-      const root = document.querySelector('#root');
+      const root = document.body;
       if (!root || document.documentElement.dataset.appState !== 'ready') return;
       const elements = new Map<string, Record<string, unknown>>();
       for (const el of root.querySelectorAll('*')) {
         const style = getComputedStyle(el);
         const visible = !!el.getClientRects().length && style.visibility !== 'hidden' && style.display !== 'none';
         const entry = {
-          tag: el.localName, owner: el.getAttribute('data-ui-owner'), material: el.getAttribute('data-material-role'),
+          tag: el.localName, source: el.getAttribute('data-ui-source'), callsite: el.getAttribute('data-ui-callsite'), owner: el.getAttribute('data-ui-owner'), material: el.getAttribute('data-material-role'),
           group: el.getAttribute('data-material-controls'), role: el.getAttribute('role'),
           classes: [...el.classList].sort().join(' '),
           selected: el.getAttribute('aria-selected') ?? el.getAttribute('aria-pressed') ?? el.getAttribute('aria-checked'),
@@ -46,6 +47,7 @@ export async function attachUiAudit(page: Page, info: TestInfo) {
   });
   return async () => {
     if (!page.isClosed()) await page.evaluate(async()=>{await (window as Window & {__flushUiAudit?:()=>Promise<void>}).__flushUiAudit?.();}).catch(()=>{});
+    await mkdir(dirname(info.outputPath('ui-audit.json')), { recursive: true });
     await writeFile(info.outputPath('ui-audit.json'),JSON.stringify({test:info.titlePath,snapshots:[...snapshots.values()]},null,2)+'\n');
   };
 }

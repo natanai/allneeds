@@ -1,7 +1,8 @@
 /// <reference types="vitest/config" />
 
 import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { relative, resolve } from 'node:path';
+import ts from 'typescript';
 
 import react from '@vitejs/plugin-react';
 import { buildSync } from 'esbuild';
@@ -300,8 +301,52 @@ function savedThemePrepaintPlugin(): Plugin {
   };
 }
 
+/** Audit-only source tracing: ordinary builds emit no trace attributes. */
+function uiAuditSourcePlugin(): Plugin {
+  return {
+    name: 'canonical-ui-source-trace',
+    enforce: 'pre',
+    transform(code,id) {
+      if (process.env.ALLNEEDS_UI_AUDIT !== '1' || !id.endsWith('.tsx')) return null;
+      const path = relative(process.cwd(), id).replaceAll('\\','/');
+      if (!path.startsWith('src/')) return null;
+      const source = ts.createSourceFile(path,code,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);
+      const forwarding = new Set<string>();
+      for (const statement of source.statements) {
+        if (!ts.isImportDeclaration(statement) || !ts.isStringLiteral(statement.moduleSpecifier)) continue;
+        const spec = statement.moduleSpecifier.text;
+        const names = statement.importClause?.namedBindings;
+        if (!names || !ts.isNamedImports(names)) continue;
+        for (const name of names.elements) {
+          const original=name.propertyName?.text??name.name.text;
+          if ((/\/ui(?:\/primitives)?$/.test(spec) && ['Action','ActionLink','Surface','Field','SelectField','WritingField','ActionGroup'].includes(original))
+            || (spec==='react-router' && ['Link','NavLink'].includes(original))) forwarding.add(name.name.text);
+        }
+      }
+      const insertions: {pos:number; text:string}[]=[];
+      function visit(node:ts.Node) {
+        if (ts.isJsxOpeningElement(node)||ts.isJsxSelfClosingElement(node)) {
+          const tag=node.tagName.getText(source);
+          const native=/^[a-z]/.test(tag)&&!tag.includes('.');
+          if(native||forwarding.has(tag)) {
+            const loc=source.getLineAndCharacterOfPosition(node.getStart(source));
+            const attr=native?'data-ui-source':'data-ui-callsite';
+            insertions.push({pos:node.attributes.end,text:' '+attr+'="'+path+':'+(loc.line+1)+':'+(loc.character+1)+'"'});
+          }
+        }
+        ts.forEachChild(node,visit);
+      }
+      visit(source);
+      if(!insertions.length) return null;
+      let result=code;
+      for(const insertion of insertions.sort((a,b)=>b.pos-a.pos)) result=result.slice(0,insertion.pos)+insertion.text+result.slice(insertion.pos);
+      return {code:result,map:null};
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [runtimeCatalogPlugin(), savedThemePrepaintPlugin(), react()],
+  plugins: [runtimeCatalogPlugin(), savedThemePrepaintPlugin(), uiAuditSourcePlugin(), react()],
   base: process.env.VITE_BASE_PATH || '/',
   server: {
     proxy: {

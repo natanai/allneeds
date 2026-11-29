@@ -52,11 +52,12 @@ export function scanJsx(path, content, registry, files = new Set()) {
       const attrs = attrMap(node.attributes, source);
       const imported = imports.get(tag.split('.')[0]);
       const native = /^[a-z]/.test(tag) && !tag.includes('.');
-      const interactive = controls.has(tag) || interactiveRoles.has(unquote(attrs.role)) || Object.keys(attrs).some(key => /^on(?:Click|Pointer|Mouse|Touch|Key|Drag|Drop|Change|Input)/.test(key));
+      const routerControl = imported?.target === 'react-router' && ['Link','NavLink'].includes(imported.name);
+      const interactive = routerControl || controls.has(tag) || interactiveRoles.has(unquote(attrs.role)) || Object.keys(attrs).some(key => /^on(?:Click|Pointer|Mouse|Touch|Key|Drag|Drop|Change|Input)/.test(key));
       const directMarker = Object.keys(attrs).some(key => /^data-(?:material-role|material-controls|material-actions|ui-owner|ui-role)$/.test(key));
       const inline = attrs.style !== undefined;
       const owner = api.has(imported?.target) || shared.has(imported?.target) ? imported.target : shared.has(path) ? path : null;
-      const classification = !native ? (owner ? 'shared-call' : 'expand-component')
+      const classification = !native ? (owner ? 'shared-call' : routerControl ? 'unowned-control' : directMarker ? 'raw-material-marker' : 'expand-component')
         : owner ? 'owner-internal'
         : interactive ? 'unowned-control'
         : directMarker ? 'raw-material-marker'
@@ -64,7 +65,11 @@ export function scanJsx(path, content, registry, files = new Set()) {
         : 'content-or-layout';
       nodes.push({path,...location(source,node.getStart(source)),tag,classification,owner,imported:imported?.target??null,material:attrs.material??attrs['data-material-role']??null,
         role:attrs.role??null,classes:attrs.className??null,inlineStyle:attrs.style??null,spread:node.attributes.properties.some(ts.isJsxSpreadAttribute),
-        attributes:Object.keys(attrs),interactive,directMarker});
+        attributes:Object.keys(attrs),interactive,directMarker,visualAttributes:Object.fromEntries(Object.entries(attrs).filter(([name])=>['fill','stroke','color','opacity','width','height','strokeWidth'].includes(name)))});
+    }
+    if (ts.isCallExpression(node) && /^(?:React\.)?createElement$/.test(node.expression.getText(source))) {
+      nodes.push({path,...location(source,node.getStart(source)),tag:'createElement('+ (node.arguments[0]?.getText(source)??'?') +')',
+        classification:shared.has(path)?'owner-internal':'dynamic-element-review',owner:shared.has(path)?path:null,material:null,classes:null,attributes:[],interactive:false,directMarker:false});
     }
     ts.forEachChild(node,visit);
   }
@@ -90,12 +95,15 @@ export function scanCss(path, content, registry) {
   }
   return result;
 }
-const debtKinds = new Set(['unowned-control','raw-material-marker','inline-style-review','local-paint-review']);
+const debtKinds = new Set(['unowned-control','raw-material-marker','inline-style-review','local-paint-review','dynamic-element-review']);
 export function runAudit({strict=false,output='test-results/ui-audit/source.json'}={}) {
   const registry=JSON.parse(readFileSync('src/ui/roles.json','utf8'));
   const paths=walk('src').filter(p=>!/\.(?:test|spec)\./.test(p));
   const files=new Set(paths);
   const markup=paths.filter(p=>p.endsWith('.tsx')).flatMap(path=>scanJsx(path,readFileSync(path,'utf8'),registry,files));
+  const bootHtml=readFileSync('index.html','utf8');
+  const bootMarkup=[...bootHtml.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'').matchAll(/<([a-z][\w-]*)\b([^<>]*)>/gi)].map(m=>({tag:m[1],attributes:m[2],classification:'boot-markup-review'}));
+  const bootCss=[...bootHtml.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].flatMap(m=>scanCss('index.html',m[1],registry));
   const css=paths.filter(p=>p.endsWith('.css')).flatMap(path=>scanCss(path,readFileSync(path,'utf8'),registry));
   // Each exception is a narrow, explicitly reviewed occurrence, never a file
   // whitelist. An obsolete exception is itself a failure, not a free pass.
@@ -110,7 +118,7 @@ export function runAudit({strict=false,output='test-results/ui-audit/source.json
   const unknownOwners=[...Object.keys(registry.sharedOwners),...registry.paintOwners].filter(p=>!existsSync(p));
   const summary={files:paths.filter(p=>/\.(tsx|css)$/.test(p)).length,jsx:markup.length,cssRules:css.length,open:open.length,staleExceptions:stale.length,missingOwners:unknownOwners.length,byKind:{},byFile:{}};
   for(const r of open) {summary.byKind[r.classification]=(summary.byKind[r.classification]??0)+1;summary.byFile[r.path]=(summary.byFile[r.path]??0)+1;}
-  const report={summary,markup,css,open:open.map(r=>({...r,key:key(r)})),staleExceptions:stale,unknownOwners};
+  const report={summary,markup,css,bootMarkup,bootCss,open:open.map(r=>({...r,key:key(r)})),staleExceptions:stale,unknownOwners};
   mkdirSync(dirname(output),{recursive:true});writeFileSync(output,JSON.stringify(report,null,2)+'\n');
   console.log(JSON.stringify(summary,null,2));
   console.log('Complete source inventory: '+output);
