@@ -46,7 +46,7 @@ export function createOwnerResolver(program,registry) {
   };
 }
 export function scanJsx(path, content, registry, files = new Set(), analysis) {
-  const source = analysis?.source ?? ts.createSourceFile(path, content, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const source = analysis?.source ?? ts.createSourceFile(path, content, ts.ScriptTarget.Latest, true, path.endsWith('.tsx')?ts.ScriptKind.TSX:ts.ScriptKind.TS);
   const imports = new Map();
   const nodes = [];
   const shared = new Set(Object.keys(registry.sharedOwners));
@@ -81,6 +81,7 @@ export function scanJsx(path, content, registry, files = new Set(), analysis) {
         : inline ? 'inline-style-review'
         : 'content-or-layout';
       const additionalFindings=[];
+      if(!shared.has(path)&&node.attributes.properties.some(ts.isJsxSpreadAttribute))additionalFindings.push('spread-prop-review');
       // Shared callsites must not bypass the renderer through forwarded style or markers.
       if(!shared.has(path) && classification!=='inline-style-review' && inline) additionalFindings.push('inline-style-review');
       if(!shared.has(path) && classification!=='raw-material-marker' && directMarker) additionalFindings.push('raw-material-marker');
@@ -90,9 +91,21 @@ export function scanJsx(path, content, registry, files = new Set(), analysis) {
         role:attrs.role??null,classes:attrs.className??null,inlineStyle:attrs.style??null,spread:node.attributes.properties.some(ts.isJsxSpreadAttribute),
         attributes:Object.keys(attrs),interactive,directMarker,visualAttributes:Object.fromEntries(Object.entries(attrs).filter(([name])=>['fill','stroke','color','opacity','width','height','strokeWidth','fillOpacity','strokeOpacity','strokeDasharray','fontFamily','fontSize','fontWeight','textDecoration','filter','mask'].includes(name)))});
     }
-    if (ts.isCallExpression(node) && /^(?:React\.)?createElement$/.test(node.expression.getText(source))) {
-      nodes.push({path,...location(source,node.getStart(source)),tag:'createElement('+ (node.arguments[0]?.getText(source)??'?') +')',
-        classification:shared.has(path)?'owner-internal':'dynamic-element-review',owner:shared.has(path)?path:null,material:null,classes:null,attributes:[],interactive:false,directMarker:false});
+    // Imperative DOM paths are part of the UI too, including non-JSX .ts files.
+    if (ts.isCallExpression(node)) {
+      const name=node.expression.getText(source);
+      const imported=imports.get(name);
+      const reactElement=/^(?:React\.)?createElement$/.test(name)||(imported?.target==='react'&&imported.name==='createElement');
+      const domElement=/\.(?:createElement|createElementNS|insertAdjacentHTML|appendChild|replaceChildren)$/.test(name)&&!reactElement;
+      const attributeMutation=/\.(?:setAttribute|setAttributeNS|removeAttribute|removeAttributeNS)$/.test(name)&&node.arguments.some(arg=>ts.isStringLiteral(arg)&&/^(?:style|class|fill|stroke|color|opacity|data-(?:material-|ui-))/.test(arg.text));
+      const styleMutation=/\.style\.(?:setProperty|removeProperty)$/.test(name);
+      const role=reactElement?'dynamic-element-review':domElement?'imperative-dom-review':attributeMutation||styleMutation?'imperative-paint-review':null;
+      if(role)nodes.push({path,...location(source,node.getStart(source)),tag:name,classification:reactElement&&shared.has(path)?'owner-internal':role,owner:shared.has(path)?path:null,material:null,classes:null,attributes:[],interactive:false,directMarker:false,expression:node.getText(source)});
+    }
+    if(ts.isBinaryExpression(node)&&node.operatorToken.kind===ts.SyntaxKind.EqualsToken){
+      const target=node.left.getText(source);
+      if(/\.(?:innerHTML|outerHTML|className)$|\.style(?:\.|\[)/.test(target))
+        nodes.push({path,...location(source,node.getStart(source)),tag:target,classification:/\.(?:innerHTML|outerHTML)$/.test(target)?'imperative-dom-review':'imperative-paint-review',owner:shared.has(path)?path:null,material:null,classes:null,attributes:[],interactive:false,directMarker:false,expression:node.getText(source)});
     }
     ts.forEachChild(node,visit);
   }
@@ -120,19 +133,19 @@ export function scanCss(path,content,registry,lineOffset=0) {
     // Shared code is not exempt from review. Record literal colors even
     // inside a token or material recipe; their legitimacy must be justified.
     // Geometry numbers and currentColor are not a separate palette.
-    const literalColors=[...paint,...localVariables].filter(d=>/(?:#[0-9a-f]{3,8}\b|\b(?:rgb|rgba|hsl|hsla|oklch|oklab|lab|lch|hwb)\(|(?:^|[\s,(])(?:black|white|red|blue|green|yellow|orange|purple|gray|grey|pink|cyan|magenta|navy|teal|brown)(?=$|[\s,)])/i.test(d.value));
+    const literalColors=[...paint,...localVariables].filter(d=>/(?:#[0-9a-f]{3,8}\b|\b(?:rgb|rgba|hsl|hsla|oklch|oklab|lab|lch|hwb)\(|(?:^|[\s,(])(?:black|white|red|blue|green|yellow|orange|purple|gray|grey|pink|cyan|magenta|navy|teal|brown)(?=$|[\s,)]))/i.test(d.value));
     const additionalFindings=registered&&literalColors.length?['shared-literal-review']:[];
     result.push({path,line:(node.source?.start?.line??1)+lineOffset,selector,context,declarations,paint,geometry,localVariables,literalColors,additionalFindings,
       classification:registered?'shared-paint-owner':paint.length||localVariables.length?'local-paint-review':geometry.length?'local-geometry-review':'other-css'});
   });
   return result;
 }
-const debtKinds = new Set(['unowned-control','raw-material-marker','inline-style-review','local-paint-review','dynamic-element-review','presentation-attribute-review','shared-literal-review']);
+const debtKinds = new Set(['unowned-control','raw-material-marker','inline-style-review','local-paint-review','dynamic-element-review','presentation-attribute-review','shared-literal-review','spread-prop-review','imperative-dom-review','imperative-paint-review']);
 export function runAudit({strict=false,output='test-results/ui-audit/source.json'}={}) {
   const registry=JSON.parse(readFileSync('src/ui/roles.json','utf8'));
   const paths=walk('src').filter(p=>!/\.(?:test|spec)\./.test(p));
   const files=new Set(paths);
-  const jsxPaths=paths.filter(p=>p.endsWith('.tsx'));
+  const jsxPaths=paths.filter(p=>/\.tsx?$/.test(p)&&!p.endsWith('.d.ts'));
   const program=ts.createProgram(jsxPaths,{target:ts.ScriptTarget.ESNext,module:ts.ModuleKind.ESNext,moduleResolution:ts.ModuleResolutionKind.Bundler,jsx:ts.JsxEmit.ReactJSX,resolveJsonModule:true,skipLibCheck:true,noEmit:true});
   const resolveOwner=createOwnerResolver(program,registry);
   const markup=jsxPaths.flatMap(path=>scanJsx(path,readFileSync(path,'utf8'),registry,files,{source:program.getSourceFile(path),resolveOwner}));
@@ -142,7 +155,7 @@ export function runAudit({strict=false,output='test-results/ui-audit/source.json
   const css=paths.filter(p=>p.endsWith('.css')).flatMap(path=>scanCss(path,readFileSync(path,'utf8'),registry));
   // Each exception is a narrow, explicitly reviewed occurrence, never a file
   // whitelist. An obsolete exception is itself a failure, not a free pass.
-  const key=r=>r.path+'|'+(r.tag??r.selector)+'|'+r.classification+'|'+createHash('sha256').update(JSON.stringify({classes:r.classes,material:r.material,attributes:r.attributes,inlineStyle:r.inlineStyle,visualAttributes:r.visualAttributes,context:r.context,declarations:r.declarations?.map(({property,value,important})=>({property,value,important}))})).digest('hex').slice(0,20);
+  const key=r=>r.path+'|'+(r.tag??r.selector)+'|'+r.classification+'|'+createHash('sha256').update(JSON.stringify({classes:r.classes,material:r.material,attributes:r.attributes,inlineStyle:r.inlineStyle,visualAttributes:r.visualAttributes,context:r.context,expression:r.expression,declarations:r.declarations?.map(({property,value,important})=>({property,value,important}))})).digest('hex').slice(0,20);
   const exceptionKeys=new Set(registry.reviewedExceptions.map(e=>e.key));
   const candidates=[...markup,...css,...bootCss].flatMap(r=>[r,...(r.additionalFindings??[]).map(classification=>({...r,classification}))]).filter(r=>debtKinds.has(r.classification));
   const counts=new Map();
@@ -151,7 +164,7 @@ export function runAudit({strict=false,output='test-results/ui-audit/source.json
   const stale=registry.reviewedExceptions.filter(e=>!e.reason||!e.approval||!e.owner||counts.get(e.key)!==e.count);
   const open=candidates.filter(r=>!exceptionKeys.has(key(r))||stale.includes(approved.get(key(r))));
   const unknownOwners=[...Object.keys(registry.sharedOwners),...registry.paintOwners].filter(p=>!existsSync(p));
-  const summary={files:paths.filter(p=>/\.(tsx|css)$/.test(p)).length,jsx:markup.length,cssRules:css.length,open:open.length,staleExceptions:stale.length,missingOwners:unknownOwners.length,byKind:{},byFile:{}};
+  const summary={files:paths.filter(p=>/\.(tsx?|css)$/.test(p)).length,jsx:markup.length,cssRules:css.length,open:open.length,staleExceptions:stale.length,missingOwners:unknownOwners.length,byKind:{},byFile:{}};
   for(const r of open) {summary.byKind[r.classification]=(summary.byKind[r.classification]??0)+1;summary.byFile[r.path]=(summary.byFile[r.path]??0)+1;}
   const report={summary,markup,css,bootMarkup,bootCss,open:open.map(r=>({...r,key:key(r)})),staleExceptions:stale,unknownOwners};
   mkdirSync(dirname(output),{recursive:true});writeFileSync(output,JSON.stringify(report,null,2)+'\n');

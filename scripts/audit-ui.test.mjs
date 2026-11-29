@@ -70,3 +70,16 @@ it('records literal color review even inside a registered paint owner',()=>{
  expect(rule.additionalFindings).toContain('shared-literal-review');
  expect(rule.literalColors.map(d=>d.property)).toEqual(['color']);
 });
+
+it('finds forwarded prop spreads, aliased createElement and imperative DOM/paint mutations',()=>{
+ const source='import {createElement as h} from "react"; const X=()=> <button {...props}/>; h("button",{}); document.createElementNS("svg","path"); node.style.setProperty("--color","red"); node.setAttribute("style","color:red"); node.innerHTML="<button/>";';
+ const nodes=scanJsx('src/features/Page.tsx',source,registry);
+ expect(nodes.find(n=>n.tag==='button').additionalFindings).toContain('spread-prop-review');
+ expect(nodes.find(n=>n.tag==='h').classification).toBe('dynamic-element-review');
+ expect(nodes.filter(n=>n.classification==='imperative-dom-review')).toHaveLength(2);
+ expect(nodes.filter(n=>n.classification==='imperative-paint-review')).toHaveLength(2);
+});
+it('scans non-JSX TypeScript for runtime paint writes',()=>{
+ const nodes=scanJsx('src/features/theme.ts','root.style.setProperty("--action","red"); root.style.color="red";',registry);
+ expect(nodes.map(n=>n.classification)).toEqual(['imperative-paint-review','imperative-paint-review']);
+});
