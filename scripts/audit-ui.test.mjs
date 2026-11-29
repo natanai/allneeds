@@ -53,3 +53,20 @@ it('resolves aliases and reexports to the implementation, not to the public barr
    expect(nodes.find(n=>n.tag==='B').classification).toBe('expand-component');
  }finally{rmSync(dir,{recursive:true,force:true});}
 });
+
+it('parses nested declarations, data URLs, quoted semicolons and important flags',()=>{
+ const css='@media (min-width:300px) { .a { background-image:url("data:image/svg+xml;utf8,<svg>{}</svg>"); color:red !important; &::before { content:"x;y"; border:1px solid blue; } } } @font-face {font-family:"test";src:url(test.woff2)}';
+ const rules=scanCss('src/features/Page.module.css',css,registry);
+ expect(rules).toHaveLength(3);
+ expect(rules[0].declarations[0].value).toContain('svg+xml;utf8');
+ expect(rules[0].declarations[1].important).toBe(true);
+ expect(rules[1].context).toEqual(['@media (min-width:300px)','.a']);
+ expect(rules[1].declarations[0].value).toBe('"x;y"');
+ expect(rules[2].selector).toBe('@font-face ');
+});
+it('records literal color review even inside a registered paint owner',()=>{
+ const [rule]=scanCss('src/ui/paint.css','.button { background:var(--action); color:#fff; border:1px solid currentColor; }',registry);
+ expect(rule.classification).toBe('shared-paint-owner');
+ expect(rule.additionalFindings).toContain('shared-literal-review');
+ expect(rule.literalColors.map(d=>d.property)).toEqual(['color']);
+});

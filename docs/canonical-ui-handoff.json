@@ -415,6 +415,12 @@
       "runId": 46321749305,
       "summary": "Expanded source scan passed 428 unit tests and build, identified 647 candidates (584 local paint, 46 SVG presentation, 9 inline, 8 controls including shared wrapper internals). Provenance runner failed at module loading due to Node ESM JSON import; fixed using readFileSync. A subsequent commit also refined registered native router internals and added barrel alias test; await fresh evidence.",
       "nextTask": "T01"
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "implementation",
+      "summary": "Replace regex CSS inventory with PostCSS AST; preserve nested context, declaration source line, important flags and complete values including data URIs. Audit shared-owner literal colors instead of trusting every registered stylesheet. Existing PostCSS resolution 8.5.26 promoted to explicit development dependency. Expanded source counts no longer comparable to the initial baseline.",
+      "nextTask": "T01"
     }
   ]
 }

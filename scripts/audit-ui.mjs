@@ -3,6 +3,7 @@ import { dirname, resolve, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createHash } from 'node:crypto';
 import ts from 'typescript';
+import postcss from 'postcss';
 
 const walk = dir => readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
   const p = dir + '/' + entry.name;
@@ -10,7 +11,7 @@ const walk = dir => readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
 });
 const controls = new Set(['button','input','textarea','select','summary','details','a','dialog','progress','meter','output']);
 const interactiveRoles = new Set(['button','link','switch','radio','checkbox','slider','tab','menuitem','combobox','dialog','textbox','listbox']);
-const paintProperty = /^(?:background(?:-.+)?|color|border(?:-.+)?|box-shadow|text-shadow|filter|backdrop-filter|opacity|font(?:-.+)?|letter-spacing|text-transform|outline(?:-.+)?|fill|stroke(?:-.+)?|accent-color|appearance|transition(?:-.+)?|animation(?:-.+)?|cursor|mask(?:-.+)?|-webkit-mask(?:-.+)?|text-decoration(?:-.+)?|text-emphasis(?:-.+)?|clip-path|mix-blend-mode|visibility|stroke|fill-opacity|content)$/;
+const paintProperty = /^(?:background(?:-.+)?|color|border(?:-.+)?|box-shadow|text-shadow|filter|backdrop-filter|opacity|font(?:-.+)?|letter-spacing|text-transform|outline(?:-.+)?|fill|stroke(?:-.+)?|accent-color|appearance|transition(?:-.+)?|animation(?:-.+)?|cursor|mask(?:-.+)?|-webkit-mask(?:-.+)?|text-decoration(?:-.+)?|text-emphasis(?:-.+)?|clip-path|mix-blend-mode|visibility|stroke|fill-opacity|content|line-height|text-wrap|white-space|text-align)$/;
 const geometryProperty = /^(?:margin(?:-.+)?|padding(?:-.+)?|gap|row-gap|column-gap|width|min-width|max-width|height|min-height|max-height|transform|translate|scale|rotate|line-height|overflow(?:-.+)?)$/;
 
 function location(source, pos) {
@@ -99,25 +100,34 @@ export function scanJsx(path, content, registry, files = new Set(), analysis) {
   return nodes;
 }
 
-/** A conservative rule inventory, not a claim to understand every CSS
- * grammar. Report all leaf rules; CSSOM evidence complements this scan. */
-export function scanCss(path, content, registry) {
-  const source = content.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g,' '));
+/** Parse real declaration blocks, including nested rules, @font-face and
+ * keyframes. A data URI or semicolon inside a string is not a declaration
+ * separator; the parser preserves the exact value and !important flag. */
+export function scanCss(path,content,registry,lineOffset=0) {
+  const root=postcss.parse(content,{from:path});
   const result=[];
-  for (const match of source.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-    const selector=match[1].trim().replace(/\s+/g,' ');
-    const declarations=[...match[2].matchAll(/(?:^|;)\s*([\w-]+)\s*:\s*([^;]+)/g)].map(([,property,value])=>({property,value:value.trim()}));
+  root.walk(node=>{
+    if(node.type!=='rule'&&node.type!=='atrule')return;
+    const declarations=(node.nodes??[]).filter(n=>n.type==='decl').map(n=>({property:n.prop,value:n.value,important:!!n.important,line:(n.source?.start?.line??1)+lineOffset}));
+    if(!declarations.length)return;
+    const selector=node.type==='rule'?node.selector:'@'+node.name+' '+node.params;
+    const context=[];
+    for(let parent=node.parent;parent&&parent.type!=='root';parent=parent.parent)context.unshift(parent.type==='rule'?parent.selector:'@'+parent.name+' '+parent.params);
     const paint=declarations.filter(d=>paintProperty.test(d.property));
     const geometry=declarations.filter(d=>geometryProperty.test(d.property));
     const localVariables=declarations.filter(d=>d.property.startsWith('--'));
-    if (!declarations.length) continue;
     const registered=registry.paintOwners.includes(path);
-    result.push({path,line:source.slice(0,match.index).split('\n').length,selector,declarations,paint,geometry,localVariables,
+    // Shared code is not exempt from review. Record literal colors even
+    // inside a token or material recipe; their legitimacy must be justified.
+    // Geometry numbers and currentColor are not a separate palette.
+    const literalColors=[...paint,...localVariables].filter(d=>/(?:#[0-9a-f]{3,8}\b|\b(?:rgb|rgba|hsl|hsla|oklch|oklab|lab|lch|hwb)\(|(?:^|[\s,(])(?:black|white|red|blue|green|yellow|orange|purple|gray|grey|pink|cyan|magenta|navy|teal|brown)(?=$|[\s,)])/i.test(d.value));
+    const additionalFindings=registered&&literalColors.length?['shared-literal-review']:[];
+    result.push({path,line:(node.source?.start?.line??1)+lineOffset,selector,context,declarations,paint,geometry,localVariables,literalColors,additionalFindings,
       classification:registered?'shared-paint-owner':paint.length||localVariables.length?'local-paint-review':geometry.length?'local-geometry-review':'other-css'});
-  }
+  });
   return result;
 }
-const debtKinds = new Set(['unowned-control','raw-material-marker','inline-style-review','local-paint-review','dynamic-element-review','presentation-attribute-review']);
+const debtKinds = new Set(['unowned-control','raw-material-marker','inline-style-review','local-paint-review','dynamic-element-review','presentation-attribute-review','shared-literal-review']);
 export function runAudit({strict=false,output='test-results/ui-audit/source.json'}={}) {
   const registry=JSON.parse(readFileSync('src/ui/roles.json','utf8'));
   const paths=walk('src').filter(p=>!/\.(?:test|spec)\./.test(p));
@@ -128,11 +138,11 @@ export function runAudit({strict=false,output='test-results/ui-audit/source.json
   const markup=jsxPaths.flatMap(path=>scanJsx(path,readFileSync(path,'utf8'),registry,files,{source:program.getSourceFile(path),resolveOwner}));
   const bootHtml=readFileSync('index.html','utf8');
   const bootMarkup=[...bootHtml.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'').matchAll(/<([a-z][\w-]*)\b([^<>]*)>/gi)].map(m=>({tag:m[1],attributes:m[2],classification:'boot-markup-review'}));
-  const bootCss=[...bootHtml.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].flatMap(m=>scanCss('index.html',m[1],registry));
+  const bootCss=[...bootHtml.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].flatMap(m=>scanCss('index.html',m[1],registry,bootHtml.slice(0,m.index+m[0].indexOf('>')+1).split('\n').length-1));
   const css=paths.filter(p=>p.endsWith('.css')).flatMap(path=>scanCss(path,readFileSync(path,'utf8'),registry));
   // Each exception is a narrow, explicitly reviewed occurrence, never a file
   // whitelist. An obsolete exception is itself a failure, not a free pass.
-  const key=r=>r.path+'|'+(r.tag??r.selector)+'|'+r.classification+'|'+createHash('sha256').update(JSON.stringify({classes:r.classes,material:r.material,attributes:r.attributes,inlineStyle:r.inlineStyle,visualAttributes:r.visualAttributes,declarations:r.declarations})).digest('hex').slice(0,20);
+  const key=r=>r.path+'|'+(r.tag??r.selector)+'|'+r.classification+'|'+createHash('sha256').update(JSON.stringify({classes:r.classes,material:r.material,attributes:r.attributes,inlineStyle:r.inlineStyle,visualAttributes:r.visualAttributes,context:r.context,declarations:r.declarations?.map(({property,value,important})=>({property,value,important}))})).digest('hex').slice(0,20);
   const exceptionKeys=new Set(registry.reviewedExceptions.map(e=>e.key));
   const candidates=[...markup,...css,...bootCss].flatMap(r=>[r,...(r.additionalFindings??[]).map(classification=>({...r,classification}))]).filter(r=>debtKinds.has(r.classification));
   const counts=new Map();
