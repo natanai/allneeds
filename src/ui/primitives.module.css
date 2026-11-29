@@ -260,15 +260,10 @@
 .numberedGuide strong { font: 800 var(--text-sm) / 1.12 var(--font-display); }
 .numberedGuide small { margin-top: .12rem; color: var(--secondary); font-size: var(--text-xs); line-height: 1.25; }
 
-.entryActions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-}
 
 
 @media(max-width:640px){
+  .numberedGuide li > span { width: 1.55rem; height: 1.55rem; }
   .numberedGuide li {
     min-height: 46px;
     padding: .35rem .4rem;

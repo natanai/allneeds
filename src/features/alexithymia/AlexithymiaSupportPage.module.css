@@ -61,6 +61,13 @@
   text-transform: var(--heading-case);
 }
 
+.entryActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
 .savedCheckInNote {
   max-width: 38rem;
   margin: 0;
@@ -684,7 +691,6 @@ button[aria-pressed='true'] > .choiceCheck { visibility: visible; }
 
 
 
-  .entryJourney li > span { width: 1.55rem; height: 1.55rem; }
 
   .entryAside { padding: .68rem; grid-template-columns: 1.8rem minmax(0, 1fr); gap: var(--space-2); }
   .entryAsideIcon { width: 1.8rem; height: 1.8rem; padding: .34rem; }
