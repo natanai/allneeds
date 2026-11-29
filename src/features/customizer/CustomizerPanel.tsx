@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Action, HexField, SelectField, Surface } from '../../ui';
+import { Action, HexField, IntensitySlider, SelectField, Surface, SwitchControl } from '../../ui';
 
 import { useDialogFocus } from '../../app/useDialogFocus';
 import {
@@ -385,21 +385,19 @@ export function CustomizerPanel({ onClose }: CustomizerPanelProps) {
           </div>
           <div className={styles.navGrid}>
             {navLabels.map(([key, label]) => (
-              <label key={key} className={styles.navOption}>
-                <span>{label}</span>
-                <input type="checkbox" role="switch" checked={navSettings[key]} onChange={(event) => setNavSettings((current) => ({ ...current, [key]: event.target.checked }))} />
-                <span className={styles.toggleTrack} aria-hidden="true" />
-              </label>
+              <SwitchControl key={key} className={styles.navOption} label={label} visibleLabel={label}
+                checked={navSettings[key]} onChange={(checked) => setNavSettings((current) => ({ ...current, [key]: checked }))} />
             ))}
           </div>
         </section>
 
         <section className={styles.settingsGroup} aria-label="Corners">
-          <label className={styles.settingsRow}>
+          <div className={styles.settingsRow}>
             <span className={styles.rowIcon}><CornersIcon /></span>
             <span className={styles.rowCopy}><span>Corners</span><output>{roundness}%</output></span>
-            <input className={styles.inlineRange} type="range" min="0" max="200" value={roundness} aria-label={`Corner roundness ${roundness}%`} onChange={(event) => { setRoundness(Number(event.target.value)); setPreset(''); }} />
-          </label>
+            <IntensitySlider className={styles.inlineRange} min={0} max={200} value={roundness} label={`Corner roundness ${roundness}%`}
+              valueText={`${roundness}%`} displayValue={`${roundness}%`} onChange={(value) => { setRoundness(value); setPreset(''); }} />
+          </div>
         </section>
 
         <section className={styles.compactSection} aria-labelledby="colors-title">

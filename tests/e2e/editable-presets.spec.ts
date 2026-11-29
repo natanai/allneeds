@@ -15,6 +15,7 @@ test('navigation stays below presets and a hand-built preset survives reload bef
   await expect(panel.getByRole('textbox', { name: 'Primary emphasis', exact: true })).toHaveAttribute('data-ui-owner', 'Field');
   expect(await preset.evaluate(el => el.closest('section')?.nextElementSibling?.getAttribute('aria-labelledby'))).toBe('navigation-title');
   const journal = panel.getByRole('switch', { name: 'Journal', exact: true });
+  await expect(journal).toHaveAttribute('data-ui-owner', 'SwitchControl');
   await journal.locator('..').click();
   await expect(journal).toBeChecked();
   await preset.selectOption('Classic');
@@ -24,6 +25,7 @@ test('navigation stays below presets and a hand-built preset survives reload bef
   await panel.locator('summary:text-is("Advanced")').click();
   await panel.getByRole('slider', { name: 'Board sheen' }).press('End');
   const gloss = panel.getByLabel('Enamel gloss', { exact: true });
+  await expect(gloss).toHaveAttribute('data-ui-owner', 'IntensitySlider');
   await gloss.fill('0');
   const sample = panel.getByRole('img', { name: 'Board finish preview' });
   await expect(sample).toHaveCSS('--enamel-opacity', '0');

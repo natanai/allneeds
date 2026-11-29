@@ -26,8 +26,8 @@
   "sharedOwners": {
     "src/ui/primitives.tsx": "surface, action, native field, choice group",
     "src/components/magnets/MagnetBoard.tsx": "physical word and navigation magnets",
-    "src/components/magnets/PhysicsToggle.tsx": "physics switch",
-    "src/components/intensity/IntensitySlider.tsx": "continuous intensity rating",
+    "src/components/magnets/PhysicsToggle.tsx": "native switch track and magnet physics binding",
+    "src/components/intensity/IntensitySlider.tsx": "native continuous range and intensity rating",
     "src/components/materials/ShortcutVisual.tsx": "molded device face",
     "src/components/materials/PreservedShortcutLayout.tsx": "original shortcut composition",
     "src/components/materials/EInkDisplay.tsx": "display assembly",

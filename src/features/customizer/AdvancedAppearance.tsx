@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { Action, ActionSample, Field, HexField, SelectField, Surface } from '../../ui';
+import { Action, ActionSample, Field, HexField, IntensitySlider, SelectField, Surface } from '../../ui';
 
 import { appearanceChoices, appearanceColors, appearanceRanges, controlGroups, isColor, isRange, letteringTargets, shortcutTargets, type AppearanceKey, type AppearanceOptions, type RangeKey } from './appearanceOptions';
 import { normalizeHex } from './colorDrag';
@@ -73,16 +73,16 @@ export function AdvancedAppearance({ options, values, savedNames, onChange, onSa
     if (isRange(key)) {
       const [label, min, max, , step] = appearanceRanges[key];
       const value = rangeText(key, options[key]);
-      return <label key={key} className={styles.optionRow}>
+      return <div key={key} className={styles.optionRow}>
         <span>{label} {key === 'relief' && <small className={styles.experimental}>(experimental)</small>}<output>{value}</output></span>
-        <span className={styles.rangeControl}>
-          <input type="range" aria-label={label} aria-valuetext={value} min={min} max={max} step={step} value={options[key]}
-            onChange={event => onChange(key, event.target.valueAsNumber)} />
+        <div className={styles.rangeControl}>
+          <IntensitySlider label={label} valueText={value} min={min} max={max} step={step} value={options[key]}
+            displayValue={`${options[key]}${appearanceRanges[key][3]}`} onChange={next => onChange(key, next)} />
           {(key === 'sheen' || key === 'grain') && <small aria-hidden="true">
             <span>{key === 'sheen' ? 'brushed' : 'grid'}</span><span>{key === 'sheen' ? 'matte' : 'smooth'}</span><span>{key === 'sheen' ? 'satin' : 'grain'}</span>
           </small>}
-        </span>
-      </label>;
+        </div>
+      </div>;
     }
     if (isColor(key)) {
       const [label, sources] = appearanceColors[key];
