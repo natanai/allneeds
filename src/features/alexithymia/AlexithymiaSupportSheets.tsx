@@ -131,7 +131,7 @@ export function BodyClueSheet({
       <div className={styles.sheetFooterSplit}>
         {selectedCount ? <button type="button" className={styles.textButton} onClick={() => { setAreaFilter('all'); onClear(); }}>Clear body clues</button>
           : <button type="button" className={styles.textButton} onClick={() => { setAreaFilter('all'); onNothingClear(); }}>Nothing clear in my body</button>}
-        <Action type="button" className={styles.primaryButton} onClick={close}>Done</Action>
+        <Action type="button" intent="primary" className={styles.primaryButton} onClick={close}>Done</Action>
       </div>
       <details className={styles.separateTool}><summary>Separate Body Cues tool</summary>
         <p>The full tool also compares possible emotion words. You can bring your selections back to this check-in.</p>
@@ -231,7 +231,7 @@ export function FeelingShapeSheet({
 }) {
   return (
     <SupportSheet open={open} title="Overall feeling" titleId="alex-shape-sheet-title" onClose={onClose} wide
-      footer={<div className={styles.pickerActions}><Action type="button" className={styles.primaryButton} onClick={onClose}>Done</Action></div>}>
+      footer={<div className={styles.pickerActions}><Action type="button" intent="primary" className={styles.primaryButton} onClick={onClose}>Done</Action></div>}>
       <p className={styles.sheetIntro}>Place a point for pleasantness and energy, or choose another mood option. Skip anything unclear.</p>
       <div className={styles.shapeGroups}>
         <section className={styles.shapeGroup} aria-labelledby="alex-shape-core-title">
@@ -448,7 +448,7 @@ export function NeedCatalogSheet({
       footer={<div className={styles.needPickerActions}>
         <p className={styles.selectedCount} aria-live="polite">{selected.length} {selected.length === 1 ? 'Need' : 'Needs'} selected</p>
         {selected.length ? <button type="button" className={styles.pickerClear} aria-label="Clear selected Needs" onClick={onClear}>Clear</button> : null}
-        <Action type="button" className={styles.primaryButton} onClick={onClose}>Done</Action>
+        <Action type="button" intent="primary" className={styles.primaryButton} onClick={onClose}>Done</Action>
       </div>}
       toolbar={<label className={styles.sheetSearch}>
         <span className="visually-hidden">Search all needs</span>

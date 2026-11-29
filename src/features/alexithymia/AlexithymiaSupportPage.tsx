@@ -628,7 +628,7 @@ export function AlexithymiaSupportPage() {
             <p className={styles.savedCheckInNote}>A previous check-in is saved on this device{draft.updatedAt ? ` · ${new Date(draft.updatedAt).toLocaleString()}` : ''}. Continue at {stageSteps[Math.max(0, draft.stage - 1)]?.label ?? 'your last step'}, or begin fresh.</p>
           ) : null}
           <div className={styles.entryActions}>
-            <Action type="button" className={styles.primaryButton} onClick={() => {
+            <Action type="button" intent="primary" className={styles.primaryButton} onClick={() => {
               if (hasDraft) resetCheckIn(true);
               else goToStage(1);
             }}>
@@ -659,7 +659,7 @@ export function AlexithymiaSupportPage() {
     <footer className={mobileWords ? styles.wordActions : `${styles.stickyActions} ${styles.wordActions}`}>
       {undo ? <div className={styles.wordUndo} role="status"><span>{undo.message}</span><button type="button" onClick={undoChange}>Undo</button></div> : null}
       <span className={styles.selectedCount} aria-live="polite">{selectedTerms.length} {selectedTerms.length === 1 ? 'word' : 'words'} selected</span>
-      <Action type="button" className={styles.primaryButton} onClick={continueToNeeds}>{selectedTerms.length ? 'Continue' : 'Continue without a word'}</Action>
+      <Action type="button" intent="primary" className={styles.primaryButton} onClick={continueToNeeds}>{selectedTerms.length ? 'Continue' : 'Continue without a word'}</Action>
     </footer>
   ) : null;
 
@@ -736,7 +736,7 @@ export function AlexithymiaSupportPage() {
                 <button type="button" className={styles.textButton} onClick={() => {
                   goToStage(2);
                 }} onMouseDown={keepTextareaFocus}>Skip</button>
-                <Action type="button" className={styles.primaryButton} onMouseDown={keepTextareaFocus} onClick={() => goToStage(2)}>Continue</Action>
+                <Action type="button" intent="primary" className={styles.primaryButton} onMouseDown={keepTextareaFocus} onClick={() => goToStage(2)}>Continue</Action>
               </div>
             </aside>
           </div>
@@ -776,7 +776,7 @@ export function AlexithymiaSupportPage() {
                 {clueTray.length ? <div>{clueTray.map((clue) => <span key={clue.id}>{clue.label}</span>)}</div> : <p>No clues selected yet. Start with either source.</p>}
               </Surface>
               <div className={styles.stickyActions}>
-                <Action type="button" className={styles.primaryButton} onClick={() => {
+                <Action type="button" intent="primary" className={styles.primaryButton} onClick={() => {
                   setWordFilter(canCompare || observationTerms.length ? 'matches' : 'all');
                   goToStage(3);
                 }}>Continue to words</Action>
@@ -958,7 +958,7 @@ export function AlexithymiaSupportPage() {
               </section>
               <div className={styles.stickyActions}>
                 <button type="button" className={styles.textButton} onClick={() => goToStage(5)}>Skip</button>
-                <Action type="button" className={styles.primaryButton} aria-label="Continue to your words" onClick={() => goToStage(5)}>Continue</Action>
+                <Action type="button" intent="primary" className={styles.primaryButton} aria-label="Continue to your words" onClick={() => goToStage(5)}>Continue</Action>
               </div>
             </aside>
           </div>
@@ -1025,10 +1025,10 @@ export function AlexithymiaSupportPage() {
                 </div>
                 {draft.statementEdited && draft.statementBasis && draft.statementBasis !== supportStatementBasis(draft) ? <p className={styles.notice}>Your choices changed. Your wording is kept; you can update the draft or keep your own statement.</p> : null}
                 <p className={styles.helperLink}>Journal opens a draft for you to review and save.</p>
-                {journalConflict ? <Action type="button" className={styles.primaryButton} onClick={() => openReference('/inventory/journal?compose=new')}>Open unfinished Journal</Action> : null}
+                {journalConflict ? <Action type="button" intent="primary" className={styles.primaryButton} onClick={() => openReference('/inventory/journal?compose=new')}>Open unfinished Journal</Action> : null}
                 <p className={styles.liveStatus} role="status">{status}</p>
                 <div className={styles.stickyActions}>
-                  <Action type="button" className={styles.primaryButton} onClick={addToJournal} disabled={!draft.statement.trim() && !draft.observation.trim() && !selectedTerms.length && !draft.selectedNeeds.length && !bodySelections.length && !draft.bodyClear && !draft.noWordYet && !draft.overallMood && !shapeDimensionList.length}>Continue in Journal</Action>
+                  <Action type="button" intent="primary" className={styles.primaryButton} onClick={addToJournal} disabled={!draft.statement.trim() && !draft.observation.trim() && !selectedTerms.length && !draft.selectedNeeds.length && !bodySelections.length && !draft.bodyClear && !draft.noWordYet && !draft.overallMood && !shapeDimensionList.length}>Continue in Journal</Action>
                 </div>
               </section>
               <p className={styles.completion}>These are the words that fit for this moment. You can change them whenever more becomes clear.</p>
@@ -1106,7 +1106,7 @@ export function AlexithymiaSupportPage() {
         <blockquote>{statementFromDraft(draft)}</blockquote>
         <div className={styles.sheetFooterSplit}>
           <button type="button" className={styles.textButton} onClick={() => setSheet(null)}>Keep my wording</button>
-          <Action type="button" className={styles.primaryButton} onClick={() => buildSentence(true)}>Replace with this draft</Action>
+          <Action type="button" intent="primary" className={styles.primaryButton} onClick={() => buildSentence(true)}>Replace with this draft</Action>
         </div>
       </SupportSheet>
     </article>

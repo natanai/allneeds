@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { dirname, resolve, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { createHash } from 'node:crypto';
 import ts from 'typescript';
 
 const walk = dir => readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
@@ -107,7 +108,7 @@ export function runAudit({strict=false,output='test-results/ui-audit/source.json
   const css=paths.filter(p=>p.endsWith('.css')).flatMap(path=>scanCss(path,readFileSync(path,'utf8'),registry));
   // Each exception is a narrow, explicitly reviewed occurrence, never a file
   // whitelist. An obsolete exception is itself a failure, not a free pass.
-  const key=r=>r.path+'|'+(r.tag??r.selector)+'|'+(r.classes??'')+'|'+r.classification;
+  const key=r=>r.path+'|'+(r.tag??r.selector)+'|'+r.classification+'|'+createHash('sha256').update(JSON.stringify({classes:r.classes,material:r.material,attributes:r.attributes,inlineStyle:r.inlineStyle,visualAttributes:r.visualAttributes,declarations:r.declarations})).digest('hex').slice(0,20);
   const exceptionKeys=new Set(registry.reviewedExceptions.map(e=>e.key));
   const candidates=[...markup,...css].filter(r=>debtKinds.has(r.classification));
   const counts=new Map();

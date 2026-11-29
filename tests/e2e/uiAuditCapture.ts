@@ -3,7 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 
 type Entry = Record<string, unknown>;
-type Snapshot = { route: string; preset: string; viewport: string; elements: Entry[] };
+type Snapshot = { route: string; preset: string; arrangement: string; viewport: string; elements: Entry[] };
 
 /** Opt-in, synthetic browser-test evidence. No user-entered text, values,
  * record ids, URLs with query strings, or real profile data are recorded. */
@@ -36,7 +36,12 @@ export async function attachUiAudit(page: Page, info: TestInfo) {
         if (previous) previous.count = Number(previous.count) + 1;
         else elements.set(key,{...entry,count:1});
       }
-      await win.__recordUiAudit?.({route:location.pathname,preset:document.documentElement.dataset.themeSurfaces??'original',viewport:innerWidth+'x'+innerHeight,elements:[...elements.values()]});
+      let preset='Default';
+      try {
+        const stored=JSON.parse(localStorage.getItem('nvcApp.theme')??'{}').preset;
+        if(stored) preset=['Default','Classic','Refrigerator','Pixel Art','Matrix','Blueprint','Win95'].includes(stored)?stored:'custom';
+      } catch {}
+      await win.__recordUiAudit?.({route:location.pathname,preset,arrangement:document.documentElement.dataset.themeSurfaces??'original',viewport:innerWidth+'x'+innerHeight,elements:[...elements.values()]});
     };
     win.__flushUiAudit = collect;
     let timer: ReturnType<typeof setTimeout>;

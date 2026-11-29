@@ -73,6 +73,10 @@ html:not([data-theme-surfaces='panels']) :is([data-material-role='word'],[data-m
   background: var(--selection); color: var(--material-control-ink);
   outline: 1px solid currentColor; outline-offset: -3px;
 }
+/* Intent is functional; primary actions use the shared editable Action pigment. */
+html:not([data-theme-surfaces='panels']) [data-material-role='word'][data-ui-intent='primary']:not([aria-pressed='true'],[aria-selected='true'],[aria-checked='true']) {
+  --material-control-ink: var(--material-action-ink); background: var(--action); color: var(--material-control-ink);
+}
 /* Semantic save destinations and selected states are not decorative colors. */
 html:not([data-theme-surfaces='panels']) [data-save-target='device']:not([aria-pressed='true']) {
   --material-control-ink: var(--material-action-ink); background: var(--action); color: var(--material-control-ink);

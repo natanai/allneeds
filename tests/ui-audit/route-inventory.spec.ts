@@ -1,0 +1,75 @@
+import { readFileSync } from 'node:fs';
+import ts from 'typescript';
+import { test, expect } from '../e2e/fixtures';
+import type { Page } from '@playwright/test';
+
+const source=ts.createSourceFile('App.tsx',readFileSync('src/app/App.tsx','utf8'),ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);
+const routes=new Set<string>();
+const dynamic=new Set<string>();
+function visit(node:ts.Node) {
+  if((ts.isJsxOpeningElement(node)||ts.isJsxSelfClosingElement(node))&&node.tagName.getText(source)==='Route') {
+    for(const attr of node.attributes.properties) {
+      if(!ts.isJsxAttribute(attr)) continue;
+      if(attr.name.getText(source)==='index') routes.add('/');
+      if(attr.name.getText(source)!=='path'||!attr.initializer||!ts.isStringLiteral(attr.initializer)) continue;
+      const path=attr.initializer.text;
+      if(path==='*') routes.add('/__ui-audit-not-found__');
+      else if(path.endsWith('/:slug')) dynamic.add('/'+path.replace(/\/:slug$/,''));
+      else routes.add('/'+path);
+    }
+  }
+  ts.forEachChild(node,visit);
+}
+visit(source);
+const presets=['Default','Classic','Refrigerator','Pixel Art','Matrix','Blueprint','Win95'];
+const selected=process.env.ALLNEEDS_UI_AUDIT_PRESET ? presets.filter(p=>p===process.env.ALLNEEDS_UI_AUDIT_PRESET):presets;
+const sizes=[{width:390,height:844},{width:1280,height:900}];
+async function flush(page:Page) {
+  await page.evaluate(async()=>{
+    const trace=(window as Window&{__flushUiAudit?:()=>Promise<void>}).__flushUiAudit;
+    if(!trace) throw new Error('UI audit capture is not enabled.');
+    await trace();
+  });
+}
+async function visitRoute(page:Page,route:string) {
+  await page.goto(route);
+  await expect(page.locator('html')).toHaveAttribute('data-app-state','ready');
+  await expect(page.locator('main')).toBeVisible();
+  await expect(page.getByLabel('Primary navigation magnets').and(page.locator('[data-ready="true"]'))).toBeVisible();
+  await expect(page.getByText('Loading page…',{exact:true})).toBeHidden();
+  await page.evaluate(async()=>{await document.fonts.ready;});
+  await flush(page);
+}
+
+for(const preset of selected) for(const viewport of sizes) {
+  test('route inventory / '+preset+' / '+viewport.width,async({page},info)=>{
+    test.skip(process.env.ALLNEEDS_UI_AUDIT!=='1','Only run against the instrumented audit build.');
+    await page.setViewportSize(viewport);
+    await visitRoute(page,'/');
+    // Every audit capture is tied to actual source, not just matching class names.
+    await expect(page.locator('main [data-ui-source]').first()).toBeAttached();
+    const nav=page.getByLabel('Primary navigation magnets');
+    await nav.getByRole('button',{name:'Customizer',exact:true}).click();
+    const panel=page.getByRole('dialog',{name:'Customizer'});
+    await panel.getByLabel('Preset',{exact:true}).selectOption(preset);
+    await flush(page);
+    await panel.getByRole('button',{name:'Close customizer'}).click();
+    const visited=new Set<string>();
+    for(const route of routes) {
+      await test.step(route,async()=>{await visitRoute(page,route);visited.add(route);});
+    }
+    for(const catalog of dynamic) {
+      await visitRoute(page,catalog);
+      const detailPaths=await page.locator('main a[data-magnet-id]').evaluateAll((links,prefix)=>[...new Set(links.map(a=>a.getAttribute('href')).filter((href):href is string=>!!href&&href.startsWith(prefix+'/')))],catalog);
+      expect(detailPaths.length,catalog+' must expose actual catalog records').toBeGreaterThan(0);
+      // By default every catalog record is visited in every recipe and width.
+      // The smoke mode is explicitly labeled and is not a full coverage run.
+      for(const path of process.env.ALLNEEDS_UI_AUDIT_SMOKE==='1'?detailPaths.slice(0,2):detailPaths) {
+        await test.step(path,async()=>{await visitRoute(page,path);visited.add(path);});
+      }
+      const missing=catalog+'/__ui-audit-missing__';
+      await visitRoute(page,missing);visited.add(missing);
+    }
+    await info.attach('route-coverage',{body:JSON.stringify({preset,viewport,smoke:process.env.ALLNEEDS_UI_AUDIT_SMOKE==='1',routes:[...visited]},null,2),contentType:'application/json'});
+  });
+}

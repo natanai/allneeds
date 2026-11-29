@@ -13,9 +13,9 @@ type SurfaceProps<T extends SurfaceTag> = Omit<ComponentPropsWithRef<T>, 'as' | 
 export function Surface<T extends SurfaceTag = 'div'>({ as, material, ...props }: SurfaceProps<T>) {
   return createElement(as ?? 'div', { ...props, 'data-material-role': roles.surface[material], 'data-ui-owner': 'Surface', 'data-ui-role': material });
 }
-type ActionProps = ComponentPropsWithRef<'button'> & { material?: ActionRole };
-export function Action({ material = 'word', type = 'button', ...props }: ActionProps) {
-  return <button {...props} type={type} data-material-role={roles.action[material]} data-ui-owner="Action" data-ui-role={material} />;
+type ActionProps = ComponentPropsWithRef<'button'> & { material?: ActionRole; intent?: 'primary' | 'ordinary' };
+export function Action({ material = 'word', intent = 'ordinary', type = 'button', ...props }: ActionProps) {
+  return <button {...props} type={type} data-material-role={roles.action[material]} data-ui-owner="Action" data-ui-role={material} data-ui-intent={intent} />;
 }
 export function ActionLink({ material = 'word', ...props }: LinkProps & { material?: ActionRole }) {
   return <Link {...props} data-material-role={roles.action[material]} data-ui-owner="ActionLink" data-ui-role={material} />;
