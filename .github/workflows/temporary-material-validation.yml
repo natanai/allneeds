@@ -1,0 +1,98 @@
+name: Final shared display and controls validation
+
+on:
+  push:
+    branches: [design/systemic-materials]
+    paths: [.github/workflows/temporary-material-validation.yml]
+
+permissions:
+  contents: read
+
+env:
+  VITE_BASE_PATH: /
+
+jobs:
+  foundation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - run: pnpm audit:controls
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm compile:alexithymia
+      - run: pnpm build
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec playwright test --workers=1 --shard=${{ matrix.shard }}/4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: material-browser-${{ matrix.shard }}
+          path: |
+            test-results/
+            playwright-report/
+          if-no-files-found: ignore
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm compile:alexithymia
+      - run: pnpm build
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:e2e:outage
+  webkit-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm compile:alexithymia
+      - run: pnpm build
+      - run: pnpm exec playwright install --with-deps webkit
+      - name: Exercise material controls using WebKit
+        run: |
+          cat > playwright.material-webkit.config.ts <<'EOF'
+          import base from './playwright.config';
+          import { defineConfig, devices } from '@playwright/test';
+          export default defineConfig({
+            ...base,
+            projects: [{ name: 'phone-webkit', use: { ...devices['iPhone 13'], browserName: 'webkit' } }],
+          });
+          EOF
+          pnpm exec playwright test --config=playwright.material-webkit.config.ts tests/e2e/material-system.spec.ts --workers=1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: material-webkit-smoke
+          path: |
+            test-results/
+            playwright-report/
+          if-no-files-found: ignore
