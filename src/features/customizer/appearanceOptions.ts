@@ -36,7 +36,7 @@ const ranges = {
   grain: ['Paper texture', -100, 100, '%', 1],
   bevel: ['Bevel strength', 0, 100, '%', 1],
   edges: ['Border width', 1, 3, 'px', .25],
-  depth: ['Shadow depth', 0, 100, '%', 1],
+  depth: ['Original panel shadow depth', 0, 100, '%', 1],
   saturation: ['Art saturation', 0, 100, '%', 1],
   backing: ['Word backing', 0, 100, '%', 1],
   weight: ['Magnet weight', 400, 700, '', 50],
@@ -48,7 +48,7 @@ const ranges = {
   blur: ['Overlay backdrop blur', 0, 8, 'px', .5],
   doorwidth: ['Housing width', 40, 180, 'px', 1],
   doorheight: ['Housing height relative to width', 95, 180, '%', 1],
-  doorgap: ['Shortcut spacing', 0, 24, 'px', 1],
+  doorgap: ['Object spacing', 0, 24, 'px', 1],
   doorround: ['Housing corner radius', 0, 35, '%', 1],
   doorrelief: ['Molded relief', 0, 100, '%', 1],
   doorsheen: ['Plastic sheen', 0, 100, '%', 1],
@@ -113,8 +113,8 @@ export function isColor(key: AppearanceKey): key is ColorKey { return key in col
 export const controlGroups = {
   Board: ['board', 'sheen', 'relief', 'tint', 'switch'],
   Paper: ['canvas', 'desktop', 'paperTone', 'grain', 'edges', 'depth'],
-  Materials: ['doorrelief', 'doorsheen', 'doorthick', 'doorshadow', 'doorsoft', 'doorscreenrelief', 'doorinsert', 'doorbutton', 'doorbuttonink', 'doorkeydepth', 'doorpress', 'doormotion'],
-  Doorways: ['mount', 'doorcomposition', 'doors', 'doorwidth', 'doorheight', 'doorgap', 'doorround', 
+  Materials: ['doorgap', 'doorrelief', 'doorsheen', 'doorthick', 'doorshadow', 'doorsoft', 'doorscreenrelief', 'doorinsert', 'doorbutton', 'doorbuttonink', 'doorkeydepth', 'doorpress', 'doormotion'],
+  Doorways: ['mount', 'doorcomposition', 'doors', 'doorwidth', 'doorheight', 'doorround', 
     'doorobservation', 'doorfeeling', 'doorneed', 'doorscreen', 'doorscreenwidth', 'doorscreenheight', 'doorscreenround', 
     'doormark', 'dooricon', 'dooriconpos', 'accent', 'doorkey', 'doorkeywidth', 'doorkeyheight', 'doorkeyround', 'doorkeyfont',
     'doorlabelback', 'doorlabel', 'doorlabelink', 'doorlabelgap', 'doorlabelsize', 'doorlabelpad', ],
@@ -132,7 +132,7 @@ export const letteringTargets = {
 } as const satisfies Record<string, readonly AppearanceKey[]>;
 
 export const shortcutTargets = {
-  Housing: ['mount', 'doorcomposition', 'doors', 'doorwidth', 'doorheight', 'doorgap', 'doorround', 'doorobservation', 'doorfeeling', 'doorneed'],
+  Housing: ['mount', 'doorcomposition', 'doors', 'doorwidth', 'doorheight', 'doorround', 'doorobservation', 'doorfeeling', 'doorneed'],
   Artwork: ['doorscreen', 'doorscreenwidth', 'doorscreenheight', 'doorscreenround', 'doormark', 'dooricon', 'dooriconpos', 'accent'],
   Key: ['doorkey', 'doorkeywidth', 'doorkeyheight', 'doorkeyround', 'doorkeyfont'],
   Caption: ['doorlabelback', 'doorlabel', 'doorlabelink', 'doorlabelgap', 'doorlabelsize', 'doorlabelpad'],
@@ -185,7 +185,7 @@ export const oldPaperOptions: AppearanceOptions = {
   titles: 'natural', track: 0, weight: 400, navweight: 400, chrome: 'quiet', feelingInk: 100, needInk: 68, accent: 20, blur: 0,
 };
 export const previousMoldedOptions: AppearanceOptions = { ...oldPaperOptions, ...moldedShortcutOptions };
-export const paperOptions: AppearanceOptions = { ...previousMoldedOptions, surfaces: 'adaptive' };
+export const paperOptions: AppearanceOptions = { ...previousMoldedOptions, surfaces: 'adaptive', depth: previousMoldedOptions.doorshadow };
 export const refrigeratorOptions: AppearanceOptions = {
   ...classicOptions, canvas: 'enamel', board: 'primary', sheen: -8, relief: 68, tint: 2.5, paperTone: 100, grain: 42,
   edges: 1, depth: 45, switch: 'enamel', saturation: 0, backing: 92, type: 'mono', navtype: 'mono',
@@ -253,6 +253,10 @@ export function readAppearanceOptions(raw: unknown, defaults: AppearanceOptions 
     const [, min, max, , step] = ranges[key];
     result[key] = Math.max(min, Math.min(max, Math.round(value / step) * step));
   }
+  // Original panels keep their independent historic shadow settings. A
+  // physical recipe has just one shadow strength; canonicalize the obsolete
+  // panel amount so presets can still be reproduced exactly from visible controls.
+  if (result.surfaces !== 'panels') result.depth = result.doorshadow;
   return result;
 }
 

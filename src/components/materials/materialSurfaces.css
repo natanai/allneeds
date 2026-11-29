@@ -1,3 +1,11 @@
+/* All read-only strategy faces share this paint, including the preserved
+ * panel recipes. The editor has its own layout but shares physical stock. */
+[data-strategy-card] {
+  border: var(--border-strong) solid var(--outline);
+  border-radius: var(--radius-3xl);
+  background: var(--positive);
+  box-shadow: var(--shadow-small);
+}
 /* Shared physical paint, independent of preset names. Feature styles own layout. */
 html:is([data-theme-surfaces='mounted'],[data-theme-surfaces='lifted'],[data-theme-surfaces='adaptive']) {
   --material-edge-ink: color-mix(in srgb, var(--outline) 24%, transparent);

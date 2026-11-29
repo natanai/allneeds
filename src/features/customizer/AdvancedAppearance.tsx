@@ -68,6 +68,7 @@ export function AdvancedAppearance({ options, values, savedNames, onChange, onSa
   const existing = savedNames.some(saved => saved.toLowerCase() === name.trim().toLowerCase());
 
   function control(key: AppearanceKey) {
+    if (key === 'depth' && options.surfaces !== 'panels') return null;
     if (isRange(key)) {
       const [label, min, max, , step] = appearanceRanges[key];
       const value = rangeText(key, options[key]);

@@ -177,10 +177,6 @@
   padding: .9rem 1rem .72rem;
   display: grid;
   gap: var(--space-3);
-  border: var(--border-strong) solid var(--outline);
-  border-radius: var(--radius-3xl);
-  background: var(--positive);
-  box-shadow: var(--shadow-small);
   overflow-wrap: anywhere;
 }
 

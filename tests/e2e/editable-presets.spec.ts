@@ -133,6 +133,9 @@ test('every built-in preset can be reconstructed through the same visible contro
     await picker.selectOption(target.name);
     const expected = await appearance();
     await picker.selectOption(target.name === 'Default' ? 'Classic' : 'Default');
+    // Arrangement determines which historic controls are still independent.
+    await panel.getByRole('radio', { name: 'Layout', exact: true }).check();
+    await setControl(panel, 'surfaces', target.options);
     for (const [section, keys] of Object.entries(controlGroups)) {
       await panel.getByRole('radio', { name: section, exact: true }).check();
       if (section === 'Lettering') {
@@ -148,6 +151,7 @@ test('every built-in preset can be reconstructed through the same visible contro
       } else {
         if (section === 'Magnets') await panel.getByRole('radio', { name: 'Feelings', exact: true }).check();
         for (const key of keys) {
+          if (key === 'depth' && target.options.surfaces !== 'panels') continue;
           if (key === 'needInk') await panel.getByRole('radio', { name: 'Needs', exact: true }).check();
           await setControl(panel, key, target.options);
         }

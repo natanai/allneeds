@@ -370,7 +370,16 @@ export function themeCssValues(theme: ThemePresentation) {
   css['--nav-magnet-spacing'] = `${settings.track / 100}em`;
   for (const token of ['--border-strong', '--board-border-width', '--magnet-border-width', '--sheet-border-compact']) css[token] = `${settings.edges}px`;
   css['--sheet-border-wide'] = `${1 + (settings.edges - 1) * 1.5}px`;
-  Object.assign(css, shadowProperties(settings.depth));
+  Object.assign(css, shadowProperties(settings.surfaces === 'panels' ? settings.depth : settings.doorshadow));
+  if (settings.surfaces !== 'panels') {
+    // Every ordinary magnet, sheet and control that already consumes the
+    // shared shadow tokens participates in the same material-depth slider.
+    css['--shadow-small'] = css['--material-word-shadow']!;
+    css['--shadow-medium'] = css['--material-card-shadow']!;
+    css['--shadow-tactile'] = css['--material-card-shadow']!;
+    css['--sheet-shadow'] = css['--material-sheet-shadow']!;
+    css['--strip-shadow'] = settings.doorshadow ? `drop-shadow(${css['--material-word-shadow']})` : 'none';
+  }
   if (settings.grain < 0) {
     const line = `color-mix(in srgb, var(--outline) ${-settings.grain * .13}%, transparent)`;
     css['--paper-grain'] = `repeating-linear-gradient(0deg, transparent 0 15px, ${line} 15px 16px), repeating-linear-gradient(90deg, transparent 0 15px, ${line} 15px 16px)`;
