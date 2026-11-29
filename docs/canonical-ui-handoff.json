@@ -87,48 +87,156 @@
     "note": "Comparison baseline used in prior session reports; scanner improvements can legitimately change totals. Counts are prioritization signals, not completion proofs."
   },
   "latestVerified": {
-    "commit": "f7a649bb0846459d637c385365392d034f635f4d",
-    "runId": 46318738504,
-    "url": "https://github.com/natanai/allneeds/actions/runs/46318738504",
+    "commit": "4a2da7a517bf1d8efa46fae3a5f828e847e31b86",
+    "runId": 46323170733,
+    "url": "https://github.com/natanai/allneeds/actions/runs/46323170733",
     "sourceInventory": {
-      "files": 122,
-      "jsxSites": 2197,
-      "cssRules": 2112,
-      "open": 555,
+      "files": 189,
+      "sourceSites": 2232,
+      "cssRules": 2113,
+      "open": 722,
+      "localPaintRules": 613,
+      "presentationAttributes": 46,
+      "imperativePaint": 32,
+      "inlineStyles": 9,
+      "propSpreads": 3,
+      "imperativeDom": 3,
+      "sharedLiteralCandidates": 16,
       "unownedControls": 0,
       "rawMaterialMarkers": 0,
-      "localPaintRules": 551,
-      "inlineStyles": 4,
       "approvedExceptions": 0,
       "staleExceptions": 0,
-      "missingOwners": 0
+      "missingOwners": 0,
+      "comparisonNote": "Expanded scope and parser; not directly comparable to earlier inventories."
     },
     "checks": {
       "unit": {
         "status": "verified",
-        "passed": 426,
-        "total": 426
+        "passed": 435,
+        "total": 435
       },
       "productionBuild": {
         "status": "verified"
       },
-      "browser": {
-        "status": "verified",
-        "shardsPassed": 4,
-        "shardsTotal": 4
-      },
       "offline": {
         "status": "verified"
       },
+      "browser": {
+        "status": "pending",
+        "shardsPassed": 0,
+        "shardsTotal": 4,
+        "previousFullPass": {
+          "commit": "67b484248f2ca17ad10f2739acf6d86a1b81d866",
+          "runId": 46322447467
+        }
+      },
       "strictAudit": {
         "status": "blocked",
-        "reason": "Nonzero open debt; source job runs audit:ui reporting mode, not check:ui. No strict pass claimed."
+        "reason": "722 open review candidates; reporting inventory is not strict pass."
       },
       "routeMatrix": {
         "status": "stale",
-        "reason": "Latest run skipped route matrix. Earlier verified matrix at different commit."
+        "reason": "Skipped on this run."
+      },
+      "paintProvenance": {
+        "status": "pending",
+        "reason": "Browser probe execution not yet verified; early Node JSON import failures fixed; performance and causal coverage need validation."
+      },
+      "stateMatrix": {
+        "status": "pending",
+        "scenarioIds": 32,
+        "pendingFamilies": 15,
+        "previousFailure": {
+          "runId": 46322803058,
+          "reason": "Advanced fieldset locator used label instead of accessible group; fixed at current tested commit."
+        }
+      },
+      "settingsDerivations": {
+        "status": "verified",
+        "settings": 123,
+        "withoutDerivedOutput": 0,
+        "unreferencedOutputCandidates": 27,
+        "artifact": "test-results/ui-audit/setting-derivations.json",
+        "limitation": "Pure derivation test, not rendered propagation."
       }
-    }
+    },
+    "jobsAtHandoff": [
+      {
+        "name": "offline",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "state-matrix (Refrigerator)",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "name": "browser (1)",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "name": "browser (4)",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "name": "state-matrix (Classic)",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "name": "browser (2)",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "name": "source",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "state-matrix (Matrix)",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "name": "state-matrix (Blueprint)",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "name": "browser (3)",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "name": "state-matrix (Pixel Art)",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "name": "paint-provenance",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "name": "state-matrix (Win95)",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "name": "state-matrix (Default)",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "name": "route-matrix",
+        "status": "completed",
+        "conclusion": "skipped"
+      }
+    ]
   },
   "historicalEvidence": [
     {
@@ -164,6 +272,50 @@
         "A Default capture included a fading boot overlay; wait was tightened in later code.",
         "Browser screenshots inspected for a subset of Default pages only; full visual review outstanding."
       ]
+    },
+    {
+      "commit": "f7a649bb0846459d637c385365392d034f635f4d",
+      "runId": 46318738504,
+      "url": "https://github.com/natanai/allneeds/actions/runs/46318738504",
+      "sourceInventory": {
+        "files": 122,
+        "jsxSites": 2197,
+        "cssRules": 2112,
+        "open": 555,
+        "unownedControls": 0,
+        "rawMaterialMarkers": 0,
+        "localPaintRules": 551,
+        "inlineStyles": 4,
+        "approvedExceptions": 0,
+        "staleExceptions": 0,
+        "missingOwners": 0
+      },
+      "checks": {
+        "unit": {
+          "status": "verified",
+          "passed": 426,
+          "total": 426
+        },
+        "productionBuild": {
+          "status": "verified"
+        },
+        "browser": {
+          "status": "verified",
+          "shardsPassed": 4,
+          "shardsTotal": 4
+        },
+        "offline": {
+          "status": "verified"
+        },
+        "strictAudit": {
+          "status": "blocked",
+          "reason": "Nonzero open debt; source job runs audit:ui reporting mode, not check:ui. No strict pass claimed."
+        },
+        "routeMatrix": {
+          "status": "stale",
+          "reason": "Latest run skipped route matrix. Earlier verified matrix at different commit."
+        }
+      }
     }
   ],
   "proofs": [
@@ -179,7 +331,7 @@
       "evidence": [
         "latestVerified.sourceInventory"
       ],
-      "gap": "No detected unowned controls, but scanner has blind spots: entire registered owner files are trusted, UI barrel imports accepted, native content classified generically; boot inventory is excluded from open debt."
+      "gap": "Resolved TS exports through actual declarations; PostCSS AST, SVG attributes, inline/spread, imperative DOM and paint, boot and shared literals now inventoried. 722 review candidates. Need complete conditional/dynamic occurrence proof; source inventory still not sufficient."
     },
     {
       "id": "P02",
@@ -190,7 +342,7 @@
         "Verify appearance is supplied by allowed shared owner/material/setting derivation, not page-specific rescue CSS.",
         "Audit shared owner internals and shared CSS too; registry membership alone is not proof."
       ],
-      "gap": "Current browser capture records a subset of computed paint but does not attribute declarations or automatically judge them."
+      "gap": "Instrumented CSS and boot origins; reversible causal CSSOM probe and per-declaration effects implemented; CI execution pending. Same-value overrides, shared internals, motion, indirect layout and exact winning cascade remain unresolved."
     },
     {
       "id": "P03",
@@ -201,7 +353,7 @@
         "Perturb one real setting through actual UI and verify rendered change and persistence in every relevant role across routes and overlays.",
         "Reconstruct every preset from editable settings and verify equivalent output; test equal-pigment and high/low-contrast configurations."
       ],
-      "gap": "Page materials and some appearance options tested; systematic setting-to-role/property coverage and independent perturbation not yet complete."
+      "gap": "All 123 settings derive outputs across presets; 27 unreferenced output candidates need review. Actual UI perturbation and role-specific computed style propagation remain unverified."
     },
     {
       "id": "P04",
@@ -234,7 +386,7 @@
         "Strict source and runtime proofs must block final integration; normal CI must enforce permanent gate after migration.",
         "Use Chromium and WebKit automated tests and user phone/desktop testing, with exact revision provenance."
       ],
-      "gap": "Strict source command exists but report-only CI currently allows unresolved debt. No complete runtime fail gate or adversarial proof."
+      "gap": "Expanded source negative tests passed; browser adversarial tests implemented, execution pending. Strict source/runtime gate not yet passed."
     }
   ],
   "tasks": [
@@ -445,6 +597,14 @@
       "date": "2026-11-29",
       "kind": "implementation",
       "summary": "First explicit state matrix failed in all presets at the Advanced target's label locator, because the fieldset is an accessible group. Corrected to group assertion, preserving visible-state requirement. Added exhaustive pure derivation perturbation of every actual appearance option, palette role and roundness, with machine-readable output channels and textual consumer candidates; rendered proof remains explicitly unverified.",
+      "nextTask": "T01"
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "verification_checkpoint",
+      "summary": "Expanded source audit and derivation inventory verified; 435 unit tests/build/offline passed. Earlier 433-test revision passed all 4 browser shards. 722 review candidates under broader scope. Browser provenance and explicit state matrix pending; first state run failed fieldset locator, corrected. 123 settings mapped to derived outputs, 27 unreferenced candidates. No merge or deployment.",
+      "verifiedThrough": "4a2da7a517bf1d8efa46fae3a5f828e847e31b86",
+      "runId": 46323170733,
       "nextTask": "T01"
     }
   ],
