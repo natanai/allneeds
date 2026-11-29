@@ -1,0 +1,64 @@
+.plot { display:block; max-width:100%; overflow:visible; }
+.interactive { touch-action:pan-y; user-select:none; -webkit-user-select:none; cursor:grab; }
+.interactive:active { cursor:grabbing; }
+.target { fill:transparent; stroke:none; cursor:pointer; }
+.target:focus-visible { outline:none; stroke:var(--text); stroke-width:2; fill:color-mix(in srgb,var(--selection) 28%,transparent); }
+.target:hover { fill:color-mix(in srgb,var(--selection) 25%,transparent); }
+.plotLink:hover > path,.plotLink:focus-visible > path { filter:brightness(1.06) saturate(1.15); }
+.plotLink:focus-visible > path { stroke:var(--outline); stroke-width:3; }
+.rangeTrack { position:relative; min-height:44px; touch-action:pan-y; user-select:none; -webkit-user-select:none; cursor:grab; }
+.rangeTrack:active { cursor:grabbing; }
+.rangeHandle { position:absolute; top:0; bottom:0; min-height:44px; width:24px; padding:0; border:0; background:transparent; transform:translateX(-50%); display:grid; place-items:center; cursor:ew-resize; touch-action:pan-y; }
+.rangeHandle::after { content:''; height:12px; width:2px; background:var(--quiet-ink); border-radius:1px; }
+.rangeHandle:focus-visible { outline:2px solid currentColor; outline-offset:-2px; }
+.plane {
+  position: relative;
+  width: min(100%, 28rem);
+  aspect-ratio: 1;
+  margin-inline: auto;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--outline) 42%, transparent);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+  touch-action: none;
+  user-select: none;
+  cursor: crosshair;
+}
+.horizontalAxis, .verticalAxis { position: absolute; z-index: 1; display: block; background: color-mix(in srgb, var(--outline) 52%, transparent); pointer-events: none; }
+.horizontalAxis { left: 0; right: 0; top: 50%; height: 1px; }
+.verticalAxis { top: 0; bottom: 0; left: 50%; width: 1px; }
+.axisLabel {
+  position: absolute;
+  z-index: 2;
+  padding: .16rem .3rem;
+  border-radius: var(--radius-sm);
+  color: color-mix(in srgb, var(--text) 78%, var(--secondary));
+  background: color-mix(in srgb, var(--surface-raised) 74%, transparent);
+  font-size: .67rem;
+  font-weight: 700;
+  line-height: 1.2;
+  pointer-events: none;
+}
+.highLabel { top: .35rem; left: 50%; transform: translateX(-50%); }
+.lowLabel { bottom: .35rem; left: 50%; transform: translateX(-50%); }
+.leftLabel { left: .35rem; top: 50%; transform: translateY(-50%); }
+.rightLabel { right: .35rem; top: 50%; transform: translateY(-50%); }
+.plane > .point {
+  position: absolute;
+  z-index: 4;
+  width: 2.15rem;
+  min-width: 2.15rem;
+  height: 2.15rem;
+  min-height: 2.15rem;
+  padding: 0;
+  transform: translate(-50%, -50%);
+  border: 3px solid var(--surface-raised);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--text), var(--shadow-small);
+  cursor: grab;
+}
+.plane > .point:active { cursor: grabbing; }
+.plane > .point:focus-visible { outline: 3px solid var(--text); outline-offset: 4px; }
+.plane > .point[data-placed='false'] { background: var(--surface-raised) !important; border-style: dashed; opacity: .7; box-shadow: 0 0 0 2px var(--secondary); }
+
+@media(max-width:420px) { .axisLabel { font-size:.61rem; } }

@@ -42,16 +42,7 @@
   transition: filter var(--motion-fast);
 }
 
-.sliceLink:hover .slicePath,
-.sliceLink:focus .slicePath,
-.sliceLink:focus-visible .slicePath {
-  filter: brightness(1.06) saturate(1.15);
-}
 
-.sliceLink:focus-visible .slicePath {
-  stroke: var(--outline);
-  stroke-width: 3;
-}
 
 .label {
   fill: var(--text);
@@ -82,7 +73,6 @@
 .listGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: var(--space-3); }
 .listGroup { padding: .7rem; border-left: var(--border-strong) solid var(--group-color); border-radius: var(--radius-md); background: color-mix(in srgb, var(--group-color) 16%, var(--surface-raised) 84%); }
 .listGroup h2 { margin: 0 0 .5rem; font-size: var(--text-base); }
-.listGroup h2 a { text-decoration: underline; text-underline-offset: .18em; }
 .listGroup div { display: flex; flex-wrap: wrap; gap: var(--space-1); }
 
 

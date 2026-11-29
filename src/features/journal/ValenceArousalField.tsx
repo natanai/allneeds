@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Action } from '../../ui';
+import { Action, CoordinatePlane, CoordinatePoint, Readout } from '../../ui';
 import type { CSSProperties, KeyboardEvent, PointerEvent } from 'react';
 import type { JournalMood } from './journalRepository';
 import styles from './ValenceArousalField.module.css';
@@ -83,9 +83,9 @@ export function ValenceArousalField({ mood, onChange }: Props) {
         : 'No point placed yet';
 
   return <div className={styles.field}>
-    <div
+    <CoordinatePlane
       ref={planeRef}
-      className={styles.plane}
+      labels={{high:"High activation",low:"Low activation",left:"Unpleasant",right:"Pleasant"}}
       style={planeStyle}
       data-testid="valence-arousal-field"
       aria-label="Valence and arousal emotional map"
@@ -108,15 +108,7 @@ export function ValenceArousalField({ mood, onChange }: Props) {
       }}
       onPointerCancel={() => { dragging.current = false; setPreview(null); setMoving(false); }}
     >
-      <span className={styles.horizontalAxis} aria-hidden="true" />
-      <span className={styles.verticalAxis} aria-hidden="true" />
-      <span className={`${styles.axisLabel} ${styles.highLabel}`} aria-hidden="true">High activation</span>
-      <span className={`${styles.axisLabel} ${styles.lowLabel}`} aria-hidden="true">Low activation</span>
-      <span className={`${styles.axisLabel} ${styles.unpleasantLabel}`} aria-hidden="true">Unpleasant</span>
-      <span className={`${styles.axisLabel} ${styles.pleasantLabel}`} aria-hidden="true">Pleasant</span>
-      <button
-        type="button"
-        className={`${styles.point} ${hasPoint ? '' : styles.unplaced}`}
+      <CoordinatePoint placed={hasPoint}
         style={pointStyle}
         aria-label={hasPoint
           ? `Emotional point. Valence ${signed(valence)} from minus 5 to plus 5. Arousal ${signed(arousal)} from minus 5 to plus 5. Use arrow keys to move.`
@@ -124,12 +116,12 @@ export function ValenceArousalField({ mood, onChange }: Props) {
         onKeyDown={moveWithKeyboard}
         onBlur={() => setMoving(false)}
         onFocus={() => { if (hasPoint) setMoving(true); }}
-      ><span className="visually-hidden">{valueText}</span></button>
-    </div>
+      ><span className="visually-hidden">{valueText}</span></CoordinatePoint>
+    </CoordinatePlane>
     <div className={styles.choiceSummary}>
       <div>
         {hasPoint ? <small className={styles.selectionLabel}>Point selected</small> : null}
-        <output className={`${styles.values} ${moving ? styles.moving : ''}`} aria-live="polite">{valueText}</output>
+        <Readout className={styles.values} active={moving || hasPoint} aria-live="polite">{valueText}</Readout>
       </div>
       <Action material="text" className={styles.clear} disabled={!mood} onClick={() => onChange(undefined)}>Clear</Action>
     </div>

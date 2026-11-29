@@ -17,3 +17,5 @@ export { SwitchControl, PhysicsToggle } from '../components/magnets/PhysicsToggl
 export { CueRating } from './CueRating';
 
 export { PageFrame, PageFrameBar, PageCustomizerAction } from './PageFrame';
+
+export { PlotSurface, PlotTarget, PlotLink, RangeTrack, RangeHandle, CoordinatePlane, CoordinatePoint } from './PlotControls';

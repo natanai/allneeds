@@ -24,10 +24,6 @@
 .timelineNav button { font-size: var(--text-xs); }
 .timelineNav button[aria-label] { min-width: 44px; font-size: var(--text-base); }
 .chart { min-width: 0; width: 100%; touch-action: pan-y; }
-.chart svg { display: block; max-width: 100%; overflow: visible; }
-.chart .interactivePlot { touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; }
-.chart .interactivePlot:active { cursor: grabbing; }
-.chart .interactivePlot .pointTarget { cursor: pointer; }
 .axisText { fill: var(--secondary); font: 12px var(--font-body); }
 .axisTitle { fill: var(--text); font: 700 12px var(--font-body); }
 .gridLine { stroke: var(--outline); stroke-opacity: .12; stroke-width: 1; }
@@ -42,9 +38,6 @@
 .dayCountAnchor { fill: var(--text); pointer-events: none; }
 .dayCountBadge { fill: var(--surface-raised); stroke: var(--outline); stroke-width: 1.25; pointer-events: none; }
 .dayCountText { fill: var(--text); font: 700 11px var(--font-body); pointer-events: none; }
-.pointTarget { fill: transparent; stroke: none; cursor: pointer; }
-.pointTarget:focus-visible { outline: none; stroke: var(--text); stroke-width: 2; fill: color-mix(in srgb, var(--selection) 28%, transparent); }
-.pointTarget:hover { fill: color-mix(in srgb, var(--selection) 25%, transparent); }
 .missingMark { stroke: var(--secondary); stroke-width: 1.8; }
 .emptyChart { fill: var(--secondary); font: 14px var(--font-body); }
 .legend { display: flex; gap: .7rem; flex-wrap: wrap; color: var(--secondary); font-size: var(--text-xs); }
@@ -112,7 +105,7 @@
   :global([data-overlay-body]):has(.printReport) { overflow: visible !important; padding: 0 !important; }
   .exportBody > :not(.printReport) { display: none !important; }
   .printReport { display: block; font-size: 11pt; color: #000; --text: #000; --secondary: #333; --outline: #000; --primary: #000; --action: #000; --selection: #fff; }
-  .printReport .pointTarget { display: none; }
+  .printReport :global([data-ui-owner='PlotTarget']) { display:none; }
   .printReport h2 { font-size: 18pt; }
   .printReport .chart { break-inside: avoid; }
   .printReport article { break-inside: avoid; }
@@ -152,13 +145,9 @@
 .selectedCursor {stroke-opacity:.23}
 .legend {font-size:var(--text-xs);gap:.25rem 1rem}
 .overview {min-width:0;display:grid;gap:0; margin:0 0 .2rem; }
-.overviewTrack {position:relative; min-height:44px; touch-action:pan-y; user-select:none; -webkit-user-select:none; cursor:grab;}
-.overviewTrack:active {cursor:grabbing;}
 .overviewRail {position:absolute;inset:10px 0;background:color-mix(in srgb,var(--outline) 5%,transparent);border-bottom:1px solid color-mix(in srgb,var(--outline) 20%,transparent);pointer-events:none;}
 .overviewMark {position:absolute;bottom:11px;width:2px;max-width:100%;background:var(--quiet-ink);opacity:.65;transform:translateX(-50%);pointer-events:none;}
 .overviewSelection {position:absolute;top:6px;bottom:6px;border:1px solid var(--outline);border-radius:var(--radius-xs);background:color-mix(in srgb,var(--outline) 5%,transparent);pointer-events:none;min-width:1px;}
-.workspace .overviewHandle {position:absolute;top:0;bottom:0;min-height:44px;width:24px;padding:0;border:0;background:transparent;transform:translateX(-50%);display:grid;place-items:center;cursor:ew-resize;touch-action:pan-y;}
-.overviewHandle::after {content:'';height:12px;width:2px;background:var(--quiet-ink);border-radius:1px;}
 .overviewLabels {display:flex;justify-content:space-between;font-size:var(--text-xs);color:var(--quiet-secondary);}
 .overviewLabels span {white-space:nowrap;}
 .previewScores {gap:.5rem;align-items:center;flex-wrap:nowrap;margin-inline-start:auto}

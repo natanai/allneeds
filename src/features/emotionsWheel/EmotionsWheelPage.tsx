@@ -1,5 +1,4 @@
-import { Surface, ActionLink } from '../../ui';
-import { Link } from 'react-router';
+import { Surface, ActionLink, PlotSurface, PlotLink } from '../../ui';
 
 import { DisclosureRow } from '../../components/disclosure/DisclosureRow';
 import styles from './EmotionsWheelPage.module.css';
@@ -113,10 +112,10 @@ function Slice({ entry, color, start, end, inner, outer }: {
   outer: number;
 }) {
   return (
-    <Link className={styles.sliceLink} to={entry.to} aria-label={entry.label}>
+    <PlotLink to={entry.to} aria-label={entry.label}>
       <path className={styles.slicePath} d={ringPath(inner, outer, start, end)} fill={color} />
       <text className={styles.label} transform={textTransform((inner + outer) / 2, start, end)}>{entry.label}</text>
-    </Link>
+    </PlotLink>
   );
 }
 
@@ -130,7 +129,7 @@ export function EmotionsWheelPage() {
 
       <Surface as="section" className={styles.shell} material="paper" aria-label="Emotion and feeling wheel">
         <div className={styles.wheel}>
-          <svg viewBox={`0 0 ${size} ${size}`} role="img" aria-label="Interactive emotion and feeling wheel">
+          <PlotSurface viewBox={`0 0 ${size} ${size}`} role="img" aria-label="Interactive emotion and feeling wheel">
             {groups.map((group, groupIndex) => {
               const groupStart = -Math.PI / 2 + groupIndex * groupAngle;
               const groupEnd = groupStart + groupAngle;
@@ -152,7 +151,7 @@ export function EmotionsWheelPage() {
             })}
             <circle className={styles.center} cx={center} cy={center} r={radii.innerStart - 1} />
             <text className={styles.centerText} x={center} y={center + 5}>Feelings</text>
-          </svg>
+          </PlotSurface>
         </div>
       </Surface>
 
@@ -160,7 +159,7 @@ export function EmotionsWheelPage() {
         <div className={styles.listGrid}>
           {groups.map((group) => (
             <section key={group.label} className={styles.listGroup} style={{ '--group-color': group.color } as React.CSSProperties}>
-              <h2><Link to={group.to}>{group.label}</Link></h2>
+              <h2><ActionLink material="text" to={group.to}>{group.label}</ActionLink></h2>
               <div>{[...group.ring2, ...group.ring3].map((entry) => <ActionLink key={`${entry.label}:${entry.to}`} to={entry.to}>{entry.label}</ActionLink>)}</div>
             </section>
           ))}
