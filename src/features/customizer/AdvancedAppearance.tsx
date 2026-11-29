@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { Action, ActionSample, Field, HexField, IntensitySlider, SelectField, Surface, RadioChoice } from '../../ui';
+import { Action, ActionSample, Field, HexField, IntensitySlider, SelectField, Surface, RadioChoice, Readout, Notice, DisclosureTrigger } from '../../ui';
 
 import { appearanceChoices, appearanceColors, appearanceRanges, controlGroups, isColor, isRange, letteringTargets, shortcutTargets, type AppearanceKey, type AppearanceOptions, type RangeKey } from './appearanceOptions';
 import { normalizeHex } from './colorDrag';
@@ -68,7 +68,7 @@ export function AdvancedAppearance({ options, values, savedNames, onChange, onSa
       const [label, min, max, , step] = appearanceRanges[key];
       const value = rangeText(key, options[key]);
       return <div key={key} className={styles.optionRow}>
-        <span>{label} {key === 'relief' && <small className={styles.experimental}>(experimental)</small>}<output>{value}</output></span>
+        <span>{label} {key === 'relief' && <small className={styles.experimental}>(experimental)</small>}<Readout>{value}</Readout></span>
         <div className={styles.rangeControl}>
           <IntensitySlider label={label} valueText={value} min={min} max={max} step={step} value={options[key]}
             displayValue={`${options[key]}${appearanceRanges[key][3]}`} onChange={next => onChange(key, next)} />
@@ -113,7 +113,7 @@ export function AdvancedAppearance({ options, values, savedNames, onChange, onSa
 
   return (
     <details className={styles.advanced}>
-      <summary>Advanced</summary>
+      <DisclosureTrigger variant="row">Advanced</DisclosureTrigger>
       <TargetPicker label="Edit appearance" targets={sections} value={section} onChange={setSection} />
       {section === 'Board' && <div className={styles.materialSample} data-enamel-surface="board" role="img" aria-label="Board finish preview"><span aria-hidden="true">needs</span></div>}
       {section === 'Materials' && options.surfaces === 'panels' && <p className={styles.optionRow}>Shared page materials are available in Layout. Home instrument settings remain editable here.</p>}
@@ -149,7 +149,7 @@ export function AdvancedAppearance({ options, values, savedNames, onChange, onSa
       }}>
         <label>Preset name<Field type="text" value={name} maxLength={64} onChange={event => { setName(event.target.value); setMessage(''); }} /></label>
         <Action type="submit" intent="primary" disabled={!name.trim()}>{existing ? 'Update preset' : 'Save preset'}</Action>
-        {message && <output role="status">{message}</output>}
+        {message && <Notice>{message}</Notice>}
       </form>
     </details>
   );

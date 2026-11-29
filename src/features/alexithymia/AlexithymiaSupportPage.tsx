@@ -1,4 +1,4 @@
-import { Action, ActionLink, SearchField, StepProgress, Notice, Surface, WritingField, InstrumentChoice } from '../../ui';
+import { Action, ActionLink, SearchField, StepProgress, Notice, Surface, DisclosureTrigger, ReferenceLink, WritingField, InstrumentChoice } from '../../ui';
 import { type MouseEvent, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 
@@ -127,7 +127,7 @@ function MatchingSheet({ open, onClose }: { open: boolean; onClose: () => void }
       </section>
       <p>Clue-match percentages do not use your observation text. Possibilities brought from Observations are labeled separately; you choose which words and Needs to keep.</p>
       <p>The app does not diagnose anything or send the check-in to a language model.</p>
-      <p className={styles.helperLink}><a href={assetPath('docs/alexithymia-support-methods.md')} target="_blank" rel="noreferrer">Full technical methods &amp; sources ↗</a></p>
+      <p className={styles.helperLink}><ReferenceLink href={assetPath('docs/alexithymia-support-methods.md')} target="_blank" rel="noreferrer">Full technical methods &amp; sources ↗</ReferenceLink></p>
     </SupportSheet>
   );
 }
@@ -646,7 +646,7 @@ export function AlexithymiaSupportPage() {
           <p>Alexithymia means having difficulty identifying or describing feelings. You do not need that label or a diagnosis to use this page.</p>
           <p>This is a support tool, not a test, diagnosis, or therapy. It cannot determine what you feel.</p>
           <p>You can use any clues that are available, keep more than one possible word, or choose no word yet.</p>
-          <p className={styles.helperLink}><a href="#matching-explanation" aria-haspopup="dialog" onClick={(event) => { event.preventDefault(); setSheet('matching'); }}>How matching works</a></p>
+          <p className={styles.helperLink}><ReferenceLink href="#matching-explanation" aria-haspopup="dialog" onClick={(event) => { event.preventDefault(); setSheet('matching'); }}>How matching works</ReferenceLink></p>
         </SupportSheet>
         <MatchingSheet open={sheet === 'matching'} onClose={() => setSheet(null)} />
       </article>
@@ -685,7 +685,7 @@ export function AlexithymiaSupportPage() {
         <p>Alexithymia means having difficulty identifying or describing feelings. You do not need that label or a diagnosis to use this page.</p>
         <p>This is a support tool, not a test, diagnosis, or therapy. It cannot determine what you feel.</p>
         <p>The app compares the clues you choose with general descriptions of emotion words. It cannot know what you feel; you decide what fits.</p>
-        <p className={styles.helperLink}><a href="#matching-explanation" aria-haspopup="dialog" onClick={(event) => { event.preventDefault(); setSheet('matching'); }}>How matching works</a></p>
+        <p className={styles.helperLink}><ReferenceLink href="#matching-explanation" aria-haspopup="dialog" onClick={(event) => { event.preventDefault(); setSheet('matching'); }}>How matching works</ReferenceLink></p>
       </SupportSheet>
       <MatchingSheet open={sheet === 'matching'} onClose={() => setSheet(null)} />
 
@@ -835,7 +835,7 @@ export function AlexithymiaSupportPage() {
                   const open = event.currentTarget.open;
                   if (open !== otherWordsOpen) updateDraft((current) => ({ ...current, otherWordsOpen: open }));
                 }}>
-                  <summary>Other words</summary>
+                  <DisclosureTrigger variant="row">Other words</DisclosureTrigger>
                   {otherWordsOpen ? <MagnetBoard
                     className={styles.wordBoard}
                     items={otherWordItems}
@@ -1067,11 +1067,11 @@ export function AlexithymiaSupportPage() {
           <p>Describe a visible action or the words you heard. Your own feelings can stay in the text too.</p>
           <p><strong>For example:</strong> “They closed the laptop.”</p>
           <div className={styles.observationReference}>
-            <Link to="/observations" aria-describedby="alex-observation-reference-note" onClick={(event) => {
+            <ActionLink material="text" to="/observations" aria-describedby="alex-observation-reference-note" onClick={(event) => {
               if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
               event.preventDefault();
               openReference('/observations');
-            }}>Observations guide</Link>
+            }}>Observations guide</ActionLink>
             <small id="alex-observation-reference-note">Leaves check-in</small>
           </div>
         </div>

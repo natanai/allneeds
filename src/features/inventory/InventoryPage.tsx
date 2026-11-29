@@ -1,4 +1,4 @@
-import { StrategyCard, Action, ActionLink, ActionAnchor, Field, SearchField, WritingField, Surface, Notice, EmptyState } from '../../ui';
+import { StrategyCard, Action, ActionLink, ActionAnchor, Field, SearchField, WritingField, Surface, Notice, EmptyState, DisclosureTrigger } from '../../ui';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router';
@@ -499,7 +499,7 @@ export function InventoryPage() {
                       <div className={styles.cardHeading}>
                         <h3>{entry.title}</h3>
                         <details className={styles.cardMenu}>
-                          <summary aria-label={`More actions for ${entry.title}`}><span aria-hidden="true">•••</span></summary>
+                          <DisclosureTrigger variant="icon" aria-label={`More actions for ${entry.title}`}><span aria-hidden="true">•••</span></DisclosureTrigger>
                           <Surface className={styles.cardMenuPanel} material="paper">
                             {entry.personal ? (
                               <>
@@ -531,8 +531,8 @@ export function InventoryPage() {
         )}
       </Surface>
 
-      <details ref={addFormShellRef} className={styles.formShell} data-material-role="paper" id="inventory-form-shell">
-        <summary><span>Add a personal strategy</span><span aria-hidden="true">+</span></summary>
+      <Surface as="details" ref={addFormShellRef} className={styles.formShell} material="paper" id="inventory-form-shell">
+        <DisclosureTrigger variant="row">Add a personal strategy</DisclosureTrigger>
         <div className={styles.formBody}>
           <StrategyForm
             id="inventory-form"
@@ -545,7 +545,7 @@ export function InventoryPage() {
           />
           <p className={styles.formNote}>Backup, restore, and account sync are in Menu → Account &amp; data.</p>
         </div>
-      </details>
+      </Surface>
     </article>
   );
 }

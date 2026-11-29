@@ -64,3 +64,31 @@ jobs:
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e:outage
+
+  route-matrix:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[route-audit]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        preset: [Default, Classic, Refrigerator, Pixel Art, Matrix, Blueprint, Win95]
+    env:
+      ALLNEEDS_UI_AUDIT_PRESET: ${{ matrix.preset }}
+      ALLNEEDS_UI_ROUTE_MATRIX: '1'
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm compile:alexithymia
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm audit:ui:routes
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: route-inventory-${{ matrix.preset }}
+          path: test-results/ui-route-audit/
+          if-no-files-found: error

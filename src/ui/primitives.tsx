@@ -6,7 +6,7 @@ import styles from './primitives.module.css';
 export type SurfaceRole = keyof typeof roles.surface;
 export type ActionRole = keyof typeof roles.action;
 export type FieldRole = keyof typeof roles.field;
-type SurfaceTag = 'div' | 'section' | 'article' | 'aside' | 'header' | 'footer' | 'form' | 'span' | 'p' | 'h1' | 'h2' | 'h3' | 'fieldset' | 'output';
+type SurfaceTag = 'div' | 'section' | 'article' | 'aside' | 'header' | 'footer' | 'form' | 'span' | 'p' | 'h1' | 'h2' | 'h3' | 'fieldset' | 'output' | 'details';
 type SurfaceProps<T extends SurfaceTag> = Omit<ComponentPropsWithRef<T>, 'as' | 'material'> & { as?: T; material: SurfaceRole };
 
 /** The only ordinary surface renderer. Native semantics come from the

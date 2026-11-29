@@ -1,4 +1,4 @@
-import { Action, SearchField, SelectField, Surface, CueRating, RadioChoice } from '../../ui';
+import { Action, SearchField, SelectField, Surface, CueRating, RadioChoice, Readout, DisclosureTrigger, ReferenceLink } from '../../ui';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 
@@ -113,7 +113,7 @@ export function BodyClueSheet({
           : <Action type="button" className={styles.textButton} onClick={() => { setAreaFilter('all'); onNothingClear(); }}>Nothing clear in my body</Action>}
         <Action type="button" intent="primary" className={styles.primaryButton} onClick={close}>Done</Action>
       </div>
-      <details className={styles.separateTool}><summary>Separate Body Cues tool</summary>
+      <details className={styles.separateTool}><DisclosureTrigger variant="row">Separate Body Cues tool</DisclosureTrigger>
         <p>The full tool also compares possible emotion words. Your selections remain part of this check-in.</p>
         <Action type="button" className={styles.helpButton} onClick={onOpenFull}>Open Body Cues</Action>
       </details>
@@ -161,7 +161,7 @@ function ShapeScale({
         <span id={`alex-shape-label-${dimension}`}>{label}</span>
         {disclosure ? (
           <details>
-            <summary aria-label={`About ${label}`}><InfoIcon /></summary>
+            <DisclosureTrigger variant="icon" aria-label={`About ${label}`}><InfoIcon /></DisclosureTrigger>
             <p>{disclosure}</p>
           </details>
         ) : null}
@@ -320,7 +320,7 @@ export function CandidateSheet({
               </div>
               <div className={styles.feelingIntensityValue}>
                 <span>Intensity</span>
-                <output>{intensity === undefined ? 'Not rated' : formatIntensityRating(intensity)}</output>
+                <Readout active={intensity !== undefined}>{intensity === undefined ? 'Not rated' : formatIntensityRating(intensity)}</Readout>
               </div>
               <IntensitySlider
                 label={`${term.label} intensity`} value={intensity ?? 0} min={0} max={10} step={1}
@@ -338,7 +338,7 @@ export function CandidateSheet({
 
           {!previewOnly && term.role !== 'faux-feeling' && term.candidate ? (
             <details className={styles.matchDetails}>
-              <summary>How this was compared</summary>
+              <DisclosureTrigger variant="row">How this was compared</DisclosureTrigger>
               {score?.usedChannels.length ? (
                 <dl>
                   {score.body ? <><dt>Body clues</dt><dd>{percentLine(score.body.match)} from {score.body.cueCount} {score.body.cueCount === 1 ? 'cue' : 'cues'}{cueLabels.length ? `: ${cueLabels.join(', ')}` : ''}</dd></> : null}
@@ -365,7 +365,7 @@ export function CandidateSheet({
                 event.preventDefault(); onOpenReference(term.route!);
               }}>Open full {term.roleLabel} page</Link><small>Return using the Check-in magnet.</small></> : null}
               {term.definitionSource?.startsWith('https://') ? (
-                <a href={term.definitionSource} target="_blank" rel="noopener noreferrer">Where this definition comes from</a>
+                <ReferenceLink href={term.definitionSource} target="_blank" rel="noopener noreferrer">Where this definition comes from</ReferenceLink>
               ) : null}
             </div>
           ) : null}

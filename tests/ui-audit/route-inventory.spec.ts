@@ -23,6 +23,7 @@ function visit(node:ts.Node) {
 visit(source);
 const presets=['Default','Classic','Refrigerator','Pixel Art','Matrix','Blueprint','Win95'];
 const selected=process.env.ALLNEEDS_UI_AUDIT_PRESET ? presets.filter(p=>p===process.env.ALLNEEDS_UI_AUDIT_PRESET):presets;
+if (!selected.length) throw new Error('Unknown UI audit preset: '+process.env.ALLNEEDS_UI_AUDIT_PRESET);
 const sizes=[{width:390,height:844},{width:1280,height:900}];
 async function flush(page:Page) {
   await page.evaluate(async()=>{
@@ -55,8 +56,14 @@ for(const preset of selected) for(const viewport of sizes) {
     await flush(page);
     await panel.getByRole('button',{name:'Close customizer'}).click();
     const visited=new Set<string>();
+    const expectedPreset = async () => expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('nvcApp.theme') ?? '{}').preset ?? 'Default')).toBe(preset);
+    await expectedPreset();
+    const capture = async (route:string) => {
+      await visitRoute(page,route); await expectedPreset(); visited.add(route);
+    };
     for(const route of routes) {
-      await test.step(route,async()=>{await visitRoute(page,route);visited.add(route);});
+      await test.step(route,async()=>{await capture(route);
+        if (['/','/observations','/feelings','/needs','/inventory','/inventory/journal','/alexithymia-support'].includes(route)) await page.screenshot({path:info.outputPath((route==='/'?'home':route.slice(1).replaceAll('/','-'))+'.png')});});
     }
     for(const catalog of dynamic) {
       await visitRoute(page,catalog);
@@ -65,10 +72,10 @@ for(const preset of selected) for(const viewport of sizes) {
       // By default every catalog record is visited in every recipe and width.
       // The smoke mode is explicitly labeled and is not a full coverage run.
       for(const path of process.env.ALLNEEDS_UI_AUDIT_SMOKE==='1'?detailPaths.slice(0,2):detailPaths) {
-        await test.step(path,async()=>{await visitRoute(page,path);visited.add(path);});
+        await test.step(path,async()=>{await capture(path);});
       }
       const missing=catalog+'/__ui-audit-missing__';
-      await visitRoute(page,missing);visited.add(missing);
+      await capture(missing);
     }
     await info.attach('route-coverage',{body:JSON.stringify({preset,viewport,smoke:process.env.ALLNEEDS_UI_AUDIT_SMOKE==='1',routes:[...visited]},null,2),contentType:'application/json'});
   });

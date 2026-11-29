@@ -10,10 +10,11 @@ type Snapshot = { route: string; preset: string; arrangement: string; viewport: 
 export async function attachUiAudit(page: Page, info: TestInfo) {
   if (!process.env.ALLNEEDS_UI_AUDIT) return async () => {};
   const snapshots = new Map<string, Snapshot>();
+  const routeMatrix = process.env.ALLNEEDS_UI_ROUTE_MATRIX === '1';
   await page.exposeBinding('__recordUiAudit', (_source, snap: Snapshot) => {
-    snapshots.set(JSON.stringify(snap), snap);
+    snapshots.set(routeMatrix ? [snap.route,snap.preset,snap.viewport,snap.arrangement].join('|') : JSON.stringify(snap), snap);
   });
-  await page.addInitScript(() => {
+  await page.addInitScript((routeMatrix) => {
     type AuditWindow = Window & { __recordUiAudit?: (snapshot: unknown) => Promise<void>; __flushUiAudit?: () => Promise<void> };
     const win = window as AuditWindow;
     const collect = async () => {
@@ -44,12 +45,13 @@ export async function attachUiAudit(page: Page, info: TestInfo) {
       await win.__recordUiAudit?.({route:location.pathname,preset,arrangement:document.documentElement.dataset.themeSurfaces??'original',viewport:innerWidth+'x'+innerHeight,elements:[...elements.values()]});
     };
     win.__flushUiAudit = collect;
+    if (routeMatrix) return; // Explicit stable route captures, not transitional animation frames.
     let timer: ReturnType<typeof setTimeout>;
     const queue = () => { clearTimeout(timer); timer=setTimeout(()=>{void collect().catch(()=>{});},150); };
     const observer = new MutationObserver(queue);
     observer.observe(document,{subtree:true,childList:true,attributes:true,attributeFilter:['class','data-app-state','data-material-role','data-ui-owner','data-theme-surfaces','aria-selected','aria-pressed','aria-checked','aria-expanded','disabled','open','hidden']});
     window.addEventListener('load',queue);
-  });
+  }, routeMatrix);
   return async () => {
     if (!page.isClosed()) await page.evaluate(async()=>{await (window as Window & {__flushUiAudit?:()=>Promise<void>}).__flushUiAudit?.();}).catch(()=>{});
     await mkdir(dirname(info.outputPath('ui-audit.json')), { recursive: true });
