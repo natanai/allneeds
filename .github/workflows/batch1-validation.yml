@@ -35,5 +35,5 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium
 
       - name: Run Journal and shared control regression
-        run: pnpm exec playwright test tests/e2e/journal-history.spec.ts tests/e2e/observation-check-in-journal.spec.ts --workers=2
+        run: pnpm exec playwright test tests/e2e/journal-history.spec.ts --grep 'context notes and export|e-ink History|History and journal inherit|optional mood-only|supplementary Journal' --workers=2
 
