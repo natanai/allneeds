@@ -354,7 +354,7 @@ test('context notes and export respect the visible period and exclude reflection
   await page.getByText('Context notes', { exact: true }).click();
   await page.getByLabel('Context note', { exact: true }).fill('A session to remember');
   await page.getByRole('button', { name: 'Add note', exact: true }).click();
-  await expect(page.getByText(/A session to remember/, { exact: false }).last()).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Remove context note: A session to remember' })).toBeVisible();
   await page.getByRole('button', { name: 'Print / export' }).click();
   const sheet = page.getByRole('region', { name: 'Print or export history' });
   await expect(sheet.getByLabel('Include written reflections')).not.toBeChecked();
