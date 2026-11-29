@@ -1,3 +1,5 @@
+<!-- Generated from docs/design-system.json. Edit the JSON and run pnpm docs:generate. -->
+
 # Magnet component agent contract
 
 This file applies to `src/components/magnets/**` in addition to the root `AGENTS.md`.

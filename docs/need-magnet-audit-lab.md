@@ -1,3 +1,5 @@
+<!-- Generated from docs/design-system.json. Edit the JSON and run pnpm docs:generate. -->
+
 # Need magnet audit lab
 
 The canonical visual review surface for Need magnet identity work is the hidden route:

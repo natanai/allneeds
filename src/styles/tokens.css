@@ -193,3 +193,5 @@
 [data-theme-type='system'] { --font-magnet: var(--font-system); }
 [data-theme-navtype='system'] { --font-nav-magnet: var(--font-system); }
 [data-theme-headings='system'] { --heading-font: var(--font-system); --font-display: var(--font-system); }
+
+:root { --eink-surface: var(--quiet); --eink-foreground: var(--quiet-ink, var(--text)); }

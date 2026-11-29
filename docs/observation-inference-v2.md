@@ -1,3 +1,5 @@
+<!-- Generated from docs/product-contract.json. Edit the JSON and run pnpm docs:generate. -->
+
 # Observation Inference 2.1: retrieval-first staging revision
 
 Status: staging implementation for live product review on `site-test`. The stored model metadata remains `2.1.0` while this retrieval-first behavior is being evaluated. If the behavior is accepted for promotion, bump the model version as part of finalization rather than treating the staging experiment as already settled.

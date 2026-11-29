@@ -1,3 +1,5 @@
+<!-- Generated from docs/product-contract.json. Edit the JSON and run pnpm docs:generate. -->
+
 # Test and check ownership
 
 Updated November 10, 2026 after the direct Feeling-intensity release. Remove a check when its behavior has been retired or a current check owns the same guarantee. Repair obsolete selectors and fixtures when the user behavior still exists. Passing tests that only assert an old label is absent do not describe the current interaction.

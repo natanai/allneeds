@@ -1,28 +1,11 @@
 .compactBody { max-width: 30rem; }
 .content { min-width: 0; display: grid; gap: .9rem; }
 .content p { margin: 0; line-height: 1.45; overflow-wrap: anywhere; }
-.content button {
-  min-height: var(--control-min);
-  padding: .62rem .8rem;
-  border: 1px solid var(--outline);
-  border-radius: var(--radius-md);
-  background: var(--surface-raised);
-  color: var(--text);
-  font: 700 var(--text-sm)/1.2 var(--font-body);
-  cursor: pointer;
-}
-.content button:disabled { opacity: .65; cursor: default; }
 .content .primary { background: var(--primary); color: var(--primary-fg); }
 .actions { display: grid; gap: .55rem; }
 .codeForm { display: grid; gap: .55rem; }
 .codeForm label { font-weight: 750; }
 .codeForm input {
-  min-height: var(--control-min);
-  padding: .55rem .7rem;
-  border: 1px solid var(--outline);
-  border-radius: var(--radius-md);
-  background: var(--surface-raised);
-  color: var(--text);
   font: 750 1.35rem/1 var(--font-body);
   letter-spacing: .08em;
   font-variant-numeric: tabular-nums;

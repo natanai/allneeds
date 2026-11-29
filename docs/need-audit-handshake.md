@@ -1,3 +1,5 @@
+<!-- Generated from docs/product-contract.json. Edit the JSON and run pnpm docs:generate. -->
+
 # Need Audit Handshake
 
 > Status: mandatory readiness and verification protocol for every full Need audit.

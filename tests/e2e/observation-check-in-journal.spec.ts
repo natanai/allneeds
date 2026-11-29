@@ -102,6 +102,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 
       await expect(choice).toHaveCount(0);
       await page.goto('/inventory/journal');
       await page.getByRole('button', { name: 'History settings' }).click();
+      await page.getByText('Journal preferences and backup',{exact:true}).click();
       await page.getByText('New entry preference', { exact: true }).click();
       await page.getByLabel('Start new entries with', { exact: true }).selectOption('writing');
       await page.getByRole('button', { name: 'Close History settings' }).click();

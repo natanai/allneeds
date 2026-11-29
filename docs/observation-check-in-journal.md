@@ -1,3 +1,5 @@
+<!-- Generated from docs/design-system.json. Edit the JSON and run pnpm docs:generate. -->
+
 # Observations, check-in, and Journal continuity
 
 User-approved scope, 2026-10-14. The guided check-in is the existing Alexithymia support lane at `/alexithymia-support`; it is not another Journal system. Main merge and live deployment are authorized after verification. The Observations guide research work on `site-test` is separate.
@@ -10,7 +12,7 @@ User-approved scope, 2026-10-14. The guided check-in is the existing Alexithymia
 4. Your words keeps explicit Feeling/other-word choices and offers the Observation's Need possibilities as optional additions. Nothing is automatically selected.
 5. Continue in Journal opens the normal full-screen review/edit/save page. One Save creates one Journal entry. Unchosen possibilities are not recorded as Feelings or Needs and do not contribute reported data to History.
 
-History's New entry, the menu's New journal entry, and the optional Journal magnet share the same entry doorway. It offers Guided check-in first and direct writing beside it. A remembered choice is explicitly opt-in and device-local. A quiet alternate-method action remains available with a remembered preference. New entry preference can change the method or restore asking each time. Saved-entry editing and page turning retain the existing Journal behavior.
+History's New entry, the menu's New journal entry, and the optional Journal magnet share the same entry doorway. It offers Guided check-in and direct writing as equally prominent choices. A remembered choice is explicitly opt-in and device-local. A quiet alternate-method action remains available with a remembered preference. New entry preference can change the method or restore asking each time. Saved-entry editing and page turning retain the existing Journal behavior.
 
 ## Preservation boundaries
 

@@ -1,10 +1,4 @@
 .workspace { min-width: 0; display: grid; gap: var(--space-3); }
-.workspace :is(button, input, select), .exportBody :is(button, input) { font: inherit; color: var(--text); }
-.workspace button, .workspace select, .workspace input:not([type='checkbox']), .exportBody button { min-height: var(--control-min); padding: .45rem .65rem; border: 1px solid color-mix(in srgb, var(--outline) 30%, transparent); border-radius: var(--radius-md); background: var(--surface-raised); }
-.workspace button, .exportBody button { cursor: pointer; font-weight: 700; }
-.workspace button:disabled { opacity: .4; cursor: default; }
-.workspace :is(button, input, select):focus-visible, .exportBody :is(button, input):focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
-.graphCard { min-width: 0; padding: clamp(.7rem, 2vw, 1.25rem); display: grid; gap: var(--space-3); border: 1px solid color-mix(in srgb, var(--outline) 25%, transparent); border-radius: var(--radius-xl); background: var(--surface-raised); box-shadow: var(--shadow-small); }
 .graphControls { display: grid; gap: var(--space-2); padding-top: var(--space-2); border-top: 1px solid color-mix(in srgb, var(--outline) 14%, transparent); }
 .controlHeading { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
 .controlHeading strong { font-size: var(--text-sm); }
@@ -120,16 +114,6 @@
   .comparison table { font-size: var(--text-xs); }
 }
 @media (max-width: 640px) {
-  .graphCard {
-    width: calc(100% + 1.8rem);
-    margin-inline: -.9rem;
-    padding: .55rem 0 .85rem;
-    border-right: 0;
-    border-left: 0;
-    border-radius: 0;
-    box-shadow: none;
-  }
-  .graphCard > :not(.chart) { margin-inline: .7rem; }
 }
 @media print {
   :global(html):has(.printReport), :global(body):has(.printReport) { background: #fff !important; color-scheme: light; overflow: visible !important; }
@@ -147,16 +131,15 @@
 }
 
 /* Graph-first History: controls and supporting content no longer consume the plot. */
-.graphCard { gap: .4rem; padding: .35rem 0; background: transparent; border: 0; box-shadow: none; }
-.toolsButton { position: relative; width: var(--control-min); display: grid; place-items: center; padding: 0 !important; }
+.toolsButton { position: relative; }
 .toolsButton svg { width: 1.2rem; height: 1.2rem; }
 .toolsButton span { position: absolute; top: 0; right: 0; font-size: .65rem; }
 .legend { justify-content: center; gap: .3rem .75rem; font-size: var(--text-xs); }
 .selectedCursor { stroke: var(--outline); stroke-opacity: .4; stroke-width: 1; stroke-dasharray: 3 4; pointer-events: none; }
 .densityBar { fill: var(--quiet-ink); opacity: .72; }
 .densityBaseline { stroke: var(--outline); stroke-opacity: .18; stroke-width: 1; pointer-events: none; }
-.series[data-series='1'] { stroke: var(--history-arousal); fill: var(--history-arousal); }
-.legend i[data-series='1'] { color: var(--history-arousal); }
+.series[data-series='1'] { stroke: var(--display-series-secondary, var(--history-arousal)); fill: var(--display-series-secondary, var(--history-arousal)); }
+.legend i[data-series='1'] { color: var(--display-series-secondary, var(--history-arousal)); }
 .dayPreview { display: grid; gap: .35rem; border-top: 1px solid var(--rule); padding-top: .35rem; }
 .workspace .dayPreviewAction { display: flex; align-items: center; justify-content: space-between; gap: .5rem; text-align: start; padding: .25rem 0; border: 0; background: transparent; color: var(--quiet-ink); }
 .dayPreviewAction small { display: block; font-weight: 400; font-size: var(--text-xs); }
@@ -171,8 +154,6 @@
 .quickTimeline button { min-width: var(--control-min); font-size: var(--text-sm); padding: .1rem .5rem; }
 .emptyHint { margin: 0; color: var(--quiet-secondary); font-size: var(--text-sm); text-align: center; }
 @media (max-width: 640px) {
-  .graphCard { width: 100%; margin: 0; padding: .25rem 0; }
-  .graphCard > :not(.chart) { margin-inline: 0; }
   .workspace :is(select, input:not([type='checkbox'])) { font-size: 16px; }
 }
 
@@ -182,9 +163,7 @@
 .historyHeader { display:flex; align-items:center; gap:.3rem; min-width:0; }
 .historyHeader h1 { margin:0; font-family:var(--font-body); font-size:clamp(1.35rem,4vw,2.1rem); font-weight:820; line-height:1.1; flex:1; min-width:0; }
 .headerActions { display:flex; align-items:center; gap:.15rem; }
-.workspace .toolsButton { background:transparent; border:0; padding:0; width:var(--control-min); min-height:var(--control-min); }
 .workspace .controls select { font-size:16px; }
-.graphCard { gap:.25rem; padding-top:0; }
 .gridLine {stroke-opacity:.085}
 .todayLine {stroke:var(--outline);stroke-opacity:.45;stroke-width:1}
 .gapConnector {stroke-width:1.2;opacity:.38;pointer-events:none}
@@ -202,7 +181,7 @@
 .overviewLabels span {white-space:nowrap;}
 .previewScores {gap:.5rem;align-items:center;flex-wrap:nowrap;margin-inline-start:auto}
 .previewScores > span {display:flex;align-items:center;gap:.2rem;}
-.previewScores > span[data-series='1'] {color:var(--history-arousal);}
+.previewScores > span[data-series='1'] {color:var(--display-series-secondary, var(--history-arousal));}
 .previewScores i {font-style:normal;font-size:.65rem;}
 .previewScores strong {font-size:var(--text-base);}
 .workspace .dayPreviewAction {justify-content:flex-start;gap:.5rem;}
@@ -210,5 +189,31 @@
  .historyHeader {gap:.1rem}
  .historyHeader h1 {font-size:clamp(1.15rem,4.6vw,1.55rem);}
  .headerActions {gap:0}
- .graphCard {padding-top:0;}
 }
+
+/* Layout only: the reusable EInkDisplay owns the material. */
+.workspace { touch-action:pan-y; }
+.displayHeader { display:flex; align-items:center; justify-content:space-between; gap:.25rem; font-size:var(--text-xs); color:var(--secondary); }
+.displayHeader .toolsButton { min-width:var(--control-min); flex:none; }
+.workspace .legendToggle { display:inline-flex;align-items:center;gap:.25rem; padding:.2rem; min-height:var(--control-min); border:0;background:transparent;color:var(--text);font-size:var(--text-xs);font-weight:400; }
+.legendToggle[aria-pressed='false'] { text-decoration:line-through; opacity:.6; }
+.periodWords {display:grid;gap:.2rem;padding-block:.25rem;font-size:var(--text-xs);}
+.periodWords > div {display:grid;grid-template-columns:4.2rem minmax(0,1fr);gap:.3rem;align-items:baseline;}
+.periodWords small {font-size:inherit;color:var(--secondary);}
+.periodWords span {overflow-wrap:anywhere;}
+.pageTurn {display:flex;align-items:center;gap:.5rem; min-height:var(--control-min);color:var(--secondary);font-size:var(--text-sm);}
+.exportPanel {display:grid;gap:.35rem;border-top:1px solid var(--rule);padding-top:.35rem;}
+.reviewSummary {grid-template-columns:repeat(2,minmax(0,1fr));}
+@media print {
+  :global(body):has(.printReport) *:not(:has(.printReport)):not(.printReport):not(.printReport *) {display:none !important;}
+  :global(body):has(.printReport) *:has(.printReport) {display:block !important;position:static !important;overflow:visible !important;max-height:none !important;height:auto !important;width:auto !important;max-width:none !important;box-shadow:none !important;border:0 !important;padding:0 !important;margin:0 !important;background:transparent !important;}
+  .printReport {--history-arousal:#333;--quiet-ink:#000;--quiet-secondary:#333;}
+}
+
+.displayHeader .displayPeriod {flex:0 1 10rem;min-width:0;}
+.displayHeader .displayPeriod select {font-size:16px;font-weight:500;min-height:var(--control-min);padding:.2rem .4rem;}
+.displayHeader {align-items:center;}
+.graphControls .controls {grid-template-columns:minmax(0,1fr);}
+.graphControls .quickTimeline {justify-content:flex-start;}
+
+.graphCard {min-width:0;}

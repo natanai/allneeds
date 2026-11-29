@@ -180,3 +180,12 @@ describe('stronger editable preset materials', () => {
     }
   });
 });
+
+it('derives a readable e-ink display from every preset and a low-contrast custom palette', () => {
+  const custom = {...paperPreset,values:{...paperPreset.values,quiet:'#777777',text:'#777777'}};
+  for(const theme of [...themePresets,custom]){
+    const css=themeCssValues(theme);
+    expect(contrast(css['--eink-surface']!,css['--eink-foreground']!)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(css['--eink-surface']!,css['--eink-secondary']!)).toBeGreaterThanOrEqual(4.5);
+  }
+});

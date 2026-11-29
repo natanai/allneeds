@@ -1,3 +1,5 @@
+<!-- Generated from docs/product-contract.json. Edit the JSON and run pnpm docs:generate. -->
+
 # Strategy-data agent contract
 
 This file supplements the root `AGENTS.md` for work under `src/data/`.

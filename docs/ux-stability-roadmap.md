@@ -1,3 +1,5 @@
+<!-- Generated from docs/design-system.json. Edit the JSON and run pnpm docs:generate. -->
+
 # UX stability and native-app roadmap
 
 V2 should feel like one continuously available application, not a collection of pages that happen to share styles. The production visual language remains the reference; the targets below measure improvements in stability and continuity underneath it.

@@ -1,10 +1,12 @@
-# allneeds psychological model
+<!-- Generated from docs/product-contract.json. Edit the JSON and run pnpm docs:generate. -->
+
+# allneeds.app psychological model
 
 > Status: canonical product-model contract for Needs, Feelings, Observations, and Strategies. Read this before auditing, writing, implementing, or redesigning psychological content.
 
 allneeds uses an NVC-informed psychological model in which people move from situations and observations toward feelings, underlying Needs or values, and possible Strategies for tending those Needs. Research is used to examine and support the model carefully. The model itself is a product/framework commitment and must not be presented as though every part of it were a settled scientific taxonomy.
 
-This document defines the psychological target that every Need page and every Need audit must preserve.
+This document defines the psychological target that every Need page and every Need audit must preserve. Self-exploration is valuable in itself: the pathway below is available, not mandatory. A person may stop at any stage without selecting a word, finding a Need, choosing a Strategy, journaling, signing in, or continuing to use the resource. Their authority over their own experience is not conditional on completion.
 
 ## Core model
 

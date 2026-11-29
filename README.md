@@ -1,6 +1,12 @@
+<!-- Generated from docs/product-contract.json. Edit the JSON and run pnpm docs:generate. -->
+
 # allneeds.app
 
-The production React application for [allneeds.app](https://allneeds.app), with a local-first personal inventory and optional Bluesky-backed profile ownership and community sharing.
+[allneeds.app](https://allneeds.app) began as a homebrew application created for its maker's own mental health journey, with the hope that others might find it useful. It is a clinically informed therapeutic self-exploration resource for emotional literacy, understanding needs, and cultivating a personal inventory of strategies for tending to those needs. It is designed to feel like a personal space that becomes your own, not an engagement or performance system.
+
+Use the resource freely without an account. Journal entries, personal strategies and appearance can be saved on the device; optional Bluesky-backed profile backup and account-owned sharing support continuity. Local data is not a guaranteed durable backup. A brief visit and sustained personal use are equally legitimate. The application is not diagnosis or a substitute for individualized professional care.
+
+The canonical product and design contracts are [`docs/product-contract.json`](docs/product-contract.json) and [`docs/design-system.json`](docs/design-system.json). Generated Markdown views preserve readable documentation and existing links.
 
 ## Repository boundary
 
@@ -20,7 +26,7 @@ The production React application for [allneeds.app](https://allneeds.app), with 
 - Playwright
 - Static GitHub Pages deployment
 
-Personal reflection data stays in the browser. The optional shared strategy feed reads the allneeds backend; saving a feed item always writes to local browser storage and then best-effort updates its shared add count. Bluesky profile sync is opt-in and performs no account work until sign-in or a previously active production session requires it.
+Personal reflection data stays in the browser by default; optional profile backup transfers saved data under the documented account policy. The optional shared strategy feed reads the allneeds backend; saving a feed item always writes to local browser storage and then best-effort updates its shared add count. Bluesky profile sync is opt-in and performs no account work until sign-in or a previously active production session requires it.
 
 ## Community strategies and submissions
 

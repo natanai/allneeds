@@ -226,3 +226,6 @@
   .book :is(textarea, input, select) { font-size: max(16px, 1em); }
   .pickerSearch { font-size: 16px; }
 }
+
+/* Horizontal page turns are isolated from editing and native vertical scroll. */
+.book, .paper { touch-action: pan-y; }

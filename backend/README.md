@@ -1,3 +1,5 @@
+<!-- Generated from docs/product-contract.json. Edit the JSON and run pnpm docs:generate. -->
+
 # allneeds Cloudflare backend
 
 This directory is the repository-owned source for the **API only**. The React site remains hosted by GitHub Pages. Do not configure Cloudflare Pages to host the frontend.
