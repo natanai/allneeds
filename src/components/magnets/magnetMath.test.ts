@@ -10,6 +10,7 @@ import {
   orderMagnetsByVisualRows,
   packMagnets,
   packHomeMagnets,
+  slideSolidMagnet,
   placementsOverlap,
   scalePointerDelta,
   stableHash,
@@ -191,4 +192,59 @@ it('packs independent home devices and labels on matching columns', () => {
   expect(full.placements[0]?.y).toBe(84);
   expect(full.placements[1]?.y).toBe(219);
   expect(full.height).toBe(341);
+});
+
+describe('solid magnet contact', () => {
+  const device = (id: string, x: number, y = 20) => ({ id, x, y, width: 80, height: 100 });
+  const bounds = { width: 320, height: 320 };
+  it('sweeps a fast drag through a chain without letting housings tunnel or cross a wall', () => {
+    const a = device('a', 10), b = device('b', 110), c = device('c', 210);
+    const solids = [a, b, c];
+    slideSolidMagnet(a, solids, { x: 240, y: 20 }, bounds);
+    expect([a.x, b.x, c.x]).toEqual([80, 160, 240]);
+    expect(hasOverlappingPlacements(solids)).toBe(false);
+    slideSolidMagnet(c, solids, { x: 0, y: 20 }, bounds);
+    expect([a.x, b.x, c.x]).toEqual([0, 80, 160]);
+    expect(hasOverlappingPlacements(solids)).toBe(false);
+  });
+  it('touches before pushing and can slide back immediately', () => {
+    const a = device('a', 10), b = device('b', 110);
+    const solids = [a, b];
+    slideSolidMagnet(a, solids, { x: 30, y: 20 }, bounds);
+    expect(b.x).toBe(110);
+    const moved = slideSolidMagnet(a, solids, { x: 60, y: 20 }, bounds);
+    expect([a.x, b.x]).toEqual([60, 140]);
+    expect(moved.get(b)?.x).toBe(30);
+    slideSolidMagnet(a, solids, { x: 25, y: 20 }, bounds);
+    expect([a.x, b.x]).toEqual([25, 140]);
+  });
+  it('blocks against a held solid and allows movement around it', () => {
+    const a = device('a', 10), b = device('b', 110);
+    const solids = [a, b];
+    slideSolidMagnet(a, solids, { x: 220, y: 20 }, bounds, other => other === b);
+    expect([a.x, b.x]).toEqual([30, 110]);
+    slideSolidMagnet(a, solids, { x: 30, y: 150 }, bounds, other => other === b);
+    slideSolidMagnet(a, solids, { x: 220, y: 150 }, bounds, other => other === b);
+    expect(a.x).toBeCloseTo(220);
+    expect(a.y).toBeCloseTo(150);
+    expect(b.x).toBe(110);
+    expect(hasOverlappingPlacements(solids)).toBe(false);
+  });
+  it('handles corner slides and many mixed motion samples with no interpenetration', () => {
+    const solids = [device('a', 10), device('b', 110), device('c', 210)];
+    for (let i = 0; i < 120; i += 1) {
+      const body = solids[i % 3]!;
+      slideSolidMagnet(body, solids, { x: (i * 73) % 240, y: (i * 53) % 220 }, bounds);
+      for (const a of solids) {
+        expect(a.x).toBeGreaterThanOrEqual(-1e-6);
+        expect(a.y).toBeGreaterThanOrEqual(-1e-6);
+        expect(a.x + a.width).toBeLessThanOrEqual(bounds.width + 1e-6);
+        expect(a.y + a.height).toBeLessThanOrEqual(bounds.height + 1e-6);
+        for (const b of solids.filter(other => other !== a)) {
+          expect(Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x,b.x) > 1e-5 &&
+            Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y,b.y) > 1e-5).toBe(false);
+        }
+      }
+    }
+  });
 });

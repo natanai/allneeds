@@ -288,16 +288,16 @@ test('home magnets slide over the printed prompt and support link to all panel e
   const center = { x: start.x + start.width / 2, y: start.y + start.height / 2 };
   await page.mouse.move(center.x, center.y);
   await page.mouse.down();
-  await page.mouse.move(b.x + 1, b.y + 1, { steps: 16 });
+  await page.mouse.move(center.x, b.y + 1, { steps: 16 });
   await expect(object).toHaveAttribute('data-dragging', 'true');
   const top = (await object.boundingBox())!;
-  expect(Math.abs(top.x - b.x)).toBeLessThan(2);
+  expect(Math.abs(top.x - start.x)).toBeLessThan(2);
   expect(Math.abs(top.y - b.y)).toBeLessThan(2);
   const prompt = (await board.locator('[data-home-print="top"]').boundingBox())!;
   expect(top.y).toBeLessThan(prompt.y + prompt.height);
-  await page.mouse.move(b.x + b.width - 1, b.y + b.height - 1, { steps: 24 });
+  await page.mouse.move(center.x, b.y + b.height - 1, { steps: 24 });
   const bottom = (await object.boundingBox())!;
-  expect(Math.abs(bottom.x + bottom.width - b.x - b.width)).toBeLessThan(2);
+  expect(Math.abs(bottom.x - start.x)).toBeLessThan(2);
   expect(Math.abs(bottom.y + bottom.height - b.y - b.height)).toBeLessThan(2);
   const printing = (await board.locator('[data-home-print="bottom"]').boundingBox())!;
   expect(bottom.y + bottom.height).toBeGreaterThan(printing.y);
@@ -309,4 +309,41 @@ test('home magnets slide over the printed prompt and support link to all panel e
   await expect(board).toHaveAttribute('data-ready', 'true');
   await board.getByRole('link', { name: /alexithymia support/i }).click();
   await expect(page).toHaveURL(/\/alexithymia-support$/);
+});
+
+test('home devices bump and push a chain without overlapping during a fast drag or release', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const board = page.getByLabel('Home shortcuts', { exact: true });
+  await expect(board).toHaveAttribute('data-ready', 'true');
+  const read = () => board.locator('[data-home-part="device"]').evaluateAll(els => els.map(el => {
+    const r = el.getBoundingClientRect();
+    return { x: r.x, y: r.y, width: r.width, height: r.height };
+  }));
+  const check = (boxes: Awaited<ReturnType<typeof read>>) => {
+    for (let i = 0; i < boxes.length; i += 1) for (let j = i + 1; j < boxes.length; j += 1) {
+      const a = boxes[i]!, b = boxes[j]!;
+      expect(Math.min(a.x + a.width,b.x+b.width)-Math.max(a.x,b.x) > 0.5 &&
+        Math.min(a.y+a.height,b.y+b.height)-Math.max(a.y,b.y) > 0.5).toBe(false);
+    }
+  };
+  const original = await read();
+  const left = original[0]!;
+  const right = original[2]!;
+  await page.mouse.move(left.x + left.width / 2, left.y + left.height / 2);
+  await page.mouse.down();
+  // Deliberately skip the intermediate pointer coordinates to test tunneling.
+  await page.mouse.move(right.x + right.width / 2, left.y + left.height / 2);
+  await expect(board.locator('[data-magnet-id="home-device-observations"]')).toHaveAttribute('data-dragging','true');
+  const held = await read();
+  check(held);
+  expect(held[1]!.x).toBeGreaterThan(original[1]!.x + 1);
+  expect(held[0]!.x).toBeLessThan(held[1]!.x);
+  expect(held[1]!.x).toBeLessThan(held[2]!.x);
+  await page.mouse.up();
+  for (let i = 0; i < 8; i += 1) {
+    check(await read());
+    await page.waitForTimeout(40);
+  }
+  await expect(page).toHaveURL(/\/$/);
 });
