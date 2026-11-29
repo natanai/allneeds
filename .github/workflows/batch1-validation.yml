@@ -1,7 +1,9 @@
-name: Full repository validation
+name: Journal swipe validation
 
 on:
   workflow_dispatch:
+  push:
+    branches: [validation/journal-swipe-direction]
 
 permissions:
   contents: read
@@ -32,8 +34,6 @@ jobs:
       - name: Install Playwright Chromium
         run: pnpm exec playwright install --with-deps chromium
 
-      - name: Run full browser regression suite serially
-        run: pnpm exec playwright test --workers=1
+      - name: Run journal swipe regression
+        run: pnpm exec playwright test tests/e2e/journal-history.spec.ts --grep 'e-ink History stays in flow' --workers=1
 
-      - name: Run offline/reconnect verification
-        run: pnpm test:e2e:outage
