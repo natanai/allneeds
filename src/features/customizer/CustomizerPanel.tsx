@@ -23,7 +23,7 @@ import { resolveThemePresetName, themePresets } from './themePresets';
 import styles from './CustomizerPanel.module.css';
 
 const navLabels: Array<[NavItemId, string]> = [
-  ['home', 'Home'], ['customizer', 'Customizer'],
+  ['home', 'Home'],
   ['journal', 'Journal'], ['checkIn', 'Check-In'], ['inventory', 'Inventory'], ['observations', 'Observations'],
   ['fauxFeelings', 'Faux feelings'], ['feelings', 'Feelings'], ['needs', 'Needs'],
   ['bodyCues', 'Body cues'], ['journalDashboard', 'History'],
