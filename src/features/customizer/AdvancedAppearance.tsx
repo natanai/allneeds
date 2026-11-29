@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { Action, ActionSample, Field, IntensitySlider, SelectField, Surface, RadioChoice, Readout, Notice, DisclosureTrigger } from '../../ui';
+import { Action, ActionSample, Field, IntensitySlider, SelectField, Surface, RadioChoice, Readout, Notice, DisclosureTrigger, Disclosure } from '../../ui';
 
 import { appearanceChoices, appearanceRanges, controlGroups, isColor, isRange, letteringTargets, shortcutTargets, type AppearanceKey, type AppearanceOptions, type RangeKey } from './appearanceOptions';
 import { AppearanceColorField } from './AppearanceColorField';
@@ -93,7 +93,7 @@ export function AdvancedAppearance({ currentPage, options, values, savedNames, o
   }
 
   return (
-    <details className={styles.advanced}>
+    <Disclosure className={styles.advanced}>
       <DisclosureTrigger variant="row">Advanced</DisclosureTrigger>
       <TargetPicker label="Edit appearance" targets={sections} value={section} onChange={setSection} />
       {section === 'Board' && <div className={styles.materialSample} data-enamel-surface="board" role="img" aria-label="Board finish preview"><span aria-hidden="true">needs</span></div>}
@@ -132,6 +132,6 @@ export function AdvancedAppearance({ currentPage, options, values, savedNames, o
         <Action type="submit" intent="primary" disabled={!name.trim()}>{existing ? 'Update preset' : 'Save preset'}</Action>
         {message && <Notice>{message}</Notice>}
       </form>
-    </details>
+    </Disclosure>
   );
 }

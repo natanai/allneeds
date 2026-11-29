@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Action, ActionLink, InfoAction, SelectField, Surface, Notice, ReferenceLink, DisclosureTrigger } from '../../ui';
+import { Action, ActionLink, InfoAction, SelectField, Surface, Notice, ReferenceLink, DisclosureTrigger, Disclosure } from '../../ui';
 
 import { DisclosureRow } from '../../components/disclosure/DisclosureRow';
 import { OverlayShell } from '../../components/overlays/OverlayShell';
@@ -410,7 +410,7 @@ export function ObservationsPage() {
         </DisclosureRow>
       </Surface>
 
-      <details id="observation-guide" className={styles.guide} open={guideOpen} onToggle={(event) => setGuideOpen(event.currentTarget.open)}>
+      <Disclosure id="observation-guide" className={styles.guide} open={guideOpen} onToggle={(event) => setGuideOpen(event.currentTarget.open)}>
         <DisclosureTrigger variant="row"><strong>Research behind observations</strong></DisclosureTrigger>
         {guideOpen ? <div className={styles.guideCard} onClick={(event) => {
           const target = event.target as Element;
@@ -455,7 +455,7 @@ export function ObservationsPage() {
             </ol> : null}
           </Surface> : null}
         </div> : null}
-      </details>
+      </Disclosure>
 
       <OverlayShell open={Boolean(handoffConflict)} variant="dialog" title={handoffConflict === 'journal' ? 'Unfinished Journal entry' : 'Unfinished check-in'} onClose={() => setHandoffConflict(null)} closeInitialFocus>
         <div className={styles.handoffDialog}>

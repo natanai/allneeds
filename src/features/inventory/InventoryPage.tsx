@@ -1,7 +1,7 @@
-import { StrategyCard, Action, ActionLink, ActionAnchor, Field, SearchField, WritingField, Surface, Notice, EmptyState, DisclosureTrigger } from '../../ui';
+import { StrategyCard, Action, ActionLink, ActionAnchor, Field, SearchField, WritingField, Surface, Notice, EmptyState, DisclosureTrigger, Disclosure } from '../../ui';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { useSearchParams } from 'react-router';
 
 import { NeedCatalogPicker } from '../../components/forms/NeedCatalogPicker';
 import { needs, needsBySlug } from '../../data/catalog';
@@ -498,7 +498,7 @@ export function InventoryPage() {
                     <>
                       <div className={styles.cardHeading}>
                         <h3>{entry.title}</h3>
-                        <details className={styles.cardMenu}>
+                        <Disclosure className={styles.cardMenu}>
                           <DisclosureTrigger variant="icon" aria-label={`More actions for ${entry.title}`}><span aria-hidden="true">•••</span></DisclosureTrigger>
                           <Surface className={styles.cardMenuPanel} material="paper">
                             {entry.personal ? (
@@ -510,10 +510,10 @@ export function InventoryPage() {
                             <Action material="command" onClick={() => setEditDraft(editDraftForEntry(entry))}>Edit</Action>
                             <Action material="command" className={styles.destructiveMenuItem} onClick={() => void removeEntry(entry)}>Remove</Action>
                           </Surface>
-                        </details>
+                        </Disclosure>
                       </div>
                       <p>{entry.description}</p>
-                      <div className={styles.tags}>{entry.needSlugs.map((slug) => <Link key={slug} to={`/needs/${slug}`}>{needsBySlug.get(slug)?.title ?? slug}</Link>)}</div>
+                      <div className={styles.tags}>{entry.needSlugs.map((slug) => <ActionLink material="text" key={slug} to={`/needs/${slug}`}>{needsBySlug.get(slug)?.title ?? slug}</ActionLink>)}</div>
                       <div className={styles.cardMeta}>
                         <small>{entry.personal ? 'Personal strategy' : 'Saved strategy'} · Stored on this device</small>
                         {entry.personal ? (

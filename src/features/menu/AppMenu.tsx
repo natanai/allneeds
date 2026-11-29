@@ -2,7 +2,7 @@ import { PRODUCT_NAME } from '../../data/productLanguage';
 import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent, MouseEvent } from 'react';
 import { useNavigate } from 'react-router';
-import { Action, ActionLink, ActionAnchor, Field, Notice, Surface } from '../../ui';
+import { Action, ActionLink, ActionAnchor, Field, Notice, Surface, FileField, CloseAction } from '../../ui';
 
 import { useDialogFocus } from '../../app/useDialogFocus';
 import { ALEXITHYMIA_SUPPORT_LABEL } from '../../data/productLanguage';
@@ -315,7 +315,7 @@ export function AppMenu({
             <span className={styles.menuRail} aria-hidden="true" translate="no">{PRODUCT_NAME}</span>
             <header className={styles.header} data-window-caption>
               <div><p className={`${styles.eyebrow} ${styles.brand}`} translate="no">{PRODUCT_NAME}</p><h2>Menu</h2></div>
-              <Action material="key" size="icon" className={styles.close} onClick={onClose} aria-label="Close menu" data-dialog-initial-focus>×</Action>
+              <CloseAction className={styles.close} onClick={onClose} aria-label="Close menu" data-dialog-initial-focus />
             </header>
 
             <nav aria-label={`${PRODUCT_NAME} menu`}>
@@ -370,7 +370,7 @@ export function AppMenu({
           <div className={styles.view}>
             <header className={`${styles.header} ${styles.subheader}`} data-window-caption>
               <Action className={styles.back} onClick={() => { setView('root'); setStatus(null); setShareEmailReady(false); }} aria-label="Back to Menu"><span aria-hidden="true">‹</span> Menu</Action>
-              <Action material="key" size="icon" className={styles.close} onClick={onClose} aria-label="Close menu">×</Action>
+              <CloseAction className={styles.close} onClick={onClose} aria-label="Close menu" />
             </header>
 
             <div className={styles.accountHeading}>
@@ -415,7 +415,7 @@ export function AppMenu({
                 <div className={styles.actionPair}>
                   <Action intent="primary" onClick={exportAll}>Download backup</Action>
                   <Action onClick={() => importRef.current?.click()}>Restore backup</Action>
-                  <input ref={importRef} type="file" accept="application/json,.json" className="visually-hidden" onChange={importAll} />
+                  <FileField ref={importRef} accept="application/json,.json" className="visually-hidden" onChange={importAll} />
                 </div>
                 <small>Restoring replaces this browser’s current allneeds data.</small>
                 <StatusNotice status={status} target="device" />

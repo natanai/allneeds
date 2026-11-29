@@ -206,3 +206,5 @@
 @media(max-width:640px) { .metricReading strong { font-size:var(--text-base); } }
 
 .closeAction { font-size:1.3rem; line-height:1; padding:0; }
+
+.disclosureRoot { min-width:0; }

@@ -1,4 +1,4 @@
-import { Surface, DisclosureTrigger, ReferenceLink } from '../../ui';
+import { Surface, DisclosureTrigger, ReferenceLink, Disclosure } from '../../ui';
 import type { NeedEvidenceLens } from '../../domain/models';
 import evidenceStyles from './NeedDetailPage.module.css';
 import styles from './NeedFunctionLenses.module.css';
@@ -23,7 +23,7 @@ export function NeedFunctionLenses({ lenses }: NeedFunctionLensesProps) {
             <p className={styles.summary}>{lens.summary}</p>
 
             {lens.narrative ? (
-              <details className={evidenceStyles.details}>
+              <Disclosure className={evidenceStyles.details}>
                 <DisclosureTrigger>
                   Details<span className="visually-hidden"> about {lens.title}</span>
                 </DisclosureTrigger>
@@ -32,7 +32,7 @@ export function NeedFunctionLenses({ lenses }: NeedFunctionLensesProps) {
                     <p key={`${lens.id}-paragraph-${index}`}>{paragraph}</p>
                   ))}
                 </Surface>
-              </details>
+              </Disclosure>
             ) : null}
 
             {lens.sources.length ? (
@@ -47,7 +47,7 @@ export function NeedFunctionLenses({ lenses }: NeedFunctionLensesProps) {
                     ))}
                   </div>
                 </div>
-                <details className={evidenceStyles.details}>
+                <Disclosure className={evidenceStyles.details}>
                   <DisclosureTrigger>Citations</DisclosureTrigger>
                   <ol className={evidenceStyles.citationList}>
                     {lens.sources.map((source, index) => (
@@ -60,7 +60,7 @@ export function NeedFunctionLenses({ lenses }: NeedFunctionLensesProps) {
                       </li>
                     ))}
                   </ol>
-                </details>
+                </Disclosure>
               </div>
             ) : null}
           </Surface>

@@ -1,4 +1,4 @@
-import { StrategyCard, Action, ActionLink, Surface, Notice, DisclosureTrigger, ReferenceLink } from '../../ui';
+import { StrategyCard, Action, ActionLink, Surface, Notice, DisclosureTrigger, ReferenceLink, Disclosure } from '../../ui';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, FormEvent, KeyboardEvent, PointerEvent } from 'react';
 import { useParams } from 'react-router';
@@ -564,14 +564,14 @@ export function NeedDetailPage() {
           <h2 id="need-evidence-heading" className={styles.sectionTitle}>Evidence</h2>
           {need.evidence.claimSummary ? <p className={styles.claim}>{need.evidence.claimSummary}</p> : null}
           {need.evidence.narrative ? (
-            <details className={styles.details}>
+            <Disclosure className={styles.details}>
               <DisclosureTrigger>Details<span className="visually-hidden"> about the evidence</span></DisclosureTrigger>
               <Surface className={styles.rewrite} material="printedSection">
                 {need.evidence.narrative.split(/\n{2,}/).map((paragraph, index) => (
                   <p key={`${need.slug}-evidence-${index}`}>{paragraph}</p>
                 ))}
               </Surface>
-            </details>
+            </Disclosure>
           ) : null}
           {need.evidence.sources.length ? (
             <div className={styles.sources}>
@@ -581,7 +581,7 @@ export function NeedDetailPage() {
                   <span key={`${source.url}-${index}`}>[<ReferenceLink href={source.url} target="_blank" rel="noreferrer noopener" title={source.description}>{index + 1}</ReferenceLink>]</span>
                 ))}
               </div>
-              <details className={styles.details}>
+              <Disclosure className={styles.details}>
                 <DisclosureTrigger>Citations</DisclosureTrigger>
                 <ol className={styles.citationList}>
                   {need.evidence.sources.map((source, index) => (
@@ -594,7 +594,7 @@ export function NeedDetailPage() {
                     </li>
                   ))}
                 </ol>
-              </details>
+              </Disclosure>
             </div>
           ) : null}
         </section>

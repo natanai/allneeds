@@ -157,3 +157,21 @@ export function MetricReading({value,label,className}: {value:React.ReactNode;la
 export function CloseAction(props:Omit<ActionProps,'children'|'size'|'material'> & {'aria-label':string}) {
   return <Action {...props} material="key" size="icon" className={[styles.closeAction,props.className].filter(Boolean).join(' ')}>×</Action>;
 }
+
+/** The native disclosure owns open state and keyboard semantics; the
+ * separately selectable trigger determines the role of its visual face. */
+export function Disclosure({className,...props}:ComponentPropsWithRef<'details'>) {
+  return <details {...props} className={[styles.disclosureRoot,className].filter(Boolean).join(' ')} data-ui-owner="Disclosure" data-ui-role="disclosureContainer" />;
+}
+/** Inline navigation is prose, not a word magnet or an action key. */
+export function TextRouteLink({className,...props}:LinkProps) {
+  return <Link {...props} className={[styles.referenceLink,className].filter(Boolean).join(' ')} data-ui-owner="TextRouteLink" data-ui-role="reference" />;
+}
+/** Submission metadata has no visual control. A real native form input
+ * remains necessary for FormData, disabled state and the form reference. */
+export function HiddenField(props:Omit<ComponentPropsWithRef<'input'>,'type'>) {
+  return <input {...props} type="hidden" data-ui-owner="HiddenField" data-ui-role="submissionMetadata" />;
+}
+export function FileField(props:Omit<ComponentPropsWithRef<'input'>,'type'|'value'>) {
+  return <input {...props} type="file" data-ui-owner="FileField" data-ui-role="file" />;
+}

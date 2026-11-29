@@ -1,4 +1,4 @@
-import { DisclosureTrigger } from '../../ui/primitives';
+import { Disclosure, DisclosureTrigger } from '../../ui/primitives';
 import type { ReactNode } from 'react';
 
 import styles from './DisclosureRow.module.css';
@@ -23,11 +23,11 @@ export function DisclosureRow({
   defaultOpen = false,
 }: DisclosureRowProps) {
   return (
-    <details className={`${styles.root} ${styles[variant]} ${className}`.trim()} open={defaultOpen || undefined}>
+    <Disclosure className={`${styles.root} ${styles[variant]} ${className}`.trim()} open={defaultOpen || undefined}>
       <DisclosureTrigger variant="row">
         <span><strong>{title}</strong>{description ? <small>{description}</small> : null}</span>
       </DisclosureTrigger>
       <div className={`${styles.body} ${bodyClassName}`.trim()}>{children}</div>
-    </details>
+    </Disclosure>
   );
 }

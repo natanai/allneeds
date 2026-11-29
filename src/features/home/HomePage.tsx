@@ -1,5 +1,6 @@
+import { TextRouteLink } from '../../ui';
 import { useSyncExternalStore } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { useNavigate } from 'react-router';
 import { ShortcutFace, ShortcutCaption, shortcutDestinations, type ShortcutDestination } from '../../components/materials/ShortcutVisual';
 import { useShortcutPress } from '../../components/materials/useShortcutPress';
 import { PreservedShortcutLayout } from '../../components/materials/PreservedShortcutLayout';
@@ -39,7 +40,7 @@ function ModularHome() {
         ariaLabel="Home shortcuts" className={styles.shortcutGrid}
         homePrinting={{
           top: <p className={styles.prompt}><span>Collect strategies for all your needs.</span>{' '}<span>Start anywhere.</span></p>,
-          bottom: <p className={styles.support}><Link to="/alexithymia-support">{ALEXITHYMIA_SUPPORT_LABEL}</Link></p>,
+          bottom: <p className={styles.support}><TextRouteLink to="/alexithymia-support">{ALEXITHYMIA_SUPPORT_LABEL}</TextRouteLink></p>,
         }} />
     </section>
   );

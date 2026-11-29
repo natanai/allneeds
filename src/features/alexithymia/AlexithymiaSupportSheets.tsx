@@ -1,6 +1,5 @@
-import { Action, SearchField, SelectField, Surface, CueRating, RadioChoice, Readout, DisclosureTrigger, ReferenceLink } from '../../ui';
+import { Action, SearchField, SelectField, Surface, CueRating, RadioChoice, Readout, DisclosureTrigger, ReferenceLink, Disclosure, TextRouteLink } from '../../ui';
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router';
 
 import { DisclosureRow } from '../../components/disclosure/DisclosureRow';
 import { MagnetBoard } from '../../components/magnets/MagnetBoard';
@@ -113,10 +112,10 @@ export function BodyClueSheet({
           : <Action type="button" className={styles.textButton} onClick={() => { setAreaFilter('all'); onNothingClear(); }}>Nothing clear in my body</Action>}
         <Action type="button" intent="primary" className={styles.primaryButton} onClick={close}>Done</Action>
       </div>
-      <details className={styles.separateTool}><DisclosureTrigger variant="row">Separate Body Cues tool</DisclosureTrigger>
+      <Disclosure className={styles.separateTool}><DisclosureTrigger variant="row">Separate Body Cues tool</DisclosureTrigger>
         <p>The full tool also compares possible emotion words. Your selections remain part of this check-in.</p>
         <Action type="button" className={styles.helpButton} onClick={onOpenFull}>Open Body Cues</Action>
-      </details>
+      </Disclosure>
     </SupportSheet>
   );
 }
@@ -160,10 +159,10 @@ function ShapeScale({
       <legend>
         <span id={`alex-shape-label-${dimension}`}>{label}</span>
         {disclosure ? (
-          <details>
+          <Disclosure>
             <DisclosureTrigger variant="icon" aria-label={`About ${label}`}><InfoIcon /></DisclosureTrigger>
             <p>{disclosure}</p>
-          </details>
+          </Disclosure>
         ) : null}
       </legend>
       <div className={styles.shapePositions}>
@@ -337,7 +336,7 @@ export function CandidateSheet({
           </div> : null}
 
           {!previewOnly && term.role !== 'faux-feeling' && term.candidate ? (
-            <details className={styles.matchDetails}>
+            <Disclosure className={styles.matchDetails}>
               <DisclosureTrigger variant="row">How this was compared</DisclosureTrigger>
               {score?.usedChannels.length ? (
                 <dl>
@@ -347,7 +346,7 @@ export function CandidateSheet({
                   {score.missingChannels.length ? <><dt>Some clues unavailable</dt><dd>The app cannot compare every clue you chose for this word.</dd></> : null}
                 </dl>
               ) : <p>Choose body clues or at least two overall-feeling ratings to compare this word.</p>}
-            </details>
+            </Disclosure>
           ) : null}
 
           {!previewOnly && (term.role === 'faux-feeling' ? (
@@ -360,10 +359,10 @@ export function CandidateSheet({
 
           {term.route || term.definitionSource?.startsWith('https://') ? (
             <div className={styles.sheetFooterSplit}>
-              {term.route ? <><Link to={term.route} onClick={(event) => {
+              {term.route ? <><TextRouteLink to={term.route} onClick={(event) => {
                 if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
                 event.preventDefault(); onOpenReference(term.route!);
-              }}>Open full {term.roleLabel} page</Link><small>Return using the Check-in magnet.</small></> : null}
+              }}>Open full {term.roleLabel} page</TextRouteLink><small>Return using the Check-in magnet.</small></> : null}
               {term.definitionSource?.startsWith('https://') ? (
                 <ReferenceLink href={term.definitionSource} target="_blank" rel="noopener noreferrer">Where this definition comes from</ReferenceLink>
               ) : null}

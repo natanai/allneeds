@@ -1,4 +1,4 @@
-import { Action, ActionLink, SearchField, StepProgress, Notice, Surface, DisclosureTrigger, ReferenceLink, WritingField, InstrumentChoice, PageFrame, PageFrameBar, PageCustomizerAction, WordLabel, UndoNotice } from '../../ui';
+import { Action, ActionLink, SearchField, StepProgress, Notice, Surface, DisclosureTrigger, ReferenceLink, WritingField, InstrumentChoice, PageFrame, PageFrameBar, PageCustomizerAction, WordLabel, UndoNotice, Disclosure } from '../../ui';
 import { type MouseEvent, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 
@@ -832,7 +832,7 @@ export function AlexithymiaSupportPage() {
 
               {dismissedTerms.length ? <Action type="button" className={styles.textButton} onClick={() => setSheet('dismissed')}>Show dismissed words ({dismissedTerms.length})</Action> : null}
               {otherWordItems.length ? (
-                <details className={styles.otherWords} open={otherWordsOpen} onToggle={(event) => {
+                <Disclosure className={styles.otherWords} open={otherWordsOpen} onToggle={(event) => {
                   const open = event.currentTarget.open;
                   if (open !== otherWordsOpen) updateDraft((current) => ({ ...current, otherWordsOpen: open }));
                 }}>
@@ -845,7 +845,7 @@ export function AlexithymiaSupportPage() {
                     storageKey={`alexithymia-other-words:${normalizedWordQuery ? 'search' : wordFilter}`}
                     ariaLabel="Other word choices"
                   /> : null}
-                </details>
+                </Disclosure>
               ) : null}
               {visibleWordItems.length ? (
                 <MagnetBoard

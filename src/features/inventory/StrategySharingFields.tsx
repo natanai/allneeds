@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Action, ActionAnchor, SelectField, Surface, DisclosureTrigger } from '../../ui';
+import { Action, ActionAnchor, SelectField, Surface, DisclosureTrigger, Disclosure, HiddenField } from '../../ui';
 
 import type { InventoryVisibility } from './inventoryRepository';
 import { readInventory } from './inventoryRepository';
@@ -104,8 +104,8 @@ export function StrategySharingFields({
 
   return (
     <div className={styles.sharingArea}>
-      <input ref={formAnchorRef} type="hidden" name="strategy-visibility" value={visibility} />
-      <input type="hidden" name="share-with-nat" value="yes" disabled={visibility !== 'public'} />
+      <HiddenField ref={formAnchorRef} name="strategy-visibility" value={visibility} />
+      <HiddenField name="share-with-nat" value="yes" disabled={visibility !== 'public'} />
 
       {signedIn || !showUtilityActions ? (
         <label className={styles.profileSharing}>
@@ -131,7 +131,7 @@ export function StrategySharingFields({
 
       {showUtilityActions ? <div className={styles.utilityRow}>
         <span className={styles.localStatus}>{localStatus}</span>
-        <details className={styles.actionMenu}>
+        <Disclosure className={styles.actionMenu}>
           <DisclosureTrigger variant="icon" aria-label="More strategy actions" title="More strategy actions">
             <span aria-hidden="true">•••</span>
           </DisclosureTrigger>
@@ -155,7 +155,7 @@ export function StrategySharingFields({
             <Action material="command" onClick={shareCurrentStrategyWithNat}>Share this strategy with Nat…</Action>
             {emailReady ? <ActionAnchor material="command" href={personalStrategiesEmailHref()}>Start email to Nat</ActionAnchor> : null}
           </Surface>
-        </details>
+        </Disclosure>
       </div> : null}
     </div>
   );

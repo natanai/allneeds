@@ -1,4 +1,4 @@
-import { StrategyCard, Action, SelectField, Surface, Notice, ActionLink, DisclosureTrigger } from '../../ui';
+import { StrategyCard, Action, SelectField, Surface, Notice, ActionLink, DisclosureTrigger, Disclosure } from '../../ui';
 import { useEffect, useMemo, useState } from 'react';
 
 import { SaveControl } from '../../components/forms/SaveControl';
@@ -314,10 +314,10 @@ export function FeedPage() {
                     <span className={styles.srOnly}>{visibilityLabel}</span>
                   </span>
                   {strategyNeeds.length ? (
-                    <details className={styles.needsMenu}>
+                    <Disclosure className={styles.needsMenu}>
                       <DisclosureTrigger aria-label={`Needs supported by ${strategyTitle}`}>Needs</DisclosureTrigger>
                       <ul>{strategyNeeds.map((need) => <li key={need}>{need}</li>)}</ul>
-                    </details>
+                    </Disclosure>
                   ) : null}
                   {isOwner ? (
                     <ActionLink material="key" size="icon"
@@ -330,14 +330,14 @@ export function FeedPage() {
                     </ActionLink>
                   ) : null}
                   {session?.admin ? (
-                    <details className={styles.adminMenu}>
+                    <Disclosure className={styles.adminMenu}>
                       <DisclosureTrigger variant="icon" aria-label={`Admin actions for ${strategyTitle}`} title="Admin actions">⋯</DisclosureTrigger>
                       <Surface className={styles.adminMenuPopover} material="paper">
                         <Action type="button" onClick={() => void (reviewHidden ? restore(strategy) : hide(strategy))}>
                           {reviewHidden ? 'Restore to community' : 'Hide from community'}
                         </Action>
                       </Surface>
-                    </details>
+                    </Disclosure>
                   ) : null}
                   {!reviewHidden ? (
                     <SaveControl
