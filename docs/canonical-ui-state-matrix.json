@@ -302,6 +302,132 @@
       "route": "/",
       "description": "Hover, keyboard focus, disabled, pressed, selected, drag, touch, validation and reduced-motion variants",
       "implementation": "pending"
+    },
+    {
+      "id": "observations.help-when",
+      "route": "/observations",
+      "description": "Quick Check guidance: When?",
+      "implementation": "scenario"
+    },
+    {
+      "id": "observations.help-where",
+      "route": "/observations",
+      "description": "Quick Check guidance: Where or with whom?",
+      "implementation": "scenario"
+    },
+    {
+      "id": "observations.help-seen",
+      "route": "/observations",
+      "description": "Quick Check guidance: What did you see or hear?",
+      "implementation": "scenario"
+    },
+    {
+      "id": "observations.help-number",
+      "route": "/observations",
+      "description": "Quick Check guidance: Number or exact words",
+      "implementation": "scenario"
+    },
+    {
+      "id": "wheel.keyboard-focus",
+      "route": "/feelings/emotions-wheel",
+      "description": "Focused real SVG wheel link",
+      "implementation": "scenario"
+    },
+    {
+      "id": "checkin.body-rated",
+      "route": "/alexithymia-support",
+      "description": "Body clues sheet with a selected cue",
+      "implementation": "scenario"
+    },
+    {
+      "id": "checkin.overall-mixed",
+      "route": "/alexithymia-support",
+      "description": "Selected alternative on emotional map",
+      "implementation": "scenario"
+    },
+    {
+      "id": "journal.feeling-picker",
+      "route": "/inventory/journal",
+      "description": "Journal Feeling picker",
+      "implementation": "scenario"
+    },
+    {
+      "id": "journal.need-picker",
+      "route": "/inventory/journal",
+      "description": "Journal Needs picker",
+      "implementation": "scenario"
+    },
+    {
+      "id": "journal.read",
+      "route": "/inventory/journal",
+      "description": "Recorded page in read mode",
+      "implementation": "scenario"
+    },
+    {
+      "id": "journal.edit",
+      "route": "/inventory/journal",
+      "description": "Recorded page in edit mode",
+      "implementation": "scenario"
+    },
+    {
+      "id": "feed.populated-signed-out",
+      "route": "/feed",
+      "description": "Populated public feed following explicit refresh",
+      "implementation": "scenario"
+    },
+    {
+      "id": "bodycues.empty",
+      "route": "/feelings/body-cues",
+      "description": "No cue measurements",
+      "implementation": "scenario"
+    },
+    {
+      "id": "bodycues.rated",
+      "route": "/feelings/body-cues",
+      "description": "Selected cue slider",
+      "implementation": "scenario"
+    },
+    {
+      "id": "bodycues.matches",
+      "route": "/feelings/body-cues",
+      "description": "Populated match results",
+      "implementation": "scenario"
+    },
+    {
+      "id": "bodycues.pin-changed",
+      "route": "/feelings/body-cues",
+      "description": "Result pin toggle changed",
+      "implementation": "scenario"
+    },
+    {
+      "id": "bodycues.reset",
+      "route": "/feelings/body-cues",
+      "description": "Reset restores empty measurement state",
+      "implementation": "scenario"
+    },
+    {
+      "id": "strategy.deck",
+      "route": "/needs/support",
+      "description": "Active strategy card",
+      "implementation": "scenario"
+    },
+    {
+      "id": "strategy.next",
+      "route": "/needs/support",
+      "description": "Next active strategy",
+      "implementation": "scenario"
+    },
+    {
+      "id": "strategy.list",
+      "route": "/needs/support",
+      "description": "Expanded list",
+      "implementation": "scenario"
+    },
+    {
+      "id": "strategy.add-form",
+      "route": "/needs/support",
+      "description": "Add strategy section",
+      "implementation": "scenario"
     }
   ]
 }

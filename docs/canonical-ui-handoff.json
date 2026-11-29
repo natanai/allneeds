@@ -141,16 +141,14 @@
         "limitation": "Six pilot tests passed on exact head, including matched declarations and direct paint perturbation; not a complete cascade/ownership proof."
       },
       "stateMatrix": {
-        "status": "failed_partial_coverage",
+        "status": "verified_implemented_subset",
+        "commit": "40abc3b77b6427a13e336a721dfde6d9d7802218",
+        "runId": 46325713469,
         "scenarioIds": 32,
         "pendingFamilies": 15,
-        "workflowTestsPassed": 112,
+        "workflowTestsPassed": 126,
         "workflowTestsTotal": 126,
-        "failedWorkflows": [
-          "390px observations (all 7 presets): desktop-only research tabs locator",
-          "390px checkin (all 7 presets): hidden desktop heading locator"
-        ],
-        "note": "All desktop groups and 7 of 9 mobile groups per preset passed. Corrected responsive targets, new CI required."
+        "limitation": "All seven preset jobs passed; previous 32 scenarios at two widths only. New expanded matrix pending."
       },
       "settingsDerivations": {
         "status": "verified",
@@ -365,7 +363,7 @@
         "Capture all routes, detail templates/records and missing paths; menus, dialogs, all five Check-in stages and sheets, resumed drafts, Journal editing/reading/history, inventory and strategy management, observation and wheel interactions, selected/disabled/hover/focus/empty/error/loading states.",
         "Report uncovered reachable states, never equate a mounted route with all state coverage."
       ],
-      "gap": "Independent matrix executed all 126 workflow tests: 112 passed, 14 failed at two responsive locator assumptions, each across all 7 presets. Corrected responsive targets. 15 pending families remain."
+      "gap": "All 126 workflow tests for original 32 scenarios passed at 40abc3b. Expanded to 53 concrete scenarios across 11 independent workflows; CI pending. 15 broader required families remain pending; no claim of full coverage."
     },
     {
       "id": "P05",
@@ -658,6 +656,15 @@
       "kind": "implementation",
       "baseCommit": "8e4609a8795a7ef7afe9b922f2065f8b02915b33",
       "summary": "Portable CSSOM probe now optionally includes shared styles and shared inline/presentation internals, separates shared/local/unmapped provenance, records per-occurrence ordinal and structural DOM address plus role/material context. Synthetic repeated-owner defect and actual Observation shared paint tests added. WebKit job also executes portable provenance; CDP reports unsupported explicitly. Shared effects remain unreviewed rather than auto-approved; CI pending.",
+      "nextTask": "T01"
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "verification_and_implementation",
+      "verifiedThroughCommit": "40abc3b77b6427a13e336a721dfde6d9d7802218",
+      "runId": 46325713469,
+      "baseCommit": "0416f3ac228382770c18e6572b39781eea4c57d4",
+      "summary": "All seven corrected state matrix preset jobs passed (126/126 workflow tests, 32 scenario IDs). Expanded to 53 scenario IDs: Quick Check help, wheel focus, rated body/mixed map, Journal pickers/read/edit, populated feed refresh, standalone Body Cues empty/rated/results/pin/reset, and strategy deck/list/add. Broader pending families retained. New expanded matrix requires CI.",
       "nextTask": "T01"
     }
   ],

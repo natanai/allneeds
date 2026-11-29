@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import type { Locator,Page } from '@playwright/test';
-import { test,expect,revealWordControl } from '../e2e/fixtures';
+import { test,expect,revealWordControl,routeReviewedSharedStrategies } from '../e2e/fixtures';
 
 const manifest=JSON.parse(readFileSync('docs/canonical-ui-state-matrix.json','utf8')) as {
  presets:string[];viewports:{width:number;height:number}[];states:{id:string;route:string;description:string;implementation:'scenario'|'pending'}[]
@@ -21,6 +21,8 @@ const groups=[
  {id:'inventory',prefixes:['inventory.']},
  {id:'feed',prefixes:['feed.']},
  {id:'missing',prefixes:['route.']},
+ {id:'bodycues',prefixes:['bodycues.']},
+ {id:'strategy',prefixes:['strategy.']},
 ] as const;
 for(const state of expected){
  const owners=groups.filter(g=>g.prefixes.some(prefix=>state.id.startsWith(prefix)));
@@ -86,6 +88,13 @@ for(const preset of selected)for(const viewport of manifest.viewports)for(const 
    await expect(editor).toBeEmpty();
    await expect(page.getByRole('button',{name:'Explore possible feelings and needs'})).toBeDisabled();
    await capture('observations.blank',editor);
+   const slots=page.getByRole('list',{name:'Observation slots'});
+   for(const [key,label] of [['when','When?'],['where','Where or with whom?'],['seen','What did you see or hear?'],['number','Number or exact words']]){
+     await slots.getByRole('button',{name:'About '+label,exact:true}).click();
+     const help=page.getByRole('dialog',{name:label,exact:true});
+     await capture('observations.help-'+key,help);
+     await help.getByRole('button',{name:'Close '+label,exact:true}).click();
+   }
    await editor.fill('Tuesday at 3 p.m. in the kitchen, I heard “Please wait” twice. I feel anxious, I need rest, and I felt ignored.');
    await expect(editor).toHaveAttribute('data-annotation-count',/[1-9]\d*/);
    await capture('observations.annotated',editor);
@@ -109,6 +118,10 @@ for(const preset of selected)for(const viewport of manifest.viewports)for(const 
    await visit(page,'/feelings/emotions-wheel');
    await capture('wheel.graph',page.getByRole('img',{name:'Interactive emotion and feeling wheel'}));
    await capture('wheel.list',page.locator('details[open]').filter({hasText:'Browse as a list'}).first());
+   const slice=page.locator('svg [data-ui-owner="PlotLink"]').first();
+   await slice.focus();
+   await expect(slice).toBeFocused();
+   await capture('wheel.keyboard-focus',slice);
 
    }
    if(group.id==='checkin'){
@@ -141,10 +154,18 @@ for(const preset of selected)for(const viewport of manifest.viewports)for(const 
    await page.getByRole('button',{name:/^Body clues/}).click();
    const body=page.getByRole('dialog',{name:'Body clues',exact:true});
    await capture('checkin.body',body);
+   const cue=body.getByRole('slider',{name:'Tight or constricted intensity',exact:true});
+   await cue.fill('5');
+   await expect(cue).toHaveValue('5');
+   await capture('checkin.body-rated',cue);
    await body.getByRole('button',{name:'Done',exact:true}).click();
    await page.getByRole('button',{name:/^Overall feeling/}).click();
    const overall=page.getByRole('dialog',{name:'Overall feeling',exact:true});
    await capture('checkin.overall',overall);
+   const mixed=overall.getByRole('button',{name:'Mixed feelings',exact:true});
+   await mixed.click();
+   await expect(mixed).toHaveAttribute('aria-pressed','true');
+   await capture('checkin.overall-mixed',mixed);
    await overall.getByRole('button',{name:'Done',exact:true}).click();
    await page.getByRole('button',{name:'Continue to words',exact:true}).click();
    await stage(3);
@@ -189,7 +210,22 @@ for(const preset of selected)for(const viewport of manifest.viewports)for(const 
    const choice=page.getByRole('dialog',{name:'New entry',exact:true});
    await capture('journal.choice',choice);
    await choice.getByRole('button',{name:'Write directly in Journal',exact:true}).click();
-   await capture('journal.writing',page.getByRole('dialog',{name:'Journal',exact:true}).getByLabel('Journal writing page'));
+   const journal=page.getByRole('dialog',{name:'Journal',exact:true});
+   await capture('journal.writing',journal.getByLabel('Journal writing page'));
+   await journal.getByRole('button',{name:'Feeling',exact:true}).click();
+   const feelings=page.getByRole('dialog',{name:'Feelings',exact:true});
+   await capture('journal.feeling-picker',feelings);
+   await feelings.getByRole('button',{name:'Close Feelings',exact:true}).click();
+   await journal.getByRole('button',{name:'Needs',exact:true}).click();
+   const needs=page.getByRole('dialog',{name:'Needs',exact:true});
+   await capture('journal.need-picker',needs);
+   await needs.getByRole('button',{name:'Done',exact:true}).click();
+   await journal.getByLabel('Reflection',{exact:true}).fill('Synthetic unfinished audit page.');
+   await journal.getByRole('button',{name:'Turn to older journal page',exact:true}).click();
+   const edit=journal.getByRole('button',{name:'Edit entry',exact:true});
+   await capture('journal.read',edit);
+   await edit.click();
+   await capture('journal.edit',journal.getByLabel('Reflection',{exact:true}));
 
    }
    if(group.id==='inventory'){
@@ -216,6 +252,43 @@ for(const preset of selected)for(const viewport of manifest.viewports)for(const 
    if(group.id==='feed'){
    await visit(page,'/feed');
    await capture('feed.empty',page.getByText('No shared strategies found for this view yet.',{exact:true}));
+   await routeReviewedSharedStrategies(page);
+   await page.getByRole('button',{name:'Refresh shared strategies',exact:true}).click();
+   await capture('feed.populated-signed-out',page.getByText('Read a character driven novel',{exact:true}));
+   }
+   if(group.id==='bodycues'){
+     await visit(page,'/feelings/body-cues');
+     const results=page.getByRole('region',{name:'Possible words',exact:true});
+     await capture('bodycues.empty',results.getByText('Adjust a cue below to compare possible words.',{exact:true}));
+     const slider=page.getByRole('slider',{name:'Tight or constricted intensity',exact:true});
+     await slider.fill('5');
+     await expect(slider).toHaveValue('5');
+     await capture('bodycues.rated',slider);
+     const matches=results.locator('[data-empty="false"]');
+     await capture('bodycues.matches',matches);
+     const pin=results.getByRole('button',{name:/^(?:Pin|Unpin) possible words$/});
+     const wasPinned=await pin.getAttribute('aria-pressed');
+     await pin.click();
+     await expect(pin).toHaveAttribute('aria-pressed',wasPinned==='true'?'false':'true');
+     await capture('bodycues.pin-changed',pin);
+     await results.getByRole('button',{name:'Reset all cues',exact:true}).click();
+     await expect(slider).toHaveValue('0');
+     await capture('bodycues.reset',results.getByText('Adjust a cue below to compare possible words.',{exact:true}));
+   }
+   if(group.id==='strategy'){
+     await visit(page,'/needs/support');
+     const deck=page.locator('[data-strategy-deck]');
+     const active=deck.locator('article[data-position="active"]');
+     await capture('strategy.deck',active);
+     const title=await active.locator('h3').textContent();
+     await deck.getByRole('button',{name:'Next strategy',exact:true}).click();
+     await expect(active.locator('h3')).not.toHaveText(title!);
+     await capture('strategy.next',active);
+     const showAll=page.getByRole('button',{name:'View all',exact:true});
+     await showAll.click();
+     await expect(page.getByRole('button',{name:'View one at a time',exact:true})).toHaveAttribute('aria-pressed','true');
+     await capture('strategy.list',deck.locator('article').first());
+     await capture('strategy.add-form',page.getByRole('heading',{name:'Add a strategy',exact:true}));
    }
    if(group.id==='missing'){
    await visit(page,'/__ui-audit-not-found__');
