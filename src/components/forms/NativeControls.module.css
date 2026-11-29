@@ -1,6 +1,6 @@
 /* Canonical ordinary native-control paint. Feature CSS owns layout; semantic
    control variants and the Customizer's window material layer own exceptions. */
-:where(.scope) :where(button:not([data-magnet-id], [role='switch'], [role='slider'])) {
+.scope :where(button:not([data-magnet-id], [role='switch'], [role='slider'])) {
   min-height: var(--control-min);
   padding: .45rem .65rem;
   border: 1px solid color-mix(in srgb, var(--outline) 30%, transparent);
@@ -12,11 +12,11 @@
   cursor: pointer;
   touch-action: manipulation;
 }
-:where(.scope) :where(button:not([data-magnet-id], [role='switch'], [role='slider'])):disabled {
+.scope :where(button:not([data-magnet-id], [role='switch'], [role='slider'])):disabled {
   opacity: .4;
   cursor: default;
 }
-:where(.scope) :where(select, textarea, input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color'], [type='hidden'])) {
+.scope :where(select, textarea, input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color'], [type='hidden'])) {
   box-sizing: border-box;
   min-width: 0;
   max-width: 100%;
