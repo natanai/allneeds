@@ -1,5 +1,7 @@
 # Canonical UI migration: executable coverage
 
+**Live handoff:** `docs/canonical-ui-handoff.json` records approved goals, proof gates, tasks, current/historical evidence, blockers and session history. Read and update it when resuming or handing off; the executable verification remains authoritative.
+
 This branch does not publish. The runtime source is `src/ui/roles.json` and `src/ui/primitives.tsx`; the public entry point is `src/ui/index.ts`. It uses the existing material engine and actual specialized component implementations, not another palette or a cloned component library. The present adapters are a first migration, not proof of visual ownership: local feature paint is still open debt.
 
 ## How to work

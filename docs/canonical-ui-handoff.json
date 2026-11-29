@@ -1,0 +1,399 @@
+{
+  "schemaVersion": 1,
+  "kind": "canonical-ui-migration-handoff",
+  "updatedOn": "2026-11-29",
+  "repository": "natanai/allneeds",
+  "branch": "design/canonical-ui",
+  "pullRequest": {
+    "number": 222,
+    "url": "https://github.com/natanai/allneeds/pull/222",
+    "draft": true
+  },
+  "status": "in_progress",
+  "mergeReady": false,
+  "published": false,
+  "authority": {
+    "product": "docs/product-contract.json",
+    "design": "docs/design-system.json",
+    "magnetBehavior": "docs/magnet-behavior.md",
+    "designLanguage": "docs/design-language.md",
+    "auditGuide": "docs/canonical-ui-audit.md",
+    "runtimeRegistry": "src/ui/roles.json",
+    "publicUI": "src/ui/index.ts",
+    "note": "This file tracks work, approved direction and evidence. It does not supersede the product/design contracts, grant exceptions, or certify implementation by itself. Explicit later user decisions supersede earlier decisions; reconcile any conflict in the authoritative contract."
+  },
+  "approvedDirection": {
+    "approvalDate": "2026-11-29",
+    "approvalScope": "Design direction and continued branch work; not approval to merge or publish.",
+    "goals": [
+      {
+        "id": "G01",
+        "requirement": "Every recurring functional UI role has one actual shared renderer and paint implementation. Pages provide content, semantic intent, geometry and domain behavior, not duplicate appearance. Shared tokens or ownership markers alone are insufficient."
+      },
+      {
+        "id": "G02",
+        "requirement": "Default evokes a physical collection of tools, without literal refrigerator or notebook illustrations: restrained dark enamel, warm neutral surroundings, thin wide word magnets, printed/writing paper, strategy cardstock, molded colored instruments, physical keys/switches/sliders, e-ink readings. Use readable, restrained materials rather than arbitrary glows, blur, rounded dashboard cards or decoration."
+      },
+      {
+        "id": "G03",
+        "requirement": "Presets are reproducible recipes of the same Customizer controls, not private skins. Intentional material/type/shape/color/depth/motion variation is adjustable with meaningful shared options. Existing seven presets may look dramatically different; no preset-only hardcoded rescue palettes or layouts."
+      },
+      {
+        "id": "G04",
+        "requirement": "Contextual + menu shows the current page's simple material settings first; Advanced accesses the same settings and same storage. Page starting material can be inherit, paper, device, board or canvas. Check-in defaults to red molded device with housing derived from home Feelings doorway; paper alternative must preserve workflow and draft."
+      },
+      {
+        "id": "G05",
+        "requirement": "One shared interaction vocabulary; color-independent selection, native semantics, consistent rating controls, clear accessible focus, minimal clicks, concise copy, robust phone and desktop behavior. Thin word magnets must not become bulky rating cards."
+      },
+      {
+        "id": "G06",
+        "requirement": "Home objects and separate caption magnets remain independently movable, pushable, collision-aware and reset on revisit. Maintain personalized persistent navigation magnet board and its approved covering-exception policy. Win95 does not add a redundant bottom-right Customize launcher."
+      },
+      {
+        "id": "G07",
+        "requirement": "History opens to an e-ink graph with integrated filters, direct point selection and distinct graph pan/zoom versus journal page-turn gestures. Right swipe moves toward older entries, left toward newer. Do not depict a literal journal."
+      },
+      {
+        "id": "G08",
+        "requirement": "Exact lowercase allneeds.app branding. Preserve domain content, existing data, saved personal settings and functional behavior unless a separate approved change requires otherwise."
+      }
+    ]
+  },
+  "evidencePolicy": {
+    "statuses": [
+      "not_started",
+      "in_progress",
+      "blocked",
+      "verified",
+      "failed",
+      "stale"
+    ],
+    "rules": [
+      "Every verification claim must cite the exact tested commit and run/artifact/test or reviewed source occurrence.",
+      "Earlier green results are historical evidence, not evidence for the latest commit. Mark affected checks stale after changes until rerun.",
+      "Never infer complete coverage from a route visit, a count of zero, a screenshot, or a green non-strict report.",
+      "Use synthetic test data only; do not log user-entered journal, account or private data.",
+      "Keep dated session entries append-only; update task and proof status in place. Record failures, regressions, limitations and decisions, not just successes.",
+      "No broad feature-file exemptions, ancestor ownership exemptions, automatic baselines, or changes that weaken assertions. Narrow exceptions require documented owner, reason, explicit approval, exact occurrence fingerprint and count."
+    ]
+  },
+  "baseline": {
+    "reviewCandidates": 1494,
+    "unownedControls": 327,
+    "rawMaterialMarkers": 80,
+    "localPaintRules": 1080,
+    "inlineStyles": 7,
+    "note": "Comparison baseline used in prior session reports; scanner improvements can legitimately change totals. Counts are prioritization signals, not completion proofs."
+  },
+  "latestVerified": {
+    "commit": "f7a649bb0846459d637c385365392d034f635f4d",
+    "runId": 46318738504,
+    "url": "https://github.com/natanai/allneeds/actions/runs/46318738504",
+    "sourceInventory": {
+      "files": 122,
+      "jsxSites": 2197,
+      "cssRules": 2112,
+      "open": 555,
+      "unownedControls": 0,
+      "rawMaterialMarkers": 0,
+      "localPaintRules": 551,
+      "inlineStyles": 4,
+      "approvedExceptions": 0,
+      "staleExceptions": 0,
+      "missingOwners": 0
+    },
+    "checks": {
+      "unit": {
+        "status": "verified",
+        "passed": 426,
+        "total": 426
+      },
+      "productionBuild": {
+        "status": "verified"
+      },
+      "browser": {
+        "status": "verified",
+        "shardsPassed": 4,
+        "shardsTotal": 4
+      },
+      "offline": {
+        "status": "verified"
+      },
+      "strictAudit": {
+        "status": "blocked",
+        "reason": "Nonzero open debt; source job runs audit:ui reporting mode, not check:ui. No strict pass claimed."
+      },
+      "routeMatrix": {
+        "status": "stale",
+        "reason": "Latest run skipped route matrix. Earlier verified matrix at different commit."
+      }
+    }
+  },
+  "historicalEvidence": [
+    {
+      "commit": "621bd53a70cf3565d490d4ca06a8ca905f2ec208",
+      "runId": 46313243076,
+      "url": "https://github.com/natanai/allneeds/actions/runs/46313243076",
+      "kind": "route_matrix",
+      "status": "verified",
+      "scope": {
+        "presets": [
+          "Default",
+          "Classic",
+          "Refrigerator",
+          "Pixel Art",
+          "Matrix",
+          "Blueprint",
+          "Win95"
+        ],
+        "viewports": [
+          {
+            "width": 390,
+            "height": 844
+          },
+          {
+            "width": 1280,
+            "height": 900
+          }
+        ],
+        "routes": "Discovered static routes, all catalog records discovered via rendered links, missing routes, contextual material choices, Check-in stages 1 and 2"
+      },
+      "limitations": [
+        "Earlier commit; route visits are not full state or computed-style proof.",
+        "A Default capture included a fading boot overlay; wait was tightened in later code.",
+        "Browser screenshots inspected for a subset of Default pages only; full visual review outstanding."
+      ]
+    }
+  ],
+  "proofs": [
+    {
+      "id": "P01",
+      "name": "Complete ownership",
+      "status": "in_progress",
+      "requirements": [
+        "Resolve actual renderer of every visible and conditional DOM element, including SVG, boot HTML, portals, pseudo-elements, dynamic createElement, spread props and native controls.",
+        "Distinguish content/layout/geometry from appearance and actual recurring functional roles.",
+        "Trace actual shared export and implementation, not just imports or owner markers."
+      ],
+      "evidence": [
+        "latestVerified.sourceInventory"
+      ],
+      "gap": "No detected unowned controls, but scanner has blind spots: entire registered owner files are trusted, UI barrel imports accepted, native content classified generically; boot inventory is excluded from open debt."
+    },
+    {
+      "id": "P02",
+      "name": "Visual provenance",
+      "status": "not_started",
+      "requirements": [
+        "Identify winning declarations for computed visual properties per rendered element, including cascade, inheritance, custom properties, inline/presentation attributes, pseudo-elements and state overrides.",
+        "Verify appearance is supplied by allowed shared owner/material/setting derivation, not page-specific rescue CSS.",
+        "Audit shared owner internals and shared CSS too; registry membership alone is not proof."
+      ],
+      "gap": "Current browser capture records a subset of computed paint but does not attribute declarations or automatically judge them."
+    },
+    {
+      "id": "P03",
+      "name": "Customizer propagation",
+      "status": "in_progress",
+      "requirements": [
+        "Map each editable setting to affected roles/properties, legitimate non-effects and relevant states.",
+        "Perturb one real setting through actual UI and verify rendered change and persistence in every relevant role across routes and overlays.",
+        "Reconstruct every preset from editable settings and verify equivalent output; test equal-pigment and high/low-contrast configurations."
+      ],
+      "gap": "Page materials and some appearance options tested; systematic setting-to-role/property coverage and independent perturbation not yet complete."
+    },
+    {
+      "id": "P04",
+      "name": "Interaction-state coverage",
+      "status": "in_progress",
+      "requirements": [
+        "Explicit scenario/state manifest linked to actual code and browser tests.",
+        "Capture all routes, detail templates/records and missing paths; menus, dialogs, all five Check-in stages and sheets, resumed drafts, Journal editing/reading/history, inventory and strategy management, observation and wheel interactions, selected/disabled/hover/focus/empty/error/loading states.",
+        "Report uncovered reachable states, never equate a mounted route with all state coverage."
+      ],
+      "gap": "Route matrix and regression scenarios exist, but all-stage and conditional-state manifest/coverage accounting incomplete."
+    },
+    {
+      "id": "P05",
+      "name": "Cross-route role consistency",
+      "status": "not_started",
+      "requirements": [
+        "Compare equivalent role, state, recipe and material context across pages using actual computed properties.",
+        "Enforce intended differences only when justified by functional context and shared recipe.",
+        "Check selection, accessible focus, readable contrasts and mobile geometry; audit real rendered output."
+      ],
+      "gap": "Screenshots and targeted regression tests only; no comprehensive cross-route equality/invariant oracle."
+    },
+    {
+      "id": "P06",
+      "name": "Enforced regressions and adversarial tests",
+      "status": "in_progress",
+      "requirements": [
+        "Prove audit rejects deliberately introduced local color, border, typography, shadow, pseudo-element and inline/attribute overrides, raw controls and incorrect owner annotations.",
+        "Strict source and runtime proofs must block final integration; normal CI must enforce permanent gate after migration.",
+        "Use Chromium and WebKit automated tests and user phone/desktop testing, with exact revision provenance."
+      ],
+      "gap": "Strict source command exists but report-only CI currently allows unresolved debt. No complete runtime fail gate or adversarial proof."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "T01",
+      "priority": 1,
+      "status": "not_started",
+      "proofs": [
+        "P01",
+        "P02",
+        "P06"
+      ],
+      "title": "Strengthen source and runtime audit before optimizing remaining counts",
+      "actions": [
+        "Read scripts/audit-ui.mjs, tests/e2e/uiAuditCapture.ts and instrumentation plugin. Resolve real shared exports and audit boot, CSS cascade, inline/presentation attributes, pseudo-elements and shared owner internals.",
+        "Implement computed style provenance with a real cascade source (Chromium CDP or equivalent; report unsupported WebKit capability explicitly). Define allowed owner/context rules. Capture unique occurrence or count without losing relevant differences.",
+        "Write deliberate mutation/negative fixtures for prohibited overrides and verify they fail."
+      ],
+      "acceptance": "Audit identifies actual winning unauthorized paint and detects adversarial regressions; gaps and unsupported cases explicit."
+    },
+    {
+      "id": "T02",
+      "priority": 2,
+      "status": "not_started",
+      "proofs": [
+        "P03",
+        "P05"
+      ],
+      "title": "Create executable setting-to-role contract",
+      "actions": [
+        "Enumerate actual Customizer schema and every role/material/state, including per-page material, housing, typography, presets and chrome.",
+        "Perturb settings through real editor and compare computed property deltas, legitimate invariants and persistence. Add cross-route equivalence tests."
+      ],
+      "acceptance": "Every setting and recurring role has tested mappings with coverage and no unexamined failures."
+    },
+    {
+      "id": "T03",
+      "priority": 3,
+      "status": "in_progress",
+      "proofs": [
+        "P04"
+      ],
+      "title": "Build explicit state manifest and expanded scenario matrix",
+      "actions": [
+        "Include pop-out menu, Customizer advanced and local controls, observations research/editor and results, emotions wheel, body cues, Check-in stages 1–5 and all sheets, history and journal, inventory and strategy actions, feed/account, missing/error/loading states.",
+        "Verify every required state is reached and recorded at each applicable recipe/material/viewport; do not count screenshots from startup overlay as settled."
+      ],
+      "acceptance": "Manifest-driven coverage report identifies every missing scenario; required states all covered."
+    },
+    {
+      "id": "T04",
+      "priority": 4,
+      "status": "in_progress",
+      "proofs": [
+        "P01",
+        "P02",
+        "P03",
+        "P05"
+      ],
+      "title": "Remove actual remaining local appearance overrides",
+      "actions": [
+        "Use source inventory and provenance to prioritize shared role implementations; retain only justified layout/data geometry.",
+        "Uncommitted next batch: catalog/detail/workflow heading typography shared renderer and search icon ink matching actual field, including custom color and e-ink context. Reinspect files; no edits from aborted tool call were committed.",
+        "Review major local paint concentrations: Check-in 83, History 61, Observation 66 (49 page + 17 editor), Inventory 44, Customizer 41, Need details 39, pop-out menu 24, JournalBook 23, Emotion wheel 9. Four inline review candidates at design lab (2), wheel (1), need detail (1). Review all other files too."
+      ],
+      "acceptance": "Strict audit passes with no unapproved exceptions; same-purpose renderers and settings proven by P02/P03/P05."
+    },
+    {
+      "id": "T05",
+      "priority": 5,
+      "status": "not_started",
+      "proofs": [
+        "P02",
+        "P03",
+        "P04",
+        "P05",
+        "P06"
+      ],
+      "title": "Final validation and rendered review",
+      "actions": [
+        "Run pnpm check:ui, pnpm check, full browser and offline regression, instrumented browser state matrix and seven-preset route matrix at current head. Add WebKit coverage.",
+        "Inspect actual captured screenshots across all page templates, overlays, material choices and states. Verify phone-size and desktop usability, not simply screenshot existence.",
+        "Confirm all proof gates, known regressions, user testing plan and explicit approval before merge; back up current main prior to approved publish."
+      ],
+      "acceptance": "All applicable proof gates verified at exact candidate head; user approves merge for live phone/desktop testing."
+    }
+  ],
+  "knownIssues": [
+    {
+      "id": "I01",
+      "status": "verified",
+      "description": "Intermittent homepage shortcut remained pressed after rapid Back. Press commit now rearms independent of unmount; repeated Back test included.",
+      "evidence": {
+        "commit": "f7a649bb0846459d637c385365392d034f635f4d",
+        "runId": 46318738504
+      },
+      "note": "Latest full suite passed; retain test."
+    },
+    {
+      "id": "I02",
+      "status": "in_progress",
+      "description": "Remaining typography and search icon contrast inconsistencies identified in visual review. Migration attempted but stopped before commit due to tool-call limit.",
+      "next": "T04 after verification tooling."
+    },
+    {
+      "id": "I03",
+      "status": "blocked",
+      "description": "No current comprehensive actual iPhone Safari review.",
+      "next": "Add WebKit automated coverage, then real phone and desktop testing after merge approval."
+    }
+  ],
+  "mergeGate": {
+    "status": "blocked",
+    "requiredProofs": [
+      "P01",
+      "P02",
+      "P03",
+      "P04",
+      "P05",
+      "P06"
+    ],
+    "requiredChecks": [
+      "strict source audit",
+      "runtime provenance contract",
+      "Customizer propagation and consistency tests",
+      "complete required state manifest",
+      "unit tests",
+      "production build",
+      "full browser regression",
+      "offline reconnect",
+      "current full route matrix",
+      "rendered visual review"
+    ],
+    "explicitUserMergeApprovalRequired": true,
+    "explicitUserMergeApprovalReceived": false,
+    "policy": "No merge or publish until all premerge gates are satisfied and explicit user approval to publish test candidate. Real-device user testing follows authorized test deployment; any device-only limitation must be disclosed."
+  },
+  "resume": {
+    "firstTask": "T01",
+    "steps": [
+      "Read AGENTS.md, authoritative contracts, this log and audit guide. Check current branch HEAD, draft PR and newest CI before edits.",
+      "Reconcile stale evidence against actual commits. Do not assume prior conversations are accessible.",
+      "Work on verification machinery first; use meaningful small atomic commits, preserve existing behavior and tests.",
+      "Update tasks, proof statuses, evidence, known issues and append a session record before handoff. Never set mergeReady while any required gate is unresolved.",
+      "Report progress at natural session boundaries, approximately 20 minutes when tools permit; do not promise asynchronous work or a fixed runtime."
+    ]
+  },
+  "sessions": [
+    {
+      "date": "2026-11-29",
+      "kind": "handoff_initialization",
+      "verifiedThroughCommit": "f7a649bb0846459d637c385365392d034f635f4d",
+      "summary": "Recorded approved design direction, honest audit limitations, existing regression evidence, six proof gates and actionable priority queue after user requested machine-readable continuation log.",
+      "decisions": [
+        "Existing product/design contracts remain authoritative.",
+        "Handoff JSON will be discoverable through generated AGENTS.md and audit guide.",
+        "No merge or deployment."
+      ],
+      "nextTask": "T01"
+    }
+  ]
+}
