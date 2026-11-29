@@ -87,9 +87,9 @@
     "note": "Comparison baseline used in prior session reports; scanner improvements can legitimately change totals. Counts are prioritization signals, not completion proofs."
   },
   "latestVerified": {
-    "commit": "4a2da7a517bf1d8efa46fae3a5f828e847e31b86",
-    "runId": 46323170733,
-    "url": "https://github.com/natanai/allneeds/actions/runs/46323170733",
+    "commit": "c1ded0dddb2f707eee50b7dfd8328003fb33c25d",
+    "runId": 46324189675,
+    "url": "https://github.com/natanai/allneeds/actions/runs/46324189675",
     "sourceInventory": {
       "files": 189,
       "sourceSites": 2232,
@@ -107,7 +107,7 @@
       "approvedExceptions": 0,
       "staleExceptions": 0,
       "missingOwners": 0,
-      "comparisonNote": "Expanded scope and parser; not directly comparable to earlier inventories."
+      "comparisonNote": "Expanded scope and parser; not directly comparable to earlier inventories. Inventory last recorded at 4a2da7a; later changes are audit/test/docs only, current exact count not yet re-extracted."
     },
     "checks": {
       "unit": {
@@ -124,11 +124,7 @@
       "browser": {
         "status": "verified",
         "shardsPassed": 4,
-        "shardsTotal": 4,
-        "previousFullPass": {
-          "commit": "67b484248f2ca17ad10f2739acf6d86a1b81d866",
-          "runId": 46322447467
-        }
+        "shardsTotal": 4
       },
       "strictAudit": {
         "status": "blocked",
@@ -139,17 +135,22 @@
         "reason": "Skipped on this run."
       },
       "paintProvenance": {
-        "status": "failed",
-        "reason": "Run 46323170733: synthetic causal and boot tests passed (2/3); live pilot reached Observation and wheel then timed out locating Menu. AppShell ariaLabel is Open menu. Corrected both provenance and state matrix; new CI pending."
+        "status": "verified_pilot",
+        "passed": 6,
+        "total": 6,
+        "limitation": "Six pilot tests passed on exact head, including matched declarations and direct paint perturbation; not a complete cascade/ownership proof."
       },
       "stateMatrix": {
-        "status": "pending",
+        "status": "failed_partial_coverage",
         "scenarioIds": 32,
         "pendingFamilies": 15,
-        "previousFailure": {
-          "runId": 46322803058,
-          "reason": "Advanced fieldset locator used label instead of accessible group; fixed at current tested commit."
-        }
+        "workflowTestsPassed": 112,
+        "workflowTestsTotal": 126,
+        "failedWorkflows": [
+          "390px observations (all 7 presets): desktop-only research tabs locator",
+          "390px checkin (all 7 presets): hidden desktop heading locator"
+        ],
+        "note": "All desktop groups and 7 of 9 mobile groups per preset passed. Corrected responsive targets, new CI required."
       },
       "settingsDerivations": {
         "status": "verified",
@@ -342,7 +343,7 @@
         "Verify appearance is supplied by allowed shared owner/material/setting derivation, not page-specific rescue CSS.",
         "Audit shared owner internals and shared CSS too; registry membership alone is not proof."
       ],
-      "gap": "CSSOM causal probe complemented by Chromium CDP matched-declaration inventory and optional priority-preserving direct-paint perturbation for identical-value overrides. New synthetic/browser execution pending. Exact winner resolution including variables/shorthands, allowed owner/context rules, indirect layout, motion, complete state/target coverage and WebKit equivalence remain open."
+      "gap": "Six provenance pilot tests passed at c1ded0d, including synthetic CSSOM, boot, real app, CDP matching and direct same-value perturbation. Exact winner/context attribution, variables, shorthands, all states and WebKit remain open."
     },
     {
       "id": "P03",
@@ -364,7 +365,7 @@
         "Capture all routes, detail templates/records and missing paths; menus, dialogs, all five Check-in stages and sheets, resumed drafts, Journal editing/reading/history, inventory and strategy management, observation and wheel interactions, selected/disabled/hover/focus/empty/error/loading states.",
         "Report uncovered reachable states, never equate a mounted route with all state coverage."
       ],
-      "gap": "32 implemented scenarios now partitioned into nine independent workflow tests per preset and viewport. Exactly-one group coverage is enforced and reports identify missing scenarios per workflow, so a failure cannot suppress unrelated groups. New CI pending; 15 pending coverage families still block P04."
+      "gap": "Independent matrix executed all 126 workflow tests: 112 passed, 14 failed at two responsive locator assumptions, each across all 7 presets. Corrected responsive targets. 15 pending families remain."
     },
     {
       "id": "P05",
@@ -634,6 +635,14 @@
       "kind": "implementation",
       "baseCommit": "432f2803cb73e1edd8230d9702f5a13bae575e0d",
       "summary": "Split monolithic state matrix into nine independent workflow groups per preset/viewport with fresh browser contexts and actual preset selection. Manifest scenario assignment is exhaustive and unique, each group reports its own expected/reached/missing states, bounded interaction and group timeouts prevent one failure from monopolizing the job. Existing scenario assertions preserved; pending families retained. Full matrix validation pending.",
+      "nextTask": "T01"
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "verification_and_repair",
+      "verifiedThroughCommit": "c1ded0dddb2f707eee50b7dfd8328003fb33c25d",
+      "runId": 46324189675,
+      "summary": "435 unit tests, production build, offline, four Chromium shards and six provenance pilots passed. Independent state matrix 112/126 passed; all failures are mobile-specific audit selectors. Existing responsive research tests confirm dropdown below 760px; Check-in stage-specific visible interaction used instead of hidden desktop heading. New CI required. No product change or exception.",
       "nextTask": "T01"
     }
   ],

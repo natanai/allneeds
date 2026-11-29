@@ -92,7 +92,17 @@ for(const preset of selected)for(const viewport of manifest.viewports)for(const 
    await page.getByRole('button',{name:'Explore possible feelings and needs'}).click();
    await capture('observations.results',page.getByRole('heading',{name:'Feelings and Needs to explore'}));
    await page.getByText('Research behind observations',{exact:true}).click();
-   await capture('observations.research',page.getByRole('navigation',{name:'Research topics'}));
+   const guide=page.locator('#observation-guide');
+   const researchPicker=guide.getByRole('combobox',{name:'Research topic',exact:true});
+   const researchTabs=guide.getByRole('navigation',{name:'Research topics',includeHidden:true});
+   await expect(guide.getByRole('heading',{name:'Research behind observations'})).toBeVisible();
+   if(viewport.width<760){
+     await expect(researchTabs).toBeHidden();
+     await capture('observations.research',researchPicker);
+   }else{
+     await expect(researchPicker).toBeHidden();
+     await capture('observations.research',researchTabs);
+   }
 
    }
    if(group.id==='wheel'){
@@ -107,7 +117,20 @@ for(const preset of selected)for(const viewport of manifest.viewports)for(const 
    const frame=page.locator('article[data-page-immersive="true"]');
    const observation=page.getByRole('textbox',{name:'What happened?',exact:true});
    await observation.fill('Synthetic observation for interface audit.');
-   const stage=async(n:number)=>{await expect(frame).toHaveAttribute('data-workflow-stage',String(n));await capture('checkin.'+n,frame.getByRole('heading',{level:1}));};
+   // The compact workflow presents the step in its app bar rather than
+   // relying on the desktop stage header, which is intentionally hidden.
+   // Verify a stage-specific, visible interaction in both layouts.
+   const stageTargets=[
+     observation,
+     frame.getByRole('button',{name:/^Body clues/}),
+     frame.getByRole('searchbox',{name:'Search feelings and other emotion words'}),
+     frame.getByRole('button',{name:'Add Needs',exact:true}),
+     frame.getByRole('button',{name:'Continue in Journal',exact:true}),
+   ];
+   const stage=async(n:number)=>{
+     await expect(frame).toHaveAttribute('data-workflow-stage',String(n));
+     await capture('checkin.'+n,stageTargets[n-1]!);
+   };
    await stage(1);
    await page.getByRole('button',{name:'Get help describing what happened'}).click();
    const help=page.getByRole('dialog',{name:'Writing tips',exact:true});
