@@ -189,21 +189,7 @@
   white-space: nowrap;
 }
 
-.swatch {
-  width: 1.65rem;
-  height: 1.65rem;
-  padding: 0;
-  border: 1.5px solid var(--outline);
-  border-radius: calc(var(--radius-md) * 0.72);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--surface-raised) 72%, transparent);
-  cursor: grab;
-  touch-action: none;
-  user-select: none;
-}
 
-.swatch:active {
-  cursor: grabbing;
-}
 
 .nativePicker {
   position: absolute;
@@ -353,10 +339,6 @@
     font-size: 0.61rem;
   }
 
-  .colorField .swatch {
-    width: 1.3rem;
-    height: 1.55rem;
-  }
 
   .navOption {
     min-height: 2.25rem;
@@ -388,7 +370,6 @@
 .materialSample { display: flex; align-items: center; padding-inline: .85rem; height: 3.4rem; margin: .4rem .35rem .65rem; background: var(--board-play-background); border: var(--board-border-width) solid var(--board-outline); box-shadow: var(--board-edge); position: relative; isolation: isolate; }
 .materialSample:not(.materialOverview) > span { padding: 0 .24em; background: var(--nav-stock); color: var(--nav-stock-ink); font: var(--nav-magnet-weight) var(--text-sm)/1.25 var(--font-nav-magnet); letter-spacing: var(--nav-magnet-spacing); text-transform: var(--nav-magnet-case); }
 .colorSource { display: grid; grid-template-columns: var(--control-min) minmax(0,1fr); align-items: center; gap: .25rem; }
-.colorSource .swatch { width: var(--control-min); height: var(--control-min); }
 .surfaceHex { grid-column:2; }
 .experimental { font-weight: normal; color: var(--quiet-secondary); }
 .rangeControl { min-width: 0; display: grid; }

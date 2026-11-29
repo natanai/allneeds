@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Action, HexField, IntensitySlider, SelectField, Surface, SwitchControl, Readout } from '../../ui';
+import { Action, HexField, IntensitySlider, SelectField, Surface, SwitchControl, Readout, ColorSwatch, CloseAction } from '../../ui';
 
 import { useDialogFocus } from '../../app/useDialogFocus';
 import {
@@ -21,7 +21,6 @@ import { readAppearanceOptions, type AppearanceKey } from './appearanceOptions';
 import { pageAppearance, type PageKey } from './pageAppearance';
 import { PageAppearanceFields } from './PageAppearanceFields';
 import { normalizeHex } from './colorDrag';
-import { ColorSwatch } from './ColorSwatch';
 import { resolveThemePresetName, themePresets } from './themePresets';
 import styles from './CustomizerPanel.module.css';
 
@@ -360,7 +359,7 @@ export function CustomizerPanel({ onClose, page }: CustomizerPanelProps) {
     <Surface as="section" ref={panelRef} className={styles.panel} material="paper" role="dialog" aria-modal="false" aria-labelledby="customizer-title" tabIndex={-1}>
       <header className={styles.header} data-window-caption>
         <p id="customizer-title" className={styles.title}>Customizer</p>
-        <Action material="key" size="icon" className={styles.close} onClick={onClose} aria-label="Close customizer" data-dialog-initial-focus>×</Action>
+        <CloseAction className={styles.close} onClick={onClose} aria-label="Close customizer" data-dialog-initial-focus />
       </header>
 
       <div className={styles.scrollBody} data-customizer-scroll-body>
@@ -416,7 +415,7 @@ export function CustomizerPanel({ onClose, page }: CustomizerPanelProps) {
             {(Object.keys(values) as Array<keyof ThemeValues>).map((key) => (
               <div key={key} className={styles.colorField}>
                 <span className={styles.colorLabel}>{themeRoleMetadata[key].label}</span>
-                <ColorSwatch value={values[key]} label={`Adjust ${themeRoleMetadata[key].ariaLabel} color. Drag to change it, or tap to open the color picker.`}
+                <ColorSwatch compact value={values[key]} label={`Adjust ${themeRoleMetadata[key].ariaLabel} color. Drag to change it, or tap to open the color picker.`}
                   onChange={hex => updateHex(key, hex)} />
                 <HexField key={values[key]} defaultValue={values[key]} aria-label={themeRoleMetadata[key].ariaLabel} maxLength={7} pattern="^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$" title="Use a hex color like #A1B2C3" onBlur={(event) => updateHex(key, event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') event.currentTarget.blur(); }} />
               </div>

@@ -56,3 +56,5 @@ Journal writing and reading now reuse shared search, reading, recorded-word and 
 Observation research citations and disclosures, Need detail source and edit links, and Feed disclosure/edit actions use the same shared native controls. Existing routes, evidence anchors, and menu behavior are unchanged. The feed card footer keeps its existing layout and responsive wrapping.
 
 Chart, wheel and emotional-coordinate instruments now consume shared PlotSurface, PlotTarget, PlotLink, RangeTrack, RangeHandle, CoordinatePlane and CoordinatePoint renderers. SVG hit areas remain SVG hit areas (not decorated word buttons); keyboard and pointer activation share a native SVG target implementation. Their coordinate math, range clamping, gesture logic, and data remain in the feature. This is a functional visualization API rather than an exception for graph pages.
+
+Native color swatch paint and drag behavior are now provided through the shared UI API. Palette swatches and appearance source swatches use the same native control with a compact geometry variant. Customizer and every overlay use the same CloseAction; native focus and dismissal behavior is retained.

@@ -3,7 +3,7 @@ import { HexField, SelectField } from '../../ui/primitives';
 import { appearanceColors, type AppearanceOptions, type ColorKey } from './appearanceOptions';
 import { surfaceColor, type ThemeValues } from './customizerSettings';
 import { normalizeHex } from './colorDrag';
-import { ColorSwatch } from './ColorSwatch';
+import { ColorSwatch } from '../../ui/ColorSwatch';
 import styles from './CustomizerPanel.module.css';
 
 export function AppearanceColorField({ setting, options, values, onChange }: { setting:ColorKey; options:AppearanceOptions; values:ThemeValues; onChange:(key:ColorKey,value:string)=>void }) {

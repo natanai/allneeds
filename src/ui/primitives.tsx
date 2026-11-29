@@ -152,3 +152,8 @@ export function MatchResult({title,description,reading,leading=false,to,classNam
 export function MetricReading({value,label,className}: {value:React.ReactNode;label:React.ReactNode;className?:string}) {
   return <Surface as="article" material="readout" className={[styles.metricReading,className].filter(Boolean).join(' ')}><strong>{value}</strong><span>{label}</span></Surface>;
 }
+
+/** A dismiss key always has one visible glyph and an explicit accessible label. */
+export function CloseAction(props:Omit<ActionProps,'children'|'size'|'material'> & {'aria-label':string}) {
+  return <Action {...props} material="key" size="icon" className={[styles.closeAction,props.className].filter(Boolean).join(' ')}>×</Action>;
+}

@@ -43,7 +43,8 @@
     "src/ui/InstrumentChoice.tsx": "instrument activation using the shared home device face",
     "src/ui/CueRating.tsx": "CueRating",
     "src/ui/PageFrame.tsx": "route material face and immersive customizer launcher",
-    "src/ui/PlotControls.tsx": "interactive plot, coordinate input and range handles"
+    "src/ui/PlotControls.tsx": "interactive plot, coordinate input and range handles",
+    "src/ui/ColorSwatch.tsx": "native color input and drag adjustment"
   },
   "paintOwners": [
     "src/components/materials/materialSurfaces.css",
@@ -67,7 +68,8 @@
     "src/components/disclosure/DisclosureRow.module.css",
     "src/ui/primitives.module.css",
     "src/ui/CueRating.module.css",
-    "src/ui/PlotControls.module.css"
+    "src/ui/PlotControls.module.css",
+    "src/ui/ColorSwatch.module.css"
   ],
   "reviewedExceptions": []
 }

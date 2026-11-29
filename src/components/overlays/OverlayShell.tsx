@@ -1,3 +1,4 @@
+import { CloseAction } from '../../ui/primitives';
 import { useId, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
@@ -98,7 +99,7 @@ export function OverlayShell({
           {variant === 'sheet' ? <div className={styles.handle} aria-hidden="true" /> : null}
           <header className={styles.header} data-window-caption>
             <h2 id={headingId}>{title}</h2>
-            <button type="button" className={styles.close} onClick={onClose} aria-label={closeLabel} {...(closeInitialFocus ? { 'data-dialog-initial-focus': true } : {})}>×</button>
+            <CloseAction className={styles.close} onClick={onClose} aria-label={closeLabel} {...(closeInitialFocus ? { 'data-dialog-initial-focus': true } : {})} />
           </header>
         </div>
         {toolbar ? <div className={styles.toolbar}>{toolbar}</div> : null}
