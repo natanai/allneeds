@@ -1,4 +1,4 @@
-import { Action, Field, SelectField, Surface, CueRating, RadioChoice } from '../../ui';
+import { Action, SearchField, SelectField, Surface, CueRating, RadioChoice } from '../../ui';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 
@@ -99,14 +99,14 @@ export function BodyClueSheet({
         <span aria-live="polite">{selectedCount} {selectedCount === 1 ? 'cue' : 'cues'} selected</span>
       </div>
       <div className={styles.bodySheetLayout}>
-        <div className={styles.bodyAreaContent} data-material-role="instrument">
+        <Surface className={styles.bodyAreaContent} material="instrument">
           {displayedRegions.map((area) => <section key={area.id} className={styles.bodyRegionSheet} aria-labelledby={`alex-region-${area.id}`}>
             <header><h3 id={`alex-region-${area.id}`}>{area.label}</h3><p>{area.prompt}</p></header>
             <div className={styles.bodyOptions}>{area.options.map((option) => {
               return <CueRating key={option.id} title={option.title} note={option.note} value={(selected[option.id] ?? 0) / 10} onChange={(rating) => { const next = { ...selected }; if (rating <= 0) delete next[option.id]; else next[option.id] = Math.round(rating * 10); onSelectedChange(next); }} />;
             })}</div>
           </section>)}
-        </div>
+        </Surface>
       </div>
       <div className={styles.sheetFooterSplit}>
         {selectedCount ? <Action type="button" className={styles.textButton} onClick={() => { setAreaFilter('all'); onClear(); }}>Clear body clues</Action>
@@ -210,12 +210,12 @@ export function FeelingShapeSheet({
             <h3 id="alex-shape-core-title">General feeling</h3>
             <span>One point supplies both ratings for comparison.</span>
           </header>
-          <div className={styles.shapeMap} data-material-role="readout">
+          <Surface className={styles.shapeMap} material="readout">
             <ValenceArousalField
               mood={shapeToJournalMood(shape, overallMood)}
               onChange={onOverallChange}
             />
-          </div>
+          </Surface>
         </section>
         <section className={`${styles.shapeGroup} ${styles.shapeGroupSecondary}`} aria-labelledby="alex-shape-context-title">
           <header>
@@ -223,7 +223,7 @@ export function FeelingShapeSheet({
             <h3 id="alex-shape-context-title">How the situation felt</h3>
             <span>These ratings can make the comparison more specific.</span>
           </header>
-          <div className={styles.shapeScales} data-material-role="instrument">
+          <Surface className={styles.shapeScales} material="instrument">
             {shapeControls.map((control) => (
               <ShapeScale
                 key={control.dimension}
@@ -237,7 +237,7 @@ export function FeelingShapeSheet({
                 }}
               />
             ))}
-          </div>
+          </Surface>
         </section>
       </div>
     </SupportSheet>
@@ -420,11 +420,7 @@ export function NeedCatalogSheet({
         {selected.length ? <Action type="button" className={styles.pickerClear} aria-label="Clear selected Needs" onClick={onClear}>Clear</Action> : null}
         <Action type="button" intent="primary" className={styles.primaryButton} onClick={onClose}>Done</Action>
       </div>}
-      toolbar={<label className={styles.sheetSearch}>
-        <span className="visually-hidden">Search all needs</span>
-        <SearchIcon />
-        <Field
-          type="search"
+      toolbar={<SearchField label="Search all needs"
           value={query}
           placeholder="Search all needs"
           autoComplete="off"
@@ -432,8 +428,7 @@ export function NeedCatalogSheet({
             resultsRef.current?.closest<HTMLElement>('[data-overlay-body]')?.scrollTo({ top: 0 });
             onQueryChange(event.target.value);
           }}
-        />
-      </label>}>
+        />}>
       <div ref={resultsRef}>
         <DisclosureRow title="About Needs" className={styles.needHelp}>
           <p>A Need is something that matters, such as safety, connection, rest, or understanding. A Feeling can be a clue, but it cannot prove which Need fits.</p>

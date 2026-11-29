@@ -1,4 +1,4 @@
-import { StrategyCard, Action, ActionLink, ActionAnchor, Field, WritingField, Surface, Notice, EmptyState } from '../../ui';
+import { StrategyCard, Action, ActionLink, ActionAnchor, Field, SearchField, WritingField, Surface, Notice, EmptyState } from '../../ui';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router';
@@ -444,16 +444,7 @@ export function InventoryPage() {
               <div><h2>My strategies</h2><p>Everything you have saved, regardless of which needs it supports.</p></div>
               <p className={styles.countStatus}>{selectedStrategyNeed || strategySearch.trim() ? `${visibleStrategies.length} of ${inventory.length} saved` : `${inventory.length} saved`}</p>
             </header>
-            <label className={styles.search}>
-              <span className="visually-hidden">Search saved strategies</span>
-              <Field
-                type="search"
-                placeholder="Search your strategies"
-                autoComplete="off"
-                value={strategySearch}
-                onChange={(event) => setStrategySearch(event.target.value)}
-              />
-            </label>
+            <SearchField className={styles.search} label="Search saved strategies" placeholder="Search your strategies" value={strategySearch} onChange={(event) => setStrategySearch(event.target.value)} />
             {selectedStrategyNeed ? (
               <Surface className={popoverStyles.strategyContext} material="paper">
                 <span>Showing strategies for <strong>{selectedStrategyNeed.title}</strong></span>

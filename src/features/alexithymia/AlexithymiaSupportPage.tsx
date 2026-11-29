@@ -1,4 +1,4 @@
-import { Action, ActionLink, Field, Surface, WritingField, InstrumentChoice } from '../../ui';
+import { Action, ActionLink, SearchField, StepProgress, Notice, Surface, WritingField, InstrumentChoice } from '../../ui';
 import { type MouseEvent, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 
@@ -654,7 +654,7 @@ export function AlexithymiaSupportPage() {
   }
 
   const mobileWords = draft.stage === 3 && compactViewport;
-  const storageNotice = storageError ? <p className={styles.notice} role="alert">{storageError}</p> : null;
+  const storageNotice = storageError ? <Notice tone="error">{storageError}</Notice> : null;
   const wordActions = draft.stage === 3 ? (
     <footer className={mobileWords ? styles.wordActions : `${styles.stickyActions} ${styles.wordActions}`}>
       {undo ? <div className={styles.wordUndo} role="status"><span>{undo.message}</span><Action type="button" onClick={undoChange}>Undo</Action></div> : null}
@@ -673,13 +673,7 @@ export function AlexithymiaSupportPage() {
         }}><BackIcon /></Action>
         <div className={styles.appBarCenter}>
           <span className={styles.appBarTitle}><strong>{stageTitle}</strong><small>{draft.stage} of {CHECK_IN_STAGE_COUNT}</small></span>
-          <div className={styles.progress} role="progressbar" aria-label={`${draft.stage} of ${CHECK_IN_STAGE_COUNT}, ${stageTitle}`} aria-valuemin={1} aria-valuemax={CHECK_IN_STAGE_COUNT} aria-valuenow={draft.stage}>
-            {stageSteps.map((step, index) => (
-              <span key={step.label} data-active={index + 1 <= draft.stage ? 'true' : undefined} data-current={index + 1 === draft.stage ? 'true' : undefined}>
-                <i aria-hidden="true">{index + 1}</i><small>{step.label}</small>
-              </span>
-            ))}
-          </div>
+          <StepProgress labels={stageSteps.map(step => step.label)} step={draft.stage} label={`${draft.stage} of ${CHECK_IN_STAGE_COUNT}, ${stageTitle}`} />
         </div>
         <Action type="button" material="key" size="icon" className={styles.iconButton} aria-label="About this check-in" onClick={() => setSheet('info')}><InfoIcon /></Action>
         <Action type="button" material="key" size="icon" className={styles.iconButton} aria-label="Close check-in" onClick={() => openReference('/feelings')}><CloseIcon /></Action>
@@ -818,11 +812,7 @@ export function AlexithymiaSupportPage() {
           <div className={styles.wordWorkspace}>
             <div className={styles.wordMain}>
               <div className={styles.wordToolbar}>
-                <label className={styles.wordSearch}>
-                  <SearchIcon />
-                  <span className="visually-hidden">Search feelings and other emotion words</span>
-                  <Field type="search" value={wordQuery} placeholder="Search words" onChange={(event) => setWordQuery(event.target.value)} autoComplete="off" />
-                </label>
+                <SearchField label="Search feelings and other emotion words" value={wordQuery} placeholder="Search words" onChange={(event) => setWordQuery(event.target.value)} />
                 <div className={styles.segmented} role="radiogroup" aria-label="Word view">
                   {([['matches', 'Matches'], ['all', 'All words'], ['mine', 'My words']] as const).map(([value, label]) => (
                     <Action key={value} type="button" role="radio" aria-checked={wordFilter === value} tabIndex={wordFilter === value ? 0 : -1} onKeyDown={(event) => {

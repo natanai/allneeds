@@ -100,3 +100,17 @@ export function RadioChoice({ label, variant = 'segment', className, ...props }:
     <span aria-hidden="true">{label}</span>
   </label>;
 }
+
+/** Every search has the same field, icon and accessible name. */
+export function SearchField({ label, className, ...props }: Omit<FieldProps<'input'>,'type'|'material'> & { label:string }) {
+  return <label className={[styles.searchField,className].filter(Boolean).join(' ')}>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m16 16 5 5" /></svg>
+    <Field {...props} material="recess" type="search" aria-label={label} autoComplete="off" />
+  </label>;
+}
+/** Step state is visible through shape and text as well as pigment. */
+export function StepProgress({ labels, step, label }: { labels:readonly string[]; step:number; label:string }) {
+  return <div className={styles.stepProgress} data-ui-owner="StepProgress" data-ui-role="progress" role="progressbar" aria-label={label} aria-valuemin={1} aria-valuemax={labels.length} aria-valuenow={step} style={{ gridTemplateColumns:`repeat(${labels.length}, minmax(0, 1fr))` }}>
+    {labels.map((name,index) => <span key={name} data-active={index+1 <= step ? 'true' : undefined} data-current={index+1 === step ? 'true' : undefined}><i aria-hidden="true">{index+1}</i><small>{name}</small></span>)}
+  </div>;
+}

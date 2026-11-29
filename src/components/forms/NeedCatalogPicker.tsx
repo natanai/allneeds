@@ -1,3 +1,4 @@
+import { Action, SearchField, Surface, EmptyState } from '../../ui/primitives';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 
 import { needs } from '../../data/catalog';
@@ -59,12 +60,11 @@ export function NeedCatalogPicker({ labelId, selectedNeeds, onChange, presentati
   const choices = <>
     <p className={styles.instructions}>Choose any needs that were relevant. You can select more than one.</p>
     <div className={styles.toolbar}>
-      <input
+      <SearchField
         ref={searchRef}
-        type="search"
+        label="Search needs"
         value={query}
         onChange={(event) => setQuery(event.target.value)}
-        aria-label="Search needs"
         placeholder="Search needs"
         autoComplete="off"
       />
@@ -73,7 +73,7 @@ export function NeedCatalogPicker({ labelId, selectedNeeds, onChange, presentati
       {visibleNeeds.map((need) => {
         const selected = selectedNeeds.includes(need.slug);
         return (
-          <button
+          <Action material="command"
             key={need.slug}
             type="button"
             className={styles.option}
@@ -83,21 +83,20 @@ export function NeedCatalogPicker({ labelId, selectedNeeds, onChange, presentati
           >
             <span>{need.title}</span>
             <span className={styles.check} aria-hidden="true">{selected ? '✓' : ''}</span>
-          </button>
+          </Action>
         );
       })}
-      {!visibleNeeds.length ? <p className={styles.empty}>No needs match “{query}”.</p> : null}
+      {!visibleNeeds.length ? <EmptyState>No needs match “{query}”.</EmptyState> : null}
     </div>
     <div className={styles.footer}>
-      <button type="button" onClick={() => onChange([])}>Clear</button>
-      <button type="button" onClick={() => setOpen(false)}>Done</button>
+      <Action material="text" onClick={() => onChange([])}>Clear</Action>
+      <Action intent="primary" onClick={() => setOpen(false)}>Done</Action>
     </div>
   </>;
 
   return (
     <div ref={rootRef} className={styles.picker}>
-      <button
-        type="button"
+      <Action material="command"
         className={styles.trigger}
         aria-labelledby={labelId}
         aria-haspopup="dialog"
@@ -109,12 +108,12 @@ export function NeedCatalogPicker({ labelId, selectedNeeds, onChange, presentati
           {selectedTitles.length ? selectedTitles.join(', ') : 'Choose needs'}
         </span>
         <span className={styles.chevron} aria-hidden="true" />
-      </button>
+      </Action>
 
       {open && presentation === 'popover' ? (
-        <div id={popoverId} className={styles.popover} role="dialog" aria-label="Choose one or more needs">
+        <Surface material="paper" id={popoverId} className={styles.popover} role="dialog" aria-label="Choose one or more needs">
           {choices}
-        </div>
+        </Surface>
       ) : null}
       {presentation === 'sheet' ? <OverlayShell open={open} variant="sheet" title="Needs" onClose={() => setOpen(false)} bodyClassName={styles.sheetBody}>
         <div id={popoverId} className={styles.sheetContent}>{choices}</div>
