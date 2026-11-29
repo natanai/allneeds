@@ -24,23 +24,6 @@
   background: var(--board-play-background);
 }
 
-/* Physical surfaces can set their own printed ink. An independently
- * pigmented magnet must not inherit board ink from its surroundings. */
-:global(html:not([data-theme-surfaces='panels'])) .board {
-  --text: var(--palette-text);
-  --secondary: var(--palette-secondary);
-  --quiet-ink: var(--palette-quiet-ink);
-  --quiet-secondary: var(--palette-quiet-secondary);
-}
-:global(html:not([data-theme-surfaces='panels'])) .board .magnet.action { color: var(--material-action-ink); }
-:global(html:not([data-theme-surfaces='panels'])) .board .magnet.positive { color: var(--material-card-ink); }
-:global(html:not([data-theme-surfaces='panels'])) .board .magnet.attention { color: var(--material-attention-ink); }
-:global(html:not([data-theme-surfaces='panels'])) .board .magnet.selection { color: var(--selection-ink); }
-:global(html:not([data-theme-surfaces='panels'])) .board .magnet.quiet { color: var(--sheet-ink); }
-:global(html:not([data-theme-surfaces='panels'])[data-theme-stock='paper']) .board .magnet:is(.need,.feeling) { color: var(--stock-ink); }
-:global(html:not([data-theme-surfaces='panels'])[data-theme-stock='paper']) .nav .magnet { color: var(--nav-stock-ink); }
-:global(html:not([data-theme-surfaces='panels'])[data-theme-stock='paper']) .nav .active { color: var(--selection-ink); }
-:global(html:not([data-theme-surfaces='panels'])[data-theme-stock='palette']) .nav .active { color: var(--active-nav-ink); }
 .board[data-dragging='true'] {
   touch-action: none;
   cursor: grabbing;
@@ -627,4 +610,20 @@
 }
 .homeObject:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 .home:not([data-ready='true']) .homeObject { visibility: hidden; }
+
+
+/* Physical surfaces can set their own printed ink. An independently
+ * pigmented magnet must not inherit board ink from its surroundings. */
+:global(html:not([data-theme-surfaces='panels'])) .board:not(.nav) {
+  --text: var(--palette-text);
+  --secondary: var(--palette-secondary);
+  --quiet-ink: var(--palette-quiet-ink);
+  --quiet-secondary: var(--palette-quiet-secondary);
+}
+:global(html:not([data-theme-surfaces='panels'])) .board:not(.nav) .magnet.action { color: var(--material-action-ink); }
+:global(html:not([data-theme-surfaces='panels'])) .board:not(.nav) .magnet.positive { color: var(--material-card-ink); }
+:global(html:not([data-theme-surfaces='panels'])) .board:not(.nav) .magnet.attention { color: var(--material-attention-ink); }
+:global(html:not([data-theme-surfaces='panels'])) .board:not(.nav) .magnet.selection { color: var(--selection-ink); }
+:global(html:not([data-theme-surfaces='panels'])) .board:not(.nav) .magnet.quiet { color: var(--sheet-ink); }
+:global(html:not([data-theme-surfaces='panels'])[data-theme-stock='paper']) .board:not(.nav) .magnet:is(.need,.feeling) { color: var(--stock-ink); }
 
