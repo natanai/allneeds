@@ -69,6 +69,7 @@ test('need rows open a compact floating strategy popover without stretching the 
 
   const viewAll = popover.getByRole('button', { name: 'View all 2 in Strategies' });
   await expect(viewAll).toBeVisible();
+  await expect(viewAll).toHaveAttribute('data-ui-role','text');
   await expect(viewAll).toHaveCSS('border-top-style', 'none');
   expect(await popover.evaluate((element) => getComputedStyle(element, '::before').content)).toBe('none');
 
@@ -121,6 +122,7 @@ test('direct Edit links prefill the exact strategy search and use the strategy p
 
   await expect(page.getByRole('tab', { name: /Strategies/ })).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByRole('searchbox', { name: 'Search saved strategies' })).toHaveValue('Call a parent');
+  await expect(page.getByRole('searchbox', { name: 'Search saved strategies' })).toHaveAttribute('data-ui-owner','Field');
   await expect(page.locator('#strategies-list > article')).toHaveCount(1);
 
   const card = page.locator('#inventory-strategy-call-parent');

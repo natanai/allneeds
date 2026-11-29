@@ -107,3 +107,8 @@
   background:var(--selection); color:var(--selection-ink); outline:2px solid currentColor; outline-offset:-4px;
 }
 .command[aria-expanded='true'] { outline:2px solid currentColor; outline-offset:-4px; }
+
+/* An inline action is a native button or link, not a second panel. */
+.textAction { display:inline-flex; align-items:center; justify-content:center; min-height:var(--control-min); min-width:0; padding:.25rem .15rem; border:0; background:transparent; color:var(--text); font:inherit; font-size:var(--text-xs); font-weight:700; text-decoration:underline; text-underline-offset:.18em; cursor:pointer; }
+.textAction:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
+.textAction:disabled { opacity:.5; cursor:default; }

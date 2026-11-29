@@ -17,7 +17,8 @@
   "action": {
     "word": "word",
     "key": "key",
-    "command": "command"
+    "command": "command",
+    "text": "text"
   },
   "field": {
     "recess": "field",

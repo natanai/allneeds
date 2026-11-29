@@ -422,7 +422,7 @@ export function InventoryPage() {
                                 </Action>
                               ))}
                             </div>
-                            <Action type="button" className={popoverStyles.viewStrategies} onClick={() => openStrategiesForNeed(need.slug)}>
+                            <Action type="button" className={popoverStyles.viewStrategies} material="text" onClick={() => openStrategiesForNeed(need.slug)}>
                               View all {matching.length} in Strategies
                             </Action>
                           </>
