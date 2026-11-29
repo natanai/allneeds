@@ -3,8 +3,8 @@ import { readFileSync } from 'node:fs';
 const registry=JSON.parse(readFileSync('src/ui/roles.json','utf8')) as {paintOwners:string[];sharedOwners:Record<string,string>};
 
 export type PaintChange={target:string;source:string|null;callsite:string|null;pseudo:string;property:string;before:string;after:string};
-export type PaintContribution={origin:string|null;selector:string;kind:'rule'|'inline'|'attribute';properties:string[];changes:PaintChange[]};
-export type PaintReport={route:string;targetCount:number;surfaceCount:number;rulesExamined:number;sharedRules:number;unmappedRules:number;unreadableSheets:number;unstableTargets:number;contributions:PaintContribution[]};
+export type PaintContribution={origin:string|null;selector:string;kind:'rule'|'inline'|'attribute';properties:string[];changes:PaintChange[];declarationEffects:{property:string;changes:PaintChange[]}[]};
+export type PaintReport={route:string;targetCount:number;surfaceCount:number;rulesExamined:number;rulesPerturbed:number;sharedRules:number;unmappedRules:number;unreadableSheets:number;unstableTargets:number;contributions:PaintContribution[]};
 
 /**
  * Counterfactual CSSOM audit. Remove one authored paint block at a time,
@@ -15,10 +15,10 @@ export type PaintReport={route:string;targetCount:number;surfaceCount:number;rul
  * The source audit must independently reject those. Transitions/animations
  * are frozen during this probe and require their own behavioral test.
  */
-export async function probePaint(page:Page,targetSelector='*'):Promise<PaintReport> {
-  return page.evaluate(({targetSelector,paintOwners,sharedOwners})=>{
+export async function probePaint(page:Page,targetSelector='*',options:{declarations?:boolean}={}):Promise<PaintReport> {
+  return page.evaluate(({targetSelector,paintOwners,sharedOwners,declarations})=>{
     const paint=/^(?:background(?:-.+)?|color|border(?:-.+)?|box-shadow|text-shadow|filter|backdrop-filter|opacity|font(?:-.+)?|letter-spacing|text-transform|outline(?:-.+)?|fill(?:-.+)?|stroke(?:-.+)?|accent-color|appearance|mask(?:-.+)?|-webkit-mask(?:-.+)?|text-decoration(?:-.+)?|text-emphasis(?:-.+)?|clip-path|mix-blend-mode|visibility|content)$/;
-    const properties=['background-color','background-image','color','border-top-color','border-right-color','border-bottom-color','border-left-color','border-top-width','border-right-width','border-bottom-width','border-left-width','border-top-style','border-right-style','border-bottom-style','border-left-style','border-top-left-radius','border-top-right-radius','border-bottom-left-radius','border-bottom-right-radius','box-shadow','text-shadow','filter','backdrop-filter','opacity','font-family','font-size','font-weight','font-style','letter-spacing','text-transform','outline-color','outline-width','outline-style','fill','stroke','stroke-width','fill-opacity','stroke-opacity','stroke-dasharray','accent-color','appearance','mask-image','clip-path','mix-blend-mode','visibility','content','text-decoration-line','text-decoration-color','text-decoration-thickness'];
+    const properties=['background-color','background-image','color','border-top-color','border-right-color','border-bottom-color','border-left-color','border-top-width','border-right-width','border-bottom-width','border-left-width','border-top-style','border-right-style','border-bottom-style','border-left-style','border-top-left-radius','border-top-right-radius','border-bottom-left-radius','border-bottom-right-radius','box-shadow','text-shadow','filter','backdrop-filter','opacity','font-family','font-size','font-weight','font-style','line-height','letter-spacing','text-transform','outline-color','outline-width','outline-style','fill','stroke','stroke-width','fill-opacity','stroke-opacity','stroke-dasharray','accent-color','appearance','mask-image','clip-path','mix-blend-mode','visibility','content','text-decoration-line','text-decoration-color','text-decoration-thickness'];
     const marker='--allneeds-audit-origin';
     const pathOf=(origin:string|null)=>origin?.replace(/:\d+(?::\d+)?$/,'')??null;
     const isShared=(origin:string|null,owners:string[])=>{const path=pathOf(origin);return !!path&&owners.includes(path);};
@@ -30,11 +30,13 @@ export async function probePaint(page:Page,targetSelector='*'):Promise<PaintRepo
     document.head.append(freeze);
     const targets=[...document.querySelectorAll(targetSelector)];
     const surfaces=targets.flatMap(el=>[{el,pseudo:''},{el,pseudo:'::before'},{el,pseudo:'::after'},...(el.matches('input,textarea')?[{el,pseudo:'::placeholder'}]:[]),...(el.matches('li')?[{el,pseudo:'::marker'}]:[])]);
-    const sample=()=>surfaces.map(({el,pseudo})=>{const style=getComputedStyle(el,pseudo||null);return properties.map(p=>style.getPropertyValue(p));});
+    const allIndices=surfaces.map((_,i)=>i);
+    const sample=(indices=allIndices)=>indices.map(i=>{const {el,pseudo}=surfaces[i];const style=getComputedStyle(el,pseudo||null);return properties.map(p=>style.getPropertyValue(p));});
     const baseline=sample();
     const contributions:PaintContribution[]=[];
-    let rulesExamined=0,sharedRules=0,unmappedRules=0,unreadableSheets=0,unstableTargets=0;
-    const compare=(next:string[][])=>{const changes:PaintChange[]=[];next.forEach((row,i)=>row.forEach((value,j)=>{
+    let rulesExamined=0,rulesPerturbed=0,sharedRules=0,unmappedRules=0,unreadableSheets=0,unstableTargets=0;
+    const compare=(next:string[][],indices=allIndices)=>{const changes:PaintChange[]=[];next.forEach((row,localIndex)=>row.forEach((value,j)=>{
+      const i=indices[localIndex];
       if(value===baseline[i][j])return;
       // A nonexistent ::before/::after is not painted. Include a newly
       // generated or removed pseudo, but do not count invisible pseudo ink.
@@ -47,10 +49,32 @@ export async function probePaint(page:Page,targetSelector='*'):Promise<PaintRepo
       const {el}=surfaces[i];
       changes.push({target:label(el),source:el.getAttribute('data-ui-source'),callsite:el.getAttribute('data-ui-callsite'),pseudo,property:properties[j],before:baseline[i][j],after:value});
     }));return changes;};
-    const check=(origin:string|null,selector:string,kind:PaintContribution['kind'],props:string[],remove:()=>void,restore:()=>void)=>{
-      if(!props.length)return;
-      try {remove();const changes=compare(sample());if(changes.length)contributions.push({origin,selector,kind,properties:props,changes});}
+    const check=(origin:string|null,selector:string,kind:PaintContribution['kind'],props:string[],remove:(props:string[])=>void,restore:()=>void,indices=allIndices)=>{
+      if(!props.length||!indices.length)return;
+      if(kind==='rule')rulesPerturbed++;
+      let changes:PaintChange[]=[];
+      try {remove(props);changes=compare(sample(indices),indices);}
       finally {restore();}
+      if(!changes.length)return;
+      const declarationEffects:PaintContribution['declarationEffects']=[];
+      if(declarations)for(const property of props){
+        try {remove([property]);const effect=compare(sample(indices),indices);if(effect.length)declarationEffects.push({property,changes:effect});}
+        finally {restore();}
+      }
+      contributions.push({origin,selector,kind,properties:props,changes,declarationEffects});
+    };
+    // A rule's direct or inherited paint can affect the matched element and
+    // descendants. For the pilot, avoid re-reading unrelated target subtrees.
+    // Unknown/unsupported selectors fall back to all targets. This is an
+    // optimization for authored paint, not proof of indirect layout effects.
+    const affectedBy=(selector:string)=>{
+      try{
+        const base=selector.replace(/::(?:before|after|marker|placeholder)\b/g,'');
+        if(base.includes('::')||base.includes('&'))return allIndices;
+        const matches=[...document.querySelectorAll(base)];
+        if(!matches.length)return [];
+        return allIndices.filter(i=>matches.some(el=>el.contains(surfaces[i].el)));
+      }catch{return allIndices;}
     };
     try {
       const visit=(rules:CSSRuleList)=>{
@@ -65,7 +89,7 @@ export async function probePaint(page:Page,targetSelector='*'):Promise<PaintRepo
             rulesExamined++;
             if(!origin)unmappedRules++;
             const original=rule.style.cssText;
-            check(origin,rule.selectorText,'rule',props,()=>props.forEach(p=>rule.style.removeProperty(p)),()=>{rule.style.cssText=original;});
+            check(origin,rule.selectorText,'rule',props,selected=>selected.forEach(p=>rule.style.removeProperty(p)),()=>{rule.style.cssText=original;},affectedBy(rule.selectorText));
           }else if('cssRules' in rule)visit((rule as CSSGroupingRule).cssRules);
         }
       };
@@ -84,16 +108,16 @@ export async function probePaint(page:Page,targetSelector='*'):Promise<PaintRepo
         if(isShared(origin,sharedOwners))continue; // known shared internals are a separate audit scope
         if(el instanceof HTMLElement||el instanceof SVGElement){
           const props=cssProps(el.style),original=el.style.cssText;
-          check(origin,label(el),'inline',props,()=>props.forEach(p=>el.style.removeProperty(p)),()=>{el.style.cssText=original;});
+          check(origin,label(el),'inline',props,selected=>selected.forEach(p=>el.style.removeProperty(p)),()=>{el.style.cssText=original;},allIndices.filter(i=>el.contains(surfaces[i].el)));
         }
         const attributes=el.getAttributeNames().filter(p=>paint.test(p)&&p!=='style');
         const original=attributes.map(p=>[p,el.getAttribute(p)!] as const);
-        check(origin,label(el),'attribute',attributes,()=>attributes.forEach(p=>el.removeAttribute(p)),()=>original.forEach(([p,v])=>el.setAttribute(p,v)));
+        check(origin,label(el),'attribute',attributes,selected=>selected.forEach(p=>el.removeAttribute(p)),()=>original.forEach(([p,v])=>el.setAttribute(p,v)),allIndices.filter(i=>el.contains(surfaces[i].el)));
       }
       unstableTargets=compare(sample()).length;
-      return {route:location.pathname,targetCount:targets.length,surfaceCount:surfaces.length,rulesExamined,sharedRules,unmappedRules,unreadableSheets,unstableTargets,contributions};
+      return {route:location.pathname,targetCount:targets.length,surfaceCount:surfaces.length,rulesExamined,rulesPerturbed,sharedRules,unmappedRules,unreadableSheets,unstableTargets,contributions};
     } finally {freeze.remove();}
-  },{targetSelector,paintOwners:registry.paintOwners,sharedOwners:Object.keys(registry.sharedOwners)});
+  },{targetSelector,paintOwners:registry.paintOwners,sharedOwners:Object.keys(registry.sharedOwners),declarations:options.declarations??false});
 }
 export function assertNoUnauthorizedPaint(report:PaintReport) {
   if(!report.targetCount||report.unmappedRules||report.unreadableSheets||report.unstableTargets||report.contributions.length)

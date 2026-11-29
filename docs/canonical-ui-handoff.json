@@ -427,6 +427,12 @@
       "kind": "implementation",
       "summary": "Fixed malformed shared-color regex caught by CI. Extended source inventory into non-JSX TypeScript, feature prop spreads, aliased createElement and imperative DOM/style mutations; records canonical theme and physics writes for review rather than silently ignoring them. Added adversarial tests.",
       "nextTask": "T01"
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "implementation",
+      "summary": "Added source markers for inline boot CSS; counterfactual probe can now record individual declaration effects and skip unrelated target subtrees, with fallback for unsupported selectors. Adversarial tests assert inherited custom-property and individual font effects; boot pilot captures real prepaint loading screen with app module blocked. Indirect layout effects and complete shared-owner provenance remain open.",
+      "nextTask": "T01"
     }
   ]
 }

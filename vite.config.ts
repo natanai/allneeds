@@ -3,6 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { relative, resolve } from 'node:path';
 import ts from 'typescript';
+import postcss from 'postcss';
 
 import react from '@vitejs/plugin-react';
 import { buildSync } from 'esbuild';
@@ -306,6 +307,22 @@ function uiAuditSourcePlugin(): Plugin {
   return {
     name: 'canonical-ui-source-trace',
     enforce: 'pre',
+    transformIndexHtml(html) {
+      if(process.env.ALLNEEDS_UI_AUDIT!=='1')return html;
+      // Source locations come from the original HTML, not the minified
+      // prepaint script injected by another plugin.
+      const original=readFileSync(resolve('index.html'),'utf8');
+      const blocks=[...original.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)];
+      let index=0;
+      return html.replace(/(<style\b[^>]*>)([\s\S]*?)(<\/style>)/gi,(_match,start:string,css:string,end:string)=>{
+        const block=blocks[index++];
+        if(!block)return start+css+end;
+        const offset=original.slice(0,block.index!+block[0].indexOf('>')+1).split('\n').length-1;
+        const root=postcss.parse(css,{from:'index.html'});
+        root.walkRules(rule=>{rule.append({prop:'--allneeds-audit-origin',value:JSON.stringify('index.html:'+((rule.source?.start?.line??1)+offset))});});
+        return start+root.toString()+end;
+      });
+    },
     transform(code,id) {
       if (process.env.ALLNEEDS_UI_AUDIT !== '1' || !id.endsWith('.tsx')) return null;
       const path = relative(process.cwd(), id).replaceAll('\\','/');

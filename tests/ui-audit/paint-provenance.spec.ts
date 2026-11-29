@@ -12,14 +12,16 @@ test('counterfactual provenance detects actual local overrides and restores pain
  </style><div class="wrapper"><button class="base local" data-ui-owner="Action" data-ui-source="src/ui/primitives.tsx:1:1" data-ui-callsite="src/features/example/Page.tsx:3:1" style="outline:2px solid orange">synthetic</button></div>`);
  const target=page.locator('button');
  const before=await target.evaluate(el=>getComputedStyle(el).backgroundColor);
- const report=await probePaint(page,'button');
+ const report=await probePaint(page,'button',{declarations:true});
  expect(report.unmappedRules).toBe(0);
  expect(report.unreadableSheets).toBe(0);
  expect(report.unstableTargets).toBe(0);
  expect(report.contributions.some(c=>c.selector==='.local'&&c.changes.some(x=>x.property==='background-color'&&x.before==='rgb(255, 0, 0)'))).toBe(true);
  expect(report.contributions.some(c=>c.selector==='.local'&&c.changes.some(x=>x.property==='font-family'))).toBe(true);
+ expect(report.contributions.some(c=>c.selector==='.local'&&c.declarationEffects.some(d=>d.property==='font-family'&&d.changes.some(x=>x.property==='font-family')))).toBe(true);
  expect(report.contributions.some(c=>c.selector==='.local'&&c.changes.some(x=>x.property==='box-shadow'))).toBe(true);
  expect(report.contributions.some(c=>c.selector==='.wrapper'&&c.changes.some(x=>x.pseudo==='::before'&&x.property==='color'))).toBe(true);
+ expect(report.contributions.some(c=>c.selector==='.wrapper'&&c.declarationEffects.some(d=>d.property==='--glyph'))).toBe(true);
  expect(report.contributions.some(c=>c.selector==='.local::after'&&c.changes.some(x=>x.pseudo==='::after'&&x.property==='background-color'))).toBe(true);
  expect(report.contributions.some(c=>c.kind==='inline'&&c.changes.some(x=>x.property==='outline-color'))).toBe(true);
  expect(report.contributions.some(c=>c.selector==='.unmatched')).toBe(false);
@@ -47,4 +49,18 @@ test('live app provenance pilot records actual feature paint contributions',asyn
   expect(report.unstableTargets).toBe(0);
   await info.attach('paint-provenance-'+route.replaceAll('/','-'),{body:JSON.stringify(report,null,2),contentType:'application/json'});
  }
+});
+
+test('boot paint is attributable before the runtime app mounts',async({page},info)=>{
+ test.skip(process.env.ALLNEEDS_UI_AUDIT!=='1','Requires audit build');
+ // Keep prepaint and CSS loaded, but abort the application module. The
+ // HTML boot screen is real, not a mock or an already-hidden React state.
+ await page.route(/\/assets\/(?:index|main)-[^/]+\.js$/,route=>route.abort());
+ await page.goto('/');
+ await expect(page.locator('#app-boot')).toBeVisible();
+ await expect(page.locator('html')).toHaveAttribute('data-app-state','loading');
+ const report=await probePaint(page,'#app-boot,#app-boot *',{declarations:true});
+ expect(report.targetCount).toBeGreaterThan(1);
+ expect(report.contributions.some(c=>c.origin?.startsWith('index.html:'))).toBe(true);
+ await info.attach('boot-paint-provenance',{body:JSON.stringify(report,null,2),contentType:'application/json'});
 });
