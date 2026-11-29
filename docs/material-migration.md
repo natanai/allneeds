@@ -28,3 +28,6 @@ The script captures matching viewport screenshots for both revisions, all seven 
 
 ## Static audit follow-up
 Registered this implementation record in the canonical reference index. Restored the existing stable card-deck dimensions and gesture geometry rather than changing interaction semantics in this release. Isolated the original palette ink within independent magnet surfaces, kept selected and save destination cues, and attached status feedback to its own semantic stock. Browser validation remains outstanding.
+
+## Validation policy
+Protect functionality, not historic implementation syntax. Retain checks for accessibility, semantic states, navigation, pointer behavior, persistence, and original preset appearance. Scope exact old layout expectations to an explicitly selected original recipe. Replace literal paint and selector-order assertions with checks for shared token ownership, meaningful output, geometry invariants, and before/after preset comparisons. Do not remove a failing test merely to pass CI. The navigation CSS test now matches whole selectors and checks shared token use instead of fixed color-mix proportions.
