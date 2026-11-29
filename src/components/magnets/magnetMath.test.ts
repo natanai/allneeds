@@ -9,6 +9,7 @@ import {
   NAV_REST_PACKING,
   orderMagnetsByVisualRows,
   packMagnets,
+  packHomeMagnets,
   placementsOverlap,
   scalePointerDelta,
   stableHash,
@@ -176,4 +177,14 @@ describe('magnet math', () => {
       { x: 10, y: 45, width: 100, height: 50 },
     )).toEqual({ normalX: 0, normalY: 1, depth: 5 });
   });
+});
+
+it('packs independent home devices and labels on matching columns', () => {
+  const items = Array.from({ length: 3 }, (_, column) => [
+    { id: 'device' + column, width: 90, height: 126, column, part: 'device' as const },
+    { id: 'caption' + column, width: 90, height: 32, column, part: 'caption' as const },
+  ]).flat();
+  const { placements, height } = packHomeMagnets(items, 306, 10, 9);
+  expect(placements.map(m => [m.x, m.y])).toEqual([[8,8],[8,143],[108,8],[108,143],[208,8],[208,143]]);
+  expect(height).toBe(207);
 });

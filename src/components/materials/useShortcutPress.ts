@@ -88,6 +88,7 @@ export function useShortcutPress<T extends HTMLElement>() {
 
   return {
     activate,
+    cancel: reset,
     handlers: { 'data-pressed': pressed, onPointerDown, onPointerUp, onPointerCancel, onPointerLeave },
   };
 }

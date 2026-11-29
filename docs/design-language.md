@@ -48,7 +48,7 @@ allneeds.app should feel tactile, calm, compact, and app-like rather than like a
 
 ## Paper default for allneeds.app
 
-The default places glossy charcoal boards on a light paper canvas. A broad, cool daylight reflection and a dimmer warm reflection give the smooth coating depth. Board tint and enamel stay still during interaction. A band of the canvas separates persistent navigation from the lower home panel. Home shortcuts are matte molded ivory, red and mustard housings with shallow neutral artwork recesses, the existing eye, pulse and sprout, and a small rectangular START key. They share a baseline and use separate paper word captions. The entire device and caption are one native destination link; activating either depresses the key briefly before navigation. The smaller underlined alexithymia support link remains independent. The copy reads “Collect strategies for all your needs. Start anywhere.”
+The default places glossy charcoal boards on a light paper canvas. A broad, cool daylight reflection and a dimmer warm reflection give the smooth coating depth. Board tint and enamel stay still during interaction. A band of the canvas separates persistent navigation from the lower home panel. Home shortcuts are matte molded ivory, red and mustard housings with shallow neutral artwork recesses, the existing eye, pulse and sprout, and a small rectangular START key. They share a baseline and use separate paper word captions. The device and caption are independent physical magnets and native destination links; tapping either depresses the associated key briefly before navigation. Positions reset on each home load and there is no physics toggle or explanatory copy. The smaller underlined alexithymia support link remains independent. The copy reads “Collect strategies for all your needs. Start anywhere.”
 
 Across the site, reading surfaces stay light. Navigation and word magnets use close-trimmed lowercase typewriter lettering. Transparent space around ordinary word strips belongs to the physical control. Choosing a word, picking it up, changing an intensity, and focusing from the keyboard retain their distinct cues. The existing Need identities, Journal, graph, wheel, and check-in controls keep their own geometry and functional colors.
 
@@ -423,6 +423,8 @@ Rules:
 
 **Accepted 2026-10-10.** Repetition is a maintenance defect when two screens perform the same job with different markup, behavior, or styling. Prefer deleting a local implementation and using the smallest existing shared primitive. A wrapper that only renames markup is not a useful abstraction.
 
+
+Approved direction: paper normally rests on the refrigerator; some sustained reading/writing pages and menus may feel like a sheet lifted from the surface, while persistent navigation remains present and accessible. Actions next to paper use word magnets, not a new button material. Material and geometry should be shared, broadly effective Customizer properties rather than per-page skins.
 ### Canonical recurring elements
 
 | UI job | Canonical implementation | Contract |

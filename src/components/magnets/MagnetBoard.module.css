@@ -538,3 +538,60 @@
 :global([data-theme-bevel='on']) .nav { box-shadow: var(--bevel-raised); }
 :global([data-theme-bevel='on'][data-theme-shape='tile']) .board .magnet:not(.compound) { box-shadow: var(--bevel-raised); }
 :global([data-theme-bevel='on'][data-theme-shape='tile']) .board .magnet:is(:active, .active, [aria-pressed='true']) { box-shadow: var(--bevel-inset); }
+
+/* Transparent physics layer: the surrounding home panel owns the material. */
+.board.home {
+  width: 100%;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  container-type: inline-size;
+  --home-gap: min(var(--shortcut-gap), 3cqw);
+}
+.homeObject {
+  --magnet-x: 0px;
+  --magnet-y: 0px;
+  --magnet-wobble-y: 0px;
+  --magnet-rock: 0deg;
+  --magnet-lift: 0px;
+  --magnet-scale: 1;
+  position: absolute;
+  inset: 0 auto auto 0;
+  z-index: 1;
+  width: min(var(--shortcut-width), calc((100cqw - 16px - 2 * var(--home-gap)) / 3));
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  color: inherit;
+  user-select: none;
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: none;
+  cursor: grab;
+  transform: translate3d(var(--magnet-x), var(--magnet-y), 0)
+    translateY(calc(var(--magnet-wobble-y) + var(--magnet-lift)))
+    rotate(var(--magnet-rock)) scale(var(--magnet-scale));
+  transform-origin: center;
+}
+.homeObject > * { pointer-events: none; }
+.homeObject[data-home-part='caption'] { min-height: 32px; }
+.homeObject[data-home-part='caption'] > * {
+  width: 100%;
+  font-size: clamp(9px, 2.9vw, var(--shortcut-label-size));
+  overflow-wrap: normal;
+}
+:global([data-theme-doorlabelback='on']) .homeObject[data-home-part='caption'] > * {
+  box-shadow: 0 1px 1px color-mix(in srgb, black 24%, transparent);
+}
+.homeObject[data-picked-up='true'] { --magnet-lift: -4px; --magnet-scale: 1.025; z-index: 20; cursor: grabbing; filter: drop-shadow(0 6px 5px rgb(0 0 0 / .2)); }
+.homeObject:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.home:not([data-ready='true']) .homeObject { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) {
+  .homeObject[data-picked-up='true'] { --magnet-lift: 0px; --magnet-scale: 1; }
+}

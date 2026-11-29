@@ -110,6 +110,8 @@ Canonical visual implementation: `src/components/magnets/MagnetBoard.module.css`
 - Magnets with action/detail text or role badges cap their minimum width at the available surface width. Their label, icon and role badge can wrap onto separate rows as text grows; badges must not cover the detail text or disappear to make the magnet fit. Layout measures that resulting geometry normally.
 - Initial packing measures the physics control's live bounds. A first magnet too wide to share that row starts below the control, and a wrapped row clears its full measured height. In Play, a saved word that intersects the switch moves into the nearest free space. Other saved words keep their positions. A board with insufficient space or a rest layout obstructing the switch uses its measured packing.
 
+
+- The modular home surface is always interactive, has no Play toggle, and never reads or writes saved positions. Its devices and captions are independent physical objects with paired initial columns on every route mount/reload; the existing solver owns drag, pressure, empty-space pushing, collisions and release. Unlike word boards, pickup waits for the existing movement threshold so an ordinary START press stays stationary; crossing the threshold cancels the key press and suppresses navigation. Passive hover and tilt do not disturb the home resting arrangement. Preserve original preset layouts during this migration.
 ## Accessibility and gesture ownership
 
 - Ordinary magnets remain real links/buttons with normal accessible names and keyboard activation. Words-stage compound magnets are accessible groups with a real label/drag-handle button and separate native action buttons. Feelings also have a native slider. Never nest a slider or button inside the handle button.
