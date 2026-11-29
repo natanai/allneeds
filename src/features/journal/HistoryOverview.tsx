@@ -80,7 +80,7 @@ export function HistoryOverview({entries,fullRange,range,onChange}:Props) {
       <div className={styles.overviewRail}/>
       {days.map(({time,count})=><span key={time} className={styles.overviewMark} data-testid="history-overview-entry" data-day={dateKey(time)} style={{left:percent(time)+'%',height:Math.min(19,6+count*3)}}/>)}
       <div className={styles.overviewSelection} data-testid="history-overview-selection" data-start={range.start} data-end={range.end} style={{left:start+'%',width:(end-start)+'%'}}/>
-      {(['start','end'] as const).map(mode=><button key={mode} type="button" role="slider" aria-label={mode==='start'?'Visible start date':'Visible end date'} aria-valuemin={Math.round(domainStart)} aria-valuemax={Math.round(domainEnd)} aria-valuenow={Math.round(mode==='start'?range.start:range.end)} aria-valuetext={label(mode==='start'?range.start:range.end-1)} data-overview-handle={mode} className={styles.overviewHandle} style={{left:clamp(mode==='start'?start:end,3,97)+'%'}} onKeyDown={event=>key(event,mode)} />)}
+      {(['start','end'] as const).map(mode=><button key={mode} type="button" role="slider" aria-label={mode==='start'?'Timeline start':'Timeline end'} aria-valuemin={Math.round(domainStart)} aria-valuemax={Math.round(domainEnd)} aria-valuenow={Math.round(mode==='start'?range.start:range.end)} aria-valuetext={label(mode==='start'?range.start:range.end-1)} data-overview-handle={mode} className={styles.overviewHandle} style={{left:clamp(mode==='start'?start:end,3,97)+'%'}} onKeyDown={event=>key(event,mode)} />)}
     </div>
     <div className={styles.overviewLabels}><span>{label(domainStart)}</span><span>{dateKey(domainEnd-1)===dateKey(new Date())?'Today':label(domainEnd-1)}</span></div>
   </div>;
