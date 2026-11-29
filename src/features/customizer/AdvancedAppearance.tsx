@@ -5,6 +5,7 @@ import { normalizeHex } from './colorDrag';
 import { ColorSwatch } from './ColorSwatch';
 import { ShortcutVisual, shortcutDestinations, type ShortcutDestination } from '../../components/materials/ShortcutVisual';
 import { useShortcutPress } from '../../components/materials/useShortcutPress';
+import { PreservedShortcutSample } from '../../components/materials/PreservedShortcutLayout';
 import { surfaceColor, type ThemeValues } from './customizerSettings';
 import styles from './CustomizerPanel.module.css';
 
@@ -121,9 +122,12 @@ export function AdvancedAppearance({ options, values, savedNames, onChange, onSa
       {section === 'Board' && <div className={styles.materialSample} data-enamel-surface="board" role="img" aria-label="Board finish preview"><span aria-hidden="true">needs</span></div>}
       {section === 'Doorways' ? <>
         <div className={styles.shortcutSample}>
-          {shortcutDestinations.map(destination => <ShortcutSample key={destination.to} destination={destination} />)}
+          {shortcutDestinations.map(destination => options.doorcomposition === 'preserved'
+            ? <PreservedShortcutSample key={destination.to} destination={destination} />
+            : <ShortcutSample key={destination.to} destination={destination} />)}
         </div>
         <TargetPicker label="Edit shortcut" targets={Object.keys(shortcutTargets) as (keyof typeof shortcutTargets)[]} value={shortcutTarget} onChange={setShortcutTarget} />
+        {options.doorcomposition === 'preserved' && <p className={styles.optionRow}>Original layouts preserve their historic geometry and palette relationships. Choose Customizable instruments to apply independent housing, artwork and key settings.</p>}
         {shortcutTargets[shortcutTarget].map(control)}
       </> : section === 'Lettering' ? <>
         <TargetPicker label="Lettering for" targets={textTargets} value={textTarget} onChange={setTextTarget} />

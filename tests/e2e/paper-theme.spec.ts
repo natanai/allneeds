@@ -185,3 +185,32 @@ test('Customizer sample uses the same press lifecycle and reduced motion navigat
   await page.getByRole('main').getByRole('link', { name: 'Feelings', exact: true }).click();
   await expect(page).toHaveURL(/\/feelings$/);
 });
+
+test('non-default presets retain their original homepage layouts at phone and desktop widths', async ({ page }) => {
+  await page.goto('/');
+  const panel = page.getByRole('dialog', { name: 'Customizer' });
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const name of ['Classic', 'Refrigerator', 'Pixel Art', 'Matrix', 'Blueprint', 'Win95']) {
+      await page.getByLabel('Primary navigation magnets').getByRole('button', { name: 'Customizer' }).click();
+      await panel.getByLabel('Preset', { exact: true }).selectOption(name);
+      await panel.getByRole('button', { name: 'Close customizer' }).click();
+      await expect(page.locator('html')).toHaveAttribute('data-theme-doorcomposition', 'preserved');
+      const main = page.getByRole('main');
+      await expect(main.getByText('Start with any door.', { exact: true })).toBeVisible();
+      const link = main.getByRole('link', { name: 'Feelings', exact: true });
+      const face = link.locator('[data-shortcut-face]');
+      await expect(face).toBeVisible();
+      await expect(link.locator('[data-shortcut-key]')).toHaveCount(0);
+      const metrics = await face.evaluate(el => ({ ratio: getComputedStyle(el).aspectRatio, width: el.getBoundingClientRect().width }));
+      if (name === 'Win95') expect(metrics.width).toBeLessThan(45);
+      else expect(metrics.ratio).toBe('3 / 5');
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+    }
+  }
+  await page.getByLabel('Primary navigation magnets').getByRole('button', { name: 'Customizer' }).click();
+  await panel.getByLabel('Preset', { exact: true }).selectOption('Default');
+  await panel.getByRole('button', { name: 'Close customizer' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme-doorcomposition', 'modular');
+  await expect(page.getByRole('main').locator('[data-shortcut-key]')).toHaveCount(3);
+});

@@ -3,6 +3,7 @@ import { normalizeHex } from './colorDrag';
 const choices = {
   canvas: ['Page background', { solid: 'Solid canvas', wash: 'Color wash', enamel: 'Dark enamel' }],
   mount: ['Home panel', { board: 'Magnet board', sheet: 'Reading sheet', canvas: 'Open desktop' }],
+  doorcomposition: ['Shortcut composition', { preserved: 'Original layout', modular: 'Customizable instruments' }],
   doors: ['Shortcut silhouette', { rect: 'Rectangle', paper: 'Doorway arch', framed: 'Soft arch', icons: 'Folded corner', capsule: 'Capsule', oval: 'Oval' }],
   doorscreen: ['Recessed artwork', { on: 'Show', off: 'Hide' }],
   doorkey: ['Physical START key', { on: 'Show', off: 'Hide' }],
@@ -111,7 +112,7 @@ export function isColor(key: AppearanceKey): key is ColorKey { return key in col
 export const controlGroups = {
   Board: ['board', 'sheen', 'relief', 'tint', 'switch'],
   Paper: ['canvas', 'desktop', 'paperTone', 'grain', 'edges', 'depth'],
-  Doorways: ['mount', 'doors', 'doorwidth', 'doorheight', 'doorgap', 'doorround', 'doorrelief', 'doorsheen', 'doorthick', 'doorshadow', 'doorsoft',
+  Doorways: ['mount', 'doorcomposition', 'doors', 'doorwidth', 'doorheight', 'doorgap', 'doorround', 'doorrelief', 'doorsheen', 'doorthick', 'doorshadow', 'doorsoft',
     'doorobservation', 'doorfeeling', 'doorneed', 'doorscreen', 'doorinsert', 'doorscreenwidth', 'doorscreenheight', 'doorscreenround', 'doorscreenrelief',
     'doormark', 'dooricon', 'dooriconpos', 'accent', 'doorkey', 'doorbutton', 'doorbuttonink', 'doorkeywidth', 'doorkeyheight', 'doorkeyround', 'doorkeydepth', 'doorkeyfont',
     'doorlabelback', 'doorlabel', 'doorlabelink', 'doorlabelgap', 'doorlabelsize', 'doorlabelpad', 'doorpress', 'doormotion'],
@@ -129,7 +130,7 @@ export const letteringTargets = {
 } as const satisfies Record<string, readonly AppearanceKey[]>;
 
 export const shortcutTargets = {
-  Housing: ['mount', 'doors', 'doorwidth', 'doorheight', 'doorgap', 'doorround', 'doorrelief', 'doorsheen', 'doorthick', 'doorshadow', 'doorsoft', 'doorobservation', 'doorfeeling', 'doorneed'],
+  Housing: ['mount', 'doorcomposition', 'doors', 'doorwidth', 'doorheight', 'doorgap', 'doorround', 'doorrelief', 'doorsheen', 'doorthick', 'doorshadow', 'doorsoft', 'doorobservation', 'doorfeeling', 'doorneed'],
   Artwork: ['doorscreen', 'doorinsert', 'doorscreenwidth', 'doorscreenheight', 'doorscreenround', 'doorscreenrelief', 'doormark', 'dooricon', 'dooriconpos', 'accent'],
   Key: ['doorkey', 'doorbutton', 'doorbuttonink', 'doorkeywidth', 'doorkeyheight', 'doorkeyround', 'doorkeydepth', 'doorkeyfont'],
   Caption: ['doorlabelback', 'doorlabel', 'doorlabelink', 'doorlabelgap', 'doorlabelsize', 'doorlabelpad'],
@@ -138,7 +139,7 @@ export const shortcutTargets = {
 
 type ShortcutSettings = Pick<AppearanceOptions, Extract<AppearanceKey, `door${string}`>>;
 export const framedShortcutOptions = {
-  doors: 'framed', doorscreen: 'on', doorkey: 'off', doorlabelback: 'off',
+  doorcomposition: 'preserved', doors: 'framed', doorscreen: 'on', doorkey: 'off', doorlabelback: 'off',
   doorwidth: 144, doorheight: 167, doorgap: 12, doorround: 12, doorrelief: 35, doorsheen: 14,
   doorthick: 3, doorshadow: 25, doorsoft: 2, doorscreenwidth: 76, doorscreenheight: 48, doorscreenround: 8, doorscreenrelief: 30,
   dooricon: 53, dooriconpos: 43, doorkeywidth: 42, doorkeyheight: 12, doorkeyround: 6, doorkeydepth: 1,
@@ -158,7 +159,7 @@ export const iconShortcutOptions = {
   doorlabelsize: 14, doorlabelgap: 6,
 } as const satisfies ShortcutSettings;
 export const moldedShortcutOptions = {
-  ...framedShortcutOptions, doors: 'rect', doorkey: 'on', doorlabelback: 'on',
+  ...framedShortcutOptions, doorcomposition: 'modular', doors: 'rect', doorkey: 'on', doorlabelback: 'on',
   doorwidth: 144, doorheight: 140, doorgap: 10, doorround: 11, doorrelief: 45, doorsheen: 8,
   doorthick: 2, doorshadow: 42, doorsoft: 2, doorscreenwidth: 75, doorscreenheight: 58, doorscreenround: 2,
   doorscreenrelief: 25, dooricon: 50, dooriconpos: 38, doorkeywidth: 42, doorkeyheight: 12,
@@ -211,6 +212,15 @@ export function readAppearanceOptions(raw: unknown, defaults: AppearanceOptions 
     if (data.doors === 'paper') Object.assign(result, paperShortcutOptions);
     else if (data.doors === 'framed') Object.assign(result, framedShortcutOptions);
     else if (data.doors === 'icons') Object.assign(result, iconShortcutOptions);
+  }
+  // The short-lived composable release did not yet distinguish the preserved
+  // layout. Exact older recipes keep their original presentation; edited
+  // instrument recipes keep the composable renderer, even with an arch.
+  if (!Object.hasOwn(data, 'doorcomposition') && Object.hasOwn(data, 'doorrelief')) {
+    const prior = [framedShortcutOptions, paperShortcutOptions, iconShortcutOptions];
+    const isPreserved = prior.some(recipe => Object.entries(recipe).every(([key, value]) =>
+      key === 'doorcomposition' || data[key] === value));
+    result.doorcomposition = isPreserved ? 'preserved' : 'modular';
   }
   for (const key of choiceKeys) {
     const value = data[key];
