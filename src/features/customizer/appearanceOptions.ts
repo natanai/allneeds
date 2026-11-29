@@ -8,6 +8,7 @@ const choices = {
   doorscreen: ['Recessed artwork', { on: 'Show', off: 'Hide' }],
   doorkey: ['Physical START key', { on: 'Show', off: 'Hide' }],
   doorlabelback: ['Caption backing', { on: 'Show', off: 'Hide' }],
+  surfaces: ['Surface arrangement', { panels: 'Original panels', mounted: 'Attached to board', lifted: 'Lifted sheets', adaptive: 'Match the activity' }],
   layout: ['Page layout', { ruled: 'Ruled worksheets', cards: 'Framed cards' }],
   trail: ['Breadcrumbs', { inline: 'Inline path', panel: 'Framed panel' }],
   steps: ['Check-in outline', { list: 'Numbered list', tiles: 'Tiles' }],
@@ -49,27 +50,27 @@ const ranges = {
   doorheight: ['Housing height relative to width', 95, 180, '%', 1],
   doorgap: ['Shortcut spacing', 0, 24, 'px', 1],
   doorround: ['Housing corner radius', 0, 35, '%', 1],
-  doorrelief: ['Molded edge relief', 0, 100, '%', 1],
-  doorsheen: ['Housing sheen', 0, 100, '%', 1],
-  doorthick: ['Housing thickness', 0, 8, 'px', .5],
-  doorshadow: ['Contact shadow strength', 0, 100, '%', 1],
-  doorsoft: ['Contact shadow softness', 0, 10, 'px', .5],
+  doorrelief: ['Molded relief', 0, 100, '%', 1],
+  doorsheen: ['Plastic sheen', 0, 100, '%', 1],
+  doorthick: ['Object thickness', 0, 8, 'px', .5],
+  doorshadow: ['Material shadow strength', 0, 100, '%', 1],
+  doorsoft: ['Material shadow softness', 0, 10, 'px', .5],
   doorscreenwidth: ['Inset width', 40, 82, '%', 1],
   doorscreenheight: ['Inset height', 25, 66, '%', 1],
   doorscreenround: ['Inset corner radius', 0, 20, '%', 1],
-  doorscreenrelief: ['Inset depth', 0, 100, '%', 1],
+  doorscreenrelief: ['Recess depth', 0, 100, '%', 1],
   dooricon: ['Illustration size', 25, 90, '%', 1],
   dooriconpos: ['Illustration vertical position', 32, 58, '%', 1],
   doorkeywidth: ['START key width', 28, 65, '%', 1],
   doorkeyheight: ['START key height', 9, 22, '%', 1],
   doorkeyround: ['START key roundness', 0, 50, '%', 1],
-  doorkeydepth: ['START key protrusion', 0, 4, 'px', .25],
+  doorkeydepth: ['Key protrusion', 0, 4, 'px', .25],
   doorkeyfont: ['START lettering size', 6, 12, '%', .5],
   doorlabelgap: ['Caption spacing', 0, 16, 'px', 1],
   doorlabelsize: ['Caption text size', 10, 18, 'px', 1],
   doorlabelpad: ['Caption padding', 0, 6, 'px', .5],
   doorpress: ['Press travel', 0, 4, 'px', .25],
-  doormotion: ['Press animation duration', 0, 180, 'ms', 10],
+  doormotion: ['Press duration', 0, 180, 'ms', 10],
 } as const;
 
 const paletteSources = {
@@ -86,10 +87,10 @@ const colors = {
   doorobservation: ['Observations housing', { ...paletteSources }],
   doorfeeling: ['Feelings housing', { ...paletteSources }],
   doorneed: ['Needs housing', { ...paletteSources }],
-  doorinsert: ['Recessed surface color', { paper: 'Reading paper', ...paletteSources }],
-  doorbutton: ['START key color', { paper: 'Reading paper', ...paletteSources }],
+  doorinsert: ['Display and field color', { paper: 'Reading paper', ...paletteSources }],
+  doorbutton: ['Physical key color', { paper: 'Reading paper', ...paletteSources }],
   doormark: ['Illustration ink', { auto: 'Automatic contrast', ...paletteSources }],
-  doorbuttonink: ['START lettering color', { auto: 'Automatic contrast', ...paletteSources }],
+  doorbuttonink: ['Physical key ink', { auto: 'Automatic contrast', ...paletteSources }],
   doorlabel: ['Caption backing color', { paper: 'Reading paper', ...paletteSources }],
   doorlabelink: ['Caption ink', { auto: 'Automatic contrast', ...paletteSources }],
 } as const;
@@ -112,13 +113,14 @@ export function isColor(key: AppearanceKey): key is ColorKey { return key in col
 export const controlGroups = {
   Board: ['board', 'sheen', 'relief', 'tint', 'switch'],
   Paper: ['canvas', 'desktop', 'paperTone', 'grain', 'edges', 'depth'],
-  Doorways: ['mount', 'doorcomposition', 'doors', 'doorwidth', 'doorheight', 'doorgap', 'doorround', 'doorrelief', 'doorsheen', 'doorthick', 'doorshadow', 'doorsoft',
-    'doorobservation', 'doorfeeling', 'doorneed', 'doorscreen', 'doorinsert', 'doorscreenwidth', 'doorscreenheight', 'doorscreenround', 'doorscreenrelief',
-    'doormark', 'dooricon', 'dooriconpos', 'accent', 'doorkey', 'doorbutton', 'doorbuttonink', 'doorkeywidth', 'doorkeyheight', 'doorkeyround', 'doorkeydepth', 'doorkeyfont',
-    'doorlabelback', 'doorlabel', 'doorlabelink', 'doorlabelgap', 'doorlabelsize', 'doorlabelpad', 'doorpress', 'doormotion'],
+  Materials: ['doorrelief', 'doorsheen', 'doorthick', 'doorshadow', 'doorsoft', 'doorscreenrelief', 'doorinsert', 'doorbutton', 'doorbuttonink', 'doorkeydepth', 'doorpress', 'doormotion'],
+  Doorways: ['mount', 'doorcomposition', 'doors', 'doorwidth', 'doorheight', 'doorgap', 'doorround', 
+    'doorobservation', 'doorfeeling', 'doorneed', 'doorscreen', 'doorscreenwidth', 'doorscreenheight', 'doorscreenround', 
+    'doormark', 'dooricon', 'dooriconpos', 'accent', 'doorkey', 'doorkeywidth', 'doorkeyheight', 'doorkeyround', 'doorkeyfont',
+    'doorlabelback', 'doorlabel', 'doorlabelink', 'doorlabelgap', 'doorlabelsize', 'doorlabelpad', ],
   Magnets: ['shape', 'stock', 'artwork', 'saturation', 'backing', 'feelingInk', 'needInk'],
   Lettering: ['bodytype', 'type', 'wordcase', 'weight', 'navtype', 'navcase', 'navweight', 'track', 'headings', 'titles'],
-  Layout: ['layout', 'trail', 'steps', 'menu'],
+  Layout: ['surfaces', 'layout', 'trail', 'steps', 'menu'],
   Windows: ['caption', 'field', 'bevel', 'focus', 'dock', 'blur', 'chrome'],
 } as const satisfies Record<string, readonly AppearanceKey[]>;
 
@@ -130,11 +132,10 @@ export const letteringTargets = {
 } as const satisfies Record<string, readonly AppearanceKey[]>;
 
 export const shortcutTargets = {
-  Housing: ['mount', 'doorcomposition', 'doors', 'doorwidth', 'doorheight', 'doorgap', 'doorround', 'doorrelief', 'doorsheen', 'doorthick', 'doorshadow', 'doorsoft', 'doorobservation', 'doorfeeling', 'doorneed'],
-  Artwork: ['doorscreen', 'doorinsert', 'doorscreenwidth', 'doorscreenheight', 'doorscreenround', 'doorscreenrelief', 'doormark', 'dooricon', 'dooriconpos', 'accent'],
-  Key: ['doorkey', 'doorbutton', 'doorbuttonink', 'doorkeywidth', 'doorkeyheight', 'doorkeyround', 'doorkeydepth', 'doorkeyfont'],
+  Housing: ['mount', 'doorcomposition', 'doors', 'doorwidth', 'doorheight', 'doorgap', 'doorround', 'doorobservation', 'doorfeeling', 'doorneed'],
+  Artwork: ['doorscreen', 'doorscreenwidth', 'doorscreenheight', 'doorscreenround', 'doormark', 'dooricon', 'dooriconpos', 'accent'],
+  Key: ['doorkey', 'doorkeywidth', 'doorkeyheight', 'doorkeyround', 'doorkeyfont'],
   Caption: ['doorlabelback', 'doorlabel', 'doorlabelink', 'doorlabelgap', 'doorlabelsize', 'doorlabelpad'],
-  Interaction: ['doorpress', 'doormotion'],
 } as const satisfies Record<string, readonly AppearanceKey[]>;
 
 type ShortcutSettings = Pick<AppearanceOptions, Extract<AppearanceKey, `door${string}`>>;
@@ -172,7 +173,7 @@ export const classicOptions: AppearanceOptions = {
   ...framedShortcutOptions,
   desktop: 'auto', caption: 'none', field: 'auto', bevel: 0, focus: 'default', dock: 'off', bodytype: 'reading',
   canvas: 'wash', board: 'paper', sheen: 0, relief: 0, tint: 7, mount: 'sheet',
-  paperTone: 12, layout: 'cards', trail: 'panel', steps: 'tiles', menu: 'plain', grain: 0, edges: 3, depth: 100, switch: 'glass',
+  surfaces: 'panels', paperTone: 12, layout: 'cards', trail: 'panel', steps: 'tiles', menu: 'plain', grain: 0, edges: 3, depth: 100, switch: 'glass',
   shape: 'tile', stock: 'palette', artwork: 'full', saturation: 100, backing: 0, type: 'body', navtype: 'display',
   wordcase: 'original', navcase: 'upper', headings: 'display', titles: 'upper', track: 8, weight: 700, navweight: 500, chrome: 'white',
   feelingInk: 90, needInk: 100, accent: 58, blur: 4,
@@ -183,7 +184,8 @@ export const oldPaperOptions: AppearanceOptions = {
   shape: 'strip', stock: 'paper', artwork: 'stamp', type: 'mono', navtype: 'mono', wordcase: 'lower', navcase: 'lower', headings: 'print',
   titles: 'natural', track: 0, weight: 400, navweight: 400, chrome: 'quiet', feelingInk: 100, needInk: 68, accent: 20, blur: 0,
 };
-export const paperOptions: AppearanceOptions = { ...oldPaperOptions, ...moldedShortcutOptions };
+export const previousMoldedOptions: AppearanceOptions = { ...oldPaperOptions, ...moldedShortcutOptions };
+export const paperOptions: AppearanceOptions = { ...previousMoldedOptions, surfaces: 'adaptive' };
 export const refrigeratorOptions: AppearanceOptions = {
   ...classicOptions, canvas: 'enamel', board: 'primary', sheen: -8, relief: 68, tint: 2.5, paperTone: 100, grain: 42,
   edges: 1, depth: 45, switch: 'enamel', saturation: 0, backing: 92, type: 'mono', navtype: 'mono',

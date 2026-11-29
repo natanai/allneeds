@@ -214,3 +214,16 @@ it('keeps every non-default preset in the preserved composition, independent of 
     expect(readAppearanceOptions(beforeComposition).doorcomposition).toBe(preset.options.doorcomposition);
   }
 });
+
+it('uses one material recipe across housing, sheets, cards, keys and recesses', () => {
+  const physical = { ...paperPreset, options: { ...paperPreset.options, doorshadow: 75, doorthick: 4, doorscreenrelief: 60 } };
+  const tokens = themeCssValues(physical);
+  const flat = themeCssValues({ ...physical, options: { ...physical.options, doorshadow: 0, doorscreenrelief: 0 } });
+  for (const key of ['--material-sheet-shadow','--material-card-shadow','--material-word-shadow','--material-key-shadow','--material-recess-shadow']) {
+    expect(tokens[key]).not.toBe('none');
+    expect(flat[key]).toBe('none');
+  }
+  expect(tokens['--shortcut-contact']).not.toBe(flat['--shortcut-contact']);
+  expect(appearanceAttributes(physical.options)['data-theme-surfaces']).toBe('adaptive');
+  for (const preset of themePresets.filter(preset => preset.name !== 'Default')) expect(appearanceAttributes(preset.options)['data-theme-surfaces']).toBe('panels');
+});
