@@ -402,13 +402,6 @@ function AppShellContent() {
           <img src={assetPath('icons/favicon-16x16.png')} width="16" height="16" alt="" />
           {presentation.documentTitle}
         </div>
-        {journalMobile && <div className={styles.historyNavBar}>
-          <button type="button" aria-label="Open menu" aria-expanded={menuOpen} aria-controls="app-menu" onClick={() => setMenuOpen(true)}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-          </button>
-          <button type="button" aria-expanded={historyNavExpanded} aria-controls="history-nav-board" onClick={() => setHistoryNavExpanded(value => !value)}>{historyNavExpanded ? 'Hide magnets' : 'Navigation magnets'}</button>
-          {navSettings.customizer && <button type="button" aria-label="Customizer" onClick={openCustomizer}>+</button>}
-        </div>}
         <div ref={navBoardWrapperRef} id={journalMobile ? 'history-nav-board' : undefined} className={`${styles.navBoardWrapper} ${journalMobile && !historyNavExpanded ? styles.historyNavCollapsed : ''}`}>
           <MagnetBoard
             items={navItems}
@@ -432,7 +425,12 @@ function AppShellContent() {
       >
         <div key={pathname} className={`${styles.pageStage} ${pathname === '/alexithymia-support' ? styles.checkInStage : ''}`}>
           {!journalComposerActive && pathname !== '/alexithymia-support' ? <CheckInReturn /> : null}
-          <Outlet />
+          <Outlet context={{historyNavigation: journalMobile ? (<div className={styles.historyNavBar}>
+          <button type="button" aria-label="Open menu" aria-expanded={menuOpen} aria-controls="app-menu" onClick={() => setMenuOpen(true)}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
+          <button type="button" aria-expanded={historyNavExpanded} aria-controls="history-nav-board" onClick={() => setHistoryNavExpanded(value => !value)} aria-label={historyNavExpanded ? 'Hide magnets' : 'Navigation magnets'} title={historyNavExpanded ? 'Hide magnets' : 'Navigation magnets'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><rect x="3" y="5" width="8" height="5" rx=".7"/><rect x="14" y="5" width="7" height="5" rx=".7"/><rect x="3" y="14" width="6" height="5" rx=".7"/><rect x="12" y="14" width="9" height="5" rx=".7"/></svg></button>
+        </div>) : undefined}} />
         </div>
       </main>
 

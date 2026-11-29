@@ -3,7 +3,7 @@ import { journalDate, type JournalRecord } from './journalRepository';
 export type HistoryMetric = 'mood' | 'intensity' | 'frequency';
 export type HistoryGrouping = 'entry' | 'day' | 'week' | 'month';
 export type HistorySettings = {
-  metric: HistoryMetric; feelings: string[]; period: '7' | '30' | '90' | 'all' | 'custom'; from: string; to: string;
+  metric: HistoryMetric; feelings: string[]; period: 'recent' | '7' | '30' | '90' | 'all' | 'custom'; from: string; to: string;
   grouping: HistoryGrouping; query: string; feelingFilter: string; need: string; tag: string;
   minIntensity: number; maxIntensity: number; comparison: boolean; showAnnotations: boolean;
   sort: 'newest' | 'oldest' | 'highest' | 'lowest';
@@ -35,7 +35,7 @@ export function defaultHistorySettings(entries: JournalRecord[], now = new Date(
   }));
   const common = [...counts.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))[0]?.name;
   return { metric: 'mood', feelings: common ? [common] : [],
-    period: 'all', from: dateKey(addDays(new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime(), -29)), to: dateKey(now),
+    period: 'recent', from: dateKey(addDays(new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime(), -29)), to: dateKey(now),
     grouping: 'day', query: '', feelingFilter: '', need: '', tag: '', minIntensity: 1, maxIntensity: 10, comparison: false, showAnnotations: true, sort: 'newest' };
 }
 export function historyWindow(settings: HistorySettings, entries: JournalRecord[], now = new Date()): DateWindow {
@@ -46,6 +46,19 @@ export function historyWindow(settings: HistorySettings, entries: JournalRecord[
     start = parseDay(settings.from) ?? start;
     end = addDays(parseDay(settings.to) ?? today, 1);
     if (end <= start) end = addDays(start, 1);
+  } else if (settings.period === 'recent') {
+    const dates = [...new Set(entries.map(entry => parseDay(dateKey(journalDate(entry)))).filter((day): day is number => day !== null))].sort((a,b) => b-a);
+    const newest = dates[0];
+    if (newest === undefined) start = addDays(today, -6);
+    else {
+      let first = newest;
+      for (const day of dates.slice(1,12)) {
+        if (calendarDay(first)-calendarDay(day)>30 || calendarDay(newest)-calendarDay(day)>60) break;
+        first = day;
+      }
+      start = Math.min(addDays(today,-29), addDays(first,-3), addDays(newest,-13));
+      end = addDays(Math.max(today,newest),1);
+    }
   } else if (settings.period === 'all' && !entries.length) {
     start = today;
   } else if (settings.period === 'all' && entries.length) {
