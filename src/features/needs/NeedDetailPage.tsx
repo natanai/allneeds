@@ -1,3 +1,4 @@
+import { StrategyCard } from '../../components/materials/StrategyCard';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, FormEvent, KeyboardEvent, PointerEvent } from 'react';
 import { Link, useParams } from 'react-router';
@@ -551,7 +552,7 @@ export function NeedDetailPage() {
 
   return (
     <article className={styles.page} aria-labelledby="need-title">
-      <header className={styles.pageHeader}>
+      <header className={styles.pageHeader} data-material-role="paper-heading">
         <h1 id="need-title" className={styles.pageTitle}>
           <span className={styles.titleIcon} style={iconStyle} aria-hidden="true" />
           <span>Need for {need.title}</span>
@@ -559,13 +560,13 @@ export function NeedDetailPage() {
       </header>
 
       {need.evidence && (need.evidence.claimSummary || need.evidence.narrative || need.evidence.sources.length) ? (
-        <section className={styles.evidence} aria-labelledby="need-evidence-heading">
+        <section className={styles.evidence} data-material-role="paper" aria-labelledby="need-evidence-heading">
           <h2 id="need-evidence-heading" className={styles.sectionTitle}>Evidence</h2>
           {need.evidence.claimSummary ? <p className={styles.claim}>{need.evidence.claimSummary}</p> : null}
           {need.evidence.narrative ? (
             <details className={styles.details}>
-              <summary className={styles.detailsToggle}>Details<span className="visually-hidden"> about the evidence</span></summary>
-              <div className={styles.rewrite}>
+              <summary className={styles.detailsToggle} data-material-role="word">Details<span className="visually-hidden"> about the evidence</span></summary>
+              <div className={styles.rewrite} data-material-role="printed-section">
                 {need.evidence.narrative.split(/\n{2,}/).map((paragraph, index) => (
                   <p key={`${need.slug}-evidence-${index}`}>{paragraph}</p>
                 ))}
@@ -581,7 +582,7 @@ export function NeedDetailPage() {
                 ))}
               </div>
               <details className={styles.details}>
-                <summary className={styles.detailsToggle}>Citations</summary>
+                <summary className={styles.detailsToggle} data-material-role="word">Citations</summary>
                 <ol className={styles.citationList}>
                   {need.evidence.sources.map((source, index) => (
                     <li key={`${source.url}-full-${index}`}>
@@ -611,7 +612,7 @@ export function NeedDetailPage() {
                 setStrategyOrder((current) => shuffled(current));
                 setActiveIndex(0);
               }} />
-              <button type="button" aria-pressed={showAll} onClick={() => setShowAll((current) => !current)}>
+              <button type="button" data-material-role="word" aria-pressed={showAll} onClick={() => setShowAll((current) => !current)}>
                 {showAll ? 'View one at a time' : 'View all'}
               </button>
             </div>
@@ -649,7 +650,7 @@ export function NeedDetailPage() {
                     ? { touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none' }
                     : undefined;
                   return (
-                    <article
+                    <StrategyCard
                       key={strategy.slug}
                       className={styles.strategyCard}
                       data-position={position}
@@ -711,13 +712,13 @@ export function NeedDetailPage() {
                             : saveCatalogStrategy(strategy, true))}
                         />
                       </div>
-                    </article>
+                    </StrategyCard>
                   );
                 })}
               </div>
-              <div className={styles.deckControls}>
+              <div className={styles.deckControls} data-material-controls="keys">
                 <button type="button" onClick={() => move(-1)} aria-label="Previous strategy">←</button>
-                <span data-strategy-counter>{activeIndex + 1} of {orderedStrategies.length}</span>
+                <span data-strategy-counter data-material-role="readout">{activeIndex + 1} of {orderedStrategies.length}</span>
                 <button type="button" onClick={() => move(1)} aria-label="Next strategy">→</button>
               </div>
             </div>

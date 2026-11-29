@@ -14,7 +14,7 @@ export function NeedFunctionLenses({ lenses }: NeedFunctionLensesProps) {
       <h2 id="need-function-lenses-heading" className={evidenceStyles.sectionTitle}>This need can involve</h2>
       <div className={styles.grid}>
         {lenses.map((lens) => (
-          <article className={styles.card} key={lens.id}>
+          <article className={styles.card} data-material-role="paper" key={lens.id}>
             <header className={styles.cardHeader}>
               <h3 className={styles.title}>{lens.title}</h3>
               {lens.recognitionCue ? <p className={styles.cue}>{lens.recognitionCue}</p> : null}
@@ -23,10 +23,10 @@ export function NeedFunctionLenses({ lenses }: NeedFunctionLensesProps) {
 
             {lens.narrative ? (
               <details className={evidenceStyles.details}>
-                <summary className={evidenceStyles.detailsToggle}>
+                <summary className={evidenceStyles.detailsToggle} data-material-role="word">
                   Details<span className="visually-hidden"> about {lens.title}</span>
                 </summary>
-                <div className={evidenceStyles.rewrite}>
+                <div className={evidenceStyles.rewrite} data-material-role="printed-section">
                   {lens.narrative.split(/\n{2,}/).map((paragraph, index) => (
                     <p key={`${lens.id}-paragraph-${index}`}>{paragraph}</p>
                   ))}
@@ -47,7 +47,7 @@ export function NeedFunctionLenses({ lenses }: NeedFunctionLensesProps) {
                   </div>
                 </div>
                 <details className={evidenceStyles.details}>
-                  <summary className={evidenceStyles.detailsToggle}>Citations</summary>
+                  <summary className={evidenceStyles.detailsToggle} data-material-role="word">Citations</summary>
                   <ol className={evidenceStyles.citationList}>
                     {lens.sources.map((source, index) => (
                       <li key={`${lens.id}-${source.url}-full-${index}`}>

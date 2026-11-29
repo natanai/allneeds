@@ -19,6 +19,7 @@ export function CatalogToolbar({
       <label className={styles.searchField}>
         <span className="visually-hidden">{searchLabel}</span>
         <input
+          data-material-role="field"
           type="search"
           value={query}
           onChange={(event) => onQueryChange(event.target.value)}

@@ -1,3 +1,4 @@
+import { StrategyCard } from '../../components/materials/StrategyCard';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router';
@@ -306,7 +307,7 @@ export function InventoryPage() {
 
   return (
     <article className={styles.page}>
-      <header className={styles.header}>
+      <header className={styles.header} data-material-role="paper-heading">
         <div className={styles.headingCopy}>
           <div className={styles.headingTitle}>
             <InventoryMark count={inventory.length} className={styles.headingMark} />
@@ -314,14 +315,14 @@ export function InventoryPage() {
           </div>
           <p>Build a personal library of strategies that help you care for your needs. Browse by need or review everything you have saved.</p>
         </div>
-        <button type="button" className={styles.addAction} onClick={() => openAddForm()}>
+        <button type="button" className={styles.addAction} data-material-role="word" onClick={() => openAddForm()}>
           <span aria-hidden="true">+</span> Add strategy
         </button>
       </header>
 
       {feedback ? <p className={`${styles.feedback} ${styles[feedback.kind]}`} role="status">{feedback.message}</p> : null}
 
-      <section className={styles.overview} aria-label="Strategy inventory views">
+      <section className={styles.overview} data-material-role="paper" aria-label="Strategy inventory views">
         <div className={styles.viewSwitch} role="tablist" aria-label="Inventory view">
           <button
             id="inventory-view-needs"
@@ -349,7 +350,7 @@ export function InventoryPage() {
         </div>
 
         {view === 'needs' ? (
-          <section id="inventory-needs-panel" className={styles.viewPanel} role="tabpanel" aria-labelledby="inventory-view-needs">
+          <section id="inventory-needs-panel" className={styles.viewPanel} data-material-role="paper" role="tabpanel" aria-labelledby="inventory-view-needs">
             <header className={styles.panelHeader}>
               <div><h2>Needs</h2><p>Tap a need to see the strategies you have saved for it.</p></div>
               <p className={styles.countStatus}>{supportedCount} supported · {inventoryNeeds.length - supportedCount} without strategies</p>
@@ -428,7 +429,7 @@ export function InventoryPage() {
                         ) : (
                           <p>Add something that reliably helps you care for {need.title.toLocaleLowerCase()}.</p>
                         )}
-                        <button type="button" className={styles.detailAdd} onClick={() => openAddForm(need.slug)}>Add a strategy</button>
+                        <button type="button" className={styles.detailAdd} data-material-role="word" onClick={() => openAddForm(need.slug)}>Add a strategy</button>
                       </div>
                     ) : null}
                   </article>
@@ -437,7 +438,7 @@ export function InventoryPage() {
             </div>
           </section>
         ) : (
-          <section id="inventory-strategies-panel" className={styles.viewPanel} role="tabpanel" aria-labelledby="inventory-view-strategies">
+          <section id="inventory-strategies-panel" className={styles.viewPanel} data-material-role="paper" role="tabpanel" aria-labelledby="inventory-view-strategies">
             <header className={styles.panelHeader}>
               <div><h2>My strategies</h2><p>Everything you have saved, regardless of which needs it supports.</p></div>
               <p className={styles.countStatus}>{selectedStrategyNeed || strategySearch.trim() ? `${visibleStrategies.length} of ${inventory.length} saved` : `${inventory.length} saved`}</p>
@@ -470,7 +471,7 @@ export function InventoryPage() {
                 </p>
               ) : null}
               {visibleStrategies.map((entry) => (
-                <article
+                <StrategyCard
                   key={entry.id}
                   id={`inventory-strategy-${entry.id}`}
                   tabIndex={-1}
@@ -479,17 +480,17 @@ export function InventoryPage() {
                 >
                   {editDraft?.id === entry.id ? (
                     <form className={styles.editForm} onSubmit={(event) => void updateEntry(event, entry)}>
-                      <label className={strategyFormStyles.formField}><span>Strategy name</span><span className={strategyFormStyles.inputCard}><input value={editDraft.title} onChange={(event) => setEditDraft({ ...editDraft, title: event.target.value })} required /></span></label>
-                      <label className={strategyFormStyles.formField}><span>Description</span><span className={strategyFormStyles.inputCard}><textarea value={editDraft.description} onChange={(event) => setEditDraft({ ...editDraft, description: event.target.value })} rows={4} required /></span></label>
+                      <label className={strategyFormStyles.formField}><span>Strategy name</span><span className={strategyFormStyles.inputCard} data-material-role="writing-line"><input value={editDraft.title} onChange={(event) => setEditDraft({ ...editDraft, title: event.target.value })} required /></span></label>
+                      <label className={strategyFormStyles.formField}><span>Description</span><span className={strategyFormStyles.inputCard} data-material-role="writing-line"><textarea value={editDraft.description} onChange={(event) => setEditDraft({ ...editDraft, description: event.target.value })} rows={4} required /></span></label>
                       <div className={`${strategyFormStyles.formField} ${strategyFormStyles.needsFormField}`}>
                         <span id={`inventory-edit-needs-${entry.id}`}>Needs</span>
-                        <span className={strategyFormStyles.inputCard}>
+                        <span className={strategyFormStyles.inputCard} data-material-role="writing-line">
                           <NeedCatalogPicker labelId={`inventory-edit-needs-${entry.id}`} selectedNeeds={editDraft.selectedNeeds} onChange={(selectedNeeds) => setEditDraft({ ...editDraft, selectedNeeds })} />
                         </span>
                       </div>
                       <div className={`${strategyFormStyles.formRow} ${styles.editFormRow}`}>
-                        <label className={strategyFormStyles.formField}><span>First name (optional)</span><span className={strategyFormStyles.inputCard}><input value={editDraft.firstName} onChange={(event) => setEditDraft({ ...editDraft, firstName: event.target.value })} /></span></label>
-                        <label className={strategyFormStyles.formField}><span>Location (optional)</span><span className={strategyFormStyles.inputCard}><input value={editDraft.location} onChange={(event) => setEditDraft({ ...editDraft, location: event.target.value })} /></span></label>
+                        <label className={strategyFormStyles.formField}><span>First name (optional)</span><span className={strategyFormStyles.inputCard} data-material-role="writing-line"><input value={editDraft.firstName} onChange={(event) => setEditDraft({ ...editDraft, firstName: event.target.value })} /></span></label>
+                        <label className={strategyFormStyles.formField}><span>Location (optional)</span><span className={strategyFormStyles.inputCard} data-material-role="writing-line"><input value={editDraft.location} onChange={(event) => setEditDraft({ ...editDraft, location: event.target.value })} /></span></label>
                       </div>
                       {entry.personal ? (
                         <StrategySharingFields
@@ -531,7 +532,7 @@ export function InventoryPage() {
                       </div>
                     </>
                   )}
-                </article>
+                </StrategyCard>
               ))}
             </div>
           </section>

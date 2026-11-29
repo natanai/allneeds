@@ -1,3 +1,4 @@
+import { StrategyCard } from '../../components/materials/StrategyCard';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 
@@ -212,14 +213,14 @@ export function FeedPage() {
 
   return (
     <div className={styles.page}>
-      <header className={styles.header}>
+      <header className={styles.header} data-material-role="paper-heading">
         <div>
           <h1>Shared strategies</h1>
           <p>{reviewHidden ? 'Hidden community strategies' : 'Strategies shared by the community'}</p>
         </div>
       </header>
 
-      <section className={styles.controls} aria-label="Shared strategy filters">
+      <section className={styles.controls} data-material-role="paper" aria-label="Shared strategy filters">
         {!reviewHidden ? (
           <div className={styles.controlRow}>
             <label>
@@ -292,7 +293,7 @@ export function FeedPage() {
                 ? styles.followersBadge
                 : styles.privateBadge;
           return (
-            <article
+            <StrategyCard
               className={styles.card}
               key={strategy.id}
               aria-posinset={index + 1}
@@ -361,7 +362,7 @@ export function FeedPage() {
                   </p>
                 ) : null}
               </footer>
-            </article>
+            </StrategyCard>
           );
         })}
       </section>

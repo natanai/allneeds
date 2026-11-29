@@ -107,7 +107,7 @@ export function FeelingInference({
 
       {expanded ? (
         <div id={panelId} className={styles.panel}>
-          <section ref={panelRef} className={styles.inference} tabIndex={-1}>
+          <section ref={panelRef} className={styles.inference} data-material-role="paper" tabIndex={-1}>
             {entry.zones?.length ? (
               <section className={styles.section}>
                 <h3 className={styles.subheading}>Typical pattern</h3>
