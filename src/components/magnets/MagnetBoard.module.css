@@ -633,6 +633,6 @@
    the entire layer, including the lettering. Content words retain their
    contact shadow on the measured transparent target. */
 @media (hover: hover) and (pointer: fine) {
-  :global([data-theme-shape='strip']) .nav .magnet:not(.compound):not(.hasDetail):not(:has(> .badge)) { filter: none; }
+  :global(html:not([data-theme-surfaces='panels'])[data-theme-shape='strip']) .nav .magnet:not(.compound):not(.hasDetail):not(:has(> .badge)) { filter: none; }
   :global(html:not([data-theme-surfaces='panels'])[data-theme-shape='strip']) .nav .magnet:not(.active):not(.compound):not(.hasDetail):not(:has(> .badge)) { box-shadow: none; }
 }

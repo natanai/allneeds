@@ -226,6 +226,8 @@ it('uses one material recipe across housing, sheets, cards, keys and recesses', 
   expect(tokens['--shortcut-contact']).not.toBe(flat['--shortcut-contact']);
   expect(tokens['--shadow-small']).toBe(tokens['--material-word-shadow']);
   expect(flat['--strip-shadow']).toBe('none');
+  expect(flat['--nav-active-depth']).toBe('0px');
+  expect(flat['--shadow-tactile-hover']).toBe('none');
   expect(appearanceAttributes(physical.options)['data-theme-surfaces']).toBe('adaptive');
   for (const preset of themePresets.filter(preset => preset.name !== 'Default')) expect(appearanceAttributes(preset.options)['data-theme-surfaces']).toBe('panels');
 });
