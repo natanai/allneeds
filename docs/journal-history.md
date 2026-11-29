@@ -65,3 +65,7 @@ The lower History sections retain the shared DisclosureRow card language. All fo
 10. Try every Customizer preset, narrow portrait width, large text, keyboard-only controls, and reduced motion. Long entries should remain readable with vertical scrolling.
 
 Automated coverage includes graph semantics, provenance, same-time records, aggregation, filtering, local calendar windows/DST, CSV safety, normalization, independent drafts, profile reconciliation, desktop/phone interactions, keyboard access, all presets, printing, route stability, and existing handoff/backup flows.
+
+## E-ink journal surface (approved 2026-11-28)
+
+History is the opening readout of the chronological Journal, not a drawing of a notebook. The permanent navigation magnet board stays above it. The reusable EInkDisplay inherits existing Customizer field, quiet, ink and edge settings. Within the display, the graph, timeline, togglable legend and compact expandable controls retain the existing range, metric, filtering, comparison, context and export capabilities. History controls and export are in flow, not overlays. The latest recorded date and the most-mentioned words in the visible range are descriptive, not a clinical assessment. A single-entry point opens its page directly; multi-entry aggregates retain drill-down. Swipe left outside the chart to older pages and right to return to History; explicit new-entry drafts keep their separate blank page. Accessible arrows duplicate page turns. Never capture graph, text editing, vertical-scroll or browser-edge gestures.

@@ -111,14 +111,9 @@ for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 
       await expect(lines).toHaveCount(2);
       await expect(lines.first()).toHaveAttribute('d', /L/);
       await chart.getByRole('button', { name: /^Arousal: \+4,/ }).click();
-      await expect(page.getByRole('button', { name: 'Back to all days' })).toBeVisible();
-      await expect(page.getByLabel('Entries on selected day')).toContainText('Today’s private reflection');
-      await chart.getByRole('button', { name: /^Arousal: \+4,/ }).click();
       const journal = page.getByRole('dialog', { name: 'Journal', exact: true });
       await expect(journal.getByText('Today’s private reflection', { exact: true })).toBeVisible();
       await journal.getByRole('button', { name: 'Close full screen journal' }).click();
-      await expect(history(page)).toHaveAttribute('data-history-period','custom');
-      await page.getByRole('button', { name: 'Back to all days' }).click();
       await expect(history(page)).toHaveAttribute('data-history-period','7');
       await chart.getByRole('button', { name: /^Pleasantness: \+1,/ }).last().click();
       await expect(page.getByLabel('Entries on selected day').getByRole('button', { name: /Open journal page/ })).toHaveCount(2);
@@ -360,7 +355,7 @@ test('context notes and export respect the visible period and exclude reflection
   await page.getByRole('button', { name: 'Add note', exact: true }).click();
   await expect(page.getByText(/A session to remember/, { exact: false }).last()).toBeVisible();
   await page.getByRole('button', { name: 'Print / export' }).click();
-  const sheet = page.getByRole('dialog', { name: 'Print or export history' });
+  const sheet = page.getByRole('region', { name: 'Print or export history' });
   await expect(sheet.getByLabel('Include written reflections')).not.toBeChecked();
   let downloadEvent = page.waitForEvent('download');
   await sheet.getByRole('button', { name: 'Download CSV' }).click();
@@ -374,7 +369,7 @@ test('context notes and export respect the visible period and exclude reflection
   await page.emulateMedia({ media: 'print' });
   await expect(sheet.getByLabel('Include written reflections')).toBeHidden();
   expect(await page.locator('body').evaluate((body) => getComputedStyle(body).backgroundImage)).toBe('none');
-  await expect(sheet.getByRole('heading', { name: 'allneeds · Emotional history' })).toBeVisible();
+  await expect(sheet.getByRole('heading', { name: 'allneeds.app · Emotional history' })).toBeVisible();
   await expect(sheet.getByText('Today’s private reflection', { exact: true })).toBeVisible();
   await page.emulateMedia({ media: 'screen' });
   await sheet.getByRole('button', { name: 'Close Print or export history' }).click();
@@ -471,7 +466,8 @@ test('History focuses recent records and keeps the full timeline and tools acces
   await expect(page.getByLabel('Period summary')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Print / export' })).toHaveCount(0);
   await page.getByRole('button', { name: 'History settings' }).click();
-  await expect(page.getByLabel('Period summary')).toBeVisible();
+  await page.getByText('Period summary',{exact:true}).click();
+  await expect(page.getByLabel('Period summary',{exact:true})).toBeVisible();
   await page.getByRole('button', { name: 'Close History settings' }).click();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
 });
@@ -567,7 +563,7 @@ test('History and Journal settings share ordinary native control paint', async (
   await seed(page);
   await page.goto('/inventory/journal');
   await page.getByRole('button',{name:'History settings'}).click();
-  const sheet=page.getByRole('dialog',{name:'History settings'});
+  const sheet=page.getByRole('region',{name:'History settings'});
   await sheet.getByText('Backup & restore',{exact:true}).click();
   const appearance = (element:Element) => {
     const style = getComputedStyle(element);
@@ -580,4 +576,34 @@ test('History and Journal settings share ordinary native control paint', async (
   await sheet.getByText('New entry preference',{exact:true}).click();
   const preference=sheet.getByLabel('Start new entries with');
   expect(await preference.evaluate(el=>parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(16);
+});
+
+test('e-ink History stays in flow and turns directly between History and saved pages', async ({page}) => {
+  await seed(page); await page.setViewportSize({width:393,height:852}); await page.goto('/inventory/journal');
+  const screen=page.locator('[data-material="e-ink"]');
+  const board=page.getByLabel('Primary navigation magnets');
+  await expect(screen).toBeVisible(); await expect(board).toBeVisible();
+  await page.getByRole('button',{name:'History settings'}).click();
+  await expect(page.getByRole('region',{name:'History settings'})).toBeVisible();
+  await expect(page.getByRole('dialog',{name:'History settings'})).toHaveCount(0);
+  await expect(board).toBeVisible();
+  await page.getByRole('button',{name:'Close History settings'}).click();
+  const pleasant=screen.getByRole('button',{name:'Pleasantness',exact:true});
+  await pleasant.click(); await expect(pleasant).toHaveAttribute('aria-pressed','false');
+  await pleasant.click(); await expect(pleasant).toHaveAttribute('aria-pressed','true');
+  const turn=page.getByRole('button',{name:'Turn to older journal page',exact:true});
+  await turn.click();
+  const journal=page.getByRole('dialog',{name:'Journal',exact:true});
+  await expect(journal.getByText('Today’s private reflection',{exact:true})).toBeVisible();
+  await journal.getByRole('button',{name:'Return to History'}).click();
+  await expect(journal).toHaveCount(0); await expect(screen).toBeVisible();
+  // Simulate directional touch on a noninteractive part of the History page.
+  const header=page.getByRole('heading',{name:'History',exact:true});
+  await header.dispatchEvent('pointerdown',{pointerId:8,pointerType:'touch',isPrimary:true,clientX:290,clientY:300});
+  await header.dispatchEvent('pointerup',{pointerId:8,pointerType:'touch',isPrimary:true,clientX:90,clientY:300});
+  await expect(journal.getByText('Today’s private reflection',{exact:true})).toBeVisible();
+  const paper=journal.getByLabel('Saved journal page');
+  await paper.dispatchEvent('pointerdown',{pointerId:9,pointerType:'touch',isPrimary:true,clientX:90,clientY:300});
+  await paper.dispatchEvent('pointerup',{pointerId:9,pointerType:'touch',isPrimary:true,clientX:290,clientY:300});
+  await expect(journal).toHaveCount(0);
 });
