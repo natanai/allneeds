@@ -288,7 +288,6 @@
   flex: 1; max-width: 24rem; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
   text-align: start; font-weight: 700; margin-inline-start: 4px;
 }
-.taskbar button:last-child { margin-inline-start: auto; }
 :global([data-theme-bevel='on']) .taskbar .task { box-shadow: var(--bevel-inset); }
 :global([data-theme-headings='system']) .pageStage :is(h1, h2, h3) { font-family: var(--heading-font); }
 
