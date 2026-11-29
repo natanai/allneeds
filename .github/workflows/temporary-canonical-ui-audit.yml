@@ -1,0 +1,61 @@
+name: Canonical UI trace and route audit smoke
+on:
+  push:
+    branches: [design/canonical-ui]
+    paths: [.github/workflows/temporary-canonical-ui-audit.yml]
+permissions:
+  contents: read
+env:
+  VITE_BASE_PATH: /
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm audit:ui
+      - run: pnpm check
+      - name: Confirm strict migration gate rejects remaining debt
+        run: |
+          if pnpm check:ui; then
+            echo "Unexpectedly accepted incomplete migration"
+            exit 1
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: canonical-ui-source-inventory
+          path: test-results/ui-audit/
+          if-no-files-found: error
+  trace-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ALLNEEDS_UI_AUDIT: '1'
+      ALLNEEDS_UI_AUDIT_PRESET: Default
+      ALLNEEDS_UI_AUDIT_SMOKE: '1'
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm compile:alexithymia
+      - run: pnpm build
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec playwright test --config=playwright.ui-audit.config.ts --workers=2
+      - run: pnpm exec playwright test tests/e2e/material-system.spec.ts tests/e2e/check-in-clarity.spec.ts tests/e2e/check-in-sheet-clarity.spec.ts tests/e2e/check-in-needs-step.spec.ts tests/e2e/observation-check-in-journal.spec.ts --workers=2
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: canonical-ui-traced-inventory
+          path: |
+            test-results/ui-route-audit/
+            test-results/
+          if-no-files-found: ignore
