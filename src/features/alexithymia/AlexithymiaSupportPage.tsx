@@ -1,4 +1,4 @@
-import { Action, ActionLink, SearchField, StepProgress, Notice, Surface, DisclosureTrigger, ReferenceLink, WritingField, InstrumentChoice, PageFrame, PageFrameBar, PageCustomizerAction } from '../../ui';
+import { Action, ActionLink, SearchField, StepProgress, Notice, Surface, DisclosureTrigger, ReferenceLink, WritingField, InstrumentChoice, PageFrame, PageFrameBar, PageCustomizerAction, WordLabel, UndoNotice } from '../../ui';
 import { type MouseEvent, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 
@@ -657,7 +657,7 @@ export function AlexithymiaSupportPage() {
   const storageNotice = storageError ? <Notice tone="error">{storageError}</Notice> : null;
   const wordActions = draft.stage === 3 ? (
     <PageFrameBar as="footer" className={mobileWords ? styles.wordActions : `${styles.stickyActions} ${styles.wordActions}`}>
-      {undo ? <div className={styles.wordUndo} role="status"><span>{undo.message}</span><Action type="button" onClick={undoChange}>Undo</Action></div> : null}
+      {undo ? <UndoNotice className={styles.wordUndo} onUndo={undoChange}>{undo.message}</UndoNotice> : null}
       <span className={styles.selectedCount} aria-live="polite">{selectedTerms.length} {selectedTerms.length === 1 ? 'word' : 'words'} selected</span>
       <Action type="button" intent="primary" className={styles.primaryButton} onClick={continueToNeeds}>{selectedTerms.length ? 'Continue' : 'Continue without a word'}</Action>
     </PageFrameBar>
@@ -681,7 +681,7 @@ export function AlexithymiaSupportPage() {
       </PageFrameBar>
 
       {draft.stage !== 3 ? storageNotice : null}
-      {undo && draft.stage !== 3 ? <div className={styles.notice} role="status"><span>{undo.message}</span><Action type="button" onClick={undoChange}>Undo</Action></div> : null}
+      {undo && draft.stage !== 3 ? <UndoNotice onUndo={undoChange}>{undo.message}</UndoNotice> : null}
       <SupportSheet open={sheet === 'info'} title="About this check-in" titleId="alex-info-sheet-title" onClose={() => setSheet(null)}>
         <p>Alexithymia means having difficulty identifying or describing feelings. You do not need that label or a diagnosis to use this page.</p>
         <p>This is a support tool, not a test, diagnosis, or therapy. It cannot determine what you feel.</p>
@@ -758,7 +758,7 @@ export function AlexithymiaSupportPage() {
             <aside className={styles.clueSummary}>
               <Surface as="section" className={styles.clueTray} material="paper" aria-labelledby="your-clues-title">
                 <h2 id="your-clues-title">Your clues</h2>
-                {clueTray.length ? <div>{clueTray.map((clue) => <span key={clue.id}>{clue.label}</span>)}</div> : <p>No clues selected yet.</p>}
+                {clueTray.length ? <div>{clueTray.map((clue) => <WordLabel key={clue.id}>{clue.label}</WordLabel>)}</div> : <p>No clues selected yet.</p>}
               </Surface>
               <PageFrameBar className={styles.stickyActions}>
                 <Action type="button" intent="primary" className={styles.primaryButton} onClick={() => {
@@ -885,8 +885,8 @@ export function AlexithymiaSupportPage() {
                 <div>{selectedTerms.map((term) => {
                   const rating = draft.feelingIntensities?.[term.id];
                   const caption = draft.decisions[term.id] === 'maybe' ? 'Maybe' : rating === undefined ? '' : formatIntensityRating(rating);
-                  return <span key={term.id}>{term.label}{caption ? <small>{caption}</small> : null}</span>;
-                })}{draft.noWordYet ? <span>No word yet</span> : null}</div>
+                  return <WordLabel key={term.id}>{term.label}{caption ? <small>{caption}</small> : null}</WordLabel>;
+                })}{draft.noWordYet ? <WordLabel>No word yet</WordLabel> : null}</div>
               </section> : null}
               {selectedTerms.length ? <Action type="button" className={styles.textButton} onClick={() => clearWithUndo((current) => ({
                 ...current, decisions: Object.fromEntries(Object.entries(current.decisions).filter(([, decision]) => decision === 'not-this-time')),
@@ -1004,7 +1004,7 @@ export function AlexithymiaSupportPage() {
                   <Action type="button" onClick={toggleReadAloud} disabled={!reading && !draft.statement.trim()}>{reading ? <StopIcon /> : <SpeakIcon />}<span>{reading ? 'Stop reading' : 'Read aloud'}</span></Action>
                   <Action type="button" onClick={() => resetCheckIn()}><ResetIcon /><span>Start over</span></Action>
                 </div>
-                {draft.statementEdited && draft.statementBasis && draft.statementBasis !== supportStatementBasis(draft) ? <p className={styles.notice}>Your choices changed. Your wording is kept; you can update the draft or keep your own statement.</p> : null}
+                {draft.statementEdited && draft.statementBasis && draft.statementBasis !== supportStatementBasis(draft) ? <Notice tone="warning">Your choices changed. Your wording is kept; you can update the draft or keep your own statement.</Notice> : null}
                 <p className={styles.helperLink}>Journal opens a draft for you to review and save.</p>
                 {journalConflict ? <Action type="button" intent="primary" className={styles.primaryButton} onClick={() => openReference('/inventory/journal?compose=new')}>Open unfinished Journal</Action> : null}
                 <p className={styles.liveStatus} role="status">{status}</p>

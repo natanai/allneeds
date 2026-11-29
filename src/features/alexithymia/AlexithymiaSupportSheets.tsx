@@ -331,9 +331,9 @@ export function CandidateSheet({
             </section>
           ) : null}
           {!previewOnly ? <div className={styles.decisionButtons} role="group" aria-label={`Does ${term.label} fit?`}>
-            {term.role !== 'feeling' ? <Action type="button" aria-pressed={decision === 'fits'} onClick={() => decideAndClose('fits')}><span className={styles.choiceCheck} aria-hidden="true">✓</span>Fits</Action> : null}
-            <Action type="button" aria-pressed={decision === 'maybe'} onClick={() => decideAndClose('maybe')}><span className={styles.choiceCheck} aria-hidden="true">✓</span>Maybe</Action>
-            <Action type="button" aria-pressed={decision === 'not-this-time'} onClick={() => decideAndClose('not-this-time')}><span className={styles.choiceCheck} aria-hidden="true">✓</span>Not this time</Action>
+            {term.role !== 'feeling' ? <Action selectionTone="positive" aria-pressed={decision === 'fits'} onClick={() => decideAndClose('fits')}><span className={styles.choiceCheck} aria-hidden="true">✓</span>Fits</Action> : null}
+            <Action selectionTone="positive" aria-pressed={decision === 'maybe'} onClick={() => decideAndClose('maybe')}><span className={styles.choiceCheck} aria-hidden="true">✓</span>Maybe</Action>
+            <Action selectionTone="positive" aria-pressed={decision === 'not-this-time'} onClick={() => decideAndClose('not-this-time')}><span className={styles.choiceCheck} aria-hidden="true">✓</span>Not this time</Action>
           </div> : null}
 
           {!previewOnly && term.role !== 'faux-feeling' && term.candidate ? (
@@ -417,7 +417,7 @@ export function NeedCatalogSheet({
     <SupportSheet open={open} title="What matters to you here?" titleId="alex-needs-sheet-title" onClose={onClose} wide fillHeight
       footer={<div className={styles.needPickerActions}>
         <p className={styles.selectedCount} aria-live="polite">{selected.length} {selected.length === 1 ? 'Need' : 'Needs'} selected</p>
-        {selected.length ? <Action type="button" className={styles.pickerClear} aria-label="Clear selected Needs" onClick={onClear}>Clear</Action> : null}
+        {selected.length ? <Action material="text" className={styles.pickerClear} aria-label="Clear selected Needs" onClick={onClear}>Clear</Action> : null}
         <Action type="button" intent="primary" className={styles.primaryButton} onClick={onClose}>Done</Action>
       </div>}
       toolbar={<SearchField label="Search all needs"

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Action, ActionAnchor, SelectField, Surface } from '../../ui';
+import { Action, ActionAnchor, SelectField, Surface, DisclosureTrigger } from '../../ui';
 
 import type { InventoryVisibility } from './inventoryRepository';
 import { readInventory } from './inventoryRepository';
@@ -132,9 +132,9 @@ export function StrategySharingFields({
       {showUtilityActions ? <div className={styles.utilityRow}>
         <span className={styles.localStatus}>{localStatus}</span>
         <details className={styles.actionMenu}>
-          <summary aria-label="More strategy actions" title="More strategy actions">
+          <DisclosureTrigger variant="icon" aria-label="More strategy actions" title="More strategy actions">
             <span aria-hidden="true">•••</span>
-          </summary>
+          </DisclosureTrigger>
           <Surface className={styles.actionMenuPanel} material="paper">
             {!signedIn ? (
               <label className={styles.exportVisibility}>

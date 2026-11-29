@@ -77,32 +77,8 @@
   margin-left: auto;
 }
 
-.actionMenu > summary {
-  width: var(--control-min);
-  height: var(--control-min);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius-md);
-  color: var(--secondary);
-  font: 800 var(--text-sm)/1 var(--font-body);
-  letter-spacing: .08em;
-  cursor: pointer;
-  list-style: none;
-  user-select: none;
-}
 
-.actionMenu > summary::-webkit-details-marker {
-  display: none;
-}
 
-.actionMenu > summary:hover,
-.actionMenu > summary:focus-visible,
-.actionMenu[open] > summary {
-  background: color-mix(in srgb, var(--selection) 20%, transparent);
-  color: var(--text);
-  outline: none;
-}
 
 .actionMenuPanel {
   position: absolute;

@@ -339,24 +339,6 @@
   overflow-wrap: anywhere;
 }
 
-.detectedTerms a,
-.detectedTerms button,
-.clueTray span,
-.wordTray span {
-  min-height: var(--control-min);
-  padding: .4rem .58rem;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  flex: 0 0 auto;
-  border: 1px solid color-mix(in srgb, var(--outline) 44%, transparent);
-  border-radius: var(--radius-pill);
-  background: var(--surface-raised);
-  color: var(--text);
-  font-size: var(--text-xs);
-  font-weight: 750;
-  text-decoration: none;
-}
 
 .detectedTerms small,
 .wordTray small {
@@ -424,37 +406,10 @@
 
 
 
-.segmented {
-  min-width: 0;
-  padding: .16rem;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(5rem, 100%), 1fr));
-  gap: var(--space-1);
-  border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--outline) 9%, var(--quiet) 91%);
-}
+.segmented { min-width:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(5rem,100%),1fr)); gap:var(--space-1); }
 
-.segmented button {
-  min-width: 0;
-  min-height: var(--control-min);
-  padding: .38rem .24rem;
-  border: 0;
-  border-radius: calc(var(--radius-lg) * .78);
-  background: transparent;
-  color: var(--text);
-  font-size: var(--text-xs);
-  font-weight: 800;
-  overflow-wrap: anywhere;
-  cursor: pointer;
-}
+.segmented button { min-width:0; padding-inline:.24rem; overflow-wrap:anywhere; }
 
-.segmented button[aria-checked='true'] {
-  background: var(--surface-raised);
-  box-shadow: 0 1px 5px color-mix(in srgb, var(--outline) 13%, transparent);
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: .22em;
-}
 
 .wordBoard,
 .needBoard,
@@ -493,8 +448,7 @@
 .otherWords > .wordBoard { margin-block-start: var(--space-1); }
 .wordActions { flex-wrap: wrap; }
 .wordActions > .selectedCount { flex: 1 1 6rem; }
-.wordUndo { flex: 0 0 100%; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); font-size: var(--text-xs); }
-.wordUndo button { min-height: var(--control-min); padding: .3rem .5rem; flex: 0 0 auto; border: 0; border-radius: var(--radius-md); background: var(--surface-raised); color: var(--text); font: inherit; text-decoration: underline; cursor: pointer; }
+.wordUndo { flex:0 0 100%; }
 .dismissedWords { padding: 0; display: grid; list-style: none; }
 .dismissedWords li { min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding-block: var(--space-2); border-bottom: 1px solid color-mix(in srgb, var(--outline) 15%, transparent); }
 .dismissedWords li > span { min-width: 0; display: grid; overflow-wrap: anywhere; }
@@ -507,7 +461,6 @@
 .needPickerActions .selectedCount { margin: 0; }
 .needPickerActions .primaryButton { grid-column: 2; grid-row: 1 / span 2; }
 .needPickerActions .pickerClear { justify-self:start; }
-.pickerClear { min-height: var(--control-min); padding: .25rem; border: 0; background: transparent; color: var(--text); font: inherit; font-size: var(--text-xs); text-decoration: underline; text-underline-offset: .15em; cursor: pointer; }
 
 .partialWords {
   display: grid;
@@ -562,20 +515,7 @@
 
 .wordsAlreadyUsed > strong { flex: 0 0 auto; }
 
-.wordsAlreadyUsed button {
-  min-height: var(--control-min);
-  padding: .34rem .52rem;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  flex: 0 0 auto;
-  border: 1px solid color-mix(in srgb, var(--outline) 40%, transparent);
-  border-radius: var(--radius-pill);
-  background: var(--surface-raised);
-  color: var(--text);
-  font-weight: 750;
-  cursor: pointer;
-}
+.wordsAlreadyUsed button { flex:0 0 auto; }
 
 .composer textarea { min-height: 8rem; }
 
@@ -732,8 +672,7 @@
 .scoreDisclosure { color: var(--secondary); font-size: var(--text-xs); }
 
 .decisionButtons { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(7rem, 100%), 1fr)); gap: var(--space-1); }
-.decisionButtons button { min-height: var(--control-min); padding: .48rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .2rem; border: 1px solid var(--outline); border-radius: var(--radius-lg); background: var(--surface-raised); color: var(--text); font-weight: 800; cursor: pointer; }
-.decisionButtons button[aria-pressed='true'] { background: var(--positive); }
+.decisionButtons button { flex-wrap:wrap; }
 
 .choiceCheck { flex: 0 0 auto; width: .85em; visibility: hidden; }
 button[aria-pressed='true'] > .choiceCheck { visibility: visible; }
@@ -922,7 +861,6 @@ button[aria-pressed='true'] > .choiceCheck { visibility: visible; }
     background: color-mix(in srgb, var(--quiet) 42%, var(--surface-raised) 58%);
   }
 
-  .segmented { background: color-mix(in srgb, var(--surface-raised) 96%, var(--quiet) 4%); }
   .selectionSection,
   .composer { padding: .65rem; }
 
@@ -953,22 +891,11 @@ button[aria-pressed='true'] > .choiceCheck { visibility: visible; }
 }
 
 .areaChooser { display: grid; gap: var(--space-1); font-size: var(--text-sm); font-weight: 750; }
-.areaChooser select {
-  width: 100%; min-width: 0; min-height: var(--control-min); padding: .55rem .65rem;
-  border: 1px solid var(--outline); border-radius: var(--radius-md);
-  background: var(--surface-raised); color: var(--text); font: inherit; font-size: max(16px, var(--text-base));
-}
 .bodyViewActions { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin-block: var(--space-2); }
 .bodyViewActions > span { color: var(--secondary); font-size: var(--text-xs); }
 .bodyAreaContent { min-width: 0; display: grid; gap: var(--space-4); }
 .helpButton { justify-self:start; text-align:start; }
 .separateTool { margin-top: var(--space-3); border-top: 1px solid color-mix(in srgb, var(--outline) 18%, transparent); font-size: var(--text-xs); color: var(--secondary); }
-.notice {
-  min-width: 0; margin: var(--space-2) 0; padding: .55rem .7rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2);
-  border: 1px solid color-mix(in srgb, var(--outline) 25%, transparent); border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--attention) 22%, var(--surface-raised) 78%); color: var(--text); font-size: var(--text-sm);
-}
-.notice button { min-height: var(--control-min); padding: .4rem .6rem; display: inline-flex; align-items: center; border: 1px solid var(--outline); border-radius: var(--radius-md); background: var(--surface-raised); color: var(--text); font: inherit; font-weight: 750; cursor: pointer; }
 .stageHeader h1:focus { outline: none; }
 
 :global([data-theme-layout='ruled']) .entry { min-height: 0; grid-template-columns: minmax(0, 1fr); max-width: 42rem; }

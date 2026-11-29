@@ -127,3 +127,12 @@ export function DisclosureTrigger({ variant = 'word', className, children, ...pr
     {children}{variant !== 'icon' ? <span aria-hidden="true" className={styles.disclosureMark} /> : null}
   </summary>;
 }
+
+/** Recorded words and clues are physical labels, not actionable magnets. */
+export function WordLabel({className,...props}:ComponentPropsWithRef<'span'>) {
+  return <span {...props} className={[styles.wordLabel,className].filter(Boolean).join(' ')} data-ui-owner="WordLabel" data-ui-role="wordLabel" />;
+}
+/** Recoverable changes use the same status material as ordinary notices. */
+export function UndoNotice({children,onUndo,className}: {children:React.ReactNode;onUndo:()=>void;className?:string}) {
+  return <Surface material="status" role="status" data-status="warning" className={[styles.undoNotice,className].filter(Boolean).join(' ')}><span>{children}</span><Action material="text" onClick={onUndo}>Undo</Action></Surface>;
+}
