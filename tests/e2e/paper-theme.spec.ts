@@ -39,8 +39,10 @@ for (const width of [320, 390, 1280]) {
     const metrics = await support.evaluate(link => ({
       size: parseFloat(getComputedStyle(link).fontSize), height: link.getBoundingClientRect().height,
     }));
-    const labelSize = await main.locator('[data-magnet-id="home-caption-needs"] [data-shortcut-caption]').evaluate(el => parseFloat(getComputedStyle(el).fontSize));
-    expect(metrics.size).toBeLessThan(labelSize);
+    // The caption must fit a narrow housing; never make a readable support
+    // link microscopic merely to keep it smaller than a responsive caption.
+    expect(metrics.size).toBeGreaterThanOrEqual(12);
+    expect(metrics.size).toBeLessThanOrEqual(18);
     expect(metrics.height).toBeGreaterThanOrEqual(44);
   });
 }

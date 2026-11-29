@@ -231,7 +231,8 @@ test('desktop shortcuts, Start and the editable taskbar use the existing pages a
   await dock.getByRole('button', { name: 'Focus Needs' }).click();
   await expect(page.getByRole('main')).toBeFocused();
 
-  await dock.getByRole('button', { name: 'Customize appearance' }).click();
+  await expect(dock.getByRole('button', { name: 'Customize appearance' })).toHaveCount(0);
+  await nav.getByRole('button', { name: 'Customizer', exact: true }).click();
   await panel.locator('summary:text-is("Advanced")').click();
   await panel.getByRole('radio', { name: 'Windows', exact: true }).check();
   await panel.getByLabel('Title bar color source').selectOption('action');
@@ -249,7 +250,8 @@ test('desktop shortcuts, Start and the editable taskbar use the existing pages a
   await expect(root).toHaveCSS('--caption-color', '#D4D0C8');
   await expect(root).toHaveAttribute('data-theme-focus', 'solid');
   expect(await root.evaluate(el => el.style.getPropertyValue('--bevel-raised'))).toContain('38%');
-  await dock.getByRole('button', { name: 'Customize appearance' }).click();
+  await expect(dock.getByRole('button', { name: 'Customize appearance' })).toHaveCount(0);
+  await nav.getByRole('button', { name: 'Customizer', exact: true }).click();
   await preset.selectOption('Default');
   await panel.getByRole('button', { name: 'Close customizer' }).click();
   await expect(dock).toHaveCount(0);

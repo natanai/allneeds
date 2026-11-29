@@ -49,6 +49,7 @@ export function FeelingsPage() {
           <h2 id="feelings-list" className={styles.sectionTitle}>
             <Link
               className={styles.wheelLink}
+              data-material-role="word"
               to="/feelings/emotions-wheel"
               aria-label="Open interactive emotions wheel"
               title="Open interactive emotions wheel"

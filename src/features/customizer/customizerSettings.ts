@@ -381,6 +381,8 @@ export function themeCssValues(theme: ThemePresentation) {
     css['--shadow-small'] = css['--material-word-shadow']!;
     css['--shadow-medium'] = css['--material-card-shadow']!;
     css['--shadow-tactile'] = css['--material-card-shadow']!;
+    css['--shadow-tactile-hover'] = css['--material-card-shadow']!;
+    if (!settings.doorshadow) for (const key of ['--nav-shadow-depth', '--nav-active-depth', '--nav-active-hover-depth', '--nav-active-held-depth']) css[key] = '0px';
     css['--sheet-shadow'] = css['--material-sheet-shadow']!;
     css['--strip-shadow'] = settings.doorshadow ? `drop-shadow(${css['--material-word-shadow']})` : 'none';
   }
