@@ -3,7 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 
 type Entry = Record<string, unknown>;
-type Snapshot = { route: string; preset: string; arrangement: string; pageMaterial:string; workflowStage:string; viewport: string; elements: Entry[] };
+type Snapshot = { scenario: string; route: string; preset: string; arrangement: string; pageMaterial:string; workflowStage:string; viewport: string; elements: Entry[] };
 
 /** Opt-in, synthetic browser-test evidence. No user-entered text, values,
  * record ids, URLs with query strings, or real profile data are recorded. */
@@ -12,12 +12,12 @@ export async function attachUiAudit(page: Page, info: TestInfo) {
   const snapshots = new Map<string, Snapshot>();
   const routeMatrix = process.env.ALLNEEDS_UI_ROUTE_MATRIX === '1';
   await page.exposeBinding('__recordUiAudit', (_source, snap: Snapshot) => {
-    snapshots.set(routeMatrix ? [snap.route,snap.preset,snap.viewport,snap.arrangement,snap.pageMaterial,snap.workflowStage].join('|') : JSON.stringify(snap), snap);
+    snapshots.set(routeMatrix ? [snap.route,snap.preset,snap.viewport,snap.arrangement,snap.pageMaterial,snap.workflowStage,snap.scenario].join('|') : JSON.stringify(snap), snap);
   });
   await page.addInitScript((routeMatrix) => {
-    type AuditWindow = Window & { __recordUiAudit?: (snapshot: unknown) => Promise<void>; __flushUiAudit?: () => Promise<void> };
+    type AuditWindow = Window & { __recordUiAudit?: (snapshot: unknown) => Promise<void>; __flushUiAudit?: (scenario?:string) => Promise<void> };
     const win = window as AuditWindow;
-    const collect = async () => {
+    const collect = async (scenario='') => {
       const root = document.body;
       if (!root || document.documentElement.dataset.appState !== 'ready') return;
       const elements = new Map<string, Record<string, unknown>>();
@@ -43,7 +43,7 @@ export async function attachUiAudit(page: Page, info: TestInfo) {
         const stored=JSON.parse(localStorage.getItem('nvcApp.theme')??'{}').preset;
         if(stored) preset=['Default','Classic','Refrigerator','Pixel Art','Matrix','Blueprint','Win95'].includes(stored)?stored:'custom';
       } catch {}
-      await win.__recordUiAudit?.({route:location.pathname,preset,arrangement:document.documentElement.dataset.themeSurfaces??'original',pageMaterial:[...root.querySelectorAll('[data-page-material]')].map(el=>el.getAttribute('data-page-material')).join('/'),workflowStage:root.querySelector('[data-workflow-stage]')?.getAttribute('data-workflow-stage')??'entry',viewport:innerWidth+'x'+innerHeight,elements:[...elements.values()]});
+      await win.__recordUiAudit?.({scenario,route:location.pathname,preset,arrangement:document.documentElement.dataset.themeSurfaces??'original',pageMaterial:[...root.querySelectorAll('[data-page-material]')].map(el=>el.getAttribute('data-page-material')).join('/'),workflowStage:root.querySelector('[data-workflow-stage]')?.getAttribute('data-workflow-stage')??'entry',viewport:innerWidth+'x'+innerHeight,elements:[...elements.values()]});
     };
     win.__flushUiAudit = collect;
     if (routeMatrix) return; // Explicit stable route captures, not transitional animation frames.
@@ -54,7 +54,7 @@ export async function attachUiAudit(page: Page, info: TestInfo) {
     window.addEventListener('load',queue);
   }, routeMatrix);
   return async () => {
-    if (!page.isClosed()) await page.evaluate(async()=>{await (window as Window & {__flushUiAudit?:()=>Promise<void>}).__flushUiAudit?.();}).catch(()=>{});
+    if (!page.isClosed()) await page.evaluate(async()=>{await (window as Window & {__flushUiAudit?:(scenario?:string)=>Promise<void>}).__flushUiAudit?.();}).catch(()=>{});
     await mkdir(dirname(info.outputPath('ui-audit.json')), { recursive: true });
     await writeFile(info.outputPath('ui-audit.json'),JSON.stringify({test:info.titlePath,snapshots:[...snapshots.values()]},null,2)+'\n');
   };

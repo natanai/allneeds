@@ -212,7 +212,7 @@
         "Capture all routes, detail templates/records and missing paths; menus, dialogs, all five Check-in stages and sheets, resumed drafts, Journal editing/reading/history, inventory and strategy management, observation and wheel interactions, selected/disabled/hover/focus/empty/error/loading states.",
         "Report uncovered reachable states, never equate a mounted route with all state coverage."
       ],
-      "gap": "Route matrix and regression scenarios exist, but all-stage and conditional-state manifest/coverage accounting incomplete."
+      "gap": "State manifest and initial scenarios added; full validation pending, 15 required coverage families still not implemented. Expand from code and interaction states."
     },
     {
       "id": "P05",
@@ -433,6 +433,13 @@
       "kind": "implementation",
       "summary": "Added source markers for inline boot CSS; counterfactual probe can now record individual declaration effects and skip unrelated target subtrees, with fallback for unsupported selectors. Adversarial tests assert inherited custom-property and individual font effects; boot pilot captures real prepaint loading screen with app module blocked. Indirect layout effects and complete shared-owner provenance remain open.",
       "nextTask": "T01"
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "implementation",
+      "summary": "Explicit state manifest with 32 implemented scenario IDs and 15 pending coverage families. Dedicated state matrix executes each implemented state at seven presets/two widths; every capture asserts a real visible state and stores distinct scenario ID, screenshots and source-traced DOM. Missing implemented and pending states are reported separately; pending states block P04.",
+      "nextTask": "T01"
     }
-  ]
+  ],
+  "stateManifest": "docs/canonical-ui-state-matrix.json"
 }

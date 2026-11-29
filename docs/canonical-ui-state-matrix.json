@@ -1,0 +1,307 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Explicit state coverage, not a claim that the current list exhausts all reachable states. Discover and add missing states from source and user workflows. Every implemented state must be captured at each listed recipe and viewport; pending states block final proof.",
+  "presets": [
+    "Default",
+    "Classic",
+    "Refrigerator",
+    "Pixel Art",
+    "Matrix",
+    "Blueprint",
+    "Win95"
+  ],
+  "viewports": [
+    {
+      "width": 390,
+      "height": 844
+    },
+    {
+      "width": 1280,
+      "height": 900
+    }
+  ],
+  "states": [
+    {
+      "id": "menu.root",
+      "route": "/",
+      "description": "Pop-out menu, command navigation and account entry",
+      "implementation": "scenario"
+    },
+    {
+      "id": "menu.account",
+      "route": "/",
+      "description": "Signed-out Account & data view",
+      "implementation": "scenario"
+    },
+    {
+      "id": "customizer.context",
+      "route": "/",
+      "description": "Current-page settings in shared + dialog",
+      "implementation": "scenario"
+    },
+    {
+      "id": "customizer.advanced",
+      "route": "/",
+      "description": "Expanded Advanced section and target picker",
+      "implementation": "scenario"
+    },
+    {
+      "id": "observations.blank",
+      "route": "/observations",
+      "description": "Empty writing surface and disabled Explore",
+      "implementation": "scenario"
+    },
+    {
+      "id": "observations.annotated",
+      "route": "/observations",
+      "description": "Populated, annotated writing with detected words",
+      "implementation": "scenario"
+    },
+    {
+      "id": "observations.results",
+      "route": "/observations",
+      "description": "Exploration results and selected Need status",
+      "implementation": "scenario"
+    },
+    {
+      "id": "observations.research",
+      "route": "/observations",
+      "description": "Expanded research topics and reading panel",
+      "implementation": "scenario"
+    },
+    {
+      "id": "wheel.graph",
+      "route": "/feelings/emotions-wheel",
+      "description": "Interactive SVG chart",
+      "implementation": "scenario"
+    },
+    {
+      "id": "wheel.list",
+      "route": "/feelings/emotions-wheel",
+      "description": "Expanded alternative list",
+      "implementation": "scenario"
+    },
+    {
+      "id": "checkin.1",
+      "route": "/alexithymia-support",
+      "description": "Stage one observation",
+      "implementation": "scenario"
+    },
+    {
+      "id": "checkin.writing-help",
+      "route": "/alexithymia-support",
+      "description": "Writing tips overlay",
+      "implementation": "scenario"
+    },
+    {
+      "id": "checkin.2",
+      "route": "/alexithymia-support",
+      "description": "Stage two clue instruments",
+      "implementation": "scenario"
+    },
+    {
+      "id": "checkin.body",
+      "route": "/alexithymia-support",
+      "description": "Body clues sheet",
+      "implementation": "scenario"
+    },
+    {
+      "id": "checkin.overall",
+      "route": "/alexithymia-support",
+      "description": "Overall feeling sheet",
+      "implementation": "scenario"
+    },
+    {
+      "id": "checkin.3",
+      "route": "/alexithymia-support",
+      "description": "Stage three words and search",
+      "implementation": "scenario"
+    },
+    {
+      "id": "checkin.word-selected",
+      "route": "/alexithymia-support",
+      "description": "Rated Feeling magnet",
+      "implementation": "scenario"
+    },
+    {
+      "id": "checkin.word-options",
+      "route": "/alexithymia-support",
+      "description": "Word option sheet",
+      "implementation": "scenario"
+    },
+    {
+      "id": "checkin.4",
+      "route": "/alexithymia-support",
+      "description": "Stage four needs",
+      "implementation": "scenario"
+    },
+    {
+      "id": "checkin.needs-picker",
+      "route": "/alexithymia-support",
+      "description": "Need picker and selected need",
+      "implementation": "scenario"
+    },
+    {
+      "id": "checkin.5",
+      "route": "/alexithymia-support",
+      "description": "Stage five selected-word recap and composition",
+      "implementation": "scenario"
+    },
+    {
+      "id": "history.empty",
+      "route": "/inventory/journal",
+      "description": "Empty History display",
+      "implementation": "scenario"
+    },
+    {
+      "id": "history.populated",
+      "route": "/inventory/journal",
+      "description": "Synthetic saved entries on graph",
+      "implementation": "scenario"
+    },
+    {
+      "id": "history.settings",
+      "route": "/inventory/journal",
+      "description": "Open graph controls",
+      "implementation": "scenario"
+    },
+    {
+      "id": "journal.choice",
+      "route": "/inventory/journal",
+      "description": "New entry choice dialog",
+      "implementation": "scenario"
+    },
+    {
+      "id": "journal.writing",
+      "route": "/inventory/journal",
+      "description": "Direct writing overlay",
+      "implementation": "scenario"
+    },
+    {
+      "id": "inventory.empty",
+      "route": "/inventory",
+      "description": "Empty strategy inventory tab",
+      "implementation": "scenario"
+    },
+    {
+      "id": "inventory.popover",
+      "route": "/inventory",
+      "description": "Populated need popover",
+      "implementation": "scenario"
+    },
+    {
+      "id": "inventory.strategy",
+      "route": "/inventory",
+      "description": "Focused saved strategy",
+      "implementation": "scenario"
+    },
+    {
+      "id": "inventory.edit",
+      "route": "/inventory",
+      "description": "Inline strategy editing form",
+      "implementation": "scenario"
+    },
+    {
+      "id": "feed.empty",
+      "route": "/feed",
+      "description": "Empty shared feed",
+      "implementation": "scenario"
+    },
+    {
+      "id": "route.missing",
+      "route": "/__ui-audit-not-found__",
+      "description": "Missing route",
+      "implementation": "scenario"
+    },
+    {
+      "id": "boot.prepaint",
+      "route": "/",
+      "description": "Startup across every preset; pilot boot provenance exists, state-matrix integration outstanding",
+      "implementation": "pending"
+    },
+    {
+      "id": "menu.account-signed-in",
+      "route": "/",
+      "description": "Authenticated synthetic profile, backup/reconcile states",
+      "implementation": "pending"
+    },
+    {
+      "id": "customizer.all-advanced-targets",
+      "route": "/",
+      "description": "Every advanced target, preview and saved preset state",
+      "implementation": "pending"
+    },
+    {
+      "id": "observations.all-help-errors",
+      "route": "/observations",
+      "description": "All help sheets, conflict and failure states",
+      "implementation": "pending"
+    },
+    {
+      "id": "wheel.selection-focus",
+      "route": "/feelings/emotions-wheel",
+      "description": "Keyboard focus/hover and wheel detail transitions",
+      "implementation": "pending"
+    },
+    {
+      "id": "bodycues.standalone",
+      "route": "/feelings/body-cues",
+      "description": "Standalone cue measurements and results",
+      "implementation": "pending"
+    },
+    {
+      "id": "checkin.all-materials-all-stages",
+      "route": "/alexithymia-support",
+      "description": "All materials at every stage, not just stages 1 and 2",
+      "implementation": "pending"
+    },
+    {
+      "id": "checkin.all-conditional-sheets",
+      "route": "/alexithymia-support",
+      "description": "All preview, help, undo, replacement and resume states",
+      "implementation": "pending"
+    },
+    {
+      "id": "history.selected-day-export",
+      "route": "/inventory/journal",
+      "description": "Graph selections, date detail, filters, exports and errors",
+      "implementation": "pending"
+    },
+    {
+      "id": "journal.read-edit-pickers",
+      "route": "/inventory/journal",
+      "description": "Read/edit saved page, emotion/need pickers and failure/recovery states",
+      "implementation": "pending"
+    },
+    {
+      "id": "inventory.add-share-errors",
+      "route": "/inventory",
+      "description": "Add, sharing controls, import/export and feedback states",
+      "implementation": "pending"
+    },
+    {
+      "id": "feed.populated-account",
+      "route": "/feed",
+      "description": "Populated shared feed, save, share, moderation and error states",
+      "implementation": "pending"
+    },
+    {
+      "id": "strategy.deck-and-list",
+      "route": "/needs/freedom",
+      "description": "Card deck, list, save, citations and add strategy states",
+      "implementation": "pending"
+    },
+    {
+      "id": "catalog.detail-conditional",
+      "route": "/feelings",
+      "description": "Detail conditional sections and missing records (route matrix covers visits)",
+      "implementation": "pending"
+    },
+    {
+      "id": "global.interaction-states",
+      "route": "/",
+      "description": "Hover, keyboard focus, disabled, pressed, selected, drag, touch, validation and reduced-motion variants",
+      "implementation": "pending"
+    }
+  ]
+}

@@ -1,0 +1,165 @@
+import { readFileSync } from 'node:fs';
+import type { Locator,Page } from '@playwright/test';
+import { test,expect,revealWordControl } from '../e2e/fixtures';
+
+const manifest=JSON.parse(readFileSync('docs/canonical-ui-state-matrix.json','utf8')) as {
+ presets:string[];viewports:{width:number;height:number}[];states:{id:string;route:string;description:string;implementation:'scenario'|'pending'}[]
+};
+const selected=process.env.ALLNEEDS_UI_AUDIT_PRESET?manifest.presets.filter(p=>p===process.env.ALLNEEDS_UI_AUDIT_PRESET):manifest.presets;
+if(!selected.length)throw new Error('Unknown audit preset');
+const expected=manifest.states.filter(s=>s.implementation==='scenario');
+const pending=manifest.states.filter(s=>s.implementation==='pending');
+
+async function visit(page:Page,route:string){
+ await page.goto(route);
+ await expect(page.locator('html')).toHaveAttribute('data-app-state','ready',{timeout:20000});
+ await expect(page.locator('#app-boot')).toBeHidden();
+ await expect(page.getByLabel('Primary navigation magnets').and(page.locator('[data-ready="true"]'))).toBeVisible();
+ await expect(page.getByText('Loading page…',{exact:true})).toBeHidden();
+ await page.evaluate(async()=>{await document.fonts.ready;});
+}
+for(const preset of selected)for(const viewport of manifest.viewports)test('explicit state inventory / '+preset+' / '+viewport.width,async({page},info)=>{
+ test.skip(process.env.ALLNEEDS_UI_AUDIT!=='1','Requires audit build');
+ await page.setViewportSize(viewport);
+ await page.emulateMedia({reducedMotion:'reduce'});
+ const reached=new Set<string>();
+ const nav=page.getByLabel('Primary navigation magnets');
+ const capture=async(id:string,target:Locator)=>{
+   const state=expected.find(s=>s.id===id);
+   if(!state||reached.has(id))throw new Error('Unexpected or repeated scenario '+id);
+   await expect(target).toBeVisible();
+   expect(new URL(page.url()).pathname).toBe(state.route);
+   await target.scrollIntoViewIfNeeded();
+   await page.evaluate(async id=>{
+     const flush=(window as Window&{__flushUiAudit?:(scenario?:string)=>Promise<void>}).__flushUiAudit;
+     if(!flush)throw new Error('Audit capture unavailable');
+     await flush(id);
+   },id);
+   await page.screenshot({path:info.outputPath(id+'.png')});
+   reached.add(id);
+ };
+ try{
+   await visit(page,'/');
+   await nav.getByRole('button',{name:'Customizer',exact:true}).click();
+   let panel=page.getByRole('dialog',{name:'Customizer'});
+   await panel.getByLabel('Preset',{exact:true}).selectOption(preset);
+   await capture('customizer.context',panel.getByRole('region',{name:'This page'}));
+   await panel.getByText('Advanced',{exact:true}).click();
+   await capture('customizer.advanced',panel.getByLabel('Edit appearance',{exact:true}));
+   await panel.getByRole('button',{name:'Close customizer'}).click();
+   await nav.getByRole('button',{name:'Menu',exact:true}).click();
+   const menu=page.getByRole('dialog',{name:'allneeds.app menu'});
+   await capture('menu.root',menu.getByRole('heading',{name:'Menu',exact:true}));
+   await menu.getByRole('button',{name:/Account & data/}).click();
+   await capture('menu.account',menu.getByRole('heading',{name:'Account & data',exact:true}));
+   await menu.getByRole('button',{name:'Close menu'}).click();
+
+   await visit(page,'/observations');
+   const editor=page.getByRole('textbox',{name:'What did you notice?'});
+   await expect(editor).toBeEmpty();
+   await expect(page.getByRole('button',{name:'Explore possible feelings and needs'})).toBeDisabled();
+   await capture('observations.blank',editor);
+   await editor.fill('Tuesday at 3 p.m. in the kitchen, I heard “Please wait” twice. I feel anxious, I need rest, and I felt ignored.');
+   await expect(editor).toHaveAttribute('data-annotation-count',/[1-9]\d*/);
+   await capture('observations.annotated',editor);
+   await page.getByRole('button',{name:'Explore possible feelings and needs'}).click();
+   await capture('observations.results',page.getByRole('heading',{name:'Feelings and Needs to explore'}));
+   await page.getByText('Research behind observations',{exact:true}).click();
+   await capture('observations.research',page.getByRole('navigation',{name:'Research topics'}));
+
+   await visit(page,'/feelings/emotions-wheel');
+   await capture('wheel.graph',page.getByRole('img',{name:'Interactive emotion and feeling wheel'}));
+   await capture('wheel.list',page.locator('details[open]').filter({hasText:'Browse as a list'}).first());
+
+   await visit(page,'/alexithymia-support');
+   await page.getByRole('button',{name:'Start check-in',exact:true}).click();
+   const frame=page.locator('article[data-page-immersive="true"]');
+   const observation=page.getByRole('textbox',{name:'What happened?',exact:true});
+   await observation.fill('Synthetic observation for interface audit.');
+   const stage=async(n:number)=>{await expect(frame).toHaveAttribute('data-workflow-stage',String(n));await capture('checkin.'+n,frame.getByRole('heading',{level:1}));};
+   await stage(1);
+   await page.getByRole('button',{name:'Get help describing what happened'}).click();
+   const help=page.getByRole('dialog',{name:'Writing tips',exact:true});
+   await capture('checkin.writing-help',help);
+   await help.getByRole('button',{name:'Close Writing tips'}).click();
+   await page.getByRole('button',{name:'Continue',exact:true}).click();
+   await stage(2);
+   await page.getByRole('button',{name:/^Body clues/}).click();
+   const body=page.getByRole('dialog',{name:'Body clues',exact:true});
+   await capture('checkin.body',body);
+   await body.getByRole('button',{name:'Done',exact:true}).click();
+   await page.getByRole('button',{name:/^Overall feeling/}).click();
+   const overall=page.getByRole('dialog',{name:'Overall feeling',exact:true});
+   await capture('checkin.overall',overall);
+   await overall.getByRole('button',{name:'Done',exact:true}).click();
+   await page.getByRole('button',{name:'Continue to words',exact:true}).click();
+   await stage(3);
+   await page.getByRole('radio',{name:'All words',exact:true}).click();
+   await page.getByRole('searchbox',{name:'Search feelings and other emotion words'}).fill('Calm');
+   const slider=page.getByRole('slider',{name:'Calm intensity',exact:true});
+   await slider.fill('5');
+   await capture('checkin.word-selected',slider);
+   const options=page.getByRole('button',{name:'Options for Calm',exact:true});
+   await revealWordControl(options);
+   await options.click();
+   const word=page.getByRole('dialog',{name:'Calm',exact:true});
+   await capture('checkin.word-options',word);
+   await word.getByRole('button',{name:'Close Calm'}).click();
+   await page.getByRole('button',{name:'Continue',exact:true}).click();
+   await stage(4);
+   await page.getByRole('button',{name:'Add Needs',exact:true}).click();
+   const needPicker=page.getByRole('dialog',{name:'What matters to you here?',exact:true});
+   await needPicker.getByRole('searchbox').fill('Understanding');
+   await needPicker.getByRole('button',{name:'Understanding',exact:true}).click();
+   await capture('checkin.needs-picker',needPicker);
+   await needPicker.getByRole('button',{name:'Done',exact:true}).click();
+   await page.getByRole('button',{name:'Continue to your words',exact:true}).click();
+   await stage(5);
+
+   await visit(page,'/inventory/journal');
+   const history=page.getByLabel('Emotional history',{exact:true});
+   await capture('history.empty',history.getByRole('heading',{name:'History',exact:true}));
+   await page.evaluate(()=>{
+     const now=new Date();const yesterday=new Date(now);yesterday.setDate(now.getDate()-1);
+     const base={emotion:'Calm',intensity:5,feelings:[{feeling:'Calm',intensity:5}],needs:['rest'],tags:['synthetic'],sensations:[],strategies:[],source:'journal',notes:'Synthetic audit entry.'};
+     localStorage.setItem('allneeds.v2.journal',JSON.stringify({schemaVersion:1,savedAt:now.toISOString(),data:{entries:[{...base,id:'audit-today',dateISO:now.toISOString(),mood:{kind:'rated',value:3,arousal:1}},{...base,id:'audit-yesterday',dateISO:yesterday.toISOString(),mood:{kind:'rated',value:-1,arousal:2}}]}}));
+   });
+   await visit(page,'/inventory/journal');
+   await capture('history.populated',page.getByRole('button',{name:'Turn to older journal page'}));
+   await page.getByRole('button',{name:'History settings'}).click();
+   await capture('history.settings',page.getByLabel('History settings',{exact:true}));
+   await page.getByRole('button',{name:'Close History settings'}).click();
+   await page.getByRole('button',{name:'New entry',exact:true}).click();
+   const choice=page.getByRole('dialog',{name:'New entry',exact:true});
+   await capture('journal.choice',choice);
+   await choice.getByRole('button',{name:'Write directly in Journal',exact:true}).click();
+   await capture('journal.writing',page.getByRole('dialog',{name:'Journal',exact:true}).getByLabel('Journal writing page'));
+
+   await visit(page,'/inventory');
+   await page.getByRole('tab',{name:/Strategies/}).click();
+   await capture('inventory.empty',page.getByText('Nothing saved yet. Add a personal strategy or save one from a need page.',{exact:true}));
+   await page.evaluate(()=>{
+     const stamp=new Date().toISOString();
+     localStorage.setItem('allneeds.v2.inventory',JSON.stringify({schemaVersion:1,savedAt:stamp,data:{items:[{id:'audit-freedom',title:'Synthetic strategy',description:'Take a short break.',need:'Freedom',needSlug:'freedom',needSlugs:['freedom'],tags:['freedom'],personal:true,sourceNeedPage:'freedom',strategySlug:'',createdAt:stamp,visibility:'private'}]}}));
+   });
+   await visit(page,'/inventory');
+   await page.getByRole('tab',{name:/^Needs/}).click();
+   await page.getByRole('button',{name:/^Freedom, 1 saved strategy/}).click();
+   const popover=page.getByRole('region',{name:'Freedom strategies'});
+   await capture('inventory.popover',popover);
+   await popover.getByRole('button',{name:'Open Synthetic strategy in Strategies'}).click();
+   const card=page.locator('#inventory-strategy-audit-freedom');
+   await capture('inventory.strategy',card);
+   await card.getByLabel('More actions for Synthetic strategy').click();
+   await card.getByRole('button',{name:'Edit',exact:true}).click();
+   await capture('inventory.edit',card.getByLabel('Strategy name'));
+
+   await visit(page,'/feed');
+   await capture('feed.empty',page.getByText('No shared strategies found for this view yet.',{exact:true}));
+   await visit(page,'/__ui-audit-not-found__');
+   await capture('route.missing',page.locator('main h1'));
+   expect([...reached].sort()).toEqual(expected.map(s=>s.id).sort());
+ }finally{
+   await info.attach('state-coverage',{body:JSON.stringify({preset,viewport,reached:[...reached],missing:expected.filter(s=>!reached.has(s.id)).map(s=>s.id),unimplemented:pending.map(s=>s.id)},null,2),contentType:'application/json'});
+ }
+});
