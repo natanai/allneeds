@@ -320,7 +320,7 @@ export function InventoryPage() {
         </button>
       </header>
 
-      {feedback ? <p className={`${styles.feedback} ${styles[feedback.kind]}`} role="status">{feedback.message}</p> : null}
+      {feedback ? <p className={`${styles.feedback} ${styles[feedback.kind]}`} data-material-role="status" data-status={feedback.kind} role="status">{feedback.message}</p> : null}
 
       <section className={styles.overview} data-material-role="collection" aria-label="Strategy inventory views">
         <div className={styles.viewSwitch} data-material-controls="words" role="tablist" aria-label="Inventory view">
@@ -399,7 +399,7 @@ export function InventoryPage() {
                       <span className={styles.chevron} aria-hidden="true">›</span>
                     </button>
                     {expanded ? (
-                      <div id={popoverId} className={`${styles.needDetail} ${popoverStyles.popover}`} role="region" aria-label={`${need.title} strategies`}>
+                      <div id={popoverId} className={`${styles.needDetail} ${popoverStyles.popover}`} data-material-role="paper" role="region" aria-label={`${need.title} strategies`}>
                         <div className={popoverStyles.popoverHeader}>
                           <Link className={popoverStyles.needLink} to={`/needs/${need.slug}`} onClick={() => setExpandedNeed(null)}>
                             <span>{need.title}</span>
@@ -454,7 +454,7 @@ export function InventoryPage() {
               />
             </label>
             {selectedStrategyNeed ? (
-              <div className={popoverStyles.strategyContext}>
+              <div className={popoverStyles.strategyContext} data-material-role="paper">
                 <span>Showing strategies for <strong>{selectedStrategyNeed.title}</strong></span>
                 <button type="button" onClick={() => setStrategyNeedFilter(null)}>Show all</button>
               </div>
@@ -508,7 +508,7 @@ export function InventoryPage() {
                         <h3>{entry.title}</h3>
                         <details className={styles.cardMenu}>
                           <summary aria-label={`More actions for ${entry.title}`}><span aria-hidden="true">•••</span></summary>
-                          <div className={styles.cardMenuPanel}>
+                          <div className={styles.cardMenuPanel} data-material-role="paper">
                             {entry.personal ? (
                               <>
                                 <button type="button" onClick={() => shareOneWithNat(entry)}>Share this strategy with Nat…</button>

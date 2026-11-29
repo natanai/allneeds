@@ -229,3 +229,13 @@ it('uses one material recipe across housing, sheets, cards, keys and recesses', 
   expect(appearanceAttributes(physical.options)['data-theme-surfaces']).toBe('adaptive');
   for (const preset of themePresets.filter(preset => preset.name !== 'Default')) expect(appearanceAttributes(preset.options)['data-theme-surfaces']).toBe('panels');
 });
+
+it('retains palette ink independently from a contrasting physical board and resolves status colors', () => {
+  const values = { ...defaultTheme, primary: '#000000', quiet: '#EEEEEE', text: '#222222', action: '#222222', positive: '#111111', attention: '#333333' };
+  const css = themeCssValues({ ...paperPreset, values });
+  expect(css['--palette-text']).toBe('#222222');
+  expect(css['--board-foreground']).toBe('#FFFFFF');
+  for (const [fill, ink] of [['--action','--material-action-ink'],['--positive','--material-card-ink'],['--attention','--material-attention-ink']]) {
+    expect(contrast(css[fill!]!, css[ink!]!)).toBeGreaterThanOrEqual(4.5);
+  }
+});

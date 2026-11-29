@@ -15,6 +15,7 @@ export function SaveControl({ target, compact = false, saved = false, label, cla
     <button
       {...props}
       data-material-role="word"
+      data-save-target={target}
       className={`${styles.control} ${compact ? styles.compact : ''} ${styles[target]} ${saved ? styles.saved : ''} ${className}`.trim()}
       aria-label={props['aria-label'] ?? (saved ? `Saved to ${target}` : `Save to ${target}`)}
       aria-pressed={saved || props['aria-pressed']}

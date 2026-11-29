@@ -25,3 +25,6 @@ node scripts/capture-material-matrix.mjs http://127.0.0.1:4173 http://127.0.0.1:
 ```
 
 The script captures matching viewport screenshots for both revisions, all seven presets, two viewport sizes and representative routed templates; it records page titles and horizontal overflow in a JSON manifest. It uses fresh browser contexts and does not modify existing user profiles. Review the captured pairs and run the existing full repository validation workflow on this branch before merging. Neither capture nor browser validation has been executed in the connector-only environment.
+
+## Static audit follow-up
+Registered this implementation record in the canonical reference index. Restored the existing stable card-deck dimensions and gesture geometry rather than changing interaction semantics in this release. Isolated the original palette ink within independent magnet surfaces, kept selected and save destination cues, and attached status feedback to its own semantic stock. Browser validation remains outstanding.

@@ -763,24 +763,8 @@
   }
 }
 
-/* The active sheet determines deck height; the rear sheets follow it. */
-:global(html:not([data-theme-surfaces='panels'])) .deck:not(.list) .stack {
-  display: grid; height: auto; min-height: 0;
-  padding-bottom: calc(var(--material-stack-offset) * 2);
-  overflow: clip; margin-bottom: .25rem;
-}
+/* Only the face material changes; preserve the tested deck geometry. */
 :global(html:not([data-theme-surfaces='panels'])) .deck:not(.list) .stack > .strategyCard[data-position='active'] {
-  position: relative; inset: auto; margin: 0 .45rem; min-height: 12rem;
   box-shadow: var(--material-card-shadow);
 }
-:global(html:not([data-theme-surfaces='panels'])) .deck:not(.list) .stack > .strategyCard[data-position='next'] {
-  inset-block: 0 calc(var(--material-stack-offset) * 2);
-  transform: translate3d(.2rem, var(--material-stack-offset), 0) rotate(var(--material-stack-angle));
-}
-:global(html:not([data-theme-surfaces='panels'])) .deck:not(.list) .stack > .strategyCard[data-position='prev'] {
-  inset-block: 0 calc(var(--material-stack-offset) * 2);
-  transform: translate3d(-.25rem, calc(var(--material-stack-offset) * 2), 0) rotate(calc(var(--material-stack-angle) * -1));
-}
-:global(html:not([data-theme-surfaces='panels'])) .deck:not(.list) .cardBody { overflow-y: visible; flex: 1 0 auto; }
-
 :global(html:not([data-theme-surfaces='panels'])) .deck:not(.list) .stack > .strategyCard:not([data-position='active']) { box-shadow: none; }

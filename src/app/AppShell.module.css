@@ -317,7 +317,6 @@
   box-shadow: var(--board-edge);
   --text: var(--board-foreground);
   --secondary: var(--board-foreground);
-  --quiet-ink: var(--board-foreground);
   --rule: color-mix(in srgb, var(--board-foreground) 25%, transparent);
 }
 :global(html[data-theme-surfaces='lifted']) .main:not(.homeMain),
@@ -355,8 +354,6 @@
   box-shadow: var(--material-sheet-shadow);
   --text: var(--material-paper-ink);
   --secondary: var(--material-paper-secondary);
-  --quiet-ink: var(--material-paper-ink);
-  --quiet-secondary: var(--material-paper-secondary);
   --rule: color-mix(in srgb, var(--material-paper-ink) 25%, transparent);
 }
 :global(html[data-theme-surfaces='mounted']) .main[data-page-surface='reading'] { padding: var(--material-object-gap); }

@@ -281,6 +281,10 @@ export function themeCssValues(theme: ThemePresentation) {
   (Object.keys(themeVariables) as Array<keyof ThemeValues>).forEach((key) => {
     css[themeVariables[key]] = normalizeHex(theme.values[key]) ?? defaultTheme[key];
   });
+  // A local reading surface can have a different ink from a pigment on
+  // that surface. Keep stable palette ink for independently colored objects.
+  css['--palette-text'] = css['--text']!;
+  css['--palette-secondary'] = css['--secondary']!;
   const settings = theme.options ?? classicOptions;
   const quiet = css['--quiet']!;
   const sheetTint = settings.paperTone;
@@ -401,6 +405,10 @@ export function themeCssValues(theme: ThemePresentation) {
   css['--stock-ink'] = contrastForeground(css['--stock-color']!, css['--text']);
   css['--quiet-ink'] = contrastForeground(css['--quiet']!, css['--text']);
   css['--quiet-secondary'] = contrastForeground(css['--quiet']!, css['--secondary']);
+  css['--palette-quiet-ink'] = css['--quiet-ink']!;
+  css['--palette-quiet-secondary'] = css['--quiet-secondary']!;
+  css['--material-attention-ink'] = contrastForeground(css['--attention']!, css['--text']);
+  css['--material-action-ink'] = contrastForeground(css['--action']!, css['--text']);
   css['--corner-scale'] = String(clampRoundness(theme.roundness) / 100);
   css['--shadow'] = `color-mix(in srgb, ${css['--outline']} 55%, transparent)`;
   css['--btn-bg'] = css['--action']!;
