@@ -105,7 +105,7 @@ for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 
       const chart = page.getByTestId('history-chart');
       const chartBox = await chart.boundingBox();
       expect(chartBox).toBeTruthy();
-      await expect(page.getByLabel('Period', {exact:true})).toHaveCount(0);
+      await expect(page.getByLabel('Period', {exact:true})).toBeVisible();
       await expect(chart).toContainText('Arousal');
       const lines = chart.getByTestId('history-series-line');
       await expect(lines).toHaveCount(2);
@@ -132,7 +132,7 @@ for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 
       await page.getByLabel('Graph feeling').selectOption('Relieved');
       await page.getByLabel('Tag', { exact: true }).selectOption('work');
       await page.getByRole('button', { name: 'Close History settings' }).click();
-      await chart.getByRole('button', { name: /^Relieved: 100%/ }).first().click();
+      await chart.getByRole('button', { name: /^Relieved: 100%.*2 entries/ }).first().click();
       await expect(page.getByLabel('Entries on selected day')).toBeVisible();
       await page.getByLabel('Entries on selected day').getByRole('button', { name: /Open journal page/ }).first().click();
       await journal.getByRole('button', { name: 'Close full screen journal' }).click();
@@ -340,6 +340,7 @@ test('supplementary Journal History cards keep native fields inside their mobile
     const filterBounds = await filter.boundingBox(), searchBounds = await search.boundingBox();
     expect(filterBounds && searchBounds).toBeTruthy();
     expect(searchBounds!.x + searchBounds!.width).toBeLessThanOrEqual(filterBounds!.x + filterBounds!.width + 1);
+    await page.getByText('Journal preferences and backup',{exact:true}).click();
     const preference = page.locator('details').filter({ has: page.getByText('New entry preference', { exact: true }) });
     await expect(preference).toHaveCSS('background-color', await context.evaluate((element) => getComputedStyle(element).backgroundColor));
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
@@ -564,6 +565,7 @@ test('History and Journal settings share ordinary native control paint', async (
   await page.goto('/inventory/journal');
   await page.getByRole('button',{name:'History settings'}).click();
   const sheet=page.getByRole('region',{name:'History settings'});
+  await sheet.getByText('Journal preferences and backup',{exact:true}).click();
   await sheet.getByText('Backup & restore',{exact:true}).click();
   const appearance = (element:Element) => {
     const style = getComputedStyle(element);

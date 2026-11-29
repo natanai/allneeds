@@ -14,7 +14,8 @@ export function usePageTurn(older: () => void, newer?: () => void, enabled = tru
     Boolean(target.closest('button,a,input,textarea,select,label,summary,[contenteditable],[data-page-gesture-exclude],[role="slider"]'));
   return {
     onPointerDown: (event: PointerEvent<HTMLElement>) => {
-      if (!event.isPrimary) { start.current=null; return; }
+      start.current=null;
+      if (!event.isPrimary) return;
       if (!enabled || event.pointerType === 'mouse' || excluded(event.target) || event.clientX < 22 || event.clientX > window.innerWidth-22) return;
       start.current={id:event.pointerId,x:event.clientX,y:event.clientY};
     },
