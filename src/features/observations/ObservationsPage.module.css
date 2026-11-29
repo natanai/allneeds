@@ -719,7 +719,7 @@
     width: 100%;
   }
 
-  .overview summary strong,
+  .overview summary strong { font-weight:500; }
 }
 
 :global([data-theme-layout='ruled']) .editorCard { box-shadow: none; }
