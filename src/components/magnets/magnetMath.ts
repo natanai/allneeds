@@ -288,6 +288,7 @@ export function placementsOverlap(a: MagnetPlacement, b: MagnetPlacement, gap = 
 export function packHomeMagnets(
   magnets: (MagnetSize & { column: number; part: 'device' | 'caption' })[],
   boardWidth: number, gap: number, captionGap: number,
+  printing = { top: 8, bottom: 32 },
 ) {
   const columns = 3;
   const slotWidth = Math.max(0, ...magnets.map(m => m.width));
@@ -297,7 +298,7 @@ export function packHomeMagnets(
   const placements = magnets.map(m => ({
     id: m.id, width: m.width, height: m.height,
     x: left + m.column * (slotWidth + gap) + (slotWidth - m.width) / 2,
-    y: m.part === 'device' ? 8 + deviceHeight - m.height : 8 + deviceHeight + captionGap,
+    y: m.part === 'device' ? printing.top + deviceHeight - m.height : printing.top + deviceHeight + captionGap,
   }));
-  return { placements, height: 8 + deviceHeight + captionGap + captionHeight + 32 };
+  return { placements, height: printing.top + deviceHeight + captionGap + captionHeight + printing.bottom };
 }

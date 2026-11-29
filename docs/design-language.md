@@ -54,6 +54,7 @@ Across the site, reading surfaces stay light. Navigation and word magnets use cl
 
 Fresh visits, Default and Reset use the molded shortcut recipe on the existing paper/enamel appearance. Untouched old Default records migrate; personal settings and saved arches retain their original composition. The former paper arch can be reconstructed from the same controls. The prepaint and mounted app share the same reader. The installed icon continues to use the three-door mark.
 
+The modular homepage is one uninterrupted magnetic panel. The prompt and support link are printed beneath the movable devices and captions; the entire panel is available for play without any extra affordance. The original resting design is restored on navigation, and direct manipulation should slide smoothly without resizing the objects.
 ## Refrigerator material preset
 
 **Replacement requested 2026-10-14.** The user's reference is a black refrigerator holding cream printed sheets, small cutout word magnets, and occasional keepsakes. The `Refrigerator` preset now uses charcoal enamel for the canvas and magnet boards, warm paper for reading surfaces and magnet faces, dark printed text, thin paper edges, restrained shadows, and typewriter-style magnet labels. Body text retains the site's readable font. The three home doorways and approved Need artwork remain their canonical identities.

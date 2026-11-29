@@ -32,16 +32,15 @@ function ModularHome() {
   const feelings = useHomeObjects(shortcutDestinations[1], 1);
   const needs = useHomeObjects(shortcutDestinations[2], 2);
   return (
-    <section className={styles.page} aria-labelledby="home-shortcuts-title">
+    <section className={styles.page} data-home-magnetic-panel="" aria-labelledby="home-shortcuts-title">
       <h1 id="home-shortcuts-title" className="visually-hidden">Choose where to begin</h1>
-      <p className={styles.prompt}>
-        <span>Collect strategies for all your needs.</span>{' '}
-        <span>Start anywhere.</span>
-      </p>
       <MagnetBoard items={[...observations, ...feelings, ...needs]} playMode
         onPlayModeChange={() => {}} storageKey="home-ephemeral" variant="home"
-        ariaLabel="Home shortcuts" className={styles.shortcutGrid} />
-      <p className={styles.support}><Link to="/alexithymia-support">{ALEXITHYMIA_SUPPORT_LABEL}</Link></p>
+        ariaLabel="Home shortcuts" className={styles.shortcutGrid}
+        homePrinting={{
+          top: <p className={styles.prompt}><span>Collect strategies for all your needs.</span>{' '}<span>Start anywhere.</span></p>,
+          bottom: <p className={styles.support}><Link to="/alexithymia-support">{ALEXITHYMIA_SUPPORT_LABEL}</Link></p>,
+        }} />
     </section>
   );
 }
