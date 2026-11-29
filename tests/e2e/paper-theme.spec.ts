@@ -349,3 +349,22 @@ test('home devices bump and push a chain without overlapping during a fast drag 
   }
   await expect(page).toHaveURL(/\/$/);
 });
+
+// Route navigation can return to the same mounted shortcut instance before
+// an interrupted transition unmounts it. Every completed press must rearm.
+test('homepage shortcut re-arms on repeated immediate browser Back',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/');
+  const main=page.getByRole('main');
+  const device=main.getByRole('link',{name:'Feelings',exact:true});
+  const caption=main.getByRole('link',{name:'Feelings word magnet',exact:true});
+  for(let i=0;i<5;i++){
+    await (i%2===0?device:caption).click();
+    await expect(page).toHaveURL(/\/feelings$/);
+    await page.goBack();
+    await expect(caption).toBeVisible();
+    await expect(caption).toHaveAttribute('data-pressed','false');
+  }
+  await caption.click();
+  await expect(page).toHaveURL(/\/feelings$/);
+});

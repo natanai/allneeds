@@ -23,6 +23,8 @@ export function useShortcutPress<T extends HTMLElement>() {
   }
   function reset() {
     clearRelease();
+    if (pending.current !== null) clearTimeout(pending.current);
+    pending.current = null;
     started.current = null;
     pointer.current = null;
     committed.current = false;
@@ -77,10 +79,10 @@ export function useShortcutPress<T extends HTMLElement>() {
     const remaining = Math.max(0, duration - elapsed);
     const finish = () => {
       pending.current = null;
-      if (onCommit) {
-        // Do not release the key before the route unmounts this link.
-        onCommit();
-      } else reset();
+      // A rapid Back can retain this mounted Home during React's deferred
+      // route transition. The press has finished; never depend on unmount
+      // to rearm the destination or leave its caption pressed.
+      try { onCommit?.(); } finally { reset(); }
     };
     if (remaining === 0) finish();
     else pending.current = setTimeout(finish, remaining);
