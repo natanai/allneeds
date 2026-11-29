@@ -23,11 +23,11 @@ export function PageAppearanceProvider({page,theme,openCustomizer,children}:{pag
 }
 /** Same physical page face, wherever the route actually starts. The immersive
  * check-in uses its actual fixed article instead of framing an invisible ancestor. */
-export function PageFrame<T extends 'div'|'article' = 'div'>({as,unframed=false,fallbackMaterial,style,...props}:Omit<ComponentPropsWithRef<T>,'as'> & {as?:T;unframed?:boolean;fallbackMaterial?:SurfaceRole}) {
+export function PageFrame<T extends 'div'|'article' = 'div'>({as,unframed=false,immersive=false,fallbackMaterial,style,...props}:Omit<ComponentPropsWithRef<T>,'as'> & {as?:T;unframed?:boolean;immersive?:boolean;fallbackMaterial?:SurfaceRole}) {
   const {material,pigment,housingInk}=useContext(Context);
   const face=unframed?'inherit':material;
   return createElement(as??'div',{...props,style:{...style,'--page-housing-pigment':pigment,'--page-housing-ink':housingInk} as CSSProperties,
-    'data-page-material':face,'data-ui-owner':'PageFrame','data-ui-role':'pageFrame',
+    'data-page-material':face,'data-page-immersive':immersive?'true':undefined,'data-ui-owner':'PageFrame','data-ui-role':'pageFrame',
     'data-material-role':face==='paper' ? roles.surface.paper : face==='inherit' && fallbackMaterial ? roles.surface[fallbackMaterial] : undefined});
 }
 /** The same popup remains reachable from an immersive phone screen. */

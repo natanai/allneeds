@@ -5,9 +5,9 @@ import type { AppearanceKey, AppearanceOptions } from './appearanceOptions';
 import type { ThemeValues } from './customizerSettings';
 import styles from './CustomizerPanel.module.css';
 
-type Props={page:PageKey; options:AppearanceOptions; values:ThemeValues; onChange:(key:AppearanceKey,value:string|number)=>void};
+type Props={page:PageKey; showAll?:boolean; options:AppearanceOptions; values:ThemeValues; onChange:(key:AppearanceKey,value:string|number)=>void};
 /** This exact editor is mounted in both the contextual and advanced views. */
-export function PageAppearanceFields({page,options,values,onChange}:Props) {
+export function PageAppearanceFields({page,options,values,onChange,showAll=false}:Props) {
   return <>
     <label className={styles.optionRow}>
       <span>Material</span>
@@ -15,7 +15,7 @@ export function PageAppearanceFields({page,options,values,onChange}:Props) {
         {Object.entries(pageMaterials).map(([value,label])=><option key={value} value={value}>{label}</option>)}
       </SelectField>
     </label>
-    {options[page]==='device' && <AppearanceColorField setting={housingKey(page)} options={options} values={values} onChange={onChange} />}
+    {(showAll || options[page]==='device') && <AppearanceColorField setting={housingKey(page)} options={options} values={values} onChange={onChange} />}
   </>;
 }
 export function PageAppearancePicker({page,onPageChange,...props}:Props & {onPageChange:(page:PageKey)=>void}) {
@@ -23,6 +23,6 @@ export function PageAppearancePicker({page,onPageChange,...props}:Props & {onPag
     <label className={styles.optionRow}><span>Page</span><SelectField aria-label="Page to customize" value={page} onChange={event=>onPageChange(event.target.value as PageKey)}>
       {pageKeys.map(key=><option key={key} value={key}>{pageAppearance[key].label}</option>)}
     </SelectField></label>
-    <PageAppearanceFields page={page} {...props} />
+    <PageAppearanceFields page={page} {...props} showAll />
   </section>;
 }

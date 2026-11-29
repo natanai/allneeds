@@ -2,6 +2,7 @@ import type { Locator } from '@playwright/test';
 import { appearanceChoices, appearanceColors, appearanceRanges, controlGroups, isColor, isRange, letteringTargets, shortcutTargets, type AppearanceKey, type AppearanceOptions } from '../../src/features/customizer/appearanceOptions';
 import { themeRoleMetadata, type ThemeValues } from '../../src/features/customizer/customizerSettings';
 import { themePresets } from '../../src/features/customizer/themePresets';
+import { pageKeys, housingKey } from '../../src/features/customizer/pageAppearance';
 import { expect, test } from './fixtures';
 
 test('navigation stays below presets and a hand-built preset survives reload before React mounts', async ({ page }) => {
@@ -123,7 +124,7 @@ async function setControl(panel: Locator, key: AppearanceKey, settings: Appearan
 }
 
 test('every built-in preset can be reconstructed through the same visible controls', async ({ page }) => {
-  test.setTimeout(300_000);
+  test.setTimeout(420_000);
   await page.goto('/');
   await page.getByLabel('Primary navigation magnets').getByRole('button', { name: 'Customizer' }).click();
   const panel = page.getByRole('dialog', { name: 'Customizer' });
@@ -142,7 +143,14 @@ test('every built-in preset can be reconstructed through the same visible contro
     await setControl(panel, 'surfaces', target.options);
     for (const [section, keys] of Object.entries(controlGroups)) {
       await panel.getByRole('radio', { name: section, exact: true }).check();
-      if (section === 'Lettering') {
+      if (section === 'Pages') {
+        const pages = panel.getByRole('region', { name: 'All page materials' });
+        for (const pageKey of pageKeys) {
+          await pages.getByLabel('Page to customize', { exact: true }).selectOption(pageKey);
+          await setControl(pages, pageKey, target.options);
+          await setControl(pages, housingKey(pageKey), target.options);
+        }
+      } else if (section === 'Lettering') {
         for (const [name, letters] of Object.entries(letteringTargets)) {
           await panel.getByRole('radio', { name, exact: true }).check();
           for (const key of letters) await setControl(panel, key, target.options);

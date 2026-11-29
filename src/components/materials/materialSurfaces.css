@@ -169,8 +169,15 @@ html [data-page-material='canvas'] {
 /* Non-immersive page-stage wrappers need breathing room; article workflows
  * already provide their own content geometry. */
 html div[data-page-material]:is([data-page-material='paper'],[data-page-material='device'],[data-page-material='board']) { padding:var(--material-object-gap); }
+/* An active workflow must not lose usable width or height to its casing. */
+html [data-page-immersive='true'][data-page-material='device'] {
+  border-width:var(--material-sheet-edge); border-color:var(--page-housing-pigment);
+}
 @media (max-width:640px) {
-  html article[data-page-material='device'] { border-radius:0; }
+  html [data-page-immersive='true'][data-page-material]:not([data-page-material='inherit']) {
+    border:0; border-radius:0; box-shadow:none;
+  }
+  html [data-page-immersive='true'][data-page-material='canvas'] { background:var(--canvas-color); color:var(--canvas-ink); --text:var(--canvas-ink); --secondary:var(--canvas-ink); }
 }
 
 /* The molded frame's control rail uses the same pigment as its housing.

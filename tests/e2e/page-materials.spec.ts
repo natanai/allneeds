@@ -40,6 +40,8 @@ test('contextual material editor and Advanced Pages edit the same saved recipe w
   await expect(panel).toBeVisible();
   await local.getByLabel('Check-in material').selectOption('device');
   await expect(frame).toHaveAttribute('data-page-material','device');
+  await expect(frame).toHaveAttribute('data-page-immersive','true');
+  await expect(frame).toHaveCSS('border-bottom-width','0px');
   await expect(frame).toHaveCSS('--page-housing-pigment','#2468AC');
   await expect(frame.locator('header[data-page-part="controls"]')).toHaveCSS('background-color','rgb(36, 104, 172)');
   await panel.getByRole('button',{name:'Close customizer'}).click();
