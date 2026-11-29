@@ -330,7 +330,16 @@
         "reason": "Existing picker inside the already immersive Journal; audit nested focus and closure."
       }
     ],
-    "note": "Existing usages are a migration/audit backlog, not new approval. Native browser confirmations protecting destructive data operations are existing safety behavior and must not be removed without an alternative safety review."
+    "note": "Existing usages are a migration/audit backlog, not new approval. Native browser confirmations protecting destructive data operations are existing safety behavior and must not be removed without an alternative safety review.",
+    "existingShellCallsiteLimits": {
+      "src/features/account/ProfileReview.tsx": 1,
+      "src/features/alexithymia/AlexithymiaSupportSheets.tsx": 1,
+      "src/features/alexithymia/AlexithymiaSupportPage.tsx": 1,
+      "src/features/journal/JournalBook.tsx": 1,
+      "src/features/observations/ObservationsPage.tsx": 2,
+      "src/features/journal/HistoryWorkspace.tsx": 2,
+      "src/features/journal/JournalPage.tsx": 2
+    }
   },
   "verification": {
     "required": [

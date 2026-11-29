@@ -1,3 +1,5 @@
+<!-- Generated from docs/product-contract.json. Edit the JSON and run pnpm docs:generate. -->
+
 # Need Function Lenses
 
 > Status: standing editorial and implementation rule.

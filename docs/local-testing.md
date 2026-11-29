@@ -1,3 +1,5 @@
+<!-- Generated from docs/product-contract.json. Edit the JSON and run pnpm docs:generate. -->
+
 # Local testing guide
 
 This guide covers the current `natanai/allneeds` repository. Local validation and publishing are separate steps.

@@ -1,3 +1,5 @@
+<!-- Generated from docs/product-contract.json. Edit the JSON and run pnpm docs:generate. -->
+
 # Observation research: current source decisions
 
 Updated: 2026-10-14. Research review began on `site-test`; the user subsequently authorized the main-based production release. **The corrected 18-source core package is APPROVED for educational implementation through delegated editorial review.** The other 34 records retain pending inclusion decisions. See the [approval record](./observation-research-editorial-approval-2026-10-14.md) for the exact claims, review basis and limits.

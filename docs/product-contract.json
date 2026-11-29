@@ -2436,6 +2436,910 @@
           ]
         }
       ]
+    },
+    "docs/local-testing.md": {
+      "sections": [
+        {
+          "heading": "# Local testing guide",
+          "lines": [
+            "",
+            "This guide covers the current `natanai/allneeds` repository. Local validation and publishing are separate steps.",
+            ""
+          ]
+        },
+        {
+          "heading": "## 1. Install and start",
+          "lines": [
+            "",
+            "Use Node 22.22 or newer (Node 24 is recommended):",
+            "",
+            "```powershell",
+            "corepack enable",
+            "pnpm install --frozen-lockfile",
+            "pnpm dev",
+            "```",
+            "",
+            "Open the URL Vite prints, normally `http://127.0.0.1:5173/`.",
+            "",
+            "The optional shared feed uses `/allneeds-api` for development reads and the production backend for shared add-count/account actions. “Save to inventory” writes locally first, so it remains useful if the count update is unavailable.",
+            ""
+          ]
+        },
+        {
+          "heading": "## 2. Run the complete automated check",
+          "lines": [
+            "",
+            "```powershell",
+            "pnpm check:all",
+            "```",
+            "",
+            "That command runs:",
+            "",
+            "1. compilation of canonical Alexithymia data for the unit suites;",
+            "2. the Vitest domain, data, component, and persistence suites;",
+            "3. canonical compiler checks, strict TypeScript validation, and the production Vite build;",
+            "4. creation of `dist/404.html` for direct SPA deep links;",
+            "5. generation of a content-versioned `dist/service-worker.js` for public app assets only;",
+            "6. production artifact verification: the service-worker manifest matches the runtime precache policy, shell/asset lookups are cache-first and `Vary`-safe, both product fonts are local, no Google Fonts URL remains, app/social metadata resolves to required assets, and the compiled catalog is eagerly preloaded;",
+            "7. the production-browser suite; and",
+            "8. a stopped-server/offline/reconnect verifier.",
+            "",
+            "Use `pnpm check` when you only need the TypeScript, unit, and production-build foundation layer.",
+            "",
+            "To run the parts separately:",
+            "",
+            "```powershell",
+            "pnpm typecheck",
+            "pnpm test",
+            "pnpm build",
+            "pnpm test:e2e",
+            "```",
+            "",
+            "The browser regression suite runs against the built production output. Install",
+            "its local Chromium once with `pnpm exec playwright install chromium`, then run",
+            "`pnpm check:all` for the foundation checks plus the real-browser contracts.",
+            "`pnpm check:browser` rebuilds and runs only the browser layer. The nav regression",
+            "spec specifically verifies drag/reorder in Play, order-preserving compact grid",
+            "packing on exit, and persistence after reload. The native-stability spec also",
+            "checks every animation frame for an exposed upper-left pile, enforces the",
+            "`3.5s` entrance gate, verifies warm route changes without replacement loaders,",
+            "round-trips content-magnet coordinates between wide and compact layouts within",
+            "two CSS pixels, and exercises modal keyboard containment. The routed",
+            "shell matrix directly opens every route family at desktop and mobile widths,",
+            "then verifies titles, landmarks, shell order, and overflow. It also covers the",
+            "non-sticky persistent nav behavior and filtered browse/scroll restoration",
+            "through Back and Forward. Workflow continuity tests exercise Observation →",
+            "Journal handoff, Journal save/clear, Body Cue reset, Inventory and per-Need",
+            "draft isolation, the five-stage Alexithymia present-moment check-in, and a real",
+            "download → delete → import backup recovery using only visible controls. Feed",
+            "prewarming is intercepted with an empty public response inside automated browser",
+            "checks so an optional external service cannot invalidate otherwise local tests.",
+            "",
+            "`pnpm test:e2e` runs both the shared Playwright suite and the canonical isolated outage",
+            "verifier. It replaces the old browser network-toggle smoke test. The verifier starts a production preview on port 4192, activates the",
+            "cache, stops the listener, reloads one deep route, opens another in a fresh tab,",
+            "restarts the same port, and proves a cache-miss request reaches the server.",
+            "Run only the shared suite with `pnpm test:e2e:playwright`, or only the true",
+            "outage/reconnect scenario with `pnpm test:e2e:outage`.",
+            ""
+          ]
+        },
+        {
+          "heading": "## 3. Test the actual production output",
+          "lines": [
+            "",
+            "```powershell",
+            "pnpm build",
+            "pnpm preview --host 127.0.0.1",
+            "```",
+            "",
+            "Open the preview URL Vite prints, normally `http://127.0.0.1:4173/`. The feed’s development proxy is intentionally unavailable in static preview; everything else is fully local.",
+            "",
+            "Append `?diagnostics=1` on a fresh entrance to show the local UX metrics panel. It reports app-ready time, entrance LCP, current-view CLS, maximum observed interaction duration, warm-route response time, and the public offline-cache state. Wait for **Offline cache: ready** before deliberately stopping a production preview. The values stay in the current page and are never transmitted.",
+            "",
+            "Record milestone measurements in [`ux-validation-log.md`](ux-validation-log.md), including the viewport/build context and any failed baseline that motivated a fix. Local results demonstrate regressions and improvements but do not replace production percentile measurements.",
+            ""
+          ]
+        },
+        {
+          "heading": "## 4. Recommended smoke test",
+          "lines": [
+            "",
+            "- Fresh entrance: use a clean local port, confirm the branded preparation bar is the only loading state, and confirm no magnet board visibly spreads out from the upper-left corner. With `?diagnostics=1`, confirm import time counts toward the single 3.5-second entrance budget rather than starting a second wait after the module graph loads.",
+            "- App shell: confirm the navigation magnets are the consistent first surface on every route, scroll a long page and confirm they move away with the document, and move among primary routes without a “Loading page…” replacement. Confirm the browser title changes with each route, there is exactly one `main` landmark, and non-history navigation focuses that named landmark without moving the page away from the top.",
+            "- Navigation magnets: enable play, drag magnets into a visibly different reading order, disable play, and confirm they form a tight grid while preserving that top-to-bottom/left-to-right order. Reload and confirm the ordered grid returns. Repeat once at compact width and once at wide width.",
+            "- Home: open each of the three doorways and Alexithymia support.",
+            "- Feelings: search, shuffle, toggle physics, pick up and relocate a magnet, confirm only contacted or nearby magnets react and the board settles without a global reshuffle, navigate away and back, reload, and confirm the settled location returns before opening a feeling, Body Cues, and the emotions wheel.",
+            "- Body Cues: move a region slider, confirm possible words appear with honest Feeling or Other emotion word roles, navigate away/back and reload, then confirm the exact cue returns. “Reset all cues” must remove it permanently.",
+            "- Needs: search, open a need, page/shuffle its strategies, save one to the device, and add a personal strategy. Leave an unsaved personal strategy, navigate to another need and back, and confirm each need keeps its own draft until Save or “Clear draft.”",
+            "- Faux feelings: search, open one, and follow its related feeling and need magnets.",
+            "- Observations: insert the example, load matches, toggle met/unmet language, open the full guide, and convert the observation to a journal draft.",
+            "- Inventory: confirm the saved item and need coverage, then edit/remove a strategy. Leave text in the add and edit forms, navigate away/back and reload, and confirm the exact fields and coverage filter return; “Clear draft,” Cancel, and successful Save must clear the appropriate editor state. Download/restore the full-device backup from Menu → Account & data (or Journal → Backup & restore).",
+            "- Journal: confirm the Journal nav magnet opens the full-screen entry composer directly, close it to reach History, save/edit/filter an entry, export a backup, and verify an observation draft opens automatically.",
+            "- Dialog keyboard behavior: open Menu, Observation help, and Journal. Confirm working focus moves inside, Escape closes, focus returns to the opener, and Tab/Shift+Tab cannot leave each modal surface. Customizer is intentionally non-modal and must not trap Tab.",
+            "- Warm-route resources: after the entrance gate, open Body Cues and Observations and confirm neither page renders “Loading body-cue matches…” nor “Loading guide…”. Body Cues and Feeling-page descriptive cue data are bundled local assets rather than separate startup fetches.",
+            "- Clean boot: open the browser console before a fresh entrance and confirm the preloaded Observation matcher emits no invalid-regex warnings or errors.",
+            "- Draft continuity: type unsaved text in Observations and Journal, navigate away/back, close the Journal composer, reload, and confirm the exact text returns. Save or Clear should remove the corresponding draft.",
+            "- Browse continuity: filter Feelings, Needs, and Faux Feelings, open a result, use Back, and confirm the same query and filtered magnets return for the current tab session.",
+            "- Alexithymia support: at `390 × 844`, record an optional observation, use body-only, Overall-feeling-only, and combined clue paths, and confirm match percentages remain independent. Set a Feeling's intensity to select it, return to zero to clear it, use Maybe in word options, and dismiss/Undo/Restore a word. Try multiple words, continuing without a word, a searched Faux Feeling, and an unbridged Other emotion word. Select no Need and confirm none appears; then select one Need and open its canonical strategy page. Build/edit/copy/read the statement, hand it to Journal, navigate away/back and reload, and confirm stage and selections return. Use `Start over` and confirm the cleared lane stays cleared after reload. Repeat with large text, reduced motion, keyboard-only sheet/scales, and a wide viewport; confirm no horizontal overflow and focus returns to each opener.",
+            "- Shared feed in `pnpm dev`: pull public strategies and save one locally; confirm the Inventory count changes even if the best-effort live add-count update is unavailable. With a restored production session, confirm the following feed unlocks.",
+            "- Account & data: confirm Bluesky handle validation is active, Profile actions remain unavailable while signed out, and backup/restore stays fully local. Complete OAuth redirect/profile-cookie acceptance on `https://allneeds.app`; the registered client intentionally returns localhost/GitHub preview sign-ins to the official origin.",
+            "- Customizer: change colors/roundness, reload, and confirm the choices persist.",
+            "- Responsive checks: repeat every primary route around 390 × 844 and 1280 × 900; move a magnet in each size and confirm switching sizes does not overwrite the other arrangement. On mobile, confirm Customizer appears only in navigation, the Observation editor and results precede secondary guidance, and Feed filters/Pull appear before optional sign-in guidance. On desktop, confirm all enabled resting navigation magnets form tight rows while preserving the user's reading order.",
+            "- Browser history: scroll a long browse page, open a visible result without first scrolling, use Back, and confirm the exact working position returns; deliberate forward navigation should still begin at the top.",
+            "- Production outage/reconnect: `pnpm test:e2e:outage` automates the stopped-listener reload, fresh cached deep link, same-port restart, and cache-miss reconnect. For a milestone manual check, repeat it in the target browser with `?diagnostics=1`. `/allneeds-api` responses must never enter the app-shell cache.",
+            "- Product fonts: in browser network/application tooling, confirm Atkinson Hyperlegible and Manrope load from the local production origin with no request to `fonts.googleapis.com` or `fonts.gstatic.com`.",
+            "- Local metrics: open `/?diagnostics=1`, record the entrance values, follow a primary nav magnet, and confirm the Last route value updates while entrance LCP remains unchanged.",
+            ""
+          ]
+        },
+        {
+          "heading": "## 5. Run a focused current check",
+          "lines": [
+            "",
+            "Build once, then select the relevant current suite:",
+            "",
+            "```powershell",
+            "pnpm build",
+            "pnpm exec playwright test tests/e2e/check-in-inline-intensity.spec.ts",
+            "pnpm exec playwright test tests/e2e/route-shell.spec.ts",
+            "```",
+            "",
+            "See [test maintenance](test-maintenance.md) before removing or consolidating coverage. Keep tests of current user behavior and persistence even when their fixtures include older saved data.",
+            ""
+          ]
+        },
+        {
+          "heading": "## 6. Reset local test data",
+          "lines": [
+            "",
+            "The safest reset is browser DevTools → Application → Local Storage → the local Vite origin → Clear. This removes only data stored for that local port.",
+            "",
+            "The main V2 keys are:",
+            "",
+            "- `allneeds.v2.inventory`",
+            "- `allneeds.v2.journal`",
+            "- `allneeds.v2.journal.draft`",
+            "- `allneeds.v2.observation.draft`",
+            "- `allneeds.v2.body-cues.draft`",
+            "- `allneeds.v2.inventory.draft`",
+            "- `allneeds.v2.alexithymia.draft`",
+            "- `allneeds.v2.need-strategy.draft:<need-slug>`",
+            "- `nvcApp.theme`",
+            "- `magnetPositions:*`",
+            "",
+            "Export a backup from Menu → Account & data or Journal → Backup & restore before clearing anything you want to keep.",
+            ""
+          ]
+        }
+      ]
+    },
+    "docs/need-function-lenses.md": {
+      "sections": [
+        {
+          "heading": "# Need Function Lenses",
+          "lines": [
+            "",
+            "> Status: standing editorial and implementation rule.",
+            ">",
+            "> Established during the Understanding audit on 2026-08-26.",
+            ""
+          ]
+        },
+        {
+          "heading": "## Purpose",
+          "lines": [
+            "",
+            "Some everyday Need labels can reasonably gather more than one related psychological or behavioral function under one human-readable concept. When forcing those functions into one undifferentiated explanation would blur meaningful distinctions or stretch evidence beyond what it actually supports, allneeds may use optional **function lenses** within a single Need page.",
+            "",
+            "A function lens is not a second Need and is not a formal scientific definition. It is a reader-facing way to show that the same broad Need can arise through distinguishable functions or motivational pathways.",
+            "",
+            "The goal is recognition and evidence precision, not taxonomy for its own sake.",
+            ""
+          ]
+        },
+        {
+          "heading": "## Qualification rule",
+          "lines": [
+            "",
+            "A Need should receive function lenses only when **all three** conditions are met:",
+            "",
+            "1. **Distinct lived function:** the proposed functions are meaningfully distinguishable in ordinary experience, not merely different wording for the same thing.",
+            "2. **Distinct evidence:** scholarship supports treating the functions separately enough that combining them would obscure source-to-claim fit, important limitations, or genuine theoretical distinctions.",
+            "3. **Recognition value:** showing the distinction helps a reader recognize, communicate, or tend the Need differently.",
+            "",
+            "If any one of these conditions is missing, keep one unified Need explanation.",
+            "",
+            "Do not add lenses merely because a concept can be subdivided academically. Prefer the simpler page when the distinction does not materially help the reader.",
+            ""
+          ]
+        },
+        {
+          "heading": "## Editorial rules",
+          "lines": [
+            "",
+            "- Keep one canonical Need title and one unified short/main description.",
+            "- Introduce lenses as ways the Need **can function**, **can involve**, or **can show up**, not as competing formal definitions.",
+            "- Avoid labels such as `Definition 1` and `Definition 2` unless unusually strong scholarship establishes actual technical definitions and the user explicitly approves that framing.",
+            "- Each lens should have a short, plain-language title and a concise recognition-oriented summary.",
+            "- A brief first-person recognition cue may be used when helpful, for example `I want to understand this` versus `I want us to understand each other`. Such cues are editorial recognition aids, not empirical quotations or diagnostic criteria.",
+            "- Each lens may have its own expanded narrative and citation set when that improves source-to-claim fit.",
+            "- Sources should live with the lens they actually support. Do not duplicate a source across lenses merely to make both sets look substantial.",
+            "- Overall Need-level sources may remain only when they genuinely span the umbrella concept rather than one particular lens.",
+            "- Keep theory, association, causal evidence, clinical guidance, and editorial interpretation distinguished exactly as required by `docs/content-evidence-review.md`.",
+            "- Function lenses do not authorize stronger claims about universality, innateness, adaptation, or the existence of a scientifically established discrete Need.",
+            ""
+          ]
+        },
+        {
+          "heading": "## Strategy relationship",
+          "lines": [
+            "",
+            "Strategies continue to belong to the canonical Need unless a future approved product decision introduces lens-specific strategy metadata.",
+            "",
+            "During an audit, reviewers should still ask which functional pathway a strategy addresses. A healthy deck should ideally cover meaningfully different useful pathways rather than clustering around only one lens, but no filler should be added to create artificial symmetry.",
+            "",
+            "Protected user strategies remain governed by `src/data/userStrategies.json` and the protected-user-content rules. A lens does not authorize changing a user strategy's wording, provenance, or Need associations.",
+            ""
+          ]
+        },
+        {
+          "heading": "## Canonical data and rendering rule",
+          "lines": [
+            "",
+            "Function lenses must follow the repository's ownership rule:",
+            "",
+            "> One canonical source -> one deterministic compiler/owner -> the final production asset.",
+            "",
+            "When implemented, lens content belongs in the canonical editorial Need data, not in page-specific conditionals, runtime repair logic, or a second patch layer.",
+            "",
+            "The runtime Need model may expose an optional lens collection. The existing single-summary/single-evidence behavior must remain the default for Needs without lenses.",
+            "",
+            "The Need page must render lenses generically from data. Do not implement slug-specific presentation such as `if need.slug === 'understanding'`.",
+            "",
+            "The implementation should remain backward-compatible with Needs that have no lenses and should not force existing audited Needs into the new structure.",
+            ""
+          ]
+        },
+        {
+          "heading": "## Presentation rule",
+          "lines": [
+            "",
+            "When lenses are present, both should remain readily visible so the feature actually teaches the distinction. Do not default to a tab design that hides one function behind the other.",
+            "",
+            "Preferred presentation is a compact `This need can involve` or equivalent section with stacked cards on narrow screens and an appropriate side-by-side treatment on wider screens when readable. Each lens can expose its own Details and citations without turning the page into separate mini-pages.",
+            "",
+            "Reuse the existing Need-page visual language and Customizer-owned theme roles. Do not create fixed lens colors or an Understanding-specific visual system.",
+            ""
+          ]
+        },
+        {
+          "heading": "## Approval and audit boundary",
+          "lines": [
+            "",
+            "Function lenses are part of the complete Need content package and require explicit user approval before production implementation.",
+            "",
+            "A complete package for a lensed Need must include:",
+            "",
+            "- the unified short/main description;",
+            "- each lens title and recognition summary;",
+            "- each lens expanded narrative, when used;",
+            "- each lens citation set and internal source-role/limitation notes;",
+            "- any overall Need-level evidence retained outside the lenses;",
+            "- the full strategy audit and provenance decisions;",
+            "- intended implementation scope.",
+            "",
+            "Adding, removing, renaming, or materially reframing a lens after approval reopens that Need's content review.",
+            "",
+            "Do not retrofit lenses onto Connection, Support, Safety, or another already audited Need solely because the feature exists. Reconsider an existing Need only through a new review cycle when the qualification rule independently warrants it.",
+            ""
+          ]
+        },
+        {
+          "heading": "## First approved use: Understanding",
+          "lines": [
+            "",
+            "Understanding was approved on 2026-08-26 as the first production use of function lenses. Its two lenses are **Making sense** and **Understanding between people**. The complete approved content, evidence, strategy decisions, limitations, and implementation boundary are recorded in `docs/understanding-content-audit.md`.",
+            "",
+            "Understanding establishes the implementation pattern, not an instruction to retrofit other Needs. Future lenses must independently satisfy the qualification rule and complete-package approval gate.",
+            ""
+          ]
+        }
+      ]
+    },
+    "docs/observation-inference-v2.md": {
+      "sections": [
+        {
+          "heading": "# Observation Inference 2.1: retrieval-first staging revision",
+          "lines": [
+            "",
+            "Status: staging implementation for live product review on `site-test`. The stored model metadata remains `2.1.0` while this retrieval-first behavior is being evaluated. If the behavior is accepted for promotion, bump the model version as part of finalization rather than treating the staging experiment as already settled.",
+            ""
+          ]
+        },
+        {
+          "heading": "## Product job",
+          "lines": [
+            "",
+            "Observation is a local vocabulary exploration aid. It is not a language model, diagnostic system, clinical inference engine, or probability estimator. Observation text stays in the browser.",
+            "",
+            "The page should help a person who knows what happened but may not yet have Feeling or Need words. It should therefore prefer a useful place to start over an empty result screen.",
+            "",
+            "For ordinary nonblank language input, Explore returns up to four Feelings and up to four Needs and is designed to fill all four positions. Blank input and input without ordinary language, such as emoji alone, may remain empty.",
+            "",
+            "All returned words are possibilities to consider. The person remains the authority on what fits.",
+            ""
+          ]
+        },
+        {
+          "heading": "## Retrieval-first pipeline",
+          "lines": [
+            "",
+            "The ranking pipeline is intentionally layered:",
+            "",
+            "1. **Direct self-report.** Canonical Feelings and Needs the person affirmatively names for themselves rank highest.",
+            "2. **Specific authored relationships.** Faux Feeling relationships, reusable observable event families, and migrated authored Observation cues contribute stronger related evidence.",
+            "3. **Deterministic keyword retrieval.** The observation is treated as a search query over canonical Need-centered documents. Keyword retrieval contributes broader candidate Needs.",
+            "4. **Need-to-Feeling projection.** Candidate Needs supply canonical Feeling relationships for the selected `Unmet` or `Met` view.",
+            "5. **Catalog-derived starter completion.** When stronger layers do not fill the result set, broad starter Needs and Feelings derived from the canonical catalogs fill remaining exploration positions.",
+            "",
+            "The specific event grammar is therefore a ranking boost, not permission for the page to return anything at all.",
+            ""
+          ]
+        },
+        {
+          "heading": "## Search documents",
+          "lines": [
+            "",
+            "`src/domain/observationInference/retrieve.ts` builds one deterministic search document per canonical Need from existing owned material:",
+            "",
+            "- Need title and slug;",
+            "- Need summary and category;",
+            "- titles of canonically linked Faux Feelings;",
+            "- titles, summaries, and body-signal wording of canonically linked Feelings;",
+            "- existing authored Observation cue identifiers/examples associated with the Need;",
+            "- existing reusable event-family identifiers, labels, and explanations associated with the Need.",
+            "",
+            "The retrieval layer does not author a second Feeling-to-Need taxonomy. It indexes relationships and content already owned by the canonical catalogs and Observation source.",
+            "",
+            "Search uses normalized tokens, a small deterministic stemming layer, stopword filtering for ranking, field weights, and inverse document frequency. A rare term in a Need title or Faux Feeling relationship can therefore contribute more than a common term occurring across many Need documents.",
+            "",
+            "Stopwords affect ranking but do not control whether exploration is available. If the input contains ordinary language but yields no useful keyword hit, the starter layer still provides vocabulary.",
+            ""
+          ]
+        },
+        {
+          "heading": "## Starter completion",
+          "lines": [
+            "",
+            "Starter completion is explicit and lowest-confidence. It does not masquerade as a keyword match.",
+            "",
+            "There is no hand-authored `explorationPools` dataset. Starter Needs are derived deterministically from the canonical Need graph using relationship breadth and category diversity. Starter Feelings are derived from the canonical Feeling graph, filtered by the selected Met/Unmet lens and ranked by relationship breadth.",
+            "",
+            "This preserves the ownership boundary:",
+            "",
+            "> canonical catalogs + canonical Observation relationships → deterministic retrieval/ranking → exploration result",
+            "",
+            "The starter layer exists to guarantee a useful browsing doorway, not to claim that an arbitrary situation implies those Needs.",
+            ""
+          ]
+        },
+        {
+          "heading": "## Evidence tiers",
+          "lines": [
+            "",
+            "The runtime has four tiers:",
+            "",
+            "- `direct`: the person directly named a canonical Feeling or Need for themselves;",
+            "- `related`: a strong canonical relationship or specific authored event/cue supports the candidate;",
+            "- `broad`: keyword retrieval or a broader relationship supports the candidate;",
+            "- `exploratory`: a catalog-derived starting point fills an otherwise empty exploration position.",
+            "",
+            "`direct` remains narrowly protected. Event-family and migrated cue evidence can never become direct self-report. Keyword retrieval and starter completion can never become direct self-report.",
+            "",
+            "`Why these?` must describe these distinctions honestly. It may say that some results are broader starting points. It must not imply that the app determined the person's internal state.",
+            ""
+          ]
+        },
+        {
+          "heading": "## Met and Unmet",
+          "lines": [
+            "",
+            "Needs are the stable center of the Met/Unmet interaction.",
+            "",
+            "A Need can matter whether it is being tended well or poorly. Changing the mode does not make the Need valid or invalid and should not require the engine to re-understand the English sentence from scratch.",
+            "",
+            "After Need candidates are ranked, canonical Feeling relationships for those Needs are projected through the selected lens:",
+            "",
+            "- `Unmet` permits Feelings whose canonical satisfaction metadata is `unmet` or `both`;",
+            "- `Met` permits Feelings whose canonical satisfaction metadata is `met` or `both`.",
+            "",
+            "A directly self-reported Feeling remains visible even when its canonical satisfaction metadata differs from the selected lens, because the user's own wording outranks the derived lens.",
+            "",
+            "Starter Feelings are also mode-filtered, so both Met and Unmet can remain useful even when the original event-family mapping only authored one side.",
+            ""
+          ]
+        },
+        {
+          "heading": "## Direct-self-report boundary",
+          "lines": [
+            "",
+            "A canonical Feeling or Need becomes direct only as the whole input or inside an affirmative first-person frame such as `I feel anxious` or `I need rest`.",
+            "",
+            "Existing safeguards remain:",
+            "",
+            "- quoted Feeling language is not the user's direct self-report;",
+            "- another person's Feeling or Need cannot become direct merely because an earlier `I feel` or `I need` appears in the same sentence;",
+            "- reported questions and attributions such as `She asked if I am angry` do not become direct;",
+            "- negated nested self-attributions such as `I don't think I am angry` do not become direct;",
+            "- Faux Feeling relationship inference requires the Faux Feeling to belong to the user's own experience frame.",
+            "",
+            "Quoted and third-person wording may still contribute to broad keyword retrieval because retrieval is explicitly a vocabulary search, not a claim of direct ownership.",
+            ""
+          ]
+        },
+        {
+          "heading": "## Observable event families",
+          "lines": [
+            "",
+            "The six existing event families remain:",
+            "",
+            "1. personal evaluation directed toward the user;",
+            "2. dismissal or minimization of experience;",
+            "3. interruption while speaking;",
+            "4. social exclusion or omission;",
+            "5. a decision made under constrained time or choice;",
+            "6. a change after a prior agreement.",
+            "",
+            "They provide stronger `related` evidence when their bounded grammar matches. They no longer determine whether the page is allowed to return vocabulary.",
+            "",
+            "Quote safeguards remain intact. For example, `They said “you are stupid” to me` may match the directed-evaluation family, while `They said “the computer is stupid” to me` must not be treated as a personal evaluation of the user. Both inputs may still receive broader exploratory vocabulary from the retrieval pipeline.",
+            ""
+          ]
+        },
+        {
+          "heading": "## Quick Check",
+          "lines": [
+            "",
+            "Quick Check remains independent from psychological ranking. It reports whether the writing contains time, context/people, sensory detail, and an optional count/quote.",
+            "",
+            "Formula evidence never becomes direct, related, broad, or exploratory psychological evidence merely because Quick Check recognized it. A concrete observation can receive exploration vocabulary through retrieval/starter completion without Quick Check itself causing a particular Need.",
+            ""
+          ]
+        },
+        {
+          "heading": "## Page behavior",
+          "lines": [
+            "",
+            "The primary journey remains:",
+            "",
+            "`write → Explore Feelings & Needs → review possibilities → revise or continue`",
+            "",
+            "For ordinary language, the normal Explore state is a result state rather than a dead-end no-match state.",
+            "",
+            "The page retains:",
+            "",
+            "- `Revise observation`, which preserves text and returns focus to the editor;",
+            "- `Clear observation`, which is the destructive action;",
+            "- `Unmet | Met`, which changes derived Feeling possibilities while retaining Need exploration;",
+            "- `Why these?`, now subtitled `How these were chosen` because some candidates may be broader search or starter results rather than a literal highlighted substring;",
+            "- recognized catalog terms and the single-surface highlight editor;",
+            "- Quick Check, the example sentence, Observation Recipe, and Journal handoff.",
+            "",
+            "The old zero-result component remains only as a defensive UI fallback for input that produces no exploration at all. Ordinary language is not expected to reach it under the retrieval-first contract.",
+            ""
+          ]
+        },
+        {
+          "heading": "## Single-surface highlighting",
+          "lines": [
+            "",
+            "The editor remains one plain-text `contenteditable` surface. CSS Custom Highlight paints ranges on that same text. Do not reintroduce a mirrored overlay or a second textarea detector.",
+            "",
+            "Retrieval does not need to create fake highlight ranges. Inline highlights continue to represent actual recognized terms, formula ranges, guidance ranges, cue ranges, and event-family evidence. Broader retrieval/starter provenance belongs in result metadata and `Why these?`, not as invented text spans.",
+            ""
+          ]
+        },
+        {
+          "heading": "## Canonical ownership and Bedrock",
+          "lines": [
+            "",
+            "The existing canonical Observation source remains `src/data/observationInference/source.json`, validated by `source.schema.json` and compiled by `scripts/compile-observation-inference.mjs` into `src/data/generated/observationInference.ts`.",
+            "",
+            "The canonical entity catalogs remain the owners of Feelings, Needs, Faux Feelings, and their relationships. Retrieval reads those canonical runtime entities and the generated Observation relationship index. It does not maintain a second hand-authored search taxonomy.",
+            "",
+            "`explorationPools` remain retired and must not be restored. Guaranteed exploration is derived deterministically from the canonical catalog graph rather than stored as another fallback content source.",
+            "",
+            "The current staging implementation builds the small search-document index once at module initialization. If profiling shows that this work is material on cold start, move the deterministic projection into the existing Observation compiler rather than creating a runtime cache/repair layer.",
+            ""
+          ]
+        },
+        {
+          "heading": "## Verification contract",
+          "lines": [
+            "",
+            "Regression coverage should enforce behavior rather than depend on one privileged corpus of example sentences.",
+            "",
+            "Required invariants include:",
+            "",
+            "- blank or non-language-only input may return no suggestions;",
+            "- ordinary language input returns four Needs and four Feelings under the current staging contract;",
+            "- a combinatorial set of independently assembled subjects/actions/contexts also receives four-by-four exploration;",
+            "- direct self-report remains highest priority;",
+            "- event families and migrated cues remain non-direct;",
+            "- keyword retrieval and starter completion remain non-direct;",
+            "- Met and Unmet both remain populated and derive Feelings from surviving Need candidates;",
+            "- quoted, negated, attributed, third-person, identity, and Faux Feeling ownership safeguards remain intact;",
+            "- object-directed negative language does not become a personal-evaluation event merely because retrieval still returns broader vocabulary;",
+            "- repeated analysis of the same input remains deterministic;",
+            "- Quick Check does not become psychological evidence;",
+            "- no network or language-model dependency is introduced;",
+            "- retired public Observation assets and legacy loaders remain retired;",
+            "- single-surface editing/highlighting and desktop/mobile layout contracts remain intact.",
+            "",
+            "Fresh batches of natural-language examples are quality audits for ranking. They are not the mechanism guaranteeing nonempty results. The guarantee comes from the retrieval/starter pipeline itself.",
+            ""
+          ]
+        }
+      ]
+    },
+    "docs/observation-research-current-decisions.md": {
+      "sections": [
+        {
+          "heading": "# Observation research: current source decisions",
+          "lines": [
+            "",
+            "Updated: 2026-10-14. Research review began on `site-test`; the user subsequently authorized the main-based production release. **The corrected 18-source core package is APPROVED for educational implementation through delegated editorial review.** The other 34 records retain pending inclusion decisions. See the [approval record](./observation-research-editorial-approval-2026-10-14.md) for the exact claims, review basis and limits.",
+            "",
+            "This is the current navigation and decision record. It preserves the latest 48-source recommendations and adds four sources already present in the preview but previously outside that audit. Earlier source cards remain historical assessments; their different counts and recommendations are not the current register.",
+            "",
+            "Implementation status: the [exact approved guide is validated for site-test review](./observation-research-implementation-2026-10-14.md) through [PR #183](https://github.com/natanai/allneeds/pull/183). Foundation checks pass, including 330 tests; all six scoped Chromium cases pass, covering topics, references, focus and enlarged-text containment. This does not alter the 18 core approvals or authorize production deployment.",
+            "",
+            "Release update, 2026-10-14: the user authorized preparation against current `main`, completion checks, merge, and live deployment for phone review. [PR #190](https://github.com/natanai/allneeds/pull/190) preserves main's newer workflows and integrates only the approved guide and its records. The [implementation record](./observation-research-implementation-2026-10-14.md) records 366 passing unit tests, browser sweep and fixture corrections, final repeated handoff and offline/reconnect checks, and visual review. This release authorization leaves the approved educational wording and source-to-claim decisions unchanged.",
+            ""
+          ]
+        },
+        {
+          "heading": "## What a recommendation means",
+          "lines": [
+            "",
+            "- **RETAIN:** eligible for a narrow proposed research role, not a judgment that every claim is checked or that a study validates allneeds.",
+            "- **HOLD:** no public claim proposed until the missing methods, numerical results or other stated problems are resolved.",
+            "- **EXCLUDE:** unsuitable for this guide's current claims; preserve its identity and previous appraisal in the research archive.",
+            "",
+            "Totals: **52 unique records; 34 RETAIN, 4 HOLD, 14 EXCLUDE.** The 34 retained records comprise 18 approved core citation uses and 16 optional research candidates. Records and review counts must not be presented as independent trials; syntheses can overlap. These totals are editorial recommendations, not an evidence-certainty score. The inclusion-decision column separately records the delegated approval of 18 specific source-to-claim uses.",
+            ""
+          ]
+        },
+        {
+          "heading": "## Review and approved package",
+          "lines": [
+            "",
+            "- [Round 6 continuation and source-to-claim map](./observation-research-round6-2026-10-14.md).",
+            "- [Approved short copy, expanded guide and 18 references](./observation-research-guide-proposal-2026-10-14.md).",
+            "- [Delegated source-and-copy approval and claim-by-claim review](./observation-research-editorial-approval-2026-10-14.md).",
+            "- [Latest detailed 48-source adjudication](./observation-candidate-source-academic-adjudication-2026-10-13.md).",
+            "- [Round 5 full appraisal of ten former holds](./observation-held-sources-critical-appraisal-round5-2026-10-13.md).",
+            "",
+            "`APPROVED_CORE` permits only the source use and wording in the corrected package. It does not approve every claim in a paper or validate the app. Optional sources have no unreviewed public claim silently attached. Claims requiring full statistical or original-language scrutiny remain subject to that scrutiny even when the paper is retained as background. The approval record distinguishes full-text and abstract-based checks; no independent full rereading of all 52 papers is claimed.",
+            "",
+            "The displayed links below are publisher, original journal, official-resource or scholarly host destinations, without DOI redirects or tracking parameters. M05 now uses its independently verified Cambridge article landing page, replacing the provisional PubMed display link. Some inherited publisher links remain access-restricted or require a final ordinary-browser reachability check.",
+            ""
+          ]
+        },
+        {
+          "heading": "## Source register",
+          "lines": [
+            "",
+            "| ID | Source | Editorial recommendation | Current role | Inclusion decision |",
+            "| --- | --- | --- | --- | --- |",
+            "| N01 | [Adriani et al., 2024 — NVC in healthcare scoping review](https://link.springer.com/article/10.1186/s12913-024-10753-2) | RETAIN | Approved core [5]; Direct NVC: evidence state | APPROVED_CORE |",
+            "| N02 | [Epinat-Duclos et al., 2021 — French medical students](https://www.ijme.net/archive/12/training-empathy-in-medical-students/) | RETAIN | Approved core [6]; Direct NVC: education outcomes | APPROVED_CORE |",
+            "| N03 | [Foncelle et al., 2026 — NVC expertise vs beginners](https://journals.sagepub.com/doi/10.1177/00221678251412476) | HOLD | Research hold; no draft claim | PENDING |",
+            "| N04 | [Cheung et al., 2023 — pilot NVC behavior scale](https://journals.sagepub.com/doi/10.1177/10497315221128595) | RETAIN | Optional research; Research methods only: NVC measurement | PENDING |",
+            "| N05 | [Fung et al., 2025 — cross-cultural NVC scale](https://journals.sagepub.com/doi/10.1177/10497315231221969) | RETAIN | Optional research; Research methods only: NVC measurement | PENDING |",
+            "| N06 | [Wacker & Dziobek, 2018 — workplace NVC training](https://psycnet.apa.org/doiLanding?doi=10.1037%2Focp0000058) | RETAIN | Optional research; Direct NVC: workplace communication | PENDING |",
+            "| N07 | [Museux et al., 2016 — interprofessional teams](https://www.tandfonline.com/doi/full/10.1080/00981389.2016.1164270) | EXCLUDE | Archive; no draft claim | PENDING |",
+            "| N08 | [Kim & Kim, 2022 — anger in psychiatric inpatients](https://www.sciencedirect.com/science/article/abs/pii/S0883941722000772) | HOLD | Research hold; no draft claim | PENDING |",
+            "| N09 | [Yang & Kim, 2021 — alcohol inpatient training](https://onlinelibrary.wiley.com/doi/full/10.1111/ppc.12673) | HOLD | Research hold; no draft claim | PENDING |",
+            "| N10 | [Nosek & Durán, 2017 — Latino community NVC](https://repository.usfca.edu/nursing_fac/120/) | EXCLUDE | Archive; no draft claim | PENDING |",
+            "| N11 | [Sung & Kweon, 2022 — nursing empathy training pilot](https://www.mdpi.com/2039-4403/12/4/80) | RETAIN | Optional research; Direct NVC: training outcomes | PENDING |",
+            "| N12 | [Zandkarimi et al., 2019 — Iranian adolescents](https://link.springer.com/article/10.1007/s10560-018-0584-y) | HOLD | Research hold; no draft claim | PENDING |",
+            "| N13 | [Yang & Kim, 2016: Korean integrative NVC review](https://kiss.kstudy.com/Detail/Ar?key=3429800) | RETAIN | Optional research; Direct NVC: evidence map with language coverage | PENDING |",
+            "| N14 | [Nosek, Gifford & Kober, 2014 — nursing single-arm study](https://www.sciedu.ca/journal/index.php/jnep/article/view/4222/0) | EXCLUDE | Archive; no draft claim | PENDING |",
+            "| N15 | [Jiang et al., 2026 — controlled medical education trial](https://link.springer.com/article/10.1186/s12909-026-09621-w) | RETAIN | Optional research; Direct NVC: newest educational trial | PENDING |",
+            "| M01 | [Nock & Kurtz, 2005 — school behavioral observation](https://www.sciencedirect.com/science/article/pii/S1077722905800586) | RETAIN | Approved core [1]; Observation methods | APPROVED_CORE |",
+            "| M02 | [Fiedler, Semin & Bolten, 1989 — linguistic abstraction](https://onlinelibrary.wiley.com/doi/10.1002/ejsp.2420190403) | RETAIN | Approved core [9]; Language, communication and interpretation | APPROVED_CORE |",
+            "| M03 | [Taylor et al., 2019 — word concreteness and memory](https://link.springer.com/article/10.3758/s13421-018-0857-x) | EXCLUDE | Archive; no draft claim | PENDING |",
+            "| M04 | [Watkins et al., 2009 — concreteness training for dysphoria](https://psycnet.apa.org/doiLanding?doi=10.1037%2Fa0013642) | RETAIN | Optional research; Language: auxiliary process-oriented evidence | PENDING |",
+            "| M05 | [Watkins et al., 2012: guided concreteness training trial](https://www.cambridge.org/core/journals/psychological-medicine/article/guided-selfhelp-concreteness-training-as-an-intervention-for-major-depression-in-primary-care-a-phase-ii-randomized-controlled-trial/571A1B5745948C25280FDB600DF58A01) | RETAIN | Approved core [2]; Language: what concreteness training can/cannot establish | APPROVED_CORE |",
+            "| M06 | [Lieberman et al., 2007 — affect labels and neural activity](https://sanlab.psych.ucla.edu/wp-content/uploads/sites/31/2015/05/Lieberman_AL-2007.pdf) | RETAIN | Optional research; Feelings and affect labeling | PENDING |",
+            "| M07 | [Torre & Lieberman, 2018 — affect-labeling review](https://journals.sagepub.com/doi/10.1177/1754073917742706) | RETAIN | Optional research; Feelings and affect labeling | PENDING |",
+            "| M08 | [Kircanski et al., 2012 — affect labels during spider exposure](https://journals.sagepub.com/doi/10.1177/0956797612443830) | RETAIN | Approved core [3]; Feelings: physiological vs subjective outcomes | APPROVED_CORE |",
+            "| M09 | [Rogers, Howieson & Neame, 2018 — I-language/conflict](https://peerj.com/articles/4831/) | RETAIN | Approved core [15]; Communication and interpretation | APPROVED_CORE |",
+            "| M10 | [Fausey & Boroditsky, 2010 — grammatical agency/blame](https://link.springer.com/article/10.3758/PBR.17.5.644) | RETAIN | Approved core [11]; Language and attribution | APPROVED_CORE |",
+            "| M11 | [Sanford, 2006 — couples' appraisals and interaction](https://psycnet.apa.org/doiLanding?doi=10.1037%2F0893-3200.20.2.256) | RETAIN | Approved core [16]; Communication: interpretive processes | APPROVED_CORE |",
+            "| M12 | [Alderson-Day & Fernyhough, 2015 — inner speech review](https://psycnet.apa.org/doiLanding?doi=10.1037%2Fbul0000021) | EXCLUDE | Archive; no draft claim | PENDING |",
+            "| M13 | [Essig et al., 2023 — observer agreement and fidelity](https://onlinelibrary.wiley.com/doi/10.1002/jaba.961) | RETAIN | Approved core [8]; Measurement and reliability: method-specific footnote | APPROVED_CORE |",
+            "| M14 | [Padilla et al., 2023 — ABA validity systematic review](https://journals.sagepub.com/doi/10.1177/01454455221098151) | EXCLUDE | Archive; no draft claim | PENDING |",
+            "| M15 | [Brassil et al., 2024 — eyewitness misinformation review](https://link.springer.com/article/10.3758/s13423-024-02512-5) | EXCLUDE | Archive; no draft claim | PENDING |",
+            "| M16 | [Vansteenkiste, Ryan & Soenens, 2020 — psychological need theory](https://link.springer.com/article/10.1007/s11031-019-09818-1) | RETAIN | Approved core [17]; Needs: conceptual comparison | APPROVED_CORE |",
+            "| M17 | [Tang, Wang & Guerrien, 2020 — SDT and older adult wellbeing](https://onlinelibrary.wiley.com/doi/10.1002/pchj.293) | EXCLUDE | Archive; no draft claim | PENDING |",
+            "| C01 | [Nook, Satpute & Ochsner, 2021 — naming interferes with regulation](https://link.springer.com/article/10.1007/s42761-021-00036-y) | RETAIN | Approved core [4]; Feelings: essential contradictory experiment | APPROVED_CORE |",
+            "| C02 | [Ariely et al., 2026 — replicated affect labeling/reappraisal interaction](https://link.springer.com/article/10.1007/s42761-026-00362-z) | RETAIN | Approved core [14]; Feelings: sequence interaction and null delayed findings | APPROVED_CORE |",
+            "| C03 | [Jang, Hwang & Shin, 2026 — affect-labeling systematic review](https://www.accesson.kr/healthpsy/v.31/4/1147/59715) | RETAIN | Optional research; Feelings: cross-literature synthesis | PENDING |",
+            "| C04 | [Frattaroli, 2006 — expressive disclosure meta-analysis](https://psycnet.apa.org/doiLanding?doi=10.1037%2F0033-2909.132.6.823) | RETAIN | Approved core [12]; Journal: evidence for expressive disclosure | APPROVED_CORE |",
+            "| C05 | [Meads & Nouwen, 2005 — disclosure meta-analysis](https://www.cambridge.org/core/journals/international-journal-of-technology-assessment-in-health-care/article/abs/does-emotional-disclosure-have-any-effects-a-systematic-review-of-the-literature-with-metaanalyses/BFF4DC16E4F96A94DCD8D4B7ED15F7B6) | RETAIN | Approved core [13]; Journal: necessary opposing synthesis | APPROVED_CORE |",
+            "| C06 | [Ntoumanis et al., 2021 — SDT health intervention meta-analysis](https://www.tandfonline.com/doi/10.1080/17437199.2020.1718529) | RETAIN | Optional research; Needs: supportive contexts and motivation | PENDING |",
+            "| C07 | [Sheeran et al., 2020 — SDT randomized trial synthesis](https://psycnet.apa.org/doiLanding?doi=10.1037%2Fccp0000501) | RETAIN | Optional research; Needs: independent trial-focused context | PENDING |",
+            "| C08 | [Gollwitzer & Sheeran, 2006 — if-then action planning](https://www.sciencedirect.com/science/article/pii/S0065260106380021) | RETAIN | Approved core [18]; Strategies: concrete action planning | APPROVED_CORE |",
+            "| C09 | [Kim et al., 2017 — concrete frames and causal attribution](https://link.springer.com/article/10.1186/s41235-017-0056-5) | RETAIN | Approved core [10]; Observation/communication: counterintuitive framing findings | APPROVED_CORE |",
+            "| C10 | [Moscatelli et al., 2019 — concrete criticism from outsiders](https://journals.sagepub.com/doi/10.1177/0261927X19864686) | EXCLUDE | Archive; no draft claim | PENDING |",
+            "| C11 | [Dunning et al., 2025 — granularity in adolescents](https://onlinelibrary.wiley.com/doi/10.1002/jad.70028) | RETAIN | Optional research; Feelings: differentiated vocabulary and cautions | PENDING |",
+            "| C12 | [Ozomaro et al., 2025 — granularity and psychopathology](https://www.sciencedirect.com/science/article/pii/S0022395625004881) | RETAIN | Optional research; Feelings: broader association literature | PENDING |",
+            "| C13 | [Whiting & Nook — emotion differentiation regulation review preprint](https://lemolab.princeton.edu/publications/systematic-review-research-emotion-differentiation-and-emotion-regulation) | EXCLUDE | Archive; no draft claim | PENDING |",
+            "| C14 | [Gross, 2015 — emotion regulation framework](https://www.tandfonline.com/doi/abs/10.1080/1047840X.2014.940781) | RETAIN | Optional research; Feelings: conceptual distinction only | PENDING |",
+            "| X01 | [Wolfe et al., 2025 — needs-conscious AI communication design](https://arxiv.org/abs/2508.11149) | EXCLUDE | Archive; no draft claim | PENDING |",
+            "| X02 | [Chan et al., 2026 — SpeakSoftly NVC and LLM support](https://arxiv.org/abs/2604.05382) | EXCLUDE | Archive; no draft claim | PENDING |",
+            "| P01 | [Chen et al., 2012: attribution and aggression associations](https://onlinelibrary.wiley.com/doi/abs/10.1002/ab.21407) | EXCLUDE | Archive; no draft claim | PENDING |",
+            "| P02 | [IRIS Center: Descriptive Assessments](https://iris.peabody.vanderbilt.edu/module/fba-elem/cresource/q2/p06/) | RETAIN | Approved core [7]; ABC recording only | APPROVED_CORE |",
+            "| P03 | [Koole et al., 2019: SDT and PSI integrative review](https://onlinelibrary.wiley.com/doi/full/10.1111/jopy.12380) | RETAIN | Optional theory background; M16 selected for core | PENDING |",
+            "| P04 | [Office of the Surgeon General, 2023: social connection advisory](https://www.hhs.gov/sites/default/files/surgeon-general-social-connection-advisory.pdf) | EXCLUDE | Archive; possible separately authorized Connection review | PENDING |",
+            ""
+          ]
+        },
+        {
+          "heading": "## Remaining access and review limits",
+          "lines": [
+            "",
+            "N03, N08, N09 and N12 remain held. Full methods and effect tables would allow more precise appraisal; the N08 reported-total versus arm-size discrepancy must be resolved. Full text does not convert a cross-sectional comparison into a causal experiment. The approved core package does not rely on these held sources; no purchase is required to implement it.",
+            "",
+            "Implement only the approved core source/copy package in the canonical guide, retain identical content on phones and larger screens, verify first-use citation numbering and navigation, and run the applicable repository and responsive browser checks. This documentation pass has not implemented or deployed the package. Publishing or merging staged application changes to `main` requires separate authorization.",
+            ""
+          ]
+        }
+      ]
+    },
+    "backend/README.md": {
+      "sections": [
+        {
+          "heading": "# allneeds Cloudflare backend\r",
+          "lines": [
+            "\r",
+            "This directory is the repository-owned source for the **API only**. The React site remains hosted by GitHub Pages. Do not configure Cloudflare Pages to host the frontend.\r",
+            "\r",
+            "Production target:\r",
+            "\r",
+            "- Worker: `allneeds-backend`\r",
+            "- Custom domain: `https://backend.allneeds.app`\r",
+            "- D1 binding: `DB`\r",
+            "- D1 database: `allneeds-db`\r",
+            "\r"
+          ]
+        },
+        {
+          "heading": "## Why this lives in `backend/`\r",
+          "lines": [
+            "\r",
+            "Cloudflare should be connected with this directory as the Worker root so frontend commits do not build/deploy the Worker. Preview builds should stay off unless there is a deliberate backend-preview need. Once Git integration is enabled, configure the build watch path so only `backend/**` changes trigger the Worker pipeline.\r",
+            "\r",
+            "The frontend continues to deploy independently through `.github/workflows/pages.yml`.\r",
+            "\r"
+          ]
+        },
+        {
+          "heading": "## One-time Cloudflare values\r",
+          "lines": [
+            "\r",
+            "`wrangler.jsonc` is configured with the existing `allneeds-db` database ID:",
+            "",
+            "```text",
+            "d199693f-1549-4265-a298-b62ee68a0e3b",
+            "```",
+            "",
+            "Before the first deployment, confirm that this still matches the database ID shown for `allneeds-db` in Cloudflare D1. Do not create a second database.",
+            ""
+          ]
+        },
+        {
+          "heading": "## Confirmed production-schema preflight",
+          "lines": [
+            "",
+            "The existing production schema was inspected read-only on 2026-08-25. It matches the migration's legacy assumptions:",
+            "",
+            "- `strategies` has `visibility`, `add_count`, `need_ids`, and `created_at`, but not `client_key`, `updated_at`, or `moderation_status`;",
+            "- `sessions` has the legacy token/session fields, but not `verified_at`;",
+            "- `strategy_needs`, `oauth_states`, and `oauth_sessions` do not exist yet;",
+            "- none of the new index names conflict with an existing production index.",
+            "",
+            "Both migrations were then applied successfully to a local D1 fixture with that exact table/index shape. Existing strategy/session rows were preserved, `updated_at` was backfilled from `created_at`, Need IDs were normalized into `strategy_needs`, malformed legacy Need JSON was skipped safely, and `PRAGMA quick_check` returned `ok`.",
+            "",
+            "Migration `0001_strategy_ownership.sql` contains one-time `ALTER TABLE` statements and must not be applied twice. Check Cloudflare's D1 migration history/current schema before any retry after a partial or uncertain production run.",
+            ""
+          ]
+        },
+        {
+          "heading": "## Production migration status",
+          "lines": [
+            "",
+            "The first two migrations were applied to the existing production `allneeds-db` on 2026-08-25 after capturing a Time Travel bookmark and a full SQL export. Do **not** apply either migration again.",
+            "",
+            "- pre-migration Time Travel bookmark: `000000c1-00000000-000050d2-78ef86bd72b3d2a7832060349c18998f`",
+            "- post-migration Time Travel bookmark: `000000c1-0000000e-000050d2-99b5a69ac695458c579d17c3d391ff88`",
+            "- local, gitignored export: `backend/.wrangler/backups/allneeds-db-before-ownership-2026-08-25.sql`",
+            "- final verification: 4 existing strategies preserved, 22 normalized Need links, empty OAuth tables, clean foreign-key check, and `PRAGMA quick_check = ok`",
+            "- legacy Worker verification after migration: `/api/health` and the existing public strategy feed both returned HTTP 200",
+            "",
+            "The replacement Worker was deployed to production on 2026-08-25. The current contributor-aware version is `44e15d64-e417-4568-a97c-92b15356bbfd`; the original secure-cutover version is `2da0b258-2aa9-4ef9-925c-b322fe9c7b0e`, and the pre-cutover rollback version is `1eb3fa0a-d5d1-4eac-b08e-23f0ea3fd59b`. The feature-branch React frontend was manually deployed through the existing GitHub Pages workflow while PR #64 remained draft and unmerged.",
+            "",
+            "The production Worker configuration is now repository-owned as well: `allneeds.app/auth/*`, `allneeds.app/api/*`, the `backend.allneeds.app` custom domain, observability, disabled preview URLs, `DB`, the explicit legacy-auth off value, and the verified admin DID are all explicit in `wrangler.jsonc`. Post-deployment checks passed for all three Worker routes, CORS, OAuth client metadata, signed-out `/api/me`, the public strategy feed, the signed-out live site, and the complete `/auth/login` → `/auth/callback` flow. That flow created a 30-day verified allneeds session for `nathanael.ink` / `did:plc:w23qsgdsux3neuguxfy7kvt5` and immediately removed the temporary Bluesky OAuth credential. The standard live-site login then reported `verified: true` and `admin: true`.",
+            ""
+          ]
+        },
+        {
+          "heading": "### Profile-owned Nat strategy status",
+          "lines": [
+            "",
+            "The 40 former static strategies attributed to `Nat, Missouri` were migrated on 2026-08-25 to the verified profile `did:plc:w23qsgdsux3neuguxfy7kvt5`. Production verification confirmed 40 migrated records and clean database integrity. Their static catalog records, Need references, mapping manifest, and one-time preparation helper were subsequently removed from the repository; D1 profile storage is now their only current source.",
+            "",
+            "Do not recreate repository copies of those profile-owned strategies. Migration `0003_strategy_contributors.sql` remains required schema history for reconstructing the production database and contains identifiers/attribution only, not strategy text.",
+            ""
+          ]
+        },
+        {
+          "heading": "### Strategy-contributor migration status",
+          "lines": [
+            "",
+            "Migration `0003_strategy_contributors.sql` was applied once to production on 2026-08-25. It adds optional strategy-level contributor name/location fields, separate from the owning Bluesky identity, and backfills `Nat` / `Missouri` on the 40 migrated catalog strategies. Do **not** apply it again.",
+            "",
+            "- pre-migration Time Travel bookmark: `000000e2-00000000-000050d3-70dfc94356a041f7b33fa69e34f9c9a5`",
+            "- post-migration Time Travel bookmark: `000000e2-00000006-000050d3-05d74d277993ad44e0c3d420303ac6ee`",
+            "- local, gitignored full export: `backend/.wrangler/backups/allneeds-db-before-strategy-contributors-2026-08-25.sql`",
+            "- final verification: both `TEXT` columns present, all 40 migrated rows attributed to `Nat` / `Missouri`, empty foreign-key check, and `PRAGMA quick_check = ok`",
+            "\r",
+            "The Worker supports these Cloudflare environment variables:\r",
+            "\r",
+            "- `ADMIN_DIDS`: comma-separated allowlist of **verified** Bluesky DIDs that may hide/restore community strategies. Do not populate it with a handle or a guessed DID. Add an admin DID only after the backend OAuth flow has authenticated that profile and `/api/me` reports `verified: true`.\r",
+            "- `ALLOW_LEGACY_AUTH`: temporary cutover switch. Set exactly `1` only while the old browser-OAuth frontend still needs `/auth/session`. Remove it (or set anything other than `1`) as part of the React auth cutover. With the switch off, `/auth/session` is disabled and private `/api/*` operations reject old unverified sessions.\r",
+            "\r",
+            "`ALLOW_LEGACY_AUTH=1` deliberately preserves the previous security boundary for a short staging window; it is not the intended steady state.",
+            "",
+            "Production now explicitly sets `ALLOW_LEGACY_AUTH=0` in `wrangler.jsonc`. This is intentionally explicit rather than omitted because `keep_vars: true` would otherwise preserve the former dashboard value. The verified `ADMIN_DIDS` value is explicit as well, so future repository deployments preserve the production moderation allowlist.",
+            "\r"
+          ]
+        },
+        {
+          "heading": "## Deployment order",
+          "lines": [
+            "",
+            "The backend and frontend auth cutover must not be deployed in the wrong order.",
+            "",
+            "Steps 1-12 were completed on 2026-08-25. PR #64 remains draft while the feature-branch deployment is tested on the live site.",
+            "\r",
+            "1. Capture the current `allneeds-db` Time Travel bookmark and export the remote database before changing its schema.",
+            "2. Apply `migrations/0001_strategy_ownership.sql`.\r",
+            "3. Apply `migrations/0002_backend_oauth.sql`.\r",
+            "4. Verify that the configured D1 database ID still matches the existing `allneeds-db` database.",
+            "5. During the backend-first staging window only, set `ALLOW_LEGACY_AUTH=1` so the currently live GitHub Pages frontend keeps working while the replacement login is tested.\r",
+            "6. From the repository root, run `pnpm install --frozen-lockfile`.",
+            "7. Run `pnpm --dir backend check` and confirm the dry-run reports `env.DB (allneeds-db)`.",
+            "8. Deploy `allneeds-backend` and verify:\r",
+            "   - `/api/health`\r",
+            "   - `/oauth-client-metadata.json`\r",
+            "   - the existing public strategy feed\r",
+            "   - existing signed-out site behavior\r",
+            "   - the old live frontend still functions while `ALLOW_LEGACY_AUTH=1`\r",
+            "9. Test the new `/auth/login` → `/auth/callback` flow directly and confirm `/api/me` reports `verified: true` for that new session.\r",
+            "10. Add that verified DID to `ADMIN_DIDS` if the profile should have moderation privileges, then confirm `/api/me` reports `admin: true`.\r",
+            "11. Deploy the React changes that use verified backend login and stable strategy sync.",
+            "12. Immediately remove `ALLOW_LEGACY_AUTH` (or set it to a value other than `1`) and confirm:\r",
+            "    - `POST /auth/session` is rejected;\r",
+            "    - an old unverified cookie cannot read/write private profile APIs;\r",
+            "    - the verified login can still save/load profile data and sync owned strategies.\r",
+            "\r",
+            "Keeping this order lets the replacement backend be exercised before the frontend cutover without silently making the insecure compatibility path permanent.\r",
+            "\r"
+          ]
+        },
+        {
+          "heading": "## Authentication model\r",
+          "lines": [
+            "\r",
+            "The former browser flow forwarded a DPoP-bound access token to `/auth/session` while separately asserting a DID. That endpoint remains only as a temporary staging compatibility path. Sessions created through it are deliberately **unverified** and can never use stable owner/admin endpoints. Once `ALLOW_LEGACY_AUTH` is removed, the endpoint itself and private API access from those unverified sessions are rejected.\r",
+            "\r",
+            "The replacement flow uses the official AT Protocol OAuth client in the Worker:\r",
+            "\r",
+            "- `/auth/login` starts PKCE + DPoP OAuth and stores short-lived authorization state in D1;\r",
+            "- `/auth/callback` completes the OAuth exchange and obtains the DID from the verified OAuth result;\r",
+            "- the Worker creates its own secure HttpOnly `allneeds_session` with `verified_at` set; the browser cookie and D1 row share one canonical 30-day lifetime so closing Safari or an installed iOS web app does not itself sign the user out;",
+            "- installed-iOS sign-in also registers a 15-minute proof-bound handoff in the existing `oauth_states` table. Safari completes OAuth and displays a random six-digit code, while only the originating home-screen app retains the 256-bit claim secret. `/auth/handoff/claim` requires both values, locks after five wrong codes, and then sets the verified HttpOnly session cookie in the app's isolated website-data container. The Safari callback does not compare Safari-local data;",
+            "- the temporary Bluesky OAuth credential is immediately revoked/deleted because allneeds only needs the verified identity for its own data.\r",
+            "\r",
+            "Privileged ownership and moderation always require a verified allneeds session. With the cutover switch off, ordinary private profile APIs require that verified session as well.\r",
+            "\r"
+          ]
+        },
+        {
+          "heading": "## Strategy ownership and moderation\r",
+          "lines": [
+            "\r",
+            "The ownership migration adds:\r",
+            "\r",
+            "- stable per-profile `client_key` values so edits update the same remote strategy instead of delete/recreate reconciliation;\r",
+            "- `updated_at`;\r",
+            "- `moderation_status` separate from the author's visibility;\r",
+            "- indexed normalized `strategy_needs` rows for need-specific public queries.\r",
+            "\r",
+            "New/privileged endpoints include:\r",
+            "\r",
+            "- `POST /api/strategies/sync-owned`\r",
+            "- `PATCH /api/strategies/:id`\r",
+            "- `DELETE /api/strategies/:id`\r",
+            "- `POST /api/admin/strategies/:id/hide`\r",
+            "- `POST /api/admin/strategies/:id/restore`\r",
+            "- `GET /api/strategies/feed?need=<need-slug>`\r",
+            "\r",
+            "`Hide` removes a strategy from discovery without deleting it or rewriting the author's chosen visibility.\r",
+            "\r"
+          ]
+        },
+        {
+          "heading": "## Free-tier discipline",
+          "lines": [
+            "",
+            "The Worker is only the dynamic API layer. Static application assets, bundled system strategies, icons, CSS, and JavaScript remain on GitHub Pages. The frontend resolves one public community-strategy snapshot during its existing boot overlay and reuses it in browser persistence and memory; it must still open normally if the Worker is slow or unavailable.",
+            "",
+            "The browser persists a successfully checked Public/Most recent snapshot for one hour, while an explicit Shared Strategies refresh bypasses that freshness window. Public feed requests do not resolve the signed-in session because their result is identical for every viewer, avoiding an unnecessary D1 session-row read on cache misses. The public response also carries a one-hour browser-private cache header as a fallback when application storage is unavailable.",
+            "",
+            "`POST /api/profile/save` combines the profile snapshot and owned-strategy reconciliation into one streamed Worker request. The complete browser strategy set remains authoritative, but the Worker reads the owner's server set once and writes only changed/new rows, changed Need relationships, and removed sharing. An unchanged 40-strategy profile performs no strategy or relationship writes. The first stream event confirms the durable snapshot time; the final event reports changed, unchanged, and unpublished counts.",
+            "\r",
+            "\r",
+            ""
+          ]
+        }
+      ]
+    },
+    "data/user-strategy-uploads/README.md": {
+      "sections": [
+        {
+          "heading": "# User strategy upload inbox",
+          "lines": [
+            "",
+            "This folder is the maintainer inbox for **account-free community strategy submissions**. A contributor does not need a Bluesky account for their strategy to be published or attributed on allneeds.app.",
+            ""
+          ]
+        },
+        {
+          "heading": "## From the site to this folder",
+          "lines": [
+            "",
+            "1. A contributor uses **Share this strategy with Nat…** on allneeds.app.",
+            "2. The site downloads a `.json` personal-strategy export and prepares an email to Nat.",
+            "3. After reviewing the submission, place the attached `.json` file in this folder.",
+            "4. Commit the upload to `main`.",
+            "5. Run the **Upload user submitted strategies** workflow from GitHub Actions.",
+            ""
+          ]
+        },
+        {
+          "heading": "## What the workflow does",
+          "lines": [
+            "",
+            "The workflow runs `scripts/import-user-submitted-strategies.mjs` and validates the whole batch before publishing anything.",
+            "",
+            "- Valid strategies are added to `src/data/userStrategies.json` as user-made/community strategies.",
+            "- Contributor attribution in the export is preserved; do not invent an account, DID, or Bluesky identity for an unauthenticated contributor.",
+            "- Exact duplicates are skipped.",
+            "- Successfully processed `.json` upload files are deleted from this inbox after publication.",
+            "- If any file is invalid, the workflow fails before publishing or deleting the batch so the file can be inspected and corrected.",
+            "",
+            "Keep this README in the folder. The workflow processes only `.json` files.",
+            "",
+            "This import path is intentionally supported alongside optional Bluesky-authenticated profile strategies. Do not remove or bypass it when changing the shared-strategy architecture.",
+            ""
+          ]
+        }
+      ]
     }
   },
   "evidencePolicy": {
@@ -2449,5 +3353,119 @@
       "public/docs/alexithymia-support-methods.md",
       "public/docs/body-scan-sourcing-review.md"
     ]
-  }
+  },
+  "referenceIndex": [
+    {
+      "path": "docs/accountability-content-audit.md",
+      "role": "historical-research-audit-or-implementation-record"
+    },
+    {
+      "path": "docs/check-in-direct-intensity-2026-11-10.md",
+      "role": "historical-research-audit-or-implementation-record"
+    },
+    {
+      "path": "docs/check-in-selection-audit-2026-10-15.md",
+      "role": "historical-research-audit-or-implementation-record"
+    },
+    {
+      "path": "docs/check-in-sheet-repairs-2026-10-17.md",
+      "role": "historical-research-audit-or-implementation-record"
+    },
+    {
+      "path": "docs/check-in-ux-audit-repairs.md",
+      "role": "historical-research-audit-or-implementation-record"
+    },
+    {
+      "path": "docs/clarity-content-audit.md",
+      "role": "historical-research-audit-or-implementation-record"
+    },
+    {
+      "path": "docs/content-evidence-review.md",
+      "role": "canonical-evidence-and-approval-ledger"
+    },
+    {
+      "path": "docs/editorial-style-refinements-2026-08-27.md",
+      "role": "historical-research-audit-or-implementation-record"
+    },
+    {
+      "path": "docs/honesty-content-audit.md",
+      "role": "historical-research-audit-or-implementation-record"
+    },
+    {
+      "path": "docs/observation-all-48-editorial-verdicts-2026-10-13.md",
+      "role": "historical-research-audit-or-implementation-record"
+    },
+    {
+      "path": "docs/observation-candidate-source-academic-adjudication-2026-10-13.md",
+      "role": "historical-research-audit-or-implementation-record"
+    },
+    {
+      "path": "docs/observation-guide-evidence-review.md",
+      "role": "historical-research-audit-or-implementation-record"
+    },
+    {
+      "path": "docs/observation-held-sources-critical-appraisal-round5-2026-10-13.md",
+      "role": "historical-research-audit-or-implementation-record"
+    },
+    {
+      "path": "docs/observation-research-editorial-approval-2026-10-14.md",
+      "role": "historical-research-audit-or-implementation-record"
+    },
+    {
+      "path": "docs/observation-research-guide-proposal-2026-10-14.md",
+      "role": "historical-research-audit-or-implementation-record"
+    },
+    {
+      "path": "docs/observation-research-implementation-2026-10-14.md",
+      "role": "historical-research-audit-or-implementation-record"
+    },
+    {
+      "path": "docs/observation-research-recovery.md",
+      "role": "historical-research-audit-or-implementation-record"
+    },
+    {
+      "path": "docs/observation-research-round6-2026-10-14.md",
+      "role": "historical-research-audit-or-implementation-record"
+    },
+    {
+      "path": "docs/observation-source-approval-queue-2026-10-12.md",
+      "role": "historical-research-audit-or-implementation-record"
+    },
+    {
+      "path": "docs/observation-source-critical-appraisal-2026-10-12.md",
+      "role": "historical-research-audit-or-implementation-record"
+    },
+    {
+      "path": "docs/observation-source-critical-appraisal-round3-2026-10-12.md",
+      "role": "historical-research-audit-or-implementation-record"
+    },
+    {
+      "path": "docs/observation-source-critical-appraisal-round4-2026-10-12.md",
+      "role": "historical-research-audit-or-implementation-record"
+    },
+    {
+      "path": "docs/parity-status.md",
+      "role": "historical-research-audit-or-implementation-record"
+    },
+    {
+      "path": "docs/safety-content-audit.md",
+      "role": "historical-research-audit-or-implementation-record"
+    },
+    {
+      "path": "docs/understanding-content-audit.md",
+      "role": "historical-research-audit-or-implementation-record"
+    },
+    {
+      "path": "docs/ux-validation-log.md",
+      "role": "historical-research-audit-or-implementation-record"
+    },
+    {
+      "path": "public/docs/alexithymia-support-methods.md",
+      "role": "published-methods-or-evidence"
+    },
+    {
+      "path": "public/docs/body-scan-sourcing-review.md",
+      "role": "published-methods-or-evidence"
+    }
+  ]
 }

@@ -1,3 +1,5 @@
+<!-- Generated from docs/product-contract.json. Edit the JSON and run pnpm docs:generate. -->
+
 # User strategy upload inbox
 
 This folder is the maintainer inbox for **account-free community strategy submissions**. A contributor does not need a Bluesky account for their strategy to be published or attributed on allneeds.app.
