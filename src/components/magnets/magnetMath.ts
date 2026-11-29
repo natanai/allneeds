@@ -302,3 +302,59 @@ export function packHomeMagnets(
   }));
   return { placements, height: printing.top + deviceHeight + captionGap + captionHeight + printing.bottom };
 }
+
+/**
+ * Solid objects slide on the board, unlike lifted words. Sweep each axis
+ * through contact gaps, including the full chain of bodies ahead, before
+ * committing movement. A large pointer sample cannot tunnel through a body
+ * or move the chain past a wall. This is a positional constraint used by
+ * the same solver for direct manipulation, surface pushes and momentum.
+ */
+export function slideSolidMagnet<T extends MagnetPlacement>(
+  body: T, solids: readonly T[], target: Vector, bounds: { width: number; height: number },
+  isFixed: (other: T) => boolean = () => false,
+): Map<T, Vector> {
+  const before = solids.map(other => ({ other, x: other.x, y: other.y }));
+  const moveAxis = (axis: 'x' | 'y', delta: number) => {
+    if (Math.abs(delta) < 1e-6) return;
+    const cross = axis === 'x' ? 'y' : 'x';
+    const size = axis === 'x' ? 'width' : 'height';
+    const crossSize = axis === 'x' ? 'height' : 'width';
+    const sign = Math.sign(delta);
+    const gap = (a: T, b: T) => sign > 0 ? b[axis] - a[axis] - a[size] : a[axis] - b[axis] - b[size];
+    const contacts = (a: T) => solids.filter(b =>
+      b !== a && gap(a, b) >= -1e-6 &&
+      Math.min(a[cross] + a[crossSize], b[cross] + b[crossSize]) - Math.max(a[cross], b[cross]) > 1e-6
+    ).sort((b, c) => gap(a, b) - gap(a, c));
+    const capacity = (a: T, request: number): number => {
+      const room = sign > 0 ? bounds[size] - a[size] - a[axis] : a[axis];
+      let allowed = Math.max(0, Math.min(request, room));
+      for (const b of contacts(a)) {
+        const clearance = Math.max(0, gap(a, b));
+        if (clearance >= allowed) break;
+        allowed = Math.min(allowed, clearance + (isFixed(b) ? 0 : capacity(b, allowed - clearance)));
+      }
+      return allowed;
+    };
+    const push = (a: T, amount: number) => {
+      if (amount < 1e-6) return;
+      for (const b of contacts(a)) {
+        const required = amount - Math.max(0, gap(a, b));
+        if (required > 1e-6) push(b, required);
+      }
+      a[axis] += sign * amount;
+    };
+    push(body, capacity(body, Math.abs(delta)));
+  };
+
+  const dx = Math.min(Math.max(target.x, 0), Math.max(0, bounds.width - body.width)) - body.x;
+  const dy = Math.min(Math.max(target.y, 0), Math.max(0, bounds.height - body.height)) - body.y;
+  // Short alternating axis steps also let the object slide around corners
+  // instead of taking a long L-shaped route during diagonal pointer motion.
+  const steps = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) / 8));
+  for (let i = 0; i < steps; i += 1) {
+    moveAxis('x', dx / steps);
+    moveAxis('y', dy / steps);
+  }
+  return new Map(before.map(({ other, x, y }) => [other, { x: other.x - x, y: other.y - y }]));
+}

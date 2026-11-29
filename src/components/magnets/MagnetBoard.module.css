@@ -583,7 +583,7 @@
   -webkit-tap-highlight-color: transparent;
   touch-action: none;
   cursor: grab;
-  /* A rigid, pointer-attached face. The solver supplies all translation; no
+  /* Rigid housings slide against hard contacts. The solver supplies all translation; no
      independent scale, lift or rotation can fight the finger during a drag. */
   transform: translate3d(var(--magnet-x), var(--magnet-y), 0);
   transform-origin: center;
@@ -599,6 +599,15 @@
   box-shadow: 0 1px 1px color-mix(in srgb, black 24%, transparent);
 }
 .homeObject[data-picked-up='true'] { z-index: 20; cursor: grabbing; }
+/* The shallow word magnets can be lifted across the surface, unlike the
+   heavier instruments. Preserve their thin material even while held. */
+.homeObject[data-home-part='caption'][data-dragging='true'] {
+  transform: translate3d(var(--magnet-x), var(--magnet-y), 0) translateY(-3px) scale(1.025);
+  filter: drop-shadow(0 3px 2px rgb(0 0 0 / .18));
+}
+@media (prefers-reduced-motion: reduce) {
+  .homeObject[data-home-part='caption'][data-dragging='true'] { transform: translate3d(var(--magnet-x), var(--magnet-y), 0); }
+}
 .homeObject:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 .home:not([data-ready='true']) .homeObject { visibility: hidden; }
 

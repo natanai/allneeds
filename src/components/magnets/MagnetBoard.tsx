@@ -27,6 +27,7 @@ import {
   packMagnets,
   packHomeMagnets,
   scalePointerDelta,
+  slideSolidMagnet,
 } from './magnetMath';
 import {
   magnetViewportForWidth,
@@ -96,6 +97,7 @@ type KineticMagnet = {
   wobble: number;
   wobbleVelocity: number;
   dragging: boolean;
+  solid: boolean;
 };
 
 type DragState = {
@@ -194,6 +196,17 @@ function applyPosition(magnet: KineticMagnet) {
   magnet.element.style.setProperty('--magnet-y', `${magnet.y.toFixed(2)}px`);
   magnet.element.style.setProperty('--magnet-wobble-y', `${clamp(magnet.wobble, -3, 3).toFixed(2)}px`);
   magnet.element.style.setProperty('--magnet-rock', `${clamp(magnet.vx * 0.0035 + magnet.wobble * 0.2, -2.6, 2.6).toFixed(2)}deg`);
+}
+
+/** Same board solver, two contact modes: a lifted word may cross a face;
+ * solid device housings keep hard contact even while being dragged. */
+function moveSolidDevice(
+  magnet: KineticMagnet, magnets: readonly KineticMagnet[], target: Point,
+  board: HTMLDivElement, isFixed: (id: string) => boolean,
+) {
+  return slideSolidMagnet(magnet, magnets.filter(other => other.solid), target,
+    { width: board.clientWidth, height: board.clientHeight },
+    other => other.dragging || isFixed(other.id));
 }
 
 function kickWobble(magnet: KineticMagnet, impulse: number) {
@@ -511,6 +524,7 @@ export function MagnetBoard({
         wobble: canReuseCurrent ? previous?.wobble ?? 0 : 0,
         wobbleVelocity: canReuseCurrent ? previous?.wobbleVelocity ?? 0 : 0,
         dragging: dragRef.current?.id === item.id && dragRef.current.pickedUp,
+        solid: item.home?.part === 'device',
       };
       next.set(item.id, magnet);
       applyPosition(magnet);
@@ -713,8 +727,12 @@ export function MagnetBoard({
               if (collision) {
                 const correction = Math.max(collision.depth - 0.1, 0) * PUSHER_CONTACT_CORRECTION;
                 if (correction > 0) {
-                  magnet.x += collision.normalX * correction;
-                  magnet.y += collision.normalY * correction;
+                  if (magnet.solid) {
+                    moveSolidDevice(magnet, magnets, { x: magnet.x + collision.normalX * correction, y: magnet.y + collision.normalY * correction }, board, controlIsActive);
+                  } else {
+                    magnet.x += collision.normalX * correction;
+                    magnet.y += collision.normalY * correction;
+                  }
                   layoutChanged = true;
                 }
 
@@ -751,8 +769,35 @@ export function MagnetBoard({
             const damping = Math.exp(-(variant === 'home' ? HOME_MOTION.drag : LINEAR_DRAG) * step);
             magnet.vx *= damping;
             magnet.vy *= damping;
-            magnet.x += magnet.vx * step;
-            magnet.y += magnet.vy * step;
+            if (magnet.solid) {
+              const dx = magnet.vx * step, dy = magnet.vy * step;
+              const movement = moveSolidDevice(magnet, magnets, { x: magnet.x + dx, y: magnet.y + dy }, board, controlIsActive);
+              const own = movement.get(magnet)!;
+              // Share residual momentum with a contacted housing, not a
+              // radial force through the face. Resting contact stays damped.
+              for (const [other, displacement] of movement) {
+                if (other === magnet) continue;
+                if (Math.abs(displacement.x) > 1e-6) {
+                  const transfer = (magnet.vx - other.vx) * other.mass / (magnet.mass + other.mass);
+                  if (transfer * displacement.x > 0) {
+                    other.vx += transfer * magnet.mass / other.mass;
+                    magnet.vx -= transfer;
+                  }
+                }
+                if (Math.abs(displacement.y) > 1e-6) {
+                  const transfer = (magnet.vy - other.vy) * other.mass / (magnet.mass + other.mass);
+                  if (transfer * displacement.y > 0) {
+                    other.vy += transfer * magnet.mass / other.mass;
+                    magnet.vy -= transfer;
+                  }
+                }
+              }
+              if (Math.abs(own.x - dx) > .001) magnet.vx = 0;
+              if (Math.abs(own.y - dy) > .001) magnet.vy = 0;
+            } else {
+              magnet.x += magnet.vx * step;
+              magnet.y += magnet.vy * step;
+            }
 
             const maxX = Math.max(board.clientWidth - magnet.width, 0);
             const maxY = Math.max(board.clientHeight - magnet.height, 0);
@@ -803,6 +848,10 @@ export function MagnetBoard({
           const a = magnets[first]!;
           for (let second = first + 1; second < magnets.length; second += 1) {
             const b = magnets[second]!;
+            // Device-device contact is already swept during every movement,
+            // including pointer samples. Do not additionally apply the
+            // lifted pressure path or a second, penetrating collision solve.
+            if (a.solid && b.solid) continue;
             const aCenterX = a.x + a.width / 2;
             const aCenterY = a.y + a.height / 2;
             const bCenterX = b.x + b.width / 2;
@@ -900,10 +949,12 @@ export function MagnetBoard({
 
             const correction = Math.max(collision.depth - 0.15, 0) * REST_CONTACT_CORRECTION;
             if (correction > 0) layoutChanged = true;
-            a.x -= collision.normalX * correction * (inverseMassA / inverseMassTotal);
-            a.y -= collision.normalY * correction * (inverseMassA / inverseMassTotal);
-            b.x += collision.normalX * correction * (inverseMassB / inverseMassTotal);
-            b.y += collision.normalY * correction * (inverseMassB / inverseMassTotal);
+            const correct = (magnet: KineticMagnet, dx: number, dy: number) => {
+              if (magnet.solid) moveSolidDevice(magnet, magnets, { x: magnet.x + dx, y: magnet.y + dy }, board, controlIsActive);
+              else { magnet.x += dx; magnet.y += dy; }
+            };
+            correct(a, -collision.normalX * correction * (inverseMassA / inverseMassTotal), -collision.normalY * correction * (inverseMassA / inverseMassTotal));
+            correct(b, collision.normalX * correction * (inverseMassB / inverseMassTotal), collision.normalY * correction * (inverseMassB / inverseMassTotal));
 
             const relativeNormalVelocity =
               (b.vx - a.vx) * collision.normalX +
@@ -1250,10 +1301,30 @@ export function MagnetBoard({
     drag.releaseVy = drag.releaseVy * 0.38 + pointerVelocity.y * 0.62;
     drag.lastPointer = { x: event.clientX, y: event.clientY };
     drag.lastTime = now;
-    magnet.x = nextX;
-    magnet.y = nextY;
-    magnet.vx = drag.releaseVx;
-    magnet.vy = drag.releaseVy;
+    if (magnet.solid) {
+      const movement = moveSolidDevice(magnet, [...magnetsRef.current.values()], { x: nextX, y: nextY }, board, controlIsActive);
+      const own = movement.get(magnet)!;
+      // Release velocity reflects actual travel, not a finger that kept
+      // pushing into an immovable chain. Pushed devices receive the shove.
+      const actual = limitVector(own.x / elapsed, own.y / elapsed, MAX_POINTER_SPEED);
+      magnet.vx = actual.x;
+      magnet.vy = actual.y;
+      drag.releaseVx = Math.abs(own.x) < 1e-6 ? 0 : actual.x;
+      drag.releaseVy = Math.abs(own.y) < 1e-6 ? 0 : actual.y;
+      for (const [other, displacement] of movement) {
+        if (other === magnet) continue;
+        if (Math.abs(displacement.x) > 1e-6) other.vx = clamp(displacement.x / elapsed * .5, -MAX_POINTER_SPEED, MAX_POINTER_SPEED);
+        if (Math.abs(displacement.y) > 1e-6) other.vy = clamp(displacement.y / elapsed * .5, -MAX_POINTER_SPEED, MAX_POINTER_SPEED);
+        // The drag event can occur between animation frames. Paint every
+        // displaced housing together so it never visually overlaps.
+        applyPosition(other);
+      }
+    } else {
+      magnet.x = nextX;
+      magnet.y = nextY;
+      magnet.vx = drag.releaseVx;
+      magnet.vy = drag.releaseVy;
+    }
     kickWobble(magnet, clamp((pointerVelocity.y - pointerVelocity.x * 0.25) * 0.025, -28, 28));
     motionDirtyRef.current = true;
     applyPosition(magnet);
