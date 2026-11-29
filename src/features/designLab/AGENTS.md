@@ -1,3 +1,5 @@
+<!-- Generated from docs/design-system.json. Edit the JSON and run pnpm docs:generate. -->
+
 # Design Lab agent contract
 
 This directory owns non-production visual review surfaces for `allneeds`.

@@ -1,3 +1,5 @@
+<!-- Generated from docs/design-system.json. Edit the JSON and run pnpm docs:generate. -->
+
 # Need Magnet Handshake
 
 > Status: mandatory readiness and verification protocol for Need magnet identity work.
