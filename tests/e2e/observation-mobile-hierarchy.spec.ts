@@ -7,10 +7,12 @@ test('mobile keeps observation actions compact and results ahead of secondary co
   await page.goto('/observations');
 
   const editor = page.getByRole('textbox', { name: 'What did you notice?' });
+  await expect(editor).toHaveAttribute('data-ui-owner','EditableText');
   await editor.fill('We agreed to meet at 7 and then they canceled.');
 
   const explore = page.getByRole('button', { name: 'Explore possible feelings and needs' });
   const clear = page.getByRole('button', { name: 'Clear observation' });
+  await expect(explore).toHaveAttribute('data-ui-owner','Action');
   await expect(explore).toHaveText('Explore');
   await expect(clear).toHaveText('Clear');
 

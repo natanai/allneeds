@@ -13,7 +13,9 @@ test('shared material recipe reaches paper, cards, controls and display without 
   await nav.getByRole('button',{name:'Customizer'}).click();
   const panel = page.getByRole('dialog',{name:'Customizer'});
   await panel.locator('summary:text-is("Advanced")').click();
-  await panel.getByRole('radio',{name:'Materials',exact:true}).check();
+  const materials = panel.getByRole('radio',{name:'Materials',exact:true});
+  await expect(materials).toHaveAttribute('data-ui-owner','RadioChoice');
+  await materials.check();
   const strength = panel.getByRole('slider',{name:'Material shadow strength',exact:true});
   await strength.fill('0');
   await expect(paper).toHaveCSS('box-shadow','none');
