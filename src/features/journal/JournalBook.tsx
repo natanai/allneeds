@@ -139,7 +139,7 @@ export function JournalBook({ entries, initialEntryId, signedIn, onSave, onRemov
               </DisclosureRow>
               <div className={styles.metadata}>
                 <div className={styles.metaRow}><label>Feeling</label><div className={styles.catalogControl}>
-                  <Action type="button" aria-label="Feeling" aria-expanded={picker} onClick={() => setPicker(!picker)}><span>{draft.feelings?.length ? draft.feelings.map((item) => item.feeling).join(', ') : 'Choose feelings'}</span><i aria-hidden="true" /></Action>
+                  <Action material="command" aria-label="Feeling" aria-expanded={picker} onClick={() => setPicker(!picker)}><span>{draft.feelings?.length ? draft.feelings.map((item) => item.feeling).join(', ') : 'Choose feelings'}</span><i aria-hidden="true" /></Action>
                   <OverlayShell open={picker} variant="sheet" title="Feelings" onClose={() => setPicker(false)} bodyClassName={styles.pickerSheetBody}>
                     <div className={styles.pickerSheet}>
                     <p className={styles.pickerInstructions}>Move a slider above zero to include a feeling and record its intensity.</p>
@@ -209,8 +209,8 @@ export function JournalBook({ entries, initialEntryId, signedIn, onSave, onRemov
       </div>
     </Surface>
     {canTurnOlder || canTurnNewer ? <footer className={styles.pageFooter}><nav className={styles.pageNav} aria-label="Journal pages">
-      {canTurnOlder ? <Action type="button" className={styles.olderTurn} onClick={older} aria-label="Turn to older journal page">←</Action> : <span />}
-      {canTurnNewer ? <Action type="button" className={styles.newerTurn} onClick={newer} aria-label={pageIndex > 0 ? 'Turn to newer journal page' : onReturnHistory ? 'Return to History' : 'Turn to blank new journal page'}>→</Action> : null}
+      {canTurnOlder ? <Action type="button" material="quiet" size="icon" className={styles.olderTurn} onClick={older} aria-label="Turn to older journal page">←</Action> : <span />}
+      {canTurnNewer ? <Action type="button" material="quiet" size="icon" className={styles.newerTurn} onClick={newer} aria-label={pageIndex > 0 ? 'Turn to newer journal page' : onReturnHistory ? 'Return to History' : 'Turn to blank new journal page'}>→</Action> : null}
     </nav></footer> : null}
   </div>;
 }

@@ -59,7 +59,7 @@
   border-radius: var(--radius-xl);
   background: color-mix(in srgb, var(--surface-raised) 72%, var(--quiet) 28%);
 }
-.sidebar > button { min-height: var(--control-min); justify-self: start; padding: .45rem .7rem; border: 1px solid color-mix(in srgb, var(--outline) 22%, transparent); border-radius: var(--radius-md); background: var(--surface-raised); font-weight: 700; }
+.sidebar > button { justify-self:start; }
 .mood { min-width: 0; margin: 0; padding: .5rem 0 0; border: 0; }
 .metadata {
   min-width: 0;
@@ -85,21 +85,7 @@
 .metaRow > div > input { text-align:right; }
 .metaRow > div > div > button { padding-inline: .45rem; text-align: right; }
 .catalogControl { position: relative; min-width: 0; }
-.catalogControl > button {
-  width: 100%;
-  min-height: var(--control-min);
-  margin: 0;
-  padding: .38rem .45rem;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--space-2);
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  font-size: var(--text-sm);
-  text-align: right;
-}
+.catalogControl > button { width:100%; display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; text-align:right; }
 .catalogControl > button span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .catalogControl > button i { width: .55rem; height: .55rem; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg) translateY(-.12rem); opacity: .6; }
 .catalogControl > button[aria-expanded='true'] i { transform: rotate(225deg) translate(-.08rem, -.08rem); }
@@ -163,18 +149,7 @@
   grid-template-columns: 1fr 1fr;
   align-items: center;
 }
-.pageNav button {
-  width: var(--control-min);
-  min-width: var(--control-min);
-  height: var(--control-min);
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  font-size: 1.45rem;
-  font-weight: 700;
-}
-.pageNav button:hover, .pageNav button:focus-visible { background: color-mix(in srgb, var(--selection) 22%, var(--surface-raised)); }
+.pageNav button { font-size:1.45rem; }
 .olderTurn { justify-self: start; }
 .newerTurn { justify-self: end; }
 @keyframes arrive { from { opacity: .72; transform: translateX(.2rem); } to { opacity: 1; transform: none; } }

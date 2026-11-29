@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { Action } from '../../ui';
 import { addDays, calendarDay, dateKey, historyGrouping, type DateWindow, type HistoryPoint, type HistorySeries, type HistorySettings } from './historyModel';
 import { journalDate, type JournalRecord } from './journalRepository';
 import { fingerSeparation, gestureHistory, panHistory, zoomHistory } from './historyViewport';
@@ -223,7 +224,7 @@ export function HistoryChart({ series: currentSeries, previousSeries = [], entri
     </svg>
     <div className={styles.legend}>{currentSeries.map((item, index) => {
       const mark = <><i data-series={index} aria-hidden="true">{index === 1 ? '■ ┄' : index === 2 ? '◆ ⋯' : '● ━'}</i>{item.name}</>;
-      return !printMode && onToggleSeries ? <button key={item.name} type="button" aria-pressed={!hiddenSeries.includes(item.name)} onClick={() => onToggleSeries(item.name)} className={styles.legendToggle}>{mark}</button> : <span key={item.name}>{mark}</span>;
+      return !printMode && onToggleSeries ? <Action key={item.name} material="quiet" aria-pressed={!hiddenSeries.includes(item.name)} onClick={() => onToggleSeries(item.name)} className={styles.legendToggle}>{mark}</Action> : <span key={item.name}>{mark}</span>;
     })}{previousSeries.length ? <span>┄ Previous period · lighter</span> : null}{!detail && settings.metric !== 'frequency' ? <span className="visually-hidden">Points = {grouping === 'month' ? 'monthly' : grouping === 'week' ? 'weekly' : 'daily'} averages</span> : null}</div>
     <p className={printMode ? styles.chartNote : 'visually-hidden'}>{detail ? 'Individual recorded moments · tap a point or entry to read its page.' : `${grouping === 'month' ? 'Monthly' : grouping === 'week' ? 'Weekly' : 'Daily'} averages · tap a point or entry-count bar to explore its recorded dates.`} {onViewChange && !printMode ? 'Drag sideways or pinch to explore time.' : ''}{settings.metric === 'frequency' ? ' Frequency shows mentions among logged entries.' : ''}{unscored.length ? ` ${unscored.length} unscored ${unscored.length === 1 ? 'page' : 'pages'} included in entry counts.` : ''}</p>
     <span className="visually-hidden">{settings.metric === 'mood' ? '−5 to +5. ' : ''}Dates are spaced by elapsed time. {range.days} calendar days, {new Set(entries.map((entry) => calendarDay(journalDate(entry)))).size} with logged entries.</span>

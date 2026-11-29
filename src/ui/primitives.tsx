@@ -16,10 +16,10 @@ export function Surface<T extends SurfaceTag = 'div'>({ as, material, ...props }
 }
 type ActionProps = ComponentPropsWithRef<'button'> & { material?: ActionRole; intent?: 'primary' | 'ordinary'; size?: 'normal' | 'icon' };
 export function Action({ material = 'word', intent = 'ordinary', size = 'normal', type = 'button', className, ...props }: ActionProps) {
-  return <button {...props} className={[material === 'command' ? styles.command : material === 'text' ? styles.textAction : styles.action,className].filter(Boolean).join(' ')} type={type} data-ui-size={size} data-material-role={roles.action[material]} data-ui-owner="Action" data-ui-role={material} data-ui-intent={intent} />;
+  return <button {...props} className={[material === 'command' ? styles.command : material === 'text' ? styles.textAction : material === 'quiet' ? styles.quietAction : styles.action,className].filter(Boolean).join(' ')} type={type} data-ui-size={size} data-material-role={roles.action[material]} data-ui-owner="Action" data-ui-role={material} data-ui-intent={intent} />;
 }
 export function ActionLink({ material = 'word', className, ...props }: LinkProps & { material?: ActionRole }) {
-  return <Link {...props} className={[material === 'command' ? styles.command : material === 'text' ? styles.textAction : styles.action,className].filter(Boolean).join(' ')} data-material-role={roles.action[material]} data-ui-owner="ActionLink" data-ui-role={material} />;
+  return <Link {...props} className={[material === 'command' ? styles.command : material === 'text' ? styles.textAction : material === 'quiet' ? styles.quietAction : styles.action,className].filter(Boolean).join(' ')} data-material-role={roles.action[material]} data-ui-owner="ActionLink" data-ui-role={material} />;
 }
 type FieldProps<T extends 'input' | 'textarea' | 'select'> = ComponentPropsWithRef<T> & { material?: FieldRole };
 export function Field({ material = 'recess', className, ...props }: FieldProps<'input'>) {
@@ -44,7 +44,7 @@ export function EmptyState({ className, ...props }: ComponentPropsWithRef<'p'>) 
 
 /** Ordinary anchors retain native browser behavior, including mail and downloads. */
 export function ActionAnchor({ material = 'word', className, ...props }: ComponentPropsWithRef<'a'> & { material?: ActionRole }) {
-  return <a {...props} className={[material === 'command' ? styles.command : material === 'text' ? styles.textAction : styles.action, className].filter(Boolean).join(' ')} data-material-role={roles.action[material]} data-ui-owner="ActionAnchor" data-ui-role={material} />;
+  return <a {...props} className={[material === 'command' ? styles.command : material === 'text' ? styles.textAction : material === 'quiet' ? styles.quietAction : styles.action, className].filter(Boolean).join(' ')} data-material-role={roles.action[material]} data-ui-owner="ActionAnchor" data-ui-role={material} />;
 }
 
 /** Feedback uses semantic urgency and the editable palette. */
@@ -59,5 +59,18 @@ export function HexField({ className, ...props }: Omit<FieldProps<'input'>, 'typ
 
 /** A noninteractive sample uses the exact same action recipe as a real action. */
 export function ActionSample({ material = 'word', className, ...props }: ComponentPropsWithRef<'span'> & { material?: ActionRole }) {
-  return <span {...props} className={[material === 'command' ? styles.command : material === 'text' ? styles.textAction : styles.action, styles.actionSample, className].filter(Boolean).join(' ')} data-material-role={roles.action[material]} data-ui-owner="ActionSample" data-ui-role={material} />;
+  return <span {...props} className={[material === 'command' ? styles.command : material === 'text' ? styles.textAction : material === 'quiet' ? styles.quietAction : styles.action, styles.actionSample, className].filter(Boolean).join(' ')} data-material-role={roles.action[material]} data-ui-owner="ActionSample" data-ui-role={material} />;
+}
+
+/** Native checkboxes are for agreement/selection, not the persistent switch. */
+export function CheckField({ className, ...props }: Omit<ComponentPropsWithRef<'input'>, 'type'>) {
+  return <input {...props} type="checkbox" className={[styles.checkField,className].filter(Boolean).join(' ')} data-ui-owner="CheckField" data-ui-role="checkbox" />;
+}
+
+/** A described choice between tasks uses the same navigation word stock. */
+export function TaskChoice({ title, description, descriptionId, className, ...props }: Omit<ActionProps,'title'|'children'|'material'|'size'> & { title:string; description:string; descriptionId:string }) {
+  return <Action {...props} material="word" className={[styles.taskChoice,className].filter(Boolean).join(' ')} aria-label={title} aria-describedby={descriptionId}>
+    <span className={styles.choiceCopy}><strong>{title}</strong><span id={descriptionId}>{description}</span></span>
+    <svg className={styles.choiceArrow} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+  </Action>;
 }

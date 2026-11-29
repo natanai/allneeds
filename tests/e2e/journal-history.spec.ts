@@ -573,9 +573,12 @@ test('History and Journal settings share ordinary native control paint', async (
   };
   const print=sheet.getByRole('button',{name:'Print / export',exact:true});
   const backup=sheet.getByRole('button',{name:'Export',exact:true});
+  await expect(print).toHaveAttribute('data-ui-owner','Action');
+  await expect(backup).toHaveAttribute('data-ui-owner','Action');
   expect(await print.evaluate(appearance)).toEqual(await backup.evaluate(appearance));
   await sheet.getByText('New entry preference',{exact:true}).click();
   const preference=sheet.getByLabel('Start new entries with');
+  await expect(preference).toHaveAttribute('data-ui-owner','SelectField');
   expect(await preference.evaluate(el=>parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(16);
 });
 

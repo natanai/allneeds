@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { Action } from '../../ui';
 import type { CSSProperties, KeyboardEvent, PointerEvent } from 'react';
 import type { JournalMood } from './journalRepository';
 import styles from './ValenceArousalField.module.css';
@@ -130,14 +131,14 @@ export function ValenceArousalField({ mood, onChange }: Props) {
         {hasPoint ? <small className={styles.selectionLabel}>Point selected</small> : null}
         <output className={`${styles.values} ${moving ? styles.moving : ''}`} aria-live="polite">{valueText}</output>
       </div>
-      <button type="button" className={styles.clear} disabled={!mood} onClick={() => onChange(undefined)}>Clear</button>
+      <Action material="text" className={styles.clear} disabled={!mood} onClick={() => onChange(undefined)}>Clear</Action>
     </div>
     <small className={styles.help}>Drag or tap the point. Left/right changes valence (pleasantness); up/down changes arousal (activation or energy).</small>
     <fieldset className={styles.alternatives}>
       <legend>Instead of a point</legend>
-      <div className={styles.states} data-material-controls="words">
-        <button type="button" aria-pressed={mood?.kind === 'mixed'} onClick={() => onChange({ kind: 'mixed' })}><span className={styles.choiceCheck} aria-hidden="true">✓</span>Mixed feelings</button>
-        <button type="button" aria-pressed={mood?.kind === 'unsure'} onClick={() => onChange({ kind: 'unsure' })}><span className={styles.choiceCheck} aria-hidden="true">✓</span>Not sure</button>
+      <div className={styles.states}>
+        <Action aria-pressed={mood?.kind === 'mixed'} onClick={() => onChange({ kind: 'mixed' })}><span className={styles.choiceCheck} aria-hidden="true">✓</span>Mixed feelings</Action>
+        <Action aria-pressed={mood?.kind === 'unsure'} onClick={() => onChange({ kind: 'unsure' })}><span className={styles.choiceCheck} aria-hidden="true">✓</span>Not sure</Action>
       </div>
     </fieldset>
   </div>;

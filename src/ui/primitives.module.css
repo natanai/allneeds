@@ -112,3 +112,17 @@
 .textAction { display:inline-flex; align-items:center; justify-content:center; min-height:var(--control-min); min-width:0; padding:.25rem .15rem; border:0; background:transparent; color:var(--text); font:inherit; font-size:var(--text-xs); font-weight:700; text-decoration:underline; text-underline-offset:.18em; cursor:pointer; }
 .textAction:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
 .textAction:disabled { opacity:.5; cursor:default; }
+
+/* Quiet digital and paper utility controls: no second physical panel. */
+.quietAction { display:inline-flex; align-items:center; justify-content:center; gap:var(--space-1); min-height:var(--control-min); padding:.2rem .35rem; border:0; background:transparent; color:var(--text); font:inherit; cursor:pointer; touch-action:manipulation; }
+.quietAction[data-ui-size='icon'] { width:var(--control-min); min-width:var(--control-min); height:var(--control-min); padding:0; flex:none; }
+.quietAction[data-ui-size='icon'] > svg { width:1.2rem; height:1.2rem; }
+.quietAction:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
+.quietAction:disabled { opacity:.5; cursor:default; }
+.checkField { flex:none; width:1.2rem; height:1.2rem; margin:0; accent-color:var(--primary); }
+.checkField:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
+.taskChoice { width:100%; display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:.55rem; padding:.65rem .7rem; text-align:start; }
+.choiceCopy { min-width:0; display:grid; gap:.18rem; overflow-wrap:anywhere; }
+.choiceCopy strong { font-family:var(--font-nav-magnet); font-weight:var(--nav-magnet-weight); font-size:var(--text-base); line-height:1.25; }
+.choiceCopy > span { font-size:var(--text-sm); line-height:1.35; }
+.choiceArrow { width:1.1rem; height:1.1rem; flex:none; }
