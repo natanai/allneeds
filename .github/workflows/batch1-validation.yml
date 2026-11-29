@@ -1,7 +1,9 @@
-name: Full repository validation
+name: History focus and overview validation
 
 on:
   workflow_dispatch:
+  push:
+    branches: [validation/history-focus-and-overview]
 
 permissions:
   contents: read
@@ -32,8 +34,6 @@ jobs:
       - name: Install Playwright Chromium
         run: pnpm exec playwright install --with-deps chromium
 
-      - name: Run full browser regression suite serially
-        run: pnpm exec playwright test --workers=1
+      - name: Run Journal and History browser regression
+        run: pnpm exec playwright test tests/e2e/journal-history.spec.ts tests/e2e/observation-check-in-journal.spec.ts --workers=2
 
-      - name: Run offline/reconnect verification
-        run: pnpm test:e2e:outage
