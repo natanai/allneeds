@@ -117,7 +117,7 @@
       "tests": [
         "tests/e2e/journal-history.spec.ts"
       ],
-      "remaining": "Migrate common control paint from AppMenu, Customizer, catalogue/search controls, Inventory/Feed, JournalBook, Need/Feeling detail and check-in/Observation/Body Cues feature CSS. Preserve approved semantic variants and geometry; do not equate specialized input compositions with ordinary native fields."
+      "remaining": "Migrate common control paint from AppMenu, Customizer, catalogue/search controls, Inventory/Feed, JournalBook, Need/Feeling detail and check-in/Observation/Body Cues feature CSS. Preserve approved semantic variants and geometry; do not equate specialized input compositions with ordinary native fields. The shared owner also provides paper/quiet utility icon actions and reusable task-choice rows; migrate other instances only when their semantic job matches."
     },
     {
       "id": "catalog-toolbar",

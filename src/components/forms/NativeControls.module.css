@@ -1,0 +1,92 @@
+/* Canonical ordinary native-control paint. Feature CSS owns layout; semantic
+   control variants and the Customizer's window material layer own exceptions. */
+:where(.scope) :where(button:not([data-magnet-id], [role='switch'], [role='slider'])) {
+  min-height: var(--control-min);
+  padding: .45rem .65rem;
+  border: 1px solid color-mix(in srgb, var(--outline) 30%, transparent);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+:where(.scope) :where(button:not([data-magnet-id], [role='switch'], [role='slider'])):disabled {
+  opacity: .4;
+  cursor: default;
+}
+:where(.scope) :where(select, textarea, input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color'], [type='hidden'])) {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  min-height: var(--control-min);
+  padding: .45rem .65rem;
+  border: 1px solid color-mix(in srgb, var(--outline) 30%, transparent);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  color: var(--text);
+  font: inherit;
+}
+@media (max-width: 720px) {
+  .scope :where(select, textarea, input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color'], [type='hidden'])) {
+    font-size: max(16px, var(--text-sm));
+  }
+}
+.iconQuiet, .iconPaper {
+  width: var(--control-min);
+  min-width: var(--control-min);
+  min-height: var(--control-min);
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: var(--print-radius);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.iconQuiet { border: 0; background: transparent; color: var(--quiet-ink); }
+.iconPaper { border: var(--magnet-border-width) solid var(--outline); background: var(--nav-stock); color: var(--nav-stock-ink); }
+.iconQuiet svg, .iconPaper svg { width: 1.2rem; height: 1.2rem; }
+/* A task-choice action shares the navigation stock and lettering, without physics. */
+.choice {
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--control-min);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .55rem;
+  padding: .65rem .7rem;
+  border: var(--magnet-border-width) solid var(--outline);
+  border-radius: var(--radius-md);
+  background: var(--quiet);
+  color: var(--quiet-ink);
+  box-shadow: var(--shadow-small);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform var(--motion-fast), box-shadow var(--motion-fast);
+}
+:global([data-theme-stock='paper']) .choice {
+  background: var(--nav-stock);
+  color: var(--nav-stock-ink);
+}
+.choiceCopy { min-width: 0; display: grid; gap: .18rem; overflow-wrap: anywhere; }
+.choiceCopy strong {
+  font-family: var(--font-nav-magnet);
+  font-weight: var(--nav-magnet-weight);
+  font-size: var(--text-base);
+  line-height: 1.25;
+}
+.choiceCopy > span { font-size: var(--text-sm); line-height: 1.35; }
+.choiceArrow { width: 1.1rem; height: 1.1rem; flex-shrink: 0; }
+@media (hover: hover) and (pointer: fine) {
+  .choice:hover { box-shadow: var(--shadow-medium); transform: translateY(-1px); }
+}
+.choice:active { box-shadow: none; transform: translateY(1px); }
+.choice:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+@media (prefers-reduced-motion: reduce) {
+  .choice:is(:hover, :active) { transform: none; }
+}

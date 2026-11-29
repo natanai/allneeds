@@ -1,3 +1,4 @@
+import controls from '../../components/forms/NativeControls.module.css';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { DisclosureRow } from '../../components/disclosure/DisclosureRow';
 import { OverlayShell } from '../../components/overlays/OverlayShell';
@@ -136,8 +137,8 @@ export function HistoryWorkspace({ entries, onOpenEntry, journalSettings, entryA
     <span className={styles.openPage}>Open journal page →</span>
   </button>;
 
-  return <section className={styles.workspace} aria-label="Emotional history" data-history-period={viewport ? 'exploring' : settings.period} data-history-measure={settings.metric}>
-    <header className={styles.historyHeader}><h1>History</h1><div className={styles.headerActions}><button type="button" className={styles.toolsButton} aria-label="History settings" aria-haspopup="dialog" onClick={() => setToolsOpen(true)}>
+  return <section className={`${styles.workspace} ${controls.scope}`} aria-label="Emotional history" data-history-period={viewport ? 'exploring' : settings.period} data-history-measure={settings.metric}>
+    <header className={styles.historyHeader}><h1>History</h1><div className={styles.headerActions}><button type="button" className={`${styles.toolsButton} ${controls.iconQuiet}`} aria-label="History settings" aria-haspopup="dialog" onClick={() => setToolsOpen(true)}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/><circle cx="8" cy="6" r="2" fill="var(--surface-raised)"/><circle cx="16" cy="12" r="2" fill="var(--surface-raised)"/><circle cx="10" cy="18" r="2" fill="var(--surface-raised)"/></svg>
           {focusCount ? <span>{focusCount}</span> : null}
         </button>{entryActions}</div></header>
@@ -157,7 +158,7 @@ export function HistoryWorkspace({ entries, onOpenEntry, journalSettings, entryA
 
     </div>
     <OverlayShell open={toolsOpen} variant="sheet" title="History settings" onClose={() => setToolsOpen(false)}>
-    <div className={styles.workspace}>
+    <div className={`${styles.workspace} ${controls.scope}`}>
       <div className={styles.graphControls} aria-label="Graph controls">
         <div className={styles.controlHeading}><strong>View options</strong><button type="button" onClick={() => { setToolsOpen(false); setIncludeText(false); setExportOpen(true); }}>Print / export</button></div>
 
@@ -232,8 +233,8 @@ export function HistoryWorkspace({ entries, onOpenEntry, journalSettings, entryA
     </div>
     </OverlayShell>
     <OverlayShell open={exportOpen} variant="sheet" title="Print or export history" onClose={() => setExportOpen(false)}>
-      <div className={styles.exportBody}><p>{currentDates} · {matching.length} matching entries. The current measure, date range, and filters are included.</p><label className={styles.check}><input type="checkbox" checked={includeText} onChange={(event) => setIncludeText(event.target.checked)} />Include written reflections</label><small>Off by default. Choose what you want to bring to a session or keep for yourself.</small><div className={styles.exportActions}><button type="button" onClick={exportCsv}>Download CSV</button><button type="button" onClick={() => window.print()}>Print graph & recap</button></div><div className={styles.printReport} data-history-print>
-        <h2>allneeds · Emotional history</h2><p>{currentDates}</p><p>{settings.metric === 'mood' ? 'Pleasantness & arousal' : settings.metric === 'intensity' ? 'Feeling intensity' : 'Feeling frequency'} · {historyGrouping(settings, range) === 'entry' ? 'Each entry' : historyGrouping(settings, range) === 'month' ? 'Monthly' : historyGrouping(settings, range) === 'week' ? 'Weekly' : 'Daily'}{settings.metric !== 'mood' ? ` · ${settings.feelings.join(', ')}` : ''} · {matching.length} entries · {summary.loggedDays}/{range.days} days with entries</p>
+      <div className={`${styles.exportBody} ${controls.scope}`}><p>{currentDates} · {matching.length} matching entries. The current measure, date range, and filters are included.</p><label className={styles.check}><input type="checkbox" checked={includeText} onChange={(event) => setIncludeText(event.target.checked)} />Include written reflections</label><small>Off by default. Choose what you want to bring to a session or keep for yourself.</small><div className={styles.exportActions}><button type="button" onClick={exportCsv}>Download CSV</button><button type="button" onClick={() => window.print()}>Print graph & recap</button></div><div className={styles.printReport} data-history-print>
+        <h2>allneeds.app · Emotional history</h2><p>{currentDates}</p><p>{settings.metric === 'mood' ? 'Pleasantness & arousal' : settings.metric === 'intensity' ? 'Feeling intensity' : 'Feeling frequency'} · {historyGrouping(settings, range) === 'entry' ? 'Each entry' : historyGrouping(settings, range) === 'month' ? 'Monthly' : historyGrouping(settings, range) === 'week' ? 'Weekly' : 'Daily'}{settings.metric !== 'mood' ? ` · ${settings.feelings.join(', ')}` : ''} · {matching.length} entries · {summary.loggedDays}/{range.days} days with entries</p>
         <HistoryChart printMode series={series} previousSeries={previousSeries} entries={matching} settings={settings} range={range} annotations={annotations} onSelect={() => {}} onSelectDay={() => {}} />
         <p>{settings.metric === 'frequency' ? `${summary.mentioned}/${summary.entries} entries mention ${settings.feelings[0] ?? 'the selected feeling'}.` : settings.metric === 'mood' ? `Median pleasantness ${number(summary.median)} · ${summary.rated} ratings; median arousal ${number(summary.arousalMedian)} · ${summary.arousalRated} ratings.` : `Median ${number(summary.median)} · ${summary.rated} ratings · range ${number(summary.low)} to ${number(summary.high)}.`}</p>
         <p>Filters: {settings.query || 'no text filter'}; feeling {settings.feelingFilter || 'any'}; need {settings.need || 'any'}; tag {settings.tag || 'any'}; intensity {settings.minIntensity}–{settings.maxIntensity}.</p>

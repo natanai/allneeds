@@ -1,3 +1,4 @@
+import controls from '../../components/forms/NativeControls.module.css';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ChangeEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router';
@@ -159,27 +160,27 @@ export function JournalPage() {
 
     {feedback ? <p className={`${styles.feedback} ${styles[feedback.kind]}`} role="status">{feedback.message}</p> : null}
     <HistoryWorkspace entries={entries} onOpenEntry={openEntry} entryActions={<div className={styles.entryActions}>
-      <button type="button" className={styles.newEntry} aria-label="New entry" title="New entry" onClick={newEntry} aria-expanded={open || entryChoice} aria-controls={entryChoice ? 'journal-entry-choice' : 'journal-layer'}><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
-      {entryPreference !== 'ask' ? <button type="button" className={styles.entryAlternative} aria-label={entryPreference === 'check-in' ? 'Write directly' : 'Guided check-in'} title={entryPreference === 'check-in' ? 'Write directly' : 'Guided check-in'} onClick={() => startEntry(entryPreference === 'check-in' ? 'writing' : 'check-in')}><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d={entryPreference === 'check-in' ? 'M4 20l4-1 12-12-3-3L5 16z' : 'M2 12h4l3-6 4 12 3-6h6'}/></svg></button> : null}
+      <button type="button" className={controls.iconPaper} aria-label="New entry" title="New entry" onClick={newEntry} aria-expanded={open || entryChoice} aria-controls={entryChoice ? 'journal-entry-choice' : 'journal-layer'}><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+      {entryPreference !== 'ask' ? <button type="button" className={controls.iconQuiet} aria-label={entryPreference === 'check-in' ? 'Write directly' : 'Guided check-in'} title={entryPreference === 'check-in' ? 'Write directly' : 'Guided check-in'} onClick={() => startEntry(entryPreference === 'check-in' ? 'writing' : 'check-in')}><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d={entryPreference === 'check-in' ? 'M4 20l4-1 12-12-3-3L5 16z' : 'M2 12h4l3-6 4 12 3-6h6'}/></svg></button> : null}
     </div>} journalSettings={<>
     <DisclosureRow variant="card" title="New entry preference" description={entryPreference === 'check-in' ? 'Guided check-in · This device' : entryPreference === 'writing' ? 'Direct writing · This device' : 'Choose each time'}>
-      <div className={styles.entryPreference}><label htmlFor="journal-entry-start">Start new entries with</label><select id="journal-entry-start" value={entryPreference} onChange={(event) => {
+      <div className={`${styles.entryPreference} ${controls.scope}`}><label htmlFor="journal-entry-start">Start new entries with</label><select id="journal-entry-start" value={entryPreference} onChange={(event) => {
         const value = event.target.value as JournalEntryPreference;
         try { writeJournalEntryPreference(value); setEntryPreference(value); }
         catch { setFeedback({ kind: 'error', message: 'Your starting preference could not be saved on this device.' }); }
       }}><option value="ask">Choose each time</option><option value="check-in">Guided check-in</option><option value="writing">Direct writing</option></select></div>
     </DisclosureRow>
-    <DisclosureRow variant="card" title="Backup & restore"><p className={styles.localNote}>Journal entries are saved on this device. {session ? 'Saved entries also back up to your profile automatically when online; Account & data shows the last confirmed backup.' : 'Signed out; your entries stay here when you sign in.'} Export or import your journal, inventory, and customizer settings.</p><div className={styles.backupActions}><button type="button" onClick={() => { downloadBrowserBackup(); setFeedback({ kind: 'success', message: `Exported a backup with ${entries.length} journal entries.` }); }}>Export</button><button type="button" onClick={() => importRef.current?.click()}>Import</button><input ref={importRef} type="file" accept="application/json,.json" className="visually-hidden" onChange={importAll} /></div></DisclosureRow>
+    <DisclosureRow variant="card" title="Backup & restore"><p className={styles.localNote}>Journal entries are saved on this device. {session ? 'Saved entries also back up to your profile automatically when online; Account & data shows the last confirmed backup.' : 'Signed out; your entries stay here when you sign in.'} Export or import your journal, inventory, and customizer settings.</p><div className={`${styles.backupActions} ${controls.scope}`}><button type="button" onClick={() => { downloadBrowserBackup(); setFeedback({ kind: 'success', message: `Exported a backup with ${entries.length} journal entries.` }); }}>Export</button><button type="button" onClick={() => importRef.current?.click()}>Import</button><input ref={importRef} type="file" accept="application/json,.json" className="visually-hidden" onChange={importAll} /></div></DisclosureRow>
     </>} />
     <OverlayShell open={entryChoice} id="journal-entry-choice" variant="dialog" title="New entry" onClose={closeEntryChoice} closeInitialFocus>
       <div className={styles.entryChoices}>
-        <button type="button" className={styles.entryChoice} aria-label="Guided check-in" aria-describedby="journal-guided-description" onClick={() => startEntry('check-in', rememberChoice)}>
-          <span className={styles.choiceCopy}><strong>Guided check-in</strong><span id="journal-guided-description">Explore body cues, feelings and needs.</span></span>
-          <svg className={styles.choiceArrow} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+        <button type="button" className={controls.choice} aria-label="Guided check-in" aria-describedby="journal-guided-description" onClick={() => startEntry('check-in', rememberChoice)}>
+          <span className={controls.choiceCopy}><strong>Guided check-in</strong><span id="journal-guided-description">Explore body cues, feelings and needs.</span></span>
+          <svg className={controls.choiceArrow} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
         </button>
-        <button type="button" className={styles.entryChoice} aria-label="Write directly in Journal" aria-describedby="journal-writing-description" onClick={() => startEntry('writing', rememberChoice)}>
-          <span className={styles.choiceCopy}><strong>Write directly in Journal</strong><span id="journal-writing-description">Start with a blank page.</span></span>
-          <svg className={styles.choiceArrow} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+        <button type="button" className={controls.choice} aria-label="Write directly in Journal" aria-describedby="journal-writing-description" onClick={() => startEntry('writing', rememberChoice)}>
+          <span className={controls.choiceCopy}><strong>Write directly in Journal</strong><span id="journal-writing-description">Start with a blank page.</span></span>
+          <svg className={controls.choiceArrow} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
         </button>
         <label className={styles.rememberChoice}><input type="checkbox" checked={rememberChoice} onChange={(event) => setRememberChoice(event.target.checked)} />Remember my choice</label>
         {feedback?.kind === 'error' ? <p role="alert">{feedback.message}</p> : null}

@@ -1,3 +1,4 @@
+import controls from '../../components/forms/NativeControls.module.css';
 import { useEffect, useRef, useState } from 'react';
 
 import { OverlayShell } from '../../components/overlays/OverlayShell';
@@ -97,7 +98,7 @@ export function ProfileReview() {
       closeLabel="Cancel"
       bodyClassName={styles.compactBody}
     >
-      <div className={styles.content}>
+      <div className={`${styles.content} ${controls.scope}`}>
         {review?.phase === 'handoff-return' ? <>
           <p><strong>Bluesky sign-in finished in Safari.</strong></p>
           <p>Return to the allneeds icon on your Home Screen. The app will finish signing in there without changing Safari’s data.</p>

@@ -561,3 +561,23 @@ test('the personalized top navigation board persists visibly across History and 
     await expect(board).toBeVisible();
   }
 });
+
+test('History and Journal settings share ordinary native control paint', async ({page}) => {
+  await page.setViewportSize({width:393,height:852});
+  await seed(page);
+  await page.goto('/inventory/journal');
+  await page.getByRole('button',{name:'History settings'}).click();
+  const sheet=page.getByRole('dialog',{name:'History settings'});
+  await sheet.getByText('Backup & restore',{exact:true}).click();
+  const appearance = (element:Element) => {
+    const style = getComputedStyle(element);
+    return {border:style.borderTop, radius:style.borderRadius, background:style.backgroundColor,
+      color:style.color, minHeight:style.minHeight, padding:style.padding};
+  };
+  const print=sheet.getByRole('button',{name:'Print / export',exact:true});
+  const backup=sheet.getByRole('button',{name:'Export',exact:true});
+  expect(await print.evaluate(appearance)).toEqual(await backup.evaluate(appearance));
+  await sheet.getByText('New entry preference',{exact:true}).click();
+  const preference=sheet.getByLabel('Start new entries with');
+  expect(await preference.evaluate(el=>parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(16);
+});
