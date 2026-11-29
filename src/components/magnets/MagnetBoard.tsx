@@ -151,6 +151,8 @@ type MagnetBoardProps = {
   variant?: 'content' | 'nav' | 'home';
   shuffleVersion?: number;
   className?: string;
+  /** Stationary printing below the transient home magnets. */
+  homePrinting?: { top: ReactNode; bottom: ReactNode };
 };
 
 const DRAG_THRESHOLD = 6;
@@ -179,6 +181,8 @@ const PUSHER_VELOCITY_TRANSFER = 0.82;
 const PUSHER_MAX_IMPULSE_SPEED = 520;
 const TOUCH_PUSH_HOLD_MS = 240;
 const TOUCH_PUSH_CANCEL_DISTANCE = 8;
+// Heavier objects slide and settle with less recoil on the same solver.
+const HOME_MOTION = { drag: 5.2, pressure: 0.62, release: 0.58, edgeRestitution: 0.04 } as const;
 
 function clamp(value: number, min: number, max: number) {
   if (min > max) return min;
@@ -238,6 +242,7 @@ export function MagnetBoard({
   variant = 'content',
   shuffleVersion = 0,
   className = '',
+  homePrinting,
 }: MagnetBoardProps) {
   const boardRef = useRef<HTMLDivElement>(null);
   const elementsRef = useRef(new Map<string, MagnetElement>());
@@ -439,6 +444,10 @@ export function MagnetBoard({
       boardWidth,
       Math.min(Number.parseFloat(getComputedStyle(board).getPropertyValue('--shortcut-gap')) || 0, boardWidth * .03),
       Number.parseFloat(getComputedStyle(board).getPropertyValue('--shortcut-label-gap')) || 0,
+      {
+        top: (board.querySelector<HTMLElement>('[data-home-print="top"]')?.offsetHeight ?? 0) + 8,
+        bottom: (board.querySelector<HTMLElement>('[data-home-print="bottom"]')?.offsetHeight ?? 0) + 32,
+      },
     ) : packMagnets(measured, {
       boardWidth,
       ...packing,
@@ -519,6 +528,7 @@ export function MagnetBoard({
     let cancelled = false;
     let fontsReady = !document.fonts || document.fonts.status === 'loaded';
     let observedWidth = boardRef.current?.clientWidth ?? 0;
+    const printSizes = new Map<Element, number>();
     let resizeFrame = 0;
     const run = () => {
       if (!cancelled && fontsReady) {
@@ -544,6 +554,11 @@ export function MagnetBoard({
           observedWidth = nextWidth;
         } else {
           const element = entry.target as HTMLElement;
+          if (element.hasAttribute('data-home-print')) {
+            if (printSizes.get(element) !== element.offsetHeight) changed = true;
+            printSizes.set(element, element.offsetHeight);
+            continue;
+          }
           const magnet = magnetsRef.current.get(element.dataset.magnetId ?? '');
           if (magnet && (Math.abs(element.offsetWidth - magnet.width) >= 0.5 || Math.abs(element.offsetHeight - magnet.height) >= 0.5)) changed = true;
         }
@@ -576,7 +591,13 @@ export function MagnetBoard({
       });
     }) : null;
     themeObserver?.observe(document.documentElement, { attributes: true });
-    if (boardRef.current) observer.observe(boardRef.current);
+    if (boardRef.current) {
+      observer.observe(boardRef.current);
+      if (variant === 'home') boardRef.current.querySelectorAll<HTMLElement>('[data-home-print]').forEach(element => {
+        printSizes.set(element, element.offsetHeight);
+        observer.observe(element, { box: 'border-box' });
+      });
+    }
     elementsRef.current.forEach((element) => observer.observe(element, { box: 'border-box' }));
     if (controlFocusRef.current && !magnetsRef.current.has(controlFocusRef.current)) controlFocusRef.current = null;
     if (controlPointerRef.current && !magnetsRef.current.has(controlPointerRef.current.id)) controlPointerRef.current = null;
@@ -727,7 +748,7 @@ export function MagnetBoard({
 
             magnet.vx += tilt.x * 72 * step;
             magnet.vy += tilt.y * 72 * step;
-            const damping = Math.exp(-LINEAR_DRAG * step);
+            const damping = Math.exp(-(variant === 'home' ? HOME_MOTION.drag : LINEAR_DRAG) * step);
             magnet.vx *= damping;
             magnet.vy *= damping;
             magnet.x += magnet.vx * step;
@@ -737,12 +758,12 @@ export function MagnetBoard({
             const maxY = Math.max(board.clientHeight - magnet.height, 0);
             if (magnet.x < 0 || magnet.x > maxX) {
               magnet.x = clamp(magnet.x, 0, maxX);
-              magnet.vx *= -EDGE_RESTITUTION;
+              magnet.vx *= -(variant === 'home' ? HOME_MOTION.edgeRestitution : EDGE_RESTITUTION);
               kickWobble(magnet, Math.sign(magnet.vx || 1) * Math.min(Math.abs(magnet.vx) * 0.09, 35));
             }
             if (magnet.y < 0 || magnet.y > maxY) {
               magnet.y = clamp(magnet.y, 0, maxY);
-              magnet.vy *= -EDGE_RESTITUTION;
+              magnet.vy *= -(variant === 'home' ? HOME_MOTION.edgeRestitution : EDGE_RESTITUTION);
               kickWobble(magnet, Math.sign(magnet.vy || 1) * Math.min(Math.abs(magnet.vy) * 0.09, 35));
             }
           }
@@ -832,6 +853,7 @@ export function MagnetBoard({
                 );
                 const pressureAcceleration = (
                   LIFTED_PRESSURE_ACCELERATION
+                  * (variant === 'home' ? HOME_MOTION.pressure : 1)
                   * influence
                   * approachMultiplier
                 ) / Math.max(resting.mass, 0.5);
@@ -900,6 +922,13 @@ export function MagnetBoard({
           }
         }
 
+        // Contacts are solved after integration. Keep corrections inside the
+        // home panel before painting, not one frame outside followed by a rebound.
+        if (variant === 'home') for (const magnet of magnets) {
+          if (magnet.dragging) continue;
+          magnet.x = clamp(magnet.x, 0, Math.max(0, board.clientWidth - magnet.width));
+          magnet.y = clamp(magnet.y, 0, Math.max(0, board.clientHeight - magnet.height));
+        }
       }
 
       let isMoving = false;
@@ -947,7 +976,7 @@ export function MagnetBoard({
       window.cancelAnimationFrame(frame);
       persist();
     };
-  }, [controlIsActive, persist, playMode]);
+  }, [controlIsActive, persist, playMode, variant]);
 
   useEffect(() => {
     const saveBeforeLeaving = () => persist();
@@ -978,8 +1007,8 @@ export function MagnetBoard({
         const releaseDelay = Math.max((performance.now() - drag.lastTime) / 1000, 0);
         const releaseDecay = Math.exp(-releaseDelay * 9);
         const release = limitVector(
-          drag.releaseVx * releaseDecay * RELEASE_VELOCITY_SCALE,
-          drag.releaseVy * releaseDecay * RELEASE_VELOCITY_SCALE,
+          drag.releaseVx * releaseDecay * (variant === 'home' ? HOME_MOTION.release : RELEASE_VELOCITY_SCALE),
+          drag.releaseVy * releaseDecay * (variant === 'home' ? HOME_MOTION.release : RELEASE_VELOCITY_SCALE),
           MAX_RELEASE_SPEED,
         );
         magnet.vx = Math.abs(release.x) < RELEASE_DEAD_ZONE ? 0 : release.x;
@@ -1019,7 +1048,7 @@ export function MagnetBoard({
       // Pointer capture can already be gone after a browser gesture cancel.
     }
     persist();
-  }, [persist]);
+  }, [persist, variant]);
 
   const updatePointerField = useCallback((
     board: HTMLDivElement,
@@ -1251,7 +1280,7 @@ export function MagnetBoard({
       || event.button !== 0
       || dragRef.current
       || surfaceGestureRef.current
-      || event.target !== event.currentTarget) return;
+      || (event.target !== event.currentTarget && !(variant === 'home' && (event.target as Element).closest('[data-home-print]') && !(event.target as Element).closest('a,button,input,textarea,select')))) return;
 
     const board = event.currentTarget;
     const gesture: SurfaceGesture = {
@@ -1358,6 +1387,10 @@ export function MagnetBoard({
       onPointerMove={handleBoardPointerMove}
       onPointerLeave={handleBoardPointerLeave}
     >
+      {variant === 'home' && homePrinting && <>
+        <div data-home-print="top" className={styles.homePrintTop}>{homePrinting.top}</div>
+        <div data-home-print="bottom" className={styles.homePrintBottom}>{homePrinting.bottom}</div>
+      </>}
       {variant !== 'home' && <PhysicsToggle
         checked={playMode}
         onChange={handlePlayModeChange}

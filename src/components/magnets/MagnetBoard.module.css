@@ -550,7 +550,16 @@
   box-shadow: none;
   container-type: inline-size;
   --home-gap: min(var(--shortcut-gap), 3cqw);
+  --home-content-gap: clamp(1rem, 3vw, 1.4rem);
 }
+.homePrintTop, .homePrintBottom {
+  position: absolute;
+  z-index: 0;
+  inset-inline: var(--home-panel-inline, 0px);
+  text-align: center;
+}
+.homePrintTop { top: 0; padding-top: var(--home-panel-top, 0px); padding-bottom: var(--home-content-gap); }
+.homePrintBottom { bottom: 0; padding-top: var(--home-content-gap); padding-bottom: var(--home-panel-bottom, 0px); }
 .homeObject {
   --magnet-x: 0px;
   --magnet-y: 0px;
@@ -561,7 +570,7 @@
   position: absolute;
   inset: 0 auto auto 0;
   z-index: 1;
-  width: min(var(--shortcut-width), calc((100cqw - 16px - 2 * var(--home-gap)) / 3));
+  width: min(var(--shortcut-width), calc((100cqw - 2 * var(--home-panel-inline, 0px) - 16px - 2 * var(--home-gap)) / 3));
   min-width: 0;
   display: flex;
   align-items: center;
@@ -574,9 +583,9 @@
   -webkit-tap-highlight-color: transparent;
   touch-action: none;
   cursor: grab;
-  transform: translate3d(var(--magnet-x), var(--magnet-y), 0)
-    translateY(calc(var(--magnet-wobble-y) + var(--magnet-lift)))
-    rotate(var(--magnet-rock)) scale(var(--magnet-scale));
+  /* A rigid, pointer-attached face. The solver supplies all translation; no
+     independent scale, lift or rotation can fight the finger during a drag. */
+  transform: translate3d(var(--magnet-x), var(--magnet-y), 0);
   transform-origin: center;
 }
 .homeObject > * { pointer-events: none; }
@@ -589,9 +598,7 @@
 :global([data-theme-doorlabelback='on']) .homeObject[data-home-part='caption'] > * {
   box-shadow: 0 1px 1px color-mix(in srgb, black 24%, transparent);
 }
-.homeObject[data-picked-up='true'] { --magnet-lift: -4px; --magnet-scale: 1.025; z-index: 20; cursor: grabbing; filter: drop-shadow(0 6px 5px rgb(0 0 0 / .2)); }
+.homeObject[data-picked-up='true'] { z-index: 20; cursor: grabbing; }
 .homeObject:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 .home:not([data-ready='true']) .homeObject { visibility: hidden; }
-@media (prefers-reduced-motion: reduce) {
-  .homeObject[data-picked-up='true'] { --magnet-lift: 0px; --magnet-scale: 1; }
-}
+

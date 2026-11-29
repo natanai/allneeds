@@ -187,4 +187,8 @@ it('packs independent home devices and labels on matching columns', () => {
   const { placements, height } = packHomeMagnets(items, 306, 10, 9);
   expect(placements.map(m => [m.x, m.y])).toEqual([[8,8],[8,143],[108,8],[108,143],[208,8],[208,143]]);
   expect(height).toBe(207);
+  const full = packHomeMagnets(items, 306, 10, 9, { top: 84, bottom: 90 });
+  expect(full.placements[0]?.y).toBe(84);
+  expect(full.placements[1]?.y).toBe(219);
+  expect(full.height).toBe(341);
 });

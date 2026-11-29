@@ -1,7 +1,5 @@
 .page {
-  display: grid;
-  gap: clamp(1rem, 3vw, 1.4rem);
-  justify-items: center;
+  display: block;
   text-align: center;
 }
 .prompt {
@@ -25,5 +23,5 @@
   text-underline-offset: .14em;
 }
 @media (max-width: 640px) {
-  .prompt { max-width: 34ch; font-size: var(--text-sm); }
+  .prompt { max-width: 34ch; margin-inline: auto; font-size: var(--text-sm); }
 }
