@@ -1,4 +1,4 @@
-import { Action, ActionLink, SearchField, StepProgress, Notice, Surface, DisclosureTrigger, ReferenceLink, WritingField, InstrumentChoice, PageFrame, PageCustomizerAction } from '../../ui';
+import { Action, ActionLink, SearchField, StepProgress, Notice, Surface, DisclosureTrigger, ReferenceLink, WritingField, InstrumentChoice, PageFrame, PageFrameBar, PageCustomizerAction } from '../../ui';
 import { type MouseEvent, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 
@@ -656,16 +656,16 @@ export function AlexithymiaSupportPage() {
   const mobileWords = draft.stage === 3 && compactViewport;
   const storageNotice = storageError ? <Notice tone="error">{storageError}</Notice> : null;
   const wordActions = draft.stage === 3 ? (
-    <footer className={mobileWords ? styles.wordActions : `${styles.stickyActions} ${styles.wordActions}`}>
+    <PageFrameBar as="footer" className={mobileWords ? styles.wordActions : `${styles.stickyActions} ${styles.wordActions}`}>
       {undo ? <div className={styles.wordUndo} role="status"><span>{undo.message}</span><Action type="button" onClick={undoChange}>Undo</Action></div> : null}
       <span className={styles.selectedCount} aria-live="polite">{selectedTerms.length} {selectedTerms.length === 1 ? 'word' : 'words'} selected</span>
       <Action type="button" intent="primary" className={styles.primaryButton} onClick={continueToNeeds}>{selectedTerms.length ? 'Continue' : 'Continue without a word'}</Action>
-    </footer>
+    </PageFrameBar>
   ) : null;
 
   return (
     <PageFrame as="article" fallbackMaterial="paper" ref={pageRef} className={mobileWords ? `${styles.page} ${styles.wordsPage}` : styles.page} aria-label={`${ALEXITHYMIA_SUPPORT_LABEL}: ${stageTitle}`}>
-      <header className={styles.appBar}>
+      <PageFrameBar as="header" className={styles.appBar}>
         <Action type="button" material="key" size="icon" className={styles.iconButton} aria-label="Back" onClick={() => {
           if (draft.stage <= 1) void navigate('/alexithymia-support', { state: null });
           else if (routeState?.previousStage === draft.stage - 1) void navigate(-1);
@@ -678,7 +678,7 @@ export function AlexithymiaSupportPage() {
         <Action type="button" material="key" size="icon" className={styles.iconButton} aria-label="About this check-in" onClick={() => setSheet('info')}><InfoIcon /></Action>
         {compactViewport && <PageCustomizerAction className={styles.iconButton} />}
         <Action type="button" material="key" size="icon" className={styles.iconButton} aria-label="Close check-in" onClick={() => openReference('/feelings')}><CloseIcon /></Action>
-      </header>
+      </PageFrameBar>
 
       {draft.stage !== 3 ? storageNotice : null}
       {undo && draft.stage !== 3 ? <div className={styles.notice} role="status"><span>{undo.message}</span><Action type="button" onClick={undoChange}>Undo</Action></div> : null}
@@ -727,12 +727,12 @@ export function AlexithymiaSupportPage() {
             </Surface>
             <aside className={styles.guideRail}>
               <Action type="button" className={styles.helpButton} onMouseDown={keepTextareaFocus} onClick={() => setSheet('observation')}>Get help describing what happened</Action>
-              <div className={styles.stickyActions}>
+              <PageFrameBar className={styles.stickyActions}>
                 <Action type="button" className={styles.textButton} onClick={() => {
                   goToStage(2);
                 }} onMouseDown={keepTextareaFocus}>Skip</Action>
                 <Action type="button" intent="primary" className={styles.primaryButton} onMouseDown={keepTextareaFocus} onClick={() => goToStage(2)}>Continue</Action>
-              </div>
+              </PageFrameBar>
             </aside>
           </div>
         </section>
@@ -760,12 +760,12 @@ export function AlexithymiaSupportPage() {
                 <h2 id="your-clues-title">Your clues</h2>
                 {clueTray.length ? <div>{clueTray.map((clue) => <span key={clue.id}>{clue.label}</span>)}</div> : <p>No clues selected yet.</p>}
               </Surface>
-              <div className={styles.stickyActions}>
+              <PageFrameBar className={styles.stickyActions}>
                 <Action type="button" intent="primary" className={styles.primaryButton} onClick={() => {
                   setWordFilter(canCompare || observationTerms.length ? 'matches' : 'all');
                   goToStage(3);
                 }}>Continue to words</Action>
-              </div>
+              </PageFrameBar>
             </aside>
           </div>
 
@@ -937,10 +937,10 @@ export function AlexithymiaSupportPage() {
                   <Action type="button" className={styles.textButton} onClick={() => clearWithUndo((current) => ({ ...current, selectedNeeds: [] }), 'Selected Needs cleared.')}>Clear selected Needs</Action>
                 </> : <p className={styles.emptyMessage}>No Needs selected.</p>}
               </section>
-              <div className={styles.stickyActions}>
+              <PageFrameBar className={styles.stickyActions}>
                 <Action type="button" className={styles.textButton} onClick={() => goToStage(5)}>Skip</Action>
                 <Action type="button" intent="primary" className={styles.primaryButton} aria-label="Continue to your words" onClick={() => goToStage(5)}>Continue</Action>
-              </div>
+              </PageFrameBar>
             </aside>
           </div>
         </section>
@@ -1008,9 +1008,9 @@ export function AlexithymiaSupportPage() {
                 <p className={styles.helperLink}>Journal opens a draft for you to review and save.</p>
                 {journalConflict ? <Action type="button" intent="primary" className={styles.primaryButton} onClick={() => openReference('/inventory/journal?compose=new')}>Open unfinished Journal</Action> : null}
                 <p className={styles.liveStatus} role="status">{status}</p>
-                <div className={styles.stickyActions}>
+                <PageFrameBar className={styles.stickyActions}>
                   <Action type="button" intent="primary" className={styles.primaryButton} onClick={addToJournal} disabled={!draft.statement.trim() && !draft.observation.trim() && !selectedTerms.length && !draft.selectedNeeds.length && !bodySelections.length && !draft.bodyClear && !draft.noWordYet && !draft.overallMood && !shapeDimensionList.length}>Continue in Journal</Action>
-                </div>
+                </PageFrameBar>
               </section>
               <p className={styles.completion}>These are the words that fit for this moment. You can change them whenever more becomes clear.</p>
             </div>

@@ -1,0 +1,42 @@
+import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { pageAppearance,pageKeys,pageKeyForPath,housingKey } from './pageAppearance';
+import { classicOptions,paperOptions,readAppearanceOptions,sameAppearance } from './appearanceOptions';
+import { defaultTheme,surfaceColor,readTheme,THEME_KEY } from './customizerSettings';
+import { resolveThemePresetName,themePresets } from './themePresets';
+
+describe('page material recipe',()=>{
+  it('covers every route template and distinguishes exact tools from catalog records',()=>{
+    const app=readFileSync('src/app/App.tsx','utf8');
+    const paths=['/',...Array.from(app.matchAll(/path="([^"]+)"/g),match=>match[1]==='*'?'*':'/'+match[1])];
+    expect(Object.values(pageAppearance).map(entry=>entry.path).sort()).toEqual(paths.sort());
+    for(const key of pageKeys) expect(pageKeyForPath(pageAppearance[key].path.replace(':slug','test-record'))).toBe(key);
+    expect(pageKeyForPath('/feelings/body-cues/')).toBe('pageBodyCues');
+    expect(pageKeyForPath('/needs/connection')).toBe('pageNeedDetail');
+    expect(pageKeyForPath('/missing/path')).toBe('pageNotFound');
+  });
+  it('uses independent material settings and the matching doorway by default',()=>{
+    expect(paperOptions.pageCheckIn).toBe('device');
+    expect(classicOptions.pageCheckIn).toBe('inherit');
+    expect(surfaceColor(housingKey('pageCheckIn'),paperOptions,defaultTheme)).toBe(paperOptions.doorfeeling);
+    const changed=readAppearanceOptions({...paperOptions,pageCheckIn:'paper',pageObservations:'device',pageObservationsHousing:'#123456'});
+    expect(changed.pageCheckIn).toBe('paper');
+    expect(changed.pageFeelings).toBe(paperOptions.pageFeelings);
+    expect(surfaceColor(housingKey('pageObservations'),changed,defaultTheme)).toBe('#123456');
+    expect(changed.doorobservation).toBe(paperOptions.doorobservation);
+    expect(sameAppearance(changed,paperOptions)).toBe(false);
+    expect(resolveThemePresetName({...themePresets[0]!,options:changed,preset:'Default'})).toBe('');
+  });
+  it('normalizes persisted invalid values and retains page settings in personal presets',()=>{
+    const options=readAppearanceOptions({...paperOptions,pageCheckIn:'unknown',pageCheckInHousing:'#aBc'});
+    expect(options.pageCheckIn).toBe('inherit');
+    expect(options.pageCheckInHousing).toBe('#AABBCC');
+    const edited=readAppearanceOptions({...paperOptions,pageCheckIn:'paper',pageNeedDetail:'board',pageCheckInHousing:'#123456'});
+    const payload={values:defaultTheme,roundness:10,preset:'My pages',options:edited,savedPresets:[{name:'My pages',values:defaultTheme,roundness:10,options:edited}],updatedAt:123};
+    const storage={getItem:(key:string)=>key===THEME_KEY?JSON.stringify(payload):null,setItem:()=>{},removeItem:()=>{}};
+    const restored=readTheme(storage,null);
+    expect(restored.options).toEqual(edited);
+    expect(restored.savedPresets[0]?.options).toEqual(edited);
+    expect(resolveThemePresetName(restored)).toBe('My pages');
+  });
+});

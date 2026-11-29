@@ -228,7 +228,7 @@ function mixColor(first: string, second: string, secondShare: number) {
   return `#${channels.join('')}`.toUpperCase();
 }
 
-function contrastForeground(background: string, preferred?: string) {
+export function contrastForeground(background: string, preferred?: string) {
   const backgroundLuminance = relativeLuminance(background);
   if (preferred) {
     const ink = relativeLuminance(preferred);
@@ -261,7 +261,7 @@ function readableOpacity(base: string, ink: string, overlay: string, amount: num
   return low;
 }
 
-export function surfaceColor(key: ColorKey, settings: AppearanceOptions, values: ThemeValues) {
+export function surfaceColor(key: ColorKey, settings: AppearanceOptions, values: ThemeValues): string {
   const source = settings[key];
   if (source === 'doorway') {
     const page = pageForHousingKey(key);

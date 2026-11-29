@@ -16,4 +16,4 @@ export { SwitchControl, PhysicsToggle } from '../components/magnets/PhysicsToggl
 
 export { CueRating } from './CueRating';
 
-export { PageFrame, PageCustomizerAction } from './PageFrame';
+export { PageFrame, PageFrameBar, PageCustomizerAction } from './PageFrame';

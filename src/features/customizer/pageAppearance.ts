@@ -31,6 +31,6 @@ export function pageKeyForPath(pathname:string):PageKey {
     ?? pageKeys.find(key=>pageAppearance[key].path.endsWith('/:slug') && path.split('/').length===3 && path.startsWith(pageAppearance[key].path.slice(0,-5)))
     ?? 'pageNotFound';
 }
-export const pageMaterialChoices = Object.fromEntries(pageKeys.map(key=>[key,[pageAppearance[key].label+' material',pageMaterials]])) as Record<PageKey, readonly [string, typeof pageMaterials]>;
+export const pageMaterialChoices = Object.fromEntries<readonly [string, typeof pageMaterials]>(pageKeys.map(key=>[key,[pageAppearance[key].label+' material',pageMaterials]])) as Record<PageKey, readonly [string, typeof pageMaterials]>;
 export const pageMaterialDefaults = Object.fromEntries(pageKeys.map(key=>[key,'inherit'])) as Record<PageKey, PageMaterial>;
 export const pageHousingDefaults = Object.fromEntries(pageKeys.map(key=>[housingKey(key),'doorway'])) as Record<PageHousingKey,'doorway'>;

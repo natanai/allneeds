@@ -994,3 +994,5 @@ button[aria-pressed='true'] > .choiceCheck { visibility: visible; }
   .appBar:has([data-page-customizer]) { grid-template-columns:40px minmax(0,1fr) repeat(3,40px); }
   .appBar:has([data-page-customizer]) .appBarTitle { flex-wrap:wrap; }
 }
+
+@media(max-width:370px) { .appBar:has([data-page-customizer]) .appBarCenter { min-width:0; } }

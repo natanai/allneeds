@@ -80,7 +80,7 @@ const paletteSources = {
   action: 'Action', positive: 'Strategies', attention: 'Attention', selection: 'Selection', outline: 'Outline',
 } as const;
 const pageHousingSources = { doorway: 'Matching doorway', ...paletteSources } as const;
-const pageHousingChoices = Object.fromEntries(pageKeys.map(key=>[housingKey(key),[pageAppearance[key].label+' housing color',pageHousingSources]])) as Record<PageHousingKey, readonly [string, typeof pageHousingSources]>;
+const pageHousingChoices = Object.fromEntries<readonly [string, typeof pageHousingSources]>(pageKeys.map(key=>[housingKey(key),[pageAppearance[key].label+' housing color',pageHousingSources]])) as Record<PageHousingKey, readonly [string, typeof pageHousingSources]>;
 const colors = {
   ...pageHousingChoices,
   desktop: ['Canvas color', { auto: 'Page background color', ...paletteSources }],
