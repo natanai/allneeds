@@ -18,7 +18,7 @@ export { CueRating } from './CueRating';
 
 export { PageFrame, PageFrameBar, PageCustomizerAction } from './PageFrame';
 
-export { PlotSurface, PlotTarget, PlotLink, RangeTrack, RangeHandle, CoordinatePlane, CoordinatePoint } from './PlotControls';
+export { PlotSurface, PlotTarget, PlotLink, RangeTrack, RangeHandle, PlotLabel, PlotRule, PlotSeries, PlotStroke, PlotDensity, PlotLegend, PlotLegendItem, RangeRail, RangeMark, RangeSelection, RangeLabels, CoordinatePlane, CoordinatePoint } from './PlotControls';
 
 export { ColorSwatch } from './ColorSwatch';
 

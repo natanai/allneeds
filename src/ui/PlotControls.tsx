@@ -1,5 +1,6 @@
 import type { ComponentPropsWithRef, MouseEvent } from 'react';
 import { Link, type LinkProps } from 'react-router';
+import { Action } from './primitives';
 import styles from './PlotControls.module.css';
 
 /** A plot's coordinate system remains in the caller. Its interaction surface
@@ -39,3 +40,31 @@ export function CoordinatePlane({className,children,labels,...props}:ComponentPr
 export function CoordinatePoint({placed,className,...props}:ComponentPropsWithRef<'button'> & {placed:boolean}) {
   return <button {...props} type="button" className={[styles.point,className].filter(Boolean).join(' ')} data-placed={placed?'true':'false'} data-ui-owner="CoordinatePoint" data-ui-role="coordinatePoint" />;
 }
+
+/** Graph pigment and marks are part of the display material, not the data. */
+export function PlotLabel({kind='tick',...props}:ComponentPropsWithRef<'text'> & {kind?:'tick'|'title'|'empty'}) {
+  return <text {...props} className={styles.plotLabel} data-plot-kind={kind} data-ui-owner="PlotLabel" />;
+}
+export function PlotRule({kind='grid',...props}:ComponentPropsWithRef<'line'> & {kind?:'grid'|'zero'|'annotation'|'cursor'|'today'|'density'}) {
+  return <line {...props} className={styles.plotRule} data-plot-kind={kind} data-ui-owner="PlotRule" />;
+}
+export function PlotSeries({index,previous=false,...props}:ComponentPropsWithRef<'g'> & {index:number;previous?:boolean}) {
+  return <g {...props} className={styles.plotSeries} data-series={index} data-previous={previous} data-ui-owner="PlotSeries" />;
+}
+export function PlotStroke({kind='series',...props}:ComponentPropsWithRef<'path'> & {kind?:'series'|'gap'|'missing'}) {
+  return <path {...props} className={styles.plotStroke} data-plot-kind={kind} data-ui-owner="PlotStroke" />;
+}
+export function PlotDensity(props:ComponentPropsWithRef<'rect'>) {
+  return <rect {...props} className={styles.plotDensity} data-ui-owner="PlotDensity" />;
+}
+export function PlotLegend(props:ComponentPropsWithRef<'div'>) {
+  return <div {...props} className={styles.legend} data-ui-owner="PlotLegend" />;
+}
+export function PlotLegendItem({index,label,visible=true,onToggle}:{index:number;label:string;visible?:boolean;onToggle?:()=>void}) {
+  const mark=<><i className={styles.legendMark} data-series={index} aria-hidden="true">{index===1?'■ ┄':index===2?'◆ ⋯':'● ━'}</i>{label}</>;
+  return onToggle ? <Action material="quiet" aria-pressed={visible} onClick={onToggle} className={styles.legendToggle}>{mark}</Action> : <span>{mark}</span>;
+}
+export function RangeRail(props:ComponentPropsWithRef<'div'>) {return <div {...props} className={styles.rangeRail} data-ui-owner="RangeRail" />;}
+export function RangeMark(props:ComponentPropsWithRef<'span'>) {return <span {...props} className={styles.rangeMark} data-ui-owner="RangeMark" />;}
+export function RangeSelection(props:ComponentPropsWithRef<'div'>) {return <div {...props} className={styles.rangeSelection} data-ui-owner="RangeSelection" />;}
+export function RangeLabels(props:ComponentPropsWithRef<'div'>) {return <div {...props} className={styles.rangeLabels} data-ui-owner="RangeLabels" />;}
