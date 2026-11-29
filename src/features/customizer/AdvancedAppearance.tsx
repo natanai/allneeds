@@ -5,8 +5,8 @@ import { appearanceChoices, appearanceRanges, controlGroups, isColor, isRange, l
 import { AppearanceColorField } from './AppearanceColorField';
 import { PageAppearancePicker } from './PageAppearanceFields';
 import type { PageKey } from './pageAppearance';
-import { ShortcutVisual, shortcutDestinations, type ShortcutDestination } from '../../components/materials/ShortcutVisual';
-import { useShortcutPress } from '../../components/materials/useShortcutPress';
+import { shortcutDestinations } from '../../components/materials/ShortcutVisual';
+import { ShortcutSample } from '../../ui/InstrumentChoice';
 import { PreservedShortcutSample } from '../../components/materials/PreservedShortcutLayout';
 import { type ThemeValues } from './customizerSettings';
 import styles from './CustomizerPanel.module.css';
@@ -42,13 +42,6 @@ function SmallChoicePicker({ label, options, value, onChange }: { label: string;
     <legend>{label}</legend>
     <div>{Object.entries(options).map(([key, text]) => <RadioChoice key={key} label={text} name={name} value={key} checked={value === key} onChange={() => onChange(key)} />)}</div>
   </fieldset>;
-}
-function ShortcutSample({ destination }: { destination: ShortcutDestination }) {
-  const press = useShortcutPress<HTMLButtonElement>();
-  return <button type="button" data-shortcut-link="" {...press.handlers} onClick={event => press.activate(event)}
-    aria-label={`Preview ${destination.label} shortcut press`} className={styles.shortcutSampleButton}>
-    <ShortcutVisual destination={destination} />
-  </button>;
 }
 type Section = keyof typeof controlGroups;
 type TextTarget = keyof typeof letteringTargets;

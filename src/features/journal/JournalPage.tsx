@@ -1,4 +1,4 @@
-import { Action, CheckField, SelectField, Notice, TaskChoice } from '../../ui';
+import { Action, CheckField, SelectField, Notice, TaskChoice, FileField } from '../../ui';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ChangeEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router';
@@ -168,7 +168,7 @@ export function JournalPage() {
         catch { setFeedback({ kind: 'error', message: 'Your starting preference could not be saved on this device.' }); }
       }}><option value="ask">Choose each time</option><option value="check-in">Guided check-in</option><option value="writing">Direct writing</option></SelectField></div>
     </DisclosureRow>
-    <DisclosureRow variant="card" title="Backup & restore"><p className={styles.localNote}>Journal entries are saved on this device. {session ? 'Saved entries also back up to your profile automatically when online; Account & data shows the last confirmed backup.' : 'Signed out; your entries stay here when you sign in.'} Export or import your journal, inventory, and customizer settings.</p><div className={`${styles.backupActions}`}><Action type="button" onClick={() => { downloadBrowserBackup(); setFeedback({ kind: 'success', message: `Exported a backup with ${entries.length} journal entries.` }); }}>Export</Action><Action type="button" onClick={() => importRef.current?.click()}>Import</Action><input ref={importRef} type="file" accept="application/json,.json" className="visually-hidden" onChange={importAll} /></div></DisclosureRow>
+    <DisclosureRow variant="card" title="Backup & restore"><p className={styles.localNote}>Journal entries are saved on this device. {session ? 'Saved entries also back up to your profile automatically when online; Account & data shows the last confirmed backup.' : 'Signed out; your entries stay here when you sign in.'} Export or import your journal, inventory, and customizer settings.</p><div className={`${styles.backupActions}`}><Action type="button" onClick={() => { downloadBrowserBackup(); setFeedback({ kind: 'success', message: `Exported a backup with ${entries.length} journal entries.` }); }}>Export</Action><Action type="button" onClick={() => importRef.current?.click()}>Import</Action><FileField ref={importRef} accept="application/json,.json" className="visually-hidden" onChange={importAll} /></div></DisclosureRow>
     </>} />
     <OverlayShell open={entryChoice} id="journal-entry-choice" variant="dialog" title="New entry" onClose={closeEntryChoice} closeInitialFocus>
       <div className={styles.entryChoices}>

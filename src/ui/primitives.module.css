@@ -208,3 +208,17 @@
 .closeAction { font-size:1.3rem; line-height:1; padding:0; }
 
 .disclosureRoot { min-width:0; }
+
+.shortcutSampleButton {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--shortcut-label-gap);
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+}

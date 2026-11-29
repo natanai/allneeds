@@ -60,3 +60,7 @@ Chart, wheel and emotional-coordinate instruments now consume shared PlotSurface
 Native color swatch paint and drag behavior are now provided through the shared UI API. Palette swatches and appearance source swatches use the same native control with a compact geometry variant. Customizer and every overlay use the same CloseAction; native focus and dismissal behavior is retained.
 
 Native disclosure roots are now shared alongside their triggers throughout the product, including controlled research and Check-in drawers. Ordinary inline route links retain prose semantics; the home support link and Check-in reference handoff use TextRouteLink. Form submission metadata and file selection use shared native field renderers; no change to form or file behavior. Menu and modal close buttons consume the same dismiss action.
+
+### November 29 continuation
+
+Body cues, journal readings, disclosure roots, native inputs, plot controls, color swatches, and navigation chrome now have shared renderers. Per-page material audit captures entry and active Check-in stages separately and exercises each material through the real contextual editor. Production build, unit tests and offline regression must remain green; browser and all seven route-matrix jobs are required before merge. One intermediate run failed the homepage caption activation after browser Back; do not treat it as resolved until the current regression results confirm it. Local paint and remaining gesture-specific controls are still open; no broad exceptions added.

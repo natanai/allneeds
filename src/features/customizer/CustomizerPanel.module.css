@@ -417,19 +417,6 @@
   border: var(--board-border-width) solid var(--board-outline);
   color: var(--board-foreground);
 }
-.shortcutSampleButton {
-  width: 100%;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--shortcut-label-gap);
-  background: transparent;
-  border: 0;
-  padding: 0;
-  color: inherit;
-  cursor: pointer;
-}
 
 :global([data-theme-mount='sheet']) .shortcutSample { background: var(--surface-raised); color: var(--sheet-ink); }
 :global([data-theme-mount='canvas']) .shortcutSample { background: var(--canvas-color); color: var(--canvas-ink); }
