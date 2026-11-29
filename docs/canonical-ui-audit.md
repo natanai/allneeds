@@ -64,3 +64,5 @@ Native disclosure roots are now shared alongside their triggers throughout the p
 ### November 29 continuation
 
 Body cues, journal readings, disclosure roots, native inputs, plot controls, color swatches, and navigation chrome now have shared renderers. Per-page material audit captures entry and active Check-in stages separately and exercises each material through the real contextual editor. Production build, unit tests and offline regression must remain green; browser and all seven route-matrix jobs are required before merge. One intermediate run failed the homepage caption activation after browser Back; do not treat it as resolved until the current regression results confirm it. Local paint and remaining gesture-specific controls are still open; no broad exceptions added.
+
+The approved design language is the acceptance criterion. Check-in instruction lists use NumberedGuide, reading/selection sections use printed-section material, and its rails no longer supply an independent blur or pigment. The shared page frame owns those appearances. Domain content, input and workflow geometry are retained.

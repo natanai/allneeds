@@ -259,3 +259,11 @@ html[data-theme-surfaces='panels'] [data-ui-owner='Surface']:is([data-ui-role='p
   border-radius:var(--material-sheet-radius);
   box-shadow:var(--material-sheet-shadow);
 }
+
+/* Frame and control rails own their material even in the inherited panel recipe.
+ * The workflow supplies position and spacing, never another translucent skin. */
+html[data-theme-surfaces='panels'] [data-page-immersive='true'][data-page-material='inherit'] { background:var(--surface-raised); border:var(--material-sheet-edge) solid var(--outline); border-radius:var(--material-sheet-radius); box-shadow:var(--material-sheet-shadow); }
+html [data-page-part='controls'] { background:var(--surface-raised); border-block-start:var(--material-sheet-edge) solid var(--rule); color:var(--text); }
+html header[data-page-part='controls'] { border-block-start:0; border-block-end:var(--material-sheet-edge) solid var(--rule); }
+html [data-page-material='device'] [data-page-part='controls'] { background:linear-gradient(165deg,color-mix(in srgb,white var(--shortcut-sheen),transparent),transparent 35%),var(--page-housing-pigment); }
+@media(max-width:640px){ html [data-page-immersive='true'][data-page-material='inherit'] { border:0; border-radius:0; box-shadow:none; } }

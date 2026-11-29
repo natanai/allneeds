@@ -175,3 +175,8 @@ export function HiddenField(props:Omit<ComponentPropsWithRef<'input'>,'type'>) {
 export function FileField(props:Omit<ComponentPropsWithRef<'input'>,'type'|'value'>) {
   return <input {...props} type="file" data-ui-owner="FileField" data-ui-role="file" />;
 }
+
+/** Ordered instructions share a single printed list, including the editable step presentation. */
+export function NumberedGuide({items,className,...props}:Omit<ComponentPropsWithRef<'ol'>,'children'> & {items:readonly {label:string;note:string}[]}) {
+  return <ol {...props} className={[styles.numberedGuide,className].filter(Boolean).join(' ')} data-ui-owner="NumberedGuide" data-ui-role="orderedGuide">{items.map((item,index)=><li key={item.label}><span aria-hidden="true">{index+1}</span><div><strong>{item.label}</strong><small>{item.note}</small></div></li>)}</ol>;
+}

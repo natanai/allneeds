@@ -222,3 +222,79 @@
   color: inherit;
   cursor: pointer;
 }
+
+.numberedGuide {
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-1);
+  list-style: none;
+}
+
+.numberedGuide li {
+  min-width: 0;
+  min-height: 48px;
+  padding: .42rem 0;
+  display: grid;
+  grid-template-columns: 1.8rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-2);
+  border-bottom: 1px solid color-mix(in srgb, var(--outline) 13%, transparent);
+}
+
+.numberedGuide li:last-child { border-bottom: 0; }
+
+.numberedGuide li > span {
+  width: 1.8rem;
+  height: 1.8rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--selection) 68%, var(--surface-raised) 32%);
+  color: var(--primary);
+  font: 800 var(--text-xs) / 1 var(--font-display);
+}
+
+.numberedGuide strong,
+.numberedGuide small { display: block; }
+.numberedGuide strong { font: 800 var(--text-sm) / 1.12 var(--font-display); }
+.numberedGuide small { margin-top: .12rem; color: var(--secondary); font-size: var(--text-xs); line-height: 1.25; }
+
+.entryActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+
+@media(max-width:640px){
+  .numberedGuide li {
+    min-height: 46px;
+    padding: .35rem .4rem;
+    grid-template-columns: 1.55rem minmax(0, 1fr);
+    gap: var(--space-1);
+    border: 0;
+    border-radius: var(--radius-md);
+    background: color-mix(in srgb, var(--surface-raised) 76%, var(--quiet) 24%);
+  }
+  .numberedGuide strong { font-size: var(--text-xs); }
+  .numberedGuide small { font-size: var(--text-xs); }
+  .numberedGuide {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-1);
+  }
+
+}
+:global([data-theme-steps='list']) .numberedGuide {
+  grid-template-columns: minmax(0, 1fr); gap: 0; border-top: 1px solid var(--rule);
+}
+:global([data-theme-steps='list']) .numberedGuide li {
+  min-height: 0; padding: .42rem .15rem; grid-template-columns: 1.3rem minmax(0, 1fr);
+  border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; background: transparent;
+}
+:global([data-theme-steps='list']) .numberedGuide li > span {
+  width: auto; height: auto; border: 0; background: transparent; color: var(--quiet-ink); font-family: var(--font-print);
+}
+:global([data-theme-steps='list']) .numberedGuide li > div { display: flex; align-items: baseline; flex-wrap: wrap; gap: .1rem .55rem; }
+:global([data-theme-steps='list']) .numberedGuide small { margin: 0; }

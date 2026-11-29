@@ -1,4 +1,4 @@
-import { Action, ActionLink, SearchField, StepProgress, Notice, Surface, DisclosureTrigger, ReferenceLink, WritingField, InstrumentChoice, PageFrame, PageFrameBar, PageCustomizerAction, WordLabel, UndoNotice, Disclosure } from '../../ui';
+import { Action, ActionLink, SearchField, StepProgress, Notice, Surface, DisclosureTrigger, ReferenceLink, WritingField, InstrumentChoice, PageFrame, PageFrameBar, PageCustomizerAction, WordLabel, UndoNotice, Disclosure, Readout, NumberedGuide } from '../../ui';
 import { type MouseEvent, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 
@@ -116,15 +116,15 @@ function MatchingSheet({ open, onClose }: { open: boolean; onClose: () => void }
   return (
     <SupportSheet open={open} title="How matching works" titleId="alex-matching-sheet-title" onClose={onClose}>
       <p><strong>Short version:</strong> the app compares only the clues you choose with fixed descriptions of emotion words. It suggests possibilities; it does not decide what you feel.</p>
-      <ol className={styles.entryJourney} aria-label="How matching works">
-        <li><span aria-hidden="true">1</span><div><strong>You choose clues</strong><small>Use body sensations, broad overall-feeling ratings, both, or browse without matching.</small></div></li>
-        <li><span aria-hidden="true">2</span><div><strong>The app compares fixed profiles</strong><small>Only the clues you chose are compared with reviewed descriptions for each word.</small></div></li>
-        <li><span aria-hidden="true">3</span><div><strong>You decide what fits</strong><small>More than one word can fit, or none yet. Fits and Maybe are your choices.</small></div></li>
-      </ol>
-      <section className={styles.detectedTerms} aria-label="What a match percentage means">
+      <NumberedGuide aria-label="How matching works" items={[
+        {label:'You choose clues',note:'Use body sensations, broad overall-feeling ratings, both, or browse without matching.'},
+        {label:'The app compares fixed profiles',note:'Only the clues you chose are compared with reviewed descriptions for each word.'},
+        {label:'You decide what fits',note:'More than one word can fit, or none yet. Fits and Maybe are your choices.'}
+      ]} />
+      <Surface as="section" material="printedSection" className={styles.detectedTerms} aria-label="What a match percentage means">
         <h2>A percentage is similarity, not certainty</h2>
         <p><strong>86% match</strong> means that word’s fixed profile is similar to the clues you chose. It does not mean there is an 86% chance that this is what you feel.</p>
-      </section>
+      </Surface>
       <p>Clue-match percentages do not use your observation text. Possibilities brought from Observations are labeled separately; you choose which words and Needs to keep.</p>
       <p>The app does not diagnose anything or send the check-in to a language model.</p>
       <p className={styles.helperLink}><ReferenceLink href={assetPath('docs/alexithymia-support-methods.md')} target="_blank" rel="noreferrer">Full technical methods &amp; sources ↗</ReferenceLink></p>
@@ -616,14 +616,7 @@ export function AlexithymiaSupportPage() {
             <h1 id="alexithymia-title">Find words for right now</h1>
             <p>Use any clues you can notice. The app can compare possible words, but you decide what fits.</p>
           </header>
-          <ol className={styles.entryJourney} aria-label="Five check-in steps">
-            {stageSteps.map((step, index) => (
-              <li key={step.label}>
-                <span aria-hidden="true">{index + 1}</span>
-                <div><strong>{step.label}</strong><small>{step.note}</small></div>
-              </li>
-            ))}
-          </ol>
+          <NumberedGuide aria-label="Five check-in steps" items={stageSteps} />
           {hasDraft ? (
             <p className={styles.savedCheckInNote}>A previous check-in is saved on this device{draft.updatedAt ? ` · ${new Date(draft.updatedAt).toLocaleString()}` : ''}. Continue at {stageSteps[Math.max(0, draft.stage - 1)]?.label ?? 'your last step'}, or begin fresh.</p>
           ) : null}
@@ -712,7 +705,7 @@ export function AlexithymiaSupportPage() {
                 (current) => ({ ...current, observation: '' }), 'Observation cleared.',
               )}>Clear observation</Action> : null}
               {(observationMatches.feelings.length || observationMatches.needs.length || observationMatches.fauxFeelings.length) ? (
-                <section className={styles.detectedTerms} aria-label="Words found in what you wrote">
+                <Surface as="section" material="printedSection" className={styles.detectedTerms} aria-label="Words found in what you wrote">
                   <h2>Words in what you wrote</h2>
                   <p>Open a recognized word to learn more. The app has not chosen it for you.</p>
                   <div>
@@ -722,7 +715,7 @@ export function AlexithymiaSupportPage() {
                   </div>
                   {observationMatches.needs.length ? <p>A Need means something that matters, such as rest, safety, connection, or understanding.</p> : null}
                   {observationMatches.fauxFeelings.length ? <p>A Faux Feeling may combine an emotion with an interpretation of what happened. The label does not mean the event was unreal.</p> : null}
-                </section>
+                </Surface>
               ) : null}
             </Surface>
             <aside className={styles.guideRail}>
@@ -865,7 +858,7 @@ export function AlexithymiaSupportPage() {
               ) : null}
 
               {partialWordItems.length ? (
-                <section className={styles.partialWords} aria-labelledby="partial-words-title">
+                <Surface as="section" material="printedSection" className={styles.partialWords} aria-labelledby="partial-words-title">
                   <header><h2 id="partial-words-title">More words to consider</h2><p>These words fit some clues, but the app cannot compare every clue you chose.</p></header>
                   <MagnetBoard
                     className={styles.wordBoard}
@@ -875,19 +868,19 @@ export function AlexithymiaSupportPage() {
                     storageKey="alexithymia-compact-partial-words"
                     ariaLabel="Words that cannot be compared with every clue"
                   />
-                </section>
+                </Surface>
               ) : null}
             </div>
 
             <aside className={styles.wordSidebar} aria-label="Your word choices">
-              {selectedTerms.length || draft.noWordYet ? <section className={styles.wordTray} aria-label="Your current words">
+              {selectedTerms.length || draft.noWordYet ? <Surface as="section" material="printedSection" className={styles.wordTray} aria-label="Your current words">
                 <h2>Your words</h2>
                 <div>{selectedTerms.map((term) => {
                   const rating = draft.feelingIntensities?.[term.id];
                   const caption = draft.decisions[term.id] === 'maybe' ? 'Maybe' : rating === undefined ? '' : formatIntensityRating(rating);
                   return <WordLabel key={term.id}>{term.label}{caption ? <small>{caption}</small> : null}</WordLabel>;
                 })}{draft.noWordYet ? <WordLabel>No word yet</WordLabel> : null}</div>
-              </section> : null}
+              </Surface> : null}
               {selectedTerms.length ? <Action type="button" className={styles.textButton} onClick={() => clearWithUndo((current) => ({
                 ...current, decisions: Object.fromEntries(Object.entries(current.decisions).filter(([, decision]) => decision === 'not-this-time')),
                 termOrder: [], feelingIntensities: {}, noWordYet: false,
@@ -909,7 +902,7 @@ export function AlexithymiaSupportPage() {
           </header>
           <div className={styles.needWorkspace}>
             <div className={styles.needMain}>
-              <section className={styles.selectionSection} aria-labelledby="possible-needs-title">
+              <Surface as="section" material="printedSection" className={styles.selectionSection} aria-labelledby="possible-needs-title">
                 <header><div><h2 id="possible-needs-title">Possible Needs</h2><p>From the Feelings you marked Fits. You decide which Needs matter here.</p></div><Action type="button" className={styles.smallAction} onClick={() => setSheet('needs')}>Add Needs</Action></header>
                 {suggestedNeedItems.length ? <MagnetBoard
                   className={styles.suggestedNeedBoard}
@@ -919,14 +912,14 @@ export function AlexithymiaSupportPage() {
                   storageKey="alexithymia-suggested-needs"
                   ariaLabel="Possible Needs from your Feelings"
                 /> : <p className={styles.emptyMessage}>No Need suggestions from these choices. You can still browse all Needs.</p>}
-              </section>
+              </Surface>
               {observationNeeds.length ? (
-                <div className={styles.wordsAlreadyUsed} aria-label="Needs from your observation"><strong>{draft.observationSuggestions ? observationSource : 'Words you already used'}</strong>{observationNeeds.map((need) => <Action key={need.slug} type="button" aria-label={`Add ${need.title}`} onClick={() => toggleNeed(need.slug)}>{need.title}<span aria-hidden="true">+</span></Action>)}</div>
+                <Surface material="printedSection" className={styles.wordsAlreadyUsed} aria-label="Needs from your observation"><strong>{draft.observationSuggestions ? observationSource : 'Words you already used'}</strong>{observationNeeds.map((need) => <Action key={need.slug} type="button" aria-label={`Add ${need.title}`} onClick={() => toggleNeed(need.slug)}>{need.title}<span aria-hidden="true">+</span></Action>)}</Surface>
               ) : null}
             </div>
             <aside className={styles.needSidebar} aria-label="Your Need choices">
-              <section className={styles.selectionSection} aria-labelledby="chosen-needs-title">
-                <header><h2 id="chosen-needs-title">Your Needs</h2><span className={styles.selectedCount} aria-live="polite">{draft.selectedNeeds.length} selected</span></header>
+              <Surface as="section" material="printedSection" className={styles.selectionSection} aria-labelledby="chosen-needs-title">
+                <header><h2 id="chosen-needs-title">Your Needs</h2><Readout aria-live="polite" active={draft.selectedNeeds.length>0}>{draft.selectedNeeds.length} selected</Readout></header>
                 {draft.selectedNeeds.length ? <>
                   <ul className={styles.chosenNeedList}>
                     {draft.selectedNeeds.flatMap((slug) => {
@@ -936,7 +929,7 @@ export function AlexithymiaSupportPage() {
                   </ul>
                   <Action type="button" className={styles.textButton} onClick={() => clearWithUndo((current) => ({ ...current, selectedNeeds: [] }), 'Selected Needs cleared.')}>Clear selected Needs</Action>
                 </> : <p className={styles.emptyMessage}>No Needs selected.</p>}
-              </section>
+              </Surface>
               <PageFrameBar className={styles.stickyActions}>
                 <Action type="button" className={styles.textButton} onClick={() => goToStage(5)}>Skip</Action>
                 <Action type="button" intent="primary" className={styles.primaryButton} aria-label="Continue to your words" onClick={() => goToStage(5)}>Continue</Action>
@@ -955,7 +948,7 @@ export function AlexithymiaSupportPage() {
           </header>
           <div className={styles.reviewWorkspace}>
             <div className={styles.reviewSelections}>
-              <section className={styles.selectionSection} aria-labelledby="selected-feelings-title">
+              <Surface as="section" material="printedSection" className={styles.selectionSection} aria-labelledby="selected-feelings-title">
                 <header><h2 id="selected-feelings-title">Your feeling words</h2><Action type="button" className={styles.editChoiceButton} onClick={() => goToStage(3)}>Edit feelings</Action></header>
                 {selectedTerms.length ? (
                   <MagnetBoard
@@ -967,9 +960,9 @@ export function AlexithymiaSupportPage() {
                     ariaLabel="Selected feeling words; show descriptions"
                   />
                 ) : draft.noWordYet ? <p className={styles.noWordSelection}>I’m not sure what I feel yet.</p> : <p className={styles.emptyMessage}>No words selected.</p>}
-              </section>
+              </Surface>
 
-              <section className={styles.selectionSection} aria-labelledby="selected-needs-title">
+              <Surface as="section" material="printedSection" className={styles.selectionSection} aria-labelledby="selected-needs-title">
                 <header><h2 id="selected-needs-title">Your Needs</h2><Action type="button" className={styles.editChoiceButton} onClick={() => goToStage(4)}>Edit Needs</Action></header>
                 {draft.selectedNeeds.length ? (
                   <MagnetBoard
@@ -981,11 +974,11 @@ export function AlexithymiaSupportPage() {
                     ariaLabel="Selected Needs; open ways to support a Need"
                   />
                 ) : <p className={styles.emptyMessage}>No Needs selected. You can continue without choosing one.</p>}
-              </section>
+              </Surface>
             </div>
 
             <div className={styles.reviewOutcome}>
-              <section className={styles.composer} aria-labelledby="composer-title">
+              <Surface as="section" material="printedSection" className={styles.composer} aria-labelledby="composer-title">
                 <header><h2 id="composer-title">Put it into your words</h2><p>Start with the words you chose, then edit the sentence however you want.</p></header>
                 <Action type="button" className={styles.buildButton} onClick={() => buildSentence()}>{draft.statement.trim() ? 'Update draft' : 'Build sentence'}</Action>
                 <label>
@@ -1011,8 +1004,8 @@ export function AlexithymiaSupportPage() {
                 <PageFrameBar className={styles.stickyActions}>
                   <Action type="button" intent="primary" className={styles.primaryButton} onClick={addToJournal} disabled={!draft.statement.trim() && !draft.observation.trim() && !selectedTerms.length && !draft.selectedNeeds.length && !bodySelections.length && !draft.bodyClear && !draft.noWordYet && !draft.overallMood && !shapeDimensionList.length}>Continue in Journal</Action>
                 </PageFrameBar>
-              </section>
-              <p className={styles.completion}>These are the words that fit for this moment. You can change them whenever more becomes clear.</p>
+              </Surface>
+              <Notice tone="success">These are the words that fit for this moment. You can change them whenever more becomes clear.</Notice>
             </div>
           </div>
 
