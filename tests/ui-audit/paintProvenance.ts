@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
-import registry from '../../src/ui/roles.json';
+import { readFileSync } from 'node:fs';
+const registry=JSON.parse(readFileSync('src/ui/roles.json','utf8')) as {paintOwners:string[];sharedOwners:Record<string,string>};
 
 export type PaintChange={target:string;source:string|null;callsite:string|null;pseudo:string;property:string;before:string;after:string};
 export type PaintContribution={origin:string|null;selector:string;kind:'rule'|'inline'|'attribute';properties:string[];changes:PaintChange[]};

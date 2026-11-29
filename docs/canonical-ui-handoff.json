@@ -407,6 +407,14 @@
       "kind": "implementation",
       "summary": "Added audit-only CSS origin marker, browser CSSOM counterfactual paint probe and adversarial tests for local shared-call overrides, inheritance/custom properties and pseudo-elements. Real-app pilot covers Observation, emotions wheel and pop-out menu. Added dedicated CI job. It is a pilot, not full cascade proof: shared internals, identical-value overrides, motion, and all-state coverage remain unresolved.",
       "nextTask": "T01"
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "verification",
+      "verifiedThroughCommit": "91083b0ba91765dda840b50ffb9c0a863f5aafc5",
+      "runId": 46321749305,
+      "summary": "Expanded source scan passed 428 unit tests and build, identified 647 candidates (584 local paint, 46 SVG presentation, 9 inline, 8 controls including shared wrapper internals). Provenance runner failed at module loading due to Node ESM JSON import; fixed using readFileSync. A subsequent commit also refined registered native router internals and added barrel alias test; await fresh evidence.",
+      "nextTask": "T01"
     }
   ]
 }
