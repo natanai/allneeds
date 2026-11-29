@@ -320,7 +320,8 @@
       "support": [
         "src/components/materials/ShortcutVisual.module.css",
         "src/features/customizer/material.ts",
-        "src/features/customizer/appearanceOptions.ts"
+        "src/features/customizer/appearanceOptions.ts",
+        "src/components/materials/useShortcutPress.ts"
       ],
       "consumers": [
         "src/features/home/HomePage.tsx",
@@ -512,6 +513,8 @@
             "The seven editors are Board, Paper, Doorways, Magnets, Lettering, Layout and Windows. The navigation-magnet switches sit directly below the preset picker. A person can edit typography separately for reading, words, navigation or headings, and adjust Feeling and Need artwork independently. Native color pickers accept a fixed color for the canvas, board, magnet faces, title bars, fields or browser bar. Choosing a palette role links that color to later palette edits.",
             "",
             "**Approved 2026-11-28.** Home shortcuts have independent silhouette, pigment, dimensions, edge relief, sheen, contact shadow, inset visibility/geometry, artwork ink/size/position, START visibility/geometry/ink, caption backing/type/spacing and press settings. The same material composition paints the homepage and Customizer sample in every preset; hiding the inset or key never changes the selected material or destination. Default uses solid matte pigment rather than polished LCD simulation. Colors accept arbitrary hex or linked semantic roles. Continuous values use sliders; small categorical sets use radio controls, and dropdowns in Advanced require at least four meaningful alternatives. Presets are editable recipes, not preset-name CSS branches. The normal native link preserves keyboard, modified-click and reduced-motion behavior.",
+            "",
+            "Shortcut press feedback uses one pointer/keyboard lifecycle shared by the homepage and Customizer sample. Press begins on pointer-down, remains held through native click, and navigates after only the remaining configured press duration; a long hold has no additional delay. Canceling a gesture releases without navigation. The key moves vertically without translating the housing or caption, its shadow layers interpolate continuously, and reduced motion bypasses the navigation delay. With the key hidden, the housing itself supplies the press cue.",
             "",
             "",
             "Board sheen runs from brushed through matte to satin. The experimental Enamel gloss slider adjusts a fixed photographic reflection over the chosen board color. A single field of reflected light fades into the pigment on long boards. At zero the coating and its painted edge disappear. The Board sample, navigation, home and word boards share the same material. Paper texture runs from drafting grid through smooth paper to grain. Border width, shadow depth, inks and lettering accept intermediate values. Keyboard, touch and first paint use the same settings.",

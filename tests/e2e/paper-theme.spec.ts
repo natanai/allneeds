@@ -144,3 +144,44 @@ test('the whole shortcut and caption activate the same key and independent mater
   await expect(page.locator('html')).toHaveCSS('--shortcut-feelings', '#3155AA');
   await page.unroute('**/assets/index-*.js');
 });
+
+test('shortcut holds a single press through release and cancels an abandoned pointer', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const link = page.getByRole('main').getByRole('link', { name: 'Feelings', exact: true });
+  const face = link.locator('[data-shortcut-face]');
+  const key = link.locator('[data-shortcut-key]');
+  const bounds = (await face.boundingBox())!;
+  await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + 8);
+  await page.mouse.down();
+  await expect(link).toHaveAttribute('data-pressed', 'true');
+  await page.mouse.move(1, 1);
+  await expect(link).toHaveAttribute('data-pressed', 'false');
+  await page.mouse.up();
+  await expect(page).toHaveURL(/\/$/);
+  await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + 8);
+  await page.mouse.down();
+  await expect(link).toHaveAttribute('data-pressed', 'true');
+  await expect.poll(() => key.evaluate(el => new DOMMatrixReadOnly(getComputedStyle(el).transform).m42)).toBe(1);
+  const heldBounds = (await face.boundingBox())!;
+  expect(heldBounds).toEqual(bounds);
+  await page.mouse.up();
+  await expect(page).toHaveURL(/\/feelings$/);
+});
+
+test('Customizer sample uses the same press lifecycle and reduced motion navigates directly', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel('Primary navigation magnets').getByRole('button', { name: 'Customizer' }).click();
+  const panel = page.getByRole('dialog', { name: 'Customizer' });
+  await panel.locator('summary:text-is("Advanced")').click();
+  await panel.getByRole('radio', { name: 'Doorways', exact: true }).check();
+  const sample = panel.getByRole('button', { name: 'Preview Feelings shortcut press' });
+  await sample.focus();
+  await page.keyboard.press('Space');
+  await expect(sample).toHaveAttribute('data-pressed', 'false');
+  await expect(page).toHaveURL(/\/$/);
+  await panel.getByRole('button', { name: 'Close customizer' }).click();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.getByRole('main').getByRole('link', { name: 'Feelings', exact: true }).click();
+  await expect(page).toHaveURL(/\/feelings$/);
+});
