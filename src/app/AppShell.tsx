@@ -9,7 +9,7 @@ import { CustomizerPanel } from '../features/customizer/CustomizerPanel';
 import { ProfileReview } from '../features/account/ProfileReview';
 import { JournalAutoBackup } from '../features/account/JournalAutoBackup';
 import { useProfileReview } from '../features/account/blueskyAccount';
-import { CheckInNavigationProvider, CheckInReturn } from '../features/alexithymia/checkInNavigation';
+import { CheckInNavigationProvider, checkInResumeState, useCheckInReturnContext } from '../features/alexithymia/checkInNavigation';
 import { AppMenu } from '../features/menu/AppMenu';
 import { UxDiagnostics } from './UxDiagnostics';
 import { markAppShellVisualReady } from './bootReadiness';
@@ -155,6 +155,7 @@ export function AppShell() {
 
 function AppShellContent() {
   const { pathname, search } = useLocation();
+  const suspendedCheckIn = checkInResumeState(useCheckInReturnContext());
   const presentation = routePresentation(pathname, search);
   const wheelRoute = pathname === '/feelings/emotions-wheel';
   const fullBleedMobile = pathname === '/observations'
@@ -284,7 +285,9 @@ function AppShellContent() {
         to: '/alexithymia-support',
         tone: 'action',
         kind: 'nav',
-        ariaLabel: 'Feeling check-in',
+        ariaLabel: suspendedCheckIn ? 'Return to check-in' : 'Feeling check-in',
+        pending: Boolean(suspendedCheckIn),
+        state: suspendedCheckIn,
         // Reuse the exact homepage Feelings doorway SVG, not a separate glyph.
         iconUrl: pulse,
         icon: <span className={styles.checkInPulse} />,
@@ -343,8 +346,8 @@ function AppShellContent() {
         icon: <JournalMark history />,
       },
     ];
-    return items.filter((item) => !item.setting || navSettings[item.setting]);
-  }, [inventoryCount, navSettings, openCustomizer]);
+    return items.filter((item) => !item.setting || navSettings[item.setting] || (item.id === 'nav-check-in' && suspendedCheckIn));
+  }, [inventoryCount, navSettings, openCustomizer, suspendedCheckIn]);
 
   navItems.forEach((item) => {
     item.active = false;
@@ -422,7 +425,6 @@ function AppShellContent() {
         aria-label={presentation.label}
       >
         <div key={pathname} className={`${styles.pageStage} ${pathname === '/alexithymia-support' ? styles.checkInStage : ''}`}>
-          {!journalComposerActive && pathname !== '/alexithymia-support' ? <CheckInReturn /> : null}
           <Outlet />
         </div>
       </main>

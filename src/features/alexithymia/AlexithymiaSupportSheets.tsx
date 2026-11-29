@@ -134,7 +134,7 @@ export function BodyClueSheet({
         <Action type="button" intent="primary" className={styles.primaryButton} onClick={close}>Done</Action>
       </div>
       <details className={styles.separateTool}><summary>Separate Body Cues tool</summary>
-        <p>The full tool also compares possible emotion words. You can bring your selections back to this check-in.</p>
+        <p>The full tool also compares possible emotion words. Your selections remain part of this check-in.</p>
         <Action type="button" className={styles.helpButton} onClick={onOpenFull}>Open Body Cues</Action>
       </details>
     </SupportSheet>
@@ -393,7 +393,7 @@ export function CandidateSheet({
               {term.route ? <><Link to={term.route} onClick={(event) => {
                 if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
                 event.preventDefault(); onOpenReference(term.route!);
-              }}>Open full {term.roleLabel} page</Link><small>Leave these steps; a return action keeps your check-in available.</small></> : null}
+              }}>Open full {term.roleLabel} page</Link><small>Return using the Check-in magnet.</small></> : null}
               {term.definitionSource?.startsWith('https://') ? (
                 <a href={term.definitionSource} target="_blank" rel="noopener noreferrer">Where this definition comes from</a>
               ) : null}

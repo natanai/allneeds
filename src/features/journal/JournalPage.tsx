@@ -8,7 +8,7 @@ import { downloadBrowserBackup, restoreBrowserBackup } from '../../persistence/b
 import { clearAlexithymiaDraft, clearJournalDraft, readAlexithymiaDraft, readJournalDraft, writeAlexithymiaDraftAgainst } from '../../persistence/workflowDrafts';
 import { readJournalEntryPreference, writeJournalEntryPreference, type JournalEntryPreference } from '../../persistence/journalEntryPreference';
 import { useBlueskySession } from '../account/blueskyAccount';
-import { CheckInReturn, type CheckInLocationState, checkInVisit, useCheckInReturnContext } from '../alexithymia/checkInNavigation';
+import { checkInResumeState, type CheckInLocationState, checkInVisit, useCheckInReturnContext } from '../alexithymia/checkInNavigation';
 import { supportTermIndex } from '../alexithymia/alexithymiaTerms';
 import { shapeToJournalMood } from '../alexithymia/shapeCoordinates';
 import { createCheckInDraft } from '../alexithymia/checkInDraft';
@@ -83,11 +83,9 @@ export function JournalPage() {
   }, []);
   const closeJournal = () => {
     setOpen(false);
-    const draft = context ? readAlexithymiaDraft() : null;
-    if (context && draft && draft.checkInId === context.id) {
-      void navigate('/alexithymia-support', { replace: true, state: { checkIn: {
-        visit: checkInVisit, id: context.id, stage: draft.stage, restoreScroll: true,
-      } } satisfies CheckInLocationState });
+    const resume = checkInResumeState(context);
+    if (resume) {
+      void navigate('/alexithymia-support', { replace: true, state: resume });
       return;
     }
     const next = new URLSearchParams(search); next.delete('compose'); next.delete('entry'); next.delete('from'); next.delete('start');
@@ -187,7 +185,6 @@ export function JournalPage() {
       </div>
     </OverlayShell>
     <OverlayShell open={open} id="journal-layer" variant="fullscreen" title="Journal" onClose={closeJournal} closeLabel="Close full screen journal" bodyClassName={styles.modalBody}>
-      <div><CheckInReturn /></div>
       {open ? <JournalBook key={initialEntryId ?? 'new'} entries={entries} initialEntryId={initialEntryId} signedIn={Boolean(session)} onReturnHistory={initialEntryId ? closeJournal : undefined} onSave={save} onRemove={remove} /> : null}
       {feedback?.kind === 'error' ? <p role="alert" className={styles.feedback}>{feedback.message}</p> : null}
     </OverlayShell>

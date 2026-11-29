@@ -48,6 +48,9 @@ export type MagnetBoardItem = {
   detail?: string;
   badge?: string;
   to?: string;
+  state?: unknown;
+  /** Pending activity is distinct from current route and answer selection. */
+  pending?: boolean;
   onActivate?: () => void;
   tone?: MagnetTone;
   kind?: MagnetKind;
@@ -1535,6 +1538,7 @@ export function MagnetBoard({
           className: classes,
           style: customProperties,
           'data-magnet-id': item.id,
+          'data-pending': item.pending ? 'true' : undefined,
           'data-need-slug': item.needSlug,
           'aria-label': item.ariaLabel,
           'aria-current': item.active ? ('page' as const) : undefined,
@@ -1558,7 +1562,7 @@ export function MagnetBoard({
 
         if (variant === 'home' && item.home && item.to) {
           const object = item.home;
-          return <Link key={item.id} to={item.to} {...shared}
+          return <Link key={item.id} to={item.to} state={item.state} {...shared}
             className={styles.homeObject}
             data-home-part={object.part}
             data-shortcut-link={object.part === 'device' ? '' : undefined}
@@ -1572,7 +1576,7 @@ export function MagnetBoard({
           </Link>;
         }
         if (item.to) {
-          return <Link key={item.id} to={item.to} {...shared}>{content}</Link>;
+          return <Link key={item.id} to={item.to} state={item.state} {...shared}>{content}</Link>;
         }
         return (
           <button

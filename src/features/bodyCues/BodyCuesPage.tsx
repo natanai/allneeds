@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Action, ActionLink, Surface } from '../../ui';
 
 import bodyRegionsRaw from '../../data/body-regions.json';
 import { IntensitySlider, formatIntensityRating } from '../../components/intensity/IntensitySlider';
@@ -9,10 +9,10 @@ import {
   readBodyCuesDraft,
   writeBodyCuesDraft,
   readAlexithymiaDraft,
-  writeAlexithymiaDraft,
+  writeAlexithymiaDraftAgainst,
   type BodyCuesDraft,
 } from '../../persistence/workflowDrafts';
-import { checkInVisit, useCheckInReturnContext, type CheckInLocationState } from '../alexithymia/checkInNavigation';
+import { useCheckInReturnContext } from '../alexithymia/checkInNavigation';
 import { useWorkflowDraftPersistence } from '../../persistence/useWorkflowDraftPersistence';
 import { computeBodyCueMatches } from './bodyCueMath';
 import styles from './BodyCuesPage.module.css';
@@ -33,19 +33,27 @@ function useMobileResultsLayout() {
 }
 
 export function BodyCuesPage() {
-  const navigate = useNavigate();
   const context = useCheckInReturnContext();
   const [initialDraft] = useState(() => {
     const checkIn = context ? readAlexithymiaDraft() : null;
     return checkIn && checkIn.checkInId === context?.id
-      ? checkIn.bodyTool ?? { selected: checkIn.selectedCues, showAll: false } : readBodyCuesDraft();
+      ? { selected: checkIn.selectedCues, showAll: checkIn.bodyTool?.showAll ?? false } : readBodyCuesDraft();
   });
   const [storageError, setStorageError] = useState('');
   const persist = useCallback((draft: BodyCuesDraft) => {
     if (!context) return writeBodyCuesDraft(draft);
     const checkIn = readAlexithymiaDraft();
     if (!checkIn || checkIn.checkInId !== context.id) throw new Error('The check-in changed in another tab.');
-    return writeAlexithymiaDraft({ ...checkIn, bodyTool: draft });
+    const selectedCues = Object.fromEntries(Object.entries(draft.selected).filter(([, value]) => value > 0));
+    const same = Object.keys(selectedCues).length === Object.keys(checkIn.selectedCues).length
+      && Object.entries(selectedCues).every(([id, value]) => checkIn.selectedCues[id] === value);
+    // Opening or scrolling the tool does not clear a previously expressed
+    // uncertainty. Only changing the cue values changes the check-in.
+    if (same && (checkIn.bodyTool?.showAll ?? false) === draft.showAll) return;
+    return writeAlexithymiaDraftAgainst({
+      ...checkIn, selectedCues, bodyClear: same ? checkIn.bodyClear : false,
+      bodyTool: { selected: selectedCues, showAll: draft.showAll },
+    }, checkIn);
   }, [context]);
   const [selected, setSelected] = useState<Record<string, number>>(() => initialDraft?.selected ?? {});
   const [showAll, setShowAll] = useState(() => initialDraft?.showAll ?? false);
@@ -69,10 +77,11 @@ export function BodyCuesPage() {
 
   function updateCue(id: string, value: number) {
     const next = { selected: { ...selected, [id]: value }, showAll: false };
+    draftRef.current = next;
     setSelected(next.selected);
     setShowAll(false);
     // A browser Back or reference return can happen before the debounce fires.
-    // Keep the contextual working copy current without applying it to the check-in.
+    // The active check-in owns these cues; there is no separate apply step.
     if (context) {
       try { persist(next); } catch { setStorageError('These clues could not be kept. Keep this tool open and check device storage.'); }
     }
@@ -90,19 +99,6 @@ export function BodyCuesPage() {
 
   return (
     <div className={styles.page}>
-      {context ? <div className={styles.checkInHandoff}>
-        <p>Choose clues here, then apply them to your check-in.</p>
-        <button type="button" onClick={() => {
-          const checkIn = readAlexithymiaDraft();
-          if (!checkIn || checkIn.checkInId !== context.id) { setStorageError('A different check-in was started. Your clues have not replaced it.'); return; }
-          try {
-            writeAlexithymiaDraft({ ...checkIn, selectedCues: selected, bodyClear: false, bodyTool: { selected, showAll } });
-            void navigate('/alexithymia-support', { state: { checkIn: {
-              visit: checkInVisit, id: context.id, stage: checkIn.stage, restoreScroll: true,
-            } } satisfies CheckInLocationState });
-          } catch { setStorageError('The check-in could not be updated. Keep these clues open and check device storage.'); }
-        }}>Use these clues in check-in</button>
-      </div> : null}
       {storageError ? <p role="alert">{storageError}</p> : null}
       <header className={styles.pageHeader}>
         <h1>Body cues</h1>
@@ -147,22 +143,22 @@ export function BodyCuesPage() {
                 );
                 const className = `${styles.match} ${index === 0 ? styles.topMatch : ''}`;
                 return slug
-                  ? <Link className={className} key={match.key} to={`/feelings/${slug}`}>{content}</Link>
+                  ? <ActionLink className={className} key={match.key} to={`/feelings/${slug}`}>{content}</ActionLink>
                   : <div className={className} key={match.key}>{content}</div>;
               })}
             </div>
 
             {!mobileResults && matches.length > 5 ? (
-              <button className={styles.resultToggle} type="button" onClick={() => setShowAll((value) => !value)} aria-expanded={showAll}>
+              <Action className={styles.resultToggle} type="button" onClick={() => setShowAll((value) => !value)} aria-expanded={showAll}>
                 {showAll ? 'Show fewer matches' : `Show ${Math.min(18, matches.length) - 5} more matches`}
-              </button>
+              </Action>
             ) : null}
           </div>
 
           <div className={styles.resultActions}>
-            <button
+            <Action
               type="button"
-              className={styles.pinToggle}
+              material="key" size="icon" className={styles.pinToggle}
               aria-pressed={resultsPinned}
               aria-label={resultsPinned ? 'Unpin possible words' : 'Pin possible words'}
               title={resultsPinned ? 'Unpin possible words' : 'Pin possible words'}
@@ -172,12 +168,12 @@ export function BodyCuesPage() {
                 <path d="M9 3h6l-1 5 4 4v2H6v-2l4-4-1-5M12 14v7" />
                 {!resultsPinned ? <path d="M4 4l16 16" /> : null}
               </svg>
-            </button>
-            <button type="button" className={styles.reset} onClick={reset} aria-label="Reset all cues">Reset</button>
+            </Action>
+            <Action type="button" className={styles.reset} onClick={reset} aria-label="Reset all cues">Reset</Action>
           </div>
         </section>
 
-        <section className={styles.sliderPanel} data-material-role="instrument" aria-labelledby="body-cues-heading">
+        <Surface as="section" className={styles.sliderPanel} material="instrument" aria-labelledby="body-cues-heading">
           <header className={styles.sliderHeader}>
             <h2 id="body-cues-heading">Cue intensity</h2>
             <p className={styles.instructions}>Move a slider above zero when you notice a sensation. Leave other sensations at zero.</p>
@@ -215,7 +211,7 @@ export function BodyCuesPage() {
               </section>
             ))}
           </section>
-        </section>
+        </Surface>
       </div>
     </div>
   );
