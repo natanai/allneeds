@@ -213,6 +213,7 @@ test('desktop shortcuts, Start and the editable taskbar use the existing pages a
   await expect(menu.getByRole('button', { name: 'Close menu' })).toBeFocused();
   await page.keyboard.press('ArrowDown');
   await expect(menu.getByRole('link', { name: 'Home', exact: true })).toBeFocused();
+  await expect(menu.getByRole('link', { name: 'Home', exact: true })).toHaveAttribute('data-ui-role', 'command');
   await page.keyboard.press('ArrowDown');
   await expect(menu.getByRole('link', { name: 'Observations', exact: true })).toBeFocused();
   await page.keyboard.press('End');

@@ -16,10 +16,10 @@ export function Surface<T extends SurfaceTag = 'div'>({ as, material, ...props }
 }
 type ActionProps = ComponentPropsWithRef<'button'> & { material?: ActionRole; intent?: 'primary' | 'ordinary'; size?: 'normal' | 'icon' };
 export function Action({ material = 'word', intent = 'ordinary', size = 'normal', type = 'button', className, ...props }: ActionProps) {
-  return <button {...props} className={[styles.action,className].filter(Boolean).join(' ')} type={type} data-ui-size={size} data-material-role={roles.action[material]} data-ui-owner="Action" data-ui-role={material} data-ui-intent={intent} />;
+  return <button {...props} className={[material === 'command' ? styles.command : styles.action,className].filter(Boolean).join(' ')} type={type} data-ui-size={size} data-material-role={roles.action[material]} data-ui-owner="Action" data-ui-role={material} data-ui-intent={intent} />;
 }
 export function ActionLink({ material = 'word', className, ...props }: LinkProps & { material?: ActionRole }) {
-  return <Link {...props} className={[styles.action,className].filter(Boolean).join(' ')} data-material-role={roles.action[material]} data-ui-owner="ActionLink" data-ui-role={material} />;
+  return <Link {...props} className={[material === 'command' ? styles.command : styles.action,className].filter(Boolean).join(' ')} data-material-role={roles.action[material]} data-ui-owner="ActionLink" data-ui-role={material} />;
 }
 type FieldProps<T extends 'input' | 'textarea' | 'select'> = ComponentPropsWithRef<T> & { material?: FieldRole };
 export function Field({ material = 'recess', className, ...props }: FieldProps<'input'>) {
@@ -40,4 +40,14 @@ export function ActionGroup({ material = 'word', ...props }: ComponentPropsWithR
 /** Catalog searches with no matches use the same paper status surface. */
 export function EmptyState({ className, ...props }: ComponentPropsWithRef<'p'>) {
   return <Surface as="p" material="paper" role="status" {...props} className={[styles.emptyState, className].filter(Boolean).join(' ')} />;
+}
+
+/** Ordinary anchors retain native browser behavior, including mail and downloads. */
+export function ActionAnchor({ material = 'word', className, ...props }: ComponentPropsWithRef<'a'> & { material?: ActionRole }) {
+  return <a {...props} className={[material === 'command' ? styles.command : styles.action, className].filter(Boolean).join(' ')} data-material-role={roles.action[material]} data-ui-owner="ActionAnchor" data-ui-role={material} />;
+}
+
+/** Feedback uses semantic urgency and the editable palette. */
+export function Notice({ tone = 'neutral', className, ...props }: ComponentPropsWithRef<'p'> & { tone?: 'neutral' | 'success' | 'warning' | 'error' }) {
+  return <Surface as="p" material="status" role={tone === 'error' ? 'alert' : 'status'} data-status={tone} {...props} className={[styles.notice, className].filter(Boolean).join(' ')} />;
 }

@@ -54,7 +54,7 @@ for (const entry of design.componentOwners) {
     if (!exists(path)) fail(entry.id + ': missing source ' + path);
   }
   if (entry.id === 'native-controls') for (const consumer of entry.consumers ?? []) {
-    if (exists(consumer) && !read(consumer).includes('NativeControls.module.css')) fail('Native control consumer stopped importing shared owner: ' + consumer);
+    if (exists(consumer) && !read(consumer).includes('NativeControls.module.css') && !/import\s*\{[^}]*\bAction\b[^}]*\}\s*from\s*['"]\.\.\/\.\.\/ui['"]/.test(read(consumer))) fail('Native control consumer stopped importing shared owner: ' + consumer);
   }
 }
 
