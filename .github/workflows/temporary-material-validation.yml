@@ -1,0 +1,91 @@
+name: Material release candidate verification with built revisions
+
+on:
+  push:
+    branches: [design/systemic-materials]
+    paths: [.github/workflows/temporary-material-validation.yml]
+
+permissions:
+  contents: read
+
+env:
+  VITE_BASE_PATH: /
+
+jobs:
+  foundation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - run: pnpm audit:controls
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm compile:alexithymia
+      - run: pnpm build
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec playwright test --workers=1 --shard=${{ matrix.shard }}/4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: material-browser-${{ matrix.shard }}
+          path: |
+            test-results/
+            playwright-report/
+          if-no-files-found: ignore
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm compile:alexithymia
+      - run: pnpm build
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:e2e:outage
+  original-failures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: c98c85ebf24d01ee8c9fada8b6f56714caff781d
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm compile:alexithymia
+      - run: pnpm build
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Reproduce prior failures on unmodified baseline
+        run: pnpm exec playwright test --workers=1 --retries=0 --grep 'combined clues, word roles|Check-In is an opt-in|desktop shortcuts, Start|Journal History keeps long entries|desktop navigation magnets stay crisp|molded shortcuts share a baseline, captions and native destinations at (320|390)px|native local-entry confirmation|discarding local entries loads|routine profile differences|keeps paper page families readable|Journal drafts survive close/reload'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: material-original-failures
+          path: |
+            test-results/
+            playwright-report/
+          if-no-files-found: ignore
