@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 
-import { CatalogToolbar } from '../../components/forms/CatalogToolbar';
-import { MagnetBoard } from '../../components/magnets/MagnetBoard';
+import { CatalogToolbar, MagnetBoard, EmptyState } from '../../ui';
 import type { MagnetBoardItem } from '../../components/magnets/MagnetBoard';
 import { needs } from '../../data/catalog';
 import { readBrowseQuery, writeBrowseQuery } from '../../persistence/browseState';
@@ -55,7 +54,7 @@ export function NeedsPage() {
             />
           </div>
         ) : (
-          <p className={styles.empty} data-material-role="paper" role="status">No needs match “{query}”.</p>
+          <EmptyState>No needs match “{query}”.</EmptyState>
         )}
         <p className="visually-hidden" aria-live="polite">
           Showing {items.length} of {needs.length} needs.

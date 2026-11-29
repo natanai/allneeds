@@ -77,7 +77,6 @@
 .savedCard form { display: grid; gap: var(--space-2); }
 .savedCard form label { display: grid; gap: var(--space-1); }
 .savedCard .editActions { display: flex; justify-content: flex-end; gap: var(--space-2); }
-.savedCard form button { min-height: var(--control-min); padding: .35rem .65rem; border: 1.5px solid var(--outline); border-radius: var(--radius-md); background: var(--surface-raised); color: var(--text); cursor: pointer; }
 
 .feedback { margin: 0; padding: .65rem .8rem; border: 2px solid var(--outline); border-radius: var(--radius-md); font-weight: 700; }
 .success { background: var(--positive); }

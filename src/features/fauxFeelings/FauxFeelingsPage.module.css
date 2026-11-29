@@ -11,4 +11,3 @@
 }
 .magnetSection { display: grid; gap: var(--space-4); }
 .boardWrapper { position: relative; }
-.empty { margin: 0; padding: 1rem; border: 2px dashed var(--outline); border-radius: var(--radius-lg); background: color-mix(in srgb, var(--surface-raised) 70%, transparent); }

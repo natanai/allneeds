@@ -36,3 +36,8 @@ export function SelectField({ material = 'recess', className, ...props }: FieldP
 export function ActionGroup({ material = 'word', ...props }: ComponentPropsWithRef<'div'> & { material?: ActionRole }) {
   return <div {...props} data-material-controls={material === 'key' ? 'keys' : 'words'} data-ui-owner="ActionGroup" data-ui-role={material} />;
 }
+
+/** Catalog searches with no matches use the same paper status surface. */
+export function EmptyState({ className, ...props }: ComponentPropsWithRef<'p'>) {
+  return <Surface as="p" material="paper" role="status" {...props} className={[styles.emptyState, className].filter(Boolean).join(' ')} />;
+}

@@ -135,13 +135,17 @@ test('direct Edit links prefill the exact strategy search and use the strategy p
       bottomGap: Math.round(wrapperRect.bottom - textareaRect.bottom),
       cardBackground: getComputedStyle(cardElement).backgroundColor,
       strategyColor: getComputedStyle(document.documentElement).getPropertyValue('--positive').trim(),
-      textareaBorder: getComputedStyle(element).borderWidth,
+      textareaOwner: element.getAttribute('data-ui-owner'),
+      textareaEdges: [getComputedStyle(element).borderTopWidth, getComputedStyle(element).borderRightWidth, getComputedStyle(element).borderLeftWidth],
+      textareaRule: getComputedStyle(element).borderBottomWidth,
       textareaDisplay: getComputedStyle(element).display,
     };
   });
   expect(styles.bottomGap).toBeLessThanOrEqual(1);
   const expectedRGB = styles.strategyColor.slice(1).match(/../g)!.map((channel) => parseInt(channel, 16));
   expect(styles.cardBackground).toBe(`rgb(${expectedRGB.join(', ')})`);
-  expect(styles.textareaBorder).toBe('0px');
+  expect(styles.textareaOwner).toBe('WritingField');
+  expect(styles.textareaEdges).toEqual(['0px', '0px', '0px']);
+  expect(parseFloat(styles.textareaRule)).toBeGreaterThan(0);
   expect(styles.textareaDisplay).toBe('block');
 });

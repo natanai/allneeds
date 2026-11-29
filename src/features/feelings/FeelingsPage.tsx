@@ -1,8 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router';
 
-import { CatalogToolbar } from '../../components/forms/CatalogToolbar';
-import { MagnetBoard } from '../../components/magnets/MagnetBoard';
+import { CatalogToolbar, MagnetBoard, EmptyState, ActionLink } from '../../ui';
 import type { MagnetBoardItem } from '../../components/magnets/MagnetBoard';
 import { assetPath, feelings } from '../../data/catalog';
 import { readBrowseQuery, writeBrowseQuery } from '../../persistence/browseState';
@@ -38,8 +36,8 @@ export function FeelingsPage() {
         <div className={styles.topline}>
           <h1 id="feelings-title" className={styles.pageTitle}>Feelings</h1>
           <div className={styles.actions}>
-            <Link className={styles.action} data-material-role="word" to="/alexithymia-support">Support</Link>
-            <Link className={`${styles.action} ${styles.actionGhost}`} data-material-role="word" to="/inventory/journal">Journal</Link>
+            <ActionLink className={styles.action} to="/alexithymia-support">Support</ActionLink>
+            <ActionLink className={styles.action} to="/inventory/journal">Journal</ActionLink>
           </div>
         </div>
       </header>
@@ -47,9 +45,9 @@ export function FeelingsPage() {
       <section className={styles.magnetSection} aria-labelledby="feelings-list">
         <div className={styles.sectionHeader}>
           <h2 id="feelings-list" className={styles.sectionTitle}>
-            <Link
+            <ActionLink
               className={styles.wheelLink}
-              data-material-role="word"
+             
               to="/feelings/emotions-wheel"
               aria-label="Open interactive emotions wheel"
               title="Open interactive emotions wheel"
@@ -67,11 +65,11 @@ export function FeelingsPage() {
                 <circle cx="50" cy="50" r="16" fill="none" stroke="currentColor" strokeWidth="3" />
               </svg>
               <span>Emotion wheel</span>
-            </Link>
+            </ActionLink>
           </h2>
-          <Link className={styles.altLink} data-material-role="word" to="/feelings/body-cues" aria-label="Open body cues page">
+          <ActionLink className={styles.altLink} to="/feelings/body-cues" aria-label="Open body cues page">
             Body cues
-          </Link>
+          </ActionLink>
         </div>
 
         <CatalogToolbar
@@ -93,7 +91,7 @@ export function FeelingsPage() {
             />
           </div>
         ) : (
-          <p className={styles.empty} data-material-role="paper" role="status">No feelings match “{query}”.</p>
+          <EmptyState>No feelings match “{query}”.</EmptyState>
         )}
         <p className="visually-hidden" aria-live="polite">
           Showing {items.length} of {feelings.length} feelings.
