@@ -16,3 +16,12 @@ Base: c98c85ebf24d01ee8c9fada8b6f56714caff781d. Keep main and Pages unchanged un
 The persisted legacy door-prefixed keys remain to preserve custom presets, but their shared material settings now live in Materials. The six non-Default recipes keep their original panels. No new clinical or psychological content.
 
 Shared shadow strength now drives the existing general shadow tokens and new physical surface tokens; the original panel shadow is exposed only for preserved layouts. Object spacing governs both home packing and page flows. The redundant read-only strategy-card paint was removed from three feature stylesheets and put in the shared owner. Original panel-specific mobile and deck geometry remains.
+
+## Visual comparison procedure
+Build and serve the base revision and this branch at separate local URLs (not Pages). With the project's Playwright browsers installed, run:
+
+```sh
+node scripts/capture-material-matrix.mjs http://127.0.0.1:4173 http://127.0.0.1:4174 test-results/material-matrix
+```
+
+The script captures matching viewport screenshots for both revisions, all seven presets, two viewport sizes and representative routed templates; it records page titles and horizontal overflow in a JSON manifest. It uses fresh browser contexts and does not modify existing user profiles. Review the captured pairs and run the existing full repository validation workflow on this branch before merging. Neither capture nor browser validation has been executed in the connector-only environment.
