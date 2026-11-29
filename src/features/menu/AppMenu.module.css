@@ -242,7 +242,6 @@
 :global([data-theme-dock='bottom']) .sheet { top: auto; bottom: calc(var(--control-min) + .35rem + env(safe-area-inset-bottom)); }
 :global([data-theme-dock='top']) .sheet { bottom: auto; top: calc(var(--control-min) + .35rem + env(safe-area-inset-top)); }
 :global(:is([data-theme-dock='bottom'], [data-theme-dock='top'])) .view { padding: .22rem; }
-:global(:is([data-theme-dock='bottom'], [data-theme-dock='top'])) .row { padding-block: .25rem; min-height: var(--control-min); }
 
 .menuRail { display: none; }
 :global([data-theme-menu='desktop']) .sheet:has([data-menu-root]) { display: flex; flex-direction: column; overflow: hidden; }

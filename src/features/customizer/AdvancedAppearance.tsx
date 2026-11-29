@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { Action, ActionSample, Field, HexField, SelectField, Surface } from '../../ui';
 
 import { appearanceChoices, appearanceColors, appearanceRanges, controlGroups, isColor, isRange, letteringTargets, shortcutTargets, type AppearanceKey, type AppearanceOptions, type RangeKey } from './appearanceOptions';
 import { normalizeHex } from './colorDrag';
@@ -91,12 +92,12 @@ export function AdvancedAppearance({ options, values, savedNames, onChange, onSa
         <label htmlFor={`source-${key}`}>{label}</label>
         <span className={styles.colorSource}>
           <ColorSwatch label={`${label} picker`} value={hex} onChange={value => onChange(key, value)} onCancel={() => onChange(key, source)} />
-          <select id={`source-${key}`} aria-label={`${label} source`} value={source.startsWith('#') ? 'custom' : source}
+          <SelectField id={`source-${key}`} aria-label={`${label} source`} value={source.startsWith('#') ? 'custom' : source}
             onChange={event => onChange(key, event.target.value === 'custom' ? hex : event.target.value)}>
             {Object.entries(sources).map(([value, text]) => <option key={value} value={value}>{text}</option>)}
             <option value="custom">Custom color</option>
-          </select>
-          {source.startsWith('#') && <input key={source} className={styles.surfaceHex} type="text" aria-label={`${label} hex`} maxLength={7} defaultValue={source}
+          </SelectField>
+          {source.startsWith('#') && <HexField key={source} className={styles.surfaceHex} aria-label={`${label} hex`} maxLength={7} defaultValue={source}
             onBlur={event => {
               const next = normalizeHex(event.target.value);
               if (next) onChange(key, next);
@@ -110,9 +111,9 @@ export function AdvancedAppearance({ options, values, savedNames, onChange, onSa
     if (Object.keys(choices).length < 4) return <SmallChoicePicker key={key} label={label} options={choices} value={options[key]} onChange={value => onChange(key, value)} />;
     return <label key={key} className={styles.optionRow}>
       <span>{label}</span>
-      <select aria-label={label} value={options[key]} onChange={event => onChange(key, event.target.value)}>
+      <SelectField aria-label={label} value={options[key]} onChange={event => onChange(key, event.target.value)}>
         {Object.entries(choices).map(([value, text]) => <option key={value} value={value}>{text}</option>)}
-      </select>
+      </SelectField>
     </label>;
   }
 
@@ -123,9 +124,9 @@ export function AdvancedAppearance({ options, values, savedNames, onChange, onSa
       {section === 'Board' && <div className={styles.materialSample} data-enamel-surface="board" role="img" aria-label="Board finish preview"><span aria-hidden="true">needs</span></div>}
       {section === 'Materials' && options.surfaces === 'panels' && <p className={styles.optionRow}>Shared page materials are available in Layout. Home instrument settings remain editable here.</p>}
       {section === 'Materials' && options.surfaces !== 'panels' && <div className={`${styles.materialSample} ${styles.materialOverview}`} data-enamel-surface="board" aria-label="Shared material preview">
-        <div data-material-role="paper">Reading paper <span data-material-role="word" aria-hidden="true">details</span></div>
-        <div data-material-role="cardstock">Strategy card</div>
-        <div data-material-role="instrument"><div data-material-role="readout">1 of 7</div><button type="button" data-material-role="key" aria-label="Preview key">START</button></div>
+        <Surface material="paper">Reading paper <ActionSample aria-hidden="true">details</ActionSample></Surface>
+        <Surface material="cardstock">Strategy card</Surface>
+        <Surface material="instrument"><Surface material="readout">1 of 7</Surface><Action material="key" aria-label="Preview key">START</Action></Surface>
       </div>}
       {section === 'Doorways' ? <>
         <div className={styles.shortcutSample}>
@@ -152,8 +153,8 @@ export function AdvancedAppearance({ options, values, savedNames, onChange, onSa
         setMessage(error || `Saved “${trimmed}”.`);
         if (!error) setName('');
       }}>
-        <label>Preset name<input type="text" value={name} maxLength={64} onChange={event => { setName(event.target.value); setMessage(''); }} /></label>
-        <button type="submit" disabled={!name.trim()}>{existing ? 'Update preset' : 'Save preset'}</button>
+        <label>Preset name<Field type="text" value={name} maxLength={64} onChange={event => { setName(event.target.value); setMessage(''); }} /></label>
+        <Action type="submit" intent="primary" disabled={!name.trim()}>{existing ? 'Update preset' : 'Save preset'}</Action>
         {message && <output role="status">{message}</output>}
       </form>
     </details>

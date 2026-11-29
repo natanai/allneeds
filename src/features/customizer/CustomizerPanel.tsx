@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Action, HexField, SelectField, Surface } from '../../ui';
 
 import { useDialogFocus } from '../../app/useDialogFocus';
 import {
@@ -354,10 +355,10 @@ export function CustomizerPanel({ onClose }: CustomizerPanelProps) {
   const orientation = orientationLockPresentation(orientationLock);
 
   return (
-    <section ref={panelRef} className={styles.panel} data-material-role="paper" role="dialog" aria-modal="false" aria-labelledby="customizer-title" tabIndex={-1}>
+    <Surface as="section" ref={panelRef} className={styles.panel} material="paper" role="dialog" aria-modal="false" aria-labelledby="customizer-title" tabIndex={-1}>
       <header className={styles.header} data-window-caption>
         <p id="customizer-title" className={styles.title}>Customizer</p>
-        <button type="button" className={styles.close} onClick={onClose} aria-label="Close customizer" data-dialog-initial-focus>×</button>
+        <Action material="key" size="icon" className={styles.close} onClick={onClose} aria-label="Close customizer" data-dialog-initial-focus>×</Action>
       </header>
 
       <div className={styles.scrollBody} data-customizer-scroll-body>
@@ -365,13 +366,13 @@ export function CustomizerPanel({ onClose }: CustomizerPanelProps) {
           <label className={styles.settingsRow}>
             <span className={styles.rowIcon}><PresetIcon /></span>
             <span className={styles.rowCopy}><span>Preset</span></span>
-            <select className={styles.compactSelect} value={matchedPreset} aria-label="Preset" onChange={(event) => choosePreset(event.target.value)}>
+            <SelectField className={styles.compactSelect} value={matchedPreset} aria-label="Preset" onChange={(event) => choosePreset(event.target.value)}>
               <option value="" disabled>Custom settings</option>
               {themePresets.map((themePreset) => <option key={themePreset.name} value={themePreset.name}>{themePreset.name}</option>)}
               {savedPresets.length > 0 && <optgroup label="Your presets">
                 {savedPresets.map(item => <option key={item.name} value={item.name}>{item.name}</option>)}
               </optgroup>}
-            </select>
+            </SelectField>
           </label>
 
         </section>
@@ -413,7 +414,7 @@ export function CustomizerPanel({ onClose }: CustomizerPanelProps) {
                 <span className={styles.colorLabel}>{themeRoleMetadata[key].label}</span>
                 <ColorSwatch value={values[key]} label={`Adjust ${themeRoleMetadata[key].ariaLabel} color. Drag to change it, or tap to open the color picker.`}
                   onChange={hex => updateHex(key, hex)} />
-                <input className={styles.hexInput} key={values[key]} type="text" defaultValue={values[key]} aria-label={themeRoleMetadata[key].ariaLabel} maxLength={7} pattern="^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$" title="Use a hex color like #A1B2C3" onBlur={(event) => updateHex(key, event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') event.currentTarget.blur(); }} />
+                <HexField key={values[key]} defaultValue={values[key]} aria-label={themeRoleMetadata[key].ariaLabel} maxLength={7} pattern="^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$" title="Use a hex color like #A1B2C3" onBlur={(event) => updateHex(key, event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') event.currentTarget.blur(); }} />
               </div>
             ))}
           </div>
@@ -443,10 +444,10 @@ export function CustomizerPanel({ onClose }: CustomizerPanelProps) {
         </section>
 
         <footer className={styles.footer}>
-          <button type="button" className={styles.resetAction} onClick={reset}><ResetIcon /><span>Reset</span></button>
+          <Action className={styles.resetAction} onClick={reset}><ResetIcon /><span>Reset</span></Action>
           <button type="button" className={styles.delete} onClick={deleteLocalData}>Delete local storage</button>
         </footer>
       </div>
-    </section>
+    </Surface>
   );
 }

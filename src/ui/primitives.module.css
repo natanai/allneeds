@@ -98,3 +98,6 @@
 :global(html[data-theme-surfaces='panels']) .notice[data-status='warning'] { background:var(--attention); color:var(--material-attention-ink); }
 :global(html[data-theme-surfaces='panels']) .notice[data-status='success'] { background:var(--positive); color:var(--material-card-ink); }
 @media (any-pointer:coarse) { .field, .writing { font-size:max(16px,var(--text-base)); } }
+
+.hexField { min-height:1.72rem; padding:.16rem 3px; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:max(16px,.8rem); font-weight:400; letter-spacing:normal; text-transform:uppercase; font-variant-numeric:tabular-nums; }
+.actionSample { cursor:default; pointer-events:none; }

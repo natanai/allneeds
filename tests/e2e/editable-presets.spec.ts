@@ -11,6 +11,8 @@ test('navigation stays below presets and a hand-built preset survives reload bef
   await nav.getByRole('button', { name: 'Customizer' }).click();
   const panel = page.getByRole('dialog', { name: 'Customizer' });
   const preset = panel.getByLabel('Preset', { exact: true });
+  await expect(preset).toHaveAttribute('data-ui-owner', 'SelectField');
+  await expect(panel.getByRole('textbox', { name: 'Primary emphasis', exact: true })).toHaveAttribute('data-ui-owner', 'Field');
   expect(await preset.evaluate(el => el.closest('section')?.nextElementSibling?.getAttribute('aria-labelledby'))).toBe('navigation-title');
   const journal = panel.getByRole('switch', { name: 'Journal', exact: true });
   await journal.locator('..').click();

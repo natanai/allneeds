@@ -51,3 +51,13 @@ export function ActionAnchor({ material = 'word', className, ...props }: Compone
 export function Notice({ tone = 'neutral', className, ...props }: ComponentPropsWithRef<'p'> & { tone?: 'neutral' | 'success' | 'warning' | 'error' }) {
   return <Surface as="p" material="status" role={tone === 'error' ? 'alert' : 'status'} data-status={tone} {...props} className={[styles.notice, className].filter(Boolean).join(' ')} />;
 }
+
+/** Hexadecimal color entry is a short, fixed-format native field, not a new palette. */
+export function HexField({ className, ...props }: Omit<FieldProps<'input'>, 'type' | 'material'>) {
+  return <Field {...props} type="text" maxLength={7} className={[styles.hexField, className].filter(Boolean).join(' ')} />;
+}
+
+/** A noninteractive sample uses the exact same action recipe as a real action. */
+export function ActionSample({ material = 'word', className, ...props }: ComponentPropsWithRef<'span'> & { material?: ActionRole }) {
+  return <span {...props} className={[material === 'command' ? styles.command : styles.action, styles.actionSample, className].filter(Boolean).join(' ')} data-material-role={roles.action[material]} data-ui-owner="ActionSample" data-ui-role={material} />;
+}

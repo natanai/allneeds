@@ -1,6 +1,6 @@
 // Feature-facing public UI API. Existing specialized implementations remain
 // the owners of their actual interaction and geometry; do not wrap or clone.
-export { Surface, Action, ActionLink, ActionAnchor, Notice, Field, WritingField, SelectField, ActionGroup, EmptyState } from './primitives';
+export { Surface, Action, ActionLink, ActionAnchor, ActionSample, Notice, Field, HexField, WritingField, SelectField, ActionGroup, EmptyState } from './primitives';
 export type { SurfaceRole, ActionRole, FieldRole } from './primitives';
 export { MagnetBoard } from '../components/magnets/MagnetBoard';
 export { IntensitySlider } from '../components/intensity/IntensitySlider';
