@@ -436,13 +436,13 @@ export function readNavSettings(
     : {};
   const settings = { ...defaultNavSettings };
   (Object.keys(defaultNavSettings) as NavItemId[]).forEach((key) => {
-    if (typeof enabled[key] === 'boolean') settings[key] = enabled[key];
+    if (key !== 'customizer' && typeof enabled[key] === 'boolean') settings[key] = enabled[key];
   });
   return settings;
 }
 
 export function writeNavSettings(enabled: NavSettings) {
-  const serialized = JSON.stringify({ enabled: { ...enabled }, updatedAt: Date.now() });
+  const serialized = JSON.stringify({ enabled: { ...enabled, customizer: true }, updatedAt: Date.now() });
   [availableStorage('localStorage'), availableStorage('sessionStorage')].forEach((storage) => {
     try { storage?.setItem(NAV_SETTINGS_KEY, serialized); } catch { /* The current page still receives the settings. */ }
   });
