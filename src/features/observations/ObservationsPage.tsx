@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { useNavigate } from 'react-router';
+import { Action, ActionLink, InfoAction, SelectField, Surface, Notice } from '../../ui';
 
 import { DisclosureRow } from '../../components/disclosure/DisclosureRow';
 import { OverlayShell } from '../../components/overlays/OverlayShell';
@@ -282,11 +283,11 @@ export function ObservationsPage() {
           <h1>Observations</h1>
           <p>Write what happened in your own words. This page can point out concrete details and offer Feelings and Needs you may want to consider.</p>
         </div>
-        <button type="button" className={styles.infoButton} onClick={() => setHelpTopic('basics')} aria-label="Observation basics">i</button>
+        <InfoAction onClick={() => setHelpTopic('basics')} aria-label="Observation basics" />
       </header>
 
-      <section className={styles.editor} data-material-role="sheet-body" aria-label="Observation editor">
-        <div className={styles.editorCard} data-material-role="sheet-body">
+      <Surface as="section" className={styles.editor} material="sheetBody" aria-label="Observation editor">
+        <Surface className={styles.editorCard} material="sheetBody">
           <div className={styles.editorGrid}>
             <div className={styles.field} data-testid="observation-workspace-main">
               <span id="observation-text-label" className={styles.editorLabel}>What did you notice?</span>
@@ -302,8 +303,8 @@ export function ObservationsPage() {
               <section className={styles.suggestions} aria-live="polite" data-mode={resultsOpen ? 'results' : 'editing'}>
                 {!resultsOpen ? (
                   <div className={styles.actionRow}>
-                    <button type="button" data-material-role="word" disabled={!canLoad} onClick={() => setShowSuggestions(true)} aria-label="Explore possible feelings and needs">Explore</button>
-                    <button type="button" className={styles.clearUtility} data-material-role="word" onClick={clear} aria-label="Clear observation">Clear</button>
+                    <Action intent="attention" disabled={!canLoad} onClick={() => setShowSuggestions(true)} aria-label="Explore possible feelings and needs">Explore</Action>
+                    <Action type="button" material="text" onClick={clear} aria-label="Clear observation">Clear</Action>
                   </div>
                 ) : (
                   <>
@@ -311,29 +312,29 @@ export function ObservationsPage() {
                       <>
                         <header className={styles.resultsHeader}>
                           <div><h2 aria-label="Feelings and Needs to explore">Feelings &amp; Needs</h2><p>Possibilities to consider — you decide what fits.</p></div>
-                          <div className={styles.resultActions}><button type="button" className={styles.reviseAction} data-material-role="word" onClick={reviseObservation} aria-label="Revise observation">Revise</button><button type="button" className={styles.clearText} data-material-role="word" onClick={clear} aria-label="Clear observation">Clear</button></div>
+                          <div className={styles.resultActions}><Action type="button"  onClick={reviseObservation} aria-label="Revise observation">Revise</Action><Action type="button" material="text" onClick={clear} aria-label="Clear observation">Clear</Action></div>
                         </header>
 
                         <div className={styles.resultPanels}>
                           <section className={styles.resultPanel} data-testid="observation-needs">
                             <h3>Needs that may be alive in you</h3>
-                            {analysis.suggestions.needs.length ? <div className={styles.chips} data-material-controls="words">{analysis.suggestions.needs.map((need) => <Link key={need.slug} to={`/needs/${need.slug}`}>{need.title}</Link>)}</div> : <p>No specific Need suggestions from this wording yet.</p>}
+                            {analysis.suggestions.needs.length ? <div className={styles.chips}>{analysis.suggestions.needs.map((need) => <ActionLink key={need.slug} to={`/needs/${need.slug}`}>{need.title}</ActionLink>)}</div> : <p>No specific Need suggestions from this wording yet.</p>}
                           </section>
                           <section className={styles.resultPanel} data-testid="observation-feelings">
                             <h3>Possible Feelings</h3>
-                            {analysis.suggestions.feelings.length ? <div className={styles.chips} data-material-controls="words">{analysis.suggestions.feelings.map((feeling) => <Link key={feeling.slug} to={`/feelings/${feeling.slug}`}>{feeling.title}</Link>)}</div> : <p>No specific Feeling suggestions from this wording yet.</p>}
+                            {analysis.suggestions.feelings.length ? <div className={styles.chips}>{analysis.suggestions.feelings.map((feeling) => <ActionLink key={feeling.slug} to={`/feelings/${feeling.slug}`}>{feeling.title}</ActionLink>)}</div> : <p>No specific Feeling suggestions from this wording yet.</p>}
                             <div className={styles.modeControl}>
                               <p className={styles.modePrompt}>If these Needs are</p>
-                              <div className={styles.modeToggle} data-material-controls="words" role="radiogroup" aria-label="Need status">
-                                <button type="button" role="radio" aria-checked={feelingsMode === 'unmet'} onClick={() => setFeelingsMode('unmet')}>Unmet</button>
-                                <button type="button" role="radio" aria-checked={feelingsMode === 'met'} onClick={() => setFeelingsMode('met')}>Met</button>
+                              <div className={styles.modeToggle} role="radiogroup" aria-label="Need status">
+                                <Action type="button" role="radio" aria-checked={feelingsMode === 'unmet'} onClick={() => setFeelingsMode('unmet')}>Unmet</Action>
+                                <Action type="button" role="radio" aria-checked={feelingsMode === 'met'} onClick={() => setFeelingsMode('met')}>Met</Action>
                               </div>
                               <p className={styles.modeHelp}>Changes Feeling possibilities only.</p>
                             </div>
                           </section>
                         </div>
                         <DisclosureRow title="Why these?" description="How these were chosen" bodyClassName={styles.basis}>
-                            <div><p>{suggestionBasisSummary(analysis.suggestions)}</p><button type="button" className={`${styles.infoButton} ${styles.subtle}`} onClick={() => setHelpTopic('matching')} aria-label="How matching works">i</button></div>
+                            <div><p>{suggestionBasisSummary(analysis.suggestions)}</p><InfoAction onClick={() => setHelpTopic('matching')} aria-label="How matching works" /></div>
                             {eventEvidence.slice(0, 2).map((entry) => <p key={entry.id}>{entry.explanation}</p>)}
                             {evidenceText.length ? <p>Text that contributed: {evidenceText.map((entry) => `“${entry}”`).join(', ')}.</p> : null}
                         </DisclosureRow>
@@ -341,28 +342,28 @@ export function ObservationsPage() {
                     ) : (
                       <section className={styles.noResults} data-testid="observation-no-suggestions">
                         {hasConcreteObservation ? <><h2>No specific Feeling or Need matches yet</h2><p>Your observation already includes useful concrete details. I couldn't connect its wording with specific Feeling or Need possibilities yet.</p></> : <><h2>Not enough information yet</h2><p>I couldn't connect this wording with specific Feelings or Needs yet. Add a little more about what happened, who was involved, or what was said.</p></>}
-                        <div className={styles.noResultActions}><button type="button" className={styles.reviseAction} data-material-role="word" onClick={reviseObservation}>Add more detail</button><button type="button" className={styles.clearText} data-material-role="word" onClick={clear} aria-label="Clear observation">Clear</button></div>
+                        <div className={styles.noResultActions}><Action type="button"  onClick={reviseObservation}>Add more detail</Action><Action type="button" material="text" onClick={clear} aria-label="Clear observation">Clear</Action></div>
                       </section>
                     )}
 
-                    <p className={styles.browse}><Link to="/feelings">Browse Feelings</Link><span aria-hidden="true">•</span><Link to="/needs">Browse Needs</Link></p>
+                    <p className={styles.browse}><ActionLink material="text" to="/feelings">Browse Feelings</ActionLink><span aria-hidden="true">•</span><ActionLink material="text" to="/needs">Browse Needs</ActionLink></p>
                   </>
                 )}
               </section>
 
               {detectedEntities.length ? (
                 <DisclosureRow title="Recognized words" description={`${detectedEntities.length} ${detectedEntities.length === 1 ? 'word' : 'words'}`}>
-                    <div className={styles.detectedLinks}>{detectedEntities.map((entity) => <Link key={`${entity.entityType}:${entity.slug}`} to={entityRoute(entity.entityType, entity.slug)}><span>{entity.text}</span><small>{entityTypeLabel(entity.entityType)} · {entity.title}</small></Link>)}</div>
+                    <div className={styles.detectedLinks}>{detectedEntities.map((entity) => <ActionLink key={`${entity.entityType}:${entity.slug}`} to={entityRoute(entity.entityType, entity.slug)}><span>{entity.text}</span><small>{entityTypeLabel(entity.entityType)} · {entity.title}</small></ActionLink>)}</div>
                     {detectedEntities.some((entity) => entity.entityType === 'fauxFeeling') ? <p className={styles.termHelp}>A Faux Feeling may combine an emotion with an interpretation of what happened. The label does not mean the event was unreal.</p> : null}
                 </DisclosureRow>
               ) : null}
             </div>
 
             <aside className={styles.supportRail} aria-label="Observation writing support">
-              <section className={styles.quickCheck} data-material-role="printed-section">
+              <Surface as="section" className={styles.quickCheck} material="printedSection">
                 <div className={styles.slotHeader}>
                   <span>Quick Check</span>
-                  <button type="button" className={`${styles.infoButton} ${styles.subtle}`} onClick={() => setHelpTopic('slots')} aria-label="How the observation checklist works">i</button>
+                  <InfoAction onClick={() => setHelpTopic('slots')} aria-label="How the observation checklist works" />
                 </div>
                 <div className={styles.slots} role="list" aria-label="Observation slots">
                   {slotDefinitions.map((slot) => {
@@ -372,20 +373,18 @@ export function ObservationsPage() {
                         <span aria-hidden="true" />
                         <span className={styles.slotLabel}>
                           <strong>{slot.label}</strong>
-                          <button type="button" className={styles.slotInfo} onClick={() => setHelpTopic(slot.id)} aria-label={`About ${slot.label}`}>
-                            <span aria-hidden="true">i</span>
-                          </button>
+                          <InfoAction onClick={() => setHelpTopic(slot.id)} aria-label={`About ${slot.label}`} />
                         </span>
                         <small>{satisfied ? 'Found' : slot.missing}</small>
                       </div>
                     );
                   })}
                 </div>
-              </section>
+              </Surface>
 
               <div className={styles.example}>
-                <button type="button" onClick={() => setShowExample((current) => !current)} aria-expanded={showExample}><span><strong>{showExample ? 'Hide example sentence' : 'Show an example sentence'}</strong><small>Writing example</small></span><span aria-hidden="true">›</span></button>
-                {showExample ? <div><p>“{EXAMPLE}”</p><button type="button" onClick={() => updateText(EXAMPLE)}>Insert this example</button></div> : null}
+                <Action material="command" onClick={() => setShowExample((current) => !current)} aria-expanded={showExample}><span><strong>{showExample ? 'Hide example sentence' : 'Show an example sentence'}</strong><small>Writing example</small></span><span aria-hidden="true">›</span></Action>
+                {showExample ? <div><p>“{EXAMPLE}”</p><Action type="button" onClick={() => updateText(EXAMPLE)}>Insert this example</Action></div> : null}
               </div>
 
             </aside>
@@ -393,23 +392,23 @@ export function ObservationsPage() {
 
           <footer className={styles.footer}>
             <span className="visually-hidden" aria-live="polite">{resultsOpen ? hasSuggestions ? 'Possibilities loaded and updating.' : 'No specific Feeling or Need matches are available from this wording yet.' : canLoad ? 'Ready to explore feelings and needs.' : 'Enter an observation to explore feelings and needs.'}</span>
-            {storageError || draftError ? <p role="alert" className={styles.handoffError}>{storageError || draftError}</p> : null}
+            {storageError || draftError ? <Notice tone="error">{storageError || draftError}</Notice> : null}
             {canLoad ? <section className={styles.journalHandoff} aria-labelledby="journal-handoff-title">
               <span><strong id="journal-handoff-title">Continue your reflection</strong><span>Take this observation and its possibilities into the check-in, then review and save in Journal.</span></span>
-              <div className={styles.handoffActions} data-material-controls="words">
-                <button type="button" onClick={continueCheckIn}>{updatingCheckIn ? 'Use in this check-in' : 'Continue with check-in'}</button>
-                <button type="button" className={styles.directWriting} onClick={convertToJournal}>Write directly in Journal</button>
+              <div className={styles.handoffActions}>
+                <Action intent="primary" onClick={continueCheckIn}>{updatingCheckIn ? 'Use in this check-in' : 'Continue with check-in'}</Action>
+                <Action type="button" material="text" onClick={convertToJournal}>Write directly in Journal</Action>
               </div>
             </section> : null}
           </footer>
-        </div>
-      </section>
+        </Surface>
+      </Surface>
 
-      <section className={styles.overview} data-material-role="printed-section">
+      <Surface as="section" className={styles.overview} material="printedSection">
         <DisclosureRow variant="section" title={guide.overview.title} description="Research behind the writing approach" bodyClassName={styles.overviewBody}>
           {guide.overview.paragraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
         </DisclosureRow>
-      </section>
+      </Surface>
 
       <details id="observation-guide" className={styles.guide} open={guideOpen} onToggle={(event) => setGuideOpen(event.currentTarget.open)}>
         <summary><strong>Research behind observations</strong><span aria-hidden="true">›</span></summary>
@@ -434,16 +433,16 @@ export function ObservationsPage() {
           </header>
           <div className={styles.guideNavigation}>
             <label htmlFor="observation-research-topic">Research topic</label>
-            <select id="observation-research-topic" data-material-role="field" className={styles.guideSelect} value={guideSection} onChange={(event) => setGuideSection(event.target.value)}>
+            <SelectField id="observation-research-topic" className={styles.guideSelect} value={guideSection} onChange={(event) => setGuideSection(event.target.value)}>
               {guide.sections.map((section) => <option key={section.id} value={section.id}>{section.title}</option>)}
-            </select>
-            <nav className={styles.guideTabs} data-material-controls="words" aria-label="Research topics">
+            </SelectField>
+            <nav className={styles.guideTabs} aria-label="Research topics">
               {guide.sections.map((section) => (
-                <button key={section.id} type="button" aria-pressed={guideSection === section.id} aria-controls="observation-guide-panel" onClick={() => setGuideSection(section.id)}>{section.title}</button>
+                <Action key={section.id} type="button" aria-pressed={guideSection === section.id} aria-controls="observation-guide-panel" onClick={() => setGuideSection(section.id)}>{section.title}</Action>
               ))}
             </nav>
           </div>
-          {activeGuideSection ? <section id="observation-guide-panel" className={styles.guidePanel} data-material-role="sheet-body" aria-label={activeGuideSection.title}>
+          {activeGuideSection ? <Surface as="section" id="observation-guide-panel" className={styles.guidePanel} material="sheetBody" aria-label={activeGuideSection.title}>
             <div className={styles.guidePanelHeading}>
               <h3>{activeGuideSection.title}</h3>
             </div>
@@ -454,7 +453,7 @@ export function ObservationsPage() {
                 <a href={source.url} target="_blank" rel="noopener noreferrer">{source.url}</a>
               </li>)}
             </ol> : null}
-          </section> : null}
+          </Surface> : null}
         </div> : null}
       </details>
 
@@ -462,18 +461,18 @@ export function ObservationsPage() {
         <div className={styles.handoffDialog}>
           {handoffConflict === 'journal' ? <>
             <p>Journal already has an unfinished entry. Your observation stays on this page while you save or clear that entry.</p>
-            <button type="button" onClick={() => void navigate('/inventory/journal?compose=new')}>Open unfinished Journal</button>
+            <Action type="button" onClick={() => void navigate('/inventory/journal?compose=new')}>Open unfinished Journal</Action>
           </> : handoffConflict ? <>
             <p>A previous check-in is saved{handoffConflict.checkIn.updatedAt ? ` from ${new Date(handoffConflict.checkIn.updatedAt).toLocaleString()}` : ''}. Continue it, or replace its unfinished work with a new check-in using this observation.</p>
             {handoffConflict.checkIn.observation ? <blockquote>{handoffConflict.checkIn.observation}</blockquote> : null}
-            <button type="button" onClick={() => {
+            <Action type="button" onClick={() => {
               const current = readAlexithymiaDraft();
               if (current) openCheckIn(current);
               else setHandoffConflict(null);
-            }}>Continue saved check-in</button>
-            <button type="button" onClick={() => transferToCheckIn(handoffConflict.checkIn, false)}>Replace with new check-in</button>
+            }}>Continue saved check-in</Action>
+            <Action type="button" onClick={() => transferToCheckIn(handoffConflict.checkIn, false)}>Replace with new check-in</Action>
           </> : null}
-          {storageError ? <p role="alert">{storageError}</p> : null}
+          {storageError ? <Notice tone="error">{storageError}</Notice> : null}
         </div>
       </OverlayShell>
 

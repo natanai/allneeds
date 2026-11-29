@@ -129,3 +129,8 @@ html:not([data-theme-surfaces='panels']) [data-material-role]:focus-visible,html
 html:not([data-theme-surfaces='panels']) [data-material-role='word'][aria-expanded='true'] { outline: 1px solid currentColor; outline-offset: -3px; }
 html:not([data-theme-surfaces='panels']) :is([data-material-role='word'],[data-material-role='key'],[data-material-controls='words'] > :is(button,a),[data-material-actions='words'] :is(button,a)):disabled { opacity: .5; cursor: default; }
 html:not([data-theme-surfaces='panels']) [data-material-actions='words'] :is(button,a):focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+/* Semantic emphasis comes from the same editable palette in physical and panel layouts. */
+html:not([data-theme-surfaces='panels']) [data-material-role='word'][data-ui-intent='attention']:not([aria-pressed='true'],[aria-selected='true'],[aria-checked='true']) { --material-control-ink:var(--material-attention-ink); background:var(--attention); color:var(--material-control-ink); }
+html:not([data-theme-surfaces='panels']) [data-material-role='word'][data-ui-selection-tone='action']:is([aria-pressed='true'],[aria-selected='true'],[aria-checked='true']) { --material-control-ink:var(--material-action-ink); background:var(--action); color:var(--material-control-ink); }
+html:not([data-theme-surfaces='panels']) [data-material-role='word'][data-ui-selection-tone='positive']:is([aria-pressed='true'],[aria-selected='true'],[aria-checked='true']) { --material-control-ink:var(--material-card-ink); background:var(--positive); color:var(--material-control-ink); }

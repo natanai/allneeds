@@ -14,9 +14,9 @@ type SurfaceProps<T extends SurfaceTag> = Omit<ComponentPropsWithRef<T>, 'as' | 
 export function Surface<T extends SurfaceTag = 'div'>({ as, material, ...props }: SurfaceProps<T>) {
   return createElement(as ?? 'div', { ...props, 'data-material-role': roles.surface[material], 'data-ui-owner': 'Surface', 'data-ui-role': material });
 }
-type ActionProps = ComponentPropsWithRef<'button'> & { material?: ActionRole; intent?: 'primary' | 'ordinary'; size?: 'normal' | 'icon' };
-export function Action({ material = 'word', intent = 'ordinary', size = 'normal', type = 'button', className, ...props }: ActionProps) {
-  return <button {...props} className={[material === 'command' ? styles.command : material === 'text' ? styles.textAction : material === 'quiet' ? styles.quietAction : styles.action,className].filter(Boolean).join(' ')} type={type} data-ui-size={size} data-material-role={roles.action[material]} data-ui-owner="Action" data-ui-role={material} data-ui-intent={intent} />;
+type ActionProps = ComponentPropsWithRef<'button'> & { material?: ActionRole; intent?: 'primary' | 'ordinary' | 'attention'; selectionTone?: 'selection' | 'action' | 'positive'; size?: 'normal' | 'icon' };
+export function Action({ material = 'word', intent = 'ordinary', selectionTone = 'selection', size = 'normal', type = 'button', className, ...props }: ActionProps) {
+  return <button {...props} className={[material === 'command' ? styles.command : material === 'text' ? styles.textAction : material === 'quiet' ? styles.quietAction : styles.action,className].filter(Boolean).join(' ')} type={type} data-ui-size={size} data-material-role={roles.action[material]} data-ui-owner="Action" data-ui-role={material} data-ui-intent={intent} data-ui-selection-tone={selectionTone} />;
 }
 export function ActionLink({ material = 'word', className, ...props }: LinkProps & { material?: ActionRole }) {
   return <Link {...props} className={[material === 'command' ? styles.command : material === 'text' ? styles.textAction : material === 'quiet' ? styles.quietAction : styles.action,className].filter(Boolean).join(' ')} data-material-role={roles.action[material]} data-ui-owner="ActionLink" data-ui-role={material} />;
@@ -73,4 +73,17 @@ export function TaskChoice({ title, description, descriptionId, className, ...pr
     <span className={styles.choiceCopy}><strong>{title}</strong><span id={descriptionId}>{description}</span></span>
     <svg className={styles.choiceArrow} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
   </Action>;
+}
+
+/** Identical help affordance across forms, check-in and research screens. */
+export function InfoAction(props: Omit<ActionProps,'children'|'material'|'size'>) {
+  return <Action {...props} material="quiet" size="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 11v5" strokeLinecap="round" /><circle cx="12" cy="8" r=".85" fill="currentColor" stroke="none" /></svg></Action>;
+}
+
+/** Annotated rich text keeps native editing semantics and one material face. */
+export function WritingArea({ className, ...props }: ComponentPropsWithRef<'div'>) {
+  return <Surface material="writingField" {...props} className={[styles.writingArea,className].filter(Boolean).join(' ')} />;
+}
+export function EditableText({ className, ...props }: ComponentPropsWithRef<'div'>) {
+  return <div {...props} role="textbox" aria-multiline="true" contentEditable className={[styles.editableText,className].filter(Boolean).join(' ')} data-ui-owner="EditableText" data-ui-role="writingText" />;
 }

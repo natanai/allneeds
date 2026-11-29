@@ -361,6 +361,7 @@ export function InventoryPage() {
                   key={value}
                   type="button"
                   data-filter={value}
+                  selectionTone={value === 'missing' ? 'action' : value === 'covered' ? 'positive' : 'selection'}
                   aria-pressed={coverageFilter === value}
                   onClick={() => {
                     setExpandedNeed(null);

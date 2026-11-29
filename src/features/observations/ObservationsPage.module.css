@@ -32,31 +32,6 @@
   line-height: 1.5;
 }
 
-.infoButton {
-  width: var(--control-min);
-  min-width: var(--control-min);
-  min-height: var(--control-min);
-  padding: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid color-mix(in srgb, var(--outline) 18%, transparent);
-  border-radius: var(--radius-pill);
-  background: var(--quiet);
-  color: var(--text);
-  font-family: Georgia, serif;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.subtle {
-  width: var(--control-min);
-  min-width: var(--control-min);
-  min-height: var(--control-min);
-  border-color: transparent;
-  background: transparent;
-}
-
 .editorCard {
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--outline) 12%, transparent);
@@ -99,44 +74,7 @@
   gap: var(--space-1);
 }
 
-.actionRow > button:first-child,
-.handoffActions > button:first-child {
-  min-height: var(--control-min);
-  padding: .52rem .85rem;
-  border: 2px solid var(--outline);
-  border-radius: var(--radius-md);
-  background: var(--action);
-  box-shadow: var(--shadow-small);
-  color: var(--text);
-  font: inherit;
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.actionRow > button:first-child {
-  min-width: 6.5rem;
-  background: var(--attention);
-}
-
-.actionRow > button:first-child:disabled {
-  opacity: .44;
-  cursor: not-allowed;
-}
-
-.clearUtility,
-.clearText {
-  min-height: var(--control-min);
-  padding: .3rem .5rem;
-  border: 0;
-  background: transparent;
-  color: var(--secondary);
-  font: inherit;
-  font-weight: 600;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: .16rem;
-  cursor: pointer;
-}
+.actionRow > button:first-child { min-width:6.5rem; }
 
 .resultsHeader {
   display: grid;
@@ -187,19 +125,6 @@
   margin-top: .75rem;
 }
 
-.reviseAction {
-  min-height: var(--control-min);
-  padding: .38rem .62rem;
-  border: 1px solid color-mix(in srgb, var(--outline) 26%, transparent);
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--action) 12%, var(--quiet));
-  color: var(--text);
-  font: inherit;
-  font-size: var(--text-sm);
-  font-weight: 700;
-  cursor: pointer;
-}
-
 .modeControl {
   margin-top: .65rem;
   padding-top: .55rem;
@@ -217,32 +142,9 @@
   font-weight: 700;
 }
 
-.modeToggle {
-  width: fit-content;
-  padding: .12rem;
-  display: flex;
-  border: 1px solid color-mix(in srgb, var(--outline) 28%, transparent);
-  border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--quiet) 88%, var(--selection) 12%);
-}
+.modeToggle { width:fit-content; display:flex; gap:var(--space-1); }
 
-.modeToggle button {
-  min-width: 3.75rem;
-  min-height: var(--control-min);
-  padding: .22rem .58rem;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--text);
-  font: inherit;
-  font-size: var(--text-sm);
-  cursor: pointer;
-}
-
-.modeToggle button[aria-checked='true'] {
-  background: var(--positive);
-  font-weight: 800;
-}
+.modeToggle button { min-width:3.75rem; }
 
 .modeHelp {
   flex: 1 1 100%;
@@ -299,20 +201,6 @@
   gap: var(--space-1);
 }
 
-.chips a {
-  min-height: var(--control-min);
-  padding: .34rem .62rem;
-  display: inline-flex;
-  align-items: center;
-  border: 2px solid var(--outline);
-  border-radius: var(--radius-pill);
-  background: var(--selection);
-  box-shadow: var(--shadow-small);
-  color: var(--text);
-  font-weight: 750;
-  text-decoration: none;
-}
-
 .noResults {
   padding: .8rem 0 .8rem .9rem;
   border-inline-start: 4px solid var(--attention);
@@ -333,22 +221,7 @@
   border-top: 1px solid color-mix(in srgb, var(--outline) 13%, transparent);
 }
 
-.example > button {
-  width: 100%;
-  min-height: 50px;
-  padding: .58rem .12rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  border: 0;
-  background: transparent;
-  color: var(--text);
-  font: inherit;
-  cursor: pointer;
-  list-style: none;
-  text-align: left;
-}
+.example > button { width:100%; }
 
 .example > button > span:first-child {
   display: grid;
@@ -403,17 +276,7 @@
   gap: var(--space-2);
 }
 
-.detectedLinks a {
-  min-height: var(--control-min);
-  padding: .34rem .58rem;
-  display: grid;
-  align-content: center;
-  gap: var(--space-1);
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--selection) 12%, var(--quiet));
-  color: var(--text);
-  text-decoration: none;
-}
+.detectedLinks a { display:grid; align-content:center; }
 
 .detectedLinks a > span {
   font-weight: 700;
@@ -512,38 +375,6 @@
   gap: .1rem;
 }
 
-.slotInfo {
-  width: var(--control-min);
-  min-width: var(--control-min);
-  min-height: var(--control-min);
-  padding: 0;
-  display: inline-grid;
-  place-items: center;
-  flex: 0 0 auto;
-  border: 0;
-  background: transparent;
-  color: var(--secondary);
-  cursor: pointer;
-}
-
-.slotInfo > span {
-  width: 1.2rem;
-  height: 1.2rem;
-  display: inline-grid;
-  place-items: center;
-  border: 1px solid color-mix(in srgb, var(--outline) 48%, transparent);
-  border-radius: 50%;
-  font-family: Georgia, serif;
-  font-size: .78rem;
-  font-weight: 700;
-  line-height: 1;
-}
-
-.slotInfo:focus-visible {
-  outline: 2px solid var(--outline);
-  outline-offset: -2px;
-}
-
 .slot small {
   margin-inline-start: auto;
   color: var(--secondary);
@@ -563,17 +394,7 @@
   gap: var(--space-3);
 }
 
-.example > div button {
-  width: fit-content;
-  min-height: var(--control-min);
-  padding: .4rem .7rem;
-  border: 1px solid color-mix(in srgb, var(--outline) 28%, transparent);
-  border-radius: var(--radius-md);
-  background: var(--quiet);
-  color: var(--text);
-  font: inherit;
-  cursor: pointer;
-}
+.example > div button { width:fit-content; }
 
 .footer {
   display: block;
@@ -612,12 +433,9 @@
 }
 
 .handoffActions { flex-shrink: 0; display: grid; gap: .25rem; }
-.handoffActions .directWriting { min-height: var(--control-min); padding: .35rem .5rem; border: 0; background: transparent; color: var(--secondary); font: inherit; font-size: var(--text-sm); text-decoration: underline; text-underline-offset: .16em; cursor: pointer; }
-.handoffError { padding: .75rem 1rem; color: var(--text); }
 .handoffDialog { display: grid; gap: var(--space-3); }
 .handoffDialog p { margin: 0; }
 .handoffDialog blockquote { margin: 0; padding-inline-start: .8rem; border-inline-start: 2px solid var(--outline); max-height: 7rem; overflow: auto; overflow-wrap: anywhere; }
-.handoffDialog button { min-height: var(--control-min); padding: .6rem .8rem; background: var(--surface-raised); color: var(--text); border: 1px solid var(--outline); border-radius: var(--radius-md); font: inherit; cursor: pointer; }
 
 .guide {
   overflow: hidden;
@@ -696,17 +514,7 @@
   font-weight: 650;
 }
 
-.guideSelect {
-  width: 100%;
-  max-width: 100%;
-  min-height: var(--control-min);
-  padding: .6rem .85rem;
-  border: 1px solid color-mix(in srgb, var(--outline) 30%, transparent);
-  border-radius: var(--radius-md);
-  background: var(--quiet);
-  color: var(--text);
-  font: inherit;
-}
+.guideSelect { width:100%; max-width:100%; }
 
 .guideTabs {
   display: none;
@@ -813,39 +621,10 @@
     display: none;
   }
 
-  .guideTabs {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1px;
-    border: 1px solid color-mix(in srgb, var(--outline) 14%, transparent);
-    background: color-mix(in srgb, var(--outline) 14%, transparent);
-  }
+  .guideTabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--space-1); }
 
-  .guideTabs button {
-    min-width: 0;
-    min-height: var(--control-min);
-    padding: .55rem .6rem;
-    border: 0;
-    border-radius: 0;
-    background: var(--quiet);
-    color: var(--text);
-    font: inherit;
-    font-size: var(--text-sm);
-    text-align: left;
-    cursor: pointer;
-  }
+  .guideTabs button { min-width:0; justify-content:start; text-align:start; }
 
-  .guideTabs button[aria-pressed='true'] {
-    background: color-mix(in srgb, var(--selection) 25%, var(--quiet));
-    font-weight: 800;
-    box-shadow: inset 0 -2px var(--outline);
-  }
-
-  .guideTabs button:focus-visible,
-  .guideSelect:focus-visible {
-    outline: 2px solid var(--outline);
-    outline-offset: -2px;
-  }
 }
 
 .dialogBody {
@@ -930,10 +709,6 @@
 
   .resultActions {
     gap: var(--space-1);
-  }
-
-  .reviseAction {
-    padding-inline: .52rem;
   }
 
   .resultPanels {
