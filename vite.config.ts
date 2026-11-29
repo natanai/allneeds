@@ -361,12 +361,15 @@ export default defineConfig({
   // CSS rule after module scoping. The marker has no visual effect.
   css: { postcss: { plugins: process.env.ALLNEEDS_UI_AUDIT === '1' ? [{
     postcssPlugin: 'allneeds-audit-css-origin',
-    Rule(rule) {
-      const file=rule.source?.input.file;
-      if(!file || !rule.source?.start) return;
-      const path=relative(process.cwd(),file).replaceAll('\\','/');
-      if(!path.startsWith('src/')) return;
-      rule.append({prop:'--allneeds-audit-origin',value:JSON.stringify(path+':'+rule.source.start.line)});
+    Once(root) {
+      root.walkRules(rule=>{
+        const file=rule.source?.input.file;
+        if(!file || !rule.source?.start) return;
+        const path=relative(process.cwd(),file).replaceAll('\\','/');
+        if(!path.startsWith('src/')) return;
+        if(rule.nodes.some(node=>node.type==='decl'&&node.prop==='--allneeds-audit-origin'))return;
+        rule.append({prop:'--allneeds-audit-origin',value:JSON.stringify(path+':'+rule.source.start.line)});
+      });
     }
   }] : [] } },
   build: {

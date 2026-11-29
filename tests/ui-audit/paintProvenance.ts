@@ -35,7 +35,15 @@ export async function probePaint(page:Page,targetSelector='*'):Promise<PaintRepo
     let rulesExamined=0,sharedRules=0,unmappedRules=0,unreadableSheets=0,unstableTargets=0;
     const compare=(next:string[][])=>{const changes:PaintChange[]=[];next.forEach((row,i)=>row.forEach((value,j)=>{
       if(value===baseline[i][j])return;
-      const {el,pseudo}=surfaces[i];
+      // A nonexistent ::before/::after is not painted. Include a newly
+      // generated or removed pseudo, but do not count invisible pseudo ink.
+      const pseudo=surfaces[i].pseudo;
+      if(pseudo==='::before'||pseudo==='::after'){
+        const content=properties.indexOf('content');
+        const absent=(v:string)=>v==='none'||v==='normal';
+        if(absent(row[content])&&absent(baseline[i][content]))return;
+      }
+      const {el}=surfaces[i];
       changes.push({target:label(el),source:el.getAttribute('data-ui-source'),callsite:el.getAttribute('data-ui-callsite'),pseudo,property:properties[j],before:baseline[i][j],after:value});
     }));return changes;};
     const check=(origin:string|null,selector:string,kind:PaintContribution['kind'],props:string[],remove:()=>void,restore:()=>void)=>{

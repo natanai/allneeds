@@ -33,3 +33,23 @@ it('includes pseudo-element paint and masks in the source inventory',()=>{
  const rules=scanCss('src/features/Page.module.css','.a::before { content:""; mask:url(icon.svg); background:red; text-decoration:underline; }',registry);
  expect(rules[0].paint.map(d=>d.property)).toEqual(['content','mask','background','text-decoration']);
 });
+
+it('resolves aliases and reexports to the implementation, not to the public barrel',async()=>{
+ const {mkdtempSync,writeFileSync,rmSync}=await import('node:fs');
+ const {tmpdir}=await import('node:os');
+ const {join,relative}=await import('node:path');
+ const {default:ts}=await import('typescript');
+ const {createOwnerResolver}=await import('./audit-ui.mjs');
+ const dir=mkdtempSync(join(tmpdir(),'allneeds-owner-'));
+ try{
+   const paths=['owner.tsx','local.tsx','barrel.ts','page.tsx'].map(p=>join(dir,p));
+   const sources=['export const Action=()=> <button/>;','export const Impostor=()=> <button/>;','export {Action as Shared} from "./owner"; export {Impostor as FakeShared} from "./local";','import {Shared as A,FakeShared as B} from "./barrel"; export const Page=()=> <><A/><B/></>;'];
+   paths.forEach((p,i)=>writeFileSync(p,sources[i]));
+   const program=ts.createProgram(paths,{target:ts.ScriptTarget.ESNext,module:ts.ModuleKind.ESNext,moduleResolution:ts.ModuleResolutionKind.Bundler,jsx:ts.JsxEmit.Preserve,skipLibCheck:true,noEmit:true,types:[]});
+   const owner=relative(process.cwd(),paths[0]).replaceAll('\\','/');
+   const reg={sharedOwners:{[owner]:'real owner'},paintOwners:[]};
+   const nodes=scanJsx(paths[3],sources[3],reg,new Set(),{source:program.getSourceFile(paths[3]),resolveOwner:createOwnerResolver(program,reg)});
+   expect(nodes.find(n=>n.tag==='A').owner).toBe(owner);
+   expect(nodes.find(n=>n.tag==='B').classification).toBe('expand-component');
+ }finally{rmSync(dir,{recursive:true,force:true});}
+});

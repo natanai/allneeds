@@ -71,8 +71,9 @@ export function scanJsx(path, content, registry, files = new Set(), analysis) {
       const directMarker = Object.keys(attrs).some(key => /^data-(?:material-role|material-controls|material-actions|ui-owner|ui-role)$/.test(key));
       const inline = attrs.style !== undefined;
       const importedOwner = analysis ? analysis.resolveOwner(node.tagName) : (api.has(imported?.target) || shared.has(imported?.target) ? imported.target : null);
-      const owner = importedOwner ?? (shared.has(path) && native ? path : null);
-      const classification = !native ? (owner ? 'shared-call' : routerControl ? 'unowned-control' : directMarker ? 'raw-material-marker' : 'expand-component')
+      const internalNative=shared.has(path)&&(native||routerControl);
+      const owner = importedOwner ?? (internalNative ? path : null);
+      const classification = internalNative ? 'owner-internal' : !native ? (owner ? 'shared-call' : routerControl ? 'unowned-control' : directMarker ? 'raw-material-marker' : 'expand-component')
         : owner ? 'owner-internal'
         : interactive ? 'unowned-control'
         : directMarker ? 'raw-material-marker'
