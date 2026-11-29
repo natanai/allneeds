@@ -197,7 +197,7 @@ export function JournalBook({ entries, initialEntryId, signedIn, onSave, onRemov
             </DisclosureRow> : null}
           </Surface></section>
           <Surface as="aside" material="sheetBody" className={styles.sidebar}>
-            {entry.mood ? <MetricReading label="Emotional coordinates" value={{entry.mood.kind === 'rated' ? `Valence ${entry.mood.value > 0 ? '+' : ''}${entry.mood.value}${entry.mood.arousal === undefined ? ' · Arousal not recorded' : ` · Arousal ${entry.mood.arousal > 0 ? '+' : ''}${entry.mood.arousal}`}` : entry.mood.kind === 'mixed' ? 'Mixed feelings' : 'Not sure'} /> : <small>Emotional coordinates were not recorded.</small>}
+            {entry.mood ? <MetricReading label="Emotional coordinates" value={entry.mood.kind === 'rated' ? `Valence ${entry.mood.value > 0 ? '+' : ''}${entry.mood.value}${entry.mood.arousal === undefined ? ' · Arousal not recorded' : ` · Arousal ${entry.mood.arousal > 0 ? '+' : ''}${entry.mood.arousal}`}` : entry.mood.kind === 'mixed' ? 'Mixed feelings' : 'Not sure'} /> : <small>Emotional coordinates were not recorded.</small>}
             <div className={styles.chips}>{entry.feelings.map((item) => <WordLabel key={item.feeling}>{item.feeling} · {item.ratingSource === 'unknown' ? 'intensity not recorded' : `${item.intensity}/10`}</WordLabel>)}</div>
             <div className={styles.chips}>{entry.needs.map((slug) => <ActionLink key={slug} to={`/needs/${slug}`}>{needsBySlug.get(slug)?.title ?? slug}</ActionLink>)}{entry.tags.map((tag) => <WordLabel key={tag}>#{tag}</WordLabel>)}</div>
             {entry.sensations.length ? <p>Body sensations: {entry.sensations.join(', ')}</p> : null}
