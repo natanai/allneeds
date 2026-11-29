@@ -261,6 +261,7 @@ test('mobile history displays dated entry counts and allows drag and zoom withou
     };
   });
   expect(nativeGestures).toEqual({ pinchStart: true, pinchMove: true, twoFingers: true, oneFinger: false, outsideGraph: false });
+  await plot.scrollIntoViewIfNeeded();
   const box = await plot.boundingBox();
   if (!box) throw new Error('History plot is missing');
   await page.mouse.move(box.x + box.width * .55, box.y + box.height * .55);
@@ -305,6 +306,7 @@ test('desktop trackpad-style zoom changes the history window without scaling its
   await seed(page); await page.goto('/inventory/journal');
   const chart = page.getByTestId('history-chart');
   const plot = chart.locator('svg');
+  await plot.scrollIntoViewIfNeeded();
   const box = await plot.boundingBox();
   if (!box) throw new Error('History plot is missing');
   await page.mouse.move(box.x + box.width * .8, box.y + box.height * .5);
@@ -501,6 +503,7 @@ test('wide history aggregates sparse entries and visibly preserves the interval 
   await handle.focus(); await handle.press('ArrowLeft');
   expect(Number(await selection.getAttribute('data-start'))).toBeLessThan(oldStart);
   const track = overview.getByTestId('history-overview-track');
+  await track.scrollIntoViewIfNeeded();
   const box = await track.boundingBox();
   if (!box) throw new Error('History overview is missing');
   await page.mouse.click(box.x + box.width * .2, box.y + box.height * .5);
@@ -518,12 +521,43 @@ test('wide history aggregates sparse entries and visibly preserves the interval 
   await setPeriod(page,'all');
   await expect(chart).toHaveAttribute('data-history-grouping','month');
   await expect(chart.locator('[data-testid="history-usage-gap"]')).toHaveCount(0);
-  const collapsed = page.locator('#history-nav-board');
-  await expect(collapsed).toHaveCSS('opacity','0');
-  const plot = await chart.boundingBox(), nav = await page.getByRole('button',{name:'Navigation magnets',exact:true}).boundingBox();
-  expect(plot && nav && plot.y > nav.y + nav.height).toBe(true);
-  await page.getByRole('button',{name:'Navigation magnets',exact:true}).click();
-  await expect(collapsed).toHaveCSS('opacity','1');
-  await page.getByRole('button',{name:'Hide magnets',exact:true}).click();
-  await expect(collapsed).toHaveCSS('opacity','0');
+  const board = page.getByLabel('Primary navigation magnets');
+  await expect(board).toBeVisible();
+  await expect(board.getByRole('button',{name:'Open menu',exact:true})).toBeVisible();
+  const plot = await chart.boundingBox(), nav = await board.boundingBox();
+  expect(plot && nav && plot.y >= nav.y + nav.height).toBe(true);
+  await expect(page.getByRole('button',{name:'Navigation magnets',exact:true})).toHaveCount(0);
+  await expect(page.getByRole('button',{name:'Hide magnets',exact:true})).toHaveCount(0);
+});
+
+test('the personalized top navigation board persists visibly across History and other routes', async ({page}) => {
+  for (const width of [320,393,1280]) {
+    await page.setViewportSize({width,height:852});
+    await page.goto('/inventory/journal');
+    const board = page.getByLabel('Primary navigation magnets');
+    await expect(board).toHaveAttribute('data-ready','true');
+    await expect(board).toBeVisible();
+    const menu = board.getByRole('button',{name:'Open menu',exact:true});
+    await expect(menu).toBeVisible();
+    await expect(board.getByRole('switch')).toBeVisible();
+    // The same board and all its personalized magnet IDs must survive route changes.
+    const ids = await board.locator('[data-magnet-id]').evaluateAll(nodes=>nodes.map(node=>node.getAttribute('data-magnet-id')));
+    expect(ids.length).toBeGreaterThan(1);
+    await board.evaluate(el=>el.setAttribute('data-test-persistent-nav','yes'));
+    await board.getByRole('link',{name:'Needs',exact:true}).click();
+    await expect(page).toHaveURL(/\/needs\/?$/);
+    await expect(board).toHaveAttribute('data-test-persistent-nav','yes');
+    await page.goBack();
+    await expect(page).toHaveURL(/\/inventory\/journal/);
+    await expect(board).toHaveAttribute('data-test-persistent-nav','yes');
+    await expect(board).toBeVisible();
+    expect(await board.locator('[data-magnet-id]').evaluateAll(nodes=>nodes.map(node=>node.getAttribute('data-magnet-id')))).toEqual(ids);
+    const graph = page.getByTestId('history-chart');
+    const [navBox,graphBox] = await Promise.all([board.boundingBox(),graph.boundingBox()]);
+    expect(navBox && graphBox && navBox.height>0 && graphBox.y>=navBox.y+navBox.height).toBe(true);
+    await menu.click();
+    await expect(page.getByRole('dialog').first()).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(board).toBeVisible();
+  }
 });

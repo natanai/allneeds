@@ -11,9 +11,9 @@ import { journalDate, type JournalRecord } from './journalRepository';
 import { MAX_VISIBLE_MS, MIN_VISIBLE_MS, panHistory, visibleWindow, zoomHistory } from './historyViewport';
 import styles from './HistoryWorkspace.module.css';
 
-type Props = { entries: JournalRecord[]; onOpenEntry: (id: string) => void; journalSettings?: React.ReactNode; headerNavigation?: React.ReactNode; entryActions?: React.ReactNode };
+type Props = { entries: JournalRecord[]; onOpenEntry: (id: string) => void; journalSettings?: React.ReactNode; entryActions?: React.ReactNode };
 const number = (value: number | null) => value === null ? '—' : String(Math.round(value * 10) / 10);
-export function HistoryWorkspace({ entries, onOpenEntry, journalSettings, headerNavigation, entryActions }: Props) {
+export function HistoryWorkspace({ entries, onOpenEntry, journalSettings, entryActions }: Props) {
   const [settings, setSettings] = useState(() => readHistorySettings(defaultHistorySettings(entries)));
   const [annotations, setAnnotations] = useState(readHistoryAnnotations);
   const [annotationDate, setAnnotationDate] = useState(() => dateKey(new Date()));
@@ -137,7 +137,7 @@ export function HistoryWorkspace({ entries, onOpenEntry, journalSettings, header
   </button>;
 
   return <section className={styles.workspace} aria-label="Emotional history" data-history-period={viewport ? 'exploring' : settings.period} data-history-measure={settings.metric}>
-    <header className={styles.historyHeader}>{headerNavigation}<h1>History</h1><div className={styles.headerActions}><button type="button" className={styles.toolsButton} aria-label="History settings" aria-haspopup="dialog" onClick={() => setToolsOpen(true)}>
+    <header className={styles.historyHeader}><h1>History</h1><div className={styles.headerActions}><button type="button" className={styles.toolsButton} aria-label="History settings" aria-haspopup="dialog" onClick={() => setToolsOpen(true)}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/><circle cx="8" cy="6" r="2" fill="var(--surface-raised)"/><circle cx="16" cy="12" r="2" fill="var(--surface-raised)"/><circle cx="10" cy="18" r="2" fill="var(--surface-raised)"/></svg>
           {focusCount ? <span>{focusCount}</span> : null}
         </button>{entryActions}</div></header>
