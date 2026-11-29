@@ -22,3 +22,14 @@ it('includes direct router links and dynamic element construction in the audit',
   const source='import { Link as RouterLink } from "react-router"; const X=()=> <RouterLink to="/x">x</RouterLink>; const Y=()=>createElement("button",{});';
   expect(scanJsx('src/features/Page.tsx',source,registry).map(n=>n.classification)).toEqual(['unowned-control','dynamic-element-review']);
 });
+
+it('finds inline paint on a shared callsite and explicit SVG presentation paint',()=>{
+ const source='import { Action } from "../../ui/primitives"; const X=()=> <><Action style={{background:"red"}}/><svg><path stroke="red" d="M0 0"/></svg></>;';
+ const nodes=scanJsx('src/features/example/Page.tsx',source,registry,new Set(['src/ui/primitives.tsx']));
+ expect(nodes.find(n=>n.tag==='Action').additionalFindings).toContain('inline-style-review');
+ expect(nodes.find(n=>n.tag==='path').additionalFindings).toContain('presentation-attribute-review');
+});
+it('includes pseudo-element paint and masks in the source inventory',()=>{
+ const rules=scanCss('src/features/Page.module.css','.a::before { content:""; mask:url(icon.svg); background:red; text-decoration:underline; }',registry);
+ expect(rules[0].paint.map(d=>d.property)).toEqual(['content','mask','background','text-decoration']);
+});

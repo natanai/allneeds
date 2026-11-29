@@ -184,7 +184,7 @@
     {
       "id": "P02",
       "name": "Visual provenance",
-      "status": "not_started",
+      "status": "in_progress",
       "requirements": [
         "Identify winning declarations for computed visual properties per rendered element, including cascade, inheritance, custom properties, inline/presentation attributes, pseudo-elements and state overrides.",
         "Verify appearance is supplied by allowed shared owner/material/setting derivation, not page-specific rescue CSS.",
@@ -241,7 +241,7 @@
     {
       "id": "T01",
       "priority": 1,
-      "status": "not_started",
+      "status": "in_progress",
       "proofs": [
         "P01",
         "P02",
@@ -393,6 +393,12 @@
         "Handoff JSON will be discoverable through generated AGENTS.md and audit guide.",
         "No merge or deployment."
       ],
+      "nextTask": "T01"
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "implementation",
+      "summary": "Strengthened source scanner to resolve implementation symbols through reexports with TypeScript checker; record forwarded inline and raw marker findings, explicit SVG presentation paint, additional paint properties and boot CSS as open candidates. Added negative tests. Await new CI counts; baseline retained.",
       "nextTask": "T01"
     }
   ]

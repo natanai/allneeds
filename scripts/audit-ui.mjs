@@ -10,7 +10,7 @@ const walk = dir => readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
 });
 const controls = new Set(['button','input','textarea','select','summary','details','a','dialog','progress','meter','output']);
 const interactiveRoles = new Set(['button','link','switch','radio','checkbox','slider','tab','menuitem','combobox','dialog','textbox','listbox']);
-const paintProperty = /^(?:background(?:-.+)?|color|border(?:-.+)?|box-shadow|text-shadow|filter|backdrop-filter|opacity|font(?:-.+)?|letter-spacing|text-transform|outline(?:-.+)?|fill|stroke(?:-.+)?|accent-color|appearance|transition(?:-.+)?|animation(?:-.+)?|cursor)$/;
+const paintProperty = /^(?:background(?:-.+)?|color|border(?:-.+)?|box-shadow|text-shadow|filter|backdrop-filter|opacity|font(?:-.+)?|letter-spacing|text-transform|outline(?:-.+)?|fill|stroke(?:-.+)?|accent-color|appearance|transition(?:-.+)?|animation(?:-.+)?|cursor|mask(?:-.+)?|-webkit-mask(?:-.+)?|text-decoration(?:-.+)?|text-emphasis(?:-.+)?|clip-path|mix-blend-mode|visibility|stroke|fill-opacity|content)$/;
 const geometryProperty = /^(?:margin(?:-.+)?|padding(?:-.+)?|gap|row-gap|column-gap|width|min-width|max-width|height|min-height|max-height|transform|translate|scale|rotate|line-height|overflow(?:-.+)?)$/;
 
 function location(source, pos) {
@@ -31,8 +31,21 @@ function resolveImport(path, specifier, files) {
   return specifier;
 }
 
-export function scanJsx(path, content, registry, files = new Set()) {
-  const source = ts.createSourceFile(path, content, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+/** Resolve aliases and barrel reexports to their actual implementation file.
+ * A public barrel is not itself proof that the export is a registered owner. */
+export function createOwnerResolver(program,registry) {
+  const checker=program.getTypeChecker();
+  const owners=new Set(Object.keys(registry.sharedOwners));
+  return node=>{
+    let symbol=checker.getSymbolAtLocation(node);
+    if(symbol && (symbol.flags & ts.SymbolFlags.Alias)) symbol=checker.getAliasedSymbol(symbol);
+    const declarations=symbol?.getDeclarations()??[];
+    const paths=[...new Set(declarations.map(d=>relative(process.cwd(),d.getSourceFile().fileName).replaceAll('\\','/')))];
+    return paths.length===1&&owners.has(paths[0])?paths[0]:null;
+  };
+}
+export function scanJsx(path, content, registry, files = new Set(), analysis) {
+  const source = analysis?.source ?? ts.createSourceFile(path, content, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   const imports = new Map();
   const nodes = [];
   const shared = new Set(Object.keys(registry.sharedOwners));
@@ -57,16 +70,23 @@ export function scanJsx(path, content, registry, files = new Set()) {
       const interactive = routerControl || controls.has(tag) || interactiveRoles.has(unquote(attrs.role)) || Object.keys(attrs).some(key => /^on(?:Click|Pointer|Mouse|Touch|Key|Drag|Drop|Change|Input)/.test(key));
       const directMarker = Object.keys(attrs).some(key => /^data-(?:material-role|material-controls|material-actions|ui-owner|ui-role)$/.test(key));
       const inline = attrs.style !== undefined;
-      const owner = api.has(imported?.target) || shared.has(imported?.target) ? imported.target : shared.has(path) ? path : null;
+      const importedOwner = analysis ? analysis.resolveOwner(node.tagName) : (api.has(imported?.target) || shared.has(imported?.target) ? imported.target : null);
+      const owner = importedOwner ?? (shared.has(path) && native ? path : null);
       const classification = !native ? (owner ? 'shared-call' : routerControl ? 'unowned-control' : directMarker ? 'raw-material-marker' : 'expand-component')
         : owner ? 'owner-internal'
         : interactive ? 'unowned-control'
         : directMarker ? 'raw-material-marker'
         : inline ? 'inline-style-review'
         : 'content-or-layout';
-      nodes.push({path,...location(source,node.getStart(source)),tag,classification,owner,imported:imported?.target??null,material:attrs.material??attrs['data-material-role']??null,
+      const additionalFindings=[];
+      // Shared callsites must not bypass the renderer through forwarded style or markers.
+      if(!shared.has(path) && classification!=='inline-style-review' && inline) additionalFindings.push('inline-style-review');
+      if(!shared.has(path) && classification!=='raw-material-marker' && directMarker) additionalFindings.push('raw-material-marker');
+      // SVG paint is visible even without a stylesheet. Geometry is recorded separately.
+      if(!shared.has(path) && Object.keys(attrs).some(k=>/^(?:fill|stroke|color|opacity|fillOpacity|strokeOpacity|strokeWidth|strokeDasharray|fontFamily|fontSize|fontWeight|textDecoration|filter|mask)$/.test(k))) additionalFindings.push('presentation-attribute-review');
+      nodes.push({path,...location(source,node.getStart(source)),tag,classification,additionalFindings,owner,imported:imported?.target??null,material:attrs.material??attrs['data-material-role']??null,
         role:attrs.role??null,classes:attrs.className??null,inlineStyle:attrs.style??null,spread:node.attributes.properties.some(ts.isJsxSpreadAttribute),
-        attributes:Object.keys(attrs),interactive,directMarker,visualAttributes:Object.fromEntries(Object.entries(attrs).filter(([name])=>['fill','stroke','color','opacity','width','height','strokeWidth'].includes(name)))});
+        attributes:Object.keys(attrs),interactive,directMarker,visualAttributes:Object.fromEntries(Object.entries(attrs).filter(([name])=>['fill','stroke','color','opacity','width','height','strokeWidth','fillOpacity','strokeOpacity','strokeDasharray','fontFamily','fontSize','fontWeight','textDecoration','filter','mask'].includes(name)))});
     }
     if (ts.isCallExpression(node) && /^(?:React\.)?createElement$/.test(node.expression.getText(source))) {
       nodes.push({path,...location(source,node.getStart(source)),tag:'createElement('+ (node.arguments[0]?.getText(source)??'?') +')',
@@ -96,12 +116,15 @@ export function scanCss(path, content, registry) {
   }
   return result;
 }
-const debtKinds = new Set(['unowned-control','raw-material-marker','inline-style-review','local-paint-review','dynamic-element-review']);
+const debtKinds = new Set(['unowned-control','raw-material-marker','inline-style-review','local-paint-review','dynamic-element-review','presentation-attribute-review']);
 export function runAudit({strict=false,output='test-results/ui-audit/source.json'}={}) {
   const registry=JSON.parse(readFileSync('src/ui/roles.json','utf8'));
   const paths=walk('src').filter(p=>!/\.(?:test|spec)\./.test(p));
   const files=new Set(paths);
-  const markup=paths.filter(p=>p.endsWith('.tsx')).flatMap(path=>scanJsx(path,readFileSync(path,'utf8'),registry,files));
+  const jsxPaths=paths.filter(p=>p.endsWith('.tsx'));
+  const program=ts.createProgram(jsxPaths,{target:ts.ScriptTarget.ESNext,module:ts.ModuleKind.ESNext,moduleResolution:ts.ModuleResolutionKind.Bundler,jsx:ts.JsxEmit.ReactJSX,resolveJsonModule:true,skipLibCheck:true,noEmit:true});
+  const resolveOwner=createOwnerResolver(program,registry);
+  const markup=jsxPaths.flatMap(path=>scanJsx(path,readFileSync(path,'utf8'),registry,files,{source:program.getSourceFile(path),resolveOwner}));
   const bootHtml=readFileSync('index.html','utf8');
   const bootMarkup=[...bootHtml.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'').matchAll(/<([a-z][\w-]*)\b([^<>]*)>/gi)].map(m=>({tag:m[1],attributes:m[2],classification:'boot-markup-review'}));
   const bootCss=[...bootHtml.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].flatMap(m=>scanCss('index.html',m[1],registry));
@@ -110,7 +133,7 @@ export function runAudit({strict=false,output='test-results/ui-audit/source.json
   // whitelist. An obsolete exception is itself a failure, not a free pass.
   const key=r=>r.path+'|'+(r.tag??r.selector)+'|'+r.classification+'|'+createHash('sha256').update(JSON.stringify({classes:r.classes,material:r.material,attributes:r.attributes,inlineStyle:r.inlineStyle,visualAttributes:r.visualAttributes,declarations:r.declarations})).digest('hex').slice(0,20);
   const exceptionKeys=new Set(registry.reviewedExceptions.map(e=>e.key));
-  const candidates=[...markup,...css].filter(r=>debtKinds.has(r.classification));
+  const candidates=[...markup,...css,...bootCss].flatMap(r=>[r,...(r.additionalFindings??[]).map(classification=>({...r,classification}))]).filter(r=>debtKinds.has(r.classification));
   const counts=new Map();
   for(const r of candidates) counts.set(key(r),(counts.get(key(r))??0)+1);
   const approved=new Map(registry.reviewedExceptions.map(e=>[e.key,e]));
