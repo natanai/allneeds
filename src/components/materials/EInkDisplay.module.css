@@ -18,7 +18,7 @@
   --surface-raised: var(--display-fill);
   --outline: var(--display-text);
   --rule: color-mix(in srgb,var(--display-text) 22%,var(--display-fill));
-  --history-arousal: color-mix(in srgb,var(--display-text) 85%,var(--display-fill));
+  --display-series-secondary: color-mix(in srgb,var(--display-text) 85%,var(--display-fill));
   min-width:0; display:grid; gap:.3rem;
   padding: clamp(.35rem,1.3vw,.8rem);
   color:var(--display-text);
