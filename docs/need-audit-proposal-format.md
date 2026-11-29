@@ -1,3 +1,5 @@
+<!-- Generated from docs/product-contract.json. Edit the JSON and run pnpm docs:generate. -->
+
 # Full Need Audit Proposal Format
 
 > Standing repository rule for the user-facing approval proposal at the end of a full Need content audit. This supplements `docs/content-evidence-review.md` and controls proposal presentation when the two documents address different concerns.

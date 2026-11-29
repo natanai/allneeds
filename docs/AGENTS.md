@@ -1,3 +1,5 @@
+<!-- Generated from docs/product-contract.json. Edit the JSON and run pnpm docs:generate. -->
+
 # Documentation and content-audit agent contract
 
 This file supplements the root `AGENTS.md` for work under `docs/`.

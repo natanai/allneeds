@@ -1,3 +1,5 @@
+<!-- Generated from docs/product-contract.json. Edit the JSON and run pnpm docs:generate. -->
+
 # System Strategy Evidence Standard
 
 > Standing repository rule for research-backed system strategies.

@@ -1,3 +1,5 @@
+<!-- Generated from docs/product-contract.json. Edit the JSON and run pnpm docs:generate. -->
+
 # Human Editorial Style Pass
 
 > Standing editorial rule for final public-facing Need copy, strategy copy, and official full Need audit proposals.

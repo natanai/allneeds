@@ -1,10 +1,12 @@
+<!-- Generated from docs/product-contract.json. Edit the JSON and run pnpm docs:generate. -->
+
 # Community strategy ownership
 
 This document records the ownership boundary for strategies that come from people rather than the allneeds editorial/system catalog.
 
 ## Product rule
 
-Bluesky authentication is optional. It is an ownership capability, not an admission requirement.
+Bluesky authentication is optional. It is an ownership capability, not an admission requirement. Journal, History, personal Inventory, Customizer, and manual browser backup/restore also remain usable without authentication. Device-local persistence is not equivalent to a confirmed profile backup.
 
 A person must be able to browse public strategies, use need pages, save strategies locally, and contribute through the export/email workflow without signing in. When a person does choose to authenticate with Bluesky, allneeds can use their DID as the stable owner identity for strategies they publish through their profile.
 
