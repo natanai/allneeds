@@ -1,8 +1,9 @@
 import { useId, useState } from 'react';
 
-import { appearanceChoices, appearanceColors, appearanceRanges, controlGroups, isColor, isRange, letteringTargets, type AppearanceKey, type AppearanceOptions, type RangeKey } from './appearanceOptions';
+import { appearanceChoices, appearanceColors, appearanceRanges, controlGroups, isColor, isRange, letteringTargets, shortcutTargets, type AppearanceKey, type AppearanceOptions, type RangeKey } from './appearanceOptions';
 import { normalizeHex } from './colorDrag';
 import { ColorSwatch } from './ColorSwatch';
+import { ShortcutVisual, shortcutDestinations } from '../../components/materials/ShortcutVisual';
 import { surfaceColor, type ThemeValues } from './customizerSettings';
 import styles from './CustomizerPanel.module.css';
 
@@ -33,6 +34,16 @@ function TargetPicker<T extends string>({ label, targets, value, onChange }: {
   </fieldset>;
 }
 
+function SmallChoicePicker({ label, options, value, onChange }: { label: string; options: Record<string, string>; value: string; onChange: (value: string) => void }) {
+  const name = useId();
+  return <fieldset className={styles.targetPicker}>
+    <legend>{label}</legend>
+    <div>{Object.entries(options).map(([key, text]) => <label key={key}>
+      <input type="radio" name={name} value={key} checked={value === key} onChange={() => onChange(key)} />
+      <span>{text}</span>
+    </label>)}</div>
+  </fieldset>;
+}
 type Section = keyof typeof controlGroups;
 type TextTarget = keyof typeof letteringTargets;
 const sections = Object.keys(controlGroups) as Section[];
@@ -41,6 +52,7 @@ const textTargets = Object.keys(letteringTargets) as TextTarget[];
 export function AdvancedAppearance({ options, values, savedNames, onChange, onSave }: Props) {
   const [section, setSection] = useState<Section>('Board');
   const [textTarget, setTextTarget] = useState<TextTarget>('Words');
+  const [shortcutTarget, setShortcutTarget] = useState<keyof typeof shortcutTargets>('Housing');
   const [artTarget, setArtTarget] = useState<'Feelings' | 'Needs'>('Feelings');
   const [name, setName] = useState('');
   const [message, setMessage] = useState('');
@@ -85,6 +97,7 @@ export function AdvancedAppearance({ options, values, savedNames, onChange, onSa
       </div>;
     }
     const [label, choices] = appearanceChoices[key];
+    if (Object.keys(choices).length < 4) return <SmallChoicePicker key={key} label={label} options={choices} value={options[key]} onChange={value => onChange(key, value)} />;
     return <label key={key} className={styles.optionRow}>
       <span>{label}</span>
       <select aria-label={label} value={options[key]} onChange={event => onChange(key, event.target.value)}>
@@ -98,7 +111,13 @@ export function AdvancedAppearance({ options, values, savedNames, onChange, onSa
       <summary>Advanced</summary>
       <TargetPicker label="Edit appearance" targets={sections} value={section} onChange={setSection} />
       {section === 'Board' && <div className={styles.materialSample} data-enamel-surface="board" role="img" aria-label="Board finish preview"><span aria-hidden="true">needs</span></div>}
-      {section === 'Lettering' ? <>
+      {section === 'Doorways' ? <>
+        <div className={styles.shortcutSample}>
+          {shortcutDestinations.map(destination => <button key={destination.to} type="button" data-shortcut-link="" aria-label={`Preview ${destination.label} shortcut press`} className={styles.shortcutSampleButton}><ShortcutVisual destination={destination} /></button>)}
+        </div>
+        <TargetPicker label="Edit shortcut" targets={Object.keys(shortcutTargets) as (keyof typeof shortcutTargets)[]} value={shortcutTarget} onChange={setShortcutTarget} />
+        {shortcutTargets[shortcutTarget].map(control)}
+      </> : section === 'Lettering' ? <>
         <TargetPicker label="Lettering for" targets={textTargets} value={textTarget} onChange={setTextTarget} />
         {letteringTargets[textTarget].map(control)}
       </> : section === 'Magnets' ? <>

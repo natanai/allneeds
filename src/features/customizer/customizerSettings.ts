@@ -1,5 +1,5 @@
-import { appearanceAttributes, classicOptions, paperOptions, readAppearanceOptions, previousPaperOptions, previousRefrigeratorOptions, type AppearanceOptions, type ColorKey } from './appearanceOptions';
-import { bevelProperties, boardLayers, shadowProperties } from './material';
+import { appearanceAttributes, classicOptions, paperOptions, oldPaperOptions, sameAppearance, readAppearanceOptions, previousPaperOptions, previousRefrigeratorOptions, type AppearanceOptions, type ColorKey } from './appearanceOptions';
+import { bevelProperties, boardLayers, shadowProperties, shortcutMaterialProperties } from './material';
 import { builtInPresetNames, classicTheme, defaultTheme, paperPreset, refreshedPreset, type SavedThemePreset, type ThemeValues } from './themePresets';
 export { builtInPresetNames, classicTheme, defaultTheme, paperPreset, type SavedThemePreset, type ThemeValues } from './themePresets';
 import { normalizeHex } from './colorDrag';
@@ -195,7 +195,11 @@ export function readTheme(
   const preset = legacy && parsed.preset === 'Default' && defaults === classicOptions ? 'Classic'
     : typeof parsed.preset === 'string' ? parsed.preset : '';
   const oldFormat = legacy || !Object.hasOwn(parsed.options as object, 'sheen');
-  const refreshed = oldFormat ? refreshedPreset(preset, values, roundness, options) : undefined;
+  const untouchedFormerDefault = preset === 'Default' && roundness === paperPreset.roundness
+    && sameAppearance(options, oldPaperOptions) && Object.keys(defaultTheme).every(key =>
+      values[key as keyof ThemeValues] === defaultTheme[key as keyof ThemeValues])
+    && !!parsed.options && !Object.hasOwn(parsed.options as object, 'doorrelief');
+  const refreshed = untouchedFormerDefault ? paperPreset : oldFormat ? refreshedPreset(preset, values, roundness, options) : undefined;
   return {
     values: refreshed ? { ...refreshed.values } : values, roundness, preset,
     updatedAt: updatedAt(parsed),
@@ -256,6 +260,9 @@ export function surfaceColor(key: ColorKey, settings: AppearanceOptions, values:
   const source = settings[key];
   if (source.startsWith('#')) return source;
   if (source === 'none') return values.primary;
+  if (source === 'auto' && key === 'doormark') return values.text;
+  if (source === 'auto' && key === 'doorbuttonink') return values.text;
+  if (source === 'auto' && key === 'doorlabelink') return values.text;
   if (source === 'auto') return key === 'desktop' ? (settings.canvas === 'solid' ? values.quiet : values.primary)
     : mixColor('#FFFFFF', values.quiet, settings.paperTone / 100);
   if (source === 'white') return '#FFFFFF';
@@ -325,6 +332,24 @@ export function themeCssValues(theme: ThemePresentation) {
   css['--feeling-art-opacity'] = String(settings.feelingInk / 100);
   css['--need-art-strength'] = String(settings.needInk / 100);
   css['--feature-role-share'] = `${settings.accent}%`;
+  Object.assign(css, shortcutMaterialProperties(settings));
+  const shortcutInsert = surfaceColor('doorinsert', settings, theme.values);
+  const shortcutKey = surfaceColor('doorbutton', settings, theme.values);
+  const shortcutLabel = surfaceColor('doorlabel', settings, theme.values);
+  const mark = surfaceColor('doormark', settings, theme.values);
+  css['--shortcut-insert'] = shortcutInsert;
+  css['--shortcut-key'] = shortcutKey;
+  css['--shortcut-key-foreground'] = contrastForeground(shortcutKey, surfaceColor('doorbuttonink', settings, theme.values));
+  css['--shortcut-caption'] = shortcutLabel;
+  const labelBase = settings.doorlabelback === 'on' ? shortcutLabel : settings.mount === 'board' ? tintedBoard : settings.mount === 'canvas' ? canvas : sheetColor;
+  css['--shortcut-caption-foreground'] = contrastForeground(labelBase, surfaceColor('doorlabelink', settings, theme.values));
+  for (const [tone, key] of [['observations', 'doorobservation'], ['feelings', 'doorfeeling'], ['needs', 'doorneed']] as const) {
+    const face = surfaceColor(key, settings, theme.values);
+    const artworkSurface = settings.doorscreen === 'on' ? shortcutInsert : face;
+    const preferred = settings.doormark === 'auto' ? mixColor(contrastForeground(artworkSurface, mark), face, settings.accent / 200) : mark;
+    css[`--shortcut-${tone}`] = face;
+    css[`--shortcut-${tone}-foreground`] = contrastForeground(artworkSurface, preferred);
+  }
   css['--illustration-filter'] = settings.saturation === 100 ? 'none' : `grayscale(${1 - settings.saturation / 100})`;
   css['--magnet-label-surface'] = settings.backing ? `color-mix(in srgb, var(--quiet) ${settings.backing}%, transparent)` : 'transparent';
   css['--word-weight'] = String(settings.weight);

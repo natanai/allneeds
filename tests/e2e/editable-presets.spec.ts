@@ -1,5 +1,5 @@
 import type { Locator } from '@playwright/test';
-import { appearanceChoices, appearanceColors, appearanceRanges, controlGroups, isColor, isRange, letteringTargets, type AppearanceKey, type AppearanceOptions } from '../../src/features/customizer/appearanceOptions';
+import { appearanceChoices, appearanceColors, appearanceRanges, controlGroups, isColor, isRange, letteringTargets, shortcutTargets, type AppearanceKey, type AppearanceOptions } from '../../src/features/customizer/appearanceOptions';
 import { themeRoleMetadata, type ThemeValues } from '../../src/features/customizer/customizerSettings';
 import { themePresets } from '../../src/features/customizer/themePresets';
 import { expect, test } from './fixtures';
@@ -42,8 +42,8 @@ test('navigation stays below presets and a hand-built preset survives reload bef
   await customColor.fill('#325A53');
   await customColor.press('Enter');
   await panel.getByRole('radio', { name: 'Magnets', exact: true }).check();
-  await panel.getByLabel('Magnet shape', { exact: true }).selectOption('strip');
-  await panel.getByLabel('Feeling artwork', { exact: true }).selectOption('stamp');
+  await panel.getByRole('group', { name: 'Magnet shape', exact: true }).getByRole('radio', { name: 'Thin word strips' }).check();
+  await panel.getByRole('group', { name: 'Feeling artwork', exact: true }).getByRole('radio', { name: 'Symbol beside word' }).check();
   await panel.getByLabel('Preset name', { exact: true }).fill('My printed symbols');
   await panel.getByRole('button', { name: 'Save preset', exact: true }).click();
   await expect(preset).toHaveValue('My printed symbols');
@@ -110,12 +110,16 @@ async function setControl(panel: Locator, key: AppearanceKey, settings: Appearan
       await hex.press('Enter');
     }
   } else {
-    await panel.getByRole('combobox', { name: appearanceChoices[key][0], exact: true }).selectOption(settings[key]);
+    const [label, choices] = appearanceChoices[key];
+    if (Object.keys(choices).length < 4) {
+      const text = (choices as Record<string, string>)[settings[key]]!;
+      await panel.getByRole('group', { name: label, exact: true }).getByRole('radio', { name: text, exact: true }).check();
+    } else await panel.getByRole('combobox', { name: label, exact: true }).selectOption(settings[key]);
   }
 }
 
 test('every built-in preset can be reconstructed through the same visible controls', async ({ page }) => {
-  test.setTimeout(150_000);
+  test.setTimeout(300_000);
   await page.goto('/');
   await page.getByLabel('Primary navigation magnets').getByRole('button', { name: 'Customizer' }).click();
   const panel = page.getByRole('dialog', { name: 'Customizer' });
@@ -135,6 +139,11 @@ test('every built-in preset can be reconstructed through the same visible contro
         for (const [name, letters] of Object.entries(letteringTargets)) {
           await panel.getByRole('radio', { name, exact: true }).check();
           for (const key of letters) await setControl(panel, key, target.options);
+        }
+      } else if (section === 'Doorways') {
+        for (const [name, properties] of Object.entries(shortcutTargets)) {
+          await panel.getByRole('group', { name: 'Edit shortcut', exact: true }).getByRole('radio', { name, exact: true }).check();
+          for (const key of properties) await setControl(panel, key, target.options);
         }
       } else {
         if (section === 'Magnets') await panel.getByRole('radio', { name: 'Feelings', exact: true }).check();
@@ -227,8 +236,8 @@ test('desktop shortcuts, Start and the editable taskbar use the existing pages a
   await hex.fill('#FFF9D0');
   await hex.press('Enter');
   await panel.getByRole('slider', { name: 'Bevel strength' }).fill('38');
-  await panel.getByLabel('Keyboard focus').selectOption('solid');
-  await panel.getByLabel('Taskbar', { exact: true }).selectOption('top');
+  await panel.getByRole('group', { name: 'Keyboard focus', exact: true }).getByRole('radio', { name: 'Solid outline' }).check();
+  await panel.getByRole('group', { name: 'Taskbar', exact: true }).getByRole('radio', { name: 'Top of screen' }).check();
   await panel.getByRole('button', { name: 'Close customizer' }).click();
   await page.reload();
   await expect(field).toHaveCSS('background-color', 'rgb(255, 249, 208)');
@@ -241,7 +250,7 @@ test('desktop shortcuts, Start and the editable taskbar use the existing pages a
   await panel.getByRole('button', { name: 'Close customizer' }).click();
   await expect(dock).toHaveCount(0);
   await expect(root).toHaveAttribute('data-theme-caption', 'off');
-  await expect(root).toHaveAttribute('data-theme-doors', 'paper');
+  await expect(root).toHaveAttribute('data-theme-doors', 'rect');
 });
 
 test('physics switch paints only its track, not the touch target', async ({ page }) => {

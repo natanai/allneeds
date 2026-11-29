@@ -15,7 +15,7 @@ import {
   themeCssValues,
   themeRoleMetadata,
 } from './customizerSettings';
-import { classicOptions, paperOptions, previousPaperOptions, previousRefrigeratorOptions, refrigeratorOptions } from './appearanceOptions';
+import { classicOptions, paperOptions, oldPaperOptions, previousPaperOptions, previousRefrigeratorOptions, refrigeratorOptions } from './appearanceOptions';
 import refrigeratorTheme from './refrigeratorTheme.json' with { type: 'json' };
 
 function memoryStorage(initial: Record<string, string> = {}) {
@@ -268,4 +268,13 @@ describe('saved customizer settings', () => {
     expect(session.getItem(THEME_KEY)).toBeNull();
     expect(session.getItem(NAV_SETTINGS_KEY)).toBeNull();
   });
+});
+
+it('upgrades only the untouched former Default shortcut recipe and keeps personal arches', () => {
+  const old = Object.fromEntries(Object.entries(oldPaperOptions).filter(([key]) => key === 'doors' || !key.startsWith('door')));
+  const stored = (options: object) => memoryStorage({ [THEME_KEY]: JSON.stringify({
+    preset: 'Default', values: defaultTheme, roundness: paperPreset.roundness, updatedAt: 5, options,
+  }) });
+  expect(readTheme(stored(old), null).options).toEqual(paperOptions);
+  expect(readTheme(stored({ ...old, sheen: 9 }), null).options).toMatchObject({ doors: 'paper', doorscreen: 'off', sheen: 9 });
 });

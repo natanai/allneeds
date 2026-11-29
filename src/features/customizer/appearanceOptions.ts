@@ -3,7 +3,10 @@ import { normalizeHex } from './colorDrag';
 const choices = {
   canvas: ['Page background', { solid: 'Solid canvas', wash: 'Color wash', enamel: 'Dark enamel' }],
   mount: ['Home panel', { board: 'Magnet board', sheet: 'Reading sheet', canvas: 'Open desktop' }],
-  doors: ['Doorway style', { paper: 'Paper cutouts', framed: 'Framed illustrations', icons: 'Desktop icons' }],
+  doors: ['Shortcut silhouette', { rect: 'Rectangle', paper: 'Doorway arch', framed: 'Soft arch', icons: 'Folded corner', capsule: 'Capsule', oval: 'Oval' }],
+  doorscreen: ['Recessed artwork', { on: 'Show', off: 'Hide' }],
+  doorkey: ['Physical START key', { on: 'Show', off: 'Hide' }],
+  doorlabelback: ['Caption backing', { on: 'Show', off: 'Hide' }],
   layout: ['Page layout', { ruled: 'Ruled worksheets', cards: 'Framed cards' }],
   trail: ['Breadcrumbs', { inline: 'Inline path', panel: 'Framed panel' }],
   steps: ['Check-in outline', { list: 'Numbered list', tiles: 'Tiles' }],
@@ -41,6 +44,31 @@ const ranges = {
   needInk: ['Need artwork strength', 0, 100, '%', 1],
   accent: ['Door icon accent mix', 0, 100, '%', 1],
   blur: ['Overlay backdrop blur', 0, 8, 'px', .5],
+  doorwidth: ['Housing width', 40, 180, 'px', 1],
+  doorheight: ['Housing height relative to width', 95, 180, '%', 1],
+  doorgap: ['Shortcut spacing', 0, 24, 'px', 1],
+  doorround: ['Housing corner radius', 0, 35, '%', 1],
+  doorrelief: ['Molded edge relief', 0, 100, '%', 1],
+  doorsheen: ['Housing sheen', 0, 100, '%', 1],
+  doorthick: ['Housing thickness', 0, 8, 'px', .5],
+  doorshadow: ['Contact shadow strength', 0, 100, '%', 1],
+  doorsoft: ['Contact shadow softness', 0, 10, 'px', .5],
+  doorscreenwidth: ['Inset width', 40, 82, '%', 1],
+  doorscreenheight: ['Inset height', 25, 66, '%', 1],
+  doorscreenround: ['Inset corner radius', 0, 20, '%', 1],
+  doorscreenrelief: ['Inset depth', 0, 100, '%', 1],
+  dooricon: ['Illustration size', 25, 90, '%', 1],
+  dooriconpos: ['Illustration vertical position', 32, 58, '%', 1],
+  doorkeywidth: ['START key width', 28, 65, '%', 1],
+  doorkeyheight: ['START key height', 9, 22, '%', 1],
+  doorkeyround: ['START key roundness', 0, 50, '%', 1],
+  doorkeydepth: ['START key protrusion', 0, 4, 'px', .25],
+  doorkeyfont: ['START lettering size', 6, 12, '%', .5],
+  doorlabelgap: ['Caption spacing', 0, 16, 'px', 1],
+  doorlabelsize: ['Caption text size', 10, 18, 'px', 1],
+  doorlabelpad: ['Caption padding', 0, 6, 'px', .5],
+  doorpress: ['Press travel', 0, 4, 'px', .25],
+  doormotion: ['Press animation duration', 0, 180, 'ms', 10],
 } as const;
 
 const paletteSources = {
@@ -54,6 +82,15 @@ const colors = {
   board: ['Board color', { paper: 'Reading paper', ...paletteSources }],
   stock: ['Magnet face', { palette: 'Individual role colors', paper: 'Mixed paper stock', ...paletteSources }],
   chrome: ['Browser bar color', { white: 'White', paper: 'Reading paper', ...paletteSources }],
+  doorobservation: ['Observations housing', { ...paletteSources }],
+  doorfeeling: ['Feelings housing', { ...paletteSources }],
+  doorneed: ['Needs housing', { ...paletteSources }],
+  doorinsert: ['Recessed surface color', { paper: 'Reading paper', ...paletteSources }],
+  doorbutton: ['START key color', { paper: 'Reading paper', ...paletteSources }],
+  doormark: ['Illustration ink', { auto: 'Automatic contrast', ...paletteSources }],
+  doorbuttonink: ['START lettering color', { auto: 'Automatic contrast', ...paletteSources }],
+  doorlabel: ['Caption backing color', { paper: 'Reading paper', ...paletteSources }],
+  doorlabelink: ['Caption ink', { auto: 'Automatic contrast', ...paletteSources }],
 } as const;
 
 export type ChoiceKey = keyof typeof choices;
@@ -74,7 +111,10 @@ export function isColor(key: AppearanceKey): key is ColorKey { return key in col
 export const controlGroups = {
   Board: ['board', 'sheen', 'relief', 'tint', 'switch'],
   Paper: ['canvas', 'desktop', 'paperTone', 'grain', 'edges', 'depth'],
-  Doorways: ['mount', 'doors', 'accent'],
+  Doorways: ['mount', 'doors', 'doorwidth', 'doorheight', 'doorgap', 'doorround', 'doorrelief', 'doorsheen', 'doorthick', 'doorshadow', 'doorsoft',
+    'doorobservation', 'doorfeeling', 'doorneed', 'doorscreen', 'doorinsert', 'doorscreenwidth', 'doorscreenheight', 'doorscreenround', 'doorscreenrelief',
+    'doormark', 'dooricon', 'dooriconpos', 'accent', 'doorkey', 'doorbutton', 'doorbuttonink', 'doorkeywidth', 'doorkeyheight', 'doorkeyround', 'doorkeydepth', 'doorkeyfont',
+    'doorlabelback', 'doorlabel', 'doorlabelink', 'doorlabelgap', 'doorlabelsize', 'doorlabelpad', 'doorpress', 'doormotion'],
   Magnets: ['shape', 'stock', 'artwork', 'saturation', 'backing', 'feelingInk', 'needInk'],
   Lettering: ['bodytype', 'type', 'wordcase', 'weight', 'navtype', 'navcase', 'navweight', 'track', 'headings', 'titles'],
   Layout: ['layout', 'trail', 'steps', 'menu'],
@@ -88,27 +128,68 @@ export const letteringTargets = {
   Headings: ['headings', 'titles'],
 } as const satisfies Record<string, readonly AppearanceKey[]>;
 
+export const shortcutTargets = {
+  Housing: ['mount', 'doors', 'doorwidth', 'doorheight', 'doorgap', 'doorround', 'doorrelief', 'doorsheen', 'doorthick', 'doorshadow', 'doorsoft', 'doorobservation', 'doorfeeling', 'doorneed'],
+  Artwork: ['doorscreen', 'doorinsert', 'doorscreenwidth', 'doorscreenheight', 'doorscreenround', 'doorscreenrelief', 'doormark', 'dooricon', 'dooriconpos', 'accent'],
+  Key: ['doorkey', 'doorbutton', 'doorbuttonink', 'doorkeywidth', 'doorkeyheight', 'doorkeyround', 'doorkeydepth', 'doorkeyfont'],
+  Caption: ['doorlabelback', 'doorlabel', 'doorlabelink', 'doorlabelgap', 'doorlabelsize', 'doorlabelpad'],
+  Interaction: ['doorpress', 'doormotion'],
+} as const satisfies Record<string, readonly AppearanceKey[]>;
+
+type ShortcutSettings = Pick<AppearanceOptions, Extract<AppearanceKey, `door${string}`>>;
+export const framedShortcutOptions = {
+  doors: 'framed', doorscreen: 'on', doorkey: 'off', doorlabelback: 'off',
+  doorwidth: 144, doorheight: 167, doorgap: 12, doorround: 12, doorrelief: 35, doorsheen: 14,
+  doorthick: 3, doorshadow: 25, doorsoft: 2, doorscreenwidth: 76, doorscreenheight: 48, doorscreenround: 8, doorscreenrelief: 30,
+  dooricon: 53, dooriconpos: 43, doorkeywidth: 42, doorkeyheight: 12, doorkeyround: 6, doorkeydepth: 1,
+  doorkeyfont: 8.5, doorlabelgap: 7, doorlabelsize: 14, doorlabelpad: 1, doorpress: 1.5, doormotion: 90,
+  doorobservation: 'primary', doorfeeling: 'action', doorneed: 'positive', doorinsert: 'paper',
+  doorbutton: 'quiet', doormark: 'auto', doorbuttonink: 'auto', doorlabel: 'paper', doorlabelink: 'auto',
+} as const satisfies ShortcutSettings;
+export const paperShortcutOptions = {
+  ...framedShortcutOptions, doors: 'paper', doorscreen: 'off', doorwidth: 156, doorheight: 157, doorgap: 8,
+  doorrelief: 0, doorsheen: 0, doorthick: 1, doorshadow: 15, doorsoft: 0, dooricon: 56, dooriconpos: 53,
+  doorobservation: 'selection',
+} as const satisfies ShortcutSettings;
+export const iconShortcutOptions = {
+  ...framedShortcutOptions, doors: 'icons', doorwidth: 40, doorheight: 120, doorround: 0,
+  doorrelief: 0, doorsheen: 0, doorthick: 0, doorshadow: 0, doorscreenwidth: 82, doorscreenheight: 56,
+  doorscreenround: 0, doorscreenrelief: 0, dooricon: 68, dooriconpos: 56, doorobservation: 'selection',
+  doorlabelsize: 14, doorlabelgap: 6,
+} as const satisfies ShortcutSettings;
+export const moldedShortcutOptions = {
+  ...framedShortcutOptions, doors: 'rect', doorkey: 'on', doorlabelback: 'on',
+  doorwidth: 144, doorheight: 140, doorgap: 10, doorround: 11, doorrelief: 45, doorsheen: 8,
+  doorthick: 2, doorshadow: 42, doorsoft: 2, doorscreenwidth: 75, doorscreenheight: 58, doorscreenround: 2,
+  doorscreenrelief: 25, dooricon: 50, dooriconpos: 38, doorkeywidth: 42, doorkeyheight: 12,
+  doorkeyround: 6, doorkeydepth: .75, doorkeyfont: 8.5, doorlabelgap: 9, doorlabelsize: 13, doorlabelpad: 2,
+  doorpress: 1, doormotion: 90, doorobservation: '#E1DCCF', doorfeeling: '#D6382C', doorneed: '#DBAE40',
+  doorinsert: '#DAD8CC', doorbutton: '#E8E4D8', doorlabel: 'quiet',
+} as const satisfies ShortcutSettings;
+
 export const classicOptions: AppearanceOptions = {
+  ...framedShortcutOptions,
   desktop: 'auto', caption: 'none', field: 'auto', bevel: 0, focus: 'default', dock: 'off', bodytype: 'reading',
-  canvas: 'wash', board: 'paper', sheen: 0, relief: 0, tint: 7, mount: 'sheet', doors: 'framed',
+  canvas: 'wash', board: 'paper', sheen: 0, relief: 0, tint: 7, mount: 'sheet',
   paperTone: 12, layout: 'cards', trail: 'panel', steps: 'tiles', menu: 'plain', grain: 0, edges: 3, depth: 100, switch: 'glass',
   shape: 'tile', stock: 'palette', artwork: 'full', saturation: 100, backing: 0, type: 'body', navtype: 'display',
   wordcase: 'original', navcase: 'upper', headings: 'display', titles: 'upper', track: 8, weight: 700, navweight: 500, chrome: 'white',
   feelingInk: 90, needInk: 100, accent: 58, blur: 4,
 };
-export const paperOptions: AppearanceOptions = {
-  ...classicOptions, canvas: 'solid', board: 'primary', sheen: 5, relief: 32, tint: 0, mount: 'board', doors: 'paper',
+export const oldPaperOptions: AppearanceOptions = {
+  ...classicOptions, ...paperShortcutOptions, canvas: 'solid', board: 'primary', sheen: 5, relief: 32, tint: 0, mount: 'board',
   paperTone: 68, layout: 'ruled', trail: 'inline', steps: 'list', menu: 'print', edges: 1, depth: 0, switch: 'print',
   shape: 'strip', stock: 'paper', artwork: 'stamp', type: 'mono', navtype: 'mono', wordcase: 'lower', navcase: 'lower', headings: 'print',
   titles: 'natural', track: 0, weight: 400, navweight: 400, chrome: 'quiet', feelingInk: 100, needInk: 68, accent: 20, blur: 0,
 };
+export const paperOptions: AppearanceOptions = { ...oldPaperOptions, ...moldedShortcutOptions };
 export const refrigeratorOptions: AppearanceOptions = {
   ...classicOptions, canvas: 'enamel', board: 'primary', sheen: -8, relief: 68, tint: 2.5, paperTone: 100, grain: 42,
   edges: 1, depth: 45, switch: 'enamel', saturation: 0, backing: 92, type: 'mono', navtype: 'mono',
   navcase: 'original', navweight: 700, track: 0, chrome: 'primary', feelingInk: 29, accent: 24, blur: 2,
 };
 
-export const previousPaperOptions = { ...paperOptions, relief: 0 };
+export const previousPaperOptions = { ...oldPaperOptions, relief: 0 };
 export const previousRefrigeratorOptions = { ...refrigeratorOptions, sheen: -5, relief: 0, grain: 40, backing: 100, feelingInk: 12 };
 
 // Translate the previous selectors into the exact amounts they used. This applies
@@ -125,6 +206,12 @@ export function readAppearanceOptions(raw: unknown, defaults: AppearanceOptions 
   const result = { ...defaults };
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return result;
   const data = raw as Record<string, unknown>;
+  // Old style names become independent recipes only at the persistence boundary.
+  if (!Object.hasOwn(data, 'doorrelief')) {
+    if (data.doors === 'paper') Object.assign(result, paperShortcutOptions);
+    else if (data.doors === 'framed') Object.assign(result, framedShortcutOptions);
+    else if (data.doors === 'icons') Object.assign(result, iconShortcutOptions);
+  }
   for (const key of choiceKeys) {
     const value = data[key];
     if (typeof value === 'string' && Object.hasOwn(choices[key][1], value)) Object.assign(result, { [key]: value });
