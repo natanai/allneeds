@@ -372,6 +372,7 @@ export default defineConfig({
   test: {
     exclude: [
       'tests/e2e/**',
+      'tests/ui-audit/**',
       '**/node_modules/**',
       'dist/**',
       'legacy-nvc-app/**',
