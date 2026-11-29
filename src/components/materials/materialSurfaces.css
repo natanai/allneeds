@@ -110,9 +110,14 @@ html:not([data-theme-surfaces='panels']) [data-material-role='instrument'] {
   color: var(--material-instrument-ink);
   box-shadow: inset 0 var(--shortcut-edge) var(--shortcut-edge) color-mix(in srgb, white var(--shortcut-edge-light), transparent), inset 0 calc(var(--shortcut-edge) * -1) var(--shortcut-edge) color-mix(in srgb, black var(--shortcut-edge-dark), transparent), var(--material-card-shadow);
 }
+/* The search glyph and input share the exact same ink declaration. The
+ * wrapper owns only icon geometry; the input still owns its field stock. */
+html:not([data-theme-surfaces='panels']) :is([data-material-role='field'],[data-ui-owner='SearchField']) {
+  color: var(--material-field-ink);
+}
 html:not([data-theme-surfaces='panels']) [data-material-role='field'] {
   --text: var(--material-field-ink); --secondary: var(--material-field-ink);
-  background: var(--shortcut-insert); color: var(--material-field-ink); border: var(--material-sheet-edge) solid var(--material-edge-ink); border-radius: var(--material-sheet-radius); box-shadow: var(--material-recess-shadow);
+  background: var(--shortcut-insert); border: var(--material-sheet-edge) solid var(--material-edge-ink); border-radius: var(--material-sheet-radius); box-shadow: var(--material-recess-shadow);
 }
 html:not([data-theme-surfaces='panels']) [data-material-role='field']::placeholder,
 html:not([data-theme-surfaces='panels']) [data-material-role='field'] input::placeholder { color: var(--material-field-ink); opacity: 1; }

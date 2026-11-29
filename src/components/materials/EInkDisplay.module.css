@@ -29,9 +29,12 @@
 }
 
 /* Controls inside the readout inherit the display's material, not a second stock. */
+.screen :global(:is([data-ui-owner='Action'],[data-ui-owner='ActionLink'],[data-ui-owner='Field'],[data-ui-owner='SelectField'],[data-ui-owner='SearchField']):is([data-ui-role='word'],[data-ui-role='key'],[data-ui-role='recess'],[data-ui-role='search'])) {
+  color:var(--display-text);
+}
 .screen :global(:is([data-ui-owner='Action'],[data-ui-owner='ActionLink'],[data-ui-owner='Field'],[data-ui-owner='SelectField']):is([data-ui-role='word'],[data-ui-role='key'],[data-ui-role='recess'])) {
   --text:var(--display-text); --secondary:var(--display-secondary);
-  background:var(--display-fill); color:var(--display-text);
+  background:var(--display-fill);
   border:var(--material-sheet-edge) solid var(--rule); border-radius:var(--radius-xs);
   box-shadow:none;
 }

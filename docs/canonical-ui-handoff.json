@@ -354,7 +354,7 @@
         "Perturb one real setting through actual UI and verify rendered change and persistence in every relevant role across routes and overlays.",
         "Reconstruct every preset from editable settings and verify equivalent output; test equal-pigment and high/low-contrast configurations."
       ],
-      "gap": "All 123 settings derive outputs across presets; 27 unreferenced output candidates need review. Actual UI perturbation and role-specific computed style propagation remain unverified."
+      "gap": "123 settings derive outputs; 27 unreferenced output candidates. First real setting-to-role browser pilot mutates field color twice through Customizer across Default/Win95, 390/1280, five routes and reload, including search glyph ink. New Chromium/WebKit job pending; exhaustive mapping, legitimate material non-effects, all remaining settings and states open."
     },
     {
       "id": "P04",
@@ -370,13 +370,13 @@
     {
       "id": "P05",
       "name": "Cross-route role consistency",
-      "status": "not_started",
+      "status": "in_progress",
       "requirements": [
         "Compare equivalent role, state, recipe and material context across pages using actual computed properties.",
         "Enforce intended differences only when justified by functional context and shared recipe.",
         "Check selection, accessible focus, readable contrasts and mobile geometry; audit real rendered output."
       ],
-      "gap": "Screenshots and targeted regression tests only; no comprehensive cross-route equality/invariant oracle."
+      "gap": "First cross-route field color and search-glyph invariant test implemented in Default and Win95, two widths, two colors. CI pending; all other role/context comparisons open."
     },
     {
       "id": "P06",
@@ -387,7 +387,7 @@
         "Strict source and runtime proofs must block final integration; normal CI must enforce permanent gate after migration.",
         "Use Chromium and WebKit automated tests and user phone/desktop testing, with exact revision provenance."
       ],
-      "gap": "Expanded source negative tests passed; browser adversarial tests implemented, execution pending. Strict source/runtime gate not yet passed."
+      "gap": "Six Chromium provenance tests passed at c1ded0d; new real setting propagation pilot runs on Chromium and WebKit. WebKit lacks CDP; full portable provenance and strict gates remain open."
     }
   ],
   "tasks": [
@@ -453,7 +453,8 @@
       "actions": [
         "Use source inventory and provenance to prioritize shared role implementations; retain only justified layout/data geometry.",
         "Uncommitted next batch: catalog/detail/workflow heading typography shared renderer and search icon ink matching actual field, including custom color and e-ink context. Reinspect files; no edits from aborted tool call were committed.",
-        "Review major local paint concentrations: Check-in 83, History 61, Observation 66 (49 page + 17 editor), Inventory 44, Customizer 41, Need details 39, pop-out menu 24, JournalBook 23, Emotion wheel 9. Four inline review candidates at design lab (2), wheel (1), need detail (1). Review all other files too."
+        "Review major local paint concentrations: Check-in 83, History 61, Observation 66 (49 page + 17 editor), Inventory 44, Customizer 41, Need details 39, pop-out menu 24, JournalBook 23, Emotion wheel 9. Four inline review candidates at design lab (2), wheel (1), need detail (1). Review all other files too.",
+        "SearchField icon ink migration initiated: wrapper marker uses the same shared color declarations as actual field in physical, custom-field and e-ink context. Verify new setting-propagation artifact; if mismatches remain repair actual source, not tests."
       ],
       "acceptance": "Strict audit passes with no unapproved exceptions; same-purpose renderers and settings proven by P02/P03/P05."
     },
@@ -643,6 +644,13 @@
       "verifiedThroughCommit": "c1ded0dddb2f707eee50b7dfd8328003fb33c25d",
       "runId": 46324189675,
       "summary": "435 unit tests, production build, offline, four Chromium shards and six provenance pilots passed. Independent state matrix 112/126 passed; all failures are mobile-specific audit selectors. Existing responsive research tests confirm dropdown below 760px; Check-in stage-specific visible interaction used instead of hidden desktop heading. New CI required. No product change or exception.",
+      "nextTask": "T01"
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "implementation",
+      "baseCommit": "40abc3b77b6427a13e336a721dfde6d9d7802218",
+      "summary": "Added actual field-color editor perturbation pilot, across five real routes including Observation writing, Check-in and catalog/inventory search, two distinct colors, Default/Win95 and both widths, persistence via reload. Shared SearchField glyph now gets the exact same color rule as its native field in physical/custom/e-ink contexts. CI includes Chromium and WebKit (first WebKit coverage; not complete). New tests pending, no exceptions or deployment.",
       "nextTask": "T01"
     }
   ],

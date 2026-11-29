@@ -105,7 +105,7 @@ export function RadioChoice({ label, variant = 'segment', className, ...props }:
 
 /** Every search has the same field, icon and accessible name. */
 export function SearchField({ label, className, ...props }: Omit<FieldProps<'input'>,'type'|'material'> & { label:string }) {
-  return <label className={[styles.searchField,className].filter(Boolean).join(' ')}>
+  return <label className={[styles.searchField,className].filter(Boolean).join(' ')} data-ui-owner="SearchField" data-ui-role="search">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m16 16 5 5" /></svg>
     <Field {...props} material="recess" type="search" aria-label={label} autoComplete="off" />
   </label>;
