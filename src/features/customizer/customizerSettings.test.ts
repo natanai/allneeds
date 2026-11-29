@@ -178,7 +178,7 @@ describe('saved customizer settings', () => {
     });
   });
 
-  it('keeps Home and Customizer on by default while restoring explicit opt-outs', () => {
+  it('keeps Customizer permanently enabled while restoring Home and other explicit opt-outs', () => {
     expect(defaultNavSettings.home).toBe(true);
     expect(defaultNavSettings.customizer).toBe(true);
     expect(defaultNavSettings.checkIn).toBe(false);
@@ -196,7 +196,7 @@ describe('saved customizer settings', () => {
     expect(readNavSettings(local, session)).toEqual({
       ...defaultNavSettings,
       home: false,
-      customizer: false,
+      customizer: true,
       feelings: true,
       needs: false,
     });
