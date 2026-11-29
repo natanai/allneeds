@@ -13,17 +13,23 @@ describe('emotional history semantics', () => {
   it('keeps the unrecorded interval through today in all history', () => {
     const records = [entry('old', '2026-10-01', -1), entry('recent', '2026-10-04', 2)];
     const now = new Date(2026, 11, 1);
-    expect(defaultHistorySettings(records, now).period).toBe('all');
-    expect(historyWindow(defaultHistorySettings(records, now), records, now)).toMatchObject({
+    expect(defaultHistorySettings(records, now).period).toBe('recent');
+    expect(historyWindow({...defaultHistorySettings(records, now),period:'all'}, records, now)).toMatchObject({
       start: parseDay('2026-10-01'), end: parseDay('2026-12-02'), days: 62,
     });
-    expect(historyWindow(defaultHistorySettings(records.slice(0, 1), now), records.slice(0, 1), now).days).toBe(62);
-    expect(historyWindow(defaultHistorySettings([], now), [], now).days).toBe(1);
+    expect(historyWindow({...defaultHistorySettings(records.slice(0, 1), now),period:'all'}, records.slice(0, 1), now).days).toBe(62);
+    expect(historyWindow({...defaultHistorySettings([], now),period:'all'}, [], now).days).toBe(1);
+  });
+  it('focuses recent recorded days through today without losing an old entry from all history', () => {
+    const records = [entry('old','2025-12-20',-2),entry('a','2026-10-31',1),entry('b','2026-11-10',2)];
+    const now=new Date(2026,10,28), settings=defaultHistorySettings(records,now);
+    expect(historyWindow(settings,records,now)).toMatchObject({start:parseDay('2026-10-28'),end:parseDay('2026-11-29')});
+    expect(historyWindow({...settings,period:'all'},records,now).start).toBe(parseDay('2025-12-20'));
   });
   it('aggregates close records at wider scales without bridging long gaps or inventing observations', () => {
     const records = [entry('a', '2025-12-20', -2, [], -4), entry('b', '2026-10-30', -3, [], 2), entry('c', '2026-11-01', 1, [], 4), entry('d', '2026-11-03', -1, [], -2), entry('e', '2026-11-20', 3, [], 1)];
     const settings = defaultHistorySettings(records, new Date(2026,10,28));
-    const all = historyWindow(settings, records, new Date(2026,10,28));
+    const all = historyWindow({...settings,period:'all'}, records, new Date(2026,10,28));
     expect(historyGrouping(settings, all)).toBe('month');
     const pleasantness = buildHistorySeries(records, settings, all)[0]!;
     expect(pleasantness.points.map(p => p.value)).toEqual([-2,-3,0,3]);

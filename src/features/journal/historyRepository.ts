@@ -6,7 +6,7 @@ export type HistoryAnnotation = { id: string; date: string; label: string };
 export const HISTORY_ANNOTATIONS_KEY = 'allneeds.v2.journal.annotations';
 // Version the transient view so the two-coordinate graph becomes the default
 // instead of inheriting the former feeling-intensity default in an open tab.
-const sessionKey = 'allneeds:history-view:3';
+const sessionKey = 'allneeds:history-view:4';
 function record(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null && !Array.isArray(value); }
 function sessionStorage(): StorageDriver | null { try { return typeof window === 'undefined' ? null : window.sessionStorage; } catch { return null; } }
 export function readHistorySettings(defaults: HistorySettings, storage = sessionStorage()): HistorySettings {
@@ -16,8 +16,8 @@ export function readHistorySettings(defaults: HistorySettings, storage = session
     const result = { ...defaults };
     for (const key of ['from', 'to', 'query', 'feelingFilter', 'need', 'tag'] as const) if (typeof value[key] === 'string') result[key] = value[key];
     if (value.metric === 'mood' || value.metric === 'intensity' || value.metric === 'frequency') result.metric = value.metric;
-    if (value.grouping === 'entry' || value.grouping === 'day' || value.grouping === 'week') result.grouping = value.grouping;
-    if (value.period === '7' || value.period === '30' || value.period === '90' || value.period === 'all' || value.period === 'custom') result.period = value.period;
+    if (value.grouping === 'entry' || value.grouping === 'day' || value.grouping === 'week' || value.grouping === 'month') result.grouping = value.grouping;
+    if (value.period === 'recent' || value.period === '7' || value.period === '30' || value.period === '90' || value.period === 'all' || value.period === 'custom') result.period = value.period;
     if (value.sort === 'newest' || value.sort === 'oldest' || value.sort === 'highest' || value.sort === 'lowest') result.sort = value.sort;
     if (Array.isArray(value.feelings) && value.feelings.every((item) => typeof item === 'string')) result.feelings = value.feelings.slice(0, 3);
     if (typeof value.comparison === 'boolean') result.comparison = value.comparison;

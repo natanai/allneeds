@@ -299,9 +299,10 @@
   .historyShell { gap: .25rem; }
   .historyShell .breadcrumbs { display: none; }
   .historyShell .nav { gap: .25rem; position: relative; }
-  .historyNavBar { display: flex; align-items: center; gap: .35rem; }
-  .historyNavBar button { min-width: var(--control-min); min-height: var(--control-min); border: var(--magnet-border-width) solid var(--outline); border-radius: var(--print-radius); background: var(--nav-stock); color: var(--nav-stock-ink); font: var(--nav-magnet-weight) var(--text-sm)/1.2 var(--font-nav-magnet); cursor: pointer; }
-  .historyNavBar button:nth-child(2) { margin-right: auto; padding-inline: .5rem; }
+  .historyNavBar { display: flex; align-items: center; gap: .1rem; }
+  .historyShell .nav:has(.historyNavCollapsed) { height: 0; min-height: 0; padding: 0; border: 0; overflow: visible; }
+  .historyShell .nav:has(.historyNavCollapsed) .windowCaption { display: none; }
+  .historyNavBar button { width: var(--control-min); min-height: var(--control-min); padding:0; display:grid; place-items:center; border: 0; border-radius: var(--print-radius); background: transparent; color: var(--quiet-ink); cursor: pointer; }
   .historyNavBar svg { width: 1.2rem; height: 1.2rem; vertical-align: middle; }
   .historyShell .historyNavCollapsed { position: absolute; top: 0; left: 0; width: 100%; visibility: hidden; opacity: 0; clip-path: inset(0 0 100% 0); pointer-events: none; }
   .historyShell .historyNavCollapsed * { visibility: hidden; pointer-events: none; }
