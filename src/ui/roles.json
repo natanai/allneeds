@@ -46,7 +46,9 @@
     "src/ui/PlotControls.tsx": "interactive plot, coordinate input and range handles",
     "src/ui/ColorSwatch.tsx": "native color input and drag adjustment",
     "src/ui/NavigationChrome.tsx": "breadcrumb, skip navigation, floating launcher, desktop task dock",
-    "src/ui/RangeReading.tsx": "passive intensity band with shared rating track"
+    "src/ui/RangeReading.tsx": "passive intensity band with shared rating track",
+    "src/ui/ModalBackdrop.tsx": "shared modal surround and dismissal",
+    "src/ui/CommandGroup.tsx": "keyboard command traversal"
   },
   "paintOwners": [
     "src/components/materials/materialSurfaces.css",
@@ -72,7 +74,8 @@
     "src/ui/CueRating.module.css",
     "src/ui/PlotControls.module.css",
     "src/ui/ColorSwatch.module.css",
-    "src/ui/NavigationChrome.module.css"
+    "src/ui/NavigationChrome.module.css",
+    "src/ui/ModalBackdrop.module.css"
   ],
   "reviewedExceptions": []
 }

@@ -25,3 +25,6 @@ export { ColorSwatch } from './ColorSwatch';
 export { BreadcrumbTrail, SkipLink, FloatingCustomizerAction, TaskDock, DockAction } from './NavigationChrome';
 
 export { RangeReading } from './RangeReading';
+
+export { ModalBackdrop } from './ModalBackdrop';
+export { CommandGroup } from './CommandGroup';

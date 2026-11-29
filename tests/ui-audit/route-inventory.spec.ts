@@ -41,6 +41,7 @@ async function visitRoute(page:Page,route:string) {
   await expect(page.locator('main')).toBeVisible();
   await expect(page.getByLabel('Primary navigation magnets').and(page.locator('[data-ready="true"]'))).toBeVisible();
   await expect(page.getByText('Loading page…',{exact:true})).toBeHidden();
+  await expect(page.locator('#app-boot')).toBeHidden();
   await page.evaluate(async()=>{await document.fonts.ready;});
   await flush(page);
 }

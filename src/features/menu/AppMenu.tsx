@@ -1,8 +1,8 @@
 import { PRODUCT_NAME } from '../../data/productLanguage';
 import { useEffect, useRef, useState } from 'react';
-import type { KeyboardEvent, MouseEvent } from 'react';
+import type { MouseEvent } from 'react';
 import { useNavigate } from 'react-router';
-import { Action, ActionLink, ActionAnchor, Field, Notice, Surface, FileField, CloseAction } from '../../ui';
+import { Action, ActionLink, ActionAnchor, Field, Notice, Surface, FileField, CloseAction, ModalBackdrop, CommandGroup, Readout } from '../../ui';
 
 import { useDialogFocus } from '../../app/useDialogFocus';
 import { ALEXITHYMIA_SUPPORT_LABEL } from '../../data/productLanguage';
@@ -59,21 +59,6 @@ function isCurrentPath(pathname: string, to: string) {
   return pathname === to || pathname.startsWith(`${to}/`);
 }
 
-function moveCommandFocus(event: KeyboardEvent<HTMLElement>) {
-  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
-      !['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
-  const commands = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('nav [data-ui-role="command"]:not(:disabled)'));
-  if (!commands.length) return;
-  const active = commands.findIndex(command => command === event.currentTarget.ownerDocument.activeElement);
-  const last = commands.length - 1;
-  let next = 0;
-  if (event.key === 'End') next = last;
-  if (event.key === 'ArrowDown') next = (active + 1) % commands.length;
-  if (event.key === 'ArrowUp') next = active <= 0 ? last : active - 1;
-  event.preventDefault();
-  commands[next]?.focus();
-}
-
 function MenuLink({ to, label, note, count, pathname, onClose }: MenuLinkProps) {
   return (
     <ActionLink
@@ -86,7 +71,7 @@ function MenuLink({ to, label, note, count, pathname, onClose }: MenuLinkProps) 
         <span className={styles.rowTitle}>{label}</span>
         {note ? <span className={styles.rowNote}>{note}</span> : null}
       </span>
-      {typeof count === 'number' && count > 0 ? <span className={styles.badge}>{count}</span> : null}
+      {typeof count === 'number' && count > 0 ? <Readout>{count}</Readout> : null}
     </ActionLink>
   );
 }
@@ -296,9 +281,7 @@ export function AppMenu({
   };
 
   return (
-    <div className={styles.backdrop} role="presentation" onMouseDown={(event) => {
-      if (event.target === event.currentTarget) onClose();
-    }}>
+    <ModalBackdrop variant="menu" onDismiss={onClose}>
       <Surface
         as="section"
         ref={dialogRef}
@@ -311,7 +294,7 @@ export function AppMenu({
         tabIndex={-1}
       >
         {view === 'root' ? (
-          <div className={styles.view} data-menu-root onKeyDown={moveCommandFocus}>
+          <CommandGroup className={styles.view} data-menu-root>
             <span className={styles.menuRail} aria-hidden="true" translate="no">{PRODUCT_NAME}</span>
             <header className={styles.header} data-window-caption>
               <div><p className={`${styles.eyebrow} ${styles.brand}`} translate="no">{PRODUCT_NAME}</p><h2>Menu</h2></div>
@@ -365,7 +348,7 @@ export function AppMenu({
                 </Surface>
               </section>
             </nav>
-          </div>
+          </CommandGroup>
         ) : (
           <div className={styles.view}>
             <header className={`${styles.header} ${styles.subheader}`} data-window-caption>
@@ -429,6 +412,6 @@ export function AppMenu({
           </div>
         )}
       </Surface>
-    </div>
+    </ModalBackdrop>
   );
 }

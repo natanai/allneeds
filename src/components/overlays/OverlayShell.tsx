@@ -1,4 +1,5 @@
 import { CloseAction } from '../../ui/primitives';
+import { ModalBackdrop } from '../../ui/ModalBackdrop';
 import { useId, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
@@ -54,9 +55,7 @@ export function OverlayShell({
   if (!open) return null;
 
   return createPortal(
-    <div className={`${styles.backdrop} ${styles[`${variant}Backdrop`]}`} role="presentation" onMouseDown={(event) => {
-      if (event.target === event.currentTarget) onClose();
-    }}>
+    <ModalBackdrop variant={variant} onDismiss={onClose}>
       <section
         ref={dialogRef}
         id={id}
@@ -106,7 +105,7 @@ export function OverlayShell({
         <div className={`${styles.body} ${bodyClassName}`.trim()} data-overlay-body>{children}</div>
         {footer ? <footer className={styles.footer}>{footer}</footer> : null}
       </section>
-    </div>,
+    </ModalBackdrop>,
     document.body,
   );
 }
