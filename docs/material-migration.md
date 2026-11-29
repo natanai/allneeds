@@ -31,3 +31,5 @@ Registered this implementation record in the canonical reference index. Restored
 
 ## Validation policy
 Protect functionality, not historic implementation syntax. Retain checks for accessibility, semantic states, navigation, pointer behavior, persistence, and original preset appearance. Scope exact old layout expectations to an explicitly selected original recipe. Replace literal paint and selector-order assertions with checks for shared token ownership, meaningful output, geometry invariants, and before/after preset comparisons. Do not remove a failing test merely to pass CI. The navigation CSS test now matches whole selectors and checks shared token use instead of fixed color-mix proportions.
+
+Route composition now has a single activity classifier with route tests. App Menu has one paper surface instead of paper inside paper, account actions share word stock, and the Feeling inference and Faux Feeling templates share material roles. Existing modal focus and Escape behavior are intentionally retained pending validation of a nonmodal navigation design.

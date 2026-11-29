@@ -14,7 +14,7 @@ import { AppMenu } from '../features/menu/AppMenu';
 import { UxDiagnostics } from './UxDiagnostics';
 import { markAppShellVisualReady } from './bootReadiness';
 import { markRouteReady } from './uxMetrics';
-import { routePresentation, titleFromSegment } from './routePresentation';
+import { routeMaterialSurface, routePresentation, titleFromSegment } from './routePresentation';
 import {
   NAV_SETTINGS_CHANGED_EVENT,
   NAV_SETTINGS_KEY,
@@ -416,7 +416,7 @@ function AppShellContent() {
       <main
         id="main-content"
         data-enamel-surface={pathname === '/' ? 'home' : 'page'}
-        data-page-surface={pathname === '/' ? 'home' : /^\/(needs|feelings|faux-feelings)(\/[^/]+)?$/.test(pathname) && !['/feelings/body-cues','/feelings/emotions-wheel'].includes(pathname) ? 'objects' : ['/feed','/inventory'].includes(pathname) ? 'cards' : 'reading'}
+        data-page-surface={routeMaterialSurface(pathname)}
         className={`${styles.main} ${pathname === '/' ? styles.homeMain : ''} ${fullBleedMobile ? styles.fullBleedMobile : ''} ${journalMobile ? styles.journalMobile : ''}`}
         tabIndex={-1}
         aria-label={presentation.label}

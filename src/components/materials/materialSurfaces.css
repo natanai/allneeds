@@ -41,12 +41,12 @@ html:not([data-theme-surfaces='panels']) [data-material-role='writing-line']:not
   background: transparent; border: 0; border-block-end: var(--material-sheet-edge) solid var(--material-edge-ink); border-radius: 0; box-shadow: none;
 }
 html:not([data-theme-surfaces='panels']) [data-material-role='writing-surface'] { background: transparent; border-radius: 0; box-shadow: none; }
-html:not([data-theme-surfaces='panels']) :is([data-material-role='word'],[data-material-controls='words'] > :is(button,a)) {
+html:not([data-theme-surfaces='panels']) :is([data-material-role='word'],[data-material-controls='words'] > :is(button,a),[data-material-actions='words'] :is(button,a)) {
   min-height: var(--control-min); background: var(--nav-stock); color: var(--nav-stock-ink); border: var(--material-sheet-edge) solid var(--material-edge-ink);
   border-radius: var(--material-sheet-radius); box-shadow: var(--material-word-shadow); font-family: var(--font-nav-magnet); font-weight: var(--nav-magnet-weight);
   text-transform: var(--nav-magnet-case); transform: none;
 }
-html:not([data-theme-surfaces='panels']) :is([data-material-role='word'],[data-material-controls='words'] > :is(button,a)):is([aria-pressed='true'],[aria-selected='true']) {
+html:not([data-theme-surfaces='panels']) :is([data-material-role='word'],[data-material-controls='words'] > :is(button,a),[data-material-actions='words'] :is(button,a)):is([aria-pressed='true'],[aria-selected='true']) {
   background: var(--selection); color: var(--selection-ink);
   outline: 1px solid currentColor; outline-offset: -3px;
 }
@@ -97,3 +97,8 @@ html:not([data-theme-surfaces='panels']) [data-material-role]:focus-visible,html
 @media (prefers-reduced-motion: reduce) {
   html:not([data-theme-surfaces='panels']) :is([data-material-role='key'],[data-material-controls='keys'] > button):active { transform: none; }
 }
+
+/* Native disclosure and disabled cues are independent of palette selection. */
+html:not([data-theme-surfaces='panels']) [data-material-role='word'][aria-expanded='true'] { outline: 1px solid currentColor; outline-offset: -3px; }
+html:not([data-theme-surfaces='panels']) :is([data-material-role='word'],[data-material-role='key'],[data-material-actions='words'] :is(button,a)):disabled { opacity: .5; cursor: default; }
+html:not([data-theme-surfaces='panels']) [data-material-actions='words'] :is(button,a):focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
