@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { Action, ActionSample, Field, HexField, IntensitySlider, SelectField, Surface } from '../../ui';
+import { Action, ActionSample, Field, HexField, IntensitySlider, SelectField, Surface, RadioChoice } from '../../ui';
 
 import { appearanceChoices, appearanceColors, appearanceRanges, controlGroups, isColor, isRange, letteringTargets, shortcutTargets, type AppearanceKey, type AppearanceOptions, type RangeKey } from './appearanceOptions';
 import { normalizeHex } from './colorDrag';
@@ -30,10 +30,7 @@ function TargetPicker<T extends string>({ label, targets, value, onChange }: {
   const name = useId();
   return <fieldset className={styles.targetPicker}>
     <legend>{label}</legend>
-    <div>{targets.map(target => <label key={target}>
-      <input type="radio" name={name} value={target} checked={value === target} onChange={() => onChange(target)} />
-      <span>{target}</span>
-    </label>)}</div>
+    <div>{targets.map(target => <RadioChoice key={target} label={target} name={name} value={target} checked={value === target} onChange={() => onChange(target)} />)}</div>
   </fieldset>;
 }
 
@@ -41,10 +38,7 @@ function SmallChoicePicker({ label, options, value, onChange }: { label: string;
   const name = useId();
   return <fieldset className={styles.targetPicker}>
     <legend>{label}</legend>
-    <div>{Object.entries(options).map(([key, text]) => <label key={key}>
-      <input type="radio" name={name} value={key} checked={value === key} onChange={() => onChange(key)} />
-      <span>{text}</span>
-    </label>)}</div>
+    <div>{Object.entries(options).map(([key, text]) => <RadioChoice key={key} label={text} name={name} value={key} checked={value === key} onChange={() => onChange(key)} />)}</div>
   </fieldset>;
 }
 function ShortcutSample({ destination }: { destination: ShortcutDestination }) {

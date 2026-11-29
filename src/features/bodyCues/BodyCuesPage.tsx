@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Action, ActionLink, Surface } from '../../ui';
+import { Action, ActionLink, Surface, CueRating, Notice } from '../../ui';
 
 import bodyRegionsRaw from '../../data/body-regions.json';
-import { IntensitySlider, formatIntensityRating } from '../../components/intensity/IntensitySlider';
 import { alexithymiaCandidateByKey, alexithymiaCandidates } from '../alexithymia/alexithymiaData';
 import {
   clearBodyCuesDraft,
@@ -99,7 +98,7 @@ export function BodyCuesPage() {
 
   return (
     <div className={styles.page}>
-      {storageError ? <p role="alert">{storageError}</p> : null}
+      {storageError ? <Notice tone="error">{storageError}</Notice> : null}
       <header className={styles.pageHeader}>
         <h1>Body cues</h1>
         <p>Notice what stands out, then compare possible Feeling words.</p>
@@ -190,22 +189,7 @@ export function BodyCuesPage() {
                 <div className={styles.options}>
                   {region.options.map((option) => {
                     const value = selected[option.id] ?? 0;
-                    return (
-                      <div className={styles.cue} key={option.id} data-active={value > 0 ? 'true' : undefined}>
-                        <div className={styles.cueHeader}>
-                          <h4>{option.title}</h4>
-                          <output>{formatIntensityRating(value / 10)}</output>
-                        </div>
-                        <p className={styles.cueNote}>{option.note}</p>
-                        <IntensitySlider
-                          label={`${option.title} intensity`}
-                          value={value / 10}
-                          min={0} max={10} step={0.5}
-                          lowLabel="0 · None" middleLabel="5 · Moderate" highLabel="10 · Strong"
-                          onChange={(rating) => updateCue(option.id, Math.round(rating * 10))}
-                        />
-                      </div>
-                    );
+                    return <CueRating key={option.id} title={option.title} note={option.note} heading="h4" value={value / 10} onChange={(rating) => updateCue(option.id, Math.round(rating * 10))} />;
                   })}
                 </div>
               </section>

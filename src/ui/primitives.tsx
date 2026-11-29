@@ -6,7 +6,7 @@ import styles from './primitives.module.css';
 export type SurfaceRole = keyof typeof roles.surface;
 export type ActionRole = keyof typeof roles.action;
 export type FieldRole = keyof typeof roles.field;
-type SurfaceTag = 'div' | 'section' | 'article' | 'aside' | 'header' | 'footer' | 'form' | 'span' | 'p' | 'h1' | 'h2' | 'h3' | 'fieldset';
+type SurfaceTag = 'div' | 'section' | 'article' | 'aside' | 'header' | 'footer' | 'form' | 'span' | 'p' | 'h1' | 'h2' | 'h3' | 'fieldset' | 'output';
 type SurfaceProps<T extends SurfaceTag> = Omit<ComponentPropsWithRef<T>, 'as' | 'material'> & { as?: T; material: SurfaceRole };
 
 /** The only ordinary surface renderer. Native semantics come from the
@@ -86,4 +86,17 @@ export function WritingArea({ className, ...props }: ComponentPropsWithRef<'div'
 }
 export function EditableText({ className, ...props }: ComponentPropsWithRef<'div'>) {
   return <div {...props} role="textbox" aria-multiline="true" contentEditable className={[styles.editableText,className].filter(Boolean).join(' ')} data-ui-owner="EditableText" data-ui-role="writingText" />;
+}
+
+/** A numeric or textual instrument reading, never an editable field. */
+export function Readout({ className, active = false, ...props }: ComponentPropsWithRef<'output'> & { active?: boolean }) {
+  return <Surface as="output" material="readout" {...props} data-active={active ? 'true' : undefined} className={[styles.readout,className].filter(Boolean).join(' ')} />;
+}
+
+/** Native single-choice semantics; segment and point are geometry, not themes. */
+export function RadioChoice({ label, variant = 'segment', className, ...props }: Omit<ComponentPropsWithRef<'input'>, 'type'> & { label: string; variant?: 'segment' | 'point' }) {
+  return <label className={[styles.radioChoice,className].filter(Boolean).join(' ')} data-ui-variant={variant}>
+    <input {...props} type="radio" aria-label={props['aria-label'] ?? label} data-ui-owner="RadioChoice" data-ui-role="radio" />
+    <span aria-hidden="true">{label}</span>
+  </label>;
 }

@@ -1,4 +1,4 @@
-import { Action, Field, SelectField, Surface } from '../../ui';
+import { Action, Field, SelectField, Surface, CueRating, RadioChoice } from '../../ui';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 
@@ -103,27 +103,7 @@ export function BodyClueSheet({
           {displayedRegions.map((area) => <section key={area.id} className={styles.bodyRegionSheet} aria-labelledby={`alex-region-${area.id}`}>
             <header><h3 id={`alex-region-${area.id}`}>{area.label}</h3><p>{area.prompt}</p></header>
             <div className={styles.bodyOptions}>{area.options.map((option) => {
-              const stored = selected[option.id] ?? 0;
-              const active = stored > 0;
-              return <div key={option.id} className={styles.bodyOption} data-active={active ? 'true' : undefined}>
-                <div className={styles.bodyOptionHeading}>
-                  <strong>{option.title}</strong>
-                  <output>{formatIntensityRating(stored / 10)}</output>
-                </div>
-                <p className={styles.bodyOptionNote}>{option.note}</p>
-                <IntensitySlider
-                  label={`${option.title} intensity`}
-                  value={stored / 10}
-                  min={0} max={10} step={0.5}
-                  lowLabel="0 · None" middleLabel="5 · Moderate" highLabel="10 · Strong"
-                  onChange={(rating) => {
-                    const next = { ...selected };
-                    if (rating <= 0) delete next[option.id];
-                    else next[option.id] = Math.round(rating * 10);
-                    onSelectedChange(next);
-                  }}
-                />
-              </div>;
+              return <CueRating key={option.id} title={option.title} note={option.note} value={(selected[option.id] ?? 0) / 10} onChange={(rating) => { const next = { ...selected }; if (rating <= 0) delete next[option.id]; else next[option.id] = Math.round(rating * 10); onSelectedChange(next); }} />;
             })}</div>
           </section>)}
         </div>
@@ -188,17 +168,7 @@ function ShapeScale({
       </legend>
       <div className={styles.shapePositions}>
         {positions.map((position, index) => (
-          <label key={position} aria-label={`${label}: position ${index + 1} of 5`}>
-            <input
-              type="radio"
-              name={`alex-shape-${dimension}`}
-              aria-describedby={`alex-shape-endpoints-${dimension}`}
-              value={position}
-              checked={value === position}
-              onChange={() => onChange(position)}
-            />
-            <span aria-hidden="true">{index + 1}</span>
-          </label>
+          <RadioChoice key={position} variant="point" label={String(index + 1)} name={`alex-shape-${dimension}`} aria-label={`${label}: position ${index + 1} of 5`} aria-describedby={`alex-shape-endpoints-${dimension}`} value={position} checked={value === position} onChange={() => onChange(position)} />
         ))}
       </div>
       <p className={styles.scaleSelection} aria-live="polite">{value === undefined ? 'No rating selected' : selectedPosition < 0 ? 'Previous rating retained' : `Selected: ${selectedPosition + 1} of 5`}</p>

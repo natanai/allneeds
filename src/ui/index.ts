@@ -1,6 +1,6 @@
 // Feature-facing public UI API. Existing specialized implementations remain
 // the owners of their actual interaction and geometry; do not wrap or clone.
-export { Surface, Action, ActionLink, ActionAnchor, ActionSample, Notice, TaskChoice, InfoAction, WritingArea, EditableText, CheckField, Field, HexField, WritingField, SelectField, ActionGroup, EmptyState } from './primitives';
+export { Surface, Action, ActionLink, ActionAnchor, ActionSample, Notice, TaskChoice, InfoAction, WritingArea, EditableText, CheckField, Field, HexField, WritingField, SelectField, ActionGroup, EmptyState, Readout, RadioChoice } from './primitives';
 export type { SurfaceRole, ActionRole, FieldRole } from './primitives';
 export { MagnetBoard } from '../components/magnets/MagnetBoard';
 export { IntensitySlider } from '../components/intensity/IntensitySlider';
@@ -13,3 +13,5 @@ export { OverlayShell } from '../components/overlays/OverlayShell';
 export { DisclosureRow } from '../components/disclosure/DisclosureRow';
 export { InstrumentChoice } from './InstrumentChoice';
 export { SwitchControl, PhysicsToggle } from '../components/magnets/PhysicsToggle';
+
+export { CueRating } from './CueRating';
