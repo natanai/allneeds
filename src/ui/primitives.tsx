@@ -14,12 +14,14 @@ type SurfaceProps<T extends SurfaceTag> = Omit<ComponentPropsWithRef<T>, 'as' | 
 export function Surface<T extends SurfaceTag = 'div'>({ as, material, ...props }: SurfaceProps<T>) {
   return createElement(as ?? 'div', { ...props, 'data-material-role': roles.surface[material], 'data-ui-owner': 'Surface', 'data-ui-role': material });
 }
-type ActionProps = ComponentPropsWithRef<'button'> & { material?: ActionRole; intent?: 'primary' | 'ordinary' | 'attention'; selectionTone?: 'selection' | 'action' | 'positive'; size?: 'normal' | 'icon' };
+type ActionStyle = { material?: ActionRole; intent?: 'primary' | 'ordinary' | 'attention'; selectionTone?: 'selection' | 'action' | 'positive'; size?: 'normal' | 'icon' };
+type ActionProps = ComponentPropsWithRef<'button'> & ActionStyle;
+function actionClass(material: ActionRole) { return material === 'command' ? styles.command : material === 'text' ? styles.textAction : material === 'quiet' ? styles.quietAction : styles.action; }
 export function Action({ material = 'word', intent = 'ordinary', selectionTone = 'selection', size = 'normal', type = 'button', className, ...props }: ActionProps) {
-  return <button {...props} className={[material === 'command' ? styles.command : material === 'text' ? styles.textAction : material === 'quiet' ? styles.quietAction : styles.action,className].filter(Boolean).join(' ')} type={type} data-ui-size={size} data-material-role={roles.action[material]} data-ui-owner="Action" data-ui-role={material} data-ui-intent={intent} data-ui-selection-tone={selectionTone} />;
+  return <button {...props} className={[actionClass(material),className].filter(Boolean).join(' ')} type={type} data-ui-size={size} data-material-role={roles.action[material]} data-ui-owner="Action" data-ui-role={material} data-ui-intent={intent} data-ui-selection-tone={selectionTone} />;
 }
-export function ActionLink({ material = 'word', className, ...props }: LinkProps & { material?: ActionRole }) {
-  return <Link {...props} className={[material === 'command' ? styles.command : material === 'text' ? styles.textAction : material === 'quiet' ? styles.quietAction : styles.action,className].filter(Boolean).join(' ')} data-material-role={roles.action[material]} data-ui-owner="ActionLink" data-ui-role={material} />;
+export function ActionLink({ material = 'word', intent = 'ordinary', selectionTone = 'selection', size = 'normal', className, ...props }: LinkProps & ActionStyle) {
+  return <Link {...props} className={[actionClass(material),className].filter(Boolean).join(' ')} data-material-role={roles.action[material]} data-ui-owner="ActionLink" data-ui-role={material} data-ui-intent={intent} data-ui-size={size} data-ui-selection-tone={selectionTone} />;
 }
 type FieldProps<T extends 'input' | 'textarea' | 'select'> = ComponentPropsWithRef<T> & { material?: FieldRole };
 export function Field({ material = 'recess', className, ...props }: FieldProps<'input'>) {
@@ -43,8 +45,8 @@ export function EmptyState({ className, ...props }: ComponentPropsWithRef<'p'>) 
 }
 
 /** Ordinary anchors retain native browser behavior, including mail and downloads. */
-export function ActionAnchor({ material = 'word', className, ...props }: ComponentPropsWithRef<'a'> & { material?: ActionRole }) {
-  return <a {...props} className={[material === 'command' ? styles.command : material === 'text' ? styles.textAction : material === 'quiet' ? styles.quietAction : styles.action, className].filter(Boolean).join(' ')} data-material-role={roles.action[material]} data-ui-owner="ActionAnchor" data-ui-role={material} />;
+export function ActionAnchor({ material = 'word', intent = 'ordinary', selectionTone = 'selection', size = 'normal', className, ...props }: ComponentPropsWithRef<'a'> & ActionStyle) {
+  return <a {...props} className={[actionClass(material), className].filter(Boolean).join(' ')} data-material-role={roles.action[material]} data-ui-owner="ActionAnchor" data-ui-role={material} data-ui-intent={intent} data-ui-size={size} data-ui-selection-tone={selectionTone} />;
 }
 
 /** Feedback uses semantic urgency and the editable palette. */
@@ -59,7 +61,7 @@ export function HexField({ className, ...props }: Omit<FieldProps<'input'>, 'typ
 
 /** A noninteractive sample uses the exact same action recipe as a real action. */
 export function ActionSample({ material = 'word', className, ...props }: ComponentPropsWithRef<'span'> & { material?: ActionRole }) {
-  return <span {...props} className={[material === 'command' ? styles.command : material === 'text' ? styles.textAction : material === 'quiet' ? styles.quietAction : styles.action, styles.actionSample, className].filter(Boolean).join(' ')} data-material-role={roles.action[material]} data-ui-owner="ActionSample" data-ui-role={material} />;
+  return <span {...props} className={[actionClass(material), styles.actionSample, className].filter(Boolean).join(' ')} data-material-role={roles.action[material]} data-ui-owner="ActionSample" data-ui-role={material} />;
 }
 
 /** Native checkboxes are for agreement/selection, not the persistent switch. */
@@ -113,4 +115,15 @@ export function StepProgress({ labels, step, label }: { labels:readonly string[]
   return <div className={styles.stepProgress} data-ui-owner="StepProgress" data-ui-role="progress" role="progressbar" aria-label={label} aria-valuemin={1} aria-valuemax={labels.length} aria-valuenow={step} style={{ gridTemplateColumns:`repeat(${labels.length}, minmax(0, 1fr))` }}>
     {labels.map((name,index) => <span key={name} data-active={index+1 <= step ? 'true' : undefined} data-current={index+1 === step ? 'true' : undefined}><i aria-hidden="true">{index+1}</i><small>{name}</small></span>)}
   </div>;
+}
+
+/** Citation and prose links retain their inline text geometry. */
+export function ReferenceLink({ className, ...props }: ComponentPropsWithRef<'a'>) {
+  return <a {...props} className={[styles.referenceLink,className].filter(Boolean).join(' ')} data-ui-owner="ReferenceLink" data-ui-role="reference" />;
+}
+/** Native summary keeps browser disclosure behavior. */
+export function DisclosureTrigger({ variant = 'word', className, children, ...props }: ComponentPropsWithRef<'summary'> & { variant?: 'word'|'row'|'icon' }) {
+  return <summary {...props} className={[variant === 'word' ? styles.action : variant === 'icon' ? styles.quietAction : styles.disclosureRow,styles.disclosure,className].filter(Boolean).join(' ')} data-ui-owner="DisclosureTrigger" data-ui-role="disclosure" data-ui-variant={variant} data-ui-size={variant === 'icon' ? 'icon' : undefined} data-material-role={variant === 'word' ? 'word' : undefined}>
+    {children}{variant === 'word' ? <span aria-hidden="true" className={styles.disclosureMark} /> : null}
+  </summary>;
 }

@@ -1,3 +1,4 @@
+import { Surface, DisclosureTrigger, ReferenceLink } from '../../ui';
 import type { NeedEvidenceLens } from '../../domain/models';
 import evidenceStyles from './NeedDetailPage.module.css';
 import styles from './NeedFunctionLenses.module.css';
@@ -14,7 +15,7 @@ export function NeedFunctionLenses({ lenses }: NeedFunctionLensesProps) {
       <h2 id="need-function-lenses-heading" className={evidenceStyles.sectionTitle}>This need can involve</h2>
       <div className={styles.grid}>
         {lenses.map((lens) => (
-          <article className={styles.card} data-material-role="paper" key={lens.id}>
+          <Surface as="article" className={styles.card} material="paper" key={lens.id}>
             <header className={styles.cardHeader}>
               <h3 className={styles.title}>{lens.title}</h3>
               {lens.recognitionCue ? <p className={styles.cue}>{lens.recognitionCue}</p> : null}
@@ -23,14 +24,14 @@ export function NeedFunctionLenses({ lenses }: NeedFunctionLensesProps) {
 
             {lens.narrative ? (
               <details className={evidenceStyles.details}>
-                <summary className={evidenceStyles.detailsToggle} data-material-role="word">
+                <DisclosureTrigger>
                   Details<span className="visually-hidden"> about {lens.title}</span>
-                </summary>
-                <div className={evidenceStyles.rewrite} data-material-role="printed-section">
+                </DisclosureTrigger>
+                <Surface className={evidenceStyles.rewrite} material="printedSection">
                   {lens.narrative.split(/\n{2,}/).map((paragraph, index) => (
                     <p key={`${lens.id}-paragraph-${index}`}>{paragraph}</p>
                   ))}
-                </div>
+                </Surface>
               </details>
             ) : null}
 
@@ -41,20 +42,20 @@ export function NeedFunctionLenses({ lenses }: NeedFunctionLensesProps) {
                   <div className={evidenceStyles.citationRow} aria-label={`Supporting sources for ${lens.title}`}>
                     {lens.sources.map((source, index) => (
                       <span key={`${lens.id}-${source.url}-${index}`}>
-                        [<a href={source.url} target="_blank" rel="noreferrer noopener" title={source.description}>{index + 1}</a>]
+                        [<ReferenceLink href={source.url} target="_blank" rel="noreferrer noopener" title={source.description}>{index + 1}</ReferenceLink>]
                       </span>
                     ))}
                   </div>
                 </div>
                 <details className={evidenceStyles.details}>
-                  <summary className={evidenceStyles.detailsToggle} data-material-role="word">Citations</summary>
+                  <DisclosureTrigger>Citations</DisclosureTrigger>
                   <ol className={evidenceStyles.citationList}>
                     {lens.sources.map((source, index) => (
                       <li key={`${lens.id}-${source.url}-full-${index}`}>
                         <span className={evidenceStyles.citationNumber}>{index + 1}</span>
                         <div className={evidenceStyles.citationBody}>
                           {source.description ? <span>{source.description}</span> : null}
-                          <a href={source.url} target="_blank" rel="noreferrer noopener">{source.url}</a>
+                          <ReferenceLink href={source.url} target="_blank" rel="noreferrer noopener">{source.url}</ReferenceLink>
                         </div>
                       </li>
                     ))}
@@ -62,7 +63,7 @@ export function NeedFunctionLenses({ lenses }: NeedFunctionLensesProps) {
                 </details>
               </div>
             ) : null}
-          </article>
+          </Surface>
         ))}
       </div>
     </section>

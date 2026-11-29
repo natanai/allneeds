@@ -77,15 +77,6 @@
   margin: 0;
 }
 
-.poem a {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-weight: 600;
-  text-decoration: underline;
-  text-decoration-thickness: 0.14em;
-  text-underline-offset: 0.2em;
-}
 
 .poem a::after {
   content: '↗';
@@ -96,9 +87,6 @@
   margin-top: 0;
 }
 
-.notFound a {
-  text-decoration: underline;
-}
 
 @media (max-width: 640px) {
   .page { padding-inline: .8rem; }

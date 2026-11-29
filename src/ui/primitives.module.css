@@ -170,3 +170,14 @@
   .stepProgress i,.stepProgress small { display:none; }
 }
 .command[aria-selected='true'] { background:var(--selection); color:var(--selection-ink); outline:2px solid currentColor; outline-offset:-4px; }
+
+.referenceLink { color:inherit; text-decoration:underline; text-underline-offset:.15em; overflow-wrap:anywhere; }
+.referenceLink:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
+.disclosure { list-style:none; cursor:pointer; }
+.disclosure::-webkit-details-marker { display:none; }
+.disclosure:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
+.disclosureRow { min-height:var(--control-min); padding:.55rem .2rem; display:flex; align-items:center; justify-content:space-between; gap:var(--space-2); color:var(--text); font-weight:700; }
+.disclosureMark::after { content:'+'; }
+:global(details[open]) > .disclosure .disclosureMark::after { content:'−'; }
+:global(details[open]) > .disclosure[data-ui-variant='icon'] { box-shadow:inset 0 -2px currentColor; }
+.action { text-decoration:none; }

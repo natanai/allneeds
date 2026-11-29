@@ -1,5 +1,6 @@
+import { Surface, ActionLink, ReferenceLink } from '../../ui';
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { useParams } from 'react-router';
 
 import { MagnetBoard } from '../../components/magnets/MagnetBoard';
 import type { MagnetBoardItem } from '../../components/magnets/MagnetBoard';
@@ -37,20 +38,20 @@ export function FeelingDetailPage() {
 
   if (!feeling) {
     return (
-      <section className={styles.notFound}>
+      <Surface as="section" material="paper" className={styles.notFound}>
         <h1>Feeling not found</h1>
         <p>This feeling is not in the current production catalog.</p>
-        <Link to="/feelings">Return to feelings</Link>
-      </section>
+        <ActionLink material="text" to="/feelings">Return to feelings</ActionLink>
+      </Surface>
     );
   }
 
   return (
     <article className={styles.page}>
-      <header className={styles.header} data-material-role="paper">
+      <Surface as="header" className={styles.header} material="paperHeading">
         <h1>Feeling: {feeling.title}</h1>
         <p>{feeling.summary}</p>
-      </header>
+      </Surface>
 
       {needs.length ? (
         <section className={styles.magnetSection} aria-labelledby="related-needs-heading">
@@ -72,17 +73,17 @@ export function FeelingDetailPage() {
       ) : null}
 
       {feeling.poem ? (
-        <section className={styles.poem} data-material-role="paper" aria-labelledby={`poem-${feeling.slug}`}>
+        <Surface as="section" className={styles.poem} material="paper" aria-labelledby={`poem-${feeling.slug}`}>
           <h2 id={`poem-${feeling.slug}`} className={styles.sectionTitle}>Poem reflection</h2>
           <figure>
             <blockquote>{feeling.poem.quotation}</blockquote>
             {feeling.poem.url ? (
               <figcaption>
-                <a href={feeling.poem.url} target="_blank" rel="noopener noreferrer">Continue reading the poem</a>
+                <ReferenceLink href={feeling.poem.url} target="_blank" rel="noopener noreferrer">Continue reading the poem</ReferenceLink>
               </figcaption>
             ) : null}
           </figure>
-        </section>
+        </Surface>
       ) : null}
 
       {inference ? (

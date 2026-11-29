@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router';
+import { Action, ActionLink, Surface, ReferenceLink } from '../../ui';
 
 import { OverlayShell } from '../../components/overlays/OverlayShell';
 import { ALEXITHYMIA_SUPPORT_LABEL } from '../../data/productLanguage';
@@ -92,10 +92,9 @@ export function FeelingInference({
 
   return (
     <section className={styles.wrapper} aria-label={`${ALEXITHYMIA_SUPPORT_LABEL} for ${feelingTitle}`}>
-      <button
+      <Action
         type="button"
         className={styles.toggle}
-        data-material-role="word"
         aria-expanded={expanded}
         aria-controls={panelId}
         onClick={togglePanel}
@@ -104,11 +103,11 @@ export function FeelingInference({
           <span className={styles.badge}>{ALEXITHYMIA_SUPPORT_LABEL}</span>
           <span className={styles.toggleLabel}>How this feeling may show up</span>
         </span>
-      </button>
+      </Action>
 
       {expanded ? (
         <div id={panelId} className={styles.panel}>
-          <section ref={panelRef} className={styles.inference} data-material-role="paper" tabIndex={-1}>
+          <Surface as="section" ref={panelRef} className={styles.inference} material="paper" tabIndex={-1}>
             {entry.zones?.length ? (
               <section className={styles.section}>
                 <h3 className={styles.subheading}>Typical pattern</h3>
@@ -131,7 +130,7 @@ export function FeelingInference({
               <p className={styles.disclaimer}>Possible cues, not a checklist or diagnosis.</p>
               <div className={styles.bodyGroups}>
                 {groups.map((group) => (
-                  <article key={group.id} className={styles.bodyRegion} data-material-role="printed-section" data-region-id={group.id}>
+                  <Surface as="article" key={group.id} className={styles.bodyRegion} material="printedSection" data-region-id={group.id}>
                     <h4 className={styles.regionTitle}>{group.label}</h4>
                     {group.cues.map((cue) => (
                       <div key={cue.optionId} className={styles.cue} data-option-id={cue.optionId}>
@@ -140,16 +139,16 @@ export function FeelingInference({
                         <IntensityDisplay cue={cue} />
                       </div>
                     ))}
-                  </article>
+                  </Surface>
                 ))}
               </div>
             </section>
 
-            <div className={styles.actions} data-material-controls="words">
-              <button type="button" onClick={() => setEvidenceOpen(true)}>Why these?</button>
-              <Link to="/alexithymia-support">Start a present-moment check-in</Link>
+            <div className={styles.actions}>
+              <Action onClick={() => setEvidenceOpen(true)}>Why these?</Action>
+              <ActionLink intent="primary" to="/alexithymia-support">Start a present-moment check-in</ActionLink>
             </div>
-          </section>
+          </Surface>
         </div>
       ) : null}
 
@@ -167,7 +166,7 @@ export function FeelingInference({
                   <li key={`${support.label}|${support.ref ?? ''}|${support.href ?? ''}`}>
                     <strong>{support.label}</strong>
                     {support.ref ? support.href ? (
-                      <a href={support.href} target="_blank" rel="noopener noreferrer">{support.ref}</a>
+                      <ReferenceLink href={support.href} target="_blank" rel="noopener noreferrer">{support.ref}</ReferenceLink>
                     ) : <span>{support.ref}</span> : null}
                   </li>
                 ))}

@@ -1,4 +1,4 @@
-import { StrategyCard, Action, Surface, Notice } from '../../ui';
+import { StrategyCard, Action, Surface, Notice, DisclosureTrigger, ReferenceLink } from '../../ui';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, FormEvent, KeyboardEvent, PointerEvent } from 'react';
 import { Link, useParams } from 'react-router';
@@ -566,7 +566,7 @@ export function NeedDetailPage() {
           {need.evidence.claimSummary ? <p className={styles.claim}>{need.evidence.claimSummary}</p> : null}
           {need.evidence.narrative ? (
             <details className={styles.details}>
-              <summary className={styles.detailsToggle} data-material-role="word">Details<span className="visually-hidden"> about the evidence</span></summary>
+              <DisclosureTrigger>Details<span className="visually-hidden"> about the evidence</span></DisclosureTrigger>
               <Surface className={styles.rewrite} material="printedSection">
                 {need.evidence.narrative.split(/\n{2,}/).map((paragraph, index) => (
                   <p key={`${need.slug}-evidence-${index}`}>{paragraph}</p>
@@ -579,18 +579,18 @@ export function NeedDetailPage() {
               <h3>Supporting sources</h3>
               <div className={styles.citationRow} aria-label="Supporting sources">
                 {need.evidence.sources.map((source, index) => (
-                  <span key={`${source.url}-${index}`}>[<a href={source.url} target="_blank" rel="noreferrer noopener" title={source.description}>{index + 1}</a>]</span>
+                  <span key={`${source.url}-${index}`}>[<ReferenceLink href={source.url} target="_blank" rel="noreferrer noopener" title={source.description}>{index + 1}</ReferenceLink>]</span>
                 ))}
               </div>
               <details className={styles.details}>
-                <summary className={styles.detailsToggle} data-material-role="word">Citations</summary>
+                <DisclosureTrigger>Citations</DisclosureTrigger>
                 <ol className={styles.citationList}>
                   {need.evidence.sources.map((source, index) => (
                     <li key={`${source.url}-full-${index}`}>
                       <span className={styles.citationNumber}>{index + 1}</span>
                       <div className={styles.citationBody}>
                         {source.description ? <span>{source.description}</span> : null}
-                        <a href={source.url} target="_blank" rel="noreferrer noopener">{source.url}</a>
+                        <ReferenceLink href={source.url} target="_blank" rel="noreferrer noopener">{source.url}</ReferenceLink>
                       </div>
                     </li>
                   ))}
