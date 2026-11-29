@@ -13,14 +13,19 @@ export type ShortcutDestination = typeof shortcutDestinations[number];
 
 /** One visual composition for every silhouette, preset, and the Customizer sample.
  * The wrapping link/button owns all interaction and the accessible label. */
-export function ShortcutVisual({ destination }: { destination: ShortcutDestination }) {
-  return <>
+export function ShortcutFace({ destination }: { destination: ShortcutDestination }) {
+  return (
     <span aria-hidden="true" data-shortcut-face="" className={`${styles.housing} ${styles[destination.tone]}`}>
       <span className={styles.inset} data-shortcut-art="">
         <span className={styles.icon} style={{ '--shortcut-icon': `url("${destination.icon}")` } as CSSProperties} />
       </span>
       <span className={styles.key} data-shortcut-key="">START</span>
     </span>
-    <span className={styles.caption} data-shortcut-caption="">{destination.label}</span>
-  </>;
+  );
+}
+export function ShortcutCaption({ destination }: { destination: ShortcutDestination }) {
+  return <span className={styles.caption} data-shortcut-caption="">{destination.label}</span>;
+}
+export function ShortcutVisual({ destination }: { destination: ShortcutDestination }) {
+  return <><ShortcutFace destination={destination} /><ShortcutCaption destination={destination} /></>;
 }

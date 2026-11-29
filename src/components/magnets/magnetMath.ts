@@ -283,3 +283,21 @@ export function placementsOverlap(a: MagnetPlacement, b: MagnetPlacement, gap = 
     b.y + b.height + gap <= a.y
   );
 }
+
+/** Initial paired columns only; the existing solver owns subsequent motion. */
+export function packHomeMagnets(
+  magnets: (MagnetSize & { column: number; part: 'device' | 'caption' })[],
+  boardWidth: number, gap: number, captionGap: number,
+) {
+  const columns = 3;
+  const slotWidth = Math.max(0, ...magnets.map(m => m.width));
+  const deviceHeight = Math.max(0, ...magnets.filter(m => m.part === 'device').map(m => m.height));
+  const captionHeight = Math.max(0, ...magnets.filter(m => m.part === 'caption').map(m => m.height));
+  const left = Math.max(0, (boardWidth - (slotWidth * columns + gap * (columns - 1))) / 2);
+  const placements = magnets.map(m => ({
+    id: m.id, width: m.width, height: m.height,
+    x: left + m.column * (slotWidth + gap) + (slotWidth - m.width) / 2,
+    y: m.part === 'device' ? 8 + deviceHeight - m.height : 8 + deviceHeight + captionGap,
+  }));
+  return { placements, height: 8 + deviceHeight + captionGap + captionHeight + 32 };
+}

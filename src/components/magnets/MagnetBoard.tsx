@@ -25,6 +25,7 @@ import {
   NAV_REST_PACKING,
   orderMagnetsByVisualRows,
   packMagnets,
+  packHomeMagnets,
   scalePointerDelta,
 } from './magnetMath';
 import {
@@ -64,6 +65,19 @@ export type MagnetBoardItem = {
   controls?: ReactNode;
   /** A small, unframed value beside a compound magnet's label. */
   annotation?: string;
+  /** Independent material face on the transient home physics surface. */
+  home?: {
+    column: number;
+    part: 'device' | 'caption';
+    content: ReactNode;
+    pressed: boolean;
+    onPointerDown: (event: ReactPointerEvent<HTMLElement>) => void;
+    onPointerUp: (event: ReactPointerEvent<HTMLElement>) => void;
+    onPointerCancel: (event: ReactPointerEvent<HTMLElement>) => void;
+    onPointerLeave: (event: ReactPointerEvent<HTMLElement>) => void;
+    onDrag: () => void;
+    onClick: (event: ReactMouseEvent<HTMLElement>) => void;
+  };
 };
 
 type Point = { x: number; y: number };
@@ -134,7 +148,7 @@ type MagnetBoardProps = {
   onPlayModeChange: (checked: boolean) => void;
   ariaLabel?: string;
   storageKey: string;
-  variant?: 'content' | 'nav';
+  variant?: 'content' | 'nav' | 'home';
   shuffleVersion?: number;
   className?: string;
 };
@@ -235,7 +249,9 @@ export function MagnetBoard({
   itemsRef.current = items;
   // Slider values and choice feedback are not geometry. Keep the live native
   // controls mounted and measured while their values change under a pointer.
-  const layoutItems = items.some((item) => item.controls || item.actions)
+  const layoutItems = variant === 'home'
+    ? JSON.stringify(items.map(item => [item.id, item.home?.column, item.home?.part]))
+    : items.some((item) => item.controls || item.actions)
     ? JSON.stringify(items.map((item) => [item.id, item.label, item.detail, item.badge, item.kind, item.needSlug, item.iconUrl, Boolean(item.actions), Boolean(item.controls)]))
     : items;
   const controlIsActive = useCallback((id: string) => {
@@ -268,7 +284,7 @@ export function MagnetBoard({
 
   const persist = useCallback((layoutWidth?: number, layoutHeight?: number) => {
     const board = boardRef.current;
-    if (!board || !readyRef.current) return;
+    if (variant === 'home' || !board || !readyRef.current) return;
     // Coordinates belong to the last completed measurement, including during
     // the frame between a viewport resize and its scheduled board layout.
     const width = Math.max(layoutWidth ?? lastLayoutWidthRef.current, 1);
@@ -348,7 +364,7 @@ export function MagnetBoard({
     }
 
     const packNavAtRest = variant === 'nav' && (forceNavRestPack || !playMode);
-    const stored = preferStored
+    const stored = preferStored && variant !== 'home'
       ? readMagnetViewportLayout(storageKey, boardWidth)
       : null;
     const viewportClass = magnetViewportForWidth(boardWidth);
@@ -356,7 +372,7 @@ export function MagnetBoard({
       navOrderViewportRef.current = viewportClass;
       navOrderRef.current = stored?.order ?? [];
     }
-    const canReuseCurrent = preferStored
+    const canReuseCurrent = variant !== 'home' && preferStored
       && !shouldShuffle
       && !packNavAtRest
       && lastStorageKeyRef.current === storageKey
@@ -418,13 +434,18 @@ export function MagnetBoard({
       width: toggle.offsetWidth + 8,
       height: toggle.offsetHeight + 8,
     } : null;
-    const packed = packMagnets(measured, {
+    const packed = variant === 'home' ? packHomeMagnets(
+      ordered.map(({ item, element }) => ({ id: item.id, width: element.offsetWidth, height: element.offsetHeight, column: item.home?.column ?? 0, part: item.home?.part ?? 'device' })),
+      boardWidth,
+      Math.min(Number.parseFloat(getComputedStyle(board).getPropertyValue('--shortcut-gap')) || 0, boardWidth * .03),
+      Number.parseFloat(getComputedStyle(board).getPropertyValue('--shortcut-label-gap')) || 0,
+    ) : packMagnets(measured, {
       boardWidth,
       ...packing,
       firstRowRightInset: Math.max(packing.firstRowRightInset, toggleBounds ? boardWidth - padding - toggleBounds.x : 0),
       firstRowMinHeight: toggleBounds ? toggleBounds.y + toggleBounds.height - padding : 0,
     });
-    const minimumHeight = variant === 'nav' ? 78 : 112;
+    const minimumHeight = variant === 'home' ? 0 : variant === 'nav' ? 78 : 112;
     const boardHeight = Math.max(packed.height, minimumHeight);
     const playHeight = boardHeight - (board.offsetHeight - board.clientHeight);
     const sameStoredSize = stored
@@ -536,6 +557,25 @@ export function MagnetBoard({
         });
       }
     });
+    // Spacing tokens can change without changing any measured object dimensions.
+    // Observe only the two home packing values, not unrelated theme edits.
+    const homeSpacing = () => {
+      const current = boardRef.current;
+      if (!current) return '';
+      const style = getComputedStyle(current);
+      return style.getPropertyValue('--shortcut-gap') + '/' + style.getPropertyValue('--shortcut-label-gap');
+    };
+    let lastSpacing = homeSpacing();
+    const themeObserver = variant === 'home' ? new MutationObserver(() => {
+      const next = homeSpacing();
+      if (next === lastSpacing) return;
+      lastSpacing = next;
+      if (!resizeFrame) resizeFrame = requestAnimationFrame(() => {
+        resizeFrame = 0;
+        run();
+      });
+    }) : null;
+    themeObserver?.observe(document.documentElement, { attributes: true });
     if (boardRef.current) observer.observe(boardRef.current);
     elementsRef.current.forEach((element) => observer.observe(element, { box: 'border-box' }));
     if (controlFocusRef.current && !magnetsRef.current.has(controlFocusRef.current)) controlFocusRef.current = null;
@@ -544,6 +584,7 @@ export function MagnetBoard({
       cancelled = true;
       cancelAnimationFrame(resizeFrame);
       observer.disconnect();
+      themeObserver?.disconnect();
     };
   }, [layout, playMode, variant]);
 
@@ -555,7 +596,7 @@ export function MagnetBoard({
   }, [layout, persist, shuffleVersion]);
 
   useEffect(() => {
-    if (!playMode || typeof window.DeviceOrientationEvent === 'undefined') return;
+    if (variant === 'home' || !playMode || typeof window.DeviceOrientationEvent === 'undefined') return;
     const handleOrientation = (event: DeviceOrientationEvent) => {
       const field = tiltFieldRef.current;
       if (typeof event.gamma === 'number') {
@@ -572,7 +613,7 @@ export function MagnetBoard({
       window.removeEventListener('deviceorientation', handleOrientation);
       tiltFieldRef.current = { x: 0, y: 0, baselineGamma: null, baselineBeta: null };
     };
-  }, [playMode]);
+  }, [playMode, variant]);
 
   useEffect(() => {
     const board = boardRef.current;
@@ -962,6 +1003,7 @@ export function MagnetBoard({
         motionDirtyRef.current = true;
       }
     }
+    if (cancelled) itemsRef.current.find(item => item.id === drag.id)?.home?.onDrag();
     if (drag.moved) {
       suppressClickUntilRef.current.set(drag.id, performance.now() + CLICK_SUPPRESSION_MS);
     }
@@ -1076,6 +1118,8 @@ export function MagnetBoard({
 
   const handlePointerDown = (event: ReactPointerEvent<MagnetElement>, id: string, handle?: HTMLButtonElement) => {
     if (!playMode || !event.isPrimary || event.button !== 0 || dragRef.current) return;
+    if (variant === 'home' && (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)) return;
+    if (variant === 'home') suppressClickUntilRef.current.delete(id);
     const magnet = magnetsRef.current.get(id);
     const board = boardRef.current;
     if (!magnet || !board) return;
@@ -1087,16 +1131,17 @@ export function MagnetBoard({
     };
     const element = event.currentTarget;
     const captureTarget = handle ?? element;
-    magnet.dragging = !handle;
+    const immediatePickup = !handle && variant !== 'home';
+    magnet.dragging = immediatePickup;
     magnet.vx = 0;
     magnet.vy = 0;
-    if (!handle) element.dataset.pickedUp = 'true';
+    if (immediatePickup) element.dataset.pickedUp = 'true';
     dragRef.current = {
       id,
       pointerId: event.pointerId,
       element,
       captureTarget,
-      pickedUp: !handle,
+      pickedUp: immediatePickup,
       // iOS Safari can report page coordinates inconsistently after pointer
       // capture on a deeply scrolled document. Client coordinates stay in one
       // viewport coordinate space and therefore cannot accumulate scrollY.
@@ -1150,6 +1195,7 @@ export function MagnetBoard({
         try { drag.captureTarget.setPointerCapture(event.pointerId); } catch { /* Window cleanup still owns release. */ }
       }
       drag.moved = true;
+      itemsRef.current.find(item => item.id === drag.id)?.home?.onDrag();
       drag.element.dataset.dragging = 'true';
       board.dataset.dragging = 'true';
     }
@@ -1275,7 +1321,7 @@ export function MagnetBoard({
       return;
     }
 
-    if (event.pointerType !== 'mouse' || event.buttons !== 0) return;
+    if (variant === 'home' || event.pointerType !== 'mouse' || event.buttons !== 0) return;
     updatePointerField(event.currentTarget, event.clientX, event.clientY, false);
   };
 
@@ -1301,7 +1347,7 @@ export function MagnetBoard({
   return (
     <div
       ref={boardRef}
-      data-enamel-surface="board"
+      data-enamel-surface={variant === 'home' ? undefined : 'board'}
       className={`${styles.board} ${styles[variant]} ${playMode ? styles.playMode : ''} ${className}`}
       style={{ visibility: layoutReady ? 'visible' : 'hidden' }}
       aria-label={ariaLabel}
@@ -1312,16 +1358,16 @@ export function MagnetBoard({
       onPointerMove={handleBoardPointerMove}
       onPointerLeave={handleBoardPointerLeave}
     >
-      <PhysicsToggle
+      {variant !== 'home' && <PhysicsToggle
         checked={playMode}
         onChange={handlePlayModeChange}
         className={styles.boardToggle}
-      />
+      />}
       {items.map((item) => {
         const compound = variant === 'content' && Boolean(item.actions || item.controls);
         const iconUrl = item.needSlug ? assetPath(`icons/needs/${item.needSlug}.svg`) : item.iconUrl;
         const customProperties = {
-          '--magnet-tilt': `${getMagnetTilt(item.id)}deg`,
+          '--magnet-tilt': `${variant === 'home' ? 0 : getMagnetTilt(item.id)}deg`,
           ...(iconUrl ? { '--magnet-icon': `url("${iconUrl}")` } : {}),
         } as CSSProperties;
         const classes = [
@@ -1406,6 +1452,21 @@ export function MagnetBoard({
           onClick: (event: ReactMouseEvent<MagnetElement>) => handleClick(event, item.id),
         };
 
+        if (variant === 'home' && item.home && item.to) {
+          const object = item.home;
+          return <Link key={item.id} to={item.to} {...shared}
+            className={styles.homeObject}
+            data-home-part={object.part}
+            data-shortcut-link={object.part === 'device' ? '' : undefined}
+            data-pressed={object.pressed}
+            onPointerDown={event => { handlePointerDown(event, item.id); object.onPointerDown(event); }}
+            onPointerUp={event => { finishDrag(event); object.onPointerUp(event); }}
+            onPointerCancel={event => { finishDrag(event); object.onPointerCancel(event); }}
+            onPointerLeave={object.onPointerLeave}
+            onClick={event => { handleClick(event, item.id); if (!event.defaultPrevented) object.onClick(event); }}>
+            {object.content}
+          </Link>;
+        }
         if (item.to) {
           return <Link key={item.id} to={item.to} {...shared}>{content}</Link>;
         }

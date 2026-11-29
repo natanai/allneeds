@@ -17,15 +17,16 @@ for (const width of [320, 390, 1280]) {
 
     let baseline: number | undefined;
     for (const path of ['observations', 'feelings', 'needs']) {
-      const link = main.locator(`a[href="/${path}"]`);
-      const art = link.locator(':scope > [aria-hidden="true"]');
-      const caption = link.locator(':scope > span').last();
+      const link = main.locator(`[data-magnet-id="home-device-${path}"]`);
+      const art = link.locator('[data-shortcut-face]');
+      const caption = main.locator(`[data-magnet-id="home-caption-${path}"] [data-shortcut-caption]`);
+      await expect(art).toBeVisible();
       const face = (await art.boundingBox())!;
       const label = (await caption.boundingBox())!;
       if (baseline === undefined) baseline = face.y + face.height;
       expect(Math.abs(face.y + face.height - baseline)).toBeLessThan(1);
       expect(label.y - face.y - face.height).toBeGreaterThan(0);
-      expect(label.y - face.y - face.height).toBeLessThan(12);
+      expect(label.y - face.y - face.height).toBeLessThan(24);
       await expect(caption).toHaveCSS('text-decoration-line', 'none');
       await expect(art.locator('[data-shortcut-key]')).toHaveText('START');
       await link.focus();
@@ -38,7 +39,7 @@ for (const width of [320, 390, 1280]) {
     const metrics = await support.evaluate(link => ({
       size: parseFloat(getComputedStyle(link).fontSize), height: link.getBoundingClientRect().height,
     }));
-    const labelSize = await main.locator('a[href="/needs"] > span').last().evaluate(el => parseFloat(getComputedStyle(el).fontSize));
+    const labelSize = await main.locator('[data-magnet-id="home-caption-needs"] [data-shortcut-caption]').evaluate(el => parseFloat(getComputedStyle(el).fontSize));
     expect(metrics.size).toBeLessThan(labelSize);
     expect(metrics.height).toBeGreaterThanOrEqual(44);
   });
@@ -115,7 +116,7 @@ test('the whole shortcut and caption activate the same key and independent mater
   await page.mouse.up();
   await expect(page).toHaveURL(/\/feelings$/);
   await page.goBack();
-  await link.locator('[data-shortcut-caption]').click();
+  await main.getByRole('link', { name: 'Feelings word magnet', exact: true }).click();
   await expect(page).toHaveURL(/\/feelings$/);
   await page.goBack();
   await page.getByLabel('Primary navigation magnets').getByRole('button', { name: 'Customizer' }).click();
@@ -159,6 +160,8 @@ test('shortcut holds a single press through release and cancels an abandoned poi
   await expect(link).toHaveAttribute('data-pressed', 'false');
   await page.mouse.up();
   await expect(page).toHaveURL(/\/$/);
+  await page.reload();
+  await expect(face).toBeVisible();
   await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + 8);
   await page.mouse.down();
   await expect(link).toHaveAttribute('data-pressed', 'true');
@@ -213,4 +216,53 @@ test('non-default presets retain their original homepage layouts at phone and de
   await panel.getByRole('button', { name: 'Close customizer' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme-doorcomposition', 'modular');
   await expect(page.getByRole('main').locator('[data-shortcut-key]')).toHaveCount(3);
+});
+
+test('home objects are independent, never activate on drag and reset on return', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const board = page.getByLabel('Home shortcuts', { exact: true });
+  await expect(board).toHaveAttribute('data-ready', 'true');
+  await expect(board.locator('[data-magnet-id]')).toHaveCount(6);
+  await expect(board.getByRole('switch')).toHaveCount(0);
+  const position = (id: string) => board.locator(`[data-magnet-id="${id}"]`).evaluate(el => ({
+    x: parseFloat((el as HTMLElement).style.getPropertyValue('--magnet-x')),
+    y: parseFloat((el as HTMLElement).style.getPropertyValue('--magnet-y')),
+  }));
+  const initial = await position('home-caption-feelings');
+  const caption = board.getByRole('link', { name: 'Feelings word magnet', exact: true });
+  const bounds = (await caption.boundingBox())!;
+  await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(bounds.x + bounds.width / 2 + 35, bounds.y + bounds.height / 2 + 12, { steps: 8 });
+  await expect(caption).toHaveAttribute('data-dragging', 'true');
+  expect(await position('home-caption-feelings')).not.toEqual(initial);
+  await page.mouse.up();
+  await expect(page).toHaveURL(/\/$/);
+  await board.getByRole('link', { name: 'Needs', exact: true }).click();
+  await expect(page).toHaveURL(/\/needs$/);
+  await page.goBack();
+  await expect(board).toHaveAttribute('data-ready', 'true');
+  expect(await position('home-caption-feelings')).toEqual(initial);
+});
+
+test('empty home surface can push a word magnet with the shared solver', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const board = page.getByLabel('Home shortcuts', { exact: true });
+  await expect(board).toHaveAttribute('data-ready', 'true');
+  const caption = board.locator('[data-magnet-id="home-caption-feelings"]');
+  await caption.scrollIntoViewIfNeeded();
+  const surface = (await board.boundingBox())!;
+  const target = (await caption.boundingBox())!;
+  const y = () => caption.evaluate(el => Number.parseFloat((el as HTMLElement).style.getPropertyValue('--magnet-y')));
+  const initial = await y();
+  const x = target.x + target.width / 2;
+  await page.mouse.move(x, surface.y + surface.height - 5);
+  await page.mouse.down();
+  await expect(board).toHaveAttribute('data-pushing', 'true');
+  await page.mouse.move(x, target.y + target.height + 3, { steps: 10 });
+  await expect.poll(async () => Math.abs(await y() - initial)).toBeGreaterThan(1);
+  await page.mouse.up();
+  await expect(page).toHaveURL(/\/$/);
 });
