@@ -1,5 +1,6 @@
 import { test, expect } from '../e2e/fixtures';
 import { probePaint, assertNoUnauthorizedPaint } from './paintProvenance';
+import { captureMatchedPaint } from './matchedPaint';
 
 test('counterfactual provenance detects actual local overrides and restores paint',async({page})=>{
  test.setTimeout(120000);
@@ -66,4 +67,48 @@ test('boot paint is attributable before the runtime app mounts',async({page},inf
  expect(report.targetCount).toBeGreaterThan(1);
  expect(report.contributions.some(c=>c.origin?.startsWith('index.html:'))).toBe(true);
  await info.attach('boot-paint-provenance',{body:JSON.stringify(report,null,2),contentType:'application/json'});
+});
+
+test('browser matched declarations retain same-value overrides and shared owner internals',async({page,browserName})=>{
+ test.skip(browserName!=='chromium','CDP is Chromium-only');
+ await page.setContent('<style>'+
+ '.base{--allneeds-audit-origin:"src/ui/primitives.module.css:1";color:black;background:white}'+
+ '.local{--allneeds-audit-origin:"src/features/example/Page.module.css:1";background:white !important}'+
+ '.parent{--allneeds-audit-origin:"src/features/example/Page.module.css:2";--ink:purple}'+
+ '.base::before{--allneeds-audit-origin:"src/ui/primitives.module.css:2";content:"";color:var(--ink)}'+
+ '@media (min-width:10000px){.local{--allneeds-audit-origin:"src/features/example/Page.module.css:3";background:red}}'+
+ '</style><div class="parent"><button class="base local" data-ui-owner="Action" data-ui-source="src/ui/primitives.tsx:1:1" data-ui-callsite="src/features/example/Page.tsx:3:1" style="outline:2px solid orange">synthetic</button><svg><circle fill="blue" r="4"/></svg></div>');
+ const causal=await probePaint(page,'button');
+ // Identical output is invisible to removal, even for an important local override.
+ expect(causal.contributions.some(c=>c.selector==='.local')).toBe(false);
+ const report=await captureMatchedPaint(page,'button,circle');
+ expect(report.status).toBe('captured');
+ expect(report.totalTargets).toBe(2);
+ expect(report.omittedTargets).toBe(0);
+ const button=report.targets[0],circle=report.targets[1];
+ expect(button.computed['background-color']).toBe('rgb(255, 255, 255)');
+ expect(button.entries.some(e=>e.origin==='local'&&e.selector==='.local'&&e.declarations.some(p=>p.name==='background'&&p.important))).toBe(true);
+ expect(button.entries.some(e=>e.origin==='shared'&&e.selector==='.base')).toBe(true);
+ expect(button.entries.some(e=>e.scope==='pseudo'&&e.origin==='shared'&&e.pseudo==='before')).toBe(true);
+ expect(button.entries.some(e=>e.scope==='inherited'&&e.selector==='.parent'&&e.declarations.some(p=>p.name==='--ink'))).toBe(true);
+ expect(button.entries.some(e=>e.kind==='inline'&&e.origin==='local')).toBe(true);
+ expect(button.entries.some(e=>e.source==='src/features/example/Page.module.css:3')).toBe(false);
+ expect(circle.entries.some(e=>e.kind==='attribute'&&e.declarations.some(p=>p.name==='fill'))).toBe(true);
+ const truncated=await captureMatchedPaint(page,'button,circle',{maxTargets:1});
+ expect(truncated.omittedTargets).toBe(1);
+ expect(truncated.targets).toHaveLength(1);
+});
+
+test('matched paint live pilot exposes shared and local declarations',async({page,browserName},info)=>{
+ test.skip(browserName!=='chromium'||process.env.ALLNEEDS_UI_AUDIT!=='1','Requires Chromium audit build');
+ await page.setViewportSize({width:390,height:844});
+ await page.goto('/observations');
+ await expect(page.locator('html')).toHaveAttribute('data-app-state','ready',{timeout:20000});
+ await expect(page.locator('#app-boot')).toBeHidden();
+ const report=await captureMatchedPaint(page,'main [data-ui-owner], main h1, main h2');
+ expect(report.status).toBe('captured');
+ expect(report.targets.length).toBeGreaterThan(0);
+ expect(report.targets.some(t=>t.entries.some(e=>e.origin==='shared'))).toBe(true);
+ expect(report.targets.some(t=>t.entries.some(e=>e.origin==='local'))).toBe(true);
+ await info.attach('matched-paint-observations',{body:JSON.stringify(report,null,2),contentType:'application/json'});
 });
