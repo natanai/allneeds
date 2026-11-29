@@ -342,7 +342,7 @@
         "Verify appearance is supplied by allowed shared owner/material/setting derivation, not page-specific rescue CSS.",
         "Audit shared owner internals and shared CSS too; registry membership alone is not proof."
       ],
-      "gap": "CSSOM causal probe now complemented by Chromium CDP matched declaration inventory, including same-value overrides and shared-owner rules. New pilot execution pending. Exact winner resolution, allowed owner/context rules, indirect layout, motion, complete state/target coverage and WebKit equivalence remain open."
+      "gap": "CSSOM causal probe complemented by Chromium CDP matched-declaration inventory and optional priority-preserving direct-paint perturbation for identical-value overrides. New synthetic/browser execution pending. Exact winner resolution including variables/shorthands, allowed owner/context rules, indirect layout, motion, complete state/target coverage and WebKit equivalence remain open."
     },
     {
       "id": "P03",
@@ -620,6 +620,13 @@
       "verifiedThroughCommit": "4a2da7a517bf1d8efa46fae3a5f828e847e31b86",
       "runId": 46323170733,
       "summary": "All four ordinary Chromium regression shards passed; source and offline passed. Provenance synthetic and real boot tests passed, live pilot failed at Menu magnet locator. AppShell uses accessible name Open menu; corrected locator in both provenance and explicit state matrix, added board readiness and bounded click timeout to provenance. New CDP test and corrected matrix require CI; no runtime change, exception, or merge.",
+      "nextTask": "T01"
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "implementation",
+      "baseCommit": "a6900c468a5e07d3fc2c030380a55b5b0236b451",
+      "summary": "Added opt-in direct paint perturbation to CSSOM probe: two valid contrasting values at unchanged priority, per-declaration removal response, exact restoration, explicit skipped-property counts, and strict assertion catches effective substitutions. Synthetic negative test distinguishes identical-value winning !important from losing local declarations and skips variable-valued paint. No runtime code change; CI pending; not a complete cascade solver.",
       "nextTask": "T01"
     }
   ],

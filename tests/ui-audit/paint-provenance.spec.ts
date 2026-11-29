@@ -117,3 +117,26 @@ test('matched paint live pilot exposes shared and local declarations',async({pag
  expect(report.targets.some(t=>t.entries.some(e=>e.origin==='local'))).toBe(true);
  await info.attach('matched-paint-observations',{body:JSON.stringify(report,null,2),contentType:'application/json'});
 });
+
+test('priority-preserving paint perturbation distinguishes same-value winning and losing declarations',async({page})=>{
+ await page.setContent('<style>'+
+ '.base{--allneeds-audit-origin:"src/ui/primitives.module.css:1";background-color:white;color:black}'+
+ '.winning{--allneeds-audit-origin:"src/features/example/Page.module.css:1";background-color:white !important}'+
+ '.losing{--allneeds-audit-origin:"src/features/example/Page.module.css:2";background-color:white}'+
+ '.variable{--allneeds-audit-origin:"src/features/example/Page.module.css:3";color:var(--shared-ink,black)}'+
+ '</style><button class="base winning losing variable">synthetic</button>');
+ const report=await probePaint(page,'button',{perturbDirectPaint:true});
+ expect(report.contributions.some(c=>c.selector==='.winning')).toBe(false);
+ expect(report.perturbationRequested).toBe(true);
+ const winning=report.perturbations.find(p=>p.selector==='.winning'&&p.property==='background-color');
+ expect(winning).toBeDefined();
+ expect(winning?.priority).toBe('important');
+ expect(winning?.removalEffects).toEqual([]);
+ expect(winning?.alternatives.every(a=>a.changes.some(x=>x.property==='background-color'))).toBe(true);
+ expect(report.perturbations.some(p=>p.selector==='.losing')).toBe(false);
+ expect(report.perturbations.some(p=>p.selector==='.variable')).toBe(false);
+ expect(report.perturbationSkipped).toBeGreaterThan(0);
+ expect(report.unstableTargets).toBe(0);
+ expect(()=>assertNoUnauthorizedPaint(report)).toThrow();
+ expect(await page.locator('button').evaluate(el=>getComputedStyle(el).backgroundColor)).toBe('rgb(255, 255, 255)');
+});
