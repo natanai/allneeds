@@ -201,6 +201,7 @@ it('keeps shortcut geometry, surface, key and pigment independent, with complete
   expect(css['--shortcut-edge']).toBe(`${73 * .06}px`);
   expect(css['--shortcut-sheen']).toBe('0%');
   expect(css['--shortcut-key-radius']).toBe('47%');
+  expect(css['--shortcut-icon-size']).toBe(`${options.dooricon}cqw`);
   expect(contrast(css['--shortcut-feelings']!, css['--shortcut-feelings-foreground']!)).toBeGreaterThanOrEqual(4.5);
   expect(appearanceAttributes(normalized)).toMatchObject({ 'data-theme-doors': 'paper', 'data-theme-doorscreen': 'off', 'data-theme-doorkey': 'off' });
 });

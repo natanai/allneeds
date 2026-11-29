@@ -113,7 +113,7 @@ export function AdvancedAppearance({ options, values, savedNames, onChange, onSa
       {section === 'Board' && <div className={styles.materialSample} data-enamel-surface="board" role="img" aria-label="Board finish preview"><span aria-hidden="true">needs</span></div>}
       {section === 'Doorways' ? <>
         <div className={styles.shortcutSample}>
-          <button type="button" data-shortcut-link="" aria-label="Preview shortcut press" className={styles.shortcutSampleButton}><ShortcutVisual destination={shortcutDestinations[1]} /></button>
+          {shortcutDestinations.map(destination => <button key={destination.to} type="button" data-shortcut-link="" aria-label={`Preview ${destination.label} shortcut press`} className={styles.shortcutSampleButton}><ShortcutVisual destination={destination} /></button>)}
         </div>
         <TargetPicker label="Edit shortcut" targets={Object.keys(shortcutTargets) as (keyof typeof shortcutTargets)[]} value={shortcutTarget} onChange={setShortcutTarget} />
         {shortcutTargets[shortcutTarget].map(control)}

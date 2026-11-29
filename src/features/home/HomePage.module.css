@@ -13,7 +13,7 @@
 }
 .shortcutGrid {
   width: 100%;
-  max-width: calc(var(--shortcut-width) * 3 + var(--shortcut-gap) * 2);
+  max-width: calc(max(6rem, var(--shortcut-width)) * 3 + var(--shortcut-gap) * 2);
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: min(var(--shortcut-gap), 3vw);

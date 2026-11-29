@@ -123,6 +123,8 @@ test('the whole shortcut and caption activate the same key and independent mater
   await panel.locator('summary:text-is("Advanced")').click();
   await panel.getByRole('radio', { name: 'Doorways', exact: true }).check();
   await panel.getByLabel('Shortcut silhouette').selectOption('paper');
+  await expect(panel.getByRole('button', { name: 'Preview Feelings shortcut press' })).toBeVisible();
+  expect(await panel.locator('select').evaluateAll(selects => selects.every(select => select.options.length >= 4))).toBe(true);
   await panel.getByLabel('Feelings housing source').selectOption('custom');
   await panel.getByLabel('Feelings housing hex').fill('#3155AA');
   await panel.getByLabel('Feelings housing hex').press('Enter');

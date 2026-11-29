@@ -141,7 +141,7 @@ export const framedShortcutOptions = {
   doors: 'framed', doorscreen: 'on', doorkey: 'off', doorlabelback: 'off',
   doorwidth: 144, doorheight: 167, doorgap: 12, doorround: 12, doorrelief: 35, doorsheen: 14,
   doorthick: 3, doorshadow: 25, doorsoft: 2, doorscreenwidth: 76, doorscreenheight: 48, doorscreenround: 8, doorscreenrelief: 30,
-  dooricon: 70, dooriconpos: 43, doorkeywidth: 42, doorkeyheight: 12, doorkeyround: 6, doorkeydepth: 1,
+  dooricon: 53, dooriconpos: 43, doorkeywidth: 42, doorkeyheight: 12, doorkeyround: 6, doorkeydepth: 1,
   doorkeyfont: 8.5, doorlabelgap: 7, doorlabelsize: 14, doorlabelpad: 1, doorpress: 1.5, doormotion: 90,
   doorobservation: 'primary', doorfeeling: 'action', doorneed: 'positive', doorinsert: 'paper',
   doorbutton: 'quiet', doormark: 'auto', doorbuttonink: 'auto', doorlabel: 'paper', doorlabelink: 'auto',
@@ -154,14 +154,14 @@ export const paperShortcutOptions = {
 export const iconShortcutOptions = {
   ...framedShortcutOptions, doors: 'icons', doorwidth: 40, doorheight: 120, doorround: 0,
   doorrelief: 0, doorsheen: 0, doorthick: 0, doorshadow: 0, doorscreenwidth: 82, doorscreenheight: 56,
-  doorscreenround: 0, doorscreenrelief: 0, dooricon: 83, dooriconpos: 56, doorobservation: 'selection',
+  doorscreenround: 0, doorscreenrelief: 0, dooricon: 68, dooriconpos: 56, doorobservation: 'selection',
   doorlabelsize: 14, doorlabelgap: 6,
 } as const satisfies ShortcutSettings;
 export const moldedShortcutOptions = {
   ...framedShortcutOptions, doors: 'rect', doorkey: 'on', doorlabelback: 'on',
   doorwidth: 144, doorheight: 140, doorgap: 10, doorround: 11, doorrelief: 45, doorsheen: 8,
   doorthick: 2, doorshadow: 42, doorsoft: 2, doorscreenwidth: 75, doorscreenheight: 58, doorscreenround: 2,
-  doorscreenrelief: 25, dooricon: 67, dooriconpos: 38, doorkeywidth: 42, doorkeyheight: 12,
+  doorscreenrelief: 25, dooricon: 50, dooriconpos: 38, doorkeywidth: 42, doorkeyheight: 12,
   doorkeyround: 6, doorkeydepth: .75, doorkeyfont: 8.5, doorlabelgap: 9, doorlabelsize: 13, doorlabelpad: 2,
   doorpress: 1, doormotion: 90, doorobservation: '#E1DCCF', doorfeeling: '#D6382C', doorneed: '#DBAE40',
   doorinsert: '#DAD8CC', doorbutton: '#E8E4D8', doorlabel: 'quiet',

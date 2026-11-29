@@ -28,7 +28,8 @@
 .inset {
   position: absolute;
   left: 50%;
-  top: var(--shortcut-icon-position);
+  --art-position: var(--shortcut-icon-position);
+  top: var(--art-position);
   transform: translate(-50%, -50%);
   width: var(--shortcut-inset-width);
   height: var(--shortcut-inset-height);
@@ -42,7 +43,7 @@
 }
 .icon {
   width: var(--shortcut-icon-size);
-  height: var(--shortcut-icon-size);
+  aspect-ratio: 1;
   max-width: 100%;
   max-height: 100%;
   background: var(--shortcut-mark);
@@ -59,9 +60,13 @@
 :global([data-theme-doors='oval'][data-theme-doorscreen='on']) .inset {
   width: min(65%, var(--shortcut-inset-width));
   height: min(46%, var(--shortcut-inset-height));
-  top: clamp(39%, var(--shortcut-icon-position), 58%);
+  --art-position: clamp(39%, var(--shortcut-icon-position), 58%);
 }
-:global([data-theme-doors='icons'][data-theme-doorscreen='on']) .inset { top: max(36%, var(--shortcut-icon-position)); }
+:global([data-theme-doors='icons'][data-theme-doorscreen='on']) .inset { --art-position: max(36%, var(--shortcut-icon-position)); }
+/* Keep a usable separation at the extreme slider settings, without altering the saved values. */
+:global([data-theme-doorkey='on']) .inset {
+  max-height: calc((72% - var(--art-position)) * 2);
+}
 .key {
   position: absolute;
   top: 84%;

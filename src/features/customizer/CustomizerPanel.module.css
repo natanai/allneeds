@@ -620,7 +620,10 @@
 
 .shortcutSample {
   display: grid;
-  place-items: center;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  justify-items: center;
+  gap: min(var(--shortcut-gap), 2vw);
   padding: .8rem;
   margin: .4rem .35rem .65rem;
   background: var(--board-background);
@@ -628,7 +631,8 @@
   color: var(--board-foreground);
 }
 .shortcutSampleButton {
-  width: min(100%, var(--shortcut-width));
+  width: 100%;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -639,3 +643,6 @@
   color: inherit;
   cursor: pointer;
 }
+
+:global([data-theme-mount='sheet']) .shortcutSample { background: var(--surface-raised); color: var(--sheet-ink); }
+:global([data-theme-mount='canvas']) .shortcutSample { background: var(--canvas-color); color: var(--canvas-ink); }
