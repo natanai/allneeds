@@ -182,5 +182,5 @@
 :global(details[open]) > .disclosure[data-ui-variant='icon'] { box-shadow:inset 0 -2px currentColor; }
 .action { text-decoration:none; }
 
-.disclosure[data-ui-variant='row']::after { content:'+'; flex:none; margin-inline-start:auto; }
-:global(details[open]) > .disclosure[data-ui-variant='row']::after { content:'−'; }
+
+.disclosureMark { flex:none; margin-inline-start:auto; }

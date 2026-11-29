@@ -124,6 +124,6 @@ export function ReferenceLink({ className, ...props }: ComponentPropsWithRef<'a'
 /** Native summary keeps browser disclosure behavior. */
 export function DisclosureTrigger({ variant = 'word', className, children, ...props }: ComponentPropsWithRef<'summary'> & { variant?: 'word'|'row'|'icon' }) {
   return <summary {...props} className={[variant === 'word' ? styles.action : variant === 'icon' ? styles.quietAction : styles.disclosureRow,styles.disclosure,className].filter(Boolean).join(' ')} data-ui-owner="DisclosureTrigger" data-ui-role="disclosure" data-ui-variant={variant} data-ui-size={variant === 'icon' ? 'icon' : undefined} data-material-role={variant === 'word' ? 'word' : undefined}>
-    {children}{variant === 'word' ? <span aria-hidden="true" className={styles.disclosureMark} /> : null}
+    {children}{variant !== 'icon' ? <span aria-hidden="true" className={styles.disclosureMark} /> : null}
   </summary>;
 }

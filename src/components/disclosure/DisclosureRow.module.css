@@ -6,7 +6,5 @@
 .root summary > span:first-child { min-width: 0; display: grid; gap: var(--space-1); }
 .root summary strong { font-size: var(--text-sm); }
 .root summary small { color: var(--secondary); font-size: var(--text-xs); font-weight: 400; }
-.root summary > span:last-child { flex: 0 0 auto; font-size: 1.25rem; transition: transform var(--motion-fast); }
-.root[open] summary > span:last-child { transform: rotate(90deg); }
 .body { padding: 0 .82rem .82rem; }
 .row .body, .section .body { padding: .2rem .2rem .9rem; }

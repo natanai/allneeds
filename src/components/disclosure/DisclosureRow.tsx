@@ -26,7 +26,6 @@ export function DisclosureRow({
     <details className={`${styles.root} ${styles[variant]} ${className}`.trim()} open={defaultOpen || undefined}>
       <DisclosureTrigger variant="row">
         <span><strong>{title}</strong>{description ? <small>{description}</small> : null}</span>
-        <span aria-hidden="true">›</span>
       </DisclosureTrigger>
       <div className={`${styles.body} ${bodyClassName}`.trim()}>{children}</div>
     </details>

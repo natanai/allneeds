@@ -31,7 +31,6 @@ describe('Need function lens rendering contract', () => {
     for (const className of [
       'sectionTitle',
       'details',
-      'detailsToggle',
       'rewrite',
       'sources',
       'citationRow',
@@ -42,6 +41,11 @@ describe('Need function lens rendering contract', () => {
       expect(lensComponent).toContain(`evidenceStyles.${className}`);
     }
 
+    const detailPage = readFileSync(resolve('src/features/needs/NeedDetailPage.tsx'), 'utf8');
+    expect(lensComponent).toContain('<DisclosureTrigger>');
+    expect(detailPage).toContain('<DisclosureTrigger>');
+    expect(lensComponent).not.toMatch(/<summary\b/);
+    expect(detailPage).not.toMatch(/<summary\b/);
     expect(lensStyles).not.toMatch(/\.toggle\s*\{/);
     expect(lensStyles).not.toMatch(/\.citationRow\s*\{/);
     expect(lensStyles).not.toMatch(/\.citationNumber\s*\{/);
