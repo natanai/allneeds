@@ -241,3 +241,18 @@ it('retains palette ink independently from a contrasting physical board and reso
     expect(contrast(css[fill!]!, css[ink!]!)).toBeGreaterThanOrEqual(4.5);
   }
 });
+
+it('uses the same editable display pigment on the physical home, fields and history, while retaining original display recipes', () => {
+  for (const insert of ['#20252B', '#F0E9D8'] as const) {
+    const css = themeCssValues({ ...paperPreset, options: { ...paperPreset.options, doorinsert: insert } });
+    expect(css['--eink-surface']).toBe(css['--shortcut-insert']);
+    expect(css['--eink-surface']).toBe(insert);
+    expect(contrast(insert, css['--eink-foreground']!)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(insert, css['--material-field-ink']!)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(insert, css['--eink-secondary']!)).toBeGreaterThanOrEqual(4.5);
+  }
+  const classic = themePresets.find(preset => preset.name === 'Classic')!;
+  const original = themeCssValues(classic);
+  const edited = themeCssValues({ ...classic, options: { ...classic.options, doorinsert: '#20252B' } });
+  expect(edited['--eink-surface']).toBe(original['--eink-surface']);
+});

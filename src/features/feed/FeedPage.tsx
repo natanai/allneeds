@@ -225,14 +225,14 @@ export function FeedPage() {
           <div className={styles.controlRow}>
             <label>
               <span>Show</span>
-              <select value={scope} onChange={(event) => setScope(event.target.value)}>
+              <select data-material-role="field" value={scope} onChange={(event) => setScope(event.target.value)}>
                 <option value="follows" disabled={!session}>From people you follow</option>
                 <option value="public">Everyone</option>
               </select>
             </label>
             <label>
               <span>Sort by</span>
-              <select value={sort} onChange={(event) => setSort(event.target.value)}>
+              <select data-material-role="field" value={sort} onChange={(event) => setSort(event.target.value)}>
                 <option value="recent">Recent</option>
                 <option value="popular">Most saved</option>
               </select>
@@ -333,7 +333,7 @@ export function FeedPage() {
                   {session?.admin ? (
                     <details className={styles.adminMenu}>
                       <summary aria-label={`Admin actions for ${strategyTitle}`} title="Admin actions">⋯</summary>
-                      <div className={styles.adminMenuPopover}>
+                      <div className={styles.adminMenuPopover} data-material-role="paper" data-material-actions="words">
                         <button type="button" onClick={() => void (reviewHidden ? restore(strategy) : hide(strategy))}>
                           {reviewHidden ? 'Restore to community' : 'Hide from community'}
                         </button>

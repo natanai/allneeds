@@ -135,7 +135,7 @@ export function ValenceArousalField({ mood, onChange }: Props) {
     <small className={styles.help}>Drag or tap the point. Left/right changes valence (pleasantness); up/down changes arousal (activation or energy).</small>
     <fieldset className={styles.alternatives}>
       <legend>Instead of a point</legend>
-      <div className={styles.states}>
+      <div className={styles.states} data-material-controls="words">
         <button type="button" aria-pressed={mood?.kind === 'mixed'} onClick={() => onChange({ kind: 'mixed' })}><span className={styles.choiceCheck} aria-hidden="true">✓</span>Mixed feelings</button>
         <button type="button" aria-pressed={mood?.kind === 'unsure'} onClick={() => onChange({ kind: 'unsure' })}><span className={styles.choiceCheck} aria-hidden="true">✓</span>Not sure</button>
       </div>

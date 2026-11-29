@@ -68,7 +68,7 @@ html:not([data-theme-surfaces='panels']) :is([data-material-role='word'],[data-m
   border-radius: var(--material-sheet-radius); box-shadow: var(--material-word-shadow); font-family: var(--font-nav-magnet); font-weight: var(--nav-magnet-weight);
   text-transform: var(--nav-magnet-case); transform: none;
 }
-html:not([data-theme-surfaces='panels']) :is([data-material-role='word'],[data-material-controls='words'] > :is(button,a),[data-material-actions='words'] :is(button,a)):is([aria-pressed='true'],[aria-selected='true']) {
+html:not([data-theme-surfaces='panels']) :is([data-material-role='word'],[data-material-controls='words'] > :is(button,a),[data-material-actions='words'] :is(button,a)):is([aria-pressed='true'],[aria-selected='true'],[aria-checked='true']) {
   --material-control-ink: var(--selection-ink);
   background: var(--selection); color: var(--material-control-ink);
   outline: 1px solid currentColor; outline-offset: -3px;
@@ -123,5 +123,5 @@ html:not([data-theme-surfaces='panels']) [data-material-role]:focus-visible,html
 
 /* Native disclosure and disabled cues are independent of palette selection. */
 html:not([data-theme-surfaces='panels']) [data-material-role='word'][aria-expanded='true'] { outline: 1px solid currentColor; outline-offset: -3px; }
-html:not([data-theme-surfaces='panels']) :is([data-material-role='word'],[data-material-role='key'],[data-material-actions='words'] :is(button,a)):disabled { opacity: .5; cursor: default; }
+html:not([data-theme-surfaces='panels']) :is([data-material-role='word'],[data-material-role='key'],[data-material-controls='words'] > :is(button,a),[data-material-actions='words'] :is(button,a)):disabled { opacity: .5; cursor: default; }
 html:not([data-theme-surfaces='panels']) [data-material-actions='words'] :is(button,a):focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }

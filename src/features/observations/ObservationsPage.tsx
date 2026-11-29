@@ -324,7 +324,7 @@ export function ObservationsPage() {
                             {analysis.suggestions.feelings.length ? <div className={styles.chips} data-material-controls="words">{analysis.suggestions.feelings.map((feeling) => <Link key={feeling.slug} to={`/feelings/${feeling.slug}`}>{feeling.title}</Link>)}</div> : <p>No specific Feeling suggestions from this wording yet.</p>}
                             <div className={styles.modeControl}>
                               <p className={styles.modePrompt}>If these Needs are</p>
-                              <div className={styles.modeToggle} role="radiogroup" aria-label="Need status">
+                              <div className={styles.modeToggle} data-material-controls="words" role="radiogroup" aria-label="Need status">
                                 <button type="button" role="radio" aria-checked={feelingsMode === 'unmet'} onClick={() => setFeelingsMode('unmet')}>Unmet</button>
                                 <button type="button" role="radio" aria-checked={feelingsMode === 'met'} onClick={() => setFeelingsMode('met')}>Met</button>
                               </div>
@@ -396,7 +396,7 @@ export function ObservationsPage() {
             {storageError || draftError ? <p role="alert" className={styles.handoffError}>{storageError || draftError}</p> : null}
             {canLoad ? <section className={styles.journalHandoff} aria-labelledby="journal-handoff-title">
               <span><strong id="journal-handoff-title">Continue your reflection</strong><span>Take this observation and its possibilities into the check-in, then review and save in Journal.</span></span>
-              <div className={styles.handoffActions}>
+              <div className={styles.handoffActions} data-material-controls="words">
                 <button type="button" onClick={continueCheckIn}>{updatingCheckIn ? 'Use in this check-in' : 'Continue with check-in'}</button>
                 <button type="button" className={styles.directWriting} onClick={convertToJournal}>Write directly in Journal</button>
               </div>
@@ -434,10 +434,10 @@ export function ObservationsPage() {
           </header>
           <div className={styles.guideNavigation}>
             <label htmlFor="observation-research-topic">Research topic</label>
-            <select id="observation-research-topic" className={styles.guideSelect} value={guideSection} onChange={(event) => setGuideSection(event.target.value)}>
+            <select id="observation-research-topic" data-material-role="field" className={styles.guideSelect} value={guideSection} onChange={(event) => setGuideSection(event.target.value)}>
               {guide.sections.map((section) => <option key={section.id} value={section.id}>{section.title}</option>)}
             </select>
-            <nav className={styles.guideTabs} aria-label="Research topics">
+            <nav className={styles.guideTabs} data-material-controls="words" aria-label="Research topics">
               {guide.sections.map((section) => (
                 <button key={section.id} type="button" aria-pressed={guideSection === section.id} aria-controls="observation-guide-panel" onClick={() => setGuideSection(section.id)}>{section.title}</button>
               ))}

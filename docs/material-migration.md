@@ -6,10 +6,10 @@ Base: c98c85ebf24d01ee8c9fada8b6f56714caff781d. Keep main and Pages unchanged un
 - [x] Shared physical recipe and surface arrangement; explicit Original panels compatibility.
 - [x] Shared cardstock article and surface/word/key/recess roles.
 - [x] First-pass route adoption: catalogs, detail, strategies, observation, check-in, body cues, wheel, journal/history, menu and overlays.
-- [ ] Capture baseline and candidate screenshots for every preset at mobile and desktop sizes; compare old compositions.
+- [x] Capture baseline and candidate screenshots for every preset at mobile and desktop sizes; compare old compositions (validated candidate tree b49001e).
 - [ ] Run pnpm check and full browser validation; verify keyboard, touch, narrow layouts, low-contrast palettes, saved presets and prepaint.
-- [ ] Audit remaining control chrome and nested colors, remove duplicate implementations only when parity is verified.
-- [ ] Reproduce Classic and Default through visible controls; consolidate redundant geometry settings after confirming migration fidelity.
+- [ ] Audit remaining control chrome and nested colors, remove duplicate implementations only when parity is verified; retain purpose-built inputs/geometry and preserved recipe styling.
+- [x] Reproduce all seven presets through visible controls (browser test passed on b49001e).
 - [ ] Review menu/overlay navigation availability (do not change focus or modality without regression coverage).
 - [ ] Confirm site-wide paper/board balance and actual iPhone feel before release. User will test after the one approved merge.
 
@@ -39,3 +39,6 @@ The first full browser run reported 240 passed / 13 failed; offline checks were 
 
 ## Visual review follow-up
 Retrieved and inspected the first screenshot artifact. All 336 route/viewport/preset captures reported no horizontal overflow, but some were taken before lazy route content settled, so the apparent visual differences cannot all be attributed to the material migration. The capture harness now waits for app readiness, route headings, and representative graph/deck/feed content, uses synthetic records, includes detail pages, and captures actual strategy decks and saved cards. The Need title and evidence are one attached paper sheet in physical recipes (original panels still render their historic layout), and the Observation worksheet uses printed sections rather than repeated paper framing. The latest foundation and independent offline verification passed before this follow-up; revalidate the changes and inspect the replacement screenshot matrix.
+
+## Validated visual matrix and shared control follow-up
+Run 46235248846 on tree b49001e: 418 unit tests and all 254 browser tests passed (one speech cancellation assertion retried), production/contracts/control audit and independent outage verification passed. Baseline rerun with a real build reproduced ten of the original thirteen failures; the other three (desktop navigation and two Default contrast checks) passed on baseline and are repaired on candidate. Run 46235248842 produced 420 rendered route records, no horizontal overflow. Inspected Default phone and desktop comparison sheets and compared baseline/candidate PNG pixels across all six original presets; the nondefault viewport screenshots were nearly identical (largest mean absolute RGB channel difference under 1/255 among the primary and additional state images). The audit identified a real disconnected property: e-ink pigment was derived from old fields rather than the Display and field color control. The physical recipes now share one display pigment with home instruments and fields; preserved recipes retain their prior display colors. Feed selects, observation choices and check-in word choices use the same shared roles, including checked states. The speech assertion now waits for committed cleanup without relaxing the exact cancellation count. Revalidate this follow-up. Retain native range, text editing and specialist gesture geometry, and modal focus/Escape semantics; do not replace those for cosmetic uniformity.

@@ -300,7 +300,11 @@ export function themeCssValues(theme: ThemePresentation) {
   css['--caption-ink'] = contrastForeground(caption);
   css['--field-color'] = field;
   css['--field-ink'] = contrastForeground(field, css['--text']);
-  const displaySurface = mixColor(mixColor(field, quiet, .72), css['--text']!, .06);
+  // Physical devices and readouts have one editable display pigment.
+  // Original panel recipes retain their historic derived display stock.
+  const displaySurface = settings.surfaces === 'panels'
+    ? mixColor(mixColor(field, quiet, .72), css['--text']!, .06)
+    : surfaceColor('doorinsert', settings, theme.values);
   css['--eink-surface'] = displaySurface;
   css['--eink-foreground'] = contrastForeground(displaySurface, css['--text']);
   css['--eink-secondary'] = contrastForeground(displaySurface, mixColor(displaySurface, css['--eink-foreground']!, .82));

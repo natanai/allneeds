@@ -68,3 +68,23 @@ test('physical reference sheets have one material face and keep the original pan
   await expect(sheet).toHaveCSS('display','contents');
   await expect(evidence).not.toHaveCSS('background-color','rgba(0, 0, 0, 0)');
 });
+
+test('one display color reaches the home device, feed fields and journal graph across reload', async ({ page }) => {
+  await page.goto('/');
+  const nav = page.getByLabel('Primary navigation magnets');
+  await nav.getByRole('button', {name:'Customizer', exact:true}).click();
+  const panel = page.getByRole('dialog', {name:'Customizer'});
+  await panel.locator('summary:text-is("Advanced")').click();
+  await panel.getByRole('radio',{name:'Materials',exact:true}).check();
+  await panel.getByLabel('Display and field color source').selectOption('custom');
+  const hex = panel.getByLabel('Display and field color hex');
+  await hex.fill('#20252B');
+  await hex.press('Enter');
+  await panel.getByRole('button',{name:'Close customizer'}).click();
+  await expect(page.locator('main [data-shortcut-art]').first()).toHaveCSS('background-color','rgb(32, 37, 43)');
+  await page.goto('/feed');
+  await expect(page.locator('main select[data-material-role="field"]').first()).toHaveCSS('background-color','rgb(32, 37, 43)');
+  await page.goto('/inventory/journal');
+  await expect(page.locator('[data-material="e-ink"] [data-material-role="readout"]').first()).toHaveCSS('background-color','rgb(32, 37, 43)');
+  await expect(page.locator('html')).toHaveCSS('--shortcut-insert','#20252B');
+});
