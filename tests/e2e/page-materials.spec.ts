@@ -19,6 +19,7 @@ test('contextual material editor and Advanced Pages edit the same saved recipe w
   await expect(frame).toHaveCSS('--page-housing-pigment','#2468AC');
   await material.selectOption('paper');
   await expect(frame).toHaveAttribute('data-page-material','paper');
+  await expect(page.locator('main')).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
   await panel.locator('summary:text-is("Advanced")').click();
   await panel.getByRole('radio',{name:'Pages',exact:true}).check();
   const advanced=panel.getByRole('region',{name:'All page materials'});
@@ -40,6 +41,7 @@ test('contextual material editor and Advanced Pages edit the same saved recipe w
   await local.getByLabel('Check-in material').selectOption('device');
   await expect(frame).toHaveAttribute('data-page-material','device');
   await expect(frame).toHaveCSS('--page-housing-pigment','#2468AC');
+  await expect(frame.locator('header[data-page-part="controls"]')).toHaveCSS('background-color','rgb(36, 104, 172)');
   await panel.getByRole('button',{name:'Close customizer'}).click();
   await expect(page.getByRole('textbox',{name:'What happened?',exact:true})).toHaveValue('A test observation');
   await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);

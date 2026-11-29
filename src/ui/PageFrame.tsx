@@ -40,3 +40,9 @@ export function PageCustomizerAction({className}: {className?:string}) {
 export function PageFrameBar<T extends 'header'|'footer'|'div' = 'div'>({as, ...props}:Omit<ComponentPropsWithRef<T>,'as'> & {as?:T}) {
   return createElement(as??'div',{...props,'data-page-part':'controls','data-ui-owner':'PageFrameBar','data-ui-role':'pageControls'});
 }
+
+/** The route composition and selected face share one owner. */
+export function PageShell({surface,...props}:ComponentPropsWithRef<'main'> & {surface:'home'|'objects'|'cards'|'reading'}) {
+  const {material}=useContext(Context);
+  return <main {...props} data-ui-owner="PageShell" data-ui-role="pageComposition" data-page-surface={surface} data-page-frame-active={material!=='inherit'?'true':undefined} />;
+}

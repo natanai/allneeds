@@ -137,7 +137,7 @@ html:not([data-theme-surfaces='panels']) [data-material-role='word'][data-ui-sel
 
 /* PageFrame is a composition choice, not a page-specific skin. Every route
  * consumes the same physical stock, optics and typography as other objects. */
-html [data-page-frame-active='true'] {
+html [data-ui-owner='PageShell'][data-page-frame-active='true'] {
   background:transparent; border-color:transparent; box-shadow:none;
 }
 html [data-page-material='paper'] {
@@ -188,4 +188,58 @@ html [data-page-material='device'] [data-page-part='controls'] :is([data-ui-owne
   border:var(--material-sheet-edge) solid var(--material-edge-ink,var(--outline));
   border-radius:var(--material-key-radius); box-shadow:var(--material-key-shadow);
 }
-html [data-page-material='device'] [data-page-part='controls'] [data-ui-intent='primary'][data-ui-role='word'] { font-weight:700; }
+html [data-page-material='device'] [data-page-part='controls'] [data-ui-intent='primary'][data-ui-role='word'] { background:var(--action); color:var(--material-action-ink); font-weight:700; }
+
+/* Inherited page composition remains the normal site recipe. Explicit page
+ * material replaces the surround instead of nesting a second sheet or board. */
+html[data-theme-surfaces='mounted'] [data-ui-owner='PageShell']:not([data-page-frame-active='true']):not([data-page-surface='home']),
+html[data-theme-surfaces='adaptive'] [data-ui-owner='PageShell']:not([data-page-frame-active='true']):is([data-page-surface='objects'],[data-page-surface='cards']) {
+  background: var(--board-background);
+  color: var(--board-foreground);
+  border: var(--board-border-width) solid var(--board-outline);
+  box-shadow: var(--board-edge);
+  --text: var(--board-foreground);
+  --secondary: var(--board-foreground);
+  --rule: color-mix(in srgb, var(--board-foreground) 25%, transparent);
+}
+html[data-theme-surfaces='lifted'] [data-ui-owner='PageShell']:not([data-page-frame-active='true']):not([data-page-surface='home']),
+html[data-theme-surfaces='adaptive'] [data-ui-owner='PageShell']:not([data-page-frame-active='true'])[data-page-surface='reading'] {
+  background: var(--surface-raised);
+  background-image: var(--paper-grain);
+  color: var(--material-paper-ink);
+  border: var(--material-sheet-edge) solid var(--material-edge-ink);
+  border-radius: var(--material-sheet-radius);
+  box-shadow: var(--material-sheet-shadow);
+  --text: var(--material-paper-ink);
+  --secondary: var(--material-paper-secondary);
+}
+/* Related and catalog magnets share the surrounding surface. The magnet
+   engine still owns measurement, packing and all physical interaction. */
+html[data-theme-surfaces='mounted'] [data-ui-owner='PageShell']:not([data-page-frame-active='true'])[data-page-surface='objects'] [data-enamel-surface='board'],
+html[data-theme-surfaces='adaptive'] [data-ui-owner='PageShell']:not([data-page-frame-active='true'])[data-page-surface='objects'] [data-enamel-surface='board'] {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+html[data-theme-surfaces='mounted'] [data-ui-owner='PageShell']:not([data-page-frame-active='true'])[data-page-surface='objects'] [data-enamel-surface='board']::before,
+html[data-theme-surfaces='adaptive'] [data-ui-owner='PageShell']:not([data-page-frame-active='true'])[data-page-surface='objects'] [data-enamel-surface='board']::before { content: none; }
+
+/* An attached reading sheet is different from an already lifted page: the
+   former still has a visible enamel surround. Both keep navigation above. */
+html[data-theme-surfaces='mounted'] [data-ui-owner='PageShell']:not([data-page-frame-active='true'])[data-page-surface='reading'] > [data-ui-owner='PageFrame'] {
+  padding: clamp(.75rem, 3vw, 1.5rem);
+  background: var(--surface-raised);
+  background-image: var(--paper-grain);
+  color: var(--material-paper-ink);
+  border: var(--material-sheet-edge) solid var(--material-edge-ink);
+  border-radius: var(--material-sheet-radius);
+  box-shadow: var(--material-sheet-shadow);
+  --text: var(--material-paper-ink);
+  --secondary: var(--material-paper-secondary);
+  --rule: color-mix(in srgb, var(--material-paper-ink) 25%, transparent);
+}
+html[data-theme-surfaces='mounted'] [data-ui-owner='PageShell']:not([data-page-frame-active='true'])[data-page-surface='reading'] { padding: var(--material-object-gap); }
+
+html [data-page-material='board'] [data-enamel-surface='board'] { background:transparent; border-color:transparent; box-shadow:none; }
+html [data-page-material='board'] [data-enamel-surface='board']::before { content:none; }

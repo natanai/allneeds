@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Action, HexField, IntensitySlider, SelectField, Surface, SwitchControl } from '../../ui';
+import { Action, HexField, IntensitySlider, SelectField, Surface, SwitchControl, Readout } from '../../ui';
 
 import { useDialogFocus } from '../../app/useDialogFocus';
 import {
@@ -400,7 +400,7 @@ export function CustomizerPanel({ onClose, page }: CustomizerPanelProps) {
         <section className={styles.settingsGroup} aria-label="Corners">
           <div className={styles.settingsRow}>
             <span className={styles.rowIcon}><CornersIcon /></span>
-            <span className={styles.rowCopy}><span>Corners</span><output>{roundness}%</output></span>
+            <span className={styles.rowCopy}><span>Corners</span><Readout>{roundness}%</Readout></span>
             <IntensitySlider className={styles.inlineRange} min={0} max={200} value={roundness} label={`Corner roundness ${roundness}%`}
               valueText={`${roundness}%`} displayValue={`${roundness}%`} onChange={(value) => { setRoundness(value); setPreset(''); }} />
           </div>
@@ -435,13 +435,13 @@ export function CustomizerPanel({ onClose, page }: CustomizerPanelProps) {
             <div className={styles.deviceControl} data-state={tiltPermission.pending ? 'pending' : tiltPermission.state}>
               <span className={styles.deviceIcon}><TiltIcon /></span>
               <div className={styles.deviceCopy}><h3 id="tilt-title">Device tilt</h3><p id="tilt-description" role="status">{tilt.status}</p></div>
-              <button type="button" className={styles.controlAction} role="switch" aria-label="Device tilt access" aria-checked={tiltPermission.state === 'granted'} aria-describedby="tilt-description" disabled={tilt.disabled} onClick={requestTilt}>{tilt.label}</button>
+              <Action material="key" className={styles.controlAction} role="switch" aria-label="Device tilt access" aria-checked={tiltPermission.state === 'granted'} aria-describedby="tilt-description" disabled={tilt.disabled} onClick={requestTilt}>{tilt.label}</Action>
             </div>
             {orientationLock.mobile ? (
               <div className={styles.deviceControl} data-state={orientationLock.error ? 'error' : orientationLock.pending ? 'pending' : orientationLock.locked ? 'granted' : 'unknown'}>
                 <span className={styles.deviceIcon}><OrientationIcon /></span>
                 <div className={styles.deviceCopy}><h3 id="orientation-lock-title">Orientation lock</h3><p id="orientation-lock-description" role="status">{orientation.status}</p></div>
-                <button type="button" className={styles.controlAction} role="switch" aria-label="Lock screen orientation" aria-checked={orientationLock.locked} aria-describedby="orientation-lock-description" disabled={orientation.disabled} onClick={toggleOrientationLock}>{orientation.label}</button>
+                <Action material="key" className={styles.controlAction} role="switch" aria-label="Lock screen orientation" aria-checked={orientationLock.locked} aria-describedby="orientation-lock-description" disabled={orientation.disabled} onClick={toggleOrientationLock}>{orientation.label}</Action>
               </div>
             ) : null}
           </div>
@@ -449,7 +449,7 @@ export function CustomizerPanel({ onClose, page }: CustomizerPanelProps) {
 
         <footer className={styles.footer}>
           <Action className={styles.resetAction} onClick={reset}><ResetIcon /><span>Reset</span></Action>
-          <button type="button" className={styles.delete} onClick={deleteLocalData}>Delete local storage</button>
+          <Action material="text" onClick={deleteLocalData}>Delete local storage</Action>
         </footer>
       </div>
     </Surface>

@@ -7,7 +7,7 @@ import { MagnetBoard } from '../components/magnets/MagnetBoard';
 import type { MagnetBoardItem } from '../components/magnets/MagnetBoard';
 import { CustomizerPanel } from '../features/customizer/CustomizerPanel';
 import { pageKeyForPath } from '../features/customizer/pageAppearance';
-import { PageAppearanceProvider, PageFrame, usePageAppearanceTheme } from '../ui/PageFrame';
+import { PageAppearanceProvider, PageFrame, PageShell, usePageAppearanceTheme } from '../ui/PageFrame';
 import { ProfileReview } from '../features/account/ProfileReview';
 import { JournalAutoBackup } from '../features/account/JournalAutoBackup';
 import { useProfileReview } from '../features/account/blueskyAccount';
@@ -420,21 +420,20 @@ function AppShellContent() {
 
       <Breadcrumbs />
 
-      <main
+      <PageAppearanceProvider page={pageKey} theme={pageTheme} openCustomizer={openCustomizer}>
+      <PageShell
         id="main-content"
         data-enamel-surface={pathname === '/' ? 'home' : 'page'}
-        data-page-surface={routeMaterialSurface(pathname)}
-        data-page-frame-active={pageTheme.options[pageKey] !== 'inherit' ? 'true' : undefined}
+        surface={routeMaterialSurface(pathname)}
         className={`${styles.main} ${pathname === '/' ? styles.homeMain : ''} ${fullBleedMobile ? styles.fullBleedMobile : ''} ${journalMobile ? styles.journalMobile : ''}`}
         tabIndex={-1}
         aria-label={presentation.label}
       >
-        <PageAppearanceProvider page={pageKey} theme={pageTheme} openCustomizer={openCustomizer}>
           <PageFrame key={pathname} unframed={pageKey === 'pageCheckIn'} className={`${styles.pageStage} ${pathname === '/alexithymia-support' ? styles.checkInStage : ''}`}>
             <Outlet />
           </PageFrame>
-        </PageAppearanceProvider>
-      </main>
+      </PageShell>
+      </PageAppearanceProvider>
 
       <button
         type="button"
