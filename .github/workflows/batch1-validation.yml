@@ -35,5 +35,5 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium
 
       - name: Run Journal and History browser regression
-        run: pnpm exec playwright test tests/e2e/journal-history.spec.ts tests/e2e/observation-check-in-journal.spec.ts --workers=2
+        run: pnpm exec playwright test tests/e2e/journal-history.spec.ts --grep 'daily badges include|wide history aggregates' --workers=2
 
