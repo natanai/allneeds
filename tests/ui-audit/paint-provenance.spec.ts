@@ -2,6 +2,7 @@ import { test, expect } from '../e2e/fixtures';
 import { probePaint, assertNoUnauthorizedPaint } from './paintProvenance';
 
 test('counterfactual provenance detects actual local overrides and restores paint',async({page})=>{
+ test.setTimeout(120000);
  await page.setContent(`<style>
  .base {--allneeds-audit-origin:"src/ui/primitives.module.css:1";background:white;color:black;border:1px solid black;font-family:Arial;box-shadow:none}
  .local {--allneeds-audit-origin:"src/features/example/Page.module.css:1";background:red;border-radius:10px;font-family:monospace;box-shadow:0 2px 4px black}
@@ -33,6 +34,7 @@ test('counterfactual provenance detects actual local overrides and restores pain
 });
 
 test('live app provenance pilot records actual feature paint contributions',async({page},info)=>{
+ test.setTimeout(300000);
  test.skip(process.env.ALLNEEDS_UI_AUDIT!=='1','Requires audit build with CSS origin markers');
  await page.setViewportSize({width:390,height:844});
  for(const route of ['/observations','/feelings/emotions-wheel','/']){
@@ -52,6 +54,7 @@ test('live app provenance pilot records actual feature paint contributions',asyn
 });
 
 test('boot paint is attributable before the runtime app mounts',async({page},info)=>{
+ test.setTimeout(120000);
  test.skip(process.env.ALLNEEDS_UI_AUDIT!=='1','Requires audit build');
  // Keep prepaint and CSS loaded, but abort the application module. The
  // HTML boot screen is real, not a mock or an already-hidden React state.

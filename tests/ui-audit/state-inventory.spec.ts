@@ -45,7 +45,7 @@ for(const preset of selected)for(const viewport of manifest.viewports)test('expl
    await panel.getByLabel('Preset',{exact:true}).selectOption(preset);
    await capture('customizer.context',panel.getByRole('region',{name:'This page'}));
    await panel.getByText('Advanced',{exact:true}).click();
-   await capture('customizer.advanced',panel.getByLabel('Edit appearance',{exact:true}));
+   await capture('customizer.advanced',panel.getByRole('group',{name:'Edit appearance',exact:true}));
    await panel.getByRole('button',{name:'Close customizer'}).click();
    await nav.getByRole('button',{name:'Menu',exact:true}).click();
    const menu=page.getByRole('dialog',{name:'allneeds.app menu'});

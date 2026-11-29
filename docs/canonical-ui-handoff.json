@@ -259,7 +259,7 @@
     {
       "id": "T02",
       "priority": 2,
-      "status": "not_started",
+      "status": "in_progress",
       "proofs": [
         "P03",
         "P05"
@@ -267,7 +267,8 @@
       "title": "Create executable setting-to-role contract",
       "actions": [
         "Enumerate actual Customizer schema and every role/material/state, including per-page material, housing, typography, presets and chrome.",
-        "Perturb settings through real editor and compare computed property deltas, legitimate invariants and persistence. Add cross-route equivalence tests."
+        "Perturb settings through real editor and compare computed property deltas, legitimate invariants and persistence. Add cross-route equivalence tests.",
+        "Read CI artifact test-results/ui-audit/setting-derivations.json; use actual derived output channels as discovery for real editor perturbation tests. Textual references are not visual proof; reconcile missing channels and intentionally inactive contexts."
       ],
       "acceptance": "Every setting and recurring role has tested mappings with coverage and no unexamined failures."
     },
@@ -438,6 +439,12 @@
       "date": "2026-11-29",
       "kind": "implementation",
       "summary": "Explicit state manifest with 32 implemented scenario IDs and 15 pending coverage families. Dedicated state matrix executes each implemented state at seven presets/two widths; every capture asserts a real visible state and stores distinct scenario ID, screenshots and source-traced DOM. Missing implemented and pending states are reported separately; pending states block P04.",
+      "nextTask": "T01"
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "implementation",
+      "summary": "First explicit state matrix failed in all presets at the Advanced target's label locator, because the fieldset is an accessible group. Corrected to group assertion, preserving visible-state requirement. Added exhaustive pure derivation perturbation of every actual appearance option, palette role and roundness, with machine-readable output channels and textual consumer candidates; rendered proof remains explicitly unverified.",
       "nextTask": "T01"
     }
   ],
