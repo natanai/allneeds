@@ -205,3 +205,12 @@ it('keeps shortcut geometry, surface, key and pigment independent, with complete
   expect(contrast(css['--shortcut-feelings']!, css['--shortcut-feelings-foreground']!)).toBeGreaterThanOrEqual(4.5);
   expect(appearanceAttributes(normalized)).toMatchObject({ 'data-theme-doors': 'paper', 'data-theme-doorscreen': 'off', 'data-theme-doorkey': 'off' });
 });
+
+it('keeps every non-default preset in the preserved composition, independent of its name', () => {
+  for (const preset of themePresets) {
+    expect(preset.options.doorcomposition).toBe(preset.name === 'Default' ? 'modular' : 'preserved');
+    expect(appearanceAttributes(readAppearanceOptions(preset.options))['data-theme-doorcomposition']).toBe(preset.options.doorcomposition);
+    const beforeComposition = Object.fromEntries(Object.entries(preset.options).filter(([key]) => key !== 'doorcomposition'));
+    expect(readAppearanceOptions(beforeComposition).doorcomposition).toBe(preset.options.doorcomposition);
+  }
+});
