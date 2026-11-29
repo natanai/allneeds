@@ -422,9 +422,6 @@
   margin: 0;
 }
 
-.notFound a {
-  text-decoration: underline;
-}
 
 @media (max-width: 640px) {
   .page {

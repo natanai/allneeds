@@ -443,35 +443,10 @@
   border-block: 1px solid color-mix(in srgb, var(--outline) 14%, transparent);
 }
 
-.guide > summary {
-  min-height: 56px;
-  padding: .72rem .2rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  cursor: pointer;
-  list-style: none;
-}
 
-.guide > summary::-webkit-details-marker {
-  display: none;
-}
 
-.guide > summary strong {
-  min-width: 0;
-  font-size: var(--text-base);
-  font-weight: 750;
-}
 
-.guide > summary > span:last-child {
-  flex: 0 0 auto;
-  transition: transform var(--motion-fast);
-}
 
-.guide[open] > summary > span:last-child {
-  transform: rotate(90deg);
-}
 
 .overviewBody > p {
   max-width: 72ch;
@@ -587,15 +562,7 @@
   scroll-margin: 7rem;
 }
 
-.guideSources li > a {
-  display: inline-block;
-  max-width: 100%;
-  min-height: var(--control-min);
-  color: var(--text);
-  font-size: var(--text-sm);
-  line-height: 1.45;
-  overflow-wrap: anywhere;
-}
+.guideSources li > a { display:inline-block; max-width:100%; min-height:var(--control-min); }
 
 .guideSources li > p {
   max-width: 82ch;
@@ -753,9 +720,6 @@
   }
 
   .overview summary strong,
-  .guide > summary strong {
-    font-weight: 500;
-  }
 }
 
 :global([data-theme-layout='ruled']) .editorCard { box-shadow: none; }

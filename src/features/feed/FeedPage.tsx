@@ -1,6 +1,5 @@
-import { StrategyCard, Action, SelectField, Surface, Notice } from '../../ui';
+import { StrategyCard, Action, SelectField, Surface, Notice, ActionLink, DisclosureTrigger } from '../../ui';
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router';
 
 import { SaveControl } from '../../components/forms/SaveControl';
 import {
@@ -316,23 +315,23 @@ export function FeedPage() {
                   </span>
                   {strategyNeeds.length ? (
                     <details className={styles.needsMenu}>
-                      <summary aria-label={`Needs supported by ${strategyTitle}`}>Needs</summary>
+                      <DisclosureTrigger aria-label={`Needs supported by ${strategyTitle}`}>Needs</DisclosureTrigger>
                       <ul>{strategyNeeds.map((need) => <li key={need}>{need}</li>)}</ul>
                     </details>
                   ) : null}
                   {isOwner ? (
-                    <Link
+                    <ActionLink material="key" size="icon"
                       className={styles.editLink}
                       to={`/inventory?edit=${encodeURIComponent(clientKey)}`}
                       aria-label={`Edit ${strategyTitle}`}
                       title="Edit strategy"
                     >
-                      <span className={styles.srOnly}>Edit</span>
-                    </Link>
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16-.8 4 4-.8L18.5 8 16 5.5 4 16Z" /></svg>
+                    </ActionLink>
                   ) : null}
                   {session?.admin ? (
                     <details className={styles.adminMenu}>
-                      <summary aria-label={`Admin actions for ${strategyTitle}`} title="Admin actions">⋯</summary>
+                      <DisclosureTrigger variant="icon" aria-label={`Admin actions for ${strategyTitle}`} title="Admin actions">⋯</DisclosureTrigger>
                       <Surface className={styles.adminMenuPopover} material="paper">
                         <Action type="button" onClick={() => void (reviewHidden ? restore(strategy) : hide(strategy))}>
                           {reviewHidden ? 'Restore to community' : 'Hide from community'}

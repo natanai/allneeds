@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Action, ActionLink, InfoAction, SelectField, Surface, Notice } from '../../ui';
+import { Action, ActionLink, InfoAction, SelectField, Surface, Notice, ReferenceLink, DisclosureTrigger } from '../../ui';
 
 import { DisclosureRow } from '../../components/disclosure/DisclosureRow';
 import { OverlayShell } from '../../components/overlays/OverlayShell';
@@ -61,7 +61,7 @@ export function GuideText({ text }: { text: string }) {
     return <span key={index} className={styles.guideCitations}>{numbers.split(',').map((number) => {
       const source = guide.sources[Number(number) - 1];
       if (!source) throw new Error(`Unknown Observation guide reference: ${number}`);
-      return <a key={number} href={`#observation-guide-source-${source.id}`} aria-label={`Reference ${number}: ${source.authors}`}>[{number}]</a>;
+      return <ReferenceLink key={number} href={`#observation-guide-source-${source.id}`} aria-label={`Reference ${number}: ${source.authors}`}>[{number}]</ReferenceLink>;
     })}</span>;
   });
 }
@@ -411,7 +411,7 @@ export function ObservationsPage() {
       </Surface>
 
       <details id="observation-guide" className={styles.guide} open={guideOpen} onToggle={(event) => setGuideOpen(event.currentTarget.open)}>
-        <summary><strong>Research behind observations</strong><span aria-hidden="true">›</span></summary>
+        <DisclosureTrigger variant="row"><strong>Research behind observations</strong></DisclosureTrigger>
         {guideOpen ? <div className={styles.guideCard} onClick={(event) => {
           const target = event.target as Element;
           const link = target.closest<HTMLAnchorElement>('a[href^="#observation-guide-source-"]');
@@ -450,7 +450,7 @@ export function ObservationsPage() {
             {activeGuideSection.id === 'references' ? <ol className={styles.guideSources}>
               {guide.sources.map((source, index) => <li key={source.id} id={`observation-guide-source-${source.id}`} tabIndex={-1}>
                 <p>[{index + 1}] {source.citation}</p>
-                <a href={source.url} target="_blank" rel="noopener noreferrer">{source.url}</a>
+                <ReferenceLink href={source.url} target="_blank" rel="noopener noreferrer">{source.url}</ReferenceLink>
               </li>)}
             </ol> : null}
           </Surface> : null}

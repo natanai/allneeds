@@ -1,7 +1,7 @@
-import { StrategyCard, Action, Surface, Notice, DisclosureTrigger, ReferenceLink } from '../../ui';
+import { StrategyCard, Action, ActionLink, Surface, Notice, DisclosureTrigger, ReferenceLink } from '../../ui';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, FormEvent, KeyboardEvent, PointerEvent } from 'react';
-import { Link, useParams } from 'react-router';
+import { useParams } from 'react-router';
 
 import {
   loadSharedFeedResources,
@@ -9,7 +9,6 @@ import {
 } from '../../app/appResources';
 import type { SharedFeedResources, SharedFeedStrategy } from '../../app/appResources';
 import { SaveControl } from '../../components/forms/SaveControl';
-import saveControlStyles from '../../components/forms/SaveControl.module.css';
 import { ShuffleButton } from '../../components/forms/ShuffleButton';
 import { assetPath, needsBySlug, strategiesBySlug } from '../../data/catalog';
 import type { Strategy } from '../../domain/models';
@@ -230,7 +229,7 @@ export function NeedDetailPage() {
       <section className={styles.notFound}>
         <h1>Need not found</h1>
         <p>That need is not in the current catalog.</p>
-        <Link to="/needs">Return to needs</Link>
+        <ActionLink material="text" to="/needs">Return to needs</ActionLink>
       </section>
     );
   }
@@ -674,7 +673,7 @@ export function NeedDetailPage() {
                       {strategy.provenance === 'system' && strategy.evidence ? (
                         <div className={styles.cardActions} aria-label="Strategy citation">
                           <span className={styles.meta}>
-                            <a
+                            <ReferenceLink
                               href={strategy.evidence.url}
                               target="_blank"
                               rel="noreferrer noopener"
@@ -684,17 +683,17 @@ export function NeedDetailPage() {
                                 : 'Supporting source'}
                             >
                               Supporting source ↗
-                            </a>
+                            </ReferenceLink>
                           </span>
                         </div>
                       ) : null}
                       <div className={styles.cardActions}>
                         {isOwner && clientKey ? (
-                          <Link
-                            className={`${saveControlStyles.control} ${saveControlStyles.compact} ${styles.editAction}`}
+                          <ActionLink material="key"
+                            className={styles.editAction}
                             to={`/inventory?edit=${encodeURIComponent(clientKey)}`}
                             aria-label={`Edit ${strategy.title}`}
-                          >Edit</Link>
+                          >Edit</ActionLink>
                         ) : null}
                         <SaveControl
                           type="button"
