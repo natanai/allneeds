@@ -188,7 +188,7 @@ export function JournalPage() {
     </OverlayShell>
     <OverlayShell open={open} id="journal-layer" variant="fullscreen" title="Journal" onClose={closeJournal} closeLabel="Close full screen journal" bodyClassName={styles.modalBody}>
       <div><CheckInReturn /></div>
-      {open ? <JournalBook key={initialEntryId ?? 'new'} entries={entries} initialEntryId={initialEntryId} signedIn={Boolean(session)} onSave={save} onRemove={remove} /> : null}
+      {open ? <JournalBook key={initialEntryId ?? 'new'} entries={entries} initialEntryId={initialEntryId} signedIn={Boolean(session)} onReturnHistory={initialEntryId ? closeJournal : undefined} onSave={save} onRemove={remove} /> : null}
       {feedback?.kind === 'error' ? <p role="alert" className={styles.feedback}>{feedback.message}</p> : null}
     </OverlayShell>
   </article>;

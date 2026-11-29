@@ -285,6 +285,9 @@ export function themeCssValues(theme: ThemePresentation) {
   css['--caption-ink'] = contrastForeground(caption);
   css['--field-color'] = field;
   css['--field-ink'] = contrastForeground(field, css['--text']);
+  const displaySurface = mixColor(field, theme.values.quiet, .72);
+  css['--eink-surface'] = displaySurface;
+  css['--eink-foreground'] = contrastForeground(displaySurface, css['--text']);
   css['--field-placeholder'] = contrastForeground(field, css['--secondary']);
   Object.assign(css, bevelProperties(settings.bevel));
   const boardColor = surfaceColor('board', settings, theme.values);

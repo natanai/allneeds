@@ -1,3 +1,4 @@
+import { usePageTurn, orderedJournalPages } from './journalPageTurn';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link } from 'react-router';
@@ -36,9 +37,9 @@ function initialNewDraft() {
   return draft;
 }
 
-type Props = { entries: JournalRecord[]; initialEntryId: string | null; signedIn: boolean; onSave: (entry: JournalRecord, editing: boolean) => boolean; onRemove: (entry: JournalRecord) => boolean };
-export function JournalBook({ entries, initialEntryId, signedIn, onSave, onRemove }: Props) {
-  const pages = useMemo(() => [...entries].sort((a, b) => journalDate(b).localeCompare(journalDate(a)) || b.id.localeCompare(a.id)), [entries]);
+type Props = { entries: JournalRecord[]; initialEntryId: string | null; signedIn: boolean; onReturnHistory?: () => void; onSave: (entry: JournalRecord, editing: boolean) => boolean; onRemove: (entry: JournalRecord) => boolean };
+export function JournalBook({ entries, initialEntryId, signedIn, onSave, onRemove, onReturnHistory }: Props) {
+  const pages = useMemo(() => orderedJournalPages(entries), [entries]);
   const [pageId, setPageId] = useState<string | null>(initialEntryId);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(initialNewDraft);
@@ -77,7 +78,8 @@ export function JournalBook({ entries, initialEntryId, signedIn, onSave, onRemov
     if (!id) setDraft(readJournalDraft() ?? blank());
   };
   const older = () => { if (pages[pageId ? pageIndex + 1 : 0]) turn(pages[pageId ? pageIndex + 1 : 0]!.id); };
-  const newer = () => { if (!pageId) return; turn(pageIndex > 0 ? pages[pageIndex - 1]!.id : null); };
+  const newer = () => { if (!pageId) return; if (pageIndex === 0 && onReturnHistory) { flush(); onReturnHistory(); return; } turn(pageIndex > 0 ? pages[pageIndex - 1]!.id : null); };
+  const pageTurn = usePageTurn(older, newer, Boolean(pageId) && !editing && !picker);
   const startEdit = () => {
     if (!entry) return;
     setDraft(readJournalDraft(undefined, entry.id) ?? {
@@ -117,7 +119,7 @@ export function JournalBook({ entries, initialEntryId, signedIn, onSave, onRemov
   const canTurnOlder = Boolean(pages[pageId ? pageIndex + 1 : 0]);
   const canTurnNewer = Boolean(pageId);
 
-  return <div className={styles.book} onKeyDown={(event) => {
+  return <div className={styles.book} {...pageTurn} onKeyDown={(event) => {
     if (!event.altKey || (event.target as HTMLElement).closest('input, textarea, select, [contenteditable]')) return;
     if (event.key === 'ArrowLeft') { event.preventDefault(); older(); }
     if (event.key === 'ArrowRight') { event.preventDefault(); newer(); }
@@ -208,7 +210,7 @@ export function JournalBook({ entries, initialEntryId, signedIn, onSave, onRemov
     </section>
     {canTurnOlder || canTurnNewer ? <footer className={styles.pageFooter}><nav className={styles.pageNav} aria-label="Journal pages">
       {canTurnOlder ? <button type="button" className={styles.olderTurn} onClick={older} aria-label="Turn to older journal page">←</button> : <span />}
-      {canTurnNewer ? <button type="button" className={styles.newerTurn} onClick={newer} aria-label={pageIndex > 0 ? 'Turn to newer journal page' : 'Turn to blank new journal page'}>→</button> : null}
+      {canTurnNewer ? <button type="button" className={styles.newerTurn} onClick={newer} aria-label={pageIndex > 0 ? 'Turn to newer journal page' : onReturnHistory ? 'Return to History' : 'Turn to blank new journal page'}>→</button> : null}
     </nav></footer> : null}
   </div>;
 }
