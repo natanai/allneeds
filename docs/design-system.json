@@ -328,6 +328,14 @@
       {
         "path": "src/features/journal/JournalBook.tsx",
         "reason": "Existing picker inside the already immersive Journal; audit nested focus and closure."
+      },
+      {
+        "path": "src/components/forms/NeedCatalogPicker.tsx",
+        "reason": "Existing mobile Need picker sheet; audit whether an in-flow picker or an already immersive parent can provide equivalent access."
+      },
+      {
+        "path": "src/features/feelings/FeelingInference.tsx",
+        "reason": "Existing evidence explanation dialog; consider a contextual disclosure without board coverage."
       }
     ],
     "note": "Existing usages are a migration/audit backlog, not new approval. Native browser confirmations protecting destructive data operations are existing safety behavior and must not be removed without an alternative safety review.",
@@ -338,7 +346,9 @@
       "src/features/journal/JournalBook.tsx": 1,
       "src/features/observations/ObservationsPage.tsx": 2,
       "src/features/journal/HistoryWorkspace.tsx": 2,
-      "src/features/journal/JournalPage.tsx": 2
+      "src/features/journal/JournalPage.tsx": 2,
+      "src/components/forms/NeedCatalogPicker.tsx": 1,
+      "src/features/feelings/FeelingInference.tsx": 1
     }
   },
   "verification": {
