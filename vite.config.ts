@@ -357,7 +357,20 @@ export default defineConfig({
       },
     },
   },
+  // In the audit build only, retain the originating file and line on each
+  // CSS rule after module scoping. The marker has no visual effect.
+  css: { postcss: { plugins: process.env.ALLNEEDS_UI_AUDIT === '1' ? [{
+    postcssPlugin: 'allneeds-audit-css-origin',
+    Rule(rule) {
+      const file=rule.source?.input.file;
+      if(!file || !rule.source?.start) return;
+      const path=relative(process.cwd(),file).replaceAll('\\','/');
+      if(!path.startsWith('src/')) return;
+      rule.append({prop:'--allneeds-audit-origin',value:JSON.stringify(path+':'+rule.source.start.line)});
+    }
+  }] : [] } },
   build: {
+    cssMinify: process.env.ALLNEEDS_UI_AUDIT === '1' ? false : undefined,
     target: 'es2022',
     rollupOptions: {
       output: {

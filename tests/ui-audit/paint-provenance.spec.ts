@@ -1,0 +1,50 @@
+import { test, expect } from '../e2e/fixtures';
+import { probePaint, assertNoUnauthorizedPaint } from './paintProvenance';
+
+test('counterfactual provenance detects actual local overrides and restores paint',async({page})=>{
+ await page.setContent(`<style>
+ .base {--allneeds-audit-origin:"src/ui/primitives.module.css:1";background:white;color:black;border:1px solid black;font-family:Arial;box-shadow:none}
+ .local {--allneeds-audit-origin:"src/features/example/Page.module.css:1";background:red;border-radius:10px;font-family:monospace;box-shadow:0 2px 4px black}
+ .wrapper {--allneeds-audit-origin:"src/features/example/Page.module.css:2";--glyph:purple;color:green}
+ .base::before {--allneeds-audit-origin:"src/ui/primitives.module.css:2";content:"";color:var(--glyph,black)}
+ .local::after {--allneeds-audit-origin:"src/features/example/Page.module.css:3";content:"";background:blue}
+ .unmatched {--allneeds-audit-origin:"src/features/example/Page.module.css:4";background:orange}
+ </style><div class="wrapper"><button class="base local" data-ui-owner="Action" data-ui-source="src/ui/primitives.tsx:1:1" data-ui-callsite="src/features/example/Page.tsx:3:1" style="outline:2px solid orange">synthetic</button></div>`);
+ const target=page.locator('button');
+ const before=await target.evaluate(el=>getComputedStyle(el).backgroundColor);
+ const report=await probePaint(page,'button');
+ expect(report.unmappedRules).toBe(0);
+ expect(report.unreadableSheets).toBe(0);
+ expect(report.unstableTargets).toBe(0);
+ expect(report.contributions.some(c=>c.selector==='.local'&&c.changes.some(x=>x.property==='background-color'&&x.before==='rgb(255, 0, 0)'))).toBe(true);
+ expect(report.contributions.some(c=>c.selector==='.local'&&c.changes.some(x=>x.property==='font-family'))).toBe(true);
+ expect(report.contributions.some(c=>c.selector==='.local'&&c.changes.some(x=>x.property==='box-shadow'))).toBe(true);
+ expect(report.contributions.some(c=>c.selector==='.wrapper'&&c.changes.some(x=>x.pseudo==='::before'&&x.property==='color'))).toBe(true);
+ expect(report.contributions.some(c=>c.selector==='.local::after'&&c.changes.some(x=>x.pseudo==='::after'&&x.property==='background-color'))).toBe(true);
+ expect(report.contributions.some(c=>c.kind==='inline'&&c.changes.some(x=>x.property==='outline-color'))).toBe(true);
+ expect(report.contributions.some(c=>c.selector==='.unmatched')).toBe(false);
+ expect(()=>assertNoUnauthorizedPaint(report)).toThrow();
+ expect(await target.evaluate(el=>getComputedStyle(el).backgroundColor)).toBe(before);
+ await page.setContent('<style>button{--allneeds-audit-origin:"src/ui/primitives.module.css:1";color:black;background:white}</style><button>synthetic</button>');
+ const clean=await probePaint(page,'button');
+ expect(()=>assertNoUnauthorizedPaint(clean)).not.toThrow();
+});
+
+test('live app provenance pilot records actual feature paint contributions',async({page},info)=>{
+ test.skip(process.env.ALLNEEDS_UI_AUDIT!=='1','Requires audit build with CSS origin markers');
+ await page.setViewportSize({width:390,height:844});
+ for(const route of ['/observations','/feelings/emotions-wheel','/']){
+  await page.goto(route);
+  await expect(page.locator('html')).toHaveAttribute('data-app-state','ready',{timeout:20000});
+  await expect(page.locator('#app-boot')).toBeHidden();
+  await expect(page.getByText('Loading page…',{exact:true})).toBeHidden();
+  if(route==='/') await page.getByLabel('Primary navigation magnets').getByRole('button',{name:'Menu',exact:true}).click();
+  const report=await probePaint(page,route==='/'?'[role="dialog"] [data-ui-owner], [role="dialog"] h1, [role="dialog"] h2':'main [data-ui-owner], main h1, main h2');
+  expect(report.targetCount).toBeGreaterThan(0);
+  expect(report.sharedRules).toBeGreaterThan(0);
+  expect(report.rulesExamined).toBeGreaterThan(0);
+  expect(report.contributions.length).toBeGreaterThan(0);
+  expect(report.unstableTargets).toBe(0);
+  await info.attach('paint-provenance-'+route.replaceAll('/','-'),{body:JSON.stringify(report,null,2),contentType:'application/json'});
+ }
+});

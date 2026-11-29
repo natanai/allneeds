@@ -92,3 +92,23 @@ jobs:
           name: route-inventory-${{ matrix.preset }}
           path: test-results/ui-route-audit/
           if-no-files-found: error
+
+  paint-provenance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm compile:alexithymia
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm audit:ui:provenance
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: canonical-ui-paint-provenance
+          path: test-results/ui-route-audit/
+          if-no-files-found: ignore

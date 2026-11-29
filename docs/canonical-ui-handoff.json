@@ -251,7 +251,8 @@
       "actions": [
         "Read scripts/audit-ui.mjs, tests/e2e/uiAuditCapture.ts and instrumentation plugin. Resolve real shared exports and audit boot, CSS cascade, inline/presentation attributes, pseudo-elements and shared owner internals.",
         "Implement computed style provenance with a real cascade source (Chromium CDP or equivalent; report unsupported WebKit capability explicitly). Define allowed owner/context rules. Capture unique occurrence or count without losing relevant differences.",
-        "Write deliberate mutation/negative fixtures for prohibited overrides and verify they fail."
+        "Write deliberate mutation/negative fixtures for prohibited overrides and verify they fail.",
+        "Validate CSS origin attribution and counterfactual probe in CI; extend to individual declaration provenance, identical-value overrides and shared owner internals. Pilot results must not be treated as final strict coverage."
       ],
       "acceptance": "Audit identifies actual winning unauthorized paint and detects adversarial regressions; gaps and unsupported cases explicit."
     },
@@ -399,6 +400,12 @@
       "date": "2026-11-29",
       "kind": "implementation",
       "summary": "Strengthened source scanner to resolve implementation symbols through reexports with TypeScript checker; record forwarded inline and raw marker findings, explicit SVG presentation paint, additional paint properties and boot CSS as open candidates. Added negative tests. Await new CI counts; baseline retained.",
+      "nextTask": "T01"
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "implementation",
+      "summary": "Added audit-only CSS origin marker, browser CSSOM counterfactual paint probe and adversarial tests for local shared-call overrides, inheritance/custom properties and pseudo-elements. Real-app pilot covers Observation, emotions wheel and pop-out menu. Added dedicated CI job. It is a pilot, not full cascade proof: shared internals, identical-value overrides, motion, and all-state coverage remain unresolved.",
       "nextTask": "T01"
     }
   ]
