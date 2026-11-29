@@ -892,7 +892,6 @@ button[aria-pressed='true'] > .choiceCheck { visibility: visible; }
 
 .areaChooser { display: grid; gap: var(--space-1); font-size: var(--text-sm); font-weight: 750; }
 .bodyViewActions { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin-block: var(--space-2); }
-.bodyViewActions > span { color: var(--secondary); font-size: var(--text-xs); }
 .bodyAreaContent { min-width: 0; display: grid; gap: var(--space-4); }
 .helpButton { justify-self:start; text-align:start; }
 .separateTool { margin-top: var(--space-3); border-top: 1px solid color-mix(in srgb, var(--outline) 18%, transparent); font-size: var(--text-xs); color: var(--secondary); }

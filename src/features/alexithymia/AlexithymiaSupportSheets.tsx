@@ -96,12 +96,12 @@ export function BodyClueSheet({
         </SelectField>
       </label>
       <div className={styles.bodyViewActions}>
-        <span aria-live="polite">{selectedCount} {selectedCount === 1 ? 'cue' : 'cues'} selected</span>
+        <Readout aria-live="polite" active={selectedCount>0}>{selectedCount} {selectedCount === 1 ? 'cue' : 'cues'} selected</Readout>
       </div>
       <div className={styles.bodySheetLayout}>
         <Surface className={styles.bodyAreaContent} material="instrument">
           {displayedRegions.map((area) => <section key={area.id} className={styles.bodyRegionSheet} aria-labelledby={`alex-region-${area.id}`}>
-            <header><h3 id={`alex-region-${area.id}`}>{area.label}</h3><p>{area.prompt}</p></header>
+            <Surface as="header" material="printedSection"><h3 id={`alex-region-${area.id}`}>{area.label}</h3><p>{area.prompt}</p></Surface>
             <div className={styles.bodyOptions}>{area.options.map((option) => {
               return <CueRating key={option.id} title={option.title} note={option.note} value={(selected[option.id] ?? 0) / 10} onChange={(rating) => { const next = { ...selected }; if (rating <= 0) delete next[option.id]; else next[option.id] = Math.round(rating * 10); onSelectedChange(next); }} />;
             })}</div>

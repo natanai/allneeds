@@ -146,3 +146,9 @@ export function MatchResult({title,description,reading,leading=false,to,classNam
     ? <ActionLink material="command" to={to} className={classes} data-result-leading={leading?'true':undefined}>{content}</ActionLink>
     : <Surface material="printedSection" className={classes} data-result-leading={leading?'true':undefined}>{content}</Surface>;
 }
+
+/** A labeled reading uses the same readout stock as a single score, with a
+ * value-first arrangement appropriate for a summary, not a clickable card. */
+export function MetricReading({value,label,className}: {value:React.ReactNode;label:React.ReactNode;className?:string}) {
+  return <Surface as="article" material="readout" className={[styles.metricReading,className].filter(Boolean).join(' ')}><strong>{value}</strong><span>{label}</span></Surface>;
+}

@@ -199,3 +199,8 @@
 .matchResult[data-result-leading='true'] { border-inline-start:3px solid currentColor; }
 .matchReading { max-width:100%; white-space:nowrap; }
 @media(max-width:640px) { .matchResult { padding:.4rem .5rem; } .matchIdentity strong { font-size:var(--text-xs); } }
+
+.metricReading { min-width:0; padding:var(--space-2); display:grid; align-content:start; gap:.3rem; border:var(--material-sheet-edge) solid var(--outline); border-radius:var(--material-sheet-radius); background:var(--surface-raised); color:var(--text); }
+.metricReading strong { font-size:var(--text-lg); font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.metricReading span { font-size:var(--text-xs); color:var(--secondary); line-height:1.4; }
+@media(max-width:640px) { .metricReading strong { font-size:var(--text-base); } }

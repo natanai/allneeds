@@ -54,15 +54,11 @@
 .legend i[data-series='2'] { color: color-mix(in srgb, var(--action) 35%, var(--text)); }
 .chartNote, .subtle { margin: .4rem 0 0; color: var(--secondary); font-size: var(--text-xs); line-height: 1.5; overflow-wrap: anywhere; }
 .reviewSummary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2); }
-.reviewSummary article { min-width: 0; padding: .7rem; display: grid; align-content: start; gap: .3rem; border-radius: var(--radius-md); background: color-mix(in srgb, var(--selection) 16%, var(--surface-raised)); }
-.reviewSummary strong { font-size: var(--text-lg); overflow-wrap: anywhere; }
-.reviewSummary span { font-size: var(--text-xs); color: var(--secondary); line-height: 1.4; }
 .focusControls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
 .search, .focusControls > p, .focusControls > .check { grid-column: 1 / -1; }
 .workspace label.check, .exportBody label.check { min-height: var(--control-min); display: flex; align-items: center; gap: .5rem; font-size: var(--text-sm); font-weight: 600; }
 .focusControls > button { justify-self: start; }
 .activeFilters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); }
-.activeFilters span { padding: .35rem .6rem; background: color-mix(in srgb, var(--attention) 25%, var(--surface-raised)); border-radius: var(--radius-pill); font-size: var(--text-xs); overflow-wrap: anywhere; }
 .activeFilters button { font-size: var(--text-xs); }
 .comparison h3 { margin: 0; font-size: var(--text-base); }
 .comparison p { font-size: var(--text-xs); color: var(--secondary); line-height: 1.5; }
@@ -102,14 +98,10 @@
   .timelineNav strong { flex-basis: calc(100% - 100px); font-size: var(--text-xs); }
   .timelineNav button:not([aria-label]) { flex: 1; }
   .reviewSummary { grid-template-columns: 1fr 1fr; gap: .4rem; }
-  .reviewSummary article { padding: .55rem; }
-  .reviewSummary strong { font-size: var(--text-base); }
   .focusControls { grid-template-columns: 1fr 1fr; }
   .annotationForm { grid-template-columns: minmax(0, 1fr); }
   .dateRange input { padding-inline: .25rem; }
   .comparison table { font-size: var(--text-xs); }
-}
-@media (max-width: 640px) {
 }
 @media print {
   :global(html):has(.printReport), :global(body):has(.printReport) { background: #fff !important; color-scheme: light; overflow: visible !important; }
@@ -147,8 +139,6 @@
 .previewWords { display: flex; flex-wrap: wrap; gap: .25rem; }
 .quickTimeline { display: flex; justify-content: center; gap: .3rem; flex-wrap: wrap; }
 .emptyHint { margin: 0; color: var(--quiet-secondary); font-size: var(--text-sm); text-align: center; }
-@media (max-width: 640px) {
-}
 
 .previewWords > small { align-self: center; min-width: 3.3rem; font-size: var(--text-xs); color: var(--quiet-secondary); }
 
