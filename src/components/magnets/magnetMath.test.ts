@@ -4,6 +4,7 @@ import {
   clearMagnetObstacle,
   getAabbCollision,
   getMagnetTilt,
+  hasOverlappingPlacements,
   limitVector,
   mergeVisibleMagnetOrder,
   NAV_REST_PACKING,
