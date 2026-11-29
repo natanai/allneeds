@@ -47,7 +47,7 @@ for(const preset of selected)for(const viewport of manifest.viewports)test('expl
    await panel.getByText('Advanced',{exact:true}).click();
    await capture('customizer.advanced',panel.getByRole('group',{name:'Edit appearance',exact:true}));
    await panel.getByRole('button',{name:'Close customizer'}).click();
-   await nav.getByRole('button',{name:'Menu',exact:true}).click();
+   await nav.getByRole('button',{name:'Open menu',exact:true}).click();
    const menu=page.getByRole('dialog',{name:'allneeds.app menu'});
    await capture('menu.root',menu.getByRole('heading',{name:'Menu',exact:true}));
    await menu.getByRole('button',{name:/Account & data/}).click();

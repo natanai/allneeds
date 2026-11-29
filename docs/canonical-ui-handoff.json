@@ -122,14 +122,13 @@
         "status": "verified"
       },
       "browser": {
-        "status": "pending",
-        "shardsPassed": 3,
+        "status": "verified",
+        "shardsPassed": 4,
         "shardsTotal": 4,
         "previousFullPass": {
           "commit": "67b484248f2ca17ad10f2739acf6d86a1b81d866",
           "runId": 46322447467
-        },
-        "note": "Run 46323170733: shards 1–3 completed successfully; shard 4 was running when checked. Newer eef6a8a source/offline passed in run 46323440392; other jobs pending or skipped."
+        }
       },
       "strictAudit": {
         "status": "blocked",
@@ -140,8 +139,8 @@
         "reason": "Skipped on this run."
       },
       "paintProvenance": {
-        "status": "pending",
-        "reason": "Browser probe execution not yet verified; early Node JSON import failures fixed; performance and causal coverage need validation."
+        "status": "failed",
+        "reason": "Run 46323170733: synthetic causal and boot tests passed (2/3); live pilot reached Observation and wheel then timed out locating Menu. AppShell ariaLabel is Open menu. Corrected both provenance and state matrix; new CI pending."
       },
       "stateMatrix": {
         "status": "pending",
@@ -365,7 +364,7 @@
         "Capture all routes, detail templates/records and missing paths; menus, dialogs, all five Check-in stages and sheets, resumed drafts, Journal editing/reading/history, inventory and strategy management, observation and wheel interactions, selected/disabled/hover/focus/empty/error/loading states.",
         "Report uncovered reachable states, never equate a mounted route with all state coverage."
       ],
-      "gap": "State manifest and initial scenarios added; full validation pending, 15 required coverage families still not implemented. Expand from code and interaction states."
+      "gap": "32 implemented scenarios, 15 pending families. Previous matrix had an accessible group mismatch, now also corrected Menu magnet locator from Menu to actual Open menu. Rerun required; no state coverage claimed."
     },
     {
       "id": "P05",
@@ -613,6 +612,14 @@
       "kind": "implementation",
       "baseCommit": "eef6a8a35fe7161e0ce0cd8c3d5246ba94d48c3b",
       "summary": "Added Chromium matched declaration inventory and synthetic negative/positive browser cases for identical-value local !important overrides, shared rules, inheritance, pseudo, inline and SVG attributes; live Observation pilot reports bounded target coverage. CDP is explicitly unsupported on WebKit. Existing causal audit retained; this is not a winner oracle. Connector-only; CI execution pending. No exceptions, runtime change or merge.",
+      "nextTask": "T01"
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "verification_and_repair",
+      "verifiedThroughCommit": "4a2da7a517bf1d8efa46fae3a5f828e847e31b86",
+      "runId": 46323170733,
+      "summary": "All four ordinary Chromium regression shards passed; source and offline passed. Provenance synthetic and real boot tests passed, live pilot failed at Menu magnet locator. AppShell uses accessible name Open menu; corrected locator in both provenance and explicit state matrix, added board readiness and bounded click timeout to provenance. New CDP test and corrected matrix require CI; no runtime change, exception, or merge.",
       "nextTask": "T01"
     }
   ],

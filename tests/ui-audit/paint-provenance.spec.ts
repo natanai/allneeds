@@ -43,7 +43,12 @@ test('live app provenance pilot records actual feature paint contributions',asyn
   await expect(page.locator('html')).toHaveAttribute('data-app-state','ready',{timeout:20000});
   await expect(page.locator('#app-boot')).toBeHidden();
   await expect(page.getByText('Loading page…',{exact:true})).toBeHidden();
-  if(route==='/') await page.getByLabel('Primary navigation magnets').getByRole('button',{name:'Menu',exact:true}).click();
+  if(route==='/'){
+   const board=page.getByLabel('Primary navigation magnets');
+   await expect(board).toHaveAttribute('data-ready','true',{timeout:20000});
+   await board.getByRole('button',{name:'Open menu',exact:true}).click({timeout:15000});
+   await expect(page.getByRole('dialog',{name:'allneeds.app menu'})).toBeVisible();
+  }
   const report=await probePaint(page,route==='/'?'[role="dialog"] [data-ui-owner], [role="dialog"] h1, [role="dialog"] h2':'main [data-ui-owner], main h1, main h2');
   expect(report.targetCount).toBeGreaterThan(0);
   expect(report.sharedRules).toBeGreaterThan(0);
