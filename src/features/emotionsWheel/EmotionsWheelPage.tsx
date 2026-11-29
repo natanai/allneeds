@@ -128,7 +128,7 @@ export function EmotionsWheelPage() {
         <p>Each wheel segment is clickable and opens an existing feelings or faux feelings page.</p>
       </header>
 
-      <section className={styles.shell} aria-label="Emotion and feeling wheel">
+      <section className={styles.shell} data-material-role="paper" aria-label="Emotion and feeling wheel">
         <div className={styles.wheel}>
           <svg viewBox={`0 0 ${size} ${size}`} role="img" aria-label="Interactive emotion and feeling wheel">
             {groups.map((group, groupIndex) => {

@@ -95,6 +95,7 @@ export function FeelingInference({
       <button
         type="button"
         className={styles.toggle}
+        data-material-role="word"
         aria-expanded={expanded}
         aria-controls={panelId}
         onClick={togglePanel}
@@ -107,7 +108,7 @@ export function FeelingInference({
 
       {expanded ? (
         <div id={panelId} className={styles.panel}>
-          <section ref={panelRef} className={styles.inference} tabIndex={-1}>
+          <section ref={panelRef} className={styles.inference} data-material-role="paper" tabIndex={-1}>
             {entry.zones?.length ? (
               <section className={styles.section}>
                 <h3 className={styles.subheading}>Typical pattern</h3>
@@ -130,7 +131,7 @@ export function FeelingInference({
               <p className={styles.disclaimer}>Possible cues, not a checklist or diagnosis.</p>
               <div className={styles.bodyGroups}>
                 {groups.map((group) => (
-                  <article key={group.id} className={styles.bodyRegion} data-region-id={group.id}>
+                  <article key={group.id} className={styles.bodyRegion} data-material-role="printed-section" data-region-id={group.id}>
                     <h4 className={styles.regionTitle}>{group.label}</h4>
                     {group.cues.map((cue) => (
                       <div key={cue.optionId} className={styles.cue} data-option-id={cue.optionId}>
@@ -144,7 +145,7 @@ export function FeelingInference({
               </div>
             </section>
 
-            <div className={styles.actions}>
+            <div className={styles.actions} data-material-controls="words">
               <button type="button" onClick={() => setEvidenceOpen(true)}>Why these?</button>
               <Link to="/alexithymia-support">Start a present-moment check-in</Link>
             </div>

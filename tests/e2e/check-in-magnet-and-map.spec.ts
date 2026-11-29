@@ -41,7 +41,7 @@ test('Check-In is an opt-in navigation magnet with persistent direct routing', a
 
   const checkIn = board.getByRole('link', { name: 'Feeling check-in' });
   await expect(checkIn).toHaveAttribute('href', '/alexithymia-support');
-  const doorwayPulse = page.locator('a[class*="doorLink"][href="/feelings"] span[class*="icon"]');
+  const doorwayPulse = page.getByRole('main').getByRole('link', { name: 'Feelings', exact: true }).locator('[data-shortcut-art] span[style]');
   const magnetPulse = checkIn.locator('span[class*="checkInPulse"]');
   await expect(doorwayPulse).toBeVisible();
   await expect(magnetPulse).toBeVisible();

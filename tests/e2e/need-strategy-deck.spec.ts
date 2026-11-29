@@ -25,6 +25,7 @@ test.describe('need strategy deck', () => {
     const secondTitle = await activeTitle.textContent();
     expect(secondTitle).toBeTruthy();
 
+    await activeCard.scrollIntoViewIfNeeded();
     const box = await activeCard.boundingBox();
     expect(box).not.toBeNull();
     if (!box) return;

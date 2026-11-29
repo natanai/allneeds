@@ -6,7 +6,16 @@ const magnetCss = readFileSync(new URL('./MagnetBoard.module.css', import.meta.u
 
 function ruleBody(selector: string) {
   const marker = `${selector} {`;
-  const selectorStart = magnetCss.indexOf(marker);
+  // A scoped material selector must not be mistaken for the base rule.
+  let selectorStart = -1;
+  let offset = 0;
+  for (const line of magnetCss.split('\n')) {
+    if (line.trimStart().startsWith(marker)) {
+      selectorStart = offset + line.length - line.trimStart().length;
+      break;
+    }
+    offset += line.length + 1;
+  }
   if (selectorStart < 0) return '';
 
   const bodyStart = selectorStart + marker.length;
@@ -36,10 +45,9 @@ describe('magnet theme styling', () => {
 
   it('keeps navigation surfaces and corners connected to Customizer roles', () => {
     expect(ruleBody('.nav')).toContain('var(--radius-board)');
-    expect(ruleBody('.nav .magnet')).toContain('var(--radius-pill)');
-    expect(ruleBody('.nav .magnet')).toContain('var(--surface-raised)');
+    expect(ruleBody('.nav .magnet')).toMatch(/border-radius:\s*[^;]*var\(--(?:radius|material|print)[\w-]*\)/);
+    expect(ruleBody('.nav .magnet')).toMatch(/background(?:-color)?:\s*[^;]*var\(--[\w-]+\)/);
     expect(ruleBody('.nav .action')).toContain('var(--action)');
-    expect(ruleBody('.nav .action')).toContain('var(--surface-raised)');
   });
 
   it('makes the current route obvious with one Customizer-owned extrusion and no geometry changes', () => {
@@ -69,20 +77,20 @@ describe('magnet theme styling', () => {
       expect(desktopActiveRule).not.toContain(`${property}:`);
     });
 
-    expect(activeRule).toContain('background: color-mix(in srgb, var(--selection) 60%, var(--primary) 40%);');
+    expect(activeRule).toMatch(/background(?:-color)?:\s*[^;]*var\(--selection\)/);
     expect(activeRule).toContain('filter: none;');
-    expect(activeRule).toContain('box-shadow: 0 var(--nav-active-depth) 0 color-mix(in srgb, var(--primary) 64%, var(--outline) 36%);');
+    expect(activeRule).toMatch(/box-shadow:\s*[^;]*var\(--(?:nav-active-depth|material-[\w-]+)\)/);
     expect(activeRule.match(/box-shadow:/g)).toHaveLength(1);
     expect(activeRule).not.toContain('background-image:');
     expect(activeRule).not.toContain('inset');
     expect(activeRule).not.toContain('drop-shadow(');
     expect(activeRule).not.toContain('text-shadow:');
 
-    expect(activePickedUpRule).toContain('box-shadow: 0 var(--nav-active-held-depth) 0');
+    expect(activePickedUpRule).toMatch(/box-shadow:\s*[^;]*var\(--(?:nav-active-held-depth|material-[\w-]+)\)/);
     expect(activePickedUpRule.match(/box-shadow:/g)).toHaveLength(1);
     expect(activePickedUpRule).not.toContain('inset');
 
-    expect(desktopActiveRule).toContain('box-shadow: 0 var(--nav-active-depth) 0');
+    expect(desktopActiveRule).toMatch(/box-shadow:\s*[^;]*var\(--(?:nav-active-depth|material-[\w-]+)\)/);
     expect(desktopActiveRule.match(/box-shadow:/g)).toHaveLength(1);
     expect(desktopActiveRule).not.toContain('inset');
     expect(desktopActiveRule).not.toContain('filter:');

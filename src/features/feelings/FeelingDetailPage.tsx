@@ -47,7 +47,7 @@ export function FeelingDetailPage() {
 
   return (
     <article className={styles.page}>
-      <header className={styles.header}>
+      <header className={styles.header} data-material-role="paper">
         <h1>Feeling: {feeling.title}</h1>
         <p>{feeling.summary}</p>
       </header>
@@ -72,7 +72,7 @@ export function FeelingDetailPage() {
       ) : null}
 
       {feeling.poem ? (
-        <section className={styles.poem} aria-labelledby={`poem-${feeling.slug}`}>
+        <section className={styles.poem} data-material-role="paper" aria-labelledby={`poem-${feeling.slug}`}>
           <h2 id={`poem-${feeling.slug}`} className={styles.sectionTitle}>Poem reflection</h2>
           <figure>
             <blockquote>{feeling.poem.quotation}</blockquote>

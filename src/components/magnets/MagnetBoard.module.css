@@ -611,3 +611,28 @@
 .homeObject:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 .home:not([data-ready='true']) .homeObject { visibility: hidden; }
 
+
+/* Physical surfaces can set their own printed ink. An independently
+ * pigmented magnet must not inherit board ink from its surroundings. */
+:global(html:not([data-theme-surfaces='panels'])) .board:not(.nav) {
+  --text: var(--palette-text);
+  --secondary: var(--palette-secondary);
+  --quiet-ink: var(--palette-quiet-ink);
+  --quiet-secondary: var(--palette-quiet-secondary);
+}
+:global(html:not([data-theme-surfaces='panels'])) .board:not(.nav) .magnet.action { color: var(--material-action-ink); }
+:global(html:not([data-theme-surfaces='panels'])) .board:not(.nav) .magnet.positive { color: var(--material-card-ink); }
+:global(html:not([data-theme-surfaces='panels'])) .board:not(.nav) .magnet.attention { color: var(--material-attention-ink); }
+:global(html:not([data-theme-surfaces='panels'])) .board:not(.nav) .magnet.selection { color: var(--selection-ink); }
+:global(html:not([data-theme-surfaces='panels'])) .board:not(.nav) .magnet.quiet { color: var(--sheet-ink); }
+:global(html:not([data-theme-surfaces='panels'])[data-theme-stock='paper']) .board:not(.nav) .magnet:is(.need,.feeling) { color: var(--stock-ink); }
+
+
+/* Strip paint comes after desktop paint. Keep the resting desktop nav face
+   crisp and preserve its current-route extrusion rather than filtering
+   the entire layer, including the lettering. Content words retain their
+   contact shadow on the measured transparent target. */
+@media (hover: hover) and (pointer: fine) {
+  :global(html:not([data-theme-surfaces='panels'])[data-theme-shape='strip']) .nav .magnet:not(.compound):not(.hasDetail):not(:has(> .badge)) { filter: none; }
+  :global(html:not([data-theme-surfaces='panels'])[data-theme-shape='strip']) .nav .magnet:not(.active):not(.compound):not(.hasDetail):not(:has(> .badge)) { box-shadow: none; }
+}

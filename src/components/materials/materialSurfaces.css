@@ -1,0 +1,127 @@
+/* All read-only strategy faces share this paint, including the preserved
+ * panel recipes. The editor has its own layout but shares physical stock. */
+:where([data-strategy-card]) {
+  border: var(--border-strong) solid var(--outline);
+  border-radius: var(--radius-3xl);
+  background: var(--positive);
+  box-shadow: var(--shadow-small);
+}
+/* Shared physical paint, independent of preset names. Feature styles own layout. */
+html:is([data-theme-surfaces='mounted'],[data-theme-surfaces='lifted'],[data-theme-surfaces='adaptive']) {
+  --material-edge-ink: color-mix(in srgb, var(--outline) 24%, transparent);
+}
+html:not([data-theme-surfaces='panels']) :is([data-material-role='paper'],[data-material-role='paper-heading'],[data-material-role='journal-paper']) {
+  --text: var(--material-paper-ink);
+  --secondary: var(--material-paper-secondary);
+  --rule: color-mix(in srgb, var(--material-paper-ink) 25%, transparent);
+  color: var(--material-paper-ink);
+  background: var(--surface-raised);
+  background-image: var(--paper-grain);
+  border: var(--material-sheet-edge) solid var(--material-edge-ink);
+  border-radius: var(--material-sheet-radius);
+  box-shadow: var(--material-sheet-shadow);
+}
+html:not([data-theme-surfaces='panels']) [data-material-role='paper-heading'] { padding: clamp(.65rem, 2.4vw, 1rem); }
+/* A printed sheet has parts, not a stack of independently framed panels.
+   The preserved composition keeps its historical grid children. */
+html[data-theme-surfaces='panels'] [data-material-group='sheet'] { display: contents; }
+html:not([data-theme-surfaces='panels']) [data-material-group='sheet'] {
+  min-width: 0; display: grid;
+  gap: var(--material-object-gap); padding: clamp(.8rem, 3vw, 1.5rem);
+}
+html:not([data-theme-surfaces='panels']) [data-material-group='sheet'] > [data-material-part],
+html:not([data-theme-surfaces='panels']) [data-material-role='sheet-body'] {
+  margin: 0; background: transparent; border: 0; border-radius: 0; box-shadow: none;
+}
+html:not([data-theme-surfaces='panels']) [data-material-group='sheet'] > [data-material-part] { padding: 0; }
+html:not([data-theme-surfaces='panels']) [data-material-group='sheet'] > [data-material-part='heading']:has(+ [data-material-part='body']) {
+  border-block-end: var(--material-sheet-edge) solid var(--rule);
+  padding-block-end: var(--material-object-gap);
+}
+html:not([data-theme-surfaces='panels']) [data-material-role='writing-field'] {
+  background: transparent; border: var(--material-sheet-edge) solid var(--rule);
+  border-radius: var(--material-sheet-radius); box-shadow: none;
+}
+html:not([data-theme-surfaces='panels']) [data-material-role='journal-paper'] { border: 0; box-shadow: none; }
+html:not([data-theme-surfaces='panels']) [data-material-role='collection'] {
+  background: transparent; border: 0; box-shadow: none; padding: 0;
+  gap: var(--material-object-gap);
+}
+html:not([data-theme-surfaces='panels']) [data-material-role='printed-section'] {
+  background: transparent; border: 0; border-block-start: var(--material-sheet-edge) solid var(--material-edge-ink); border-radius: 0; box-shadow: none;
+}
+html:not([data-theme-surfaces='panels']) [data-material-role='cardstock'] {
+  --text: var(--material-card-ink); --secondary: var(--material-card-secondary);
+  --rule: color-mix(in srgb, var(--material-card-ink) 25%, transparent);
+  color: var(--material-card-ink); background: var(--positive); background-image: var(--paper-grain);
+  border: var(--material-sheet-edge) solid var(--material-edge-ink); border-radius: var(--material-card-radius); box-shadow: var(--material-card-shadow);
+}
+html:not([data-theme-surfaces='panels']) [data-material-role='cardstock'] h3 { border-block-end: var(--material-sheet-edge) solid var(--material-edge-ink); padding-block-end: .35rem; }
+html:not([data-theme-surfaces='panels']) [data-material-role='writing-line']:not(:has(select,button)) {
+  background: transparent; border: 0; border-block-end: var(--material-sheet-edge) solid var(--material-edge-ink); border-radius: 0; box-shadow: none;
+}
+html:not([data-theme-surfaces='panels']) [data-material-role='writing-surface'] { background: transparent; border-radius: 0; box-shadow: none; }
+html:not([data-theme-surfaces='panels']) :is([data-material-role='word'],[data-material-controls='words'] > :is(button,a),[data-material-actions='words'] :is(button,a)) {
+  --material-control-ink: var(--nav-stock-ink);
+  --text: var(--material-control-ink); --secondary: var(--material-control-ink);
+  min-height: var(--control-min); background: var(--nav-stock); color: var(--material-control-ink); border: var(--material-sheet-edge) solid var(--material-edge-ink);
+  border-radius: var(--material-sheet-radius); box-shadow: var(--material-word-shadow); font-family: var(--font-nav-magnet); font-weight: var(--nav-magnet-weight);
+  text-transform: var(--nav-magnet-case); transform: none;
+}
+html:not([data-theme-surfaces='panels']) :is([data-material-role='word'],[data-material-controls='words'] > :is(button,a),[data-material-actions='words'] :is(button,a)):is([aria-pressed='true'],[aria-selected='true'],[aria-checked='true']) {
+  --material-control-ink: var(--selection-ink);
+  background: var(--selection); color: var(--material-control-ink);
+  outline: 1px solid currentColor; outline-offset: -3px;
+}
+/* Semantic save destinations and selected states are not decorative colors. */
+html:not([data-theme-surfaces='panels']) [data-save-target='device']:not([aria-pressed='true']) {
+  --material-control-ink: var(--material-action-ink); background: var(--action); color: var(--material-control-ink);
+}
+html:not([data-theme-surfaces='panels']) [data-save-target][aria-pressed='true'] {
+  --material-control-ink: var(--material-card-ink); background: var(--positive); color: var(--material-control-ink);
+}
+html:not([data-theme-surfaces='panels']) [data-material-controls='words'] > button[data-filter='missing'][aria-pressed='true'] {
+  --material-control-ink: var(--material-action-ink); background: var(--action); color: var(--material-control-ink);
+}
+html:not([data-theme-surfaces='panels']) [data-material-controls='words'] > button[data-filter='covered'][aria-pressed='true'] {
+  --material-control-ink: var(--material-card-ink); background: var(--positive); color: var(--material-control-ink);
+}
+html:not([data-theme-surfaces='panels']) [data-material-role='status'] {
+  --text: var(--material-paper-ink); --secondary: var(--material-paper-secondary);
+  background: var(--surface-raised); color: var(--material-paper-ink);
+}
+html:not([data-theme-surfaces='panels']) [data-material-role='status'][data-status='success'] { --material-control-ink: var(--material-card-ink); background: var(--positive); color: var(--material-control-ink); }
+html:not([data-theme-surfaces='panels']) [data-material-role='status'][data-status='warning'] { background: var(--attention); color: var(--material-attention-ink); }
+html:not([data-theme-surfaces='panels']) [data-material-role='status'][data-status='error'] { --material-control-ink: var(--material-action-ink); background: var(--action); color: var(--material-control-ink); }
+html:not([data-theme-surfaces='panels']) :is([data-material-role='key'],[data-material-controls='keys'] > button) {
+  min-height: var(--control-min); border: var(--material-sheet-edge) solid var(--material-edge-ink); border-radius: var(--material-key-radius);
+  background: var(--shortcut-key); color: var(--shortcut-key-foreground); box-shadow: var(--material-key-shadow); transform: none;
+  transition: transform var(--shortcut-motion) ease-out, box-shadow var(--shortcut-motion) linear;
+}
+html:not([data-theme-surfaces='panels']) :is([data-material-role='key'],[data-material-controls='keys'] > button):active:not(:disabled) { transform: translateY(var(--shortcut-travel)); box-shadow: var(--material-recess-shadow); }
+html:not([data-theme-surfaces='panels']) [data-material-role='instrument'] {
+  border: var(--material-sheet-edge) solid var(--material-edge-ink); border-radius: var(--material-card-radius); background: var(--shortcut-observations);
+  background-image: linear-gradient(165deg, color-mix(in srgb, white var(--shortcut-sheen), transparent), transparent 24%);
+  --text: var(--material-instrument-ink); --secondary: var(--material-instrument-secondary);
+  color: var(--material-instrument-ink);
+  box-shadow: inset 0 var(--shortcut-edge) var(--shortcut-edge) color-mix(in srgb, white var(--shortcut-edge-light), transparent), inset 0 calc(var(--shortcut-edge) * -1) var(--shortcut-edge) color-mix(in srgb, black var(--shortcut-edge-dark), transparent), var(--material-card-shadow);
+}
+html:not([data-theme-surfaces='panels']) [data-material-role='field'] {
+  --text: var(--material-field-ink); --secondary: var(--material-field-ink);
+  background: var(--shortcut-insert); color: var(--material-field-ink); border: var(--material-sheet-edge) solid var(--material-edge-ink); border-radius: var(--material-sheet-radius); box-shadow: var(--material-recess-shadow);
+}
+html:not([data-theme-surfaces='panels']) [data-material-role='field']::placeholder,
+html:not([data-theme-surfaces='panels']) [data-material-role='field'] input::placeholder { color: var(--material-field-ink); opacity: 1; }
+html:not([data-theme-surfaces='panels']) [data-material-role='readout'] {
+  --text: var(--eink-foreground); --secondary: var(--eink-secondary); color: var(--eink-foreground); background: var(--eink-surface);
+  border: var(--material-sheet-edge) solid var(--material-edge-ink); border-radius: var(--material-sheet-radius); box-shadow: var(--material-recess-shadow);
+}
+html:not([data-theme-surfaces='panels']) [data-material-role]:focus-visible,html:not([data-theme-surfaces='panels']) [data-material-controls] > :is(button,a):focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-theme-surfaces='panels']) :is([data-material-role='key'],[data-material-controls='keys'] > button):active { transform: none; }
+}
+
+/* Native disclosure and disabled cues are independent of palette selection. */
+html:not([data-theme-surfaces='panels']) [data-material-role='word'][aria-expanded='true'] { outline: 1px solid currentColor; outline-offset: -3px; }
+html:not([data-theme-surfaces='panels']) :is([data-material-role='word'],[data-material-role='key'],[data-material-controls='words'] > :is(button,a),[data-material-actions='words'] :is(button,a)):disabled { opacity: .5; cursor: default; }
+html:not([data-theme-surfaces='panels']) [data-material-actions='words'] :is(button,a):focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }

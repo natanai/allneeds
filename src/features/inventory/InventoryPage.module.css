@@ -54,8 +54,7 @@
 .search input { width: 100%; min-width: 0; min-height: var(--control-min); border: 0; outline: 0; background: transparent; color: var(--text); font: inherit; }
 .savedList { display: grid; gap: var(--space-2); }
 .empty { margin: 0; padding: 1rem; border: 1.5px dashed color-mix(in srgb, var(--outline) 40%, transparent); border-radius: var(--radius-lg); background: color-mix(in srgb, var(--surface-raised) 72%, transparent); color: var(--secondary); }
-.savedCard { position: relative; padding: .8rem; display: grid; gap: var(--space-2); border: var(--border-strong) solid var(--outline); border-radius: var(--radius-3xl); background: var(--positive); box-shadow: var(--shadow-small); }
-.savedCard[data-editing='true'] { background: var(--positive); }
+.savedCard { position: relative; padding: .8rem; display: grid; gap: var(--space-2); }
 .savedCard h3, .savedCard p { margin: 0; }
 .savedCard p { color: var(--secondary); }
 .cardHeading { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: var(--space-2); }

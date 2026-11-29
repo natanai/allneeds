@@ -68,6 +68,7 @@ export function AdvancedAppearance({ options, values, savedNames, onChange, onSa
   const existing = savedNames.some(saved => saved.toLowerCase() === name.trim().toLowerCase());
 
   function control(key: AppearanceKey) {
+    if (key === 'depth' && options.surfaces !== 'panels') return null;
     if (isRange(key)) {
       const [label, min, max, , step] = appearanceRanges[key];
       const value = rangeText(key, options[key]);
@@ -120,6 +121,12 @@ export function AdvancedAppearance({ options, values, savedNames, onChange, onSa
       <summary>Advanced</summary>
       <TargetPicker label="Edit appearance" targets={sections} value={section} onChange={setSection} />
       {section === 'Board' && <div className={styles.materialSample} data-enamel-surface="board" role="img" aria-label="Board finish preview"><span aria-hidden="true">needs</span></div>}
+      {section === 'Materials' && options.surfaces === 'panels' && <p className={styles.optionRow}>Shared page materials are available in Layout. Home instrument settings remain editable here.</p>}
+      {section === 'Materials' && options.surfaces !== 'panels' && <div className={`${styles.materialSample} ${styles.materialOverview}`} data-enamel-surface="board" aria-label="Shared material preview">
+        <div data-material-role="paper">Reading paper <span data-material-role="word" aria-hidden="true">details</span></div>
+        <div data-material-role="cardstock">Strategy card</div>
+        <div data-material-role="instrument"><div data-material-role="readout">1 of 7</div><button type="button" data-material-role="key" aria-label="Preview key">START</button></div>
+      </div>}
       {section === 'Doorways' ? <>
         <div className={styles.shortcutSample}>
           {shortcutDestinations.map(destination => options.doorcomposition === 'preserved'

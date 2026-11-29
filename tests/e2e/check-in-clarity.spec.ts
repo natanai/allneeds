@@ -517,7 +517,8 @@ test('read aloud toggles to Stop, ignores old completions, and stops on edits or
   const beforeExit = (await trace()).cancellations;
   await page.getByRole('button', { name: 'Close check-in', exact: true }).click();
   await expect(page).toHaveURL(/\/feelings$/);
-  expect((await trace()).cancellations).toBe(beforeExit + 1);
+  // Route location can update before React commits the departing component cleanup.
+  await expect.poll(async () => (await trace()).cancellations).toBe(beforeExit + 1);
 });
 
 test('an older tab cannot overwrite edits or a new check-in from another tab', async ({ page }) => {

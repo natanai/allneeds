@@ -85,7 +85,7 @@ export function BodyClueSheet({
       <p className={styles.sheetIntro}>Move the slider for any sensation you notice. Leave the others at zero. All areas are optional.</p>
       <label className={styles.areaChooser}>
         <span>Show body sensations in</span>
-        <select aria-label="Body area" value={areaFilter} onChange={(event) => {
+        <select data-material-role="field" aria-label="Body area" value={areaFilter} onChange={(event) => {
           const next = event.currentTarget.value;
           setAreaFilter(next);
           if (next !== 'all') onRegionChange(next);
@@ -98,7 +98,7 @@ export function BodyClueSheet({
         <span aria-live="polite">{selectedCount} {selectedCount === 1 ? 'cue' : 'cues'} selected</span>
       </div>
       <div className={styles.bodySheetLayout}>
-        <div className={styles.bodyAreaContent}>
+        <div className={styles.bodyAreaContent} data-material-role="instrument">
           {displayedRegions.map((area) => <section key={area.id} className={styles.bodyRegionSheet} aria-labelledby={`alex-region-${area.id}`}>
             <header><h3 id={`alex-region-${area.id}`}>{area.label}</h3><p>{area.prompt}</p></header>
             <div className={styles.bodyOptions}>{area.options.map((option) => {
@@ -239,7 +239,7 @@ export function FeelingShapeSheet({
             <h3 id="alex-shape-core-title">General feeling</h3>
             <span>One point supplies both ratings for comparison.</span>
           </header>
-          <div className={styles.shapeMap}>
+          <div className={styles.shapeMap} data-material-role="readout">
             <ValenceArousalField
               mood={shapeToJournalMood(shape, overallMood)}
               onChange={onOverallChange}
@@ -252,7 +252,7 @@ export function FeelingShapeSheet({
             <h3 id="alex-shape-context-title">How the situation felt</h3>
             <span>These ratings can make the comparison more specific.</span>
           </header>
-          <div className={styles.shapeScales}>
+          <div className={styles.shapeScales} data-material-role="instrument">
             {shapeControls.map((control) => (
               <ShapeScale
                 key={control.dimension}
@@ -359,7 +359,7 @@ export function CandidateSheet({
               />
             </section>
           ) : null}
-          {!previewOnly ? <div className={styles.decisionButtons} role="group" aria-label={`Does ${term.label} fit?`}>
+          {!previewOnly ? <div className={styles.decisionButtons} data-material-controls="words" role="group" aria-label={`Does ${term.label} fit?`}>
             {term.role !== 'feeling' ? <button type="button" aria-pressed={decision === 'fits'} onClick={() => decideAndClose('fits')}><span className={styles.choiceCheck} aria-hidden="true">✓</span>Fits</button> : null}
             <button type="button" aria-pressed={decision === 'maybe'} onClick={() => decideAndClose('maybe')}><span className={styles.choiceCheck} aria-hidden="true">✓</span>Maybe</button>
             <button type="button" aria-pressed={decision === 'not-this-time'} onClick={() => decideAndClose('not-this-time')}><span className={styles.choiceCheck} aria-hidden="true">✓</span>Not this time</button>

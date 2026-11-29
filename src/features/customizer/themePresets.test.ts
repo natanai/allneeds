@@ -214,3 +214,45 @@ it('keeps every non-default preset in the preserved composition, independent of 
     expect(readAppearanceOptions(beforeComposition).doorcomposition).toBe(preset.options.doorcomposition);
   }
 });
+
+it('uses one material recipe across housing, sheets, cards, keys and recesses', () => {
+  const physical = { ...paperPreset, options: { ...paperPreset.options, doorshadow: 75, doorthick: 4, doorscreenrelief: 60 } };
+  const tokens = themeCssValues(physical);
+  const flat = themeCssValues({ ...physical, options: { ...physical.options, doorshadow: 0, doorscreenrelief: 0 } });
+  for (const key of ['--material-sheet-shadow','--material-card-shadow','--material-word-shadow','--material-key-shadow','--material-recess-shadow']) {
+    expect(tokens[key]).not.toBe('none');
+    expect(flat[key]).toBe('none');
+  }
+  expect(tokens['--shortcut-contact']).not.toBe(flat['--shortcut-contact']);
+  expect(tokens['--shadow-small']).toBe(tokens['--material-word-shadow']);
+  expect(flat['--strip-shadow']).toBe('none');
+  expect(flat['--nav-active-depth']).toBe('0px');
+  expect(flat['--shadow-tactile-hover']).toBe('none');
+  expect(appearanceAttributes(physical.options)['data-theme-surfaces']).toBe('adaptive');
+  for (const preset of themePresets.filter(preset => preset.name !== 'Default')) expect(appearanceAttributes(preset.options)['data-theme-surfaces']).toBe('panels');
+});
+
+it('retains palette ink independently from a contrasting physical board and resolves status colors', () => {
+  const values = { ...defaultTheme, primary: '#000000', quiet: '#EEEEEE', text: '#222222', action: '#222222', positive: '#111111', attention: '#333333' };
+  const css = themeCssValues({ ...paperPreset, values });
+  expect(css['--palette-text']).toBe('#222222');
+  expect(css['--board-foreground']).toBe('#FFFFFF');
+  for (const [fill, ink] of [['--action','--material-action-ink'],['--positive','--material-card-ink'],['--attention','--material-attention-ink']]) {
+    expect(contrast(css[fill!]!, css[ink!]!)).toBeGreaterThanOrEqual(4.5);
+  }
+});
+
+it('uses the same editable display pigment on the physical home, fields and history, while retaining original display recipes', () => {
+  for (const insert of ['#20252B', '#F0E9D8'] as const) {
+    const css = themeCssValues({ ...paperPreset, options: { ...paperPreset.options, doorinsert: insert } });
+    expect(css['--eink-surface']).toBe(css['--shortcut-insert']);
+    expect(css['--eink-surface']).toBe(insert);
+    expect(contrast(insert, css['--eink-foreground']!)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(insert, css['--material-field-ink']!)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(insert, css['--eink-secondary']!)).toBeGreaterThanOrEqual(4.5);
+  }
+  const classic = themePresets.find(preset => preset.name === 'Classic')!;
+  const original = themeCssValues(classic);
+  const edited = themeCssValues({ ...classic, options: { ...classic.options, doorinsert: '#20252B' } });
+  expect(edited['--eink-surface']).toBe(original['--eink-surface']);
+});

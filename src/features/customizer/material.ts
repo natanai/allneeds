@@ -94,3 +94,26 @@ export function shortcutMaterialProperties(s: AppearanceOptions): Record<string,
     '--shortcut-travel': `${s.doorpress}px`, '--shortcut-motion': `${s.doormotion}ms`,
   };
 }
+
+/** Interpret the same editable material properties at each object's scale.
+ * Persisted door-prefixed keys are retained for profile compatibility. */
+export function sharedMaterialProperties(s: AppearanceOptions, roundness: number): Record<string, string> {
+  const scale = Math.max(0, Math.min(2, roundness / 100));
+  const shadow = s.doorshadow / 100;
+  const contact = (thickness: number, alpha: number) => shadow
+    ? `0 ${thickness * s.doorthick}px ${thickness * s.doorsoft}px rgb(0 0 0 / ${shadow * alpha})` : 'none';
+  return {
+    '--material-sheet-radius': `${scale * 6}px`,
+    '--material-card-radius': `${scale * 12}px`,
+    '--material-key-radius': `${scale * 14}px`,
+    '--material-sheet-edge': `${s.edges * .55}px`,
+    '--material-sheet-shadow': contact(.65, .5),
+    '--material-card-shadow': contact(1, .55),
+    '--material-word-shadow': contact(.55, .55),
+    '--material-key-shadow': shadow ? `0 ${s.doorkeydepth}px ${s.doorsoft * .4}px rgb(0 0 0 / ${shadow * .6})` : 'none',
+    '--material-recess-shadow': s.doorscreenrelief ? `inset 0 ${s.doorscreenrelief * .06}px ${s.doorscreenrelief * .08}px rgb(0 0 0 / ${s.doorscreenrelief * .006})` : 'none',
+    '--material-object-gap': `${Math.max(4, s.doorgap)}px`,
+    '--material-stack-offset': `${Math.max(2, s.doorthick * 6)}px`,
+    '--material-stack-angle': `${s.doorrelief * .025}deg`,
+  };
+}

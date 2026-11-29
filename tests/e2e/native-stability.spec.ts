@@ -170,6 +170,7 @@ test('Journal History keeps long entries compact and puts feeling ratings first'
 
   await page.goto('/inventory/journal');
   await page.getByLabel('Period', { exact: true }).selectOption('all');
+  await page.getByRole('button', { name: 'History settings', exact: true }).click();
   await page.getByText('Journal entries', { exact: true }).click();
   await expect(page.getByText('Relieved 7/10 · Tender 4/10', { exact: true })).toBeVisible();
   const notePreview = page.getByText(fullReflection, { exact: true });

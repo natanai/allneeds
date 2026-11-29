@@ -30,33 +30,33 @@ export function StrategyForm({
   };
 
   return (
-    <form id={id} className={styles.form} onSubmit={onSubmit}>
+    <form id={id} className={styles.form} data-material-role="cardstock" onSubmit={onSubmit}>
       <label className={styles.formField}>
         <span>Strategy name</span>
-        <span className={styles.inputCard}>
+        <span className={styles.inputCard} data-material-role="writing-line">
           <input id={titleInputId} name="title" type="text" value={draft.title} onChange={(event) => update('title', event.target.value)} required />
         </span>
       </label>
       <label className={styles.formField}>
         <span>How do you put it into practice?</span>
-        <span className={styles.inputCard}>
+        <span className={styles.inputCard} data-material-role="writing-line">
           <textarea name="description" rows={4} value={draft.description} onChange={(event) => update('description', event.target.value)} required />
         </span>
       </label>
       <div className={`${styles.formField} ${styles.needsFormField}`}>
         <span id={needsLabelId}>Needs</span>
-        <span className={styles.inputCard}>
+        <span className={styles.inputCard} data-material-role="writing-line">
           <NeedCatalogPicker labelId={needsLabelId} selectedNeeds={draft.selectedNeeds} onChange={(value) => update('selectedNeeds', value)} />
         </span>
       </div>
       <div className={styles.formRow}>
         <label className={styles.formField}>
           <span>First name (optional)</span>
-          <span className={styles.inputCard}><input name="name" type="text" value={draft.firstName} onChange={(event) => update('firstName', event.target.value)} /></span>
+          <span className={styles.inputCard} data-material-role="writing-line"><input name="name" type="text" value={draft.firstName} onChange={(event) => update('firstName', event.target.value)} /></span>
         </label>
         <label className={styles.formField}>
           <span>Location (optional)</span>
-          <span className={styles.inputCard}><input name="location" type="text" value={draft.location} onChange={(event) => update('location', event.target.value)} /></span>
+          <span className={styles.inputCard} data-material-role="writing-line"><input name="location" type="text" value={draft.location} onChange={(event) => update('location', event.target.value)} /></span>
         </label>
       </div>
       <StrategySharingFields signedIn={signedIn} />

@@ -177,7 +177,7 @@ export function BodyCuesPage() {
           </div>
         </section>
 
-        <section className={styles.sliderPanel} aria-labelledby="body-cues-heading">
+        <section className={styles.sliderPanel} data-material-role="instrument" aria-labelledby="body-cues-heading">
           <header className={styles.sliderHeader}>
             <h2 id="body-cues-heading">Cue intensity</h2>
             <p className={styles.instructions}>Move a slider above zero when you notice a sensation. Leave other sensations at zero.</p>

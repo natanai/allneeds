@@ -130,6 +130,8 @@
 :where(
   [data-theme-enamel='on'] [data-enamel-surface='board'],
   [data-theme-enamel='on'][data-theme-mount='board'] [data-enamel-surface='home'],
+  [data-theme-enamel='on'][data-theme-surfaces='mounted'] [data-enamel-surface='page'],
+  [data-theme-enamel='on'][data-theme-surfaces='adaptive'] [data-enamel-surface='page']:is([data-page-surface='objects'],[data-page-surface='cards']),
   [data-theme-enamel='on'][data-theme-menu='print'][data-theme-caption='off'] header[data-window-caption],
   [data-theme-enamel='on'][data-theme-layout='ruled'] [data-enamel-surface='ruled']
 ) {

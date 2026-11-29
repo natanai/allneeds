@@ -1,5 +1,5 @@
-import { appearanceAttributes, classicOptions, paperOptions, oldPaperOptions, sameAppearance, readAppearanceOptions, previousPaperOptions, previousRefrigeratorOptions, type AppearanceOptions, type ColorKey } from './appearanceOptions';
-import { bevelProperties, boardLayers, shadowProperties, shortcutMaterialProperties } from './material';
+import { appearanceAttributes, classicOptions, paperOptions, oldPaperOptions, previousMoldedOptions, sameAppearance, readAppearanceOptions, previousPaperOptions, previousRefrigeratorOptions, type AppearanceOptions, type ColorKey } from './appearanceOptions';
+import { bevelProperties, boardLayers, shadowProperties, shortcutMaterialProperties, sharedMaterialProperties } from './material';
 import { builtInPresetNames, classicTheme, defaultTheme, paperPreset, refreshedPreset, type SavedThemePreset, type ThemeValues } from './themePresets';
 export { builtInPresetNames, classicTheme, defaultTheme, paperPreset, type SavedThemePreset, type ThemeValues } from './themePresets';
 import { normalizeHex } from './colorDrag';
@@ -199,7 +199,11 @@ export function readTheme(
     && sameAppearance(options, oldPaperOptions) && Object.keys(defaultTheme).every(key =>
       values[key as keyof ThemeValues] === defaultTheme[key as keyof ThemeValues])
     && !!parsed.options && !Object.hasOwn(parsed.options as object, 'doorrelief');
-  const refreshed = untouchedFormerDefault ? paperPreset : oldFormat ? refreshedPreset(preset, values, roundness, options) : undefined;
+  const untouchedMoldedDefault = preset === 'Default' && roundness === paperPreset.roundness
+    && sameAppearance(options, previousMoldedOptions) && Object.keys(defaultTheme).every(key =>
+      values[key as keyof ThemeValues] === defaultTheme[key as keyof ThemeValues])
+    && !legacy && !Object.hasOwn(parsed.options as object, 'surfaces');
+  const refreshed = untouchedFormerDefault || untouchedMoldedDefault ? paperPreset : oldFormat ? refreshedPreset(preset, values, roundness, options) : undefined;
   return {
     values: refreshed ? { ...refreshed.values } : values, roundness, preset,
     updatedAt: updatedAt(parsed),
@@ -277,6 +281,10 @@ export function themeCssValues(theme: ThemePresentation) {
   (Object.keys(themeVariables) as Array<keyof ThemeValues>).forEach((key) => {
     css[themeVariables[key]] = normalizeHex(theme.values[key]) ?? defaultTheme[key];
   });
+  // A local reading surface can have a different ink from a pigment on
+  // that surface. Keep stable palette ink for independently colored objects.
+  css['--palette-text'] = css['--text']!;
+  css['--palette-secondary'] = css['--secondary']!;
   const settings = theme.options ?? classicOptions;
   const quiet = css['--quiet']!;
   const sheetTint = settings.paperTone;
@@ -292,7 +300,11 @@ export function themeCssValues(theme: ThemePresentation) {
   css['--caption-ink'] = contrastForeground(caption);
   css['--field-color'] = field;
   css['--field-ink'] = contrastForeground(field, css['--text']);
-  const displaySurface = mixColor(mixColor(field, quiet, .72), css['--text']!, .06);
+  // Physical devices and readouts have one editable display pigment.
+  // Original panel recipes retain their historic derived display stock.
+  const displaySurface = settings.surfaces === 'panels'
+    ? mixColor(mixColor(field, quiet, .72), css['--text']!, .06)
+    : surfaceColor('doorinsert', settings, theme.values);
   css['--eink-surface'] = displaySurface;
   css['--eink-foreground'] = contrastForeground(displaySurface, css['--text']);
   css['--eink-secondary'] = contrastForeground(displaySurface, mixColor(displaySurface, css['--eink-foreground']!, .82));
@@ -332,11 +344,16 @@ export function themeCssValues(theme: ThemePresentation) {
   css['--feeling-art-opacity'] = String(settings.feelingInk / 100);
   css['--need-art-strength'] = String(settings.needInk / 100);
   css['--feature-role-share'] = `${settings.accent}%`;
-  Object.assign(css, shortcutMaterialProperties(settings));
+  Object.assign(css, shortcutMaterialProperties(settings), sharedMaterialProperties(settings, theme.roundness));
   const shortcutInsert = surfaceColor('doorinsert', settings, theme.values);
   const shortcutKey = surfaceColor('doorbutton', settings, theme.values);
   const shortcutLabel = surfaceColor('doorlabel', settings, theme.values);
   const mark = surfaceColor('doormark', settings, theme.values);
+  css['--material-paper-ink'] = contrastForeground(sheetColor, css['--text']);
+  css['--material-paper-secondary'] = contrastForeground(sheetColor, css['--secondary']);
+  css['--material-card-ink'] = contrastForeground(css['--positive']!, css['--text']);
+  css['--material-card-secondary'] = contrastForeground(css['--positive']!, css['--secondary']);
+  css['--material-field-ink'] = contrastForeground(shortcutInsert, css['--text']);
   css['--shortcut-insert'] = shortcutInsert;
   css['--shortcut-key'] = shortcutKey;
   css['--shortcut-key-foreground'] = contrastForeground(shortcutKey, surfaceColor('doorbuttonink', settings, theme.values));
@@ -347,6 +364,10 @@ export function themeCssValues(theme: ThemePresentation) {
     const face = surfaceColor(key, settings, theme.values);
     const artworkSurface = settings.doorscreen === 'on' ? shortcutInsert : face;
     const preferred = settings.doormark === 'auto' ? mixColor(contrastForeground(artworkSurface, mark), face, settings.accent / 200) : mark;
+    if (tone === 'observations') {
+      css['--material-instrument-ink'] = contrastForeground(face, css['--text']);
+      css['--material-instrument-secondary'] = contrastForeground(face, css['--secondary']);
+    }
     css[`--shortcut-${tone}`] = face;
     css[`--shortcut-${tone}-foreground`] = contrastForeground(artworkSurface, preferred);
   }
@@ -357,7 +378,18 @@ export function themeCssValues(theme: ThemePresentation) {
   css['--nav-magnet-spacing'] = `${settings.track / 100}em`;
   for (const token of ['--border-strong', '--board-border-width', '--magnet-border-width', '--sheet-border-compact']) css[token] = `${settings.edges}px`;
   css['--sheet-border-wide'] = `${1 + (settings.edges - 1) * 1.5}px`;
-  Object.assign(css, shadowProperties(settings.depth));
+  Object.assign(css, shadowProperties(settings.surfaces === 'panels' ? settings.depth : settings.doorshadow));
+  if (settings.surfaces !== 'panels') {
+    // Every ordinary magnet, sheet and control that already consumes the
+    // shared shadow tokens participates in the same material-depth slider.
+    css['--shadow-small'] = css['--material-word-shadow']!;
+    css['--shadow-medium'] = css['--material-card-shadow']!;
+    css['--shadow-tactile'] = css['--material-card-shadow']!;
+    css['--shadow-tactile-hover'] = css['--material-card-shadow']!;
+    if (!settings.doorshadow) for (const key of ['--nav-shadow-depth', '--nav-active-depth', '--nav-active-hover-depth', '--nav-active-held-depth']) css[key] = '0px';
+    css['--sheet-shadow'] = css['--material-sheet-shadow']!;
+    css['--strip-shadow'] = settings.doorshadow ? `drop-shadow(${css['--material-word-shadow']})` : 'none';
+  }
   if (settings.grain < 0) {
     const line = `color-mix(in srgb, var(--outline) ${-settings.grain * .13}%, transparent)`;
     css['--paper-grain'] = `repeating-linear-gradient(0deg, transparent 0 15px, ${line} 15px 16px), repeating-linear-gradient(90deg, transparent 0 15px, ${line} 15px 16px)`;
@@ -379,6 +411,10 @@ export function themeCssValues(theme: ThemePresentation) {
   css['--stock-ink'] = contrastForeground(css['--stock-color']!, css['--text']);
   css['--quiet-ink'] = contrastForeground(css['--quiet']!, css['--text']);
   css['--quiet-secondary'] = contrastForeground(css['--quiet']!, css['--secondary']);
+  css['--palette-quiet-ink'] = css['--quiet-ink']!;
+  css['--palette-quiet-secondary'] = css['--quiet-secondary']!;
+  css['--material-attention-ink'] = contrastForeground(css['--attention']!, css['--text']);
+  css['--material-action-ink'] = contrastForeground(css['--action']!, css['--text']);
   css['--corner-scale'] = String(clampRoundness(theme.roundness) / 100);
   css['--shadow'] = `color-mix(in srgb, ${css['--outline']} 55%, transparent)`;
   css['--btn-bg'] = css['--action']!;

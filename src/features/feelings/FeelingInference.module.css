@@ -115,3 +115,10 @@
   .actions a { min-height: var(--control-min); padding: .35rem .7rem; font-size: var(--text-xs); }
   .popoverBody { padding: .8rem 1rem max(1rem, env(safe-area-inset-bottom)); }
 }
+
+/* Word-action stock is already the whole face. Its secondary line must
+   not introduce another pill or borrow the surrounding board's ink. */
+:global(html:not([data-theme-surfaces='panels'])) .toggle[data-material-role='word'] .badge {
+  background: transparent; border-radius: 0; padding: 0; color: inherit;
+}
+:global(html:not([data-theme-surfaces='panels'])) .toggle[data-material-role='word'] .toggleLabel { color: inherit; }

@@ -308,3 +308,53 @@
 /* The modular home owns the entire inner panel; printing retains the original
    reading insets, while the kinetic objects can travel to every edge. */
 .main:has([data-home-magnetic-panel]) { padding: 0; }
+
+:global(html[data-theme-surfaces='mounted']) .main:not(.homeMain),
+:global(html[data-theme-surfaces='adaptive']) .main:is([data-page-surface='objects'],[data-page-surface='cards']) {
+  background: var(--board-background);
+  color: var(--board-foreground);
+  border: var(--board-border-width) solid var(--board-outline);
+  box-shadow: var(--board-edge);
+  --text: var(--board-foreground);
+  --secondary: var(--board-foreground);
+  --rule: color-mix(in srgb, var(--board-foreground) 25%, transparent);
+}
+:global(html[data-theme-surfaces='lifted']) .main:not(.homeMain),
+:global(html[data-theme-surfaces='adaptive']) .main[data-page-surface='reading'] {
+  background: var(--surface-raised);
+  background-image: var(--paper-grain);
+  color: var(--material-paper-ink);
+  border: var(--material-sheet-edge) solid var(--material-edge-ink);
+  border-radius: var(--material-sheet-radius);
+  box-shadow: var(--material-sheet-shadow);
+  --text: var(--material-paper-ink);
+  --secondary: var(--material-paper-secondary);
+}
+/* Related and catalog magnets share the surrounding surface. The magnet
+   engine still owns measurement, packing and all physical interaction. */
+:global(html[data-theme-surfaces='mounted']) .main[data-page-surface='objects'] :global([data-enamel-surface='board']),
+:global(html[data-theme-surfaces='adaptive']) .main[data-page-surface='objects'] :global([data-enamel-surface='board']) {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+:global(html[data-theme-surfaces='mounted']) .main[data-page-surface='objects'] :global([data-enamel-surface='board'])::before,
+:global(html[data-theme-surfaces='adaptive']) .main[data-page-surface='objects'] :global([data-enamel-surface='board'])::before { content: none; }
+
+/* An attached reading sheet is different from an already lifted page: the
+   former still has a visible enamel surround. Both keep navigation above. */
+:global(html[data-theme-surfaces='mounted']) .main[data-page-surface='reading'] .pageStage {
+  padding: clamp(.75rem, 3vw, 1.5rem);
+  background: var(--surface-raised);
+  background-image: var(--paper-grain);
+  color: var(--material-paper-ink);
+  border: var(--material-sheet-edge) solid var(--material-edge-ink);
+  border-radius: var(--material-sheet-radius);
+  box-shadow: var(--material-sheet-shadow);
+  --text: var(--material-paper-ink);
+  --secondary: var(--material-paper-secondary);
+  --rule: color-mix(in srgb, var(--material-paper-ink) 25%, transparent);
+}
+:global(html[data-theme-surfaces='mounted']) .main[data-page-surface='reading'] { padding: var(--material-object-gap); }
+:global(html:not([data-theme-surfaces='panels'])) .main:not(.homeMain) .pageStage > :is(article, section, div) { gap: var(--material-object-gap); }

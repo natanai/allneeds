@@ -121,6 +121,7 @@ test('combined clues, word roles, user-selected Needs, and Journal handoff stay 
   expect(saved.intensity).toBe(8);
   await expect(page.getByTestId('history-chart').getByRole('button', { name: /^Pleasantness: -3,/ })).toBeVisible();
   await expect(page.getByTestId('history-chart').getByRole('button', { name: /^Arousal: \+3,/ })).toBeVisible();
+  await page.getByRole('button', { name: 'History settings', exact: true }).click();
   await page.getByRole('combobox', { name: 'History measure' }).selectOption('intensity');
   await page.getByRole('combobox', { name: 'Graph feeling' }).selectOption('Anxiety');
   await expect(page.getByTestId('history-chart').getByRole('button', { name: /^Anxiety: 8,/ })).toBeVisible();

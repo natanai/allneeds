@@ -133,6 +133,9 @@ test('every built-in preset can be reconstructed through the same visible contro
     await picker.selectOption(target.name);
     const expected = await appearance();
     await picker.selectOption(target.name === 'Default' ? 'Classic' : 'Default');
+    // Arrangement determines which historic controls are still independent.
+    await panel.getByRole('radio', { name: 'Layout', exact: true }).check();
+    await setControl(panel, 'surfaces', target.options);
     for (const [section, keys] of Object.entries(controlGroups)) {
       await panel.getByRole('radio', { name: section, exact: true }).check();
       if (section === 'Lettering') {
@@ -148,6 +151,7 @@ test('every built-in preset can be reconstructed through the same visible contro
       } else {
         if (section === 'Magnets') await panel.getByRole('radio', { name: 'Feelings', exact: true }).check();
         for (const key of keys) {
+          if (key === 'depth' && target.options.surfaces !== 'panels') continue;
           if (key === 'needInk') await panel.getByRole('radio', { name: 'Needs', exact: true }).check();
           await setControl(panel, key, target.options);
         }
@@ -227,7 +231,8 @@ test('desktop shortcuts, Start and the editable taskbar use the existing pages a
   await dock.getByRole('button', { name: 'Focus Needs' }).click();
   await expect(page.getByRole('main')).toBeFocused();
 
-  await dock.getByRole('button', { name: 'Customize appearance' }).click();
+  await expect(dock.getByRole('button', { name: 'Customize appearance' })).toHaveCount(0);
+  await nav.getByRole('button', { name: 'Customizer', exact: true }).click();
   await panel.locator('summary:text-is("Advanced")').click();
   await panel.getByRole('radio', { name: 'Windows', exact: true }).check();
   await panel.getByLabel('Title bar color source').selectOption('action');
@@ -245,7 +250,8 @@ test('desktop shortcuts, Start and the editable taskbar use the existing pages a
   await expect(root).toHaveCSS('--caption-color', '#D4D0C8');
   await expect(root).toHaveAttribute('data-theme-focus', 'solid');
   expect(await root.evaluate(el => el.style.getPropertyValue('--bevel-raised'))).toContain('38%');
-  await dock.getByRole('button', { name: 'Customize appearance' }).click();
+  await expect(dock.getByRole('button', { name: 'Customize appearance' })).toHaveCount(0);
+  await nav.getByRole('button', { name: 'Customizer', exact: true }).click();
   await preset.selectOption('Default');
   await panel.getByRole('button', { name: 'Close customizer' }).click();
   await expect(dock).toHaveCount(0);

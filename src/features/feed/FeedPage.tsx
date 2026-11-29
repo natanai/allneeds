@@ -1,3 +1,4 @@
+import { StrategyCard } from '../../components/materials/StrategyCard';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 
@@ -212,26 +213,26 @@ export function FeedPage() {
 
   return (
     <div className={styles.page}>
-      <header className={styles.header}>
+      <header className={styles.header} data-material-role="paper-heading">
         <div>
           <h1>Shared strategies</h1>
           <p>{reviewHidden ? 'Hidden community strategies' : 'Strategies shared by the community'}</p>
         </div>
       </header>
 
-      <section className={styles.controls} aria-label="Shared strategy filters">
+      <section className={styles.controls} data-material-role="paper" aria-label="Shared strategy filters">
         {!reviewHidden ? (
           <div className={styles.controlRow}>
             <label>
               <span>Show</span>
-              <select value={scope} onChange={(event) => setScope(event.target.value)}>
+              <select data-material-role="field" value={scope} onChange={(event) => setScope(event.target.value)}>
                 <option value="follows" disabled={!session}>From people you follow</option>
                 <option value="public">Everyone</option>
               </select>
             </label>
             <label>
               <span>Sort by</span>
-              <select value={sort} onChange={(event) => setSort(event.target.value)}>
+              <select data-material-role="field" value={sort} onChange={(event) => setSort(event.target.value)}>
                 <option value="recent">Recent</option>
                 <option value="popular">Most saved</option>
               </select>
@@ -292,7 +293,7 @@ export function FeedPage() {
                 ? styles.followersBadge
                 : styles.privateBadge;
           return (
-            <article
+            <StrategyCard
               className={styles.card}
               key={strategy.id}
               aria-posinset={index + 1}
@@ -332,7 +333,7 @@ export function FeedPage() {
                   {session?.admin ? (
                     <details className={styles.adminMenu}>
                       <summary aria-label={`Admin actions for ${strategyTitle}`} title="Admin actions">⋯</summary>
-                      <div className={styles.adminMenuPopover}>
+                      <div className={styles.adminMenuPopover} data-material-role="paper" data-material-actions="words">
                         <button type="button" onClick={() => void (reviewHidden ? restore(strategy) : hide(strategy))}>
                           {reviewHidden ? 'Restore to community' : 'Hide from community'}
                         </button>
@@ -361,7 +362,7 @@ export function FeedPage() {
                   </p>
                 ) : null}
               </footer>
-            </article>
+            </StrategyCard>
           );
         })}
       </section>

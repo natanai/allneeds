@@ -341,7 +341,7 @@ export function AnnotatedObservationEditor({
   };
 
   return (
-    <div className={styles.shell} data-observation-editor="single-surface">
+    <div className={styles.shell} data-observation-editor="single-surface" data-material-role="writing-surface">
       {inspectableAnnotations.length ? (
         <div className={styles.annotationTools}>
           <button
@@ -389,7 +389,7 @@ export function AnnotatedObservationEditor({
         </div>
       ) : null}
 
-      <div className={styles.root} data-empty={!value}>
+      <div className={styles.root} data-material-role="writing-field" data-empty={!value}>
         {placeholder && !value ? <div className={styles.placeholder} aria-hidden="true">{placeholder}</div> : null}
         <div
           ref={editorRef}

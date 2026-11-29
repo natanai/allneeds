@@ -702,7 +702,7 @@ export function AlexithymiaSupportPage() {
             <p>If it helps, write one or two details someone could have seen or heard, such as what happened or the exact words used.</p>
           </header>
           <div className={styles.observationWorkspace}>
-            <div className={styles.observationPrimary}>
+            <div className={styles.observationPrimary} data-material-role="paper">
               <label className={styles.observationField}>
                 <span className="visually-hidden">What happened?</span>
                 <textarea
@@ -770,7 +770,7 @@ export function AlexithymiaSupportPage() {
               {!canCompare ? <p className={styles.noClueMessage}>You can continue without clear clues or a feeling word.</p> : null}
             </div>
             <aside className={styles.clueSummary}>
-              <section className={styles.clueTray} aria-labelledby="your-clues-title">
+              <section className={styles.clueTray} data-material-role="paper" aria-labelledby="your-clues-title">
                 <h2 id="your-clues-title">Your clues</h2>
                 {clueTray.length ? <div>{clueTray.map((clue) => <span key={clue.id}>{clue.label}</span>)}</div> : <p>No clues selected yet. Start with either source.</p>}
               </section>
@@ -832,7 +832,7 @@ export function AlexithymiaSupportPage() {
                   <span className="visually-hidden">Search feelings and other emotion words</span>
                   <input type="search" value={wordQuery} placeholder="Search words" onChange={(event) => setWordQuery(event.target.value)} autoComplete="off" />
                 </label>
-                <div className={styles.segmented} role="radiogroup" aria-label="Word view">
+                <div className={styles.segmented} data-material-controls="words" role="radiogroup" aria-label="Word view">
                   {([['matches', 'Matches'], ['all', 'All words'], ['mine', 'My words']] as const).map(([value, label]) => (
                     <button key={value} type="button" role="radio" aria-checked={wordFilter === value} tabIndex={wordFilter === value ? 0 : -1} onKeyDown={(event) => {
                       const values: WordFilter[] = ['matches', 'all', 'mine'];
@@ -939,7 +939,7 @@ export function AlexithymiaSupportPage() {
                 /> : <p className={styles.emptyMessage}>No Need suggestions from these choices. You can still browse all Needs.</p>}
               </section>
               {observationNeeds.length ? (
-                <div className={styles.wordsAlreadyUsed} aria-label="Needs from your observation"><strong>{draft.observationSuggestions ? observationSource : 'Words you already used'}</strong>{observationNeeds.map((need) => <button key={need.slug} type="button" aria-label={`Add ${need.title}`} onClick={() => toggleNeed(need.slug)}>{need.title}<span aria-hidden="true">+</span></button>)}</div>
+                <div className={styles.wordsAlreadyUsed} data-material-controls="words" aria-label="Needs from your observation"><strong>{draft.observationSuggestions ? observationSource : 'Words you already used'}</strong>{observationNeeds.map((need) => <button key={need.slug} type="button" aria-label={`Add ${need.title}`} onClick={() => toggleNeed(need.slug)}>{need.title}<span aria-hidden="true">+</span></button>)}</div>
               ) : null}
             </div>
             <aside className={styles.needSidebar} aria-label="Your Need choices">
@@ -1010,7 +1010,7 @@ export function AlexithymiaSupportPage() {
                   <span className="visually-hidden">Your statement</span>
                   <textarea rows={6} value={draft.statement} placeholder="Your words will appear here." onChange={(event) => updateDraft((current) => ({ ...current, statement: event.target.value, statementEdited: true, statementBasis: supportStatementBasis(current) }))} />
                 </label>
-                <div className={styles.composerActions}>
+                <div className={styles.composerActions} data-material-controls="words">
                   <button type="button" onClick={async () => {
                     try {
                       await navigator.clipboard.writeText(draft.statement);

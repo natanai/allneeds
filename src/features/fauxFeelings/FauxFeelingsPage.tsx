@@ -52,7 +52,7 @@ export function FauxFeelingsPage() {
               ariaLabel="Faux Feelings magnet board"
             />
           </div>
-        ) : <p className={styles.empty} role="status">No faux feelings match “{query}”.</p>}
+        ) : <p className={styles.empty} data-material-role="paper" role="status">No faux feelings match “{query}”.</p>}
         <p className="visually-hidden" aria-live="polite">Showing {items.length} of {fauxFeelings.length} faux feelings.</p>
       </section>
     </section>

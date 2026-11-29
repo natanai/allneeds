@@ -59,6 +59,7 @@ export function OverlayShell({
       <section
         ref={dialogRef}
         id={id}
+        data-material-role={variant === 'fullscreen' ? undefined : 'paper'}
         className={`${styles.panel} ${styles[variant]} ${wide ? styles.wide : ''} ${fillHeight ? styles.fillHeight : ''} ${toolbar ? styles.withToolbar : ''}`}
         role={dialogRole}
         aria-modal="true"

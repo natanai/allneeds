@@ -124,7 +124,7 @@ export function JournalBook({ entries, initialEntryId, signedIn, onSave, onRemov
     if (event.key === 'ArrowLeft') { event.preventDefault(); older(); }
     if (event.key === 'ArrowRight') { event.preventDefault(); newer(); }
   }}>
-    <section ref={paperRef} className={styles.paper} aria-label={isForm ? 'Journal writing page' : 'Saved journal page'}>
+    <section ref={paperRef} className={styles.paper} data-material-role="journal-paper" aria-label={isForm ? 'Journal writing page' : 'Saved journal page'}>
       <div className={styles.paperContent} key={`${pageId ?? 'new'}-${editing}`}>
         <header className={styles.paperHeader}><h3>{isForm ? editing ? 'Edit entry' : 'New entry' : entry ? formatJournalDate(journalDate(entry)) : 'Page unavailable'}</h3></header>
         {isForm ? <form onSubmit={save} className={styles.form}>
@@ -180,7 +180,7 @@ export function JournalBook({ entries, initialEntryId, signedIn, onSave, onRemov
                 <ul className={styles.prompts}><li>What did you notice in your body, thoughts, or emotions?</li><li>What was happening when you noticed it?</li><li>What would be useful to understand, request, or do next?</li></ul>
               </DisclosureRow>
               {editing ? <button type="button" onClick={() => turn(pageId)}>Back to saved page</button> : null}
-              <div className={styles.actions}><button type="button" onClick={clear}>Clear</button><button type="submit">Save</button></div>
+              <div className={styles.actions} data-material-controls="words"><button type="button" onClick={clear}>Clear</button><button type="submit">Save</button></div>
               <small>Save keeps this entry on this device. {signedIn ? 'When online, saved entries are also backed up to your profile automatically. Check Account & data for the confirmed time.' : 'Signed out; export a backup or sign in to back up to your profile.'}</small>
               <p className="visually-hidden" role="status">{draftStatus}</p>
             </aside>

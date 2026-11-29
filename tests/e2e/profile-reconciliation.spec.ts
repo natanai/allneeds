@@ -63,6 +63,7 @@ test('native local-entry confirmation merges into the profile without a comparis
   await waitForAppliedProfile(page);
 
   await page.getByLabel('Period', { exact: true }).selectOption('all');
+  await page.getByRole('button', { name: 'History settings', exact: true }).click();
   await page.getByText('Journal entries', { exact: true }).click();
   await expect(page.getByText('Written while signed out', { exact: true })).toBeVisible();
   await expect(page.getByText('Already in my account', { exact: true })).toBeVisible();
@@ -84,6 +85,7 @@ test('discarding local entries loads the account copy and keeps a recovery copy'
   await signInReturn(page, device, snapshot([entry('account', 'Keep this account entry')], 'profile'));
   await waitForAppliedProfile(page);
   await page.getByLabel('Period', { exact: true }).selectOption('all');
+  await page.getByRole('button', { name: 'History settings', exact: true }).click();
   await page.getByText('Journal entries', { exact: true }).click();
   await expect(page.getByText('Keep this account entry', { exact: true })).toBeVisible();
   expect(dialogs).toHaveLength(2);
@@ -98,6 +100,7 @@ test('routine profile differences use one browser-native load confirmation', asy
   await signInReturn(page, snapshot([]), snapshot([entry('account', 'Account entry')], 'profile'));
   await waitForAppliedProfile(page);
   await page.getByLabel('Period', { exact: true }).selectOption('all');
+  await page.getByRole('button', { name: 'History settings', exact: true }).click();
   await page.getByText('Journal entries', { exact: true }).click();
   await expect(page.getByText('Account entry', { exact: true })).toBeVisible();
   expect(dialogs).toHaveLength(1);

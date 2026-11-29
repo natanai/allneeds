@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { fauxFeelings, feelings } from '../data/catalog';
-import { routePresentation, titleFromSegment } from './routePresentation';
+import { routeMaterialSurface, routePresentation, titleFromSegment } from './routePresentation';
 
 describe('route presentation', () => {
   it('keeps the home title concise', () => {
@@ -43,4 +43,11 @@ describe('route presentation', () => {
     expect(titleFromSegment('body-cues')).toBe('Body cues');
     expect(titleFromSegment('autonomy')).toBe('Autonomy');
   });
+});
+
+it('classifies material composition by activity including normalized routes', () => {
+  for (const path of ['/needs', '/needs/autonomy/', '/feelings/hurt', '/faux-feelings']) expect(routeMaterialSurface(path)).toBe('objects');
+  for (const path of ['/inventory', '/feed/']) expect(routeMaterialSurface(path)).toBe('cards');
+  for (const path of ['/observations', '/inventory/journal', '/feelings/body-cues', '/feelings/emotions-wheel', '/alexithymia-support']) expect(routeMaterialSurface(path)).toBe('reading');
+  expect(routeMaterialSurface('/')).toBe('home');
 });

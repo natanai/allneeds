@@ -14,6 +14,7 @@ import './styles/fonts.css';
 import './styles/tokens.css';
 import './styles/global.css';
 import './styles/windowControls.css';
+import './components/materials/materialSurfaces.css';
 
 const applyStoredTheme = () => applyThemeToRoot(readTheme());
 applyStoredTheme();
