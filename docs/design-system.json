@@ -180,14 +180,19 @@
     {
       "id": "strategy-card",
       "job": "Strategy cards in Need, Inventory and Feed",
-      "status": "migration-required",
-      "owner": null,
-      "existingImplementations": [
-        "src/features/needs/NeedDetailPage.module.css",
-        "src/features/inventory/InventoryPage.module.css",
-        "src/features/feed/FeedPage.module.css"
+      "status": "shared",
+      "owner": "src/components/materials/StrategyCard.tsx",
+      "support": [
+        "src/components/materials/materialSurfaces.css"
       ],
-      "target": "Extract one actual card owner with deliberate deck/list and saved-state compositions; retain existing interaction, provenance and save ownership."
+      "consumers": [
+        "src/features/needs/NeedDetailPage.tsx",
+        "src/features/inventory/InventoryPage.tsx",
+        "src/features/feed/FeedPage.tsx"
+      ],
+      "tests": [
+        "src/features/customizer/themePresets.test.ts"
+      ]
     },
     {
       "id": "overlay-shell",
@@ -334,6 +339,31 @@
         "src/features/customizer/themePresets.test.ts",
         "tests/e2e/paper-theme.spec.ts",
         "tests/e2e/editable-presets.spec.ts"
+      ]
+    },
+    {
+      "id": "shared-material-surfaces",
+      "job": "Shared visual roles for paper, cardstock, word actions, keys, fields, instruments and readouts",
+      "status": "shared",
+      "owner": "src/components/materials/materialSurfaces.css",
+      "support": [
+        "src/features/customizer/material.ts",
+        "src/features/customizer/appearanceOptions.ts",
+        "src/features/customizer/customizerSettings.ts"
+      ],
+      "consumers": [
+        "src/app/AppShell.tsx",
+        "src/features/needs/NeedDetailPage.tsx",
+        "src/features/inventory/InventoryPage.tsx",
+        "src/features/feed/FeedPage.tsx",
+        "src/features/observations/ObservationsPage.tsx",
+        "src/features/bodyCues/BodyCuesPage.tsx",
+        "src/components/materials/EInkDisplay.tsx",
+        "src/features/journal/JournalBook.tsx",
+        "src/features/customizer/CustomizerPanel.tsx"
+      ],
+      "tests": [
+        "src/features/customizer/themePresets.test.ts"
       ]
     }
   ],
@@ -529,7 +559,9 @@
             "The paper default has a light enamel gloss. Classic preserves its violet raised controls. Refrigerator pairs a stronger gloss with cream paper. Pixel Art uses square, hard-edged tiles. Matrix uses compact monochrome print on green, and Blueprint uses drafting paper and fine blue rules. Win95 uses a teal desktop, silver window frames, solid navy title bars, desktop shortcuts and a Start button that opens the app menu. All seven use the same controls as named personal presets.",
             "",
             "In Windows, title bars, field color, bevel strength, keyboard focus, taskbar placement and browser bar color can be edited independently. Taskbar buttons open the existing menu and Customizer or focus the current page. Layout also offers a compact desktop menu with a vertical app label and highlighted commands. The menu accepts arrow keys, Home, End and Escape alongside its usual Tab navigation. Paper sets the canvas color. Doorways offers an open desktop and icon shortcuts. Lettering offers classic system sans. The design references the original [Windows 95 desktop](https://www.computerhistory.org/revolution/artifact/303/1205) and [Microsoft’s usability study of the Start button and taskbar](https://chi1996.acm.org/proceedings/desbrief/Sullivan/kds_txt.html).",
-            ""
+            "",
+            "",
+            "Approved systemic material direction: Surface arrangement (Original panels, Attached to board, Lifted sheets, Match the activity) is a single editable recipe property. Match the activity places catalogs and reference objects on the board while sustained writing and reading use lifted sheets. The same palette, stock, edges, depth, recess and key settings govern material roles across routes. Existing named and custom recipes retain original panels unless explicitly migrated; untouched former Default upgrades. Material paint is centralized rather than preset-specific. Actions alongside paper use word magnets; measurement controls use physical keys. Preserve the persistent navigation, native actions, data semantics and special Journal behavior. Review the whole migration before a single release merge."
           ]
         },
         {

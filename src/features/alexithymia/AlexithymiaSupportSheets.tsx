@@ -98,7 +98,7 @@ export function BodyClueSheet({
         <span aria-live="polite">{selectedCount} {selectedCount === 1 ? 'cue' : 'cues'} selected</span>
       </div>
       <div className={styles.bodySheetLayout}>
-        <div className={styles.bodyAreaContent}>
+        <div className={styles.bodyAreaContent} data-material-role="instrument">
           {displayedRegions.map((area) => <section key={area.id} className={styles.bodyRegionSheet} aria-labelledby={`alex-region-${area.id}`}>
             <header><h3 id={`alex-region-${area.id}`}>{area.label}</h3><p>{area.prompt}</p></header>
             <div className={styles.bodyOptions}>{area.options.map((option) => {
@@ -239,7 +239,7 @@ export function FeelingShapeSheet({
             <h3 id="alex-shape-core-title">General feeling</h3>
             <span>One point supplies both ratings for comparison.</span>
           </header>
-          <div className={styles.shapeMap}>
+          <div className={styles.shapeMap} data-material-role="readout">
             <ValenceArousalField
               mood={shapeToJournalMood(shape, overallMood)}
               onChange={onOverallChange}
@@ -252,7 +252,7 @@ export function FeelingShapeSheet({
             <h3 id="alex-shape-context-title">How the situation felt</h3>
             <span>These ratings can make the comparison more specific.</span>
           </header>
-          <div className={styles.shapeScales}>
+          <div className={styles.shapeScales} data-material-role="instrument">
             {shapeControls.map((control) => (
               <ShapeScale
                 key={control.dimension}

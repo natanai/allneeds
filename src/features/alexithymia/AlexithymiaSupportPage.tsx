@@ -702,7 +702,7 @@ export function AlexithymiaSupportPage() {
             <p>If it helps, write one or two details someone could have seen or heard, such as what happened or the exact words used.</p>
           </header>
           <div className={styles.observationWorkspace}>
-            <div className={styles.observationPrimary}>
+            <div className={styles.observationPrimary} data-material-role="paper">
               <label className={styles.observationField}>
                 <span className="visually-hidden">What happened?</span>
                 <textarea
@@ -770,7 +770,7 @@ export function AlexithymiaSupportPage() {
               {!canCompare ? <p className={styles.noClueMessage}>You can continue without clear clues or a feeling word.</p> : null}
             </div>
             <aside className={styles.clueSummary}>
-              <section className={styles.clueTray} aria-labelledby="your-clues-title">
+              <section className={styles.clueTray} data-material-role="paper" aria-labelledby="your-clues-title">
                 <h2 id="your-clues-title">Your clues</h2>
                 {clueTray.length ? <div>{clueTray.map((clue) => <span key={clue.id}>{clue.label}</span>)}</div> : <p>No clues selected yet. Start with either source.</p>}
               </section>

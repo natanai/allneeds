@@ -285,7 +285,7 @@ export function ObservationsPage() {
         <button type="button" className={styles.infoButton} onClick={() => setHelpTopic('basics')} aria-label="Observation basics">i</button>
       </header>
 
-      <section className={styles.editor} aria-label="Observation editor">
+      <section className={styles.editor} data-material-role="paper" aria-label="Observation editor">
         <div className={styles.editorCard}>
           <div className={styles.editorGrid}>
             <div className={styles.field} data-testid="observation-workspace-main">
@@ -302,7 +302,7 @@ export function ObservationsPage() {
               <section className={styles.suggestions} aria-live="polite" data-mode={resultsOpen ? 'results' : 'editing'}>
                 {!resultsOpen ? (
                   <div className={styles.actionRow}>
-                    <button type="button" disabled={!canLoad} onClick={() => setShowSuggestions(true)} aria-label="Explore possible feelings and needs">Explore</button>
+                    <button type="button" data-material-role="word" disabled={!canLoad} onClick={() => setShowSuggestions(true)} aria-label="Explore possible feelings and needs">Explore</button>
                     <button type="button" className={styles.clearUtility} onClick={clear} aria-label="Clear observation">Clear</button>
                   </div>
                 ) : (
@@ -317,11 +317,11 @@ export function ObservationsPage() {
                         <div className={styles.resultPanels}>
                           <section className={styles.resultPanel} data-testid="observation-needs">
                             <h3>Needs that may be alive in you</h3>
-                            {analysis.suggestions.needs.length ? <div className={styles.chips}>{analysis.suggestions.needs.map((need) => <Link key={need.slug} to={`/needs/${need.slug}`}>{need.title}</Link>)}</div> : <p>No specific Need suggestions from this wording yet.</p>}
+                            {analysis.suggestions.needs.length ? <div className={styles.chips} data-material-controls="words">{analysis.suggestions.needs.map((need) => <Link key={need.slug} to={`/needs/${need.slug}`}>{need.title}</Link>)}</div> : <p>No specific Need suggestions from this wording yet.</p>}
                           </section>
                           <section className={styles.resultPanel} data-testid="observation-feelings">
                             <h3>Possible Feelings</h3>
-                            {analysis.suggestions.feelings.length ? <div className={styles.chips}>{analysis.suggestions.feelings.map((feeling) => <Link key={feeling.slug} to={`/feelings/${feeling.slug}`}>{feeling.title}</Link>)}</div> : <p>No specific Feeling suggestions from this wording yet.</p>}
+                            {analysis.suggestions.feelings.length ? <div className={styles.chips} data-material-controls="words">{analysis.suggestions.feelings.map((feeling) => <Link key={feeling.slug} to={`/feelings/${feeling.slug}`}>{feeling.title}</Link>)}</div> : <p>No specific Feeling suggestions from this wording yet.</p>}
                             <div className={styles.modeControl}>
                               <p className={styles.modePrompt}>If these Needs are</p>
                               <div className={styles.modeToggle} role="radiogroup" aria-label="Need status">
@@ -359,7 +359,7 @@ export function ObservationsPage() {
             </div>
 
             <aside className={styles.supportRail} aria-label="Observation writing support">
-              <section className={styles.quickCheck}>
+              <section className={styles.quickCheck} data-material-role="paper">
                 <div className={styles.slotHeader}>
                   <span>Quick Check</span>
                   <button type="button" className={`${styles.infoButton} ${styles.subtle}`} onClick={() => setHelpTopic('slots')} aria-label="How the observation checklist works">i</button>
@@ -405,7 +405,7 @@ export function ObservationsPage() {
         </div>
       </section>
 
-      <section className={styles.overview}>
+      <section className={styles.overview} data-material-role="paper">
         <DisclosureRow variant="section" title={guide.overview.title} description="Research behind the writing approach" bodyClassName={styles.overviewBody}>
           {guide.overview.paragraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
         </DisclosureRow>
@@ -443,7 +443,7 @@ export function ObservationsPage() {
               ))}
             </nav>
           </div>
-          {activeGuideSection ? <section id="observation-guide-panel" className={styles.guidePanel} aria-label={activeGuideSection.title}>
+          {activeGuideSection ? <section id="observation-guide-panel" className={styles.guidePanel} data-material-role="paper" aria-label={activeGuideSection.title}>
             <div className={styles.guidePanelHeading}>
               <h3>{activeGuideSection.title}</h3>
             </div>

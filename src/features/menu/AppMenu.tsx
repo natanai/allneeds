@@ -312,7 +312,7 @@ export function AppMenu({
         tabIndex={-1}
       >
         {view === 'root' ? (
-          <div className={styles.view} data-menu-root onKeyDown={moveCommandFocus}>
+          <div className={styles.view} data-material-role="paper" data-menu-root onKeyDown={moveCommandFocus}>
             <span className={styles.menuRail} aria-hidden="true" translate="no">allneeds.app</span>
             <header className={styles.header} data-window-caption>
               <div><p className={`${styles.eyebrow} ${styles.brand}`} translate="no">allneeds.app</p><h2>Menu</h2></div>
@@ -368,7 +368,7 @@ export function AppMenu({
             </nav>
           </div>
         ) : (
-          <div className={styles.view}>
+          <div className={styles.view} data-material-role="paper">
             <header className={`${styles.header} ${styles.subheader}`} data-window-caption>
               <button type="button" className={styles.back} onClick={() => { setView('root'); setStatus(null); setShareEmailReady(false); }} aria-label="Back to Menu"><span aria-hidden="true">‹</span> Menu</button>
               <button type="button" className={styles.close} onClick={onClose} aria-label="Close menu">×</button>
@@ -382,7 +382,7 @@ export function AppMenu({
 
             <section className={styles.systemSection} aria-labelledby="menu-account">
               <h3 id="menu-account">Account</h3>
-              <div className={styles.systemCard}>
+              <div className={styles.systemCard} data-material-role="printed-section">
                 <h4>Bluesky</h4>
                 <p>Sign in to back up or load saved data across browsers and devices.</p>
                 {session ? <p><strong>{session.handle ? `Signed in as @${session.handle.replace(/^@/, '')}` : 'Signed in with Bluesky'}</strong></p> : <label>Bluesky username<input type="text" value={handle} placeholder="yourname.bsky.social" autoCapitalize="none" autoCorrect="off" spellCheck="false" onChange={(event) => { setHandle(event.target.value); setStatus(null); }} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); void toggleBluesky(); } }} /></label>}
@@ -390,7 +390,7 @@ export function AppMenu({
                 <StatusNotice status={status} target="account" />
                 <small>Signing in warns you before replacing local data and offers to merge local entries when needed.</small>
               </div>
-              <div className={styles.systemCard}>
+              <div className={styles.systemCard} data-material-role="printed-section">
                 <h4>Profile backup</h4>
                 <p>Back up journal entries, personal strategies, and settings to your account. Saved journal entries back up automatically when you're signed in and online.</p>
                 <div className={styles.actionPair}><button type="button" disabled={!session || accountBusy} onClick={() => void saveProfile()}>Back up profile</button><button type="button" disabled={!session || accountBusy} onClick={() => void loadProfile()}>Load saved profile</button></div>
@@ -410,7 +410,7 @@ export function AppMenu({
 
             <section className={styles.systemSection} aria-labelledby="menu-device">
               <h3 id="menu-device">This device</h3>
-              <div className={styles.systemCard}>
+              <div className={styles.systemCard} data-material-role="printed-section">
                 <h4>Backup &amp; restore</h4>
                 <p>Download a backup file, or restore one to this browser.</p>
                 <div className={styles.actionPair}>
@@ -421,7 +421,7 @@ export function AppMenu({
                 <small>Restoring replaces this browser’s current allneeds data.</small>
                 <StatusNotice status={status} target="device" />
               </div>
-              {recovery ? <div className={styles.systemCard}>
+              {recovery ? <div className={styles.systemCard} data-material-role="printed-section">
                 <h4>Before the last combine</h4>
                 <p>Download either original as a backup if you need to recover something.</p>
                 <div className={styles.actionPair}><button type="button" onClick={() => downloadBrowserBackup(recovery.device, 'allneeds-device-before-combining')}>Original device data</button><button type="button" onClick={() => downloadBrowserBackup(recovery.profile, 'allneeds-saved-profile-before-combining')}>Original profile data</button></div>
