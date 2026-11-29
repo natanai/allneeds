@@ -263,7 +263,6 @@ function AppShellContent() {
       },
       {
         id: 'nav-customizer',
-        setting: 'customizer',
         label: '+',
         onActivate: openCustomizer,
         kind: 'nav',
@@ -448,7 +447,6 @@ function AppShellContent() {
           }}>
           {presentation.documentTitle}
         </button>
-        <button type="button" onClick={openCustomizer} aria-expanded={customizerOpen} aria-label="Customize appearance">Customize…</button>
       </nav>
       <AppMenu
         open={menuOpen}
