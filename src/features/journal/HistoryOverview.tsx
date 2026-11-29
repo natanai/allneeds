@@ -75,7 +75,7 @@ export function HistoryOverview({entries,fullRange,range,onChange}:Props) {
     else onChange(visibleWindow(range.start,clamp(event.key==='Home'?range.start+min:event.key==='End'?domainEnd:range.end+step*dir,range.start+min,domainEnd)));
   };
   const label=(time:number)=>new Date(time).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
-  return <div className={styles.overview} aria-label="Full journal timeline" data-testid="history-overview">
+  return <div className={styles.overview} aria-label="Full journal timeline" data-page-gesture-exclude data-testid="history-overview">
     <div className={styles.overviewTrack} data-testid="history-overview-track" onPointerDown={down} onPointerMove={move} onPointerUp={event=>finish(event)} onPointerCancel={event=>finish(event,true)} onLostPointerCapture={()=>{drag.current=null;}}>
       <div className={styles.overviewRail}/>
       {days.map(({time,count})=><span key={time} className={styles.overviewMark} data-testid="history-overview-entry" data-day={dateKey(time)} style={{left:percent(time)+'%',height:Math.min(19,6+count*3)}}/>)}

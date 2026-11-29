@@ -1,7 +1,7 @@
 .frame {
   --display-fill: var(--eink-surface, var(--quiet));
   --display-text: var(--eink-foreground, var(--quiet-ink));
-  --display-secondary: color-mix(in srgb,var(--display-text) 85%,var(--display-fill));
+  --display-secondary: var(--eink-secondary, var(--display-text));
   min-width:0;
 }
 .frame[data-material='e-ink'] {
