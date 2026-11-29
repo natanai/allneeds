@@ -617,3 +617,25 @@
   }
   .optionRow select { width: 100%; }
 }
+
+.shortcutSample {
+  display: grid;
+  place-items: center;
+  padding: .8rem;
+  margin: .4rem .35rem .65rem;
+  background: var(--board-background);
+  border: var(--board-border-width) solid var(--board-outline);
+  color: var(--board-foreground);
+}
+.shortcutSampleButton {
+  width: min(100%, var(--shortcut-width));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--shortcut-label-gap);
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+}

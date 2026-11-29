@@ -1,387 +1,50 @@
 .page {
   display: grid;
-  gap: var(--space-5);
+  gap: clamp(1rem, 3vw, 1.4rem);
   justify-items: center;
   text-align: center;
 }
-
 .prompt {
   margin: 0;
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  column-gap: 0.35em;
-}
-
-.prompt span {
-  white-space: nowrap;
-}
-
-.doorGrid {
-  width: 100%;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: var(--space-4);
-}
-
-.doorCard {
-  --door-fill: var(--action);
-  position: relative;
-  padding: 1.6rem 1.1rem 3.4rem;
-  display: flex;
   flex-direction: column;
-  align-items: stretch;
-  border: var(--border-strong) solid var(--outline);
-  border-radius: var(--radius-2xl);
-  background: color-mix(in srgb, var(--outline) 8%, transparent);
-  box-shadow: var(--shadow-tactile-hover);
-  text-align: center;
-  transition: transform var(--motion-fast), box-shadow var(--motion-fast);
+  gap: .12rem;
+  align-items: center;
 }
-
-.doorCard:hover,
-.doorCard:focus-within {
-  transform: translateY(-6px);
-  box-shadow: var(--shadow-tactile-hover);
-}
-
-.doorLink {
+.shortcutGrid {
   width: 100%;
-  min-height: clamp(11.5rem, 32vw, 14rem);
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-3);
-}
-
-.door {
-  position: relative;
-  width: min(9rem, 82%);
-  aspect-ratio: 3 / 5;
-  padding: clamp(0.4rem, 2vw, 0.6rem);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: var(--border-strong) solid color-mix(in srgb, var(--outline) 72%, transparent);
-  border-radius: min(2.4rem, calc(var(--corner-scale) * 2.4rem)) min(2.4rem, calc(var(--corner-scale) * 2.4rem)) var(--radius-lg) var(--radius-lg);
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--door-fill) 90%, var(--surface-raised) 10%) 0%,
-    var(--door-fill) 100%
-  );
-  box-shadow: inset 0 -12px 0 color-mix(in srgb, var(--outline) 20%, transparent);
-}
-
-.artwork {
-  position: absolute;
-  top: 43%;
-  left: 50%;
-  width: 76%;
-  aspect-ratio: 1;
+  max-width: calc(var(--shortcut-width) * 3 + var(--shortcut-gap) * 2);
   display: grid;
-  place-items: center;
-  overflow: hidden;
-  border: 2px solid var(--feature-ink);
-  border-radius: calc(var(--corner-scale) * 1rem);
-  background: color-mix(in srgb, var(--surface-raised) 78%, var(--door-fill) 22%);
-  box-shadow: 4px 5px 0 color-mix(in srgb, var(--feature-ink) 30%, transparent);
-  transform: translate(-50%, -50%);
-}
-
-.artwork::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.icon {
-  position: relative;
-  z-index: 1;
-  width: 70%;
-  aspect-ratio: 1;
-  background: var(--feature-ink);
-  -webkit-mask: var(--door-icon) center / contain no-repeat;
-  mask: var(--door-icon) center / contain no-repeat;
-}
-
-.label {
-  font-family: var(--font-nav-magnet);
-  font-size: var(--text-sm);
-  letter-spacing: var(--nav-magnet-spacing);
-  text-transform: var(--nav-magnet-case);
-  overflow-wrap: anywhere;
-}
-
-.support {
-  position: absolute;
-  inset-block-end: 1.1rem;
-  left: 50%;
-  padding: 0.3rem 0.6rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-1);
-  border: 2px solid color-mix(in srgb, var(--outline) 70%, transparent);
-  border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--surface-raised) 92%, transparent);
-  box-shadow: var(--shadow-small);
-  color: var(--outline);
-  font-family: var(--font-display);
-  font-size: 0.55rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  transform: translateX(-50%);
-  transition: transform var(--motion-fast), box-shadow var(--motion-fast);
-  white-space: nowrap;
-}
-
-.support:hover,
-.support:focus-visible {
-  transform: translate(-50%, -3px);
-  box-shadow: var(--shadow-medium);
-}
-
-.observations {
-  --door-fill: var(--primary);
-  --feature-ink: color-mix(in srgb, var(--primary) var(--feature-role-share), var(--outline));
-}
-
-.feelings {
-  --door-fill: var(--action);
-  --feature-ink: color-mix(in srgb, var(--action) var(--feature-role-share), var(--outline));
-}
-
-.needs {
-  --door-fill: var(--positive);
-  --feature-ink: color-mix(in srgb, var(--positive) var(--feature-role-share), var(--outline));
-}
-
-.observations .artwork::before {
-  background: radial-gradient(
-    ellipse at center,
-    color-mix(in srgb, var(--primary) 42%, var(--surface-raised) 58%) 0 38%,
-    transparent 39%
-  );
-}
-
-.feelings .artwork::before {
-  background: repeating-radial-gradient(
-    circle at 78% 50%,
-    transparent 0 0.7rem,
-    color-mix(in srgb, var(--action) 34%, transparent) 0.75rem 0.86rem,
-    transparent 0.9rem 1.15rem
-  );
-}
-
-.needs .artwork::before {
-  background:
-    radial-gradient(circle at 72% 28%, color-mix(in srgb, var(--positive) 50%, var(--surface-raised) 50%) 0 17%, transparent 18%),
-    radial-gradient(ellipse at 22% 82%, color-mix(in srgb, var(--positive) 34%, transparent) 0 27%, transparent 28%);
-}
-
-.mobileSupport {
-  display: none;
-  margin: 0.5rem auto 0;
-  font-family: var(--font-display);
-  font-size: var(--text-sm);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.mobileSupport a {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-decoration-color: color-mix(in srgb, var(--outline) 70%, transparent);
-}
-
-@media (max-width: 640px) {
-  .page {
-    gap: var(--space-4);
-  }
-
-  .prompt {
-    max-width: 34ch;
-    flex-direction: column;
-    row-gap: 0.15rem;
-    font-size: var(--text-sm);
-  }
-
-  .doorGrid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0;
-  }
-
-  .doorCard {
-    padding: 0;
-    border: 0;
-    background: none;
-    box-shadow: none;
-  }
-
-  .doorCard:hover,
-  .doorCard:focus-within {
-    box-shadow: none;
-  }
-
-  .doorLink {
-    min-height: auto;
-    padding: 0.35rem 0 0.75rem;
-    align-items: stretch;
-    gap: var(--space-1);
-  }
-
-  .door {
-    width: 100%;
-    max-width: 100%;
-  }
-
-  .label {
-    width: 100%;
-    padding-inline: 0;
-    font-size: clamp(.62rem, 3.05vw, var(--text-xs));
-    line-height: 1.2;
-    letter-spacing: normal;
-  }
-
-  .support {
-    display: none;
-  }
-
-  .mobileSupport {
-    display: block;
-    font-size: 0.65rem;
-    letter-spacing: 0.12em;
-  }
-}
-
-/* These printed arches sit directly on the board. The native link owns both
-   pieces so either the art or the separate caption activates the doorway. */
-:global([data-theme-doors='paper']) .page {
-  gap: clamp(1rem, 3vw, 1.4rem);
-}
-:global([data-theme-doors='paper']) .prompt { flex-direction: column; row-gap: .12rem; }
-:global([data-theme-doors='paper']) .prompt span { white-space: normal; }
-:global([data-theme-doors='paper']) .doorGrid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(.35rem, 2vw, 1rem);
-  max-width: 36rem;
+  gap: min(var(--shortcut-gap), 3vw);
 }
-:global([data-theme-doors='paper']) .doorCard {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-  transform: none;
-}
-:global([data-theme-doors='paper']) .doorLink {
-  min-height: 0;
-  padding: 0;
+.shortcut {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  gap: .48rem;
+  gap: var(--shortcut-label-gap);
   text-decoration: none;
   touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
-:global([data-theme-doors='paper']) .observations { --door-fill: var(--selection); }
-:global([data-theme-doors='paper']) .door {
-  width: min(100%, 9.75rem);
-  aspect-ratio: 100 / 157;
-  padding: 0;
-  border: 0;
-  border-radius: 50% 50% 0 0 / 32% 32% 0 0;
-  background: var(--door-fill);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--door-fill) 70%, var(--surface-raised)),
-    0 2px 0 color-mix(in srgb, var(--door-fill) 68%, var(--outline));
-  transition: transform var(--motion-fast), box-shadow var(--motion-fast);
-}
-:global([data-theme-doors='paper']) .artwork {
-  top: 53%;
-  width: 56%;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-}
-:global([data-theme-doors='paper']) .artwork::before { content: none; }
-:global([data-theme-doors='paper']) .icon { width: 100%; background: var(--paper-door-ink); }
-:global([data-theme-doors='paper']) .label {
-  padding: 0;
-  font: 400 var(--text-sm)/1.25 var(--font-body);
-  letter-spacing: normal;
-  text-transform: lowercase;
-  overflow-wrap: anywhere;
-}
-:global([data-theme-doors='paper']) .doorLink:focus-visible {
+.shortcut:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 3px;
 }
-@media (hover: hover) and (pointer: fine) {
-  :global([data-theme-doors='paper']) .doorLink:hover .door { transform: translateY(-1px); }
-}
-:global([data-theme-doors='paper']) .doorLink:active .door {
-  transform: translateY(2px);
-  box-shadow: none;
-}
-:global([data-theme-doors='paper']) .support { display: none; }
-:global([data-theme-doors='paper']) .mobileSupport {
-  display: block;
+.support {
   margin: 0;
   font: 400 .72rem/1.35 var(--font-body);
   text-transform: lowercase;
-  letter-spacing: normal;
 }
-:global([data-theme-doors='paper']) .mobileSupport a {
-  min-height: var(--control-min);
+.support a {
   display: inline-flex;
   align-items: center;
+  min-height: var(--control-min);
   text-decoration: underline;
-  text-decoration-thickness: 1px;
   text-underline-offset: .14em;
-  text-decoration-color: currentColor;
 }
-:global([data-theme-doors='paper']) .mobileSupport a:focus-visible { outline-color: currentColor; }
-@media (prefers-reduced-motion: reduce) {
-  :global([data-theme-doors='paper']) .doorLink:is(:hover, :active) .door { transform: none; }
+@media (max-width: 640px) {
+  .prompt { max-width: 34ch; font-size: var(--text-sm); }
 }
-
-.observations { --paper-door-ink: var(--selection-print); }
-.feelings { --paper-door-ink: var(--action-print); }
-.needs { --paper-door-ink: var(--positive-print); }
-
-/* Desktop shortcuts keep the same link, glyph, and caption as the paper doorways. */
-:global([data-theme-doors='icons']) .doorGrid {
-  grid-template-columns: repeat(3, minmax(0,1fr)); max-width: 27rem; gap: .35rem;
-}
-:global([data-theme-doors='icons']) .doorCard {
-  padding: 0; border: 0; background: transparent; box-shadow: none; transform: none;
-}
-:global([data-theme-doors='icons']) .doorLink {
-  min-height: 6rem; padding: .45rem 0; align-items: center; gap: .4rem; justify-content: flex-start;
-}
-:global([data-theme-doors='icons']) .door {
-  width: 2.45rem; height: 2.95rem; aspect-ratio: auto; padding: 0;
-  border: 0; border-radius: 0; background: var(--outline); box-shadow: none;
-  clip-path: polygon(0 0, calc(100% - .6rem) 0, 100% .6rem, 100% 100%, 0 100%);
-}
-:global([data-theme-doors='icons']) .door::before {
-  content: ''; position: absolute; inset: 1px 2px 2px 1px; background: var(--field-color);
-  clip-path: polygon(0 0, calc(100% - .62rem) 0, calc(100% - .62rem) .62rem, 100% .62rem, 100% 100%, 0 100%);
-}
-:global([data-theme-doors='icons']) .artwork {
-  inset: .8rem .23rem .25rem; width: auto; aspect-ratio: auto; transform: none;
-  background: var(--door-fill); border: 1px solid var(--outline); border-radius: 0; box-shadow: none;
-}
-:global([data-theme-doors='icons']) .observations { --door-fill: var(--selection); }
-:global([data-theme-doors='icons']) .artwork::before { content: none; }
-:global([data-theme-doors='icons']) .icon { width: 83%; max-height: 100%; background: var(--paper-door-ink); }
-:global([data-theme-doors='icons']) .label {
-  width: auto; max-width: 100%; padding: 1px .18rem; overflow-wrap: anywhere;
-  font: 400 var(--text-sm)/1.2 var(--font-body); text-transform: none; letter-spacing: 0;
-}
-:global([data-theme-doors='icons']) .doorLink:is(:active, :focus-visible) .label { color: var(--primary-fg); background: var(--primary); }
-:global([data-theme-doors='icons']) .support { display: none; }
-:global([data-theme-doors='icons']) .mobileSupport { display: block; margin: 0; font: 400 .75rem/1.3 var(--font-body); letter-spacing: normal; text-transform: lowercase; }
-:global([data-theme-doors='icons']) .mobileSupport a { display: inline-grid; align-items: center; min-height: var(--control-min); text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: currentColor; }

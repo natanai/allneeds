@@ -2,7 +2,7 @@ import { classicTheme, defaultTheme } from '../../src/features/customizer/custom
 import { expect, test } from './fixtures';
 
 for (const width of [320, 390, 1280]) {
-  test(`paper doorways share a baseline, plain labels and native destinations at ${width}px`, async ({ page }) => {
+  test(`molded shortcuts share a baseline, captions and native destinations at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 850 });
     await page.goto('/');
     const main = page.locator('main');
@@ -27,7 +27,7 @@ for (const width of [320, 390, 1280]) {
       expect(label.y - face.y - face.height).toBeGreaterThan(0);
       expect(label.y - face.y - face.height).toBeLessThan(12);
       await expect(caption).toHaveCSS('text-decoration-line', 'none');
-      await expect(art).toHaveText('');
+      await expect(art.locator('[data-shortcut-key]')).toHaveText('START');
       await link.focus();
       await page.keyboard.press('Enter');
       await expect(page).toHaveURL(new RegExp(`/${path}$`));
@@ -98,4 +98,47 @@ test('switching materials remeasures resting magnets and preserves usable placem
     })).toBe(false);
   }
   expect(errors).toEqual([]);
+});
+
+test('the whole shortcut and caption activate the same key and independent material edits survive prepaint', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const main = page.getByRole('main');
+  const link = main.getByRole('link', { name: 'Feelings', exact: true });
+  const face = link.locator('[data-shortcut-face]');
+  const key = link.locator('[data-shortcut-key]');
+  const normal = await key.evaluate(el => getComputedStyle(el).transform);
+  const box = (await face.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + 8);
+  await page.mouse.down();
+  await expect.poll(() => key.evaluate(el => getComputedStyle(el).transform)).not.toBe(normal);
+  await page.mouse.up();
+  await expect(page).toHaveURL(/\/feelings$/);
+  await page.goBack();
+  await link.locator('[data-shortcut-caption]').click();
+  await expect(page).toHaveURL(/\/feelings$/);
+  await page.goBack();
+  await page.getByLabel('Primary navigation magnets').getByRole('button', { name: 'Customizer' }).click();
+  const panel = page.getByRole('dialog', { name: 'Customizer' });
+  await panel.locator('summary:text-is("Advanced")').click();
+  await panel.getByRole('radio', { name: 'Doorways', exact: true }).check();
+  await panel.getByLabel('Shortcut silhouette').selectOption('paper');
+  await panel.getByLabel('Feelings housing source').selectOption('custom');
+  await panel.getByLabel('Feelings housing hex').fill('#3155AA');
+  await panel.getByLabel('Feelings housing hex').press('Enter');
+  await panel.getByRole('group', { name: 'Edit shortcut' }).getByRole('radio', { name: 'Artwork' }).check();
+  await panel.getByRole('group', { name: 'Recessed artwork' }).getByRole('radio', { name: 'Hide' }).check();
+  await panel.getByRole('group', { name: 'Edit shortcut' }).getByRole('radio', { name: 'Key' }).check();
+  await panel.getByRole('group', { name: 'Physical START key' }).getByRole('radio', { name: 'Hide' }).check();
+  await expect(page.locator('html')).toHaveCSS('--shortcut-feelings', '#3155AA');
+  await panel.getByRole('button', { name: 'Close customizer' }).click();
+  await expect(key).not.toBeVisible();
+  await expect(face).toHaveCSS('background-color', 'rgb(49, 85, 170)');
+  await page.route('**/assets/index-*.js', route => route.abort());
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme-doors', 'paper');
+  await expect(page.locator('html')).toHaveAttribute('data-theme-doorscreen', 'off');
+  await expect(page.locator('html')).toHaveAttribute('data-theme-doorkey', 'off');
+  await expect(page.locator('html')).toHaveCSS('--shortcut-feelings', '#3155AA');
+  await page.unroute('**/assets/index-*.js');
 });

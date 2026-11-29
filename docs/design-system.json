@@ -311,6 +311,26 @@
       "tests": [
         "tests/e2e/journal-history.spec.ts"
       ]
+    },
+    {
+      "id": "home-shortcut-material",
+      "job": "Composable home destination face and Customizer material preview",
+      "status": "shared",
+      "owner": "src/components/materials/ShortcutVisual.tsx",
+      "support": [
+        "src/components/materials/ShortcutVisual.module.css",
+        "src/features/customizer/material.ts",
+        "src/features/customizer/appearanceOptions.ts"
+      ],
+      "consumers": [
+        "src/features/home/HomePage.tsx",
+        "src/features/customizer/AdvancedAppearance.tsx"
+      ],
+      "tests": [
+        "src/features/customizer/themePresets.test.ts",
+        "tests/e2e/paper-theme.spec.ts",
+        "tests/e2e/editable-presets.spec.ts"
+      ]
     }
   ],
   "overlayPolicy": {
@@ -460,11 +480,11 @@
           "heading": "## Paper default for allneeds.app",
           "lines": [
             "",
-            "The default places glossy charcoal boards on a light paper canvas. A broad, cool daylight reflection and a dimmer warm reflection give the smooth coating depth. Board tint and enamel stay still during interaction. A band of the canvas separates the persistent navigation from the lower home panel. Each home doorway is an arch-shaped paper cutout with the existing eye, pulse, or sprout. The arches share a baseline. Plain lowercase captions sit just below the paper, inside the same link. The smaller, underlined alexithymia support link has its own touch target.",
+            "The default places glossy charcoal boards on a light paper canvas. A broad, cool daylight reflection and a dimmer warm reflection give the smooth coating depth. Board tint and enamel stay still during interaction. A band of the canvas separates persistent navigation from the lower home panel. Home shortcuts are matte molded ivory, red and mustard housings with shallow neutral artwork recesses, the existing eye, pulse and sprout, and a small rectangular START key. They share a baseline and use separate paper word captions. The entire device and caption are one native destination link; activating either depresses the key briefly before navigation. The smaller underlined alexithymia support link remains independent. The copy reads “Collect strategies for all your needs. Start anywhere.”",
             "",
             "Across the site, reading surfaces stay light. Navigation and word magnets use close-trimmed lowercase typewriter lettering. Transparent space around ordinary word strips belongs to the physical control. Choosing a word, picking it up, changing an intensity, and focusing from the keyboard retain their distinct cues. The existing Need identities, Journal, graph, wheel, and check-in controls keep their own geometry and functional colors.",
             "",
-            "Fresh visits, the Default preset, and Reset use the paper appearance. A saved violet Default remains available as Classic. Saved customizations retain their palette, corners, and material. The prepaint and mounted app share the same theme reader. The installed icon continues to use the three-door mark.",
+            "Fresh visits, Default and Reset use the molded shortcut recipe on the existing paper/enamel appearance. Untouched old Default records migrate; personal settings and saved arches retain their original composition. The former paper arch can be reconstructed from the same controls. The prepaint and mounted app share the same reader. The installed icon continues to use the three-door mark.",
             ""
           ]
         },
@@ -490,6 +510,9 @@
           "lines": [
             "",
             "The seven editors are Board, Paper, Doorways, Magnets, Lettering, Layout and Windows. The navigation-magnet switches sit directly below the preset picker. A person can edit typography separately for reading, words, navigation or headings, and adjust Feeling and Need artwork independently. Native color pickers accept a fixed color for the canvas, board, magnet faces, title bars, fields or browser bar. Choosing a palette role links that color to later palette edits.",
+            "",
+            "**Approved 2026-11-28.** Home shortcuts have independent silhouette, pigment, dimensions, edge relief, sheen, contact shadow, inset visibility/geometry, artwork ink/size/position, START visibility/geometry/ink, caption backing/type/spacing and press settings. The same material composition paints the homepage and Customizer sample in every preset; hiding the inset or key never changes the selected material or destination. Default uses solid matte pigment rather than polished LCD simulation. Colors accept arbitrary hex or linked semantic roles. Continuous values use sliders; small categorical sets use radio controls, and dropdowns in Advanced require at least four meaningful alternatives. Presets are editable recipes, not preset-name CSS branches. The normal native link preserves keyboard, modified-click and reduced-motion behavior.",
+            "",
             "",
             "Board sheen runs from brushed through matte to satin. The experimental Enamel gloss slider adjusts a fixed photographic reflection over the chosen board color. A single field of reflected light fades into the pigment on long boards. At zero the coating and its painted edge disappear. The Board sample, navigation, home and word boards share the same material. Paper texture runs from drafting grid through smooth paper to grain. Border width, shadow depth, inks and lettering accept intermediate values. Keyboard, touch and first paint use the same settings.",
             "",

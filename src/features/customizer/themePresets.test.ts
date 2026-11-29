@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { appearanceAttributes, appearanceKeys, classicOptions, controlGroups, readAppearanceOptions, refrigeratorOptions } from './appearanceOptions';
+import { appearanceAttributes, appearanceKeys, classicOptions, controlGroups, readAppearanceOptions, refrigeratorOptions, paperShortcutOptions, shortcutTargets } from './appearanceOptions';
 import { builtInPresetNames, classicTheme, defaultTheme, paperPreset, themeCssValues } from './customizerSettings';
 import { resolveThemePresetName, themePresets } from './themePresets';
 
@@ -154,7 +154,7 @@ describe('presets as editable settings', () => {
 
   it('validates imported settings independently', () => {
     expect(readAppearanceOptions({ board: 'missing', sheen: 200, feelingInk: -4, needInk: 'tomato', doors: 'paper' }))
-      .toEqual({ ...classicOptions, sheen: 14, feelingInk: 0, doors: 'paper' });
+      .toEqual({ ...classicOptions, ...paperShortcutOptions, sheen: 14, feelingInk: 0 });
   });
 });
 
@@ -188,4 +188,19 @@ it('derives a readable e-ink display from every preset and a low-contrast custom
     expect(contrast(css['--eink-surface']!,css['--eink-foreground']!)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(css['--eink-surface']!,css['--eink-secondary']!)).toBeGreaterThanOrEqual(4.5);
   }
+});
+
+it('keeps shortcut geometry, surface, key and pigment independent, with complete editor ownership', () => {
+  expect(Object.values(shortcutTargets).flat().slice().sort()).toEqual([...controlGroups.Doorways].sort());
+  const options = { ...paperPreset.options, doors: 'paper', doorscreen: 'off', doorkey: 'off',
+    doorfeeling: '#234567', doorrelief: 73, doorsheen: 0, doorkeyround: 47 } as const;
+  const normalized = readAppearanceOptions(options);
+  expect(normalized).toEqual(options);
+  const css = themeCssValues({ ...paperPreset, options: normalized });
+  expect(css['--shortcut-feelings']).toBe('#234567');
+  expect(css['--shortcut-edge']).toBe(`${73 * .06}px`);
+  expect(css['--shortcut-sheen']).toBe('0%');
+  expect(css['--shortcut-key-radius']).toBe('47%');
+  expect(contrast(css['--shortcut-feelings']!, css['--shortcut-feelings-foreground']!)).toBeGreaterThanOrEqual(4.5);
+  expect(appearanceAttributes(normalized)).toMatchObject({ 'data-theme-doors': 'paper', 'data-theme-doorscreen': 'off', 'data-theme-doorkey': 'off' });
 });

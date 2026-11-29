@@ -1,51 +1,45 @@
-import type { CSSProperties } from 'react';
-import { Link } from 'react-router';
-
-import eye from '../../../public/icons/feature-observation-eye.svg?inline';
-import pulse from '../../../public/icons/feature-feelings.svg?inline';
-import sprout from '../../../public/icons/feature-needs.svg?inline';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { Link, useNavigate } from 'react-router';
+import { ShortcutVisual, shortcutDestinations, type ShortcutDestination } from '../../components/materials/ShortcutVisual';
 import { ALEXITHYMIA_SUPPORT_LABEL } from '../../data/productLanguage';
 import styles from './HomePage.module.css';
 
-const doorways = [
-  { to: '/observations', label: 'Observations', tone: 'observations', icon: eye },
-  { to: '/feelings', label: 'Feelings', tone: 'feelings', icon: pulse },
-  { to: '/needs', label: 'Needs', tone: 'needs', icon: sprout },
-] as const;
+function HomeShortcut({ destination }: { destination: ShortcutDestination }) {
+  const navigate = useNavigate();
+  const [pressed, setPressed] = useState(false);
+  const pending = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => { if (pending.current !== undefined) clearTimeout(pending.current); }, []);
+  function activate(event: MouseEvent<HTMLAnchorElement>) {
+    // Preserve native modified clicks, link context menus and keyboard navigation.
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const duration = Number.parseFloat(getComputedStyle(event.currentTarget).getPropertyValue('--shortcut-motion')) || 0;
+    if (!duration || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    event.preventDefault();
+    if (pending.current !== undefined) return;
+    setPressed(true);
+    pending.current = setTimeout(() => {
+      pending.current = undefined;
+      setPressed(false);
+      navigate(destination.to);
+    }, Math.max(0, Math.min(180, duration)));
+  }
+  return <Link className={styles.shortcut} to={destination.to} data-shortcut-link="" data-pressed={pressed} onClick={activate}>
+    <ShortcutVisual destination={destination} />
+  </Link>;
+}
 
 export function HomePage() {
   return (
-    <section className={styles.page} aria-labelledby="doorways-title">
-      <h1 id="doorways-title" className="visually-hidden">Choose a doorway</h1>
+    <section className={styles.page} aria-labelledby="home-shortcuts-title">
+      <h1 id="home-shortcuts-title" className="visually-hidden">Choose where to begin</h1>
       <p className={styles.prompt}>
         <span>Collect strategies for all your needs.</span>{' '}
-        <span>Start with any door.</span>
+        <span>Start anywhere.</span>
       </p>
-
-      <div className={styles.doorGrid}>
-        {doorways.map((doorway) => (
-          <div key={doorway.to} className={`${styles.doorCard} ${styles[doorway.tone]}`}>
-            <Link className={styles.doorLink} to={doorway.to}>
-              <span className={styles.door} aria-hidden="true">
-                <span className={styles.artwork}>
-                  <span
-                    className={styles.icon}
-                    style={{ '--door-icon': `url("${doorway.icon}")` } as CSSProperties}
-                  />
-                </span>
-              </span>
-              <span className={styles.label}>{doorway.label}</span>
-            </Link>
-            {doorway.tone === 'feelings' ? (
-              <Link className={styles.support} to="/alexithymia-support">{ALEXITHYMIA_SUPPORT_LABEL}</Link>
-            ) : null}
-          </div>
-        ))}
+      <div className={styles.shortcutGrid}>
+        {shortcutDestinations.map(destination => <HomeShortcut key={destination.to} destination={destination} />)}
       </div>
-
-      <p className={styles.mobileSupport}>
-        <Link to="/alexithymia-support">{ALEXITHYMIA_SUPPORT_LABEL}</Link>
-      </p>
+      <p className={styles.support}><Link to="/alexithymia-support">{ALEXITHYMIA_SUPPORT_LABEL}</Link></p>
     </section>
   );
 }

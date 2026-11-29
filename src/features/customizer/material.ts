@@ -71,3 +71,26 @@ export function shadowProperties(depth: number): Record<string, string> {
     '--magnet-text-shadow': depth > 45 ? `0 1px 0 color-mix(in srgb, var(--surface-raised) ${sample([0,0,80])}%, transparent)` : 'none',
   };
 }
+
+/** Independent optical and geometry properties used by the shortcut face and its live sample.
+ * Pigment/contrast are resolved at the same theme boundary as the enamel and e-ink. */
+export function shortcutMaterialProperties(s: AppearanceOptions): Record<string, string> {
+  return {
+    '--shortcut-width': `${s.doorwidth}px`, '--shortcut-aspect': `100 / ${s.doorheight}`,
+    '--shortcut-gap': `${s.doorgap}px`, '--shortcut-radius': `${s.doorround}%`,
+    '--shortcut-edge': `${s.doorrelief * .06}px`, '--shortcut-edge-light': `${s.doorrelief * .44}%`,
+    '--shortcut-edge-dark': `${s.doorrelief * .48}%`, '--shortcut-sheen': `${s.doorsheen * .25}%`,
+    '--shortcut-thickness': `${s.doorthick}px`, '--shortcut-contact': `${s.doorshadow * .65}%`,
+    '--shortcut-softness': `${s.doorsoft}px`,
+    '--shortcut-inset-width': `${s.doorscreenwidth}%`, '--shortcut-inset-height': `${s.doorscreenheight}%`,
+    '--shortcut-inset-radius': `${s.doorscreenround}%`,
+    '--shortcut-inset-edge': `${s.doorscreenrelief * .08}px`, '--shortcut-inset-shade': `${s.doorscreenrelief * .55}%`,
+    '--shortcut-icon-size': `${s.dooricon}%`, '--shortcut-icon-position': `${s.dooriconpos}%`,
+    '--shortcut-key-width': `${s.doorkeywidth}%`, '--shortcut-key-height': `${s.doorkeyheight}%`,
+    '--shortcut-key-radius': `${s.doorkeyround}%`, '--shortcut-key-depth': `${s.doorkeydepth}px`,
+    '--shortcut-key-font': `${s.doorkeyfont}cqw`,
+    '--shortcut-label-gap': `${s.doorlabelgap}px`, '--shortcut-label-size': `${s.doorlabelsize}px`,
+    '--shortcut-label-padding': `${s.doorlabelpad}px`,
+    '--shortcut-travel': `${s.doorpress}px`, '--shortcut-motion': `${s.doormotion}ms`,
+  };
+}

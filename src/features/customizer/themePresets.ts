@@ -1,4 +1,4 @@
-import { classicOptions, paperOptions, previousPaperOptions, previousRefrigeratorOptions, refrigeratorOptions, sameAppearance, type AppearanceOptions } from './appearanceOptions';
+import { classicOptions, paperOptions, oldPaperOptions, framedShortcutOptions, iconShortcutOptions, previousPaperOptions, previousRefrigeratorOptions, refrigeratorOptions, sameAppearance, type AppearanceOptions } from './appearanceOptions';
 import type { ThemeState } from './customizerSettings';
 import refrigeratorTheme from './refrigeratorTheme.json' with { type: 'json' };
 
@@ -55,7 +55,7 @@ export const themePresets: readonly ThemePreset[] = [
   },
   {
     name: 'Matrix',
-    options: { ...paperOptions, canvas: 'solid', desktop: '#071B10', board: '#0C2519',
+    options: { ...oldPaperOptions, ...framedShortcutOptions, canvas: 'solid', desktop: '#071B10', board: '#0C2519',
       stock: '#A8F7AD', chrome: '#071B10', doors: 'framed', sheen: 0, relief: 0, tint: 0,
       paperTone: 100, switch: 'enamel', saturation: 0, navcase: 'upper', titles: 'upper',
       navweight: 700, track: 0, weight: 500, backing: 12, feelingInk: 100, needInk: 68,
@@ -75,7 +75,7 @@ export const themePresets: readonly ThemePreset[] = [
   },
   {
     name: 'Blueprint',
-    options: { ...paperOptions, desktop: '#D6E8F5', board: '#174F83', sheen: 0, relief: 0,
+    options: { ...oldPaperOptions, ...framedShortcutOptions, desktop: '#D6E8F5', board: '#174F83', sheen: 0, relief: 0,
       grain: -100, tint: 0, paperTone: 100, mount: 'sheet', doors: 'framed',
       stock: '#EAF5FF', depth: 0, edges: 1.5, saturation: 0, navcase: 'upper',
       navtype: 'mono', headings: 'print', titles: 'upper', weight: 500, navweight: 650,
@@ -101,7 +101,7 @@ export const themePresets: readonly ThemePreset[] = [
     },
     roundness: 0,
     options: {
-      ...classicOptions, canvas: 'solid', desktop: '#008080', board: 'quiet', chrome: '#008080', tint: 0,
+      ...classicOptions, ...iconShortcutOptions, canvas: 'solid', desktop: '#008080', board: 'quiet', chrome: '#008080', tint: 0,
       mount: 'canvas', doors: 'icons', stock: 'quiet', paperTone: 100, grain: 0, edges: 1, depth: 0,
       caption: 'primary', field: 'white', bevel: 100, focus: 'dot', dock: 'bottom', menu: 'desktop', blur: 0, switch: 'print',
       bodytype: 'system', type: 'system', headings: 'system', navtype: 'system', navcase: 'original',
