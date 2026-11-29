@@ -54,7 +54,7 @@ test.describe('need strategy deck visual and gesture contract', () => {
     expect(geometry.next.right).toBeLessThanOrEqual(geometry.stack.right + 1);
     expect(geometry.previous.left).toBeGreaterThanOrEqual(geometry.stack.left - 1);
     expect(geometry.previous.right).toBeLessThanOrEqual(geometry.stack.right + 1);
-    expect(geometry.shadows.active).toBe('none');
+    expect(geometry.shadows.active).not.toBe('none');
     expect(geometry.shadows.next).toBe('none');
     expect(geometry.shadows.previous).toBe('none');
     expect(geometry.scrollWidth).toBeLessThanOrEqual(geometry.viewportWidth + 1);

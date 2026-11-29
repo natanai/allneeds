@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 test('shared material recipe reaches paper, cards, controls and display without replacing navigation', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });

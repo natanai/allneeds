@@ -25,6 +25,7 @@ test.describe('need strategy deck', () => {
     const secondTitle = await activeTitle.textContent();
     expect(secondTitle).toBeTruthy();
 
+    await activeCard.scrollIntoViewIfNeeded();
     const box = await activeCard.boundingBox();
     expect(box).not.toBeNull();
     if (!box) return;
@@ -38,15 +39,26 @@ test.describe('need strategy deck', () => {
     await expect(activeTitle).not.toHaveText(secondTitle!);
   });
 
-  test('uses a tall stable card surface on a mobile viewport', async ({ page }) => {
+  test('sizes the physical card to its content and stays stable while scrolling', async ({ page }) => {
     const activeCard = page.locator('[data-strategy-deck] article[data-position="active"]');
     await expect(activeCard).toBeVisible();
 
     const before = await activeCard.evaluate((element) => element.getBoundingClientRect().height);
-    expect(before).toBeGreaterThan(350);
+    expect(before).toBeGreaterThanOrEqual(190);
+    expect(await activeCard.evaluate(el => el.scrollHeight <= el.clientHeight + 2)).toBe(true);
 
     await page.evaluate(() => window.scrollBy(0, 260));
     const after = await activeCard.evaluate((element) => element.getBoundingClientRect().height);
     expect(Math.abs(after - before)).toBeLessThan(1);
+  });
+
+  test('keeps the previous fixed-height deck with the original panels recipe', async ({ page }) => {
+    await page.getByLabel('Primary navigation magnets').getByRole('button', { name: 'Customizer' }).click();
+    const panel = page.getByRole('dialog', { name: 'Customizer' });
+    await panel.getByLabel('Preset', { exact: true }).selectOption('Classic');
+    await panel.getByRole('button', { name: 'Close customizer' }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme-surfaces', 'panels');
+    const card = page.locator('[data-strategy-deck] article[data-position="active"]');
+    expect(await card.evaluate(el => el.getBoundingClientRect().height)).toBeGreaterThan(350);
   });
 });

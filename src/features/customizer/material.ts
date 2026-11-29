@@ -113,7 +113,7 @@ export function sharedMaterialProperties(s: AppearanceOptions, roundness: number
     '--material-key-shadow': shadow ? `0 ${s.doorkeydepth}px ${s.doorsoft * .4}px rgb(0 0 0 / ${shadow * .6})` : 'none',
     '--material-recess-shadow': s.doorscreenrelief ? `inset 0 ${s.doorscreenrelief * .06}px ${s.doorscreenrelief * .08}px rgb(0 0 0 / ${s.doorscreenrelief * .006})` : 'none',
     '--material-object-gap': `${Math.max(4, s.doorgap)}px`,
-    '--material-stack-offset': `${Math.max(2, s.doorthick * 4)}px`,
+    '--material-stack-offset': `${Math.max(2, s.doorthick * 6)}px`,
     '--material-stack-angle': `${s.doorrelief * .025}deg`,
   };
 }

@@ -170,7 +170,7 @@ export function HistoryWorkspace({ entries, onOpenEntry, journalSettings, entryA
           }}><option value="mood">Pleasantness &amp; arousal</option><option value="intensity">Feeling intensity</option><option value="frequency">Feeling frequency</option></select></label>
           
         </form>
-              <div className={styles.quickTimeline}>
+              <div className={styles.quickTimeline} data-material-controls="keys">
         <button type="button" aria-label="Previous period" onClick={() => viewport ? setViewport(panHistory(range, -1)) : patch(shiftWindow(range, -1))}>‹</button>
         <button type="button" aria-label="Zoom out" onClick={() => gestureZoom(2)} disabled={range.end - range.start >= MAX_VISIBLE_MS}>−</button>
         <button type="button" aria-label="Zoom in" onClick={() => gestureZoom(.5)} disabled={range.end - range.start <= MIN_VISIBLE_MS}>+</button>

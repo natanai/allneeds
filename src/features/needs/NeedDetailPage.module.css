@@ -771,6 +771,7 @@
 }
 :global(html:not([data-theme-surfaces='panels'])) .deck:not(.list) .stack > .strategyCard[data-position='active'] {
   position: relative; inset: auto; margin: 0 .45rem; min-height: 12rem;
+  box-shadow: var(--material-card-shadow);
 }
 :global(html:not([data-theme-surfaces='panels'])) .deck:not(.list) .stack > .strategyCard[data-position='next'] {
   inset-block: 0 calc(var(--material-stack-offset) * 2);
@@ -781,3 +782,5 @@
   transform: translate3d(-.25rem, calc(var(--material-stack-offset) * 2), 0) rotate(calc(var(--material-stack-angle) * -1));
 }
 :global(html:not([data-theme-surfaces='panels'])) .deck:not(.list) .cardBody { overflow-y: visible; flex: 1 0 auto; }
+
+:global(html:not([data-theme-surfaces='panels'])) .deck:not(.list) .stack > .strategyCard:not([data-position='active']) { box-shadow: none; }

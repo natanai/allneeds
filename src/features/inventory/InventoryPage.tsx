@@ -322,8 +322,8 @@ export function InventoryPage() {
 
       {feedback ? <p className={`${styles.feedback} ${styles[feedback.kind]}`} role="status">{feedback.message}</p> : null}
 
-      <section className={styles.overview} data-material-role="paper" aria-label="Strategy inventory views">
-        <div className={styles.viewSwitch} role="tablist" aria-label="Inventory view">
+      <section className={styles.overview} data-material-role="collection" aria-label="Strategy inventory views">
+        <div className={styles.viewSwitch} data-material-controls="words" role="tablist" aria-label="Inventory view">
           <button
             id="inventory-view-needs"
             type="button"
@@ -350,12 +350,12 @@ export function InventoryPage() {
         </div>
 
         {view === 'needs' ? (
-          <section id="inventory-needs-panel" className={styles.viewPanel} data-material-role="paper" role="tabpanel" aria-labelledby="inventory-view-needs">
+          <section id="inventory-needs-panel" className={styles.viewPanel} data-material-role="collection" role="tabpanel" aria-labelledby="inventory-view-needs">
             <header className={styles.panelHeader}>
               <div><h2>Needs</h2><p>Tap a need to see the strategies you have saved for it.</p></div>
               <p className={styles.countStatus}>{supportedCount} supported · {inventoryNeeds.length - supportedCount} without strategies</p>
             </header>
-            <div className={styles.filters} role="group" aria-label="Filter needs">
+            <div className={styles.filters} data-material-controls="words" role="group" aria-label="Filter needs">
               {([['all', 'All'], ['missing', 'Needs care'], ['covered', 'Supported']] as const).map(([value, label]) => (
                 <button
                   key={value}
@@ -369,7 +369,7 @@ export function InventoryPage() {
                 >{label}</button>
               ))}
             </div>
-            <div className={`${styles.coverageList} ${popoverStyles.coverageList}`}>
+            <div className={`${styles.coverageList} ${popoverStyles.coverageList}`} data-material-role="paper">
               {visibleCoverage.map(({ need, covered }) => {
                 const matching = inventory.filter((item) => item.needSlugs.includes(need.slug));
                 const expanded = expandedNeed === need.slug;
@@ -438,12 +438,12 @@ export function InventoryPage() {
             </div>
           </section>
         ) : (
-          <section id="inventory-strategies-panel" className={styles.viewPanel} data-material-role="paper" role="tabpanel" aria-labelledby="inventory-view-strategies">
+          <section id="inventory-strategies-panel" className={styles.viewPanel} data-material-role="collection" role="tabpanel" aria-labelledby="inventory-view-strategies">
             <header className={styles.panelHeader}>
               <div><h2>My strategies</h2><p>Everything you have saved, regardless of which needs it supports.</p></div>
               <p className={styles.countStatus}>{selectedStrategyNeed || strategySearch.trim() ? `${visibleStrategies.length} of ${inventory.length} saved` : `${inventory.length} saved`}</p>
             </header>
-            <label className={styles.search}>
+            <label className={styles.search} data-material-role="field">
               <span aria-hidden="true">⌕</span><span className="visually-hidden">Search saved strategies</span>
               <input
                 type="search"
@@ -460,9 +460,9 @@ export function InventoryPage() {
               </div>
             ) : null}
             <div className={styles.savedList} id="strategies-list">
-              {!inventory.length ? <p className={styles.empty}>Nothing saved yet. Add a personal strategy or save one from a need page.</p> : null}
+              {!inventory.length ? <p className={styles.empty} data-material-role="paper">Nothing saved yet. Add a personal strategy or save one from a need page.</p> : null}
               {inventory.length > 0 && !visibleStrategies.length ? (
-                <p className={styles.empty}>
+                <p className={styles.empty} data-material-role="paper">
                   {selectedStrategyNeed
                     ? strategySearch.trim()
                       ? `No ${selectedStrategyNeed.title} strategies match “${strategySearch}”.`

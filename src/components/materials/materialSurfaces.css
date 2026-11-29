@@ -1,6 +1,6 @@
 /* All read-only strategy faces share this paint, including the preserved
  * panel recipes. The editor has its own layout but shares physical stock. */
-[data-strategy-card] {
+:where([data-strategy-card]) {
   border: var(--border-strong) solid var(--outline);
   border-radius: var(--radius-3xl);
   background: var(--positive);
@@ -25,6 +25,10 @@ html:not([data-theme-surfaces='panels']) :is([data-material-role='paper'],[data-
 }
 html:not([data-theme-surfaces='panels']) [data-material-role='paper-heading'] { padding: clamp(.65rem, 2.4vw, 1rem); }
 html:not([data-theme-surfaces='panels']) [data-material-role='journal-paper'] { border: 0; box-shadow: none; }
+html:not([data-theme-surfaces='panels']) [data-material-role='collection'] {
+  background: transparent; border: 0; box-shadow: none; padding: 0;
+  gap: var(--material-object-gap);
+}
 html:not([data-theme-surfaces='panels']) [data-material-role='printed-section'] {
   background: transparent; border: 0; border-block-start: var(--material-sheet-edge) solid var(--material-edge-ink); border-radius: 0; box-shadow: none;
 }
@@ -61,6 +65,7 @@ html:not([data-theme-surfaces='panels']) [data-material-role='instrument'] {
   box-shadow: inset 0 var(--shortcut-edge) var(--shortcut-edge) color-mix(in srgb, white var(--shortcut-edge-light), transparent), inset 0 calc(var(--shortcut-edge) * -1) var(--shortcut-edge) color-mix(in srgb, black var(--shortcut-edge-dark), transparent), var(--material-card-shadow);
 }
 html:not([data-theme-surfaces='panels']) [data-material-role='field'] {
+  --text: var(--material-field-ink); --secondary: var(--material-field-ink);
   background: var(--shortcut-insert); color: var(--material-field-ink); border: var(--material-sheet-edge) solid var(--material-edge-ink); border-radius: var(--material-sheet-radius); box-shadow: var(--material-recess-shadow);
 }
 html:not([data-theme-surfaces='panels']) [data-material-role='field']::placeholder { color: var(--material-field-ink); opacity: .8; }
