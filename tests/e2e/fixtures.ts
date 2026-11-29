@@ -1,3 +1,4 @@
+import { attachUiAudit } from './uiAuditCapture';
 import { expect, test as base, type Locator, type Page } from '@playwright/test';
 
 const reviewedSharedStrategies = [
@@ -17,7 +18,8 @@ export async function routeReviewedSharedStrategies(page: Page) {
 }
 
 export const test = base.extend({
-  page: async ({ page }, use) => {
+  page: async ({ page }, use, info) => {
+    const finishAudit = await attachUiAudit(page, info);
     await page.route('https://backend.allneeds.app/api/strategies/feed**', async (route) => {
       await route.fulfill({
         status: 200,
@@ -25,7 +27,7 @@ export const test = base.extend({
         body: JSON.stringify({ status: 'ok', strategies: [] }),
       });
     });
-    await use(page);
+    try { await use(page); } finally { await finishAudit(); }
   },
 });
 

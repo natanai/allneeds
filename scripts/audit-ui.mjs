@@ -1,0 +1,120 @@
+import { readdirSync, readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { dirname, resolve, relative } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import ts from 'typescript';
+
+const walk = dir => readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
+  const p = dir + '/' + entry.name;
+  return entry.isDirectory() ? walk(p) : [p];
+});
+const controls = new Set(['button','input','textarea','select','summary','details','a','dialog','progress','meter','output']);
+const interactiveRoles = new Set(['button','link','switch','radio','checkbox','slider','tab','menuitem','combobox','dialog','textbox','listbox']);
+const paintProperty = /^(?:background(?:-.+)?|color|border(?:-.+)?|box-shadow|text-shadow|filter|backdrop-filter|opacity|font(?:-.+)?|letter-spacing|text-transform|outline(?:-.+)?|fill|stroke(?:-.+)?|accent-color|appearance|transition(?:-.+)?|animation(?:-.+)?|cursor)$/;
+const geometryProperty = /^(?:margin(?:-.+)?|padding(?:-.+)?|gap|row-gap|column-gap|width|min-width|max-width|height|min-height|max-height|transform|translate|scale|rotate|line-height|overflow(?:-.+)?)$/;
+
+function location(source, pos) {
+  const loc = source.getLineAndCharacterOfPosition(pos);
+  return { line: loc.line + 1, column: loc.character + 1 };
+}
+function attrMap(attributes, source) {
+  return Object.fromEntries(attributes.properties.filter(ts.isJsxAttribute).map(a => [a.name.getText(source), a.initializer ? a.initializer.getText(source) : true]));
+}
+function unquote(value) { return typeof value === 'string' ? value.replace(/^['"]|['"]$/g,'') : value; }
+function resolveImport(path, specifier, files) {
+  if (!specifier.startsWith('.')) return specifier;
+  const name = resolve(dirname(path), specifier);
+  for (const candidate of [name,name+'.tsx',name+'.ts',name+'/index.ts',name+'/index.tsx']) {
+    const rel = relative(process.cwd(), candidate).replaceAll('\\','/');
+    if (files.has(rel)) return rel;
+  }
+  return specifier;
+}
+
+export function scanJsx(path, content, registry, files = new Set()) {
+  const source = ts.createSourceFile(path, content, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const imports = new Map();
+  const nodes = [];
+  const shared = new Set(Object.keys(registry.sharedOwners));
+  const api = new Set(['src/ui/index.ts','src/ui/primitives.tsx']);
+  for (const statement of source.statements) {
+    if (!ts.isImportDeclaration(statement) || !ts.isStringLiteral(statement.moduleSpecifier)) continue;
+    const target = resolveImport(path, statement.moduleSpecifier.text, files);
+    const clause = statement.importClause;
+    if (clause?.name) imports.set(clause.name.text,{target, name:'default'});
+    if (clause?.namedBindings && ts.isNamedImports(clause.namedBindings)) {
+      for (const element of clause.namedBindings.elements) imports.set(element.name.text,{target,name:element.propertyName?.text ?? element.name.text});
+    }
+    if (clause?.namedBindings && ts.isNamespaceImport(clause.namedBindings)) imports.set(clause.namedBindings.name.text,{target,name:'*'});
+  }
+  function visit(node) {
+    if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
+      const tag = node.tagName.getText(source);
+      const attrs = attrMap(node.attributes, source);
+      const imported = imports.get(tag.split('.')[0]);
+      const native = /^[a-z]/.test(tag) && !tag.includes('.');
+      const interactive = controls.has(tag) || interactiveRoles.has(unquote(attrs.role)) || Object.keys(attrs).some(key => /^on(?:Click|Pointer|Mouse|Touch|Key|Drag|Drop|Change|Input)/.test(key));
+      const directMarker = Object.keys(attrs).some(key => /^data-(?:material-role|material-controls|material-actions|ui-owner|ui-role)$/.test(key));
+      const inline = attrs.style !== undefined;
+      const owner = api.has(imported?.target) || shared.has(imported?.target) ? imported.target : shared.has(path) ? path : null;
+      const classification = !native ? (owner ? 'shared-call' : 'expand-component')
+        : owner ? 'owner-internal'
+        : interactive ? 'unowned-control'
+        : directMarker ? 'raw-material-marker'
+        : inline ? 'inline-style-review'
+        : 'content-or-layout';
+      nodes.push({path,...location(source,node.getStart(source)),tag,classification,owner,imported:imported?.target??null,material:attrs.material??attrs['data-material-role']??null,
+        role:attrs.role??null,classes:attrs.className??null,inlineStyle:attrs.style??null,spread:node.attributes.properties.some(ts.isJsxSpreadAttribute),
+        attributes:Object.keys(attrs),interactive,directMarker});
+    }
+    ts.forEachChild(node,visit);
+  }
+  visit(source);
+  return nodes;
+}
+
+/** A conservative rule inventory, not a claim to understand every CSS
+ * grammar. Report all leaf rules; CSSOM evidence complements this scan. */
+export function scanCss(path, content, registry) {
+  const source = content.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g,' '));
+  const result=[];
+  for (const match of source.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const selector=match[1].trim().replace(/\s+/g,' ');
+    const declarations=[...match[2].matchAll(/(?:^|;)\s*([\w-]+)\s*:\s*([^;]+)/g)].map(([,property,value])=>({property,value:value.trim()}));
+    const paint=declarations.filter(d=>paintProperty.test(d.property));
+    const geometry=declarations.filter(d=>geometryProperty.test(d.property));
+    const localVariables=declarations.filter(d=>d.property.startsWith('--'));
+    if (!declarations.length) continue;
+    const registered=registry.paintOwners.includes(path);
+    result.push({path,line:source.slice(0,match.index).split('\n').length,selector,declarations,paint,geometry,localVariables,
+      classification:registered?'shared-paint-owner':paint.length||localVariables.length?'local-paint-review':geometry.length?'local-geometry-review':'other-css'});
+  }
+  return result;
+}
+const debtKinds = new Set(['unowned-control','raw-material-marker','inline-style-review','local-paint-review']);
+export function runAudit({strict=false,output='test-results/ui-audit/source.json'}={}) {
+  const registry=JSON.parse(readFileSync('src/ui/roles.json','utf8'));
+  const paths=walk('src').filter(p=>!/\.(?:test|spec)\./.test(p));
+  const files=new Set(paths);
+  const markup=paths.filter(p=>p.endsWith('.tsx')).flatMap(path=>scanJsx(path,readFileSync(path,'utf8'),registry,files));
+  const css=paths.filter(p=>p.endsWith('.css')).flatMap(path=>scanCss(path,readFileSync(path,'utf8'),registry));
+  // Each exception is a narrow, explicitly reviewed occurrence, never a file
+  // whitelist. An obsolete exception is itself a failure, not a free pass.
+  const key=r=>r.path+'|'+(r.tag??r.selector)+'|'+(r.classes??'')+'|'+r.classification;
+  const exceptionKeys=new Set(registry.reviewedExceptions.map(e=>e.key));
+  const candidates=[...markup,...css].filter(r=>debtKinds.has(r.classification));
+  const counts=new Map();
+  for(const r of candidates) counts.set(key(r),(counts.get(key(r))??0)+1);
+  const approved=new Map(registry.reviewedExceptions.map(e=>[e.key,e]));
+  const stale=registry.reviewedExceptions.filter(e=>!e.reason||!e.approval||!e.owner||counts.get(e.key)!==e.count);
+  const open=candidates.filter(r=>!exceptionKeys.has(key(r))||stale.includes(approved.get(key(r))));
+  const unknownOwners=[...Object.keys(registry.sharedOwners),...registry.paintOwners].filter(p=>!existsSync(p));
+  const summary={files:paths.filter(p=>/\.(tsx|css)$/.test(p)).length,jsx:markup.length,cssRules:css.length,open:open.length,staleExceptions:stale.length,missingOwners:unknownOwners.length,byKind:{},byFile:{}};
+  for(const r of open) {summary.byKind[r.classification]=(summary.byKind[r.classification]??0)+1;summary.byFile[r.path]=(summary.byFile[r.path]??0)+1;}
+  const report={summary,markup,css,open:open.map(r=>({...r,key:key(r)})),staleExceptions:stale,unknownOwners};
+  mkdirSync(dirname(output),{recursive:true});writeFileSync(output,JSON.stringify(report,null,2)+'\n');
+  console.log(JSON.stringify(summary,null,2));
+  console.log('Complete source inventory: '+output);
+  if(strict&&(open.length||stale.length||unknownOwners.length)) process.exitCode=1;
+  return report;
+}
+if (process.argv[1] && import.meta.url===pathToFileURL(resolve(process.argv[1])).href) runAudit({strict:process.argv.includes('--strict')});

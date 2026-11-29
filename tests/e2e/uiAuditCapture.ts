@@ -1,0 +1,51 @@
+import type { Page, TestInfo } from '@playwright/test';
+import { writeFile } from 'node:fs/promises';
+
+type Entry = Record<string, unknown>;
+type Snapshot = { route: string; preset: string; viewport: string; elements: Entry[] };
+
+/** Opt-in, synthetic browser-test evidence. No user-entered text, values,
+ * record ids, URLs with query strings, or real profile data are recorded. */
+export async function attachUiAudit(page: Page, info: TestInfo) {
+  if (!process.env.ALLNEEDS_UI_AUDIT) return async () => {};
+  const snapshots = new Map<string, Snapshot>();
+  await page.exposeBinding('__recordUiAudit', (_source, snap: Snapshot) => {
+    snapshots.set(JSON.stringify(snap), snap);
+  });
+  await page.addInitScript(() => {
+    type AuditWindow = Window & { __recordUiAudit?: (snapshot: unknown) => Promise<void>; __flushUiAudit?: () => Promise<void> };
+    const win = window as AuditWindow;
+    const collect = async () => {
+      const root = document.querySelector('#root');
+      if (!root || document.documentElement.dataset.appState !== 'ready') return;
+      const elements = new Map<string, Record<string, unknown>>();
+      for (const el of root.querySelectorAll('*')) {
+        const style = getComputedStyle(el);
+        const visible = !!el.getClientRects().length && style.visibility !== 'hidden' && style.display !== 'none';
+        const entry = {
+          tag: el.localName, owner: el.getAttribute('data-ui-owner'), material: el.getAttribute('data-material-role'),
+          group: el.getAttribute('data-material-controls'), role: el.getAttribute('role'),
+          classes: [...el.classList].sort().join(' '),
+          selected: el.getAttribute('aria-selected') ?? el.getAttribute('aria-pressed') ?? el.getAttribute('aria-checked'),
+          expanded: el.getAttribute('aria-expanded'), disabled: el.hasAttribute('disabled'), visible,
+          paint: visible ? [style.backgroundColor, style.backgroundImage, style.color, style.borderRadius, style.borderTopWidth, style.boxShadow, style.fontFamily, style.fontSize] : null,
+        };
+        const key = JSON.stringify(entry);
+        const previous = elements.get(key);
+        if (previous) previous.count = Number(previous.count) + 1;
+        else elements.set(key,{...entry,count:1});
+      }
+      await win.__recordUiAudit?.({route:location.pathname,preset:document.documentElement.dataset.themeSurfaces??'original',viewport:innerWidth+'x'+innerHeight,elements:[...elements.values()]});
+    };
+    win.__flushUiAudit = collect;
+    let timer: ReturnType<typeof setTimeout>;
+    const queue = () => { clearTimeout(timer); timer=setTimeout(()=>{void collect().catch(()=>{});},150); };
+    const observer = new MutationObserver(queue);
+    observer.observe(document,{subtree:true,childList:true,attributes:true,attributeFilter:['class','data-app-state','data-material-role','data-ui-owner','data-theme-surfaces','aria-selected','aria-pressed','aria-checked','aria-expanded','disabled','open','hidden']});
+    window.addEventListener('load',queue);
+  });
+  return async () => {
+    if (!page.isClosed()) await page.evaluate(async()=>{await (window as Window & {__flushUiAudit?:()=>Promise<void>}).__flushUiAudit?.();}).catch(()=>{});
+    await writeFile(info.outputPath('ui-audit.json'),JSON.stringify({test:info.titlePath,snapshots:[...snapshots.values()]},null,2)+'\n');
+  };
+}

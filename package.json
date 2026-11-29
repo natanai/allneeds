@@ -29,7 +29,8 @@
     "check:contracts": "node scripts/design-contracts.mjs --check",
     "audit:controls": "node scripts/design-contracts.mjs --audit-controls",
     "audit:ui": "node scripts/audit-ui.mjs",
-    "check:ui": "node scripts/audit-ui.mjs --strict"
+    "check:ui": "node scripts/audit-ui.mjs --strict",
+    "audit:ui:browser": "pnpm build && ALLNEEDS_UI_AUDIT=1 playwright test --workers=1"
   },
   "dependencies": {
     "react": "19.2.8",

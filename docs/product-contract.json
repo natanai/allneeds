@@ -3360,6 +3360,10 @@
       "role": "historical-research-audit-or-implementation-record"
     },
     {
+      "path": "docs/canonical-ui-audit.md",
+      "role": "historical-research-audit-or-implementation-record"
+    },
+    {
       "path": "docs/check-in-direct-intensity-2026-11-10.md",
       "role": "historical-research-audit-or-implementation-record"
     },
