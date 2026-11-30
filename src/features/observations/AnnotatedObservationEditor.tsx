@@ -8,7 +8,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { Action, ActionLink, Surface, WritingArea, EditableText, WritingPlaceholder } from '../../ui';
+import { Action, ActionLink, Surface, WritingArea, EditableText, WritingPlaceholder, DisclosurePanel, PrintedRow, PrintedNote, SectionHeading, CloseAction, ExpandAction } from '../../ui';
 
 import { annotationDescriptions } from '../../domain/observationInference';
 import type {
@@ -344,29 +344,26 @@ export function AnnotatedObservationEditor({
     <Surface className={styles.shell} data-observation-editor="single-surface" material="writingSurface">
       {inspectableAnnotations.length ? (
         <div className={styles.annotationTools}>
-          <Action
+          <ExpandAction
             type="button"
-            className={styles.ledgerToggle}
             aria-expanded={ledgerOpen}
             aria-controls={ledgerId}
             onClick={() => setLedgerOpen((open) => !open)}
           >
-            <span>Notes</span>
-            <span className={styles.ledgerCount}>{inspectableAnnotations.length}</span>
-            <span aria-hidden="true">{ledgerOpen ? '▴' : '▾'}</span>
-          </Action>
+            Notes ({inspectableAnnotations.length})
+          </ExpandAction>
           {ledgerOpen ? (
-            <Surface as="aside" material="paper" id={ledgerId} className={styles.annotationLedger} aria-label="Observation text notes">
+            <DisclosurePanel as="aside" id={ledgerId} className={styles.annotationLedger} aria-label="Observation text notes">
               <div className={styles.ledgerHeader}>
                 <div>
-                  <strong>Text notes</strong>
-                  <span>Explanations for the marked text</span>
+                  <SectionHeading as="h3">Text notes</SectionHeading>
+                  <PrintedNote size="caption">Explanations for the marked text</PrintedNote>
                 </div>
-                <Action material="key" size="icon" onClick={() => setLedgerOpen(false)} aria-label="Close text notes">×</Action>
+                <CloseAction onClick={() => setLedgerOpen(false)} aria-label="Close text notes" />
               </div>
               <div className={styles.ledgerEntries}>
                 {inspectableAnnotations.map(({ annotation, descriptions }) => (
-                  <section key={annotation.id} className={styles.ledgerEntry}>
+                  <PrintedRow key={annotation.id} className={styles.ledgerEntry}>
                     <Action material="text" className={styles.ledgerPhrase} onClick={() => setActiveAnnotationId(annotation.id)}>
                       “{annotation.text}”
                     </Action>
@@ -374,17 +371,17 @@ export function AnnotatedObservationEditor({
                       {descriptions.map(({ evidence, description }, index) => {
                         const route = routeForEvidence(evidence);
                         return (
-                          <p key={`${evidence.kind}-${index}`}>
+                          <PrintedNote size="caption" key={`${evidence.kind}-${index}`}>
                             <span>{description}</span>
                             {route && evidence.kind === 'entity' ? <ActionLink material="text" to={route}>Open {evidence.title}</ActionLink> : null}
-                          </p>
+                          </PrintedNote>
                         );
                       })}
                     </div>
-                  </section>
+                  </PrintedRow>
                 ))}
               </div>
-            </Surface>
+            </DisclosurePanel>
           ) : null}
         </div>
       ) : null}
@@ -417,20 +414,20 @@ export function AnnotatedObservationEditor({
       </WritingArea>
 
       {activeAnnotation ? (
-        <Surface as="aside" material="paper" className={styles.annotationAction} aria-label={`About “${activeAnnotation.text}”`}>
+        <DisclosurePanel as="aside" className={styles.annotationAction} aria-label={`About “${activeAnnotation.text}”`}>
           <div>
             {annotationDescriptions(activeAnnotation).map(({ evidence, description }, index) => {
               const route = routeForEvidence(evidence);
               return (
-                <p key={`${evidence.kind}-${index}`}>
+                <PrintedNote key={`${evidence.kind}-${index}`}>
                   <span>{description}</span>
                   {route && evidence.kind === 'entity' ? <ActionLink material="text" to={route}>Open {evidence.title}</ActionLink> : null}
-                </p>
+                </PrintedNote>
               );
             })}
           </div>
-          <Action material="key" size="icon" onClick={() => setActiveAnnotationId(null)} aria-label="Close text explanation">×</Action>
-        </Surface>
+          <CloseAction onClick={() => setActiveAnnotationId(null)} aria-label="Close text explanation" />
+        </DisclosurePanel>
       ) : null}
     </Surface>
   );

@@ -24,17 +24,6 @@
   justify-content: flex-end;
 }
 
-.ledgerCount {
-  min-width: 1.4rem;
-  min-height: 1.4rem;
-  padding-inline: .3rem;
-  display: inline-grid;
-  place-items: center;
-  border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--attention) 42%, var(--surface-raised));
-  font-size: var(--text-xs);
-}
-
 .annotationLedger {
   position: absolute;
   z-index: 20;
@@ -43,10 +32,6 @@
   width: min(34rem, calc(100vw - 2rem));
   max-height: min(22rem, 52vh);
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--outline) 20%, transparent);
-  border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--quiet) 10%, var(--surface-raised));
-  box-shadow: 0 18px 42px color-mix(in srgb, var(--outline) 18%, transparent);
 }
 
 .ledgerHeader {
@@ -55,21 +40,11 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-3);
-  border-bottom: 1px solid color-mix(in srgb, var(--outline) 12%, transparent);
 }
 
 .ledgerHeader > div {
   display: grid;
   gap: var(--space-1);
-}
-
-.ledgerHeader strong {
-  font-size: var(--text-sm);
-}
-
-.ledgerHeader span {
-  color: var(--secondary);
-  font-size: var(--text-xs);
 }
 
 .ledgerEntries {
@@ -82,11 +57,6 @@
   padding: .58rem 0;
   display: grid;
   gap: var(--space-1);
-  border-bottom: 1px solid color-mix(in srgb, var(--outline) 10%, transparent);
-}
-
-.ledgerEntry:last-child {
-  border-bottom: 0;
 }
 
 .ledgerPhrase { width:fit-content; max-width:100%; text-align:start; }
@@ -94,13 +64,6 @@
 .ledgerEntry > div {
   display: grid;
   gap: var(--space-1);
-}
-
-.ledgerEntry p {
-  margin: 0;
-  color: var(--secondary);
-  font-size: var(--text-xs);
-  line-height: 1.4;
 }
 
 .ledgerEntry a { margin-left:.35rem; }
@@ -113,13 +76,10 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-3);
-  border: 1px solid color-mix(in srgb, var(--outline) 18%, transparent);
-  border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--quiet) 24%, var(--surface-raised));
 }
 
 .annotationAction > div { display: grid; gap: var(--space-2); }
-.annotationAction p { margin: 0; display: flex; align-items: baseline; gap: var(--space-2); flex-wrap: wrap; color: var(--secondary); font-size: var(--text-sm); }
+.annotationAction p { display: flex; align-items: baseline; gap: var(--space-2); flex-wrap: wrap; }
 
 .surface::highlight(observation-formula) {
   background-color: color-mix(in srgb, var(--positive) 48%, transparent);
@@ -156,7 +116,7 @@
 
 @media (max-width: 640px) {
   .shell { gap: var(--space-1); }
-  .root { min-height: 11.4rem; box-shadow: none; }
+  .root { min-height: 11.4rem; }
   .surface { height: 11.4rem; min-height: 11.4rem; padding: .82rem .86rem; }
   .placeholder { inset: .82rem .86rem; }
   .annotationLedger { width: min(32rem, calc(100vw - 1.5rem)); }
