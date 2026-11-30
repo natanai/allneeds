@@ -376,7 +376,9 @@ for(const c of choices)for(const width of c.widths.filter(w=>!process.env.ALLNEE
    samples.push({state:'home',value,data:await readChoices(home,3,c,value)});
    const stage=await checkin(page);
    samples.push({state:'checkin',value,data:await readChoices(stage,2,c,value)});
-   await stage.getByRole('button',{name:/^Body clues/}).press('Enter');
+   const bodyTrigger=stage.getByRole('button',{name:/^Body clues/});
+   await bodyTrigger.focus();await expect(bodyTrigger).toBeFocused();
+   await bodyTrigger.press('Enter');
    await expect(page.getByRole('dialog',{name:'Body clues',exact:true})).toBeVisible();
    await ready(page,'/');panel=await editor(page);
  }

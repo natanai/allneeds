@@ -41,8 +41,8 @@ test('Check-In is an opt-in navigation magnet with persistent direct routing', a
 
   const checkIn = board.getByRole('link', { name: 'Feeling check-in' });
   await expect(checkIn).toHaveAttribute('href', '/alexithymia-support');
-  const doorwayPulse = page.getByRole('main').getByRole('link', { name: 'Feelings', exact: true }).locator('[data-shortcut-art] span[style]');
-  const magnetPulse = checkIn.locator('span[class*="checkInPulse"]');
+  const doorwayPulse = page.getByRole('main').getByRole('link', { name: 'Feelings', exact: true }).locator('[data-shortcut-art] [data-ui-owner="FeatureMark"][data-feature-mark="device"]');
+  const magnetPulse = checkIn.locator('[data-ui-owner="FeatureMark"][data-feature-mark="navigation"]');
   await expect(doorwayPulse).toBeVisible();
   await expect(magnetPulse).toBeVisible();
   // Both masks must resolve to the same canonical SVG.

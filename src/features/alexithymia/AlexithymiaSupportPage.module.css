@@ -624,7 +624,6 @@
     bottom: auto;
   }
 
-  .clueCards { gap: var(--space-2); }
   .clueTray,
   .wordTray { padding: .6rem; }
 

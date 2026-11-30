@@ -320,7 +320,7 @@
     },
     {
       "id": "home-shortcut-material",
-      "job": "Single composable destination and measurement face, caption, press and magnetic interaction across all arrangements and Customizer preview",
+      "job": "Shared molded device face, caption and feature artwork; shared press lifecycle and Home magnetic board",
       "status": "shared",
       "owner": "src/components/materials/ShortcutVisual.tsx",
       "support": [
@@ -333,12 +333,17 @@
       ],
       "consumers": [
         "src/features/home/HomePage.tsx",
-        "src/features/customizer/AdvancedAppearance.tsx"
+        "src/features/customizer/AdvancedAppearance.tsx",
+        "src/app/AppShell.tsx",
+        "src/ui/InstrumentChoice.tsx"
       ],
       "tests": [
         "src/features/customizer/themePresets.test.ts",
         "tests/e2e/paper-theme.spec.ts",
-        "tests/e2e/editable-presets.spec.ts"
+        "tests/e2e/editable-presets.spec.ts",
+        "tests/ui-audit/shortcut-settings.spec.ts",
+        "tests/ui-audit/state-inventory.spec.ts",
+        "tests/e2e/check-in-magnet-and-map.spec.ts"
       ]
     },
     {

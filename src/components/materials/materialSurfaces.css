@@ -207,7 +207,8 @@ html [data-page-immersive='true'][data-page-material='device'] {
 html [data-page-material='device'] [data-page-part='controls'] {
   --text:var(--page-housing-ink); --secondary:var(--page-housing-ink);
   color:var(--page-housing-ink);
-  background:var(--material-molded-gloss),var(--page-housing-pigment);
+  background-color:var(--page-housing-pigment);
+  background-image:var(--material-molded-gloss);
   border-color:color-mix(in srgb,var(--page-housing-ink) 20%,transparent);
   box-shadow:var(--material-molded-relief);
   backdrop-filter:none;
@@ -287,7 +288,6 @@ html[data-theme-surfaces='panels'] [data-ui-owner='Surface']:is([data-ui-role='p
 html[data-theme-surfaces='panels'] [data-page-immersive='true'][data-page-material='inherit'] { background:var(--surface-raised); border:var(--material-sheet-edge) solid var(--outline); border-radius:var(--material-sheet-radius); box-shadow:var(--material-sheet-shadow); }
 html [data-page-part='controls'] { background:var(--surface-raised); border-block-start:var(--material-sheet-edge) solid var(--rule); color:var(--text); }
 html header[data-page-part='controls'] { border-block-start:0; border-block-end:var(--material-sheet-edge) solid var(--rule); }
-html [data-page-material='device'] [data-page-part='controls'] { background:var(--material-molded-gloss),var(--page-housing-pigment); }
 @media(max-width:640px){ html [data-page-immersive='true'][data-page-material='inherit'] { border:0; border-radius:0; box-shadow:none; } }
 
 /* One mount recipe for the homepage and the actual editor preview.
