@@ -108,3 +108,5 @@ The responsive state matrix passed all seven preset jobs (126/126 independent wo
 Ordinary route heading migration begins with `PageHeading`, one native h1 and responsive recipe using the existing editable heading font, case and spacing. Needs, Feelings and Faux Feelings catalog titles consume it; local title paint removed. Other ordinary titles and distinct workflow/display roles remain open.
 
 PageHeading now also serves Need/Feeling/Faux detail titles and missing-record titles, Observations and Body Cues. Local Need icon alignment remains geometry; existing paper heading stock is preserved.
+
+PageHeading now additionally serves wheel, Inventory, Feed and Placeholder; twelve ordinary templates share its native heading paint. Actual heading typeface/lettering setting test compares computed font, case, spacing, size, weight and line-height across ten routes and two widths after reload in each engine. Check-in and History remain separate review work.

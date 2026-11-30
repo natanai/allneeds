@@ -1,4 +1,4 @@
-import { StrategyCard, Action, SelectField, Surface, Notice, ActionLink, DisclosureTrigger, Disclosure } from '../../ui';
+import { PageHeading, StrategyCard, Action, SelectField, Surface, Notice, ActionLink, DisclosureTrigger, Disclosure } from '../../ui';
 import { useEffect, useMemo, useState } from 'react';
 
 import { SaveControl } from '../../components/forms/SaveControl';
@@ -214,7 +214,7 @@ export function FeedPage() {
     <div className={styles.page}>
       <Surface as="header" className={styles.header} material="paperHeading">
         <div>
-          <h1>Shared strategies</h1>
+          <PageHeading>Shared strategies</PageHeading>
           <p>{reviewHidden ? 'Hidden community strategies' : 'Strategies shared by the community'}</p>
         </div>
       </Surface>

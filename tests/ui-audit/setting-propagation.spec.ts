@@ -76,3 +76,41 @@ for(const width of [390,1280])for(const preset of ['Default','Win95'])test('fiel
  await info.attach('field-propagation',{body:JSON.stringify({preset,width,evidence,failures},null,2),contentType:'application/json'});
  expect(failures).toEqual([]);
 });
+
+for(const width of [390,1280])test('editable page heading typography is consistent across real routes / '+width,async({page},info)=>{
+ test.setTimeout(180000);
+ await page.setViewportSize({width,height:844});
+ await ready(page,'/needs');
+ const panel=await editor(page);
+ await panel.getByLabel('Preset',{exact:true}).selectOption('Default');
+ const routes=['/needs','/feelings','/faux-feelings','/needs/support','/feelings/hurt','/observations','/feelings/body-cues','/feelings/emotions-wheel','/inventory','/feed'];
+ const evidence:unknown[]=[];
+ for(const [typeface,lettering] of [['Typewriter','Written case'],['Classic system sans','Uppercase'],['Display type','Written case']]){
+   await advanced(panel,'Lettering');
+   await panel.getByRole('group',{name:'Lettering for',exact:true}).getByRole('radio',{name:'Headings',exact:true}).check();
+   await panel.getByRole('group',{name:'Heading typeface',exact:true}).getByRole('radio',{name:typeface,exact:true}).check();
+   await panel.getByRole('group',{name:'Heading lettering',exact:true}).getByRole('radio',{name:lettering,exact:true}).check();
+   await panel.getByRole('button',{name:'Close customizer'}).click();
+   let baseline:unknown=null;
+   for(const route of routes){
+     await ready(page,route);
+     const title=page.locator('main h1[data-ui-owner="PageHeading"]');
+     await expect(title).toHaveCount(1);
+     await expect(title).toBeVisible();
+     const paint=await title.evaluate(el=>{
+       const css=getComputedStyle(el),root=getComputedStyle(document.documentElement);
+       return {font:css.fontFamily,case:css.textTransform,weight:css.fontWeight,size:css.fontSize,spacing:css.letterSpacing,line:css.lineHeight,recipe:root.getPropertyValue('--heading-font').trim()};
+     });
+     expect(paint.case,route).toBe(lettering==='Uppercase'?'uppercase':'none');
+     expect(paint.font.replace(/['"\s]/g,''),route).toBe(paint.recipe.replace(/['"\s]/g,''));
+     if(baseline===null)baseline=paint;
+     else expect(paint,route).toEqual(baseline);
+     evidence.push({typeface,lettering,route,paint});
+     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),route).toBe(true);
+   }
+   await ready(page,'/needs');
+   await editor(page);
+ }
+ await panel.getByRole('button',{name:'Close customizer'}).click();
+ await info.attach('heading-propagation',{body:JSON.stringify({width,evidence},null,2),contentType:'application/json'});
+});

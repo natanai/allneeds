@@ -1,4 +1,4 @@
-import { StrategyCard, Action, ActionLink, ActionAnchor, Field, SearchField, WritingField, Surface, Notice, EmptyState, DisclosureTrigger, Disclosure } from '../../ui';
+import { PageHeading, StrategyCard, Action, ActionLink, ActionAnchor, Field, SearchField, WritingField, Surface, Notice, EmptyState, DisclosureTrigger, Disclosure } from '../../ui';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useSearchParams } from 'react-router';
@@ -311,7 +311,7 @@ export function InventoryPage() {
         <div className={styles.headingCopy}>
           <div className={styles.headingTitle}>
             <InventoryMark count={inventory.length} className={styles.headingMark} />
-            <h1>Strategy inventory</h1>
+            <PageHeading>Strategy inventory</PageHeading>
           </div>
           <p>Build a personal library of strategies that help you care for your needs. Browse by need or review everything you have saved.</p>
         </div>

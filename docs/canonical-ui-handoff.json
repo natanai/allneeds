@@ -452,7 +452,8 @@
         "Use source inventory and provenance to prioritize shared role implementations; retain only justified layout/data geometry.",
         "Uncommitted next batch: catalog/detail/workflow heading typography shared renderer and search icon ink matching actual field, including custom color and e-ink context. Reinspect files; no edits from aborted tool call were committed.",
         "Review major local paint concentrations: Check-in 83, History 61, Observation 66 (49 page + 17 editor), Inventory 44, Customizer 41, Need details 39, pop-out menu 24, JournalBook 23, Emotion wheel 9. Four inline review candidates at design lab (2), wheel (1), need detail (1). Review all other files too.",
-        "SearchField icon ink migration initiated: wrapper marker uses the same shared color declarations as actual field in physical, custom-field and e-ink context. Verify new setting-propagation artifact; if mismatches remain repair actual source, not tests."
+        "SearchField icon ink migration initiated: wrapper marker uses the same shared color declarations as actual field in physical, custom-field and e-ink context. Verify new setting-propagation artifact; if mismatches remain repair actual source, not tests.",
+        "Ordinary page titles now use PageHeading on 12 feature templates; test real Customizer typeface and lettering through ten routes, two widths and both browser engines. Review entry/step/display heading roles separately."
       ],
       "acceptance": "Strict audit passes with no unapproved exceptions; same-purpose renderers and settings proven by P02/P03/P05."
     },
@@ -679,6 +680,13 @@
       "kind": "implementation",
       "baseCommit": "fff80b9c64c07f83637ea83b4e19c6e64f3b1422",
       "summary": "PageHeading migration extended to Need/Feeling/Faux detail including missing records, Observations and standalone Body Cues. Removed local heading paint. Preserved Need detail icon geometry and Faux detail paper stock. CI pending.",
+      "nextTask": "T04"
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "implementation",
+      "baseCommit": "fdc250fde8a68b0216040b2a9c6bd583dfb48177",
+      "summary": "Migrated wheel, Inventory, Feed and Placeholder ordinary page titles to PageHeading, removed local typography. Added actual Customizer heading propagation and cross-route test for all three typefaces and both case choices, ten routes and two widths. This completes the first 12 ordinary templates, not all headings. CI pending.",
       "nextTask": "T04"
     }
   ],

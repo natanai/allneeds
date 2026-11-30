@@ -1,4 +1,4 @@
-import { Surface, ActionLink, PlotSurface, PlotLink } from '../../ui';
+import { PageHeading, Surface, ActionLink, PlotSurface, PlotLink } from '../../ui';
 
 import { DisclosureRow } from '../../components/disclosure/DisclosureRow';
 import styles from './EmotionsWheelPage.module.css';
@@ -124,7 +124,7 @@ export function EmotionsWheelPage() {
   return (
     <div className={styles.page}>
       <header className={styles.header}>
-        <h1>Emotions wheel</h1>
+        <PageHeading>Emotions wheel</PageHeading>
       </header>
 
       <Surface as="section" className={styles.shell} material="paper" aria-label="Emotion and feeling wheel">

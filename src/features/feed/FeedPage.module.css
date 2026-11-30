@@ -15,14 +15,7 @@
   gap: var(--space-1);
 }
 
-.header h1 {
-  margin: 0;
-  font-family: var(--font-body);
-  font-size: clamp(1.45rem, 3.6vw, 2rem);
-  font-weight: 820;
-  line-height: 1.05;
-  letter-spacing: -.018em;
-}
+
 
 .header p {
   margin: 0;
@@ -298,9 +291,7 @@
     padding-inline: .72rem;
   }
 
-  .header h1 {
-    font-size: clamp(1.35rem, 6.3vw, 1.62rem);
-  }
+
 
   .controls {
     margin-inline: .62rem;
