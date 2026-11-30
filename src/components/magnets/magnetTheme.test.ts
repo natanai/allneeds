@@ -4,12 +4,14 @@ import { describe, expect, it } from 'vitest';
 
 const magnetCss = readFileSync(new URL('./MagnetBoard.module.css', import.meta.url), 'utf8');
 
-function ruleBody(selector: string) {
+const sharedCss = readFileSync(new URL('../../ui/primitives.module.css', import.meta.url), 'utf8');
+
+function ruleBody(selector: string, css = magnetCss) {
   const marker = `${selector} {`;
   // A scoped material selector must not be mistaken for the base rule.
   let selectorStart = -1;
   let offset = 0;
-  for (const line of magnetCss.split('\n')) {
+  for (const line of css.split('\n')) {
     if (line.trimStart().startsWith(marker)) {
       selectorStart = offset + line.length - line.trimStart().length;
       break;
@@ -20,12 +22,12 @@ function ruleBody(selector: string) {
 
   const bodyStart = selectorStart + marker.length;
   let depth = 1;
-  for (let index = bodyStart; index < magnetCss.length; index += 1) {
-    const character = magnetCss[index];
+  for (let index = bodyStart; index < css.length; index += 1) {
+    const character = css[index];
     if (character === '{') depth += 1;
     if (character !== '}') continue;
     depth -= 1;
-    if (depth === 0) return magnetCss.slice(bodyStart, index);
+    if (depth === 0) return css.slice(bodyStart, index);
   }
   return '';
 }
@@ -36,11 +38,15 @@ describe('magnet theme styling', () => {
   });
 
   it('keeps the content-selection check slot stable and independent of fill colors', () => {
-    const slot = ruleBody('.selectionCheck');
-    expect(slot).toContain('visibility: hidden;');
-    expect(slot).toContain('width: 1em;');
-    expect(slot).toContain('color: var(--text);');
-    expect(ruleBody(".selectionCheck[data-selected='true']").trim()).toBe('visibility: visible;');
+    const slot = ruleBody('.selectionMark', sharedCss);
+    const magnet = ruleBody(".selectionMark[data-selection-variant='magnet']", sharedCss);
+    const selected = ruleBody(".selectionMark[data-selected='true']", sharedCss);
+    expect(slot).toMatch(/visibility:\s*hidden;/);
+    expect(magnet).toMatch(/width:\s*1em;/);
+    expect(magnet).toMatch(/flex-basis:\s*1em;/);
+    expect(magnet).toMatch(/color:\s*var\(--text\);/);
+    expect(selected.trim()).toMatch(/^visibility:\s*visible;$/);
+    expect(magnetCss).not.toContain('.selectionCheck');
   });
 
   it('keeps navigation surfaces and corners connected to Customizer roles', () => {
