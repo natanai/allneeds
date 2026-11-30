@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 
-import { CatalogToolbar, MagnetBoard, EmptyState, ActionLink } from '../../ui';
+import { PageHeading, CatalogToolbar, MagnetBoard, EmptyState, ActionLink } from '../../ui';
 import type { MagnetBoardItem } from '../../components/magnets/MagnetBoard';
 import { assetPath, feelings } from '../../data/catalog';
 import { readBrowseQuery, writeBrowseQuery } from '../../persistence/browseState';
@@ -34,7 +34,7 @@ export function FeelingsPage() {
     <section className={styles.page} aria-labelledby="feelings-title">
       <header className={styles.pageHeader}>
         <div className={styles.topline}>
-          <h1 id="feelings-title" className={styles.pageTitle}>Feelings</h1>
+          <PageHeading id="feelings-title">Feelings</PageHeading>
           <div className={styles.actions}>
             <ActionLink className={styles.action} to="/alexithymia-support">Support</ActionLink>
             <ActionLink className={styles.action} to="/inventory/journal">Journal</ActionLink>

@@ -666,6 +666,13 @@
       "baseCommit": "0416f3ac228382770c18e6572b39781eea4c57d4",
       "summary": "All seven corrected state matrix preset jobs passed (126/126 workflow tests, 32 scenario IDs). Expanded to 53 scenario IDs: Quick Check help, wheel focus, rated body/mixed map, Journal pickers/read/edit, populated feed refresh, standalone Body Cues empty/rated/results/pin/reset, and strategy deck/list/add. Broader pending families retained. New expanded matrix requires CI.",
       "nextTask": "T01"
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "implementation",
+      "baseCommit": "ac3cae1e8e450b0e76d39794f5ab5ac33d27337a",
+      "summary": "Introduced actual shared PageHeading and migrated three catalog titles (Needs, Feelings, Faux Feelings). Removed duplicated local typography; uses editable --heading-font, --heading-case and --heading-spacing. Chose a single responsive route-title recipe based on existing catalog scale. Other page titles, workflow steps and History remain open; validation pending.",
+      "nextTask": "T04"
     }
   ],
   "stateManifest": "docs/canonical-ui-state-matrix.json"

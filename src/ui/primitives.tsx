@@ -190,3 +190,8 @@ export function ExpandAction({children,...props}:ActionProps & {'aria-expanded':
 export function CheckStatusRow({complete,label,description,onHelp}: {complete:boolean;label:string;description:string;onHelp?:()=>void}) {
   return <div className={styles.checkStatusRow} data-ui-owner="CheckStatusRow" data-ui-role="checkStatus" data-complete={complete} role="listitem"><span className={styles.checkStatusMark} aria-hidden="true">{complete?'✓':''}</span><span className={styles.checkStatusLabel}><strong>{label}</strong>{onHelp?<InfoAction onClick={onHelp} aria-label={`About ${label}`}/>:null}</span><small>{description}</small></div>;
 }
+
+/** Ordinary route title. Optional paper stock does not change the type recipe. */
+export function PageHeading({ className, stock = 'plain', ...props }: ComponentPropsWithRef<'h1'> & { stock?: 'plain' | 'paper' }) {
+  return <h1 {...props} className={[styles.pageHeading,className].filter(Boolean).join(' ')} data-ui-owner="PageHeading" data-ui-role="pageHeading" data-material-role={stock==='paper'?roles.surface.paperHeading:undefined} />;
+}

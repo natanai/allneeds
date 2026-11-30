@@ -302,3 +302,14 @@
 .checkStatusRow[data-complete='true'] .checkStatusMark {background:var(--positive);color:var(--material-card-ink);}
 .checkStatusLabel {min-width:0;flex:1 1 10ch;display:inline-flex;align-items:center;gap:.1rem;}
 .checkStatusRow small {margin-inline-start:auto;color:var(--secondary);font-size:var(--text-xs);font-weight:700;text-align:end;}
+
+/* A single responsive typography recipe for ordinary route titles. */
+.pageHeading {
+  margin:0; min-width:0; max-width:100%;
+  font-family:var(--heading-font); font-size:clamp(1.25rem,calc(var(--text-xs) + 3.6vw),2.5rem);
+  font-weight:700; line-height:1.18; letter-spacing:var(--heading-spacing); text-transform:var(--heading-case);
+  text-wrap:balance; overflow-wrap:anywhere;
+}
+@media(max-width:640px) {
+  .pageHeading { font-size:clamp(var(--text-lg),6vw,1.6rem); line-height:1.12; }
+}
