@@ -104,7 +104,10 @@ export async function expectAppearanceCommit(page:Page,key:AppearanceKey,value:s
    const css=themeCssValues(theme),attrs=appearanceAttributes(theme.options);
    return page.locator('html').evaluate((root,expected)=>{
       const computed=getComputedStyle(root);
-      return expected.every(([name,expectedValue])=>name.startsWith('data-')?root.getAttribute(name)===expectedValue:computed.getPropertyValue(name).trim()===expectedValue.trim());
+      // Custom properties containing var() are resolved in computed style,
+      // so compare the actual declaration as well as its computed presence.
+      return expected.every(([name,expectedValue])=>name.startsWith('data-')?root.getAttribute(name)===expectedValue:
+        expectedValue!=='' && root.style.getPropertyValue(name).trim()===expectedValue.trim() && computed.getPropertyValue(name).trim()!=='');
    },channels.map(channel=>[channel,channel.startsWith('data-')?attrs[channel]??'':css[channel]??''] as [string,string]));
  },{timeout:10000,message:'Accepted '+key+'='+value+' must reach persisted state and live material tokens'}).toBe(true);
 }

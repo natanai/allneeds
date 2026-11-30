@@ -65,7 +65,7 @@ async function sample(page:Page,target:Target,value:string|number){
  }
  await expect(item).toBeVisible();
  if(target.owner!=='document')await expect(item.locator('xpath=ancestor-or-self::*[@data-ui-owner="'+target.owner+'"][1]')).toHaveAttribute('data-ui-owner',target.owner);
- return item.evaluate((el,{target,value})=>{
+ const read=()=>item.evaluate((el,{target,value})=>{
    const css=getComputedStyle(el,target.pseudo??null),root=document.documentElement;
    const probe=document.createElement('span');probe.hidden=true;
    // Keep the probe in the same inheritance context, outside void/SVG tags.
@@ -96,6 +96,8 @@ async function sample(page:Page,target:Target,value:string|number){
      return {actual:property==='font-family'?normalize(actual):actual,expected:property==='font-family'?normalize(expected):expected};
    }finally{probe.remove();}
  },{target,value});
+ await expect.poll(async()=>{const paint=await read();return paint.expected===null||JSON.stringify(paint.actual)===JSON.stringify(paint.expected);},{timeout:10000,message:target.route+' '+target.property+' must equal actual derived material'}).toBe(true);
+ return read();
 }
 for(const c of contracts)for(const preset of c.presets)for(const width of c.widths.filter(w=>!process.env.ALLNEEDS_UI_AUDIT_WIDTH||w===Number(process.env.ALLNEEDS_UI_AUDIT_WIDTH)))test('material and artwork setting propagation / '+c.editor.key+' / '+preset+' / '+width,async({page},info)=>{
  test.setTimeout(150000);page.setDefaultTimeout(15000);

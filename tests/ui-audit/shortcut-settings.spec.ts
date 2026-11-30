@@ -180,14 +180,14 @@ for(const width of composition.widths.filter(w=>!process.env.ALLNEEDS_UI_AUDIT_W
 type GeometryTarget={state:'home'|'preview'|'checkin';route:string;owner:string;role:string;selector:string;count:number};
 type GeometryContract={id:string;variants:number[];widths:number[];derivedChannels:string[];targets:GeometryTarget[];metric:'width'|'ratioHeight'|'relativeWidth'|'relativeHeight'|'radius'|'padding'|'font'|'relativeFont'|'position';editor:{key:string;group:string;subgroup:string;label:string}};
 const geometryContracts=allContracts.filter(c=>c.id.startsWith('shortcut-geometry-')) as unknown as GeometryContract[];
-async function measureGeometry(scope:Locator,target:GeometryTarget,metric:GeometryContract['metric']){
+async function measureGeometry(scope:Locator,target:GeometryTarget,metric:GeometryContract['metric'],expectedValue:number){
  const items=scope.locator(target.selector);
  await expect(items).toHaveCount(target.count);
  const readings=[];
  for(const item of await items.all()){
    await expect(item).toBeVisible();
    await expect(item.locator('xpath=ancestor-or-self::*[@data-ui-owner="'+target.owner+'"][1]')).toHaveAttribute('data-ui-owner',target.owner);
-   const reading=await item.evaluate((el,metric)=>{
+   const read=()=>item.evaluate((el,metric)=>{
      const rect=el.getBoundingClientRect(), css=getComputedStyle(el);
      const housing=el.closest('[data-shortcut-face]');
      const face=housing?.getBoundingClientRect();
@@ -205,7 +205,12 @@ async function measureGeometry(scope:Locator,target:GeometryTarget,metric:Geomet
      }
      return {value,computed:css.getPropertyValue('border-top-left-radius'),pigment:housing?getComputedStyle(housing).backgroundColor:null,width:rect.width,height:rect.height};
    },metric);
-   readings.push(reading);
+   const tolerance=['relativeWidth','relativeHeight','ratioHeight','relativeFont','position'].includes(metric)?2:.5;
+   // WebKit may expose the previous descendant style/layout for one frame
+   // even after the new root declaration has been committed. Require the
+   // exact same geometry tolerance as the final assertions, never a delay.
+   await expect.poll(async()=>Math.abs((await read()).value-expectedValue),{timeout:10000,message:target.state+' '+target.selector+' '+metric+' must reach '+expectedValue}).toBeLessThan(tolerance);
+   readings.push(await read());
  }
  return readings;
 }
@@ -224,16 +229,16 @@ for(const c of geometryContracts)for(const width of c.widths.filter(w=>!process.
     await range.fill(String(value));await expect(range).toHaveValue(String(value));
     await expectAppearanceCommit(page,c.editor.key as AppearanceKey,value,c.derivedChannels);
     const preview=c.targets.find(t=>t.state==='preview')!;
-    evidence.push({target:preview,value,readings:await measureGeometry(panel,preview,c.metric)});
+    evidence.push({target:preview,value,readings:await measureGeometry(panel,preview,c.metric,value)});
     await panel.getByRole('button',{name:'Close customizer'}).click();
     await ready(page,'/');
     const home=c.targets.find(t=>t.state==='home')!;
     const board=page.getByLabel('Home shortcuts',{exact:true});
     await expect(board).toHaveAttribute('data-ready','true');
-    evidence.push({target:home,value,readings:await measureGeometry(board,home,c.metric)});
+    evidence.push({target:home,value,readings:await measureGeometry(board,home,c.metric,value)});
     const stage=await checkin(page);
     const checkinTarget=c.targets.find(t=>t.state==='checkin')!;
-    evidence.push({target:checkinTarget,value,readings:await measureGeometry(stage,checkinTarget,c.metric)});
+    evidence.push({target:checkinTarget,value,readings:await measureGeometry(stage,checkinTarget,c.metric,value)});
     await ready(page,'/');panel=await editor(page);
   }
   for(const target of c.targets){
@@ -279,6 +284,7 @@ for(const width of [390,1280].filter(w=>!process.env.ALLNEEDS_UI_AUDIT_WIDTH||w=
    await expectAppearanceCommit(page,'mount',mount,['data-theme-mount']);
    const preview=panel.locator('[data-home-mount-preview]');
    await expect(preview).toBeVisible();
+   await contextualPaint(preview,'color',mount==='board'?'var(--board-foreground)':mount==='sheet'?'var(--material-paper-ink)':'var(--canvas-ink)');
    const previewPaint=await sample(preview);
    await panel.getByRole('button',{name:'Close customizer'}).click();
    await ready(page,'/');
@@ -314,11 +320,19 @@ async function readChoices(scope:Locator,faces:number,c:ChoiceContract,value:str
  const readings=[];
  for(const face of await housing.all()){
   await expect(face).toBeVisible();
-  const reading=await face.evaluate(el=>{
+  const read=()=>face.evaluate(el=>{
    const css=getComputedStyle(el),art=el.querySelector('[data-shortcut-art]')!,ink=art.querySelector('[data-shortcut-ink]')!,key=el.querySelector('[data-shortcut-key]')!;
    const a=getComputedStyle(art),k=getComputedStyle(key);
    return {pigment:css.backgroundColor,radius:css.borderTopLeftRadius,clip:css.clipPath,artBg:a.backgroundColor,artShadow:a.boxShadow,artInk:getComputedStyle(ink).display,keyDisplay:k.display};
   });
+  await expect.poll(async()=>{
+    const r=await read();
+    if(c.metric==='silhouette')return value==='Capsule'?r.radius==='999px':value==='Folded corner'?r.clip.includes('polygon'):r.clip==='none'&&r.radius!=='999px';
+    if(c.metric==='recess')return (r.artBg==='rgba(0, 0, 0, 0)')===(value==='Hide')&&(r.artShadow==='none')===(value==='Hide')&&r.artInk!=='none';
+    if(c.metric==='key')return (r.keyDisplay==='none')===(value==='Hide');
+    return true;
+  },{timeout:10000,message:c.editor.key+' '+value+' must reach the rendered instrument'}).toBe(true);
+  const reading=await read();
   if(c.metric==='silhouette'){
    if(value==='Capsule')expect(reading.radius).toBe('999px');
    if(value==='Folded corner')expect(reading.clip).toContain('polygon');
@@ -332,7 +346,9 @@ async function readChoices(scope:Locator,faces:number,c:ChoiceContract,value:str
   if(c.metric==='key')expect(reading.keyDisplay==='none').toBe(value==='Hide');
   readings.push(reading);
  }
- const captionPaint=await captions.evaluateAll(els=>els.map(el=>{const css=getComputedStyle(el);return {fill:css.backgroundColor,shadow:css.boxShadow};}));
+ const readCaptions=()=>captions.evaluateAll(els=>els.map(el=>{const css=getComputedStyle(el);return {fill:css.backgroundColor,shadow:css.boxShadow};}));
+ if(c.metric==='caption')await expect.poll(async()=>(await readCaptions()).every(r=>(r.fill==='rgba(0, 0, 0, 0)')===(value==='Hide')&&(r.shadow==='none')===(value==='Hide')),{timeout:10000,message:'caption backing '+value+' must reach actual caption paint'}).toBe(true);
+ const captionPaint=await readCaptions();
  if(c.metric==='caption')for(const caption of captionPaint){
    expect(caption.fill==='rgba(0, 0, 0, 0)').toBe(value==='Hide');
    expect(caption.shadow==='none').toBe(value==='Hide');
@@ -481,11 +497,14 @@ for(const c of gapContracts)for(const width of c.widths.filter(w=>!process.env.A
     await expectAppearanceCommit(page,c.editor.key as AppearanceKey,value,c.derivedChannels);
     await panel.getByRole('radio',{name:'Doorways',exact:true}).check();
     const preview=panel.locator('[data-home-mount-preview]');
+    await expect.poll(async()=>(await readGap(preview,'preview',caption)).every(gap=>Math.abs(gap-value)<1.5),{timeout:10000,message:'preview actual spacing '+value}).toBe(true);
     evidence.push({state:'preview',value,geometry:await readGap(preview,'preview',caption)});
     await panel.getByRole('button',{name:'Close customizer'}).click();await ready(page,'/');
     const home=page.getByLabel('Home shortcuts',{exact:true});await expect(home).toHaveAttribute('data-ready','true');
+    await expect.poll(async()=>(await readGap(home,'home',caption)).every(gap=>Math.abs(gap-value)<1.5),{timeout:10000,message:'home actual spacing '+value}).toBe(true);
     evidence.push({state:'home',value,geometry:await readGap(home,'home',caption)});
     const stage=await checkin(page);
+    await expect.poll(async()=>(await readGap(stage,'checkin',caption)).every(gap=>Math.abs(gap-value)<1.5),{timeout:10000,message:'checkin actual spacing '+value}).toBe(true);
     evidence.push({state:'checkin',value,geometry:await readGap(stage,'checkin',caption)});
     await ready(page,'/');panel=await editor(page);
  }
@@ -498,11 +517,13 @@ type ContextContract={id:string;variants:(string|number)[];widths:number[];prese
 const contexts=allContracts.filter(c=>c.id.startsWith('contextual-setting-')) as unknown as ContextContract[];
 async function contextualPaint(scope:Locator,property:string,expression:string){
  await expect(scope).toBeVisible();
- const sample=await scope.evaluate((el,{property,expression})=>{
+ const read=()=>scope.evaluate((el,{property,expression})=>{
    const actual=getComputedStyle(el).getPropertyValue(property);
    const probe=document.createElement('span');probe.hidden=true;el.append(probe);
    try{probe.style.setProperty(property,expression,'important');return {actual,expected:getComputedStyle(probe).getPropertyValue(property)};}finally{probe.remove();}
  },{property,expression});
+ await expect.poll(async()=>{const current=await read();return current.actual===current.expected;},{timeout:10000,message:property+' must equal '+expression}).toBe(true);
+ const sample=await read();
  expect(sample.actual).toBe(sample.expected);
  return sample.actual;
 }
