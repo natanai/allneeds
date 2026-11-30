@@ -885,6 +885,13 @@
       "baseCommit": "08bd3d5160fd284ad5c9beaa3070c92e8781e066",
       "summary": "Chromium expanded setting run at d27bc4d 12/18 passed. Four strategy card cases failed public feed fixture locator, now explicitly refresh with deterministic route. Both Default focus cases exposed physical material rule overriding dotted focus. Shared material and primitive focus rules now use canonical focus-line/offset variables while standard fallback and forced-colors remain. Assert persisted root focus setting in test. No exceptions, new CI pending.",
       "nextTask": "T02"
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "implementation",
+      "baseCommit": "9511c30d797611974c714cc603444ce4725351ee",
+      "summary": "MagnetBoard now owns explicit native runtime owner/role and embedded mount semantics for nested collections. Removed Check-in's independent 1px/radius/shadow board skins; ordinary word/recap boards use canonical editable board edge, embedded Needs collections use shared mount without redundant edge and retain enamel/physics. Feature geometry remains. CI pending.",
+      "nextTask": "T04"
     }
   ],
   "stateManifest": "docs/canonical-ui-state-matrix.json"

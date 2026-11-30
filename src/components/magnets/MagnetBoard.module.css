@@ -20,9 +20,13 @@
   border-radius: var(--radius-board);
 }
 
-.playMode {
+ .playMode {
   background: var(--board-play-background);
 }
+
+/* A nested collection of magnets shares its host's physical edge. The board
+ * retains the same editable enamel pigment, magnet physics and toggle. */
+.board[data-board-mount='embedded'] { border:0; border-radius:0; box-shadow:none; }
 
 .board[data-dragging='true'] {
   touch-action: none;

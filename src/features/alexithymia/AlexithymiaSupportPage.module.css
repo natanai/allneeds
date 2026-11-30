@@ -213,7 +213,7 @@
 .clueSummary,
 .wordSidebar { min-width: 0; }
 
-.suggestedNeedBoard { min-width: 0; border: 0; border-radius: 0; box-shadow: none; }
+
 .chosenNeedList { margin: 0; padding: 0; display: grid; list-style: none; }
 .chosenNeedList li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); border-bottom: 1px solid color-mix(in srgb, var(--outline) 15%, transparent); }
 .chosenNeedList .iconButton { flex: 0 0 auto; }
@@ -347,21 +347,13 @@
 .segmented button { min-width:0; padding-inline:.24rem; overflow-wrap:anywhere; }
 
 
-.wordBoard,
-.needBoard,
-.recapBoard {
-  min-width: 0;
-  border-width: 1px;
-  border-radius: var(--radius-xl);
-  box-shadow: none;
-}
+
 
 .wordMain,
 .wordSidebar,
 .reviewSelections,
 .reviewOutcome { grid-auto-rows: max-content; }
 .recapBoard { min-height: 7rem; }
-.needBoard { border: 0; border-radius: 0; }
 
 
 

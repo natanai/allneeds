@@ -891,7 +891,7 @@ export function AlexithymiaSupportPage() {
               <Surface as="section" material="printedSection" className={styles.selectionSection} aria-labelledby="possible-needs-title">
                 <header><div><SectionHeading id="possible-needs-title">Possible Needs</SectionHeading><p>From the Feelings you marked Fits. You decide which Needs matter here.</p></div><Action type="button" className={styles.smallAction} onClick={() => setSheet('needs')}>Add Needs</Action></header>
                 {suggestedNeedItems.length ? <MagnetBoard
-                  className={styles.suggestedNeedBoard}
+                  mount="embedded"
                   items={suggestedNeedItems}
                   playMode={suggestedNeedPlayMode}
                   onPlayModeChange={setSuggestedNeedPlayMode}

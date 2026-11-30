@@ -156,6 +156,8 @@ type MagnetBoardProps = {
   variant?: 'content' | 'nav' | 'home';
   shuffleVersion?: number;
   className?: string;
+  /** An embedded board shares its surrounding panel's edge rather than drawing a second frame. */
+  mount?: 'standalone' | 'embedded';
   /** Stationary printing below the transient home magnets. */
   homePrinting?: { top: ReactNode; bottom: ReactNode };
 };
@@ -258,6 +260,7 @@ export function MagnetBoard({
   variant = 'content',
   shuffleVersion = 0,
   className = '',
+  mount = 'standalone',
   homePrinting,
 }: MagnetBoardProps) {
   const boardRef = useRef<HTMLDivElement>(null);
@@ -1451,6 +1454,9 @@ export function MagnetBoard({
     <div
       ref={boardRef}
       data-enamel-surface={variant === 'home' ? undefined : 'board'}
+      data-ui-owner="MagnetBoard"
+      data-ui-role={variant==='home'?'homeBoard':variant==='nav'?'navigationBoard':'magnetBoard'}
+      data-board-mount={mount}
       className={`${styles.board} ${styles[variant]} ${playMode ? styles.playMode : ''} ${className}`}
       style={{ visibility: layoutReady ? 'visible' : 'hidden' }}
       aria-label={ariaLabel}

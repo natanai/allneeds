@@ -434,7 +434,7 @@ export function NeedCatalogSheet({
         </DisclosureRow>
         {items.length ? (
           <MagnetBoard
-            className={styles.needBoard}
+            mount="embedded"
             items={items}
             playMode={playMode}
             onPlayModeChange={onPlayModeChange}
