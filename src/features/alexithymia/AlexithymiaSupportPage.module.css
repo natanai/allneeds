@@ -298,14 +298,6 @@
   align-items:start;
 }
 
-.noClueMessage,
-.emptyMessage,
-.liveStatus {
-  margin: 0;
-  color: var(--secondary);
-  font-size: var(--text-xs);
-  line-height: 1.4;
-}
 
 
 .wordToolbar {
@@ -339,9 +331,8 @@
 .wordActions > .selectedCount { flex: 1 1 6rem; }
 .wordUndo { flex:0 0 100%; }
 .dismissedWords { padding: 0; display: grid; list-style: none; }
-.dismissedWords li { min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding-block: var(--space-2); border-bottom: 1px solid color-mix(in srgb, var(--outline) 15%, transparent); }
+.dismissedWords li { min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding-block: var(--space-2); }
 .dismissedWords li > span { min-width: 0; display: grid; overflow-wrap: anywhere; }
-.dismissedWords small { color: var(--secondary); }
 
 .needHelp { margin-bottom: .5rem; }
 .needHelp p { margin: 0; color: var(--secondary); font-size: var(--text-xs); line-height: 1.4; }

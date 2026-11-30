@@ -1,4 +1,4 @@
-import { PageHeading, SectionHeading, StrategyCard, StrategyCardTitle, Action, ActionLink, ActionAnchor, Field, SearchField, WritingField, Surface, Notice, EmptyState, DisclosureTrigger, Disclosure, VisibilityMark, DisclosurePanel, FieldCaption, LineIcon, CommandCopy, Readout } from '../../ui';
+import { PrintedRow, PrintedNote, StatusMark, PageHeading, SectionHeading, StrategyCard, StrategyCardTitle, Action, ActionLink, ActionAnchor, Field, SearchField, WritingField, Surface, Notice, EmptyState, DisclosureTrigger, Disclosure, VisibilityMark, DisclosurePanel, FieldCaption, LineIcon, CommandCopy, Readout } from '../../ui';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useSearchParams } from 'react-router';
@@ -313,7 +313,7 @@ export function InventoryPage() {
             <InventoryMark count={inventory.length} className={styles.headingMark} />
             <PageHeading>Strategy inventory</PageHeading>
           </div>
-          <p>Build a personal library of strategies that help you care for your needs. Browse by need or review everything you have saved.</p>
+          <PrintedNote size="body">Build a personal library of strategies that help you care for your needs. Browse by need or review everything you have saved.</PrintedNote>
         </div>
         <Action type="button" className={styles.addAction} intent="primary" onClick={() => openAddForm()}>
           <LineIcon name="add" /> Add strategy
@@ -352,8 +352,8 @@ export function InventoryPage() {
         {view === 'needs' ? (
           <Surface as="section" id="inventory-needs-panel" className={styles.viewPanel} material="collection" role="tabpanel" aria-labelledby="inventory-view-needs">
             <header className={styles.panelHeader}>
-              <div><SectionHeading>Needs</SectionHeading><p>Tap a need to see the strategies you have saved for it.</p></div>
-              <p className={styles.countStatus}>{supportedCount} supported · {inventoryNeeds.length - supportedCount} without strategies</p>
+              <div><SectionHeading>Needs</SectionHeading><PrintedNote>Tap a need to see the strategies you have saved for it.</PrintedNote></div>
+              <PrintedNote size="caption" className={styles.countStatus}>{supportedCount} supported · {inventoryNeeds.length - supportedCount} without strategies</PrintedNote>
             </header>
             <div className={styles.filters} role="group" aria-label="Filter needs">
               {([['all', 'All'], ['missing', 'Needs care'], ['covered', 'Supported']] as const).map(([value, label]) => (
@@ -376,7 +376,8 @@ export function InventoryPage() {
                 const expanded = expandedNeed === need.slug;
                 const popoverId = `inventory-need-popover-${need.slug}`;
                 return (
-                  <article
+                  <PrintedRow
+                    tone={covered?'covered':'missing'}
                     key={need.slug}
                     ref={expanded ? openNeedRef : undefined}
                     className={`${styles.needRow} ${popoverStyles.needRow}`}
@@ -392,7 +393,7 @@ export function InventoryPage() {
                       aria-label={`${need.title}, ${matching.length ? `${matching.length} saved ${matching.length === 1 ? 'strategy' : 'strategies'}` : 'no saved strategies'}. ${expanded ? 'Close' : 'Open'} strategies.`}
                       onClick={() => setExpandedNeed(expanded ? null : need.slug)}
                     >
-                      <span className={styles.needStatus} aria-hidden="true" />
+                      <StatusMark complete={covered} shape="round" />
                       <CommandCopy title={need.title} description={matching.length ? `${matching.length} saved` : 'No strategies'} />
                       <LineIcon name={expanded?'down':'forward'} />
                     </Action>
@@ -424,12 +425,12 @@ export function InventoryPage() {
                             </Action>
                           </>
                         ) : (
-                          <p>Add something that reliably helps you care for {need.title.toLocaleLowerCase()}.</p>
+                          <PrintedNote>Add something that reliably helps you care for {need.title.toLocaleLowerCase()}.</PrintedNote>
                         )}
                         <Action type="button" className={styles.detailAdd} intent="primary" onClick={() => openAddForm(need.slug)}>Add a strategy</Action>
                       </DisclosurePanel>
                     ) : null}
-                  </article>
+                  </PrintedRow>
                 );
               })}
             </Surface>
@@ -437,8 +438,8 @@ export function InventoryPage() {
         ) : (
           <Surface as="section" id="inventory-strategies-panel" className={styles.viewPanel} material="collection" role="tabpanel" aria-labelledby="inventory-view-strategies">
             <header className={styles.panelHeader}>
-              <div><SectionHeading>My strategies</SectionHeading><p>Everything you have saved, regardless of which needs it supports.</p></div>
-              <p className={styles.countStatus}>{selectedStrategyNeed || strategySearch.trim() ? `${visibleStrategies.length} of ${inventory.length} saved` : `${inventory.length} saved`}</p>
+              <div><SectionHeading>My strategies</SectionHeading><PrintedNote>Everything you have saved, regardless of which needs it supports.</PrintedNote></div>
+              <PrintedNote size="caption" className={styles.countStatus}>{selectedStrategyNeed || strategySearch.trim() ? `${visibleStrategies.length} of ${inventory.length} saved` : `${inventory.length} saved`}</PrintedNote>
             </header>
             <SearchField className={styles.search} label="Search saved strategies" placeholder="Search your strategies" value={strategySearch} onChange={(event) => setStrategySearch(event.target.value)} />
             {selectedStrategyNeed ? (
@@ -508,10 +509,10 @@ export function InventoryPage() {
                           </DisclosurePanel>
                         </Disclosure>
                       </div>
-                      <p>{entry.description}</p>
+                      <PrintedNote size="body">{entry.description}</PrintedNote>
                       <div className={styles.tags}>{entry.needSlugs.map((slug) => <ActionLink material="word" key={slug} to={`/needs/${slug}`}>{needsBySlug.get(slug)?.title ?? slug}</ActionLink>)}</div>
                       <div className={styles.cardMeta}>
-                        <small>{entry.personal ? 'Personal strategy' : 'Saved strategy'} · Stored on this device</small>
+                        <PrintedNote as="small" size="caption">{entry.personal ? 'Personal strategy' : 'Saved strategy'} · Stored on this device</PrintedNote>
                         {entry.personal ? (
                           <VisibilityMark visibility={entry.visibility==='public'?'public':entry.visibility==='followers'?'followers':'private'} variant="label" />
                         ) : null}
@@ -537,7 +538,7 @@ export function InventoryPage() {
             onDraftChange={setAddDraft}
             onSubmit={handleAdd}
           />
-          <p className={styles.formNote}>Backup, restore, and account sync are in Menu → Account &amp; data.</p>
+          <PrintedNote size="caption" className={styles.formNote}>Backup, restore, and account sync are in Menu → Account &amp; data.</PrintedNote>
         </div>
       </Disclosure>
     </article>

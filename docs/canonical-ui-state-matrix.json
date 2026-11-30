@@ -890,6 +890,12 @@
       "route": "/",
       "description": "Return to home resets independent objects without moving stationary printing",
       "implementation": "scenario"
+    },
+    {
+      "id": "inventory.coverage",
+      "route": "/inventory",
+      "description": "Shared printed ledger row and explicit non-color status mark for covered/missing Needs",
+      "implementation": "scenario"
     }
   ]
 }

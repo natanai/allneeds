@@ -205,7 +205,22 @@ export function ExpandAction({children,...props}:ActionProps & {'aria-expanded':
   return <Action {...props}>{children}<span aria-hidden="true" className={styles.disclosureMark}/></Action>;
 }
 
+/** A printed ledger row has no independent housing; it uses the stock and
+ * rule of its surrounding sheet. Coverage tones describe data, not selection. */
+export function PrintedRow<T extends 'article'|'li' = 'article'>({as, tone='neutral',className,...props}:Omit<ComponentPropsWithRef<T>,'as'> & {as?:T;tone?:'neutral'|'covered'|'missing'}){
+  return createElement(as??'article',{...props,className:[styles.printedRow,className].filter(Boolean).join(' '),'data-ui-owner':'PrintedRow','data-ui-role':'printedRow','data-row-tone':tone});
+}
+
+/** Printed annotations and status copy have one type/ink recipe. Unlike
+ * field captions, these preserve ordinary sentence case. */
+export function PrintedNote<T extends 'p'|'span'|'small' = 'p'>({as,size='small',className,...props}:Omit<ComponentPropsWithRef<T>,'as'|'size'> & {as?:T;size?:'body'|'small'|'caption'}){
+  return createElement(as??'p',{...props,className:[styles.printedNote,className].filter(Boolean).join(' '),'data-ui-owner':'PrintedNote','data-ui-role':size+'Note','data-note-size':size});
+}
+
 /** A status check reports detected evidence; it is not a checkbox the user toggles. */
+export function StatusMark({complete,shape='square'}:{complete:boolean;shape?:'square'|'round'}){
+  return <span className={styles.statusMark} aria-hidden="true" data-ui-owner="StatusMark" data-ui-role="statusMark" data-complete={complete} data-status-shape={shape}>{complete?'✓':''}</span>;
+}
 /** Passive, dimension-stable confirmation. The containing control owns the
  * native choice semantics; the shared mark is never independently clickable. */
 export function SelectionMark({ selected, variant = 'decision', compact = false, stockInk = false }: { selected: boolean; variant?: 'decision' | 'magnet' | 'option'; compact?: boolean; stockInk?: boolean }) {
@@ -213,7 +228,7 @@ export function SelectionMark({ selected, variant = 'decision', compact = false,
 }
 
 export function CheckStatusRow({complete,label,description,onHelp}: {complete:boolean;label:string;description:string;onHelp?:()=>void}) {
-  return <div className={styles.checkStatusRow} data-ui-owner="CheckStatusRow" data-ui-role="checkStatus" data-complete={complete} role="listitem"><span className={styles.checkStatusMark} aria-hidden="true">{complete?'✓':''}</span><span className={styles.checkStatusLabel}><strong>{label}</strong>{onHelp?<InfoAction onClick={onHelp} aria-label={`About ${label}`}/>:null}</span><small>{description}</small></div>;
+  return <div className={styles.checkStatusRow} data-ui-owner="CheckStatusRow" data-ui-role="checkStatus" data-complete={complete} role="listitem"><StatusMark complete={complete}/><span className={styles.checkStatusLabel}><strong>{label}</strong>{onHelp?<InfoAction onClick={onHelp} aria-label={`About ${label}`}/>:null}</span><PrintedNote as="small" size="caption" className={styles.checkStatusDescription}>{description}</PrintedNote></div>;
 }
 
 /** Ordinary route title. Optional paper stock does not change the type recipe. */

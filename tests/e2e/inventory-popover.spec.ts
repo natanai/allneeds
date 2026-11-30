@@ -58,6 +58,15 @@ test('need rows open a compact floating strategy popover without stretching the 
 
   const freedomButton = page.getByRole('button', { name: /^Freedom, 2 saved strategies/ });
   const freedomRow = freedomButton.locator('xpath=..');
+  await expect(freedomRow).toHaveAttribute('data-ui-owner','PrintedRow');
+  await expect(freedomRow).toHaveAttribute('data-row-tone','covered');
+  const mark=freedomButton.locator('[data-ui-owner="StatusMark"]');
+  await expect(mark).toHaveAttribute('data-complete','true');
+  await expect(mark).toHaveText('✓');
+  const missing=page.getByRole('button',{name:/^Rest, no saved strategies/});
+  await expect(missing.locator('xpath=..')).toHaveAttribute('data-row-tone','missing');
+  await expect(missing.locator('[data-ui-owner="StatusMark"]')).toHaveAttribute('data-complete','false');
+  await expect(missing.locator('[data-ui-owner="StatusMark"]')).toBeEmpty();
   const before = await freedomRow.boundingBox();
   expect(before).not.toBeNull();
 

@@ -303,10 +303,25 @@
 .wordLabel[data-label-emphasis='primary'] { outline:1px solid currentColor; outline-offset:-3px; font-weight:700; }
 
 .checkStatusRow { min-width:0; display:flex; align-items:center; flex-wrap:wrap; gap:var(--space-2); min-height:var(--control-min); padding:.48rem .12rem; border-block-start:var(--material-sheet-edge) solid var(--rule); font-size:var(--text-sm); }
-.checkStatusMark { width:1rem;height:1rem;display:grid;place-items:center;flex:none;border:var(--material-sheet-edge) solid currentColor;border-radius:var(--material-key-radius);font-size:var(--text-xs);line-height:1; }
-.checkStatusRow[data-complete='true'] .checkStatusMark {background:var(--positive);color:var(--material-card-ink);}
+.statusMark { width:1rem;height:1rem;display:grid;place-items:center;flex:none;border:var(--material-sheet-edge) solid currentColor;border-radius:var(--material-key-radius);font-size:var(--text-xs);font-weight:700;line-height:1; }
+.statusMark[data-status-shape='round'] {border-radius:50%;}
+.statusMark[data-complete='true'] {background:var(--positive);color:var(--material-card-ink);}
 .checkStatusLabel {min-width:0;flex:1 1 10ch;display:inline-flex;align-items:center;gap:.1rem;}
-.checkStatusRow small {margin-inline-start:auto;color:var(--secondary);font-size:var(--text-xs);font-weight:700;text-align:end;}
+.checkStatusDescription {margin-inline-start:auto;font-weight:700;text-align:end;}
+
+/* Ledger surfaces use the same rule/ink/palette as paper, not local cards.
+ * Coverage is always indicated by a check and descriptive text, not pigment alone. */
+.printedRow { min-width:0; border-block-end:var(--material-sheet-edge) solid var(--rule); }
+.printedRow:last-child { border-block-end:0; }
+.printedRow[data-row-tone='missing'] { background:color-mix(in srgb,var(--action) 8%,var(--surface-raised)); }
+.printedRow[data-row-tone='covered'] { background:color-mix(in srgb,var(--positive) 13%,var(--surface-raised)); }
+@media(max-width:640px){
+  .printedRow[data-row-tone='missing'] { background:var(--surface-raised); }
+}
+.printedNote { margin:0;color:var(--secondary);font-size:var(--text-sm);line-height:1.4;overflow-wrap:anywhere; }
+.printedNote[data-note-size='body'] { font-size:inherit; }
+.printedNote[data-note-size='caption'] { font-size:var(--text-xs); }
+
 
 /* A single responsive typography recipe for ordinary route titles. */
 .pageHeading {

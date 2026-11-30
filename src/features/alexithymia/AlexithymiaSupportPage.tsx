@@ -1,4 +1,4 @@
-import { LineIcon, PageHeading, SectionHeading, Action, TextRouteLink, SearchField, StepProgress, Notice, Surface, DisclosureTrigger, ReferenceLink, WritingField, InstrumentChoice, PageFrame, PageFrameBar, PageCustomizerAction, WordLabel, UndoNotice, Disclosure, Readout, NumberedGuide, FieldCaption } from '../../ui';
+import { PrintedRow, PrintedNote, LineIcon, PageHeading, SectionHeading, Action, TextRouteLink, SearchField, StepProgress, Notice, Surface, DisclosureTrigger, ReferenceLink, WritingField, InstrumentChoice, PageFrame, PageFrameBar, PageCustomizerAction, WordLabel, UndoNotice, Disclosure, Readout, NumberedGuide, FieldCaption } from '../../ui';
 import { type MouseEvent, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 
@@ -841,7 +841,7 @@ export function AlexithymiaSupportPage() {
                   ariaLabel="Possible words"
                 />
               ) : !otherWordItems.length && !partialWordItems.length ? (
-                <p className={styles.emptyMessage}>{emptyWordsMessage}</p>
+                <PrintedNote size="caption">{emptyWordsMessage}</PrintedNote>
               ) : null}
 
               {normalizedWordQuery && !exactSearchTerm ? (
@@ -876,7 +876,7 @@ export function AlexithymiaSupportPage() {
                 ...current, decisions: Object.fromEntries(Object.entries(current.decisions).filter(([, decision]) => decision === 'not-this-time')),
                 termOrder: [], feelingIntensities: {}, noWordYet: false,
               }), 'Selected words cleared.')}>Clear selected words</Action> : null}
-              <p className={styles.liveStatus} role="status">{status}</p>
+              <PrintedNote size="caption" role="status">{status}</PrintedNote>
               {mobileWords ? null : wordActions}
             </aside>
           </div>
@@ -902,7 +902,7 @@ export function AlexithymiaSupportPage() {
                   onPlayModeChange={setSuggestedNeedPlayMode}
                   storageKey="alexithymia-suggested-needs"
                   ariaLabel="Possible Needs from your Feelings"
-                /> : <p className={styles.emptyMessage}>No Need suggestions from these choices. You can still browse all Needs.</p>}
+                /> : <PrintedNote size="caption">No Need suggestions from these choices. You can still browse all Needs.</PrintedNote>}
               </Surface>
               {observationNeeds.length ? (
                 <Surface material="printedSection" className={styles.wordsAlreadyUsed} aria-label="Needs from your observation"><strong>{draft.observationSuggestions ? observationSource : 'Words you already used'}</strong>{observationNeeds.map((need) => <Action key={need.slug} type="button" aria-label={`Add ${need.title}`} onClick={() => toggleNeed(need.slug)}>{need.title}<span aria-hidden="true">+</span></Action>)}</Surface>
@@ -919,7 +919,7 @@ export function AlexithymiaSupportPage() {
                     })}
                   </ul>
                   <Action type="button" className={styles.textButton} onClick={() => clearWithUndo((current) => ({ ...current, selectedNeeds: [] }), 'Selected Needs cleared.')}>Clear selected Needs</Action>
-                </> : <p className={styles.emptyMessage}>No Needs selected.</p>}
+                </> : <PrintedNote size="caption">No Needs selected.</PrintedNote>}
               </Surface>
               <PageFrameBar className={styles.stickyActions}>
                 <Action type="button" className={styles.textButton} onClick={() => goToStage(5)}>Skip</Action>
@@ -950,7 +950,7 @@ export function AlexithymiaSupportPage() {
                     storageKey="alexithymia-selected-words"
                     ariaLabel="Selected feeling words; show descriptions"
                   />
-                ) : draft.noWordYet ? <p className={styles.noWordSelection}>I’m not sure what I feel yet.</p> : <p className={styles.emptyMessage}>No words selected.</p>}
+                ) : draft.noWordYet ? <p className={styles.noWordSelection}>I’m not sure what I feel yet.</p> : <PrintedNote size="caption">No words selected.</PrintedNote>}
               </Surface>
 
               <Surface as="section" material="printedSection" className={styles.selectionSection} aria-labelledby="selected-needs-title">
@@ -964,7 +964,7 @@ export function AlexithymiaSupportPage() {
                     storageKey="alexithymia-selected-needs"
                     ariaLabel="Selected Needs; open ways to support a Need"
                   />
-                ) : <p className={styles.emptyMessage}>No Needs selected. You can continue without choosing one.</p>}
+                ) : <PrintedNote size="caption">No Needs selected. You can continue without choosing one.</PrintedNote>}
               </Surface>
             </div>
 
@@ -991,7 +991,7 @@ export function AlexithymiaSupportPage() {
                 {draft.statementEdited && draft.statementBasis && draft.statementBasis !== supportStatementBasis(draft) ? <Notice tone="warning">Your choices changed. Your wording is kept; you can update the draft or keep your own statement.</Notice> : null}
                 <p className={styles.helperLink}>Journal opens a draft for you to review and save.</p>
                 {journalConflict ? <Action type="button" intent="primary" className={styles.primaryButton} onClick={() => openReference('/inventory/journal?compose=new')}>Open unfinished Journal</Action> : null}
-                <p className={styles.liveStatus} role="status">{status}</p>
+                <PrintedNote size="caption" role="status">{status}</PrintedNote>
                 <PageFrameBar className={styles.stickyActions}>
                   <Action type="button" intent="primary" className={styles.primaryButton} onClick={addToJournal} disabled={!draft.statement.trim() && !draft.observation.trim() && !selectedTerms.length && !draft.selectedNeeds.length && !bodySelections.length && !draft.bodyClear && !draft.noWordYet && !draft.overallMood && !shapeDimensionList.length}>Continue in Journal</Action>
                 </PageFrameBar>
@@ -1024,14 +1024,14 @@ export function AlexithymiaSupportPage() {
           />
           <SupportSheet open={sheet === 'dismissed'} title="Dismissed words" titleId="alex-dismissed-title" onClose={() => setSheet(null)}>
             {!dismissedTerms.length ? <p>All dismissed words restored.</p> : null}
-            <ul className={styles.dismissedWords}>{dismissedTerms.map((term) => <li key={term.id}>
-              <span>{term.label}<small>{term.roleLabel}</small></span>
+            <ul className={styles.dismissedWords}>{dismissedTerms.map((term) => <PrintedRow as="li" key={term.id}>
+              <span>{term.label}<PrintedNote as="small" size="caption">{term.roleLabel}</PrintedNote></span>
               <Action type="button" className={styles.smallAction} aria-label={`Restore ${term.label}`} onClick={(event) => {
                 const dialog = event.currentTarget.closest('[role="dialog"]');
                 clearTerm(term);
                 requestAnimationFrame(() => dialog?.querySelector<HTMLButtonElement>('button[aria-label^="Restore "], button[aria-label="Close Dismissed words"]')?.focus());
               }}>Restore</Action>
-            </li>)}</ul>
+            </PrintedRow>)}</ul>
           </SupportSheet>
           <NeedCatalogSheet
             open={sheet === 'needs'}
