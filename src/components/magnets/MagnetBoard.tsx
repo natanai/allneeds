@@ -1166,6 +1166,31 @@ export function MagnetBoard({
     surfaceGestureRef.current = null;
   }, []);
 
+  // An immediate browser Back may interrupt React Router's intermediate
+  // render, leaving the original Home board mounted. History traversal
+  // must restore its ephemeral packed state even in that case. Never do
+  // this for the persistent navigation or catalog boards.
+  useEffect(() => {
+    if (variant !== 'home') return;
+    const resetOnReturn = () => {
+      const drag = dragRef.current;
+      if (drag) completeDrag(drag.pointerId, true);
+      const gesture = surfaceGestureRef.current;
+      if (gesture) completeSurfaceGesture(gesture.pointerId);
+      for (const item of itemsRef.current) item.home?.onDrag?.();
+      layout(false, false);
+    };
+    const restoreCachedPage = (event: PageTransitionEvent) => {
+      if (event.persisted) resetOnReturn();
+    };
+    window.addEventListener('popstate', resetOnReturn);
+    window.addEventListener('pageshow', restoreCachedPage);
+    return () => {
+      window.removeEventListener('popstate', resetOnReturn);
+      window.removeEventListener('pageshow', restoreCachedPage);
+    };
+  }, [variant, layout, completeDrag, completeSurfaceGesture]);
+
   useEffect(() => {
     if (!playMode) return;
     const handlePointerEnd = (event: PointerEvent) => {

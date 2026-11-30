@@ -448,3 +448,29 @@ test('a separated home caption can retreat without displacing its stationary dev
   }finally{await page.mouse.up();}
   await expect(page).toHaveURL(/\/$/);
 });
+
+test('immediate Back restores every moved home object even when the outgoing route is deferred',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('/');
+  const board=page.getByLabel('Home shortcuts',{exact:true});
+  await expect(board).toHaveAttribute('data-ready','true');
+  const positions=()=>board.locator('[data-home-part]').evaluateAll(els=>els.map(el=>({id:el.getAttribute('data-magnet-id'),x:(el as HTMLElement).style.getPropertyValue('--magnet-x'),y:(el as HTMLElement).style.getPropertyValue('--magnet-y')})));
+  const initial=await positions();
+  const caption=board.getByRole('link',{name:'Feelings word magnet',exact:true});
+  const box=(await caption.boundingBox())!;
+  await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
+  await page.mouse.down();
+  await page.mouse.move(box.x+box.width/2,box.y+box.height/2+22,{steps:8});
+  await expect(caption).toHaveAttribute('data-dragging','true');
+  await page.mouse.up();
+  expect(await positions()).not.toEqual(initial);
+  // Do not wait for the destination view to mount. This is precisely the
+  // history boundary that could retain the old Home component.
+  await board.getByRole('link',{name:'Needs',exact:true}).press('Enter');
+  await expect(page).toHaveURL(/\/needs$/);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(board).toHaveAttribute('data-ready','true');
+  await expect.poll(positions).toEqual(initial);
+});
