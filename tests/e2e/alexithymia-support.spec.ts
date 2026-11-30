@@ -26,7 +26,7 @@ async function addFeelingShape(page: Page) {
   const box = await plane.boundingBox();
   if (!box) throw new Error('Overall feeling map is not visible');
   await page.mouse.click(box.x + box.width * 0.2, box.y + box.height * 0.2);
-  await expect(sheet.locator('output')).toHaveText('Valence −3 · Arousal +3');
+  await expect(sheet.getByRole('region',{name:'General feeling',exact:true}).getByRole('status')).toHaveText('Valence −3 · Arousal +3');
   await sheet.locator('input[name="alex-shape-power"][value="0.25"]').check();
   await sheet.getByRole('button', { name: 'Done', exact: true }).click();
 }

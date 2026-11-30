@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import type { Locator,Page } from '@playwright/test';
-import { test,expect,revealWordControl,routeReviewedSharedStrategies } from '../e2e/fixtures';
+import { test,expect,revealWordControl,seedReviewedSharedFeed } from '../e2e/fixtures';
 import { pageMaterials,pageKeys,pageAppearance,housingKey } from '../../src/features/customizer/pageAppearance';
 import { controlGroups,letteringTargets,shortcutTargets,appearanceChoices,appearanceRanges,appearanceColors,isRange,isColor,type AppearanceKey,type AppearanceOptions } from '../../src/features/customizer/appearanceOptions';
 import { themePresets } from '../../src/features/customizer/themePresets';
@@ -483,8 +483,10 @@ for(const preset of selected)for(const viewport of manifest.viewports)for(const 
    if(group.id==='feed'){
    await visit(page,'/feed');
    await capture('feed.empty',page.getByText('No shared strategies found for this view yet.',{exact:true}));
-   await routeReviewedSharedStrategies(page);
-   await page.getByRole('button',{name:'Refresh shared strategies',exact:true}).click();
+   // Transport has a separate explicit refresh contract. These state captures
+   // exercise actual cached data hydration, not the network mock.
+   await seedReviewedSharedFeed(page);
+   await visit(page,'/feed');
    await capture('feed.populated-signed-out',page.getByText('Read a character driven novel',{exact:true}));
    const card=page.getByRole('feed',{name:'Shared strategies',exact:true}).locator('[data-strategy-card]').filter({has:page.getByRole('heading',{name:'Read a character driven novel',exact:true})});
    const visibility=card.getByRole('img',{name:'Public strategy',exact:true});

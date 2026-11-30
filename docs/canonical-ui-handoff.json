@@ -271,18 +271,25 @@
         "limitation": "13 Classic board/word/nav settings; other consuming contexts pending. Source manifest repaired at later head."
       },
       "stateMatrixExpanded": {
-        "status": "running_partial",
+        "status": "verified_partial",
         "commit": "95c89216f2d2819873b21043f82c596812343a76",
         "runId": 46338124963,
         "scenarioIds": 116,
-        "presetEngineJobsPassed": 3,
-        "presetEngineJobsTotal": 14,
-        "passed": [
-          "Refrigerator chromium",
-          "Win95 chromium",
-          "Blueprint chromium"
-        ],
-        "limitation": "Other 11 jobs in progress at observation; latest 123-ID matrix queued at 263c476."
+        "chromium": {
+          "passed": 266,
+          "total": 266
+        },
+        "webkit": {
+          "passed": 252,
+          "total": 266
+        },
+        "reason": "All 7 Chromium jobs passed. Each of 7 WebKit jobs failed both populated-feed widths; remaining 36/38 workflows per preset passed (spot-checked Pixel Art and Default logs; other jobs require exact count verification). Latest feed state uses actual cache hydration; independent transport test remains."
+      },
+      "browserNewReadouts": {
+        "status": "failed_locator_ambiguity",
+        "commit": "263c476abeded18523801b8faa181600fbc1b617",
+        "runId": 46338513821,
+        "reason": "14 old tests in two shards failed because generic output locators match the new two optional scale outputs plus map reading. Scoped to General feeling region; assertions retained."
       }
     },
     "jobsAtHandoff": [
@@ -985,6 +992,13 @@
       "kind": "verification",
       "baseCommit": "1b535916a33363dfa7ebdb785830bc978c247dfb",
       "summary": "Latest source at c459856: 590 open/498 local paint, 435 units/build passed, Chromium provenance success. Browser shards 4/4 at 95c8921. Expanded 116-ID state matrix 3/14 preset-engine jobs completed green; remaining in progress, latest 123-ID matrix queued. Cached-feed paint/transport split revision queued. No merge-ready claim, no deployment.",
+      "nextTask": "T02"
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "verification_and_repair",
+      "baseCommit": "d7b05ec51c931c0c65acdcb03ca9ac79ae518944",
+      "summary": "116-ID matrix Chromium all 266 workflows passed; WebKit all seven jobs failed, observed only feed locator failures in Default/Pixel Art logs. Scoped legacy map reading assertions to named General feeling region after PointScale adds actual outputs; no change to expected values. State feed populated capture uses real persisted cache hydration; refresh transport remains separately required. CI pending.",
       "nextTask": "T02"
     }
   ],

@@ -81,7 +81,7 @@ for (const scenario of scenarios) {
         });
       })).toBe(true);
     }
-    await expect(shape.locator('output')).toHaveText('Mixed feelings selected');
+    await expect(shape.getByRole('region',{name:'General feeling',exact:true}).getByRole('status')).toHaveText('Mixed feelings selected');
     await unsure.click();
     await expect(check(mixed)).toBeHidden();
     await expect(check(unsure)).toBeVisible();
