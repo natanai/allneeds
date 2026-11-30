@@ -1,4 +1,5 @@
 import { test, expect } from './fixtures';
+import { themeRoleMetadata } from '../../src/features/customizer/customizerSettings';
 
 test('shared material recipe reaches paper, cards, controls and display without replacing navigation', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -100,7 +101,7 @@ for(const width of [390,1280])test('wheel icon and categorical plot share actual
   await panel.getByLabel('Preset',{exact:true}).selectOption('Default');
   // Use the actual palette inputs, not DOM overrides. Strong dark and light
   // pigments require different contrasting label ink.
-  const positive=panel.getByLabel('Positive / supportive', {exact:true});
+  const positive=panel.getByLabel(themeRoleMetadata.positive.ariaLabel, {exact:true});
   const read=async(hex:string)=>{
     await positive.fill(hex);await expect(positive).toHaveValue(hex);await positive.press('Enter');
     await panel.getByRole('button',{name:'Close customizer'}).click();

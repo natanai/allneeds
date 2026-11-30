@@ -367,6 +367,24 @@
         "tests/e2e/material-system.spec.ts",
         "src/features/customizer/customizerSettings.test.ts"
       ]
+    },
+    {
+      "id": "categorical-plots",
+      "job": "Semantic category sectors, labels, radial geometry and corresponding wheel mark with contrast-aware palette sources",
+      "owner": "src/ui/PlotControls.tsx",
+      "support": [
+        "src/ui/PlotControls.module.css",
+        "src/features/customizer/customizerSettings.ts"
+      ],
+      "consumers": [
+        "src/features/feelings/FeelingsPage.tsx",
+        "src/features/emotionsWheel/EmotionsWheelPage.tsx"
+      ],
+      "tests": [
+        "src/features/customizer/themePresets.test.ts",
+        "tests/e2e/material-system.spec.ts"
+      ],
+      "status": "shared"
     }
   ],
   "overlayPolicy": {

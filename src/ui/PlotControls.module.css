@@ -99,7 +99,8 @@
 [data-plot-category='action'] { --category-fill:var(--plot-category-action); --category-ink:var(--plot-category-action-ink); }
 [data-plot-category='attention'] { --category-fill:var(--plot-category-attention); --category-ink:var(--plot-category-attention-ink); }
 [data-plot-category='mixed'] { --category-fill:var(--plot-category-mixed); --category-ink:var(--plot-category-mixed-ink); }
-.categorySector { fill:var(--category-fill); stroke:var(--surface-raised); stroke-width:var(--material-sheet-edge); transition:filter var(--motion-fast); }
+.categorySector { fill:var(--category-fill); stroke:var(--category-ink); stroke-opacity:.65; stroke-width:var(--border-strong); vector-effect:non-scaling-stroke; transition:filter var(--motion-fast); }
+.plotLink:focus-visible > .categorySector { stroke:var(--category-ink); stroke-opacity:1; stroke-width:max(2px,var(--border-strong)); }
 .categoryLabel { fill:var(--category-ink); font-family:var(--font-body); font-size:10px; font-weight:600; text-anchor:middle; dominant-baseline:middle; pointer-events:none; }
 .plotHub { fill:var(--plot-hub); stroke:var(--plot-hub-ink); stroke-width:var(--material-sheet-edge); }
 .plotLabel[data-plot-kind='wheelTitle'] { fill:var(--plot-hub-ink); font:700 16px var(--font-body); text-anchor:middle; }

@@ -38,7 +38,11 @@ describe('Customizer derivation inventory (not rendered propagation proof)',()=>
    const source=sourceFiles.map(path=>({path,text:readFileSync(path,'utf8')}));
    const sourcesFor=(key:string)=>source.filter(file=>{
      if(key.startsWith('--'))return file.text.includes('var('+key+')')||file.text.includes('var('+key+',')||file.text.includes("getPropertyValue('"+key+"')");
-     if(key.startsWith('data-theme-'))return file.text.includes('['+key)||file.text.includes("'"+key+"'");
+     if(key.startsWith('data-theme-')){
+       const datasetKey=key.slice(5).replace(/-([a-z])/g,(_,letter:string)=>letter.toUpperCase());
+       return file.text.includes('['+key)||file.text.includes("'"+key+"'")||
+         file.text.includes('.dataset.'+datasetKey)||file.text.includes('dataset["'+datasetKey+'"]')||file.text.includes("dataset['"+datasetKey+"']");
+     }
      if(key.startsWith('page:'))return file.path==='src/ui/PageFrame.tsx';
      if(key==='meta:theme-color')return file.path==='src/features/customizer/customizerSettings.ts';
      return false;

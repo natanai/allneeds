@@ -5801,6 +5801,64 @@
         "Non-rectangular silhouettes and geometry limits where constraints deliberately clip the requested value",
         "Other presets, arrangements and relevant motion states; rendered visual review"
       ]
+    },
+    {
+      "id": "wheel-category-positive-palette",
+      "settings": [
+        "palette:positive"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/e2e/material-system.spec.ts",
+      "testTitlePrefix": "wheel icon and categorical plot share actual palette and readable ink",
+      "presets": [
+        "Default"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium"
+      ],
+      "variants": [
+        "#121212",
+        "#EEEEEE"
+      ],
+      "derivedChannels": [
+        "--plot-category-positive",
+        "--plot-category-positive-ink"
+      ],
+      "targets": [
+        {
+          "route": "/feelings",
+          "owner": "PlotSector",
+          "role": "plotSector",
+          "state": "wheel-icon"
+        },
+        {
+          "route": "/feelings/emotions-wheel",
+          "owner": "PlotSector",
+          "role": "plotSector",
+          "state": "wheel-graph"
+        },
+        {
+          "route": "/feelings/emotions-wheel",
+          "owner": "PlotCategoryLabel",
+          "role": "plotCategoryLabel",
+          "state": "wheel-graph"
+        }
+      ],
+      "properties": [
+        "fill",
+        "label ink",
+        "all thirteen sector occurrences",
+        "persisted palette"
+      ],
+      "nonEffects": [],
+      "pendingContexts": [
+        "Other palette tones, presets, focus/hover and equal-pigment rendered visual review",
+        "WebKit execution and actual iPhone Safari"
+      ]
     }
   ]
 }
