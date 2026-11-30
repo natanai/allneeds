@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
-import { PlotSurface, PlotTarget, PlotLabel, PlotRule, PlotSeries, PlotStroke, PlotDensity, PlotLegend, PlotLegendItem } from '../../ui';
+import { PlotSurface, PlotTarget, PlotLabel, PlotRule, PlotSeries, PlotStroke, PlotPoint, PlotBar, PlotDensity, PlotLegend, PlotLegendItem } from '../../ui';
 import { addDays, calendarDay, dateKey, historyGrouping, type DateWindow, type HistoryPoint, type HistorySeries, type HistorySettings } from './historyModel';
 import { journalDate, type JournalRecord } from './journalRepository';
 import { fingerSeparation, gestureHistory, panHistory, zoomHistory } from './historyViewport';
@@ -173,7 +173,6 @@ export function HistoryChart({ series: currentSeries, previousSeries = [], entri
       : date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
   };
   const barWidth = Math.max(3, Math.min(42, (right - left) / Math.max(1, range.days) * .65 / Math.max(1, series.length)));
-  const shape = (index: number, cx: number, cy: number) => index === 1 ? <rect x={cx - 3} y={cy - 3} width={6} height={6} /> : index === 2 ? <path d={`M${cx},${cy - 3} l3,3 -3,3 -3,-3 Z`} /> : <circle cx={cx} cy={cy} r={3.2} />;
 
   return <div ref={ref} className={styles.chart} data-page-gesture-exclude data-testid="history-chart" data-history-grouping={grouping}>
     <PlotSurface ref={svgRef} interactive={Boolean(onViewChange && !printMode)} width="100%" height={height} viewBox={`0 0 ${width} ${height}`} role="group" aria-label={`${settings.metric === 'mood' ? 'Valence and arousal, both minus 5 to plus 5' : settings.metric === 'intensity' ? 'Feeling intensity, 0 to 10' : 'Feeling mentions, percent of logged entries'} over time. Drag horizontally to move through time or pinch to zoom. Tap a day to explore its entries.`} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerEnd} onPointerCancel={pointerEnd} onClickCapture={(event) => { if (suppressPointerClick.current && event.detail) { event.preventDefault(); event.stopPropagation(); suppressPointerClick.current = false; } }}>
@@ -189,15 +188,15 @@ export function HistoryChart({ series: currentSeries, previousSeries = [], entri
       })()}
       {todayAtEnd && <PlotRule x1={right} x2={right} y1={top} y2={bottom+19} kind="today"/>}
       {series.map((item, index) => !hiddenSeries.includes(item.name) && <PlotSeries key={`${index}-${item.name}`} index={index % Math.max(1, currentSeries.length)} previous={index >= currentSeries.length}>
-        {settings.metric !== 'frequency' ? item.segments.filter((segment) => segment.length > 1).map((segment) => <PlotStroke key={segment[0]!.id} data-testid="history-series-line" data-series-name={item.name} fill="none" strokeDasharray={index >= currentSeries.length ? '4 6' : index === 1 ? '6 4' : index === 2 ? '2 5' : undefined} d={segment.map((point, i) => `${i ? 'L' : 'M'}${x(point.time)},${y(point.value)}`).join(' ')} />) : null}
+        {settings.metric !== 'frequency' ? item.segments.filter((segment) => segment.length > 1).map((segment) => <PlotStroke key={segment[0]!.id} data-testid="history-series-line" data-series-name={item.name} d={segment.map((point, i) => `${i ? 'L' : 'M'}${x(point.time)},${y(point.value)}`).join(' ')} />) : null}
         {settings.metric !== 'frequency' && item.segments.slice(1).map((segment, i) => {
           const a = item.segments[i]?.at(-1), b = segment[0];
           if (!a || !b || (b.firstDay ?? b.day) - (a.lastDay ?? a.day) > 30) return null;
-          return <PlotStroke key={b.id} kind="gap" d={`M${x(a.time)},${y(a.value)}L${x(b.time)},${y(b.value)}`} fill="none" strokeDasharray="2 5" />;
+          return <PlotStroke key={b.id} kind="gap" d={`M${x(a.time)},${y(a.value)}L${x(b.time)},${y(b.value)}`} />;
         })}
         {item.points.map((point) => <g key={point.id}>
-          {settings.metric === 'frequency' ? <rect x={x(point.time) + (index - (series.length - 1) / 2) * barWidth - barWidth / 2} y={y(point.value)} width={barWidth} height={Math.max(2, bottom - y(point.value))} fillOpacity={.32 + index * .12} /> : <>
-            {shape(index % Math.max(1, currentSeries.length), x(point.time), y(point.value))}
+          {settings.metric === 'frequency' ? <PlotBar ordinal={index} x={x(point.time) + (index - (series.length - 1) / 2) * barWidth - barWidth / 2} y={y(point.value)} width={barWidth} height={Math.max(2, bottom - y(point.value))} /> : <>
+            <PlotPoint index={index % Math.max(1,currentSeries.length)} cx={x(point.time)} cy={y(point.value)}/>
           </>}
           {index < currentSeries.length && !printMode ? <PlotTarget aria-label={`${item.name}: ${format(point.value)}, ${point.label}.${!detail && point.count > 1 && point.low !== point.high ? ` Reported range ${format(point.low)} to ${format(point.high)} across ${point.count} ratings.` : ''} ${detail || (point.total === 1 && point.entryIds.length === 1) ? 'Open journal entry' : `${point.total} entries; view ${broad ? 'period' : 'day'}`}`} x={x(point.time) - 22} y={y(point.value) - 22} width={44} height={44} onActivate={(clientX)=>choose(point,item.name,clientX)}><title>{item.name}: {format(point.value)} · {point.label}{!detail && point.count > 1 && point.low !== point.high ? ` · reported range ${format(point.low)} to ${format(point.high)}` : ''} · ${point.count}/${point.total} ${settings.metric === 'frequency' ? 'mention' : 'rating'} count</title></PlotTarget> : null}
         </g>)}

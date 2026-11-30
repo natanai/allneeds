@@ -125,6 +125,11 @@ for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 
       const lines = chart.getByTestId('history-series-line');
       await expect(lines).toHaveCount(2);
       await expect(lines.first()).toHaveAttribute('d', /L/);
+      await expect(lines.first()).toHaveAttribute('data-ui-owner','PlotStroke');
+      await expect(lines.first()).toHaveCSS('stroke-dasharray','none');
+      await expect(lines.nth(1)).toHaveCSS('stroke-dasharray','6px, 4px');
+      await expect(chart.locator('[data-ui-owner="PlotPoint"][data-series-shape="circle"]').first()).toBeVisible();
+      await expect(chart.locator('[data-ui-owner="PlotPoint"][data-series-shape="square"]').first()).toBeVisible();
       await chart.getByRole('button', { name: /^Arousal: \+4,/ }).click();
       const journal = page.getByRole('dialog', { name: 'Journal', exact: true });
       await expect(journal.getByText('Today’s private reflection', { exact: true })).toBeVisible();
@@ -478,6 +483,15 @@ test('History focuses recent records and keeps the full timeline and tools acces
   await expect(page.getByTestId('history-overview-entry')).toHaveCount(6);
   await expect(page.getByTestId('history-chart').getByRole('button', { name: /^Pleasantness: 0,/ })).toHaveCount(0);
   await expect(page.getByLabel('Selected day summary')).toBeVisible();
+  const readings=page.getByLabel('Selected day summary').locator('[data-ui-owner="PlotReading"]');
+  await expect(readings).toHaveCount(2);
+  for(const [index,shape] of [[0,'●'],[1,'■']] as const){
+    const reading=readings.locator(`xpath=self::*[@data-series="${index}"]`);
+    const legend=page.getByTestId('history-chart').locator(`[data-ui-owner="PlotSeriesGlyph"][data-series="${index}"]`);
+    const glyph=reading.locator('[data-ui-owner="PlotSeriesGlyph"]');
+    await expect(glyph).toHaveText(shape);
+    expect(await legend.evaluate(el=>getComputedStyle(el).color)).toBe(await glyph.evaluate(el=>getComputedStyle(el).color));
+  }
   await expect(page.getByLabel('Period summary')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Print / export' })).toHaveCount(0);
   await page.getByRole('button', { name: 'History settings' }).click();

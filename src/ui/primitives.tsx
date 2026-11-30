@@ -213,7 +213,7 @@ export function PrintedRow<T extends 'article'|'li' = 'article'>({as, tone='neut
 
 /** Printed annotations and status copy have one type/ink recipe. Unlike
  * field captions, these preserve ordinary sentence case. */
-export function PrintedNote<T extends 'p'|'span'|'small' = 'p'>({as,size='small',className,...props}:Omit<ComponentPropsWithRef<T>,'as'|'size'> & {as?:T;size?:'body'|'small'|'caption'}){
+export function PrintedNote<T extends 'p'|'span'|'small'|'time'|'caption' = 'p'>({as,size='small',className,...props}:Omit<ComponentPropsWithRef<T>,'as'|'size'> & {as?:T;size?:'body'|'small'|'caption'}){
   return createElement(as??'p',{...props,className:[styles.printedNote,className].filter(Boolean).join(' '),'data-ui-owner':'PrintedNote','data-ui-role':size+'Note','data-note-size':size});
 }
 

@@ -51,8 +51,25 @@ export function PlotRule({kind='grid',...props}:ComponentPropsWithRef<'line'> & 
 export function PlotSeries({index,previous=false,...props}:ComponentPropsWithRef<'g'> & {index:number;previous?:boolean}) {
   return <g {...props} className={styles.plotSeries} data-series={index} data-previous={previous} data-ui-owner="PlotSeries" />;
 }
-export function PlotStroke({kind='series',...props}:ComponentPropsWithRef<'path'> & {kind?:'series'|'gap'|'missing'}) {
+export function PlotStroke({kind='series',...props}:Omit<ComponentPropsWithRef<'path'>,'fill'|'stroke'|'strokeDasharray'> & {kind?:'series'|'gap'|'missing'}) {
   return <path {...props} className={styles.plotStroke} data-plot-kind={kind} data-ui-owner="PlotStroke" />;
+}
+/** The same shape identities identify points, the legend and inline readings. */
+export function PlotPoint({index,cx,cy}:{index:number;cx:number;cy:number}){
+  if(index===1)return <rect x={cx-3} y={cy-3} width={6} height={6} data-ui-owner="PlotPoint" data-ui-role="seriesPoint" data-series-shape="square"/>;
+  if(index===2)return <path d={`M${cx},${cy-3} l3,3 -3,3 -3,-3 Z`} data-ui-owner="PlotPoint" data-ui-role="seriesPoint" data-series-shape="diamond"/>;
+  return <circle cx={cx} cy={cy} r={3.2} data-ui-owner="PlotPoint" data-ui-role="seriesPoint" data-series-shape="circle"/>;
+}
+export function PlotBar({ordinal,...props}:Omit<ComponentPropsWithRef<'rect'>,'fillOpacity'|'fill'|'stroke'> & {ordinal:number}){
+  return <rect {...props} fillOpacity={.32+ordinal*.12} data-ui-owner="PlotBar" data-ui-role="frequencyBar"/>;
+}
+export function PlotSeriesGlyph({index,pattern=false}:{index:number;pattern?:boolean}){
+  return <i className={styles.legendMark} data-series={index} data-ui-owner="PlotSeriesGlyph" data-ui-role="seriesGlyph" aria-hidden="true">{index===1?'■':index===2?'◆':'●'}{pattern?(index===1?' ┄':index===2?' ⋯':' ━'):''}</i>;
+}
+export function PlotReading({index,label,value}:{index:number;label:string;value:string}){
+  return <span className={styles.plotReading} data-series={index} data-ui-owner="PlotReading" data-ui-role="seriesReading" aria-label={label}>
+    <PlotSeriesGlyph index={index}/><strong>{value}</strong>
+  </span>;
 }
 export function PlotDensity(props:ComponentPropsWithRef<'rect'>) {
   return <rect {...props} className={styles.plotDensity} data-ui-owner="PlotDensity" />;
@@ -61,7 +78,7 @@ export function PlotLegend(props:ComponentPropsWithRef<'div'>) {
   return <div {...props} className={styles.legend} data-ui-owner="PlotLegend" />;
 }
 export function PlotLegendItem({index,label,visible=true,onToggle}:{index:number;label:string;visible?:boolean;onToggle?:()=>void}) {
-  const mark=<><i className={styles.legendMark} data-series={index} aria-hidden="true">{index===1?'■ ┄':index===2?'◆ ⋯':'● ━'}</i>{label}</>;
+  const mark=<><PlotSeriesGlyph index={index} pattern/>{label}</>;
   return onToggle ? <Action material="quiet" aria-pressed={visible} onClick={onToggle} className={styles.legendToggle}>{mark}</Action> : <span>{mark}</span>;
 }
 export function RangeRail(props:ComponentPropsWithRef<'div'>) {return <div {...props} className={styles.rangeRail} data-ui-owner="RangeRail" />;}
