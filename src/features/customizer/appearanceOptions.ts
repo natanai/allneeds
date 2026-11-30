@@ -46,7 +46,7 @@ const ranges = {
   track: ['Navigation letter spacing', 0, 12, '%', .5],
   feelingInk: ['Feeling artwork strength', 0, 100, '%', 1],
   needInk: ['Need artwork strength', 0, 100, '%', 1],
-  accent: ['Navigation feature icon accent', 0, 100, '%', 1],
+  accent: ['Artwork accent', 0, 100, '%', 1],
   blur: ['Overlay backdrop blur', 0, 8, 'px', .5],
   doorwidth: ['Housing width', 40, 180, 'px', 1],
   doorheight: ['Housing height relative to width', 95, 180, '%', 1],

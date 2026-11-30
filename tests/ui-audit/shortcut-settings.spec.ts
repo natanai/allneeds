@@ -600,7 +600,14 @@ for(const c of contexts)for(const width of c.widths.filter(w=>!process.env.ALLNE
      const face=page.locator('[data-device-tone="feelings"] [data-ui-owner="FeatureMark"]');
      await expect(face).toBeVisible();
      expect(await mark.evaluate(el=>getComputedStyle(el).maskImage)).toBe(await face.evaluate(el=>getComputedStyle(el).maskImage));
-     evidence.push({value,actual:{paint:actual,face:await face.evaluate(el=>getComputedStyle(el).backgroundColor)}});
+     const deviceInk:Record<string,string>={};
+     const housing:Record<string,string>={};
+     for(const tone of ['observations','feelings','needs']){
+       const device=page.locator('[data-device-tone="'+tone+'"]');
+       deviceInk[tone]=await contextualPaint(device.locator('[data-ui-owner="FeatureMark"]'),'background-color','var(--shortcut-'+tone+'-foreground)');
+       housing[tone]=await contextualPaint(device,'background-color','var(--shortcut-'+tone+')');
+     }
+     evidence.push({value,actual:{paint:actual,deviceInk,housing}});
    }else if(key==='chrome'){
      await ready(page,'/needs');
      const chrome=page.locator('meta[name="theme-color"]');
@@ -614,8 +621,10 @@ for(const c of contexts)for(const width of c.widths.filter(w=>!process.env.ALLNE
    expect(rows[0]!.labels).toEqual(rows[1]!.labels);
  }
  if(key==='accent'){
-   const rows=evidence.map(e=>e.actual as {paint:string;face:string});
-   expect(rows[0]!.face).toBe(rows[1]!.face);
+   const rows=evidence.map(e=>e.actual as {paint:string;deviceInk:Record<string,string>;housing:Record<string,string>});
+   expect(rows[0]!.paint).not.toBe(rows[1]!.paint);
+   expect(rows[0]!.deviceInk.feelings).not.toBe(rows[1]!.deviceInk.feelings);
+   expect(rows[0]!.housing).toEqual(rows[1]!.housing);
  }
  expect(new Set(evidence.map(e=>JSON.stringify(e.actual))).size).toBe(c.variants.length);
  await panel.getByRole('button',{name:'Close customizer'}).click();

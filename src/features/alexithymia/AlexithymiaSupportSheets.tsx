@@ -1,4 +1,4 @@
-import { LineIcon, SectionHeading, Action, SearchField, SelectField, Surface, CueRating, Readout, DisclosureTrigger, ReferenceLink, Disclosure, TextRouteLink, PointScale, WordLabel, Notice, SelectionMark, FieldCaption } from '../../ui';
+import { LineIcon, SectionHeading, Action, SearchField, SelectField, Surface, CueRating, Readout, DisclosureTrigger, ReferenceLink, Disclosure, TextRouteLink, PointScale, WordLabel, Notice, SelectionMark, FieldCaption, PrintedNote } from '../../ui';
 import { useEffect, useRef, useState } from 'react';
 
 import { DisclosureRow } from '../../components/disclosure/DisclosureRow';
@@ -405,7 +405,7 @@ export function NeedCatalogSheet({
             storageKey={normalized ? `alexithymia-needs:${normalized}` : 'alexithymia-needs'}
             ariaLabel="Need choices"
           />
-        ) : <p className={styles.emptyMessage}>No Needs match “{query}”.</p>}
+        ) : <PrintedNote size="caption">No Needs match “{query}”.</PrintedNote>}
       </div>
     </SupportSheet>
   );

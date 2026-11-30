@@ -7109,35 +7109,49 @@
         100
       ],
       "derivedChannels": [
-        "--feature-role-share"
+        "--feature-role-share",
+        "--shortcut-observations-foreground",
+        "--shortcut-feelings-foreground",
+        "--shortcut-needs-foreground",
+        "--selection-print",
+        "--action-print",
+        "--positive-print"
       ],
       "targets": [
         {
           "route": "/",
           "owner": "FeatureMark",
           "role": "featureGlyph"
+        },
+        {
+          "route": "/",
+          "owner": "DeviceFace",
+          "role": "deviceFace"
         }
       ],
       "properties": [
         "navigation mask pigment",
         "same mask as Feelings face",
-        "independent housing art pigment"
+        "automatic artwork ink from shared tone derivation",
+        "housing pigment unchanged"
       ],
       "editor": {
         "key": "accent",
         "group": "Magnets",
-        "label": "Navigation feature icon accent",
+        "label": "Artwork accent",
         "kind": "range"
       },
       "nonEffects": [
         {
-          "context": "physical Feelings instrument",
-          "property": "art pigment",
+          "context": "three physical home instruments",
+          "property": "housing pigment",
           "expected": "unchanged",
-          "reason": "navigation accent and user-selected illustration ink are separate"
+          "reason": "artwork accent changes ink, not molded material color"
         }
       ],
       "pendingContexts": [
+        "Explicit illustration ink override (automatic accent does not apply)",
+        "Printed role ink consumers",
         "Other navigation states, actual contrast on all user palettes, other preset recipes"
       ]
     },
