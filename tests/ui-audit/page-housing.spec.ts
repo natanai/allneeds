@@ -43,8 +43,9 @@ async function paint(frame:Locator){
    const css=getComputedStyle(el);
    const probe=document.createElement('span');probe.hidden=true;el.append(probe);
    const color=(name:string)=>{probe.style.setProperty('color','var('+name+')','important');return getComputedStyle(probe).color;};
+   const boardStock=()=>{probe.style.setProperty('background','var(--board-background)','important');const stock=getComputedStyle(probe);return {color:stock.backgroundColor,image:stock.backgroundImage};};
    try{return {material:el.getAttribute('data-page-material'),housing:css.getPropertyValue('--page-housing-pigment').trim(),bg:css.backgroundColor,image:css.backgroundImage,ink:css.color,border:css.borderBottomWidth,
-     paper:color('--surface-raised'),paperInk:color('--material-paper-ink'),board:color('--board-background'),boardInk:color('--board-foreground'),deviceInk:color('--material-field-ink'),textInk:color('--text')};}
+     paper:color('--surface-raised'),paperInk:color('--material-paper-ink'),board:boardStock(),boardInk:color('--board-foreground'),deviceInk:color('--material-field-ink'),textInk:color('--text')};}
    finally{probe.remove();}
  });
 }
@@ -79,7 +80,7 @@ for(const preset of contract.presets)for(const width of widths)for(const target 
    const sample=await paint(frame(page));
    evidence.push({route,material,sample});
    if(material==='paper'){expect(sample.bg).toBe(sample.paper);expect(sample.ink).toBe(sample.paperInk);}
-   if(material==='board'){expect(sample.bg).toBe(sample.board);expect(sample.ink).toBe(sample.boardInk);}
+   if(material==='board'){expect(sample.bg).toBe(sample.board.color);expect(sample.image).toBe(sample.board.image);expect(sample.ink).toBe(sample.boardInk);}
    if(material==='canvas'){expect(sample.bg).toBe('rgba(0, 0, 0, 0)');expect(sample.ink).toBe(sample.textInk);}
    if(material==='device'){expect(sample.image).not.toBe('none');expect(sample.ink).toBe(sample.deviceInk);}
    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);

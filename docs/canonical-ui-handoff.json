@@ -92,10 +92,10 @@
     "url": "https://github.com/natanai/allneeds/actions/runs/46324189675",
     "sourceInventory": {
       "files": 189,
-      "sourceSites": 2236,
-      "cssRules": 2074,
-      "open": 657,
-      "localPaintRules": 548,
+      "sourceSites": 2214,
+      "cssRules": 2078,
+      "open": 645,
+      "localPaintRules": 544,
       "presentationAttributes": 46,
       "imperativePaint": 32,
       "inlineStyles": 9,
@@ -107,9 +107,9 @@
       "approvedExceptions": 0,
       "staleExceptions": 0,
       "missingOwners": 0,
-      "comparisonNote": "Exact source job 141553050368; 65 fewer candidates than expanded 722 baseline. Later icon migration pending source verification.",
-      "commit": "d27bc4dc2edae3ee8a445ef994e176fc53ed904e",
-      "runId": 46328620121
+      "comparisonNote": "Exact source job 141553629477, 435 unit tests and build passed; 77 fewer candidates than expanded baseline.",
+      "commit": "4dfd94a4537ddf4a68b385d203ef43acff3714b4",
+      "runId": 46328805926
     },
     "checks": {
       "unit": {
@@ -214,6 +214,16 @@
         "passedPerEngine": 10,
         "totalPerEngine": 10,
         "limitation": "Both engines' entire ten-case field/heading/dialog suite green. Later strategy, keyboard, glyph and page contracts awaiting verification."
+      },
+      "pageMaterialPropagation": {
+        "status": "failed_pilot",
+        "commit": "ba45d03a9ce0343f66ae13b5845fb5288105f423",
+        "runId": 46328995034,
+        "engine": "chromium",
+        "width": 1280,
+        "passed": 0,
+        "total": 16,
+        "reason": "All 16 failed at board stock assertion: test resolved a layered CSS background shorthand as color. Corrected to compare computed background-color and background-image. Subsequent choices still unverified."
       }
     },
     "jobsAtHandoff": [
@@ -387,7 +397,7 @@
       "evidence": [
         "latestVerified.sourceInventory"
       ],
-      "gap": "657 open (548 local paint) verified at d27bc4d; 65 fewer than expanded baseline. Later named glyph and quiet-action migration not counted yet. Dynamic ownership remains open."
+      "gap": "645 open (544 local paint) verified at 4dfd94a. Removed four residual shell-level heading overrides, pending source validation."
     },
     {
       "id": "P02",
@@ -851,6 +861,13 @@
       "kind": "verification_and_repair",
       "baseCommit": "057ca36944377d1666d00956d14690f4034850fd",
       "summary": "Both Chromium and WebKit expanded ten-case field/heading/dialog suites passed at d1fbddb. Corrected field manifest role IDs to exact rendered role (recess/writingText/writing), separate accessibility control type; focus InfoAction is actual Action quiet. Tests now assert exact owner+role and require search glyph rather than accepting absent glyph. Current branch pending CI; no exceptions.",
+      "nextTask": "T02"
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "verification_and_repair",
+      "baseCommit": "ea93d1ba8ce58b1e96ccd984e0fa03377bdc2b8b",
+      "summary": "Page material pilot Chromium 1280 failed all 16 at enamel board assertion: the test used color:var(--board-background), invalid for layered stock; actual background-color and background-image now compared against computed shorthand. No waived checks. Removed four shell-level heading typography overrides that bypassed shared owner roles. Verified source 645 open / 544 local paint at 4dfd94a; new combined page audit pending.",
       "nextTask": "T02"
     }
   ],
