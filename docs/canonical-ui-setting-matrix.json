@@ -3634,12 +3634,21 @@
           "property": "background-color",
           "expected": "Housing fill outside the edited housing setting remains constant",
           "reason": "Independent pigments must not leak across physical objects."
+        },
+        {
+          "context": "Compact and spaced home arrangements",
+          "property": "Computed material paint",
+          "expected": "Exactly identical computed pigment and resolved channels for the same edited setting",
+          "reason": "Arrangement changes initial positions only."
         }
       ],
       "pendingContexts": [
-        "Preserved composition (intentionally different material geometry and relationships)",
         "Other presets, alternate silhouettes, disabled artwork/backing/key and motion states",
         "Every contextual PageFrame or shared material consuming these channels; complete contrast and visual review"
+      ],
+      "arrangements": [
+        "modular",
+        "preserved"
       ]
     },
     {
@@ -3717,12 +3726,21 @@
           "property": "background-color",
           "expected": "Housing fill outside the edited housing setting remains constant",
           "reason": "Independent pigments must not leak across physical objects."
+        },
+        {
+          "context": "Compact and spaced home arrangements",
+          "property": "Computed material paint",
+          "expected": "Exactly identical computed pigment and resolved channels for the same edited setting",
+          "reason": "Arrangement changes initial positions only."
         }
       ],
       "pendingContexts": [
-        "Preserved composition (intentionally different material geometry and relationships)",
         "Other presets, alternate silhouettes, disabled artwork/backing/key and motion states",
         "Every contextual PageFrame or shared material consuming these channels; complete contrast and visual review"
+      ],
+      "arrangements": [
+        "modular",
+        "preserved"
       ]
     },
     {
@@ -3790,12 +3808,21 @@
           "property": "background-color",
           "expected": "Housing fill outside the edited housing setting remains constant",
           "reason": "Independent pigments must not leak across physical objects."
+        },
+        {
+          "context": "Compact and spaced home arrangements",
+          "property": "Computed material paint",
+          "expected": "Exactly identical computed pigment and resolved channels for the same edited setting",
+          "reason": "Arrangement changes initial positions only."
         }
       ],
       "pendingContexts": [
-        "Preserved composition (intentionally different material geometry and relationships)",
         "Other presets, alternate silhouettes, disabled artwork/backing/key and motion states",
         "Every contextual PageFrame or shared material consuming these channels; complete contrast and visual review"
+      ],
+      "arrangements": [
+        "modular",
+        "preserved"
       ]
     },
     {
@@ -3923,12 +3950,21 @@
           "property": "background-color",
           "expected": "Housing fill outside the edited housing setting remains constant",
           "reason": "Independent pigments must not leak across physical objects."
+        },
+        {
+          "context": "Compact and spaced home arrangements",
+          "property": "Computed material paint",
+          "expected": "Exactly identical computed pigment and resolved channels for the same edited setting",
+          "reason": "Arrangement changes initial positions only."
         }
       ],
       "pendingContexts": [
-        "Preserved composition (intentionally different material geometry and relationships)",
         "Other presets, alternate silhouettes, disabled artwork/backing/key and motion states",
         "Every contextual PageFrame or shared material consuming these channels; complete contrast and visual review"
+      ],
+      "arrangements": [
+        "modular",
+        "preserved"
       ]
     },
     {
@@ -4056,12 +4092,21 @@
           "property": "background-color",
           "expected": "Housing fill outside the edited housing setting remains constant",
           "reason": "Independent pigments must not leak across physical objects."
+        },
+        {
+          "context": "Compact and spaced home arrangements",
+          "property": "Computed material paint",
+          "expected": "Exactly identical computed pigment and resolved channels for the same edited setting",
+          "reason": "Arrangement changes initial positions only."
         }
       ],
       "pendingContexts": [
-        "Preserved composition (intentionally different material geometry and relationships)",
         "Other presets, alternate silhouettes, disabled artwork/backing/key and motion states",
         "Every contextual PageFrame or shared material consuming these channels; complete contrast and visual review"
+      ],
+      "arrangements": [
+        "modular",
+        "preserved"
       ]
     },
     {
@@ -4189,12 +4234,21 @@
           "property": "background-color",
           "expected": "Housing fill outside the edited housing setting remains constant",
           "reason": "Independent pigments must not leak across physical objects."
+        },
+        {
+          "context": "Compact and spaced home arrangements",
+          "property": "Computed material paint",
+          "expected": "Exactly identical computed pigment and resolved channels for the same edited setting",
+          "reason": "Arrangement changes initial positions only."
         }
       ],
       "pendingContexts": [
-        "Preserved composition (intentionally different material geometry and relationships)",
         "Other presets, alternate silhouettes, disabled artwork/backing/key and motion states",
         "Every contextual PageFrame or shared material consuming these channels; complete contrast and visual review"
+      ],
+      "arrangements": [
+        "modular",
+        "preserved"
       ]
     },
     {
@@ -4325,12 +4379,21 @@
           "property": "background-color",
           "expected": "Housing fill outside the edited housing setting remains constant",
           "reason": "Independent pigments must not leak across physical objects."
+        },
+        {
+          "context": "Compact and spaced home arrangements",
+          "property": "Computed material paint",
+          "expected": "Exactly identical computed pigment and resolved channels for the same edited setting",
+          "reason": "Arrangement changes initial positions only."
         }
       ],
       "pendingContexts": [
-        "Preserved composition (intentionally different material geometry and relationships)",
         "Other presets, alternate silhouettes, disabled artwork/backing/key and motion states",
         "Every contextual PageFrame or shared material consuming these channels; complete contrast and visual review"
+      ],
+      "arrangements": [
+        "modular",
+        "preserved"
       ]
     },
     {
@@ -4408,12 +4471,21 @@
           "property": "background-color",
           "expected": "Housing fill outside the edited housing setting remains constant",
           "reason": "Independent pigments must not leak across physical objects."
+        },
+        {
+          "context": "Compact and spaced home arrangements",
+          "property": "Computed material paint",
+          "expected": "Exactly identical computed pigment and resolved channels for the same edited setting",
+          "reason": "Arrangement changes initial positions only."
         }
       ],
       "pendingContexts": [
-        "Preserved composition (intentionally different material geometry and relationships)",
         "Other presets, alternate silhouettes, disabled artwork/backing/key and motion states",
         "Every contextual PageFrame or shared material consuming these channels; complete contrast and visual review"
+      ],
+      "arrangements": [
+        "modular",
+        "preserved"
       ]
     },
     {
@@ -4491,12 +4563,83 @@
           "property": "background-color",
           "expected": "Housing fill outside the edited housing setting remains constant",
           "reason": "Independent pigments must not leak across physical objects."
+        },
+        {
+          "context": "Compact and spaced home arrangements",
+          "property": "Computed material paint",
+          "expected": "Exactly identical computed pigment and resolved channels for the same edited setting",
+          "reason": "Arrangement changes initial positions only."
         }
       ],
       "pendingContexts": [
-        "Preserved composition (intentionally different material geometry and relationships)",
         "Other presets, alternate silhouettes, disabled artwork/backing/key and motion states",
         "Every contextual PageFrame or shared material consuming these channels; complete contrast and visual review"
+      ],
+      "arrangements": [
+        "modular",
+        "preserved"
+      ]
+    },
+    {
+      "id": "home-arrangement-setting",
+      "settings": [
+        "appearance:doorcomposition"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/shortcut-settings.spec.ts",
+      "testTitlePrefix": "home arrangement propagation",
+      "presets": [
+        "Default"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        "Compact group",
+        "Spaced columns"
+      ],
+      "derivedChannels": [
+        "data-theme-doorcomposition"
+      ],
+      "targets": [
+        {
+          "route": "/",
+          "owner": "MagnetBoard",
+          "role": "home",
+          "selector": "[data-home-part=\"device\"] [data-ui-owner=\"DeviceFace\"]"
+        }
+      ],
+      "properties": [
+        "measured device positions",
+        "width",
+        "height",
+        "background-color",
+        "box-shadow",
+        "border-radius",
+        "reload persistence"
+      ],
+      "nonEffects": [
+        {
+          "context": "Material and interaction",
+          "property": "geometry and paint",
+          "expected": "Identical physical body dimensions, paint, shared board and six independent activation targets",
+          "reason": "Composition controls only initial placement."
+        },
+        {
+          "context": "Narrow fully occupied board",
+          "property": "spacing",
+          "expected": "Spacing may coincide if there is no safe free horizontal room",
+          "reason": "Avoid overlap or clipping."
+        }
+      ],
+      "pendingContexts": [
+        "Extreme slider combinations, other presets and actual iPhone Safari",
+        "Rendered reference review of historical layouts; drag, push, collision and reset regressions separately in paper-theme.spec.ts"
       ]
     }
   ]

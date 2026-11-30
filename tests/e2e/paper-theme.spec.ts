@@ -219,6 +219,9 @@ test('non-default presets share independent home magnets and the editable instru
       expect(metrics.ratio).toBe(metrics.recipe);
       if (name === 'Win95') {
         expect(metrics.width).toBeLessThan(45);
+        const word=board.getByRole('link',{name:'Observations word magnet',exact:true}).locator('[data-ui-owner="DeviceCaption"]');
+        const textFits=await word.evaluate(el=>{const css=getComputedStyle(el);return el.getBoundingClientRect().height<=parseFloat(css.lineHeight)+parseFloat(css.paddingTop)+parseFloat(css.paddingBottom)+1;});
+        expect(textFits,'small desktop shortcut retains a single-line word magnet').toBe(true);
         await expect(page.getByRole('navigation', { name: 'Taskbar' })).toBeVisible();
         await expect(page.getByRole('button', { name: 'Customize appearance' })).toHaveCount(0);
         await expect(page.getByLabel('Primary navigation magnets').getByRole('button', { name: 'Customizer' })).toBeVisible();

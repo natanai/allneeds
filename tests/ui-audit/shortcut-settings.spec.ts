@@ -3,7 +3,9 @@ import type {Locator,Page} from '@playwright/test';
 import {expect,test} from '../e2e/fixtures';
 type Target={route:string;state:'home'|'preview'|'checkin';owner:string;role:string;selector:string;property:string;token:string;count:number};
 type Contract={id:string;presets:string[];widths:number[];variants:string[];derivedChannels:string[];targets:Target[];directPigment:boolean;editor:{key:string;group:string;subgroup:string|null;label:string}};
-const contracts=(JSON.parse(readFileSync('docs/canonical-ui-setting-matrix.json','utf8')) as {contracts:Contract[]}).contracts.filter(c=>c.id.startsWith('shortcut-setting-'));
+type Arrangement='modular'|'preserved';
+const allContracts=(JSON.parse(readFileSync('docs/canonical-ui-setting-matrix.json','utf8')) as {contracts:Contract[]}).contracts;
+const contracts=allContracts.filter(c=>c.id.startsWith('shortcut-setting-'));
 if(contracts.length!==9)throw Error('Expected nine independent shortcut pigment contracts');
 const tones=['observations','feelings','needs'];
 async function ready(page:Page,route:string){
@@ -29,6 +31,11 @@ async function setColor(panel:Locator,c:Contract,hex:string){
  const input=panel.getByLabel(c.editor.label+' hex',{exact:true});
  await input.fill(hex);await expect(input).toHaveValue(hex);
  await input.press('Enter');await expect(input).toHaveValue(hex);
+}
+async function setArrangement(panel:Locator,arrangement:Arrangement){
+ await panel.getByRole('radio',{name:'Doorways',exact:true}).check();
+ await panel.getByRole('group',{name:'Edit shortcut',exact:true}).getByRole('radio',{name:'Housing',exact:true}).check();
+ await panel.getByRole('group',{name:'Shortcut composition',exact:true}).getByRole('radio',{name:arrangement==='modular'?'Compact group':'Spaced columns',exact:true}).check();
 }
 async function capture(scope:Locator,target:Target,hex:string,direct:boolean){
  const items=scope.locator(target.selector);
@@ -76,38 +83,48 @@ async function checkin(page:Page){
  return page.locator('main');
 }
 for(const c of contracts)for(const width of c.widths.filter(w=>!process.env.ALLNEEDS_UI_AUDIT_WIDTH||w===Number(process.env.ALLNEEDS_UI_AUDIT_WIDTH)))test('shortcut color propagation / '+c.editor.key+' / '+width,async({page},info)=>{
- test.setTimeout(150000);page.setDefaultTimeout(15000);
+ test.setTimeout(210000);page.setDefaultTimeout(15000);
  await page.setViewportSize({width,height:844});await page.emulateMedia({reducedMotion:'reduce'});
  await ready(page,'/');
  let panel=await editor(page);
  await panel.getByLabel('Preset',{exact:true}).selectOption(c.presets[0]!);
- const evidence:{target:Target;hex:string;values:Awaited<ReturnType<typeof capture>>}[]=[];
+ const evidence:{target:Target;hex:string;arrangement:Arrangement;values:Awaited<ReturnType<typeof capture>>}[]=[];
  const housing:Record<string,string>[]=[];
  try{
    for(const hex of c.variants){
      await setColor(panel,c,hex);
-     await panel.getByRole('radio',{name:'Doorways',exact:true}).check();
-     const preview=panel.locator('[data-ui-owner="ShortcutSample"]');
-     await expect(preview).toHaveCount(3);
-     // Preview and live device use the same actual renderer; verify every
-     // affected occurrence rather than just a representative swatch.
-     for(const target of c.targets.filter(t=>t.state==='preview'))evidence.push({target,hex,values:await capture(panel,target,hex,c.directPigment)});
-     await panel.getByRole('button',{name:'Close customizer'}).click();
-     await ready(page,'/');
-     await expect(page.locator('html')).toHaveAttribute('data-theme-doorcomposition','modular');
-     const home=page.locator('main');
-     for(const target of c.targets.filter(t=>t.state==='home'))evidence.push({target,hex,values:await capture(home,target,hex,c.directPigment)});
-     housing.push(await homeFaces(home));
+     for(const arrangement of ['modular','preserved'] as const){
+       await setArrangement(panel,arrangement);
+       const preview=panel.locator('[data-ui-owner="ShortcutSample"]');
+       await expect(preview).toHaveCount(3);
+       // Both arrangements use the same editable material, with different
+       // initial geometry. Check the real preview and home, not a swatch.
+       for(const target of c.targets.filter(t=>t.state==='preview'))evidence.push({target,hex,arrangement,values:await capture(panel,target,hex,c.directPigment)});
+       await panel.getByRole('button',{name:'Close customizer'}).click();
+       await ready(page,'/');
+       await expect(page.locator('html')).toHaveAttribute('data-theme-doorcomposition',arrangement);
+       const home=page.getByLabel('Home shortcuts',{exact:true});
+       await expect(home).toHaveAttribute('data-ready','true');
+       await expect(home.locator('[data-home-part]')).toHaveCount(6);
+       for(const target of c.targets.filter(t=>t.state==='home'))evidence.push({target,hex,arrangement,values:await capture(home,target,hex,c.directPigment)});
+       housing.push(await homeFaces(home));
+       if(arrangement==='modular')panel=await editor(page);
+     }
      if(c.targets.some(t=>t.state==='checkin')){
        const stage=await checkin(page);
-       for(const target of c.targets.filter(t=>t.state==='checkin'))evidence.push({target,hex,values:await capture(stage,target,hex,c.directPigment)});
+       for(const target of c.targets.filter(t=>t.state==='checkin'))evidence.push({target,hex,arrangement:'preserved',values:await capture(stage,target,hex,c.directPigment)});
      }
      await ready(page,'/');panel=await editor(page);
    }
    for(const target of c.targets){
      const samples=evidence.filter(e=>e.target===target);
-     expect(samples).toHaveLength(c.variants.length);
+     expect(samples).toHaveLength(c.variants.length*(target.state==='checkin'?1:2));
      for(let i=0;i<target.count;i++)expect(new Set(samples.map(s=>s.values[i].actual)).size,target.state+' '+target.selector+' visible delta').toBeGreaterThan(1);
+     if(target.state!=='checkin')for(const hex of c.variants){
+       const pair=samples.filter(s=>s.hex===hex);
+       expect(pair).toHaveLength(2);
+       expect(pair[0].values).toEqual(pair[1].values);
+     }
    }
    for(const tone of tones){
      const changed= c.editor.key==='door'+({observations:'observation',feelings:'feeling',needs:'need'} as const)[tone as 'observations'|'feelings'|'needs'];
@@ -115,4 +132,47 @@ for(const c of contracts)for(const width of c.widths.filter(w=>!process.env.ALLN
    }
    await panel.getByRole('button',{name:'Close customizer'}).click();
  }finally{await info.attach('shortcut-color-propagation',{body:JSON.stringify({setting:c.editor.key,width,evidence,housing},null,2),contentType:'application/json'});}
+});
+
+const composition=allContracts.find(c=>c.id==='home-arrangement-setting');
+if(!composition)throw Error('Missing home arrangement contract');
+for(const width of composition.widths.filter(w=>!process.env.ALLNEEDS_UI_AUDIT_WIDTH||w===Number(process.env.ALLNEEDS_UI_AUDIT_WIDTH)))test('home arrangement propagation / '+width,async({page},info)=>{
+ test.setTimeout(120000);page.setDefaultTimeout(15000);
+ await page.setViewportSize({width,height:844});await page.emulateMedia({reducedMotion:'reduce'});
+ await ready(page,'/');
+ let panel=await editor(page);
+ await panel.getByLabel('Preset',{exact:true}).selectOption('Default');
+ await setArrangement(panel,'modular');
+ // Set a small but readable face so both phone and desktop have measurable
+ // free spacing. At maximum widths the arrangement may legitimately coincide.
+ const range=panel.getByRole('slider',{name:'Housing width',exact:true});
+ await range.fill('64');await expect(range).toHaveValue('64');
+ await panel.getByRole('button',{name:'Close customizer'}).click();
+ const board=page.getByLabel('Home shortcuts',{exact:true});
+ const snapshot=async()=>{
+   await expect(board).toHaveAttribute('data-ready','true');
+   await expect(board.locator('[data-home-part="device"]')).toHaveCount(3);
+   await expect(board.locator('[data-home-part="caption"]')).toHaveCount(3);
+   await expect(board.getByRole('switch')).toHaveCount(0);
+   return board.locator('[data-home-part="device"] [data-ui-owner="DeviceFace"]').evaluateAll(els=>els.map(el=>{
+     const r=el.getBoundingClientRect(),s=getComputedStyle(el);
+     return {x:r.x,y:r.y,width:r.width,height:r.height,paint:s.backgroundColor,shadow:s.boxShadow,radius:s.borderRadius};
+   }));
+ };
+ const gap=(rows:Awaited<ReturnType<typeof snapshot>>)=>rows[1].x-rows[0].x;
+ await ready(page,'/');
+ const compact=await snapshot();
+ panel=await editor(page);await setArrangement(panel,'preserved');
+ await panel.getByRole('button',{name:'Close customizer'}).click();
+ await expect(page.locator('html')).toHaveAttribute('data-theme-doorcomposition','preserved');
+ await expect.poll(async()=>gap(await snapshot()),{timeout:10000}).toBeGreaterThan(gap(compact)+1);
+ const spaced=await snapshot();
+ // A layout preference must not silently change paint, shape or object size.
+ const material=(rows:Awaited<ReturnType<typeof snapshot>>)=>rows.map(({x,y,...rest})=>rest);
+ expect(material(spaced)).toEqual(material(compact));
+ await ready(page,'/');
+ const reloaded=await snapshot();
+ expect(gap(reloaded)).toBeCloseTo(gap(spaced),0);
+ expect(material(reloaded)).toEqual(material(spaced));
+ await info.attach('home-arrangement',{body:JSON.stringify({width,compact,spaced,reloaded},null,2),contentType:'application/json'});
 });

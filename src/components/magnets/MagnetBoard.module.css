@@ -560,7 +560,8 @@
   position: absolute;
   inset: 0 auto auto 0;
   z-index: 1;
-  width: min(var(--shortcut-width), calc((100cqw - 2 * var(--home-panel-inline, 0px) - 16px - 2 * var(--home-gap)) / 3));
+  --home-slot-max: calc((100cqw - 2 * var(--home-panel-inline, 0px) - 16px - 2 * var(--home-gap)) / 3);
+  width: min(var(--shortcut-width), var(--home-slot-max));
   min-width: 0;
   display: flex;
   align-items: center;
@@ -579,7 +580,12 @@
   transform-origin: center;
 }
 .homeObject > * { pointer-events: none; }
-.homeObject[data-home-part='caption'] { min-height: 32px; }
+.homeObject[data-home-part='caption'] {
+  min-height: 32px;
+  /* A small desktop icon must not turn its independent word into a
+   * 40px-wide stacked label. The measured caption participates in packing. */
+  width: min(max(var(--shortcut-width), 6rem), var(--home-slot-max));
+}
 .homeObject[data-home-part='caption'] > * { width: 100%; }
 .homeObject[data-picked-up='true'] { z-index: 20; cursor: grabbing; }
 /* The shallow word magnets can be lifted across the surface, unlike the
