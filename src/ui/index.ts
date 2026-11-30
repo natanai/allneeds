@@ -2,7 +2,7 @@
 // the owners of their actual interaction and geometry; do not wrap or clone.
 export { PageHeading, SectionHeading, LineIcon, VisibilityMark, DisclosurePanel, Surface, Action, ActionLink, ActionAnchor, ActionSample, Notice, TaskChoice, InfoAction, WritingArea, EditableText, WritingPlaceholder, CheckField, Field, HexField, WritingField, SelectField, ActionGroup, EmptyState, Readout, RadioChoice, SearchField, StepProgress, ReferenceLink, DisclosureTrigger, WordLabel, UndoNotice, MatchResult, MetricReading, CloseAction, Disclosure, ExpandAction, CheckStatusRow, NumberedGuide, TextRouteLink, HiddenField, FileField } from './primitives';
 export type { SurfaceRole, ActionRole, FieldRole } from './primitives';
-export { MagnetBoard } from '../components/magnets/MagnetBoard';
+export { MagnetBoard, MagnetBoardSample } from '../components/magnets/MagnetBoard';
 export { IntensitySlider } from '../components/intensity/IntensitySlider';
 export { EInkDisplay } from '../components/materials/EInkDisplay';
 export { StrategyCard, StrategyCardTitle } from '../components/materials/StrategyCard';

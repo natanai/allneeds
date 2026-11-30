@@ -1603,3 +1603,11 @@ export function MagnetBoard({
     </div>
   );
 }
+
+/** A passive stock sample draws exactly the live MagnetBoard face, without
+ * packing, drag handlers, navigation, persistence or a second physics board. */
+export function MagnetBoardSample({label,description,play=false,className,children}: {label:string;description?:string;play?:boolean;className?:string;children:ReactNode}) {
+  return <div data-ui-owner="MagnetBoardSample" data-ui-role="boardPreview" data-enamel-surface="board" data-ready="true"
+    className={[styles.board,styles.sample,play?styles.playMode:'',className].filter(Boolean).join(' ')}
+    role={description?'img':'group'} aria-label={label}>{children}</div>;
+}

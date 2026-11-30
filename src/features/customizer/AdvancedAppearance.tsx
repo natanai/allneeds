@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { Action, ActionSample, Field, IntensitySlider, SelectField, Surface, RadioChoice, Readout, Notice, DisclosureTrigger, Disclosure } from '../../ui';
+import { Action, ActionSample, Field, IntensitySlider, SelectField, Surface, RadioChoice, Readout, Notice, DisclosureTrigger, Disclosure, MagnetBoardSample, WordLabel } from '../../ui';
 
 import { appearanceChoices, appearanceRanges, controlGroups, isColor, isRange, letteringTargets, shortcutTargets, type AppearanceKey, type AppearanceOptions, type RangeKey } from './appearanceOptions';
 import { AppearanceColorField } from './AppearanceColorField';
@@ -89,13 +89,13 @@ export function AdvancedAppearance({ currentPage, options, values, savedNames, o
     <Disclosure className={styles.advanced}>
       <DisclosureTrigger variant="row">Advanced</DisclosureTrigger>
       <TargetPicker label="Edit appearance" targets={sections} value={section} onChange={setSection} />
-      {section === 'Board' && <div className={styles.materialSample} data-enamel-surface="board" role="img" aria-label="Board finish preview"><span aria-hidden="true">needs</span></div>}
+      {section === 'Board' && <MagnetBoardSample label="Board finish preview" description="Enamel and word stock" play className={styles.materialSample}><WordLabel aria-hidden="true">needs</WordLabel></MagnetBoardSample>}
       {section === 'Materials' && options.surfaces === 'panels' && <p className={styles.optionRow}>Shared page materials are available in Layout. Home instrument settings remain editable here.</p>}
-      {section === 'Materials' && options.surfaces !== 'panels' && <div className={`${styles.materialSample} ${styles.materialOverview}`} data-enamel-surface="board" aria-label="Shared material preview">
+      {section === 'Materials' && options.surfaces !== 'panels' && <MagnetBoardSample label="Shared material preview" play className={`${styles.materialSample} ${styles.materialOverview}`}>
         <Surface material="paper">Reading paper <ActionSample aria-hidden="true">details</ActionSample></Surface>
         <Surface material="cardstock">Strategy card</Surface>
-        <Surface material="instrument"><Surface material="readout">1 of 7</Surface><Action material="key" aria-label="Preview key">START</Action></Surface>
-      </div>}
+        <Surface material="instrument"><Readout>1 of 7</Readout><ActionSample material="key" aria-hidden="true">START</ActionSample></Surface>
+      </MagnetBoardSample>}
       {section === 'Pages' ? <PageAppearancePicker page={page} onPageChange={setPage} options={options} values={values} onChange={onChange} /> : section === 'Doorways' ? <>
         <div className={styles.shortcutSample}>
           {shortcutDestinations.map(destination => options.doorcomposition === 'preserved'

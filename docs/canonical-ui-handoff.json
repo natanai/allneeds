@@ -93,9 +93,9 @@
     "sourceInventory": {
       "files": 189,
       "sourceSites": 2215,
-      "cssRules": 2070,
-      "open": 630,
-      "localPaintRules": 535,
+      "cssRules": 2061,
+      "open": 610,
+      "localPaintRules": 518,
       "presentationAttributes": 46,
       "imperativePaint": 32,
       "inlineStyles": 9,
@@ -107,9 +107,9 @@
       "approvedExceptions": 0,
       "staleExceptions": 0,
       "missingOwners": 0,
-      "comparisonNote": "Source job 141559943735 passed 435 unit tests/build, 92 fewer open candidates than expanded baseline.",
-      "commit": "56b718177b6468d5030639d807b6412ef9cea095",
-      "runId": 46330814064
+      "comparisonNote": "Source job 141581863154 passed at 394fefd; 112 fewer candidates than expanded baseline.",
+      "commit": "394fefd2b7f8e0f48665f9934cb70698b5f980e2",
+      "runId": 46337735688
     },
     "checks": {
       "unit": {
@@ -442,7 +442,7 @@
       "evidence": [
         "latestVerified.sourceInventory"
       ],
-      "gap": "630 candidates verified at 56b7181. Added exact resolved export name to static shared callsites; audit-only renderer/function traces for native, router and direct React element factories, marked dynamic JSX explicitly reviewable. Per-occurrence attribution status rejects marker-only ownership. New validation pending."
+      "gap": "610 open / 518 local paint verified at 394fefd. Producing function trace passed Chromium provenance; exact dynamic and internal ownership remains open."
     },
     {
       "id": "P02",
@@ -977,6 +977,13 @@
       "kind": "implementation",
       "baseCommit": "956ee16d087d82e647e5859791170d229346dc47",
       "summary": "Moved duplicated strategy visibility masks/SVG/badges in Feed, Inventory and StrategySharingFields to one VisibilityMark and LineIcon glyph vocabulary. Passive status shares editable stock/ink/edge; compact icon or authored label distinguish audience without hue. Feed refresh/edit use shared glyphs with reduced-motion spin. Strategy disclosure popovers use shared DisclosurePanel paper face, local placement only. No change to audience permissions or save behavior. CI pending.",
+      "nextTask": "T04"
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "implementation",
+      "baseCommit": "394fefd2b7f8e0f48665f9934cb70698b5f980e2",
+      "summary": "Verified source 610/518 and Chromium real producer provenance 10 passed at 394fefd. Customizer board/material samples now use passive MagnetBoardSample with actual shared board class and play stock, WordLabel/Readout/ActionSample actual renderers; removed duplicate preview skin and inert preview button, preserved sample geometry. Shortcut home mount preview still pending. CI pending.",
       "nextTask": "T04"
     }
   ],

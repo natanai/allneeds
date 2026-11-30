@@ -644,3 +644,6 @@
 /* A pending activity retains its ordinary magnet face. No change of size,
    material, or palette is required to communicate a suspended visit. */
 .nav .magnet[data-pending='true'] { outline: 1px dashed currentColor; outline-offset: -2px; }
+
+/* Material preview is the live board face without interactive geometry. */
+.board.sample { min-height:0; }
