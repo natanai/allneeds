@@ -4843,7 +4843,7 @@
         {
           "route": "/feed",
           "owner": "SelectField",
-          "role": "field",
+          "role": "recess",
           "selector": "main select[data-material-role=\"field\"]",
           "property": "box-shadow",
           "token": "--material-recess-shadow"
