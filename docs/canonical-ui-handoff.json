@@ -87,16 +87,16 @@
     "note": "Comparison baseline used in prior session reports; scanner improvements can legitimately change totals. Counts are prioritization signals, not completion proofs."
   },
   "latestVerified": {
-    "commit": "56b718177b6468d5030639d807b6412ef9cea095",
-    "runId": 46330814064,
-    "url": "https://github.com/natanai/allneeds/actions/runs/46330814064",
+    "commit": "8a61a345452571af778e7e3bce6e4be9730a1a9f",
+    "runId": 46343093899,
+    "url": "https://github.com/natanai/allneeds/actions/runs/46343093899",
     "sourceInventory": {
       "files": 189,
-      "sourceSites": 2220,
-      "cssRules": 2057,
-      "open": 576,
-      "localPaintRules": 484,
-      "presentationAttributes": 46,
+      "sourceSites": 2214,
+      "cssRules": 2047,
+      "open": 566,
+      "localPaintRules": 474,
+      "presentationAttributes": 29,
       "imperativePaint": 32,
       "inlineStyles": 9,
       "propSpreads": 3,
@@ -107,44 +107,49 @@
       "approvedExceptions": 0,
       "staleExceptions": 0,
       "missingOwners": 0,
-      "comparisonNote": "Source job 141596259365 passed, 146 fewer open candidates than baseline 722. Later glyph and command migration pending.",
-      "commit": "6ae7e9abee2a8584fb884c94e2f9e8b1235e97fc",
-      "runId": 46342213116
+      "comparisonNote": "Source job 141599066033; latest expanded scanner and selection migration pending, so do not interpret this as current-head inventory.",
+      "commit": "8a61a345452571af778e7e3bce6e4be9730a1a9f",
+      "runId": 46343093899
     },
     "checks": {
       "unit": {
-        "status": "verified",
-        "commit": "6ae7e9abee2a8584fb884c94e2f9e8b1235e97fc",
+        "status": "stale",
+        "commit": "8a61a345452571af778e7e3bce6e4be9730a1a9f",
         "passed": 435,
-        "total": 435
+        "total": 435,
+        "runId": 46343093899
       },
       "productionBuild": {
-        "status": "verified",
-        "commit": "6ae7e9abee2a8584fb884c94e2f9e8b1235e97fc"
+        "status": "stale",
+        "commit": "8a61a345452571af778e7e3bce6e4be9730a1a9f",
+        "runId": 46343093899
       },
       "offline": {
-        "status": "verified",
-        "commit": "56b718177b6468d5030639d807b6412ef9cea095"
+        "status": "stale",
+        "commit": "8a61a345452571af778e7e3bce6e4be9730a1a9f",
+        "runId": 46343093899
       },
       "browser": {
-        "status": "verified",
-        "commit": "95c89216f2d2819873b21043f82c596812343a76",
-        "runId": 46338124963,
-        "shardsPassed": 4,
-        "shardsTotal": 4
+        "status": "failed",
+        "commit": "8a61a345452571af778e7e3bce6e4be9730a1a9f",
+        "runId": 46343093899,
+        "shardsPassed": 3,
+        "shardsTotal": 4,
+        "failedJob": 141599066126,
+        "reason": "History/Journal native control border comparison; shared EInkDisplay rule fixed at 7dbd881, awaiting full browser regression. Prior 4/4 passed after intensity locator repair at b79b6c9 / 46342508479."
       },
       "strictAudit": {
         "status": "blocked",
-        "reason": "576 source review candidates on 6ae7e9a; full rendered ownership and coverage not yet verified"
+        "reason": "566 candidates on 8a61a34; expanded source scanner and complete rendered provenance still pending."
       },
       "routeMatrix": {
         "status": "stale",
         "reason": "Skipped on this run."
       },
       "paintProvenance": {
-        "status": "verified_pilot",
-        "commit": "956ee16d087d82e647e5859791170d229346dc47",
-        "runId": 46337519652,
+        "status": "stale",
+        "commit": "8a61a345452571af778e7e3bce6e4be9730a1a9f",
+        "runId": 46343093899,
         "chromium": {
           "passed": 10,
           "skipped": 1
@@ -153,7 +158,7 @@
           "passed": 9,
           "skipped": 2
         },
-        "limitation": "Both engines passed real producing-function trace and earlier provenance; latest adversarial classifier test pending."
+        "limitation": "Chromium and WebKit provenance jobs passed at 8a61a34, WebKit 10 tests passed; current source changes require rerun and full winning-declaration proof remains incomplete."
       },
       "stateMatrix": {
         "status": "verified_implemented_subset",
@@ -187,13 +192,13 @@
       },
       "settingsMapping": {
         "status": "verified_inventory",
-        "commit": "6ae7e9abee2a8584fb884c94e2f9e8b1235e97fc",
-        "runId": 46342213116,
-        "mappedPilotSettings": 69,
-        "unmapped": 54,
+        "commit": "8a61a345452571af778e7e3bce6e4be9730a1a9f",
+        "runId": 46343093899,
+        "mappedPilotSettings": 78,
+        "unmapped": 45,
         "total": 123,
         "verifiedComplete": 0,
-        "limitation": "78 mappings implemented on later revision; latest nine palette maps awaiting validation."
+        "limitation": "Verified mapping inventory, not complete role-by-role proof."
       },
       "headingPropagation": {
         "status": "verified_pilot",
@@ -242,18 +247,18 @@
         "limitation": "Default, all 16 template contextual material/housing choices; other presets/active states pending."
       },
       "expandedSettingPropagation": {
-        "status": "verified_pilot",
-        "commit": "fae87e10106eb6950262e24b999ae8de51384e59",
-        "runId": 46340177253,
+        "status": "stale",
+        "commit": "8a61a345452571af778e7e3bce6e4be9730a1a9f",
+        "runId": 46343093899,
         "chromium": {
-          "passed": 19,
-          "total": 19
+          "passed": 29,
+          "total": 29
         },
         "webkit": {
-          "passed": 19,
-          "total": 19
+          "passed": 29,
+          "total": 29
         },
-        "limitation": "Both engines passed existing setting and separate deterministic feed transport test. New caption tests pending."
+        "limitation": "Both engines passed caption/field and feed pilot tests at this revision, not current-head verification."
       },
       "boardSettingMapping": {
         "status": "verified_pilot",
@@ -272,14 +277,14 @@
         "limitation": "13 Classic board/word/nav settings; other consuming contexts pending. Source manifest repaired at later head."
       },
       "stateMatrixExpanded": {
-        "status": "verified_partial",
-        "commit": "e8a1e68122d0e7d77a60ecd0a28a2bc30e8f275f",
-        "runId": 46339872935,
-        "presetEngineJobsPassed": 13,
+        "status": "stale",
+        "commit": "6ae7e9abee2a8584fb884c94e2f9e8b1235e97fc",
+        "runId": 46342213116,
+        "presetEngineJobsPassed": 14,
         "presetEngineJobsTotal": 14,
-        "workflowTestsPassed": 531,
+        "workflowTestsPassed": 532,
         "workflowTestsTotal": 532,
-        "reason": "13/14 jobs passed; Classic WebKit 37/38, desktop paper material switch observation empty. Snapshot event value synchronously in both Check-in writing changes; assert value before/after first material switch. Root cause not yet proved; rerun required."
+        "reason": "All 14 state matrix jobs passed, including Classic WebKit 38/38 (job 141596259575); earlier 531/532 superseded. 123 implemented IDs are not all required states. Rerun after new selection changes."
       },
       "browserNewReadouts": {
         "status": "failed_locator_ambiguity",
@@ -302,35 +307,44 @@
           1280
         ],
         "limitation": "All four material-setting jobs passed after actual on/off switch state, reduced-motion and artwork layer corrections. 18 independent settings, Default/Classic pilot contexts only. Later palette contracts not yet run."
+      },
+      "materialPaletteCombined": {
+        "status": "failed_partial",
+        "commit": "87f037d71528bcde24243e2cef8c32db204dedff",
+        "runId": 46342743728,
+        "passed": 105,
+        "total": 108,
+        "chromium390": {
+          "passed": 27,
+          "total": 27
+        },
+        "chromium1280": {
+          "passed": 27,
+          "total": 27
+        },
+        "webkit390": {
+          "passed": 26,
+          "total": 27
+        },
+        "webkit1280": {
+          "passed": 25,
+          "total": 27
+        },
+        "reason": "Secondary palette input retained prior value in WebKit 390; two WebKit 1280 material cases blocked by moving-magnet pointer stability. Added precommit input assertion and keyboard activation in setting audits; root cause of palette failure still unproven."
       }
     },
     "jobsAtHandoff": [
       {
         "name": "source",
-        "commit": "c459856249e4212e46d8a99c374edef932f38abb",
-        "status": "completed",
-        "conclusion": "success",
-        "runId": 46338377896
+        "commit": "709a8b31a1cb1ee91a5016f4d4b4ff492dd4f799",
+        "runId": 46345705577,
+        "status": "in_progress_at_observation"
       },
       {
-        "name": "state-matrix",
-        "commit": "95c89216f2d2819873b21043f82c596812343a76",
-        "status": "in_progress",
-        "passedJobs": 3,
-        "totalJobs": 14,
-        "runId": 46338124963
-      },
-      {
-        "name": "state-matrix",
-        "commit": "263c476abeded18523801b8faa181600fbc1b617",
-        "status": "queued",
-        "runId": 46338513821
-      },
-      {
-        "name": "setting-propagation",
-        "commit": "1b535916a33363dfa7ebdb785830bc978c247dfb",
-        "status": "queued",
-        "runId": 46338707969
+        "name": "branch validation",
+        "commit": "7dbd881bddd1390a08a82252cb5b75d98024ed21",
+        "runId": 46346349134,
+        "status": "queued_at_observation"
       }
     ]
   },
@@ -412,6 +426,284 @@
           "reason": "Latest run skipped route matrix. Earlier verified matrix at different commit."
         }
       }
+    },
+    {
+      "kind": "previous_checkpoint",
+      "commit": "56b718177b6468d5030639d807b6412ef9cea095",
+      "runId": 46330814064,
+      "url": "https://github.com/natanai/allneeds/actions/runs/46330814064",
+      "sourceInventory": {
+        "files": 189,
+        "sourceSites": 2214,
+        "cssRules": 2047,
+        "open": 566,
+        "localPaintRules": 474,
+        "presentationAttributes": 29,
+        "imperativePaint": 32,
+        "inlineStyles": 9,
+        "propSpreads": 3,
+        "imperativeDom": 3,
+        "sharedLiteralCandidates": 16,
+        "unownedControls": 0,
+        "rawMaterialMarkers": 0,
+        "approvedExceptions": 0,
+        "staleExceptions": 0,
+        "missingOwners": 0,
+        "comparisonNote": "Source job 141599066033; latest expanded scanner and selection migration pending, so do not interpret this as current-head inventory.",
+        "commit": "8a61a345452571af778e7e3bce6e4be9730a1a9f",
+        "runId": 46343093899
+      },
+      "checks": {
+        "unit": {
+          "status": "stale",
+          "commit": "8a61a345452571af778e7e3bce6e4be9730a1a9f",
+          "passed": 435,
+          "total": 435,
+          "runId": 46343093899
+        },
+        "productionBuild": {
+          "status": "stale",
+          "commit": "8a61a345452571af778e7e3bce6e4be9730a1a9f",
+          "runId": 46343093899
+        },
+        "offline": {
+          "status": "stale",
+          "commit": "8a61a345452571af778e7e3bce6e4be9730a1a9f",
+          "runId": 46343093899
+        },
+        "browser": {
+          "status": "failed",
+          "commit": "8a61a345452571af778e7e3bce6e4be9730a1a9f",
+          "runId": 46343093899,
+          "shardsPassed": 3,
+          "shardsTotal": 4,
+          "failedJob": 141599066126,
+          "reason": "History/Journal native control border comparison; shared EInkDisplay rule fixed at 7dbd881, awaiting full browser regression. Prior 4/4 passed after intensity locator repair at b79b6c9 / 46342508479."
+        },
+        "strictAudit": {
+          "status": "blocked",
+          "reason": "566 candidates on 8a61a34; expanded source scanner and complete rendered provenance still pending."
+        },
+        "routeMatrix": {
+          "status": "stale",
+          "reason": "Skipped on this run."
+        },
+        "paintProvenance": {
+          "status": "stale",
+          "commit": "8a61a345452571af778e7e3bce6e4be9730a1a9f",
+          "runId": 46343093899,
+          "chromium": {
+            "passed": 10,
+            "skipped": 1
+          },
+          "webkit": {
+            "passed": 9,
+            "skipped": 2
+          },
+          "limitation": "Chromium and WebKit provenance jobs passed at 8a61a34, WebKit 10 tests passed; current source changes require rerun and full winning-declaration proof remains incomplete."
+        },
+        "stateMatrix": {
+          "status": "verified_implemented_subset",
+          "commit": "5749ac8a7f489a7c92b67d8759bd5e278e907c0d",
+          "runId": 46330339306,
+          "scenarioIds": 81,
+          "workflowTestsPassed": 224,
+          "workflowTestsTotal": 224,
+          "pendingFamilies": 15,
+          "limitation": "Seven Chromium preset jobs all green including 25 material-stage scenarios. Newer per-occurrence capture not yet exercised in full matrix."
+        },
+        "settingsDerivations": {
+          "status": "verified",
+          "settings": 123,
+          "withoutDerivedOutput": 0,
+          "unreferencedOutputCandidates": 27,
+          "artifact": "test-results/ui-audit/setting-derivations.json",
+          "limitation": "Pure derivation test, not rendered propagation."
+        },
+        "fieldPropagation": {
+          "status": "verified_pilot",
+          "commit": "5296eb2f0b80e9e7ea0bf8ca81b4aa836b601558",
+          "runId": 46327721674,
+          "engines": [
+            "chromium",
+            "webkit"
+          ],
+          "passedPerEngine": 6,
+          "totalPerEngine": 6,
+          "limitation": "Both setting jobs green after contextual writing repair, including heading tests and physical-paper non-effects. Full setting coverage still pending."
+        },
+        "settingsMapping": {
+          "status": "verified_inventory",
+          "commit": "8a61a345452571af778e7e3bce6e4be9730a1a9f",
+          "runId": 46343093899,
+          "mappedPilotSettings": 78,
+          "unmapped": 45,
+          "total": 123,
+          "verifiedComplete": 0,
+          "limitation": "Verified mapping inventory, not complete role-by-role proof."
+        },
+        "headingPropagation": {
+          "status": "verified_pilot",
+          "commit": "86f4471050b2afb2b4b7e7a373f59b42ecfe2742",
+          "runId": 46327196100,
+          "engines": [
+            "chromium",
+            "webkit"
+          ],
+          "passedPerEngine": 2,
+          "presets": [
+            "Default"
+          ],
+          "widths": [
+            390,
+            1280
+          ],
+          "limitation": "Ordinary route titles plus History/Check-in intro and stage-one. Subsequent section/dialog pilots pending; not full setting proof."
+        },
+        "sectionHeadingPropagation": {
+          "status": "verified_pilot",
+          "commit": "d1fbddb8b02db5b613207886dc9aaf164a9ebc04",
+          "runId": 46328092739,
+          "engines": [
+            "chromium",
+            "webkit"
+          ],
+          "passedPerEngine": 10,
+          "totalPerEngine": 10,
+          "limitation": "Both engines' entire ten-case field/heading/dialog suite green. Later strategy, keyboard, glyph and page contracts awaiting verification."
+        },
+        "pageMaterialPropagation": {
+          "status": "verified_pilot",
+          "commit": "56b718177b6468d5030639d807b6412ef9cea095",
+          "runId": 46330814064,
+          "passed": 64,
+          "total": 64,
+          "engines": [
+            "chromium",
+            "webkit"
+          ],
+          "widths": [
+            390,
+            1280
+          ],
+          "limitation": "Default, all 16 template contextual material/housing choices; other presets/active states pending."
+        },
+        "expandedSettingPropagation": {
+          "status": "stale",
+          "commit": "8a61a345452571af778e7e3bce6e4be9730a1a9f",
+          "runId": 46343093899,
+          "chromium": {
+            "passed": 29,
+            "total": 29
+          },
+          "webkit": {
+            "passed": 29,
+            "total": 29
+          },
+          "limitation": "Both engines passed caption/field and feed pilot tests at this revision, not current-head verification."
+        },
+        "boardSettingMapping": {
+          "status": "verified_pilot",
+          "commit": "58168ee88af9303f696551d850e35bab0fd75a24",
+          "runId": 46330154686,
+          "passed": 52,
+          "total": 52,
+          "engines": [
+            "chromium",
+            "webkit"
+          ],
+          "widths": [
+            390,
+            1280
+          ],
+          "limitation": "13 Classic board/word/nav settings; other consuming contexts pending. Source manifest repaired at later head."
+        },
+        "stateMatrixExpanded": {
+          "status": "stale",
+          "commit": "6ae7e9abee2a8584fb884c94e2f9e8b1235e97fc",
+          "runId": 46342213116,
+          "presetEngineJobsPassed": 14,
+          "presetEngineJobsTotal": 14,
+          "workflowTestsPassed": 532,
+          "workflowTestsTotal": 532,
+          "reason": "All 14 state matrix jobs passed, including Classic WebKit 38/38 (job 141596259575); earlier 531/532 superseded. 123 implemented IDs are not all required states. Rerun after new selection changes."
+        },
+        "browserNewReadouts": {
+          "status": "failed_locator_ambiguity",
+          "commit": "263c476abeded18523801b8faa181600fbc1b617",
+          "runId": 46338513821,
+          "reason": "14 old tests in two shards failed because generic output locators match the new two optional scale outputs plus map reading. Scoped to General feeling region; assertions retained."
+        },
+        "materialSettingPropagation": {
+          "status": "verified_pilot",
+          "commit": "6ae7e9abee2a8584fb884c94e2f9e8b1235e97fc",
+          "runId": 46342213116,
+          "passed": 72,
+          "total": 72,
+          "engines": [
+            "chromium",
+            "webkit"
+          ],
+          "widths": [
+            390,
+            1280
+          ],
+          "limitation": "All four material-setting jobs passed after actual on/off switch state, reduced-motion and artwork layer corrections. 18 independent settings, Default/Classic pilot contexts only. Later palette contracts not yet run."
+        },
+        "materialPaletteCombined": {
+          "status": "failed_partial",
+          "commit": "87f037d71528bcde24243e2cef8c32db204dedff",
+          "runId": 46342743728,
+          "passed": 105,
+          "total": 108,
+          "chromium390": {
+            "passed": 27,
+            "total": 27
+          },
+          "chromium1280": {
+            "passed": 27,
+            "total": 27
+          },
+          "webkit390": {
+            "passed": 26,
+            "total": 27
+          },
+          "webkit1280": {
+            "passed": 25,
+            "total": 27
+          },
+          "reason": "Secondary palette input retained prior value in WebKit 390; two WebKit 1280 material cases blocked by moving-magnet pointer stability. Added precommit input assertion and keyboard activation in setting audits; root cause of palette failure still unproven."
+        }
+      },
+      "jobsAtHandoff": [
+        {
+          "name": "source",
+          "commit": "c459856249e4212e46d8a99c374edef932f38abb",
+          "status": "completed",
+          "conclusion": "success",
+          "runId": 46338377896
+        },
+        {
+          "name": "state-matrix",
+          "commit": "95c89216f2d2819873b21043f82c596812343a76",
+          "status": "in_progress",
+          "passedJobs": 3,
+          "totalJobs": 14,
+          "runId": 46338124963
+        },
+        {
+          "name": "state-matrix",
+          "commit": "263c476abeded18523801b8faa181600fbc1b617",
+          "status": "queued",
+          "runId": 46338513821
+        },
+        {
+          "name": "setting-propagation",
+          "commit": "1b535916a33363dfa7ebdb785830bc978c247dfb",
+          "status": "queued",
+          "runId": 46338707969
+        }
+      ]
     }
   ],
   "proofs": [
@@ -427,7 +719,7 @@
       "evidence": [
         "latestVerified.sourceInventory"
       ],
-      "gap": "576 source candidates (484 local paint) verified at 8fdba0a. New shared window and field captions included. Full ownership/cascade still open."
+      "gap": "566 review candidates (474 local paint) on 8a61a34. SelectionMark migrated three real consumers. Expanded raw HTML/imperative mutation review and tests pending; exact counts may rise with added scope."
     },
     {
       "id": "P02",
@@ -449,7 +741,7 @@
         "Perturb one real setting through actual UI and verify rendered change and persistence in every relevant role across routes and overlays.",
         "Reconstruct every preset from editable settings and verify equivalent output; test equal-pigment and high/low-contrast configurations."
       ],
-      "gap": "78/123 mapped, 45 unmapped, source verified 69/123 on 6ae7e9a. All 72 material pilot cases passed at 6ae7e9a, earlier page 64/64, board 52/52, setting/transport 19/19 per engine. Latest caption and palette tests pending; native palette role coverage incomplete."
+      "gap": "78/123 mapped verified inventory, 45 unmapped, zero complete proofs. 29/29 setting/transport cases per engine on 8a61a34; material+palette 105/108 on 87f037d, remaining WebKit failures explicit. Native palette role coverage incomplete."
     },
     {
       "id": "P04",
@@ -460,7 +752,7 @@
         "Capture all routes, detail templates/records and missing paths; menus, dialogs, all five Check-in stages and sheets, resumed drafts, Journal editing/reading/history, inventory and strategy management, observation and wheel interactions, selected/disabled/hover/focus/empty/error/loading states.",
         "Report uncovered reachable states, never equate a mounted route with all state coverage."
       ],
-      "gap": "123 scenario IDs, 531/532 workflows across both engines at e8a1e68. Only Classic desktop WebKit paper Check-in retained-observation failure. Captured text input synchronously before functional state updates; added intermediate assertions and requested rerun."
+      "gap": "123 implemented IDs; 14/14 preset/engine jobs (532 workflows) passed at 6ae7e9a. New selection/paint migration needs rerun; broad pending state families remain."
     },
     {
       "id": "P05",
@@ -471,7 +763,7 @@
         "Enforce intended differences only when justified by functional context and shared recipe.",
         "Check selection, accessible focus, readable contrasts and mobile geometry; audit real rendered output."
       ],
-      "gap": "Both engines' ten-case field/ordinary/workflow/section/dialog heading pilot suite passed at d1fbddb; later strategy/card, focus, page material/housing and icon comparisons pending. All other role/context comparisons remain open."
+      "gap": "New SelectionMark actual renderer consolidates word/Need magnets, candidate decisions and framed Need options; owner/geometry/state regressions added. History border mismatch corrected in shared EInkDisplay; pending validation."
     },
     {
       "id": "P06",
@@ -599,6 +891,27 @@
       "status": "blocked",
       "description": "No current comprehensive actual iPhone Safari review.",
       "next": "Add WebKit automated coverage, then real phone and desktop testing after merge approval."
+    },
+    {
+      "id": "I04",
+      "status": "in_progress",
+      "description": "History/Journal ordinary control borders diverged after shared paper disclosure reset generic --rule inside e-ink display.",
+      "evidence": {
+        "commit": "8a61a345452571af778e7e3bce6e4be9730a1a9f",
+        "runId": 46343093899,
+        "jobId": 141599066126
+      },
+      "next": "Verify shared --display-rule repair 7dbd881 against unchanged comparison assertion."
+    },
+    {
+      "id": "I05",
+      "status": "in_progress",
+      "description": "WebKit secondary palette value reverted after editing at 390px; two 1280px material cases timed out waiting for moving Customizer magnet pointer stability.",
+      "evidence": {
+        "commit": "87f037d71528bcde24243e2cef8c32db204dedff",
+        "runId": 46342743728
+      },
+      "next": "Rerun actual keyboard activation in setting audits, retain separate pointer tests, inspect pre/post commit input assertion. Do not mark palette failure resolved before CI."
     }
   ],
   "mergeGate": {
@@ -1089,6 +1402,14 @@
       "baseCommit": "7b2f682c4c04be902e70b063caecd1e67e5be744",
       "summary": "Checkpoint: 72/72 material-setting cases passed in all four engine/width jobs at 6ae7e9a, 435 units/build, 576 open/484 local paint, 69/123 mapping inventory. 78/123 implemented on later revisions, 45 unmapped. 531/532 state workflow result at e8a1e68 remains last complete matrix; new state run in progress. Caption tests and latest glyph/command/copy and palette changes await verification. No merge or deployment.",
       "nextTask": "T02"
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "migration_and_verification",
+      "baseCommit": "8a61a345452571af778e7e3bce6e4be9730a1a9f",
+      "lastImplementationCommit": "55a638e5bc6cc5353eda0952bb1c4551f919c4ec",
+      "summary": "Expanded scanner and three negative fixtures; introduced SelectionMark and removed duplicate selection CSS from MagnetBoard, NeedCatalogPicker, Check-in Sheets. Added actual renderer, visibility and geometry browser assertions. Fixed EInkDisplay nested control border source. Setting audits now activate moving magnet via keyboard and check palette input before commit. Confirmed 566/474 source inventory, 78/123 mapped, 435/435 unit and build, 29/29 settings per engine at 8a61a34; 14/14 state jobs at 6ae7e9a; material+palette 105/108 at 87f037d. No current-head green claim. No exemptions, merge or deployment.",
+      "nextTask": "T01/T02/T04: verify latest CI, inspect scanner new findings, investigate WebKit palette commit, then continue unmapped settings and local paint."
     }
   ],
   "stateManifest": "docs/canonical-ui-state-matrix.json"
