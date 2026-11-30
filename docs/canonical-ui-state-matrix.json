@@ -896,6 +896,24 @@
       "route": "/inventory",
       "description": "Shared printed ledger row and explicit non-color status mark for covered/missing Needs",
       "implementation": "scenario"
+    },
+    {
+      "id": "observations.notes-ledger",
+      "route": "/observations",
+      "description": "Expanded annotation notes ledger with actual marked text and shared printed rows",
+      "implementation": "scenario"
+    },
+    {
+      "id": "observations.text-explanation",
+      "route": "/observations",
+      "description": "Caret-selected annotation explanation and shared dismiss key",
+      "implementation": "scenario"
+    },
+    {
+      "id": "observations.research-reference",
+      "route": "/observations",
+      "description": "Reference navigation opens the actual source and moves keyboard focus",
+      "implementation": "scenario"
     }
   ]
 }

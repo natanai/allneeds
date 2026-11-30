@@ -285,6 +285,30 @@ for(const preset of selected)for(const viewport of manifest.viewports)for(const 
      await capture('observations.help-'+key,help);
      await help.getByRole('button',{name:'Close '+label,exact:true}).click();
    }
+   await editor.fill('My partner is confusing and sometimes just won’t talk to me.');
+   await page.getByRole('button',{name:/^Notes/}).click();
+   const ledger=page.getByRole('complementary',{name:'Observation text notes'});
+   await expect(ledger).toContainText('“sometimes”');
+   await expect(ledger.locator('[data-ui-owner="PrintedRow"]').first()).toBeVisible();
+   await capture('observations.notes-ledger',ledger);
+   await ledger.getByRole('button',{name:'Close text notes'}).click();
+   await expect(ledger).toHaveCount(0);
+   await editor.evaluate(element=>{
+     const text=element.firstChild;
+     if(!text)throw Error('Missing synthetic text');
+     const offset=(element.textContent??'').indexOf('sometimes')+'sometimes'.length;
+     const range=document.createRange();
+     range.setStart(text,offset);
+     range.collapse(true);
+     const selection=window.getSelection();
+     selection?.removeAllRanges();
+     selection?.addRange(range);
+     element.dispatchEvent(new PointerEvent('pointerup',{bubbles:true}));
+   });
+   const explanation=page.getByRole('complementary',{name:'About “sometimes”'});
+   await expect(explanation).toContainText('add a count, duration, or timeframe');
+   await capture('observations.text-explanation',explanation);
+   await explanation.getByRole('button',{name:'Close text explanation'}).click();
    await editor.fill('Tuesday at 3 p.m. in the kitchen, I heard “Please wait” twice. I feel anxious, I need rest, and I felt ignored.');
    await expect(editor).toHaveAttribute('data-annotation-count',/[1-9]\d*/);
    await capture('observations.annotated',editor);
@@ -302,6 +326,10 @@ for(const preset of selected)for(const viewport of manifest.viewports)for(const 
      await expect(researchPicker).toBeHidden();
      await capture('observations.research',researchTabs);
    }
+   await guide.getByRole('link',{name:/^Reference 1:/}).first().click();
+   const source=guide.locator('#observation-guide-source-nock-kurtz');
+   await expect(source).toBeFocused();
+   await capture('observations.research-reference',source);
 
    }
    if(group.id==='wheel'){
