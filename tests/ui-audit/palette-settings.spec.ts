@@ -14,7 +14,9 @@ async function ready(page:Page,route:string){
  await expect(page.getByLabel('Primary navigation magnets')).toHaveAttribute('data-ready','true');
 }
 async function editor(page:Page){
- await page.getByLabel('Primary navigation magnets').getByRole('button',{name:'Customizer',exact:true}).click();
+ // Use the accessible keyboard path; pointer physics has separate regression tests.
+ const trigger=page.getByLabel('Primary navigation magnets').getByRole('button',{name:'Customizer',exact:true});
+ await expect(trigger).toBeVisible();await trigger.focus();await expect(trigger).toBeFocused();await trigger.press('Enter');
  const panel=page.getByRole('dialog',{name:'Customizer'});
  await expect(panel).toBeVisible();return panel;
 }
@@ -25,7 +27,7 @@ async function windows(panel:Locator){
 }
 async function setPalette(panel:Locator,c:Contract,hex:string){
  const input=panel.getByLabel(c.editor.label,{exact:true});
- await input.fill(hex);await input.press('Enter');await expect(input).toHaveValue(hex);
+ await input.fill(hex);await expect(input).toHaveValue(hex);await input.press('Enter');await expect(input).toHaveValue(hex);
 }
 const rgb=(hex:string)=>'rgb('+[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)).join(', ')+')';
 async function capture(page:Page,target:Target,hex:string){
