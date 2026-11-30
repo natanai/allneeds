@@ -87,59 +87,60 @@
     "note": "Comparison baseline used in prior session reports; scanner improvements can legitimately change totals. Counts are prioritization signals, not completion proofs."
   },
   "latestVerified": {
-    "commit": "a5086309306346c56eea9ec433beac5555cc432a",
-    "runId": 46432362049,
-    "url": "https://github.com/natanai/allneeds/actions/runs/46432362049",
+    "commit": "7a54c0797c40fadc8b1a4a17f9a73106af2b23ec",
+    "runId": 46502222531,
+    "url": "https://github.com/natanai/allneeds/actions/runs/46502222531",
     "sourceInventory": {
       "files": 187,
-      "sourceSites": 2215,
-      "cssRules": 1943,
-      "open": 450,
-      "localPaintRules": 385,
+      "sourceSites": 2208,
+      "cssRules": 1918,
+      "open": 409,
+      "localPaintRules": 344,
       "unownedControls": 0,
       "rawMaterialMarkers": 0,
       "approvedExceptions": 0,
       "staleExceptions": 0,
       "missingOwners": 0,
-      "comparisonNote": "Source inventory completed before unit phase at 21c7855 / 141891233576; 450 review candidates, 385 local paint. Unit phase failed one stale Check-in emptyMessage CSS reference, repaired at aeb5081; no latest-head pass claimed.",
-      "commit": "21c7855237b668a384752a0e351c3d2f4b69ee22",
-      "runId": 46431227624
+      "comparisonNote": "Compared with 441/376 at 9618990 / 46500861401. Observation page 38→17 and annotation editor 19→8 local CSS review candidates; no new exception or preset skin. Source inventory is not proof of all ownership.",
+      "commit": "7a54c0797c40fadc8b1a4a17f9a73106af2b23ec",
+      "runId": 46502222531,
+      "jobId": 142142982974
     },
     "checks": {
       "unit": {
         "status": "verified_older_revision",
-        "commit": "a5086309306346c56eea9ec433beac5555cc432a",
-        "runId": 46432362049,
-        "jobId": 141895182580,
+        "commit": "7a54c0797c40fadc8b1a4a17f9a73106af2b23ec",
+        "runId": 46502222531,
+        "jobId": 142142982974,
         "passed": 441,
         "total": 441,
-        "limitation": "New History migration and file-backed reporting not yet validated at head."
+        "limitation": "New state-only commit queued."
       },
       "productionBuild": {
         "status": "verified_older_revision",
-        "commit": "a5086309306346c56eea9ec433beac5555cc432a",
-        "runId": 46432362049,
-        "jobId": 141895182580
+        "commit": "7a54c0797c40fadc8b1a4a17f9a73106af2b23ec",
+        "runId": 46502222531,
+        "jobId": 142142982974
       },
       "offline": {
         "status": "verified_older_revision",
-        "commit": "a5086309306346c56eea9ec433beac5555cc432a",
-        "runId": 46432362049,
-        "jobId": 141895182886
+        "commit": "7a54c0797c40fadc8b1a4a17f9a73106af2b23ec",
+        "runId": 46502222531,
+        "jobId": 142142982815
       },
       "browser": {
         "status": "verified_older_revision",
-        "commit": "a5086309306346c56eea9ec433beac5555cc432a",
-        "runId": 46432362049,
+        "commit": "96189901a7c86e9039c4bba36880f44b70ff29e2",
+        "runId": 46500861401,
         "shardsPassed": 4,
         "shardsTotal": 4,
         "jobIds": [
-          141895182573,
-          141895183406,
-          141895182460,
-          141895182671
+          142138178994,
+          142138179077,
+          142138179316,
+          142138179373
         ],
-        "reason": "All ordinary browser shards green; latest History edits awaiting validation."
+        "reason": "All 4 standard shards green on prior History migration; Observation regression jobs still pending."
       },
       "strictAudit": {
         "status": "blocked",
@@ -151,10 +152,10 @@
       },
       "paintProvenance": {
         "status": "verified_pilot",
-        "commit": "a5086309306346c56eea9ec433beac5555cc432a",
-        "runId": 46432362049,
-        "jobId": 141895182601,
-        "limitation": "Existing Chromium provenance job green. Expanded separate template matrix subject to reporting error; full winner proof incomplete."
+        "commit": "7a54c0797c40fadc8b1a4a17f9a73106af2b23ec",
+        "runId": 46502222531,
+        "jobId": 142142982808,
+        "limitation": "Existing Chromium provenance pilot green. No complete winning declaration or highlight pseudo proof."
       },
       "stateMatrix": {
         "status": "verified_implemented_subset",
@@ -188,14 +189,14 @@
       },
       "settingsMapping": {
         "status": "verified_inventory",
-        "commit": "21c7855237b668a384752a0e351c3d2f4b69ee22",
-        "runId": 46431227624,
-        "jobId": 141891233576,
+        "commit": "7a54c0797c40fadc8b1a4a17f9a73106af2b23ec",
+        "runId": 46502222531,
+        "jobId": 142142982974,
         "mappedPilotSettings": 123,
         "unmapped": 0,
         "total": 123,
         "verifiedComplete": 0,
-        "limitation": "123/123 structural pilot mapping remains validated before unrelated unit failure. Zero complete. Accent contract scope corrected at aeb5081, awaiting rerun."
+        "limitation": "Mapping structurally validated; full consuming-context proof pending."
       },
       "headingPropagation": {
         "status": "verified_pilot",
@@ -451,10 +452,11 @@
         "reason": "Physical select uses shared paint with native selection semantics and OS picker, forced-color fallback. Chromium 390/1280 and WebKit390 material jobs passed; WebKit1280 still pending at observation."
       },
       "templateProvenance": {
-        "status": "failed_reporting_partial_verified",
-        "commit": "a5086309306346c56eea9ec433beac5555cc432a",
-        "runId": 46432362049,
+        "status": "verified_pilot",
+        "commit": "4a8911ebd73ca7e0f35cf7302e36c950c88f9cbe",
+        "runId": 46500225285,
         "plannedTemplates": 16,
+        "totalCases": 64,
         "engines": [
           "chromium",
           "webkit"
@@ -463,28 +465,15 @@
           390,
           1280
         ],
-        "chromium390": {
-          "assertionsPassed": 16,
-          "total": 16,
-          "jobId": 141895182781,
-          "jobConclusion": "failure",
-          "artifactId": 15387032024
-        },
-        "chromium1280": {
-          "assertionsPassed": 16,
-          "total": 16,
-          "jobId": 141895182533,
-          "jobConclusion": "failure"
-        },
-        "webkit390": {
-          "jobConclusion": "success",
-          "jobId": 141895182778
-        },
-        "webkit1280": {
-          "jobConclusion": "success",
-          "jobId": 141895183125
-        },
-        "limitation": "Both Chromium jobs report 16 passed then RangeError: Invalid string length in post-test reporting. File-backed attachments at 4a8911ebd73ca7e0f35cf7302e36c950c88f9cbe preserve full data; fix not yet verified. Default entry state, one real record per detail template; not winner proof."
+        "jobIds": [
+          142135910250,
+          142135910352,
+          142135910439,
+          142135910469
+        ],
+        "jobsPassed": 4,
+        "jobsTotal": 4,
+        "limitation": "All four jobs green after file-backed attachments. Default entry state, one real record per detail template; not winning-declaration proof. Observation edits require renewed capture."
       }
     },
     "jobsAtHandoff": [
@@ -642,6 +631,42 @@
         "name": "sixteen-template provenance",
         "commit": "a5086309306346c56eea9ec433beac5555cc432a",
         "runId": 46432362049,
+        "status": "queued_at_observation"
+      },
+      {
+        "name": "file-backed template audit",
+        "commit": "4a8911ebd73ca7e0f35cf7302e36c950c88f9cbe",
+        "runId": 46500225285,
+        "status": "completed_success"
+      },
+      {
+        "name": "History command/printed role migration",
+        "commit": "839989b429eaa83e117d58154dc4acaba42843aa",
+        "runId": 46500628665,
+        "status": "source_and_browser_green"
+      },
+      {
+        "name": "annotation ledger shared paper",
+        "commit": "f1f9856f7b93fec1cb910dce1893d68edaca0962",
+        "runId": 46501888598,
+        "status": "failed_typescript_TS2322"
+      },
+      {
+        "name": "shared DisclosurePanel native typing fix",
+        "commit": "847a7905a3b10244ed88de22cc91fc9a040991f6",
+        "runId": 46502032420,
+        "status": "source_build_green"
+      },
+      {
+        "name": "Observation printed and command roles",
+        "commit": "7a54c0797c40fadc8b1a4a17f9a73106af2b23ec",
+        "runId": 46502222531,
+        "status": "source_build_offline_provenance_green_browser_pending"
+      },
+      {
+        "name": "expanded Observation state audit",
+        "commit": "27da83310f61b943f6b6802efe158555a2d00d3a",
+        "runId": 46502430583,
         "status": "queued_at_observation"
       }
     ]
@@ -3007,6 +3032,25 @@
       },
       "kind": "pre_continuation_verification_snapshot",
       "status": "historical"
+    },
+    {
+      "kind": "source_inventory_and_regressions",
+      "commit": "96189901a7c86e9039c4bba36880f44b70ff29e2",
+      "runId": 46500861401,
+      "status": "verified",
+      "scope": {
+        "files": 187,
+        "sourceSites": 2213,
+        "cssRules": 1936,
+        "open": 441,
+        "localPaintRules": 376,
+        "unitPassed": 441,
+        "browserShardsPassed": 4,
+        "offline": "success"
+      },
+      "limitations": [
+        "Source inventory and standard browser checks only; specialized state/route proofs are separate."
+      ]
     }
   ],
   "proofs": [
@@ -3022,7 +3066,7 @@
       "evidence": [
         "latestVerified.sourceInventory"
       ],
-      "gap": "Last verified inventory remains 450/385 at 21c7855; new History shared command copy, printed notes, headings and glyph at 839989b429eaa83e117d58154dc4acaba42843aa awaiting source count and regression. No universal ownership proof."
+      "gap": "409 total review candidates, 344 local paint at 7a54c07. Actual shared Observation disclosure, printed rows/notes, commands, captions and headings replace duplicate CSS. Review remaining geometry/paint; no complete ownership proof."
     },
     {
       "id": "P02",
@@ -3033,7 +3077,7 @@
         "Verify appearance is supplied by allowed shared owner/material/setting derivation, not page-specific rescue CSS.",
         "Audit shared owner internals and shared CSS too; registry membership alone is not proof."
       ],
-      "gap": "Default all-template tests passed in Chromium before reporter failure; both WebKit jobs green at a508630. Full matched-declaration evidence preserved as file attachments at 4a8911ebd73ca7e0f35cf7302e36c950c88f9cbe; rerun pending. Winner proof including shared internals remains open."
+      "gap": "All four 16-template provenance jobs green at 4a8911e, with full file-backed artifacts. This is structural and causal evidence at Default entry states, not universal winner proof. CSS Custom Highlight ::highlight() rules need explicit specialized audit; existing pseudo capture does not establish their visual provenance."
     },
     {
       "id": "P03",
@@ -3044,7 +3088,7 @@
         "Perturb one real setting through actual UI and verify rendered change and persistence in every relevant role across routes and overlays.",
         "Reconstruct every preset from editable settings and verify equivalent output; test equal-pigment and high/low-contrast configurations."
       ],
-      "gap": "123/123 mapped, zero complete. Expanded shortcut 156/156 at aeb5081; material 132/132 at earlier revision. All consuming contexts and preset reconstruction proof incomplete."
+      "gap": "123/123 pilot contracts mapped, zero complete at 7a54c07; previous 156/156 shortcuts and 132/132 materials on older revisions. Need actual propagation of shared paper/printed controls in newly migrated conditional Observation states and all relevant contexts."
     },
     {
       "id": "P04",
@@ -3055,7 +3099,7 @@
         "Capture all routes, detail templates/records and missing paths; menus, dialogs, all five Check-in stages and sheets, resumed drafts, Journal editing/reading/history, inventory and strategy management, observation and wheel interactions, selected/disabled/hover/focus/empty/error/loading states.",
         "Report uncovered reachable states, never equate a mounted route with all state coverage."
       ],
-      "gap": "All 14 implemented preset/engine jobs (560/560) pass at 21c7855 after home reset. 130 scenarios, 15 pending families; latest-head rerun required."
+      "gap": "560/560 implemented workflow tests green at 21c7855, 130 scenario IDs then. 133 now with notes ledger, caret explanation and focused research reference at 27da833; 15 pending families. New full seven-preset two-engine run queued."
     },
     {
       "id": "P05",
@@ -3066,7 +3110,7 @@
         "Enforce intended differences only when justified by functional context and shared recipe.",
         "Check selection, accessible focus, readable contrasts and mobile geometry; audit real rendered output."
       ],
-      "gap": "441/441 source and all four standard browser shards pass at a508630. Additional History shared roles at 839989b429eaa83e117d58154dc4acaba42843aa not yet verified; full visual and cross-role equivalence review pending."
+      "gap": "441/441 source and offline green at 7a54c07; all ordinary shards green at 9618990 before Observation changes. Review new shared panel and type/contrast geometry in actual screenshots and browser tests."
     },
     {
       "id": "P06",
@@ -3077,7 +3121,7 @@
         "Strict source and runtime proofs must block final integration; normal CI must enforce permanent gate after migration.",
         "Use Chromium and WebKit automated tests and user phone/desktop testing, with exact revision provenance."
       ],
-      "gap": "Template matrix assertions pass but Chromium reporter fails after tests at a508630. File-backed fix 4a8911ebd73ca7e0f35cf7302e36c950c88f9cbe not yet validated. Strict source/runtime winner and whole-site review remain blockers."
+      "gap": "Template report fix verified four jobs green. Strict source/runtime winner and adversarial coverage including CSS custom highlights remain blockers."
     }
   ],
   "tasks": [
@@ -3097,7 +3141,8 @@
         "Write deliberate mutation/negative fixtures for prohibited overrides and verify they fail.",
         "Validate CSS origin attribution and counterfactual probe in CI; extend to individual declaration provenance, identical-value overrides and shared owner internals. Pilot results must not be treated as final strict coverage.",
         "Add all-sixteen-template provenance job: Chromium matched declarations + both-engine portable causal probe and exact structural target identity, Default entry-state pilot; inspect results and scale cautiously to all states/presets, no claim of complete winners.",
-        "Resolve Chromium template report serialization failure by file-backed attachments (4a8911e), retain complete declaration/causal inventories and assertions; verify exact rerun before expanding to winner proof."
+        "Resolve Chromium template report serialization failure by file-backed attachments (4a8911e), retain complete declaration/causal inventories and assertions; verify exact rerun before expanding to winner proof.",
+        "File-backed full template evidence verified four jobs at 4a8911e. Continue strict winning declaration audit, including CSS Custom Highlight and shared internals, and review artifact values, not just counts."
       ],
       "acceptance": "Audit identifies actual winning unauthorized paint and detects adversarial regressions; gaps and unsupported cases explicit."
     },
@@ -3137,7 +3182,8 @@
       "actions": [
         "Include pop-out menu, Customizer advanced and local controls, observations research/editor and results, emotions wheel, body cues, Check-in stages 1–5 and all sheets, history and journal, inventory and strategy actions, feed/account, missing/error/loading states.",
         "Verify every required state is reached and recorded at each applicable recipe/material/viewport; do not count screenshots from startup overlay as settled.",
-        "Add full occurrence-to-CDP declaration crosswalk for home/menu at two widths, recording structural source paths, inherited inline source, explicit omissions and computed mismatches. Scale to all route/state contexts only with rigorous performance and artifact handling; portable WebKit winner gap remains."
+        "Add full occurrence-to-CDP declaration crosswalk for home/menu at two widths, recording structural source paths, inherited inline source, explicit omissions and computed mismatches. Scale to all route/state contexts only with rigorous performance and artifact handling; portable WebKit winner gap remains.",
+        "Add three actual Observation states at 27da833: ledger, caret-selected explanation, research reference navigation/focus. 133 implemented, 15 broader families pending; run 46502430583."
       ],
       "acceptance": "Manifest-driven coverage report identifies every missing scenario; required states all covered."
     },
@@ -3163,7 +3209,8 @@
         "Fix home mount contrast by shared stock+ink rule for actual home and preview, transparent board inherits parent. Unify press completion for button/link, independent caption uses normal word navigation with solver click suppression. Shared START/native key paint and shadows. Need chooser uses DisclosurePanel, compact count readout and accessible small-screen footer.",
         "Shared native select paint, common molded optics, one FeatureMark mask renderer for home and navigation. Mobile Clues spacing override removed. Verify exact full visual/cascade results and continue remaining 416 local paint candidates.",
         "Shared printed rows/notes/status marks for Inventory/Check-in/Observation; shared chart points, bars, dash patterns and selected-day glyph/ink with History legend. 450/385 source inventory; retain local geometry, review all remaining style candidates.",
-        "History day summary now uses CommandCopy and LineIcon; day range and method explanation use PrintedNote, day/selection headings use SectionHeading; remove duplicate local paint. Added ownership regression assertions at 839989b, CI pending."
+        "History day summary now uses CommandCopy and LineIcon; day range and method explanation use PrintedNote, day/selection headings use SectionHeading; remove duplicate local paint. Added ownership regression assertions at 839989b, CI pending.",
+        "Observation annotation editor and page migrate shared DisclosurePanel, PrintedRow, PrintedNote, SectionHeading, FieldCaption, CloseAction, ExpandAction and CommandCopy. Preserve semantics, editing, domain text and native navigation. 344 remaining local paint at 7a54c07; no new settings or exceptions."
       ],
       "acceptance": "Strict audit passes with no unapproved exceptions; same-purpose renderers and settings proven by P02/P03/P05."
     },
@@ -3365,17 +3412,36 @@
     },
     {
       "id": "I19",
-      "status": "in_progress",
+      "status": "verified",
       "description": "Chromium template provenance completes all 16 tests at both widths but post-test reporting throws RangeError: Invalid string length; WebKit jobs succeed. Large JSON attachments moved to file-backed evidence without dropping coverage.",
       "evidence": {
-        "commit": "a5086309306346c56eea9ec433beac5555cc432a",
-        "runId": 46432362049,
+        "commit": "4a8911ebd73ca7e0f35cf7302e36c950c88f9cbe",
+        "runId": 46500225285,
         "jobIds": [
-          141895182781,
-          141895182533
+          142135910250,
+          142135910352,
+          142135910439,
+          142135910469
         ]
       },
-      "next": "Verify 4a8911ebd73ca7e0f35cf7302e36c950c88f9cbe [template-audit] on both engines/widths and inspect complete artifacts. If reporting still fails, isolate reporter and preserve machine-readable artifacts independently."
+      "next": "Retain complete file-backed evidence. Rerun after further edits; not a universal winner proof."
+    },
+    {
+      "id": "I20",
+      "status": "verified",
+      "description": "First Observation shared panel change produced TS2322 for generic SurfaceProps spread. Native div/aside choice uses concrete compatible signature, preserving complementary semantics.",
+      "evidence": {
+        "commit": "847a7905a3b10244ed88de22cc91fc9a040991f6",
+        "runId": 46502032420,
+        "jobId": 142142302803
+      },
+      "next": "Source/build passed; ordinary and new all-preset state regressions still pending."
+    },
+    {
+      "id": "I21",
+      "status": "in_progress",
+      "description": "CSS Custom Highlight annotation rules are specialized visual paint. Existing general DOM/pseudo capture does not demonstrate their actual winning declarations and semantic differentiation.",
+      "next": "Design explicit named-highlight evidence and palette/contrast checks for real annotated text; do not treat existing entry-state provenance as certification. Avoid changing domain annotation semantics."
     }
   ],
   "mergeGate": {
@@ -3930,6 +3996,14 @@
       "lastImplementationCommit": "839989b429eaa83e117d58154dc4acaba42843aa",
       "summary": "Confirmed 441/441 units, all ordinary browser shards and offline at a508630; 156/156 shortcut tests at aeb5081; all 14 implemented state jobs 560/560 at 21c7855. New template matrix WebKit jobs green, both Chromium jobs 16 passed then reporting RangeError. Commit 4a8911e moves full JSON to file-backed attachments without reducing evidence; commit 839989b migrates History command copy, navigation glyph, section headings and printed notes with new assertions. No local execution or latest-head CI confirmation. No merge/publish.",
       "nextTask": "Inspect 4a8911e template-audit and 839989b source/browser runs. Reconcile latest source counts; continue actual shared renderer migration and strict winner proof. Expand required state and setting coverage; retain explicit merge gate."
+    },
+    {
+      "date": "2026-11-30",
+      "kind": "migration_and_verification",
+      "baseCommit": "96189901a7c86e9039c4bba36880f44b70ff29e2",
+      "lastImplementationCommit": "27da83310f61b943f6b6802efe158555a2d00d3a",
+      "summary": "Verified all four template provenance jobs at 4a8911e and all ordinary regression shards at 9618990. Prior source 441/376. Four implementation commits f1f9856, 847a790, 7a54c07, 27da833. Shared paper ledger and tap explanation, printed rows and notes, shared keys and disclosure/command copy; Observation results and handoff captions/headings use canonical roles. TS2322 in first commit corrected and source/build green. Latest 441/441 source, build, offline, provenance pilot, 409/344 inventory at 7a54c07. New notes, caret and reference states 133 implemented, 15 pending families; full matrix queued. No local runtime or final visual review; no merge/publish.",
+      "nextTask": "Inspect 46502222531 ordinary browser jobs and 46502430583 14 state jobs; repair actual regressions without lowering criteria. Audit highlight provenance; continue remaining Check-in, Need details, Customizer, History and Observation paint. Rerun full template/preset and propagation coverage before all six proof gates."
     }
   ],
   "stateManifest": "docs/canonical-ui-state-matrix.json"
