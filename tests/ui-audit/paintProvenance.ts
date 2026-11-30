@@ -5,7 +5,8 @@ const registry=JSON.parse(readFileSync('src/ui/roles.json','utf8')) as {paintOwn
 export type PaintChange={target:string;targetOrdinal:number;domPath:string;role:string|null;material:string|null;pageMaterial:string|null;source:string|null;callsite:string|null;pseudo:string;property:string;before:string;after:string};
 export type PaintContribution={origin:string|null;ownership:'shared'|'local'|'unmapped';selector:string;kind:'rule'|'inline'|'attribute';properties:string[];changes:PaintChange[];declarationEffects:{property:string;changes:PaintChange[]}[]};
 export type PaintPerturbation={origin:string|null;ownership:'shared'|'local'|'unmapped';selector:string;kind:'rule'|'inline';property:string;original:string;priority:string;removalEffects:PaintChange[];alternatives:{value:string;changes:PaintChange[]}[]};
-export type PaintReport={route:string;targetCount:number;surfaceCount:number;rulesExamined:number;rulesPerturbed:number;sharedRules:number;sharedRulesProbed:number;sharedScopeRequested:boolean;unmappedRules:number;unreadableSheets:number;unstableTargets:number;contributions:PaintContribution[];perturbationRequested:boolean;perturbationAttempts:number;perturbationSkipped:number;perturbations:PaintPerturbation[]};
+export type PaintTarget={targetOrdinal:number;domPath:string;tag:string;owner:string|null;role:string|null;source:string|null;callsite:string|null};
+export type PaintReport={route:string;targets:PaintTarget[];targetCount:number;surfaceCount:number;rulesExamined:number;rulesPerturbed:number;sharedRules:number;sharedRulesProbed:number;sharedScopeRequested:boolean;unmappedRules:number;unreadableSheets:number;unstableTargets:number;contributions:PaintContribution[];perturbationRequested:boolean;perturbationAttempts:number;perturbationSkipped:number;perturbations:PaintPerturbation[]};
 
 /**
  * Counterfactual CSSOM audit. Remove one authored paint block at a time,
@@ -168,7 +169,7 @@ export async function probePaint(page:Page,targetSelector='*',options:{declarati
         check(origin,label(el),'attribute',attributes,selected=>selected.forEach(p=>el.removeAttribute(p)),()=>original.forEach(([p,v])=>el.setAttribute(p,v)),allIndices.filter(i=>el.contains(surfaces[i].el)));
       }
       unstableTargets=compare(sample()).length;
-      return {route:location.pathname,targetCount:targets.length,surfaceCount:surfaces.length,rulesExamined,rulesPerturbed,sharedRules,sharedRulesProbed,sharedScopeRequested:includeShared,unmappedRules,unreadableSheets,unstableTargets,contributions,perturbationRequested:perturbDirectPaint,perturbationAttempts,perturbationSkipped,perturbations};
+      return {route:location.pathname,targets:targets.map(el=>({targetOrdinal:targetOrdinal.get(el)!,domPath:domPath(el),tag:el.localName,owner:el.getAttribute('data-ui-owner'),role:el.getAttribute('data-ui-role'),source:el.getAttribute('data-ui-source'),callsite:el.getAttribute('data-ui-callsite')})),targetCount:targets.length,surfaceCount:surfaces.length,rulesExamined,rulesPerturbed,sharedRules,sharedRulesProbed,sharedScopeRequested:includeShared,unmappedRules,unreadableSheets,unstableTargets,contributions,perturbationRequested:perturbDirectPaint,perturbationAttempts,perturbationSkipped,perturbations};
     } finally {freeze.remove();}
   },{targetSelector,paintOwners:registry.paintOwners,sharedOwners:Object.keys(registry.sharedOwners),declarations:options.declarations??false,perturbDirectPaint:options.perturbDirectPaint??false,includeShared:options.includeShared??false});
 }

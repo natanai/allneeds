@@ -295,3 +295,35 @@ jobs:
           name: state-inventory-${{ matrix.preset }}-${{ matrix.browser }}
           path: test-results/ui-route-audit/
           if-no-files-found: error
+
+  template-provenance:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[template-audit]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+        width: [390, 1280]
+    env:
+      ALLNEEDS_UI_AUDIT: '1'
+      ALLNEEDS_UI_ROUTE_MATRIX: '1'
+      ALLNEEDS_UI_AUDIT_BROWSER: ${{ matrix.browser }}
+      ALLNEEDS_UI_AUDIT_WIDTH: ${{ matrix.width }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm compile:alexithymia
+      - run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+      - run: pnpm build
+      - run: pnpm exec playwright test --config=playwright.ui-audit.config.ts --workers=2 template-provenance.spec.ts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: template-provenance-${{ matrix.browser }}-${{ matrix.width }}
+          path: test-results/ui-route-audit/
+          if-no-files-found: error
