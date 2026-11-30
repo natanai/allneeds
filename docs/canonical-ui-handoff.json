@@ -87,15 +87,15 @@
     "note": "Comparison baseline used in prior session reports; scanner improvements can legitimately change totals. Counts are prioritization signals, not completion proofs."
   },
   "latestVerified": {
-    "commit": "c1ded0dddb2f707eee50b7dfd8328003fb33c25d",
-    "runId": 46324189675,
-    "url": "https://github.com/natanai/allneeds/actions/runs/46324189675",
+    "commit": "56b718177b6468d5030639d807b6412ef9cea095",
+    "runId": 46330814064,
+    "url": "https://github.com/natanai/allneeds/actions/runs/46330814064",
     "sourceInventory": {
       "files": 189,
       "sourceSites": 2215,
-      "cssRules": 2072,
-      "open": 633,
-      "localPaintRules": 538,
+      "cssRules": 2070,
+      "open": 630,
+      "localPaintRules": 535,
       "presentationAttributes": 46,
       "imperativePaint": 32,
       "inlineStyles": 9,
@@ -107,32 +107,35 @@
       "approvedExceptions": 0,
       "staleExceptions": 0,
       "missingOwners": 0,
-      "comparisonNote": "Exact source job 141556267160; 89 fewer candidates than expanded baseline, newer migrations pending.",
-      "commit": "08bd3d5160fd284ad5c9beaa3070c92e8781e066",
-      "runId": 46329650424
+      "comparisonNote": "Source job 141559943735 passed 435 unit tests/build, 92 fewer open candidates than expanded baseline.",
+      "commit": "56b718177b6468d5030639d807b6412ef9cea095",
+      "runId": 46330814064
     },
     "checks": {
       "unit": {
         "status": "verified",
+        "commit": "56b718177b6468d5030639d807b6412ef9cea095",
         "passed": 435,
         "total": 435
       },
       "productionBuild": {
-        "status": "verified"
+        "status": "verified",
+        "commit": "56b718177b6468d5030639d807b6412ef9cea095"
       },
       "offline": {
-        "status": "verified"
+        "status": "verified",
+        "commit": "56b718177b6468d5030639d807b6412ef9cea095"
       },
       "browser": {
         "status": "verified",
-        "commit": "86f4471050b2afb2b4b7e7a373f59b42ecfe2742",
-        "runId": 46327196100,
+        "commit": "56b718177b6468d5030639d807b6412ef9cea095",
+        "runId": 46330814064,
         "shardsPassed": 4,
         "shardsTotal": 4
       },
       "strictAudit": {
         "status": "blocked",
-        "reason": "688 source review candidates at 5296eb2; later changes await validation."
+        "reason": "630 source candidates at 56b7181"
       },
       "routeMatrix": {
         "status": "stale",
@@ -140,21 +143,27 @@
       },
       "paintProvenance": {
         "status": "verified_pilot",
-        "commit": "ac3cae1e8e450b0e76d39794f5ab5ac33d27337a",
-        "runId": 46326184539,
-        "passed": 8,
-        "skipped": 1,
-        "limitation": "Chromium expanded provenance passed; skipped explicit unsupported-protocol test intended for non-Chromium. Shared effects still not fully authorized."
+        "commit": "56b718177b6468d5030639d807b6412ef9cea095",
+        "runId": 46330814064,
+        "chromium": {
+          "passed": 9,
+          "skipped": 1
+        },
+        "webkit": {
+          "passed": 8,
+          "skipped": 2
+        },
+        "limitation": "Per-occurrence synthetic proof now passes both engines. CDP Chromium only, full context/winner proof incomplete."
       },
       "stateMatrix": {
         "status": "verified_implemented_subset",
-        "commit": "057ca36944377d1666d00956d14690f4034850fd",
-        "runId": 46329202707,
-        "scenarioIds": 56,
-        "workflowTestsPassed": 154,
-        "workflowTestsTotal": 154,
+        "commit": "5749ac8a7f489a7c92b67d8759bd5e278e907c0d",
+        "runId": 46330339306,
+        "scenarioIds": 81,
+        "workflowTestsPassed": 224,
+        "workflowTestsTotal": 224,
         "pendingFamilies": 15,
-        "limitation": "All seven preset jobs passed including shared glyph checks; newer material-specific workflow expansion not yet run."
+        "limitation": "Seven Chromium preset jobs all green including 25 material-stage scenarios. Newer per-occurrence capture not yet exercised in full matrix."
       },
       "settingsDerivations": {
         "status": "verified",
@@ -178,10 +187,10 @@
       },
       "settingsMapping": {
         "status": "verified_inventory",
-        "commit": "86f4471050b2afb2b4b7e7a373f59b42ecfe2742",
-        "runId": 46327196100,
-        "mappedPilotSettings": 3,
-        "unmapped": 120,
+        "commit": "56b718177b6468d5030639d807b6412ef9cea095",
+        "runId": 46330814064,
+        "mappedPilotSettings": 49,
+        "unmapped": 74,
         "total": 123,
         "verifiedComplete": 0
       },
@@ -216,10 +225,10 @@
         "limitation": "Both engines' entire ten-case field/heading/dialog suite green. Later strategy, keyboard, glyph and page contracts awaiting verification."
       },
       "pageMaterialPropagation": {
-        "status": "verified_partial",
-        "commit": "08bd3d5160fd284ad5c9beaa3070c92e8781e066",
-        "runId": 46329650424,
-        "passed": 63,
+        "status": "verified_pilot",
+        "commit": "56b718177b6468d5030639d807b6412ef9cea095",
+        "runId": 46330814064,
+        "passed": 64,
         "total": 64,
         "engines": [
           "chromium",
@@ -229,22 +238,37 @@
           390,
           1280
         ],
-        "reason": "All Chromium cases and mobile-width WebKit passed; desktop WebKit 15/16, Observation second housing hex retained previous color after reload. Explicit shared hex commit and synchronous layout persistence repair, new CI required."
+        "limitation": "Default, all 16 template contextual material/housing choices; other presets/active states pending."
       },
       "expandedSettingPropagation": {
-        "status": "failed_partial",
-        "commit": "d27bc4dc2edae3ee8a445ef994e176fc53ed904e",
-        "runId": 46328620121,
-        "engine": "chromium",
-        "passed": 12,
-        "total": 18,
-        "reason": "All ten previous cases and two Win95 focus cases passed. Four strategy title tests failed to reach fixture-backed feed (explicit refresh now added). Two Default focus tests revealed physical stock solid focus override; shared physical and primitive focus rules now consume focus-line/offset variables. New CI pending."
+        "status": "verified_partial",
+        "commit": "56b718177b6468d5030639d807b6412ef9cea095",
+        "runId": 46330814064,
+        "chromium": {
+          "passed": 18,
+          "total": 18
+        },
+        "webkit": {
+          "passed": 14,
+          "total": 18
+        },
+        "reason": "All focus and existing heading/field cases pass; 4 strategy feed cases fail only in WebKit. Fixture CORS contract and explicit response/refresh checks added."
       },
       "boardSettingMapping": {
-        "status": "failed_manifest_validation",
+        "status": "verified_pilot",
         "commit": "58168ee88af9303f696551d850e35bab0fd75a24",
         "runId": 46330154686,
-        "reason": "Direct derivation inventory rejects board-background as direct output of board pigment: value references board-base and can remain textually identical. Corrected direct channels and declared dependent channels, rendered assertion unchanged."
+        "passed": 52,
+        "total": 52,
+        "engines": [
+          "chromium",
+          "webkit"
+        ],
+        "widths": [
+          390,
+          1280
+        ],
+        "limitation": "13 Classic board/word/nav settings; other consuming contexts pending. Source manifest repaired at later head."
       }
     },
     "jobsAtHandoff": [
@@ -418,7 +442,7 @@
       "evidence": [
         "latestVerified.sourceInventory"
       ],
-      "gap": "633 open (538 local paint) at 08bd3d5; 89 fewer than 722 expanded baseline. Later focus and board migrations await source validation."
+      "gap": "630 open / 535 local paint at 56b7181; 92 fewer than expanded baseline. Runtime exact ownership incomplete."
     },
     {
       "id": "P02",
@@ -440,7 +464,7 @@
         "Perturb one real setting through actual UI and verify rendered change and persistence in every relevant role across routes and overlays.",
         "Reconstruct every preset from editable settings and verify equivalent output; test equal-pigment and high/low-contrast configurations."
       ],
-      "gap": "49/123 settings have explicit pilot maps; 74 unmapped. Added 13 independent real-editor board finish, border, roundness and magnet/navigation typography tests in Classic, two widths/engines. Actual effects plus persistence and cross-route comparisons required; latest page and focus fixes awaiting CI. No complete setting proof."
+      "gap": "49/123 pilot mappings validated; 74 unmapped. Default page material/housing 64/64 at 56b7181, Classic board 52/52 at 58168ee. Expanded Chromium 18/18, WebKit 14/18; feed failure pending. No complete setting proof."
     },
     {
       "id": "P04",
@@ -451,7 +475,7 @@
         "Capture all routes, detail templates/records and missing paths; menus, dialogs, all five Check-in stages and sheets, resumed drafts, Journal editing/reading/history, inventory and strategy management, observation and wheel interactions, selected/disabled/hover/focus/empty/error/loading states.",
         "Report uncovered reachable states, never equate a mounted route with all state coverage."
       ],
-      "gap": "56 concrete IDs passed all 154 workflows at 057ca36. Expanded to 81 concrete IDs, including all five active stages under all five page materials and real material switches/reload. Pending CI; broader required families remain until verified."
+      "gap": "81 concrete IDs; 224/224 workflows passed across 7 presets at 5749ac8. 15 broader families remain pending; per-occurrence capture expansion needs rerun."
     },
     {
       "id": "P05",
@@ -473,7 +497,7 @@
         "Strict source and runtime proofs must block final integration; normal CI must enforce permanent gate after migration.",
         "Use Chromium and WebKit automated tests and user phone/desktop testing, with exact revision provenance."
       ],
-      "gap": "Expanded Chromium provenance 8 tests passed; WebKit portable provenance run 46326829707 passed 7 tests (Chromium-only CDP cases skipped). Strict context rules and final gates still open."
+      "gap": "9 Chromium / 8 WebKit provenance tests passed at 56b7181; protocol-specific skips explicit. Source strict still blocked; exact shared context and final gates open."
     }
   ],
   "tasks": [
@@ -933,6 +957,13 @@
       "baseCommit": "894f54b7a73eaa3c09b7d81ba3b9dbc6b8042e61",
       "summary": "Corrected page material audit passed 63/64 cases across both engines/widths at 08bd3d5, single desktop WebKit Observation housing second hex failed persisted paint. Shared HexField now explicitly commits normalized Enter or blur, avoids duplicate commit, reverts invalid input; Customizer applies/persists accepted edits in layout effect. Page audit checks live and stored edit before reload. Board manifest direct channel board-base replaces dependent board-background reference without changing rendered test. New CI pending.",
       "nextTask": "T02"
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "verification_and_repair",
+      "baseCommit": "56b718177b6468d5030639d807b6412ef9cea095",
+      "summary": "Verified page 64/64, board 52/52, state 224/224, source 435/435 and browser 4/4 plus offline at exact revisions. Latest expanded settings Chromium 18/18 and WebKit 14/18 with 4 shared-feed locator failures. Credentialed cross-origin fixture now supplies CORS headers and asserts actual refresh response, payload and UI completion; root cause not yet verified. Handoff updated with exact run provenance.",
+      "nextTask": "T01"
     }
   ],
   "stateManifest": "docs/canonical-ui-state-matrix.json"

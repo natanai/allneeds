@@ -246,9 +246,20 @@ for(const width of cardContract.widths)for(const preset of cardContract.presets)
        await page.getByRole('tab',{name:/Strategies/}).click();
        scope=page.locator('#inventory-strategy-audit-freedom');
      }else{
-       await routeReviewedSharedStrategies(page);
-       await page.getByRole('button',{name:'Refresh shared strategies',exact:true}).click();
-       scope=page.locator('[data-strategy-card]').filter({hasText:'Read a character driven novel'});
+       // The populated route fixture was installed before this navigation.
+       // Prove that the actual refresh finished with a populated response,
+       // not just that a subsequent locator timed out.
+       const refresh=page.getByRole('button',{name:'Refresh shared strategies',exact:true});
+       await expect(refresh).toBeEnabled();
+       const responsePromise=page.waitForResponse(r=>r.url().includes('/api/strategies/feed?')&&r.request().method()==='GET');
+       await refresh.click();
+       const response=await responsePromise;
+       expect(response.ok()).toBe(true);
+       const payload=await response.json();
+       expect(payload.strategies.some((s:{title:string})=>s.title==='Read a character driven novel')).toBe(true);
+       await expect(refresh).toBeEnabled();
+       await expect(page.getByText(/^Shared strategies refreshed at/)).toBeVisible();
+       scope=page.getByRole('feed',{name:'Shared strategies',exact:true}).locator('[data-strategy-card]').filter({has:page.getByRole('heading',{name:'Read a character driven novel',exact:true})});
      }
      const title=scope.locator('h3[data-ui-owner="'+target.owner+'"][data-ui-role="'+target.role+'"]');
      await expect(title).toHaveCount(1);

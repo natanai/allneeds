@@ -8,11 +8,19 @@ const reviewedSharedStrategies = [
   { id: 10, title: 'Call a friend', body: 'Trust us, they want to hear from you <3', needIds: ['connection', 'support'], visibility: 'public', contributor: { name: 'Nat', location: 'Missouri' } },
 ];
 
+// The app uses credentialed cross-origin fetch. Supply the same CORS contract
+// in test responses, rather than relying on browser-specific interception.
+const feedPattern='https://backend.allneeds.app/api/strategies/feed**';
+function feedHeaders(url:string){
+  return {'access-control-allow-origin':new URL(url).origin,'access-control-allow-credentials':'true','cache-control':'no-store'};
+}
+
 export async function routeReviewedSharedStrategies(page: Page) {
-  await page.unroute('https://backend.allneeds.app/api/strategies/feed**');
-  await page.route('https://backend.allneeds.app/api/strategies/feed**', (route) => route.fulfill({
+  await page.unroute(feedPattern);
+  await page.route(feedPattern, (route) => route.fulfill({
     status: 200,
     contentType: 'application/json',
+    headers:feedHeaders('http://127.0.0.1:4191'),
     body: JSON.stringify({ status: 'ok', strategies: reviewedSharedStrategies }),
   }));
 }
@@ -20,10 +28,11 @@ export async function routeReviewedSharedStrategies(page: Page) {
 export const test = base.extend({
   page: async ({ page }, use, info) => {
     const finishAudit = await attachUiAudit(page, info);
-    await page.route('https://backend.allneeds.app/api/strategies/feed**', async (route) => {
+    await page.route(feedPattern, async (route) => {
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
+    headers:feedHeaders('http://127.0.0.1:4191'),
         body: JSON.stringify({ status: 'ok', strategies: [] }),
       });
     });
