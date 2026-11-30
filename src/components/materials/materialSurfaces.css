@@ -133,7 +133,7 @@ html:not([data-theme-surfaces='panels']) [data-material-role='readout'] {
   --text: var(--eink-foreground); --secondary: var(--eink-secondary); color: var(--eink-foreground); background: var(--eink-surface);
   border: var(--material-sheet-edge) solid var(--material-edge-ink); border-radius: var(--material-sheet-radius); box-shadow: var(--material-recess-shadow);
 }
-html:not([data-theme-surfaces='panels']) [data-material-role]:focus-visible,html:not([data-theme-surfaces='panels']) [data-material-controls] > :is(button,a):focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+html:not([data-theme-surfaces='panels']) [data-material-role]:focus-visible,html:not([data-theme-surfaces='panels']) [data-material-controls] > :is(button,a):focus-visible { outline: 2px var(--focus-line,solid) currentColor; outline-offset: var(--focus-offset,2px); }
 @media (prefers-reduced-motion: reduce) {
   html:not([data-theme-surfaces='panels']) :is([data-material-role='key'],[data-material-controls='keys'] > button):active { transform: none; }
 }
@@ -141,7 +141,7 @@ html:not([data-theme-surfaces='panels']) [data-material-role]:focus-visible,html
 /* Native disclosure and disabled cues are independent of palette selection. */
 html:not([data-theme-surfaces='panels']) [data-material-role='word'][aria-expanded='true'] { outline: 1px solid currentColor; outline-offset: -3px; }
 html:not([data-theme-surfaces='panels']) :is([data-material-role='word'],[data-material-role='key'],[data-material-controls='words'] > :is(button,a),[data-material-actions='words'] :is(button,a)):disabled { opacity: .5; cursor: default; }
-html:not([data-theme-surfaces='panels']) [data-material-actions='words'] :is(button,a):focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+html:not([data-theme-surfaces='panels']) [data-material-actions='words'] :is(button,a):focus-visible { outline: 2px var(--focus-line,solid) currentColor; outline-offset: var(--focus-offset,2px); }
 
 /* Semantic emphasis comes from the same editable palette in physical and panel layouts. */
 html:not([data-theme-surfaces='panels']) [data-material-role='word'][data-ui-intent='attention']:not([aria-pressed='true'],[aria-selected='true'],[aria-checked='true']) { --material-control-ink:var(--material-attention-ink); background:var(--attention); color:var(--material-control-ink); }

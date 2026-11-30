@@ -31,8 +31,8 @@ html:is([data-theme-focus='dot'], [data-theme-focus='solid']) :is(a, button, inp
   outline: 2px var(--focus-line) currentColor;
   outline-offset: -3px;
 }
-[data-theme-focus='dot'] { --focus-line: dotted; }
-[data-theme-focus='solid'] { --focus-line: solid; }
+[data-theme-focus='dot'] { --focus-line: dotted; --focus-offset: -3px; }
+[data-theme-focus='solid'] { --focus-line: solid; --focus-offset: -3px; }
 
 html[data-theme-dock='top'] { scroll-padding-top: calc(var(--control-min) + .6rem + env(safe-area-inset-top)); }
 html[data-theme-dock='bottom'] { scroll-padding-bottom: calc(var(--control-min) + .6rem + env(safe-area-inset-bottom)); }

@@ -246,6 +246,8 @@ for(const width of cardContract.widths)for(const preset of cardContract.presets)
        await page.getByRole('tab',{name:/Strategies/}).click();
        scope=page.locator('#inventory-strategy-audit-freedom');
      }else{
+       await routeReviewedSharedStrategies(page);
+       await page.getByRole('button',{name:'Refresh shared strategies',exact:true}).click();
        scope=page.locator('[data-strategy-card]').filter({hasText:'Read a character driven novel'});
      }
      const title=scope.locator('h3[data-ui-owner="'+target.owner+'"][data-ui-role="'+target.role+'"]');
@@ -282,6 +284,7 @@ for(const width of focusContract.widths)for(const preset of focusContract.preset
    await panel.getByRole('button',{name:'Close customizer'}).click();
    for(const target of focusContract.targets){
      await ready(page,target.route);
+     await expect(page.locator('html')).toHaveAttribute('data-theme-focus',style==='dotted'?'dot':'solid');
      const control=page.getByRole(target.state==='searchbox'?'searchbox':'button',{name:target.label,exact:true});
      await expect(control).toBeVisible();
      // Establish keyboard modality before programmatic focus on the specific

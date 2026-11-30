@@ -224,6 +224,15 @@
         "passed": 0,
         "total": 16,
         "reason": "All 16 failed at board stock assertion: test resolved a layered CSS background shorthand as color. Corrected to compare computed background-color and background-image. Subsequent choices still unverified."
+      },
+      "expandedSettingPropagation": {
+        "status": "failed_partial",
+        "commit": "d27bc4dc2edae3ee8a445ef994e176fc53ed904e",
+        "runId": 46328620121,
+        "engine": "chromium",
+        "passed": 12,
+        "total": 18,
+        "reason": "All ten previous cases and two Win95 focus cases passed. Four strategy title tests failed to reach fixture-backed feed (explicit refresh now added). Two Default focus tests revealed physical stock solid focus override; shared physical and primitive focus rules now consume focus-line/offset variables. New CI pending."
       }
     },
     "jobsAtHandoff": [
@@ -419,7 +428,7 @@
         "Perturb one real setting through actual UI and verify rendered change and persistence in every relevant role across routes and overlays.",
         "Reconstruct every preset from editable settings and verify equivalent output; test equal-pigment and high/low-contrast configurations."
       ],
-      "gap": "36/123 settings now have explicit pilot mapping (four previous settings plus all 16 page materials and 16 housing pigments); 87 unmapped. New independent per-template real-editor, reload, computed paint and route isolation pilot for Default at both widths/engines, gated CI pending. No complete proof."
+      "gap": "36/123 settings have pilot mappings, 87 unmapped. First 18-case Chromium run: 12 passed, 6 failed (feed fixture refresh + actual Default dotted focus conflict); fixes committed. Page pilot layered-background probe fixed; new CI pending."
     },
     {
       "id": "P04",
@@ -868,6 +877,13 @@
       "kind": "verification_and_repair",
       "baseCommit": "ea93d1ba8ce58b1e96ccd984e0fa03377bdc2b8b",
       "summary": "Page material pilot Chromium 1280 failed all 16 at enamel board assertion: the test used color:var(--board-background), invalid for layered stock; actual background-color and background-image now compared against computed shorthand. No waived checks. Removed four shell-level heading typography overrides that bypassed shared owner roles. Verified source 645 open / 544 local paint at 4dfd94a; new combined page audit pending.",
+      "nextTask": "T02"
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "verification_and_repair",
+      "baseCommit": "08bd3d5160fd284ad5c9beaa3070c92e8781e066",
+      "summary": "Chromium expanded setting run at d27bc4d 12/18 passed. Four strategy card cases failed public feed fixture locator, now explicitly refresh with deterministic route. Both Default focus cases exposed physical material rule overriding dotted focus. Shared material and primitive focus rules now use canonical focus-line/offset variables while standard fallback and forced-colors remain. Assert persisted root focus setting in test. No exceptions, new CI pending.",
       "nextTask": "T02"
     }
   ],
