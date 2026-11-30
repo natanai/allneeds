@@ -190,3 +190,48 @@ test('matched declaration protocol limitations are explicit outside Chromium',as
  expect(report.reason).toContain('Chromium CDP');
  expect(report.totalTargets).toBeNull();
 });
+
+test('stable rendered inventory preserves every occurrence, context and generated paint',async({page},info)=>{
+ test.skip(process.env.ALLNEEDS_UI_AUDIT!=='1','Requires audit capture fixture');
+ await page.goto('/observations');
+ await expect(page.locator('html')).toHaveAttribute('data-app-state','ready',{timeout:20000});
+ await expect(page.locator('#app-boot')).toBeHidden();
+ const result=await page.evaluate(async()=>{
+   const fixture=document.createElement('section');
+   fixture.setAttribute('data-ui-owner','SyntheticInventoryOwner');
+   fixture.setAttribute('data-page-material','paper');
+   fixture.innerHTML='<style>.audit-occurrence{color:rgb(17,113,231)}.audit-occurrence::before{content:"synthetic";color:rgb(237,67,119)}</style><button class="audit-occurrence" data-ui-owner="Action" data-ui-role="word">synthetic first</button><button class="audit-occurrence" data-ui-owner="Action" data-ui-role="word">synthetic second</button><span hidden>synthetic hidden</span><input placeholder="synthetic placeholder"/>';
+   document.body.append(fixture);
+   const buttons=fixture.querySelectorAll('button');
+   (buttons[1] as HTMLElement).focus();
+   const flush=(window as Window&{__flushUiAudit?:(scenario:string)=>Promise<any>}).__flushUiAudit;
+   if(!flush)throw Error('Missing rendered occurrence inventory');
+   try{
+     const inventory=await flush('synthetic-occurrence-inventory');
+     return {inventory,expectedCount:2+document.body.querySelectorAll('*').length};
+   }finally{fixture.remove();}
+ });
+ const {inventory,expectedCount}=result;
+ expect(inventory.schemaVersion).toBe(1);
+ expect(inventory.elementCount).toBe(expectedCount);
+ expect(inventory.occurrences).toHaveLength(expectedCount);
+ expect(inventory.pseudoReadFailures).toBe(0);
+ const parent=inventory.occurrences.find((r:any)=>r.owner==='SyntheticInventoryOwner');
+ expect(parent).toBeDefined();
+ const children=inventory.occurrences.filter((r:any)=>r.parent===parent.ordinal);
+ const buttons=children.filter((r:any)=>r.owner==='Action');
+ expect(buttons).toHaveLength(2);
+ expect(buttons[0].ordinal).not.toBe(buttons[1].ordinal);
+ expect(buttons.every((r:any)=>r.pageFrame===parent.ordinal&&r.uiRole==='word')).toBe(true);
+ expect(buttons[1].focused).toBe(true);
+ expect(buttons[0].focused).toBe(false);
+ expect(buttons.every((r:any)=>r.pseudos.some((p:any)=>p.pseudo==='::before'&&p.contentPresent))).toBe(true);
+ expect(children.some((r:any)=>r.tag==='span'&&!r.rendered&&r.style===null)).toBe(true);
+ expect(children.some((r:any)=>r.tag==='input'&&r.pseudos.some((p:any)=>p.pseudo==='::placeholder'))).toBe(true);
+ const colorIndex=inventory.paintProperties.indexOf('color');
+ expect(inventory.styles[buttons[0].style][colorIndex]).toBe('rgb(17, 113, 231)');
+ const before=buttons[0].pseudos.find((p:any)=>p.pseudo==='::before');
+ expect(inventory.styles[before.style][colorIndex]).toBe('rgb(237, 67, 119)');
+ expect(JSON.stringify(inventory)).not.toContain('synthetic first');
+ await info.attach('rendered-occurrence-inventory-summary',{body:JSON.stringify({elementCount:inventory.elementCount,visibleCount:inventory.visibleCount,pseudoCount:inventory.pseudoCount,uniqueStyles:inventory.styles.length},null,2),contentType:'application/json'});
+});

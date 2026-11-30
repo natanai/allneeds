@@ -417,7 +417,7 @@
         "Verify appearance is supplied by allowed shared owner/material/setting derivation, not page-specific rescue CSS.",
         "Audit shared owner internals and shared CSS too; registry membership alone is not proof."
       ],
-      "gap": "Six earlier Chromium pilot tests passed. Extended portable causal audit to shared-owner rules and inline paint, with per-occurrence structural identity and role/material context. New tests and WebKit portable runs pending. Exact allowed context, variable/shorthand winner semantics, indirect geometry, full coverage remain open."
+      "gap": "Stable route/state captures now retain every DOM occurrence, structural parent/owner/material context, computed paint dictionary and generated pseudo paint, rather than only aggregate counts. Synthetic cross-engine inventory proof added. Full winner/context attribution and current matrix verification remain open."
     },
     {
       "id": "P03",
@@ -907,6 +907,13 @@
       "baseCommit": "58168ee88af9303f696551d850e35bab0fd75a24",
       "summary": "Verified expanded glyph state matrix 154/154 at 057ca36, 56 IDs. Source at 08bd3d5: 633 open/538 local paint. Added five independent Check-in material workflows and 25 active stage IDs (81 total), switching to alternate material/back in each stage while preserving actual observation/cue/word/need selections and final reload/resume. No coverage family marked complete before execution. CI pending.",
       "nextTask": "T03"
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "implementation",
+      "baseCommit": "5749ac8a7f489a7c92b67d8759bd5e278e907c0d",
+      "summary": "Extended actual stable route/state capture to per-occurrence structural identity and parent/nearest owner/material/frame links, 51 computed paint/interaction properties, focus/hover/active/selection states, boxes, generated pseudo surfaces and explicit pseudo-read failure count. Interns repeated computed styles for compactness, preserves legacy aggregate snapshots, excludes text/field values and literal pseudo content. Synthetic test verifies identical renderer occurrences, hidden element, focused control, generated paint, placeholder, full element count and no collected text. Both engines run via provenance suite; pending CI. No claim of full cascade proof.",
+      "nextTask": "T01"
     }
   ],
   "stateManifest": "docs/canonical-ui-state-matrix.json"
