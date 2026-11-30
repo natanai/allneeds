@@ -1,9 +1,7 @@
 import { TextRouteLink } from '../../ui';
-import { useSyncExternalStore } from 'react';
 import { useNavigate } from 'react-router';
 import { ShortcutFace, ShortcutCaption, shortcutDestinations, type ShortcutDestination } from '../../components/materials/ShortcutVisual';
 import { useShortcutPress } from '../../components/materials/useShortcutPress';
-import { PreservedShortcutLayout } from '../../components/materials/PreservedShortcutLayout';
 import { MagnetBoard, type MagnetBoardItem } from '../../components/magnets/MagnetBoard';
 import { ALEXITHYMIA_SUPPORT_LABEL } from '../../data/productLanguage';
 import styles from './HomePage.module.css';
@@ -28,7 +26,7 @@ function useHomeObjects(destination: ShortcutDestination, column: number): Magne
   ];
 }
 
-function ModularHome() {
+export function HomePage() {
   const observations = useHomeObjects(shortcutDestinations[0], 0);
   const feelings = useHomeObjects(shortcutDestinations[1], 1);
   const needs = useHomeObjects(shortcutDestinations[2], 2);
@@ -46,14 +44,3 @@ function ModularHome() {
   );
 }
 
-function subscribeComposition(notify: () => void) {
-  const observer = new MutationObserver(notify);
-  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme-doorcomposition'] });
-  return () => observer.disconnect();
-}
-function composition() { return document.documentElement.dataset.themeDoorcomposition ?? 'modular'; }
-
-export function HomePage() {
-  const mode = useSyncExternalStore(subscribeComposition, composition, () => 'modular');
-  return mode === 'preserved' ? <PreservedShortcutLayout /> : <ModularHome />;
-}

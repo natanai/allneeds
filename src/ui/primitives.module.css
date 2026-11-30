@@ -211,7 +211,7 @@
 
 .disclosureRoot { min-width:0; }
 
-.shortcutSampleButton, .shortcutLink {
+.shortcutSampleButton {
   width: 100%;
   min-width: 0;
   display: flex;
@@ -224,8 +224,6 @@
   color: inherit;
   cursor: pointer;
 }
-.shortcutLink { text-decoration:none; min-height:var(--control-min); justify-content:flex-end; }
-.shortcutLink:focus-visible { outline:2px var(--focus-line,solid) currentColor; outline-offset:var(--focus-offset,3px); }
 
 .numberedGuide {
   margin: 0;

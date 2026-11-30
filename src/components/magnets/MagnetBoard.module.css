@@ -580,14 +580,7 @@
 }
 .homeObject > * { pointer-events: none; }
 .homeObject[data-home-part='caption'] { min-height: 32px; }
-.homeObject[data-home-part='caption'] > * {
-  width: 100%;
-  font-size: clamp(9px, 2.9vw, var(--shortcut-label-size));
-  overflow-wrap: normal;
-}
-:global([data-theme-doorlabelback='on']) .homeObject[data-home-part='caption'] > * {
-  box-shadow: 0 1px 1px color-mix(in srgb, black 24%, transparent);
-}
+.homeObject[data-home-part='caption'] > * { width: 100%; }
 .homeObject[data-picked-up='true'] { z-index: 20; cursor: grabbing; }
 /* The shallow word magnets can be lifted across the surface, unlike the
    heavier instruments. Preserve their thin material even while held. */

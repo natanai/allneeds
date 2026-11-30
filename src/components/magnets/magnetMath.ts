@@ -289,15 +289,21 @@ export function packHomeMagnets(
   magnets: (MagnetSize & { column: number; part: 'device' | 'caption' })[],
   boardWidth: number, gap: number, captionGap: number,
   printing = { top: 8, bottom: 32 },
+  arrangement: 'compact' | 'spaced' = 'compact',
 ) {
   const columns = 3;
   const slotWidth = Math.max(0, ...magnets.map(m => m.width));
   const deviceHeight = Math.max(0, ...magnets.filter(m => m.part === 'device').map(m => m.height));
   const captionHeight = Math.max(0, ...magnets.filter(m => m.part === 'caption').map(m => m.height));
-  const left = Math.max(0, (boardWidth - (slotWidth * columns + gap * (columns - 1))) / 2);
+  // The legacy grouped layout is a different starting placement, not a
+  // different kind of link or material. Extra spacing never pushes a body
+  // beyond the available board; the editable gap remains additive when room permits.
+  const room = Math.max(0, (boardWidth - 16 - slotWidth * columns) / (columns - 1) - gap);
+  const spacing = arrangement === 'spaced' ? gap + Math.min(room, 80) : gap;
+  const left = Math.max(0, (boardWidth - (slotWidth * columns + spacing * (columns - 1))) / 2);
   const placements = magnets.map(m => ({
     id: m.id, width: m.width, height: m.height,
-    x: left + m.column * (slotWidth + gap) + (slotWidth - m.width) / 2,
+    x: left + m.column * (slotWidth + spacing) + (slotWidth - m.width) / 2,
     y: m.part === 'device' ? printing.top + deviceHeight - m.height : printing.top + deviceHeight + captionGap,
   }));
   return { placements, height: printing.top + deviceHeight + captionGap + captionHeight + printing.bottom };

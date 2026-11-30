@@ -206,7 +206,7 @@ it('keeps shortcut geometry, surface, key and pigment independent, with complete
   expect(appearanceAttributes(normalized)).toMatchObject({ 'data-theme-doors': 'paper', 'data-theme-doorscreen': 'off', 'data-theme-doorkey': 'off' });
 });
 
-it('keeps every non-default preset in the preserved composition, independent of its name', () => {
+it('retains saved spaced and compact arrangement keys without preset-name branches', () => {
   for (const preset of themePresets) {
     expect(preset.options.doorcomposition).toBe(preset.name === 'Default' ? 'modular' : 'preserved');
     expect(appearanceAttributes(readAppearanceOptions(preset.options))['data-theme-doorcomposition']).toBe(preset.options.doorcomposition);

@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import { Link, useNavigate } from 'react-router';
 import { DeviceFace, DeviceCaption, ShortcutVisual, type ShortcutDestination } from '../components/materials/ShortcutVisual';
 import { useShortcutPress } from '../components/materials/useShortcutPress';
 import styles from './primitives.module.css';
@@ -28,15 +27,3 @@ export function ShortcutSample({ destination }: { destination: ShortcutDestinati
   </button>;
 }
 
-/** A grouped destination is a native link, with the same face and press
- * controller as the independent home objects and the editor sample. */
-export function ShortcutLink({ destination }: { destination: ShortcutDestination }) {
-  const navigate=useNavigate();
-  const press=useShortcutPress<HTMLAnchorElement>();
-  return <Link to={destination.to} aria-label={destination.label}
-    data-ui-owner="ShortcutLink" data-ui-role="instrumentDestination" data-shortcut-link=""
-    className={styles.shortcutLink} {...press.handlers}
-    onClick={event=>press.activate(event,()=>navigate(destination.to))}>
-    <ShortcutVisual destination={destination}/>
-  </Link>;
-}

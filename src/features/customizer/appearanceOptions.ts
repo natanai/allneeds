@@ -5,7 +5,7 @@ const choices = {
   ...pageMaterialChoices,
   canvas: ['Page background', { solid: 'Solid canvas', wash: 'Color wash', enamel: 'Dark enamel' }],
   mount: ['Home panel', { board: 'Magnet board', sheet: 'Reading sheet', canvas: 'Open desktop' }],
-  doorcomposition: ['Shortcut composition', { preserved: 'Original layout', modular: 'Customizable instruments' }],
+  doorcomposition: ['Shortcut composition', { preserved: 'Spaced columns', modular: 'Compact group' }],
   doors: ['Shortcut silhouette', { rect: 'Rectangle', paper: 'Doorway arch', framed: 'Soft arch', icons: 'Folded corner', capsule: 'Capsule', oval: 'Oval' }],
   doorscreen: ['Recessed artwork', { on: 'Show', off: 'Hide' }],
   doorkey: ['Physical START key', { on: 'Show', off: 'Hide' }],
@@ -222,9 +222,9 @@ export function readAppearanceOptions(raw: unknown, defaults: AppearanceOptions 
     else if (data.doors === 'framed') Object.assign(result, framedShortcutOptions);
     else if (data.doors === 'icons') Object.assign(result, iconShortcutOptions);
   }
-  // The short-lived composable release did not yet distinguish the preserved
-  // layout. Exact older recipes keep their original presentation; edited
-  // instrument recipes keep the composable renderer, even with an arch.
+  // Preserve the saved composition identity. Both historic values now select
+  // initial column placement on the same interactive magnetic surface.
+  // Exact older recipes keep spaced columns; edited recipes keep compact placement.
   if (!Object.hasOwn(data, 'doorcomposition') && Object.hasOwn(data, 'doorrelief')) {
     const prior = [framedShortcutOptions, paperShortcutOptions, iconShortcutOptions];
     const isPreserved = prior.some(recipe => Object.entries(recipe).every(([key, value]) =>

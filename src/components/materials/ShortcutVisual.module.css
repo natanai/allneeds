@@ -104,8 +104,9 @@
   padding: var(--shortcut-label-padding) .22em;
   color: var(--shortcut-caption-foreground);
   background: var(--shortcut-caption);
+  box-shadow: var(--material-word-shadow);
   font-family: var(--font-nav-magnet);
-  font-size: clamp(10px, 3.2vw, var(--shortcut-label-size));
+  font-size: clamp(9px, 2.9vw, var(--shortcut-label-size));
   font-weight: var(--nav-magnet-weight);
   letter-spacing: var(--nav-magnet-spacing);
   line-height: 1.25;
@@ -113,7 +114,7 @@
   text-align: center;
   overflow-wrap: anywhere;
 }
-:global([data-theme-doorlabelback='off']) .caption { background: transparent; }
+:global([data-theme-doorlabelback='off']) .caption { background: transparent; box-shadow:none; }
 :global([data-shortcut-link][data-pressed='true']) .key {
   transform: translateY(var(--shortcut-travel));
   /* Keep the same two shadow layers so the browser can interpolate them. */

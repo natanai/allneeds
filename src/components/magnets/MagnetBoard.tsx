@@ -468,6 +468,7 @@ export function MagnetBoard({
         top: (board.querySelector<HTMLElement>('[data-home-print="top"]')?.offsetHeight ?? 0) + 8,
         bottom: (board.querySelector<HTMLElement>('[data-home-print="bottom"]')?.offsetHeight ?? 0) + 32,
       },
+      document.documentElement.dataset.themeDoorcomposition === 'preserved' ? 'spaced' : 'compact',
     ) : packMagnets(measured, {
       boardWidth,
       ...packing,
@@ -593,13 +594,13 @@ export function MagnetBoard({
         });
       }
     });
-    // Spacing tokens can change without changing any measured object dimensions.
-    // Observe only the two home packing values, not unrelated theme edits.
+    // Initial placement and spacing can change without changing measured sizes.
+    // Observe only home packing channels, not unrelated theme edits.
     const homeSpacing = () => {
       const current = boardRef.current;
       if (!current) return '';
       const style = getComputedStyle(current);
-      return style.getPropertyValue('--shortcut-gap') + '/' + style.getPropertyValue('--shortcut-label-gap');
+      return style.getPropertyValue('--shortcut-gap') + '/' + style.getPropertyValue('--shortcut-label-gap') + '/' + document.documentElement.dataset.themeDoorcomposition;
     };
     let lastSpacing = homeSpacing();
     const themeObserver = variant === 'home' ? new MutationObserver(() => {

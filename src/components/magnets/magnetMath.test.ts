@@ -193,6 +193,14 @@ it('packs independent home devices and labels on matching columns', () => {
   expect(full.placements[0]?.y).toBe(84);
   expect(full.placements[1]?.y).toBe(219);
   expect(full.height).toBe(341);
+  const compact = packHomeMagnets(items, 800, 10, 9);
+  const spaced = packHomeMagnets(items, 800, 10, 9, undefined, 'spaced');
+  expect(spaced.placements[2]!.x - spaced.placements[0]!.x).toBeGreaterThan(compact.placements[2]!.x - compact.placements[0]!.x);
+  expect(spaced.height).toBe(compact.height);
+  expect(spaced.placements.map(p=>[p.width,p.height])).toEqual(compact.placements.map(p=>[p.width,p.height]));
+  expect(hasOverlappingPlacements(spaced.placements)).toBe(false);
+  const narrow = packHomeMagnets(items, 306, 10, 9, undefined, 'spaced');
+  expect(narrow.placements).toEqual(placements);
 });
 
 describe('solid magnet contact', () => {
