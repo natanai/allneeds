@@ -1,4 +1,4 @@
-import { CloseAction } from '../../ui/primitives';
+import { CloseAction, SectionHeading } from '../../ui/primitives';
 import { ModalBackdrop } from '../../ui/ModalBackdrop';
 import { useId, useRef } from 'react';
 import type { ReactNode } from 'react';
@@ -97,7 +97,7 @@ export function OverlayShell({
         >
           {variant === 'sheet' ? <div className={styles.handle} aria-hidden="true" /> : null}
           <header className={styles.header} data-window-caption>
-            <h2 id={headingId}>{title}</h2>
+            <SectionHeading purpose={variant==='alert'?'alert':'dialog'} id={headingId}>{title}</SectionHeading>
             <CloseAction className={styles.close} onClick={onClose} aria-label={closeLabel} {...(closeInitialFocus ? { 'data-dialog-initial-focus': true } : {})} />
           </header>
         </div>

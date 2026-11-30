@@ -93,9 +93,9 @@
     "sourceInventory": {
       "files": 189,
       "sourceSites": 2233,
-      "cssRules": 2099,
-      "open": 703,
-      "localPaintRules": 594,
+      "cssRules": 2097,
+      "open": 696,
+      "localPaintRules": 587,
       "presentationAttributes": 46,
       "imperativePaint": 32,
       "inlineStyles": 9,
@@ -107,9 +107,9 @@
       "approvedExceptions": 0,
       "staleExceptions": 0,
       "missingOwners": 0,
-      "comparisonNote": "Exact source job 141546920838. 19 fewer local paint rules than expanded 722 baseline. No exceptions added.",
-      "commit": "2e83fe4919eb98b079d9da82710b17f4e144620c",
-      "runId": 46326661738
+      "comparisonNote": "Exact source job 141548623489; 26 fewer local paint review candidates than expanded baseline. New section/writing migrations not counted yet.",
+      "commit": "86f4471050b2afb2b4b7e7a373f59b42ecfe2742",
+      "runId": 46327196100
     },
     "checks": {
       "unit": {
@@ -130,7 +130,7 @@
       },
       "strictAudit": {
         "status": "blocked",
-        "reason": "703 open source review candidates at 2e83fe4. Reporting audit is not strict pass."
+        "reason": "696 open candidates at 86f4471; later migrations awaiting CI."
       },
       "routeMatrix": {
         "status": "stale",
@@ -169,7 +169,22 @@
         "engine": "chromium",
         "passed": 4,
         "total": 6,
-        "reason": "Win95 field tests and heading tests passed; Default physical writing fields intentionally transparent, but custom ink could mismatch paper. Corrected shared contextual writing/placeholder ink and explicit non-effect contract. Fresh CI required."
+        "reason": "Both engines pass Win95 field and ten-route ordinary heading tests; both fail two Default tests on transparent writing. Shared paper/contextual ink repair committed; fresh CI required.",
+        "engines": [
+          "chromium",
+          "webkit"
+        ],
+        "passedPerEngine": 4,
+        "totalPerEngine": 6
+      },
+      "settingsMapping": {
+        "status": "verified_inventory",
+        "commit": "86f4471050b2afb2b4b7e7a373f59b42ecfe2742",
+        "runId": 46327196100,
+        "mappedPilotSettings": 3,
+        "unmapped": 120,
+        "total": 123,
+        "verifiedComplete": 0
       }
     },
     "jobsAtHandoff": [
@@ -343,7 +358,7 @@
       "evidence": [
         "latestVerified.sourceInventory"
       ],
-      "gap": "Source audit at 2e83fe4: 703 open (594 local paint); 19 fewer than expanded baseline, no exceptions. Twelve ordinary title templates migrated. Full dynamic ownership remains unproven."
+      "gap": "696 open (587 local paint) verified at 86f4471; 26 fewer than expanded baseline. Ordinary titles, History and Check-in headings migrated; later section, writing and dialog heading migrations pending validation."
     },
     {
       "id": "P02",
@@ -398,7 +413,7 @@
         "Strict source and runtime proofs must block final integration; normal CI must enforce permanent gate after migration.",
         "Use Chromium and WebKit automated tests and user phone/desktop testing, with exact revision provenance."
       ],
-      "gap": "Six Chromium provenance tests passed at c1ded0d; new real setting propagation pilot runs on Chromium and WebKit. WebKit lacks CDP; full portable provenance and strict gates remain open."
+      "gap": "Expanded Chromium provenance 8 tests passed; WebKit portable provenance run 46326829707 passed 7 tests (Chromium-only CDP cases skipped). Strict context rules and final gates still open."
     }
   ],
   "tasks": [
@@ -742,6 +757,13 @@
       "kind": "implementation",
       "baseCommit": "5296eb2f0b80e9e7ea0bf8ca81b4aa836b601558",
       "summary": "Migrated section/subsection headings in Observation results/no-results/research, Need detail evidence/strategies/add/sources, Feeling detail related needs/poem and Faux detail related boards to shared SectionHeading. Card titles retained as distinct role; removed local font, size, case and tracking rules. Observation intro spacing remains layout. CI pending.",
+      "nextTask": "T04"
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "verification_and_implementation",
+      "baseCommit": "f5019369a93b9d1865aa6a75ce2b81ccd35b05c3",
+      "summary": "Source job at 86f4471: 696 open candidates, 587 local paint, 435 unit tests/build, 3/123 settings pilot mappings. Both engines pass ordinary heading tests and Win95 field tests at 62eb73b; physical-paper correction awaits CI. WebKit portable provenance passed 7 tests. Extended SectionHeading with functional group/dialog/alert hierarchy; migrated OverlayShell, pop-out Menu root/account/groups, Customizer title/group/device headings to actual shared renderer. Brand kept intact. New rendered propagation/state checks required.",
       "nextTask": "T04"
     }
   ],

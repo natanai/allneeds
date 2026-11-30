@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Action, HexField, IntensitySlider, SelectField, Surface, SwitchControl, Readout, ColorSwatch, CloseAction } from '../../ui';
+import { SectionHeading, Action, HexField, IntensitySlider, SelectField, Surface, SwitchControl, Readout, ColorSwatch, CloseAction } from '../../ui';
 
 import { useDialogFocus } from '../../app/useDialogFocus';
 import {
@@ -358,13 +358,13 @@ export function CustomizerPanel({ onClose, page }: CustomizerPanelProps) {
   return (
     <Surface as="section" ref={panelRef} className={styles.panel} material="paper" role="dialog" aria-modal="false" aria-labelledby="customizer-title" tabIndex={-1}>
       <header className={styles.header} data-window-caption>
-        <p id="customizer-title" className={styles.title}>Customizer</p>
+        <SectionHeading purpose="dialog" id="customizer-title">Customizer</SectionHeading>
         <CloseAction className={styles.close} onClick={onClose} aria-label="Close customizer" data-dialog-initial-focus />
       </header>
 
       <div className={styles.scrollBody} data-customizer-scroll-body>
         <section className={styles.compactSection} aria-label="This page">
-          <div className={styles.sectionHeader}><h2>This page · {pageAppearance[page].label}</h2></div>
+          <div className={styles.sectionHeader}><SectionHeading purpose="group">This page · {pageAppearance[page].label}</SectionHeading></div>
           <PageAppearanceFields page={page} options={options} values={values} onChange={updateOption} />
         </section>
         <section className={styles.settingsGroup} aria-label="Appearance">
@@ -385,7 +385,7 @@ export function CustomizerPanel({ onClose, page }: CustomizerPanelProps) {
         <section className={styles.compactSection} aria-labelledby="navigation-title">
           <div className={styles.sectionHeader}>
             <span className={styles.sectionIcon}><NavigationIcon /></span>
-            <h2 id="navigation-title">Navigation</h2>
+            <SectionHeading purpose="group" id="navigation-title">Navigation</SectionHeading>
             <small>Menu always on</small>
           </div>
           <div className={styles.navGrid}>
@@ -408,7 +408,7 @@ export function CustomizerPanel({ onClose, page }: CustomizerPanelProps) {
         <section className={styles.compactSection} aria-labelledby="colors-title">
           <div className={styles.sectionHeader}>
             <span className={styles.sectionIcon}><PaletteIcon /></span>
-            <h2 id="colors-title">Colors</h2>
+            <SectionHeading purpose="group" id="colors-title">Colors</SectionHeading>
             <small>Drag swatch · tap for picker</small>
           </div>
           <div className={styles.colors}>
@@ -428,18 +428,18 @@ export function CustomizerPanel({ onClose, page }: CustomizerPanelProps) {
         <section className={styles.compactSection} aria-labelledby="device-title">
           <div className={styles.sectionHeader}>
             <span className={styles.sectionIcon}><DeviceSectionIcon /></span>
-            <h2 id="device-title">Device</h2>
+            <SectionHeading purpose="group" id="device-title">Device</SectionHeading>
           </div>
           <div className={styles.deviceControls}>
             <div className={styles.deviceControl} data-state={tiltPermission.pending ? 'pending' : tiltPermission.state}>
               <span className={styles.deviceIcon}><TiltIcon /></span>
-              <div className={styles.deviceCopy}><h3 id="tilt-title">Device tilt</h3><p id="tilt-description" role="status">{tilt.status}</p></div>
+              <div className={styles.deviceCopy}><SectionHeading as="h3" purpose="group" id="tilt-title">Device tilt</SectionHeading><p id="tilt-description" role="status">{tilt.status}</p></div>
               <Action material="key" className={styles.controlAction} role="switch" aria-label="Device tilt access" aria-checked={tiltPermission.state === 'granted'} aria-describedby="tilt-description" disabled={tilt.disabled} onClick={requestTilt}>{tilt.label}</Action>
             </div>
             {orientationLock.mobile ? (
               <div className={styles.deviceControl} data-state={orientationLock.error ? 'error' : orientationLock.pending ? 'pending' : orientationLock.locked ? 'granted' : 'unknown'}>
                 <span className={styles.deviceIcon}><OrientationIcon /></span>
-                <div className={styles.deviceCopy}><h3 id="orientation-lock-title">Orientation lock</h3><p id="orientation-lock-description" role="status">{orientation.status}</p></div>
+                <div className={styles.deviceCopy}><SectionHeading as="h3" purpose="group" id="orientation-lock-title">Orientation lock</SectionHeading><p id="orientation-lock-description" role="status">{orientation.status}</p></div>
                 <Action material="key" className={styles.controlAction} role="switch" aria-label="Lock screen orientation" aria-checked={orientationLock.locked} aria-describedby="orientation-lock-description" disabled={orientation.disabled} onClick={toggleOrientationLock}>{orientation.label}</Action>
               </div>
             ) : null}

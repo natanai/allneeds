@@ -2,7 +2,7 @@ import { PRODUCT_NAME } from '../../data/productLanguage';
 import { useEffect, useRef, useState } from 'react';
 import type { MouseEvent } from 'react';
 import { useNavigate } from 'react-router';
-import { Action, ActionLink, ActionAnchor, Field, Notice, Surface, FileField, CloseAction, ModalBackdrop, CommandGroup, Readout } from '../../ui';
+import { SectionHeading, Action, ActionLink, ActionAnchor, Field, Notice, Surface, FileField, CloseAction, ModalBackdrop, CommandGroup, Readout } from '../../ui';
 
 import { useDialogFocus } from '../../app/useDialogFocus';
 import { ALEXITHYMIA_SUPPORT_LABEL } from '../../data/productLanguage';
@@ -297,13 +297,13 @@ export function AppMenu({
           <CommandGroup className={styles.view} data-menu-root>
             <span className={styles.menuRail} aria-hidden="true" translate="no">{PRODUCT_NAME}</span>
             <header className={styles.header} data-window-caption>
-              <div><p className={`${styles.eyebrow} ${styles.brand}`} translate="no">{PRODUCT_NAME}</p><h2>Menu</h2></div>
+              <div><p className={`${styles.eyebrow} ${styles.brand}`} translate="no">{PRODUCT_NAME}</p><SectionHeading purpose="dialog">Menu</SectionHeading></div>
               <CloseAction className={styles.close} onClick={onClose} aria-label="Close menu" data-dialog-initial-focus />
             </header>
 
             <nav aria-label={`${PRODUCT_NAME} menu`}>
               <section className={styles.section} aria-labelledby="menu-explore">
-                <h3 id="menu-explore">Explore</h3>
+                <SectionHeading as="h3" purpose="group" id="menu-explore">Explore</SectionHeading>
                 <MenuLink to="/" label="Home" pathname={pathname} onClose={onClose} />
                 <MenuLink to="/observations" label="Observations" pathname={pathname} onClose={onClose} />
                 <MenuLink to="/feelings" label="Feelings" pathname={pathname} onClose={onClose} />
@@ -314,7 +314,7 @@ export function AppMenu({
               </section>
 
               <section className={styles.section} aria-labelledby="menu-practice">
-                <h3 id="menu-practice">Your practice</h3>
+                <SectionHeading as="h3" purpose="group" id="menu-practice">Your practice</SectionHeading>
                 <MenuLink to="/inventory" label="Strategy inventory" note="Your personal library of what helps" count={inventoryCount} pathname={pathname} onClose={onClose} />
                 <Action material="command" onClick={openJournal}>
                   <span className={styles.rowCopy}><span className={styles.rowTitle}>New journal entry</span><span className={styles.rowNote}>Check in with what is present now</span></span>
@@ -323,12 +323,12 @@ export function AppMenu({
               </section>
 
               <section className={styles.section} aria-labelledby="menu-discover">
-                <h3 id="menu-discover">Discover</h3>
+                <SectionHeading as="h3" purpose="group" id="menu-discover">Discover</SectionHeading>
                 <MenuLink to="/feed" label="Shared strategies" note="Ideas other people have chosen to share" pathname={pathname} onClose={onClose} />
               </section>
 
               <section className={styles.section} aria-labelledby="menu-settings">
-                <h3 id="menu-settings">Settings</h3>
+                <SectionHeading as="h3" purpose="group" id="menu-settings">Settings</SectionHeading>
                 <Action material="command" onClick={() => setView('account-data')}>
                   <span className={styles.rowCopy}><span className={styles.rowTitle}>Account &amp; data</span><span className={styles.rowNote}>{session ? 'Signed in · journal auto backup enabled' : 'Signed out · data stored on this device'}</span></span>
                   <span className={styles.disclosure} aria-hidden="true">›</span>
@@ -339,7 +339,7 @@ export function AppMenu({
               </section>
 
               <section className={`${styles.section} ${styles.personal}`} aria-labelledby="menu-from-nat">
-                <h3 id="menu-from-nat">From Nat</h3>
+                <SectionHeading as="h3" purpose="group" id="menu-from-nat">From Nat</SectionHeading>
                 <Surface className={styles.personalCard} material="printedSection">
                   <p>If something you saved feels worth sharing, I’d genuinely love to see it.</p>
                   <ActionAnchor href="/inventory" onClick={shareStrategiesWithNat}>Share your strategies with Nat…</ActionAnchor>
@@ -358,12 +358,12 @@ export function AppMenu({
 
             <div className={styles.accountHeading}>
               <p className={styles.eyebrow}>Settings</p>
-              <h2>Account &amp; data</h2>
+              <SectionHeading purpose="dialog">Account &amp; data</SectionHeading>
               <p>Your data is saved on this device. {session ? 'Saved journal entries also back up automatically when online.' : 'Sign in to back it up to your profile.'}</p>
             </div>
 
             <section className={styles.systemSection} aria-labelledby="menu-account">
-              <h3 id="menu-account">Account</h3>
+              <SectionHeading as="h3" purpose="group" id="menu-account">Account</SectionHeading>
               <Surface className={styles.systemCard} material="printedSection">
                 <h4>Bluesky</h4>
                 <p>Sign in to back up or load saved data across browsers and devices.</p>
@@ -391,7 +391,7 @@ export function AppMenu({
             </section>
 
             <section className={styles.systemSection} aria-labelledby="menu-device">
-              <h3 id="menu-device">This device</h3>
+              <SectionHeading as="h3" purpose="group" id="menu-device">This device</SectionHeading>
               <Surface className={styles.systemCard} material="printedSection">
                 <h4>Backup &amp; restore</h4>
                 <p>Download a backup file, or restore one to this browser.</p>
