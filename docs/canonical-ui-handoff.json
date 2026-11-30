@@ -442,7 +442,7 @@
       "evidence": [
         "latestVerified.sourceInventory"
       ],
-      "gap": "630 open / 535 local paint at 56b7181; 92 fewer than expanded baseline. Runtime exact ownership incomplete."
+      "gap": "630 candidates verified at 56b7181. Added exact resolved export name to static shared callsites; audit-only renderer/function traces for native, router and direct React element factories, marked dynamic JSX explicitly reviewable. Per-occurrence attribution status rejects marker-only ownership. New validation pending."
     },
     {
       "id": "P02",
@@ -963,6 +963,13 @@
       "kind": "verification_and_repair",
       "baseCommit": "56b718177b6468d5030639d807b6412ef9cea095",
       "summary": "Verified page 64/64, board 52/52, state 224/224, source 435/435 and browser 4/4 plus offline at exact revisions. Latest expanded settings Chromium 18/18 and WebKit 14/18 with 4 shared-feed locator failures. Credentialed cross-origin fixture now supplies CORS headers and asserts actual refresh response, payload and UI completion; root cause not yet verified. Handoff updated with exact run provenance.",
+      "nextTask": "T01"
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "implementation",
+      "baseCommit": "c871329ce2d5aa697e80f096b28c884e114051cf",
+      "summary": "Improved audit trace of actual producing function rather than shared owner marker. Native JSX, router links and direct createElement object props get independent source/function/kind trace in audit builds only; marked dynamic JSX explicitly unresolved. Source inventory records resolved symbol name, occurrence snapshot classifies marker/source/function mismatch or untraced status. MagnetBoard item markers now distinguish ordinary, navigation, compound and home roles. Live real-frame/router-magnet/dynamic-section tests pending. No final ownership certification.",
       "nextTask": "T01"
     }
   ],

@@ -1,9 +1,11 @@
 import type { Page, TestInfo } from '@playwright/test';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
+import { readFileSync } from 'node:fs';
+const registeredOwners=Object.keys((JSON.parse(readFileSync('src/ui/roles.json','utf8')) as {sharedOwners:Record<string,string>}).sharedOwners);
 
 type Entry = Record<string, unknown>;
-type OccurrenceInventory={schemaVersion:number;paintProperties:string[];styles:string[][];occurrences:Entry[];elementCount:number;visibleCount:number;pseudoCount:number;pseudoReadFailures:number};
+type OccurrenceInventory={ownershipSummary?:Record<string,number>;schemaVersion:number;paintProperties:string[];styles:string[][];occurrences:Entry[];elementCount:number;visibleCount:number;pseudoCount:number;pseudoReadFailures:number};
 type Snapshot = { occurrenceInventory?:OccurrenceInventory; scenario: string; route: string; preset: string; arrangement: string; pageMaterial:string; workflowStage:string; viewport: string; elements: Entry[] };
 
 /** Opt-in, synthetic browser-test evidence. No user-entered text, values,
@@ -13,6 +15,25 @@ export async function attachUiAudit(page: Page, info: TestInfo) {
   const snapshots = new Map<string, Snapshot>();
   const routeMatrix = process.env.ALLNEEDS_UI_ROUTE_MATRIX === '1';
   await page.exposeBinding('__recordUiAudit', (_source, snap: Snapshot) => {
+    // Source attribution is independent of the owner label. A shared-looking
+    // marker on a feature element, or on the wrong function in a shared file,
+    // is recorded as a mismatch, not counted as ownership.
+    if(snap.occurrenceInventory){
+      const summary:Record<string,number>={};
+      for(const row of snap.occurrenceInventory.occurrences){
+        const source=typeof row.source==='string'?row.source.replace(/:\d+:\d+$/,''):null;
+        const shared=source!==null&&registeredOwners.includes(source);
+        const status=row.owner
+          ? !source||!row.renderer||!row.traceKind?'untraced-marker'
+            : !shared?'marker-on-unregistered-source'
+            : row.renderer!==row.owner?'marker-renderer-mismatch'
+            : row.traceKind==='marked-dynamic-jsx'?'dynamic-marker-review':'traced-owner'
+          : shared?'shared-internal':source?'feature-source':'untraced-element';
+        row.ownershipStatus=status;
+        summary[status]=(summary[status]??0)+1;
+      }
+      snap.occurrenceInventory.ownershipSummary=summary;
+    }
     snapshots.set(routeMatrix ? [snap.route,snap.preset,snap.viewport,snap.arrangement,snap.pageMaterial,snap.workflowStage,snap.scenario].join('|') : JSON.stringify(snap), snap);
   });
   await page.addInitScript((routeMatrix) => {
@@ -82,7 +103,7 @@ export async function attachUiAudit(page: Page, info: TestInfo) {
           return {
             ordinal,parent:el.parentElement?ids.get(el.parentElement)??null:null,
             tag:el.localName,source:el.getAttribute('data-ui-source'),callsite:el.getAttribute('data-ui-callsite'),
-            owner:el.getAttribute('data-ui-owner'),uiRole:el.getAttribute('data-ui-role'),nearestOwner:owner?ids.get(owner)??null:null,
+            owner:el.getAttribute('data-ui-owner'),uiRole:el.getAttribute('data-ui-role'),renderer:el.getAttribute('data-ui-renderer'),traceKind:el.getAttribute('data-ui-trace-kind'),nearestOwner:owner?ids.get(owner)??null:null,
             material:el.getAttribute('data-material-role'),nearestMaterial:material?ids.get(material)??null:null,
             pageFrame:pageFrame?ids.get(pageFrame)??null:null,pageMaterial:pageFrame?.getAttribute('data-page-material')??null,
             ariaRole:el.getAttribute('role'),selected:el.getAttribute('aria-selected'),pressed:el.getAttribute('aria-pressed'),checked:el.getAttribute('aria-checked'),

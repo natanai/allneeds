@@ -235,3 +235,33 @@ test('stable rendered inventory preserves every occurrence, context and generate
  expect(JSON.stringify(inventory)).not.toContain('synthetic first');
  await info.attach('rendered-occurrence-inventory-summary',{body:JSON.stringify({elementCount:inventory.elementCount,visibleCount:inventory.visibleCount,pseudoCount:inventory.pseudoCount,uniqueStyles:inventory.styles.length},null,2),contentType:'application/json'});
 });
+
+test('real dynamic surfaces and router magnets carry producing-function provenance',async({page},info)=>{
+ test.skip(process.env.ALLNEEDS_UI_AUDIT!=='1','Requires instrumented build');
+ await page.goto('/needs');
+ await expect(page.locator('html')).toHaveAttribute('data-app-state','ready',{timeout:20000});
+ await expect(page.locator('#app-boot')).toBeHidden();
+ const frame=page.locator('main [data-ui-owner="PageFrame"]').last();
+ await expect(frame).toHaveAttribute('data-ui-renderer','PageFrame');
+ await expect(frame).toHaveAttribute('data-ui-trace-kind','react-element-factory');
+ await expect(frame).toHaveAttribute('data-ui-source',/^src\/ui\/PageFrame\.tsx:\d+:\d+$/);
+ const nav=page.getByLabel('Primary navigation magnets');
+ await expect(nav).toHaveAttribute('data-ready','true');
+ const magnet=nav.locator('[data-magnet-id="nav-needs"]');
+ await expect(magnet).toHaveAttribute('data-ui-owner','MagnetBoard');
+ await expect(magnet).toHaveAttribute('data-ui-renderer','MagnetBoard');
+ await expect(magnet).toHaveAttribute('data-ui-trace-kind','router-link');
+ await expect(magnet).toHaveAttribute('data-ui-source',/^src\/components\/magnets\/MagnetBoard\.tsx:\d+:\d+$/);
+ await nav.getByRole('button',{name:'Open menu',exact:true}).click();
+ const menu=page.getByRole('dialog',{name:'allneeds.app menu'});
+ await expect(menu).toBeVisible();
+ const title=menu.getByRole('heading',{name:'Menu',exact:true});
+ await expect(title).toHaveAttribute('data-ui-renderer','SectionHeading');
+ await expect(title).toHaveAttribute('data-ui-trace-kind','marked-dynamic-jsx');
+ // The stable capture records producing source alongside the owner's claim.
+ await page.evaluate(async()=>{
+   const flush=(window as Window&{__flushUiAudit?:(scenario:string)=>Promise<unknown>}).__flushUiAudit;
+   if(!flush)throw Error('Missing audit fixture');
+   await flush('real-renderer-trace');
+ });
+});

@@ -1509,7 +1509,7 @@ export function MagnetBoard({
         if (compound) {
           return <div key={item.id}
             className={`${classes} ${styles.compound} ${item.controls ? styles.compoundWithControls : ''}`} style={customProperties}
-            data-magnet-id={item.id} data-need-slug={item.needSlug} data-compound="true" role="group" aria-label={`${item.label} controls`}
+            data-magnet-id={item.id} data-need-slug={item.needSlug} data-compound="true" data-ui-owner="MagnetBoard" data-ui-role="compoundMagnet" role="group" aria-label={`${item.label} controls`}
             ref={(element) => { if (element) elementsRef.current.set(item.id, element); else elementsRef.current.delete(item.id); }}
             onPointerDownCapture={(event) => {
               if (playMode && (event.target as Element).closest('[data-magnet-controls]')) controlPointerRef.current = { id: item.id, pointer: event.pointerId };
@@ -1544,6 +1544,8 @@ export function MagnetBoard({
           className: classes,
           style: customProperties,
           'data-magnet-id': item.id,
+          'data-ui-owner': 'MagnetBoard',
+          'data-ui-role': variant==='home'?'homeMagnet':variant==='nav'?'navigationMagnet':'wordMagnet',
           'data-pending': item.pending ? 'true' : undefined,
           'data-need-slug': item.needSlug,
           'aria-label': item.ariaLabel,

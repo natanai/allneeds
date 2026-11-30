@@ -34,7 +34,7 @@ function resolveImport(path, specifier, files) {
 
 /** Resolve aliases and barrel reexports to their actual implementation file.
  * A public barrel is not itself proof that the export is a registered owner. */
-export function createOwnerResolver(program,registry) {
+export function createOwnerResolver(program,registry,{details=false}={}) {
   const checker=program.getTypeChecker();
   const owners=new Set(Object.keys(registry.sharedOwners));
   return node=>{
@@ -42,7 +42,8 @@ export function createOwnerResolver(program,registry) {
     if(symbol && (symbol.flags & ts.SymbolFlags.Alias)) symbol=checker.getAliasedSymbol(symbol);
     const declarations=symbol?.getDeclarations()??[];
     const paths=[...new Set(declarations.map(d=>relative(process.cwd(),d.getSourceFile().fileName).replaceAll('\\','/')))];
-    return paths.length===1&&owners.has(paths[0])?paths[0]:null;
+    const path=paths.length===1&&owners.has(paths[0])?paths[0]:null;
+    return path?(details?{path,exportName:symbol.getName()}:path):null;
   };
 }
 export function scanJsx(path, content, registry, files = new Set(), analysis) {
@@ -71,7 +72,9 @@ export function scanJsx(path, content, registry, files = new Set(), analysis) {
       const interactive = routerControl || controls.has(tag) || interactiveRoles.has(unquote(attrs.role)) || Object.keys(attrs).some(key => /^on(?:Click|Pointer|Mouse|Touch|Key|Drag|Drop|Change|Input)/.test(key));
       const directMarker = Object.keys(attrs).some(key => /^data-(?:material-role|material-controls|material-actions|ui-owner|ui-role)$/.test(key));
       const inline = attrs.style !== undefined;
-      const importedOwner = analysis ? analysis.resolveOwner(node.tagName) : (api.has(imported?.target) || shared.has(imported?.target) ? imported.target : null);
+      const resolvedOwner = analysis ? analysis.resolveOwner(node.tagName) : (api.has(imported?.target) || shared.has(imported?.target) ? imported.target : null);
+      const importedOwner=typeof resolvedOwner==='object'&&resolvedOwner?resolvedOwner.path:resolvedOwner;
+      const ownerExport=typeof resolvedOwner==='object'&&resolvedOwner?resolvedOwner.exportName:null;
       const internalNative=shared.has(path)&&(native||routerControl);
       const owner = importedOwner ?? (internalNative ? path : null);
       const classification = internalNative ? 'owner-internal' : !native ? (owner ? 'shared-call' : routerControl ? 'unowned-control' : directMarker ? 'raw-material-marker' : 'expand-component')
@@ -87,7 +90,7 @@ export function scanJsx(path, content, registry, files = new Set(), analysis) {
       if(!shared.has(path) && classification!=='raw-material-marker' && directMarker) additionalFindings.push('raw-material-marker');
       // SVG paint is visible even without a stylesheet. Geometry is recorded separately.
       if(!shared.has(path) && Object.keys(attrs).some(k=>/^(?:fill|stroke|color|opacity|fillOpacity|strokeOpacity|strokeWidth|strokeDasharray|fontFamily|fontSize|fontWeight|textDecoration|filter|mask)$/.test(k))) additionalFindings.push('presentation-attribute-review');
-      nodes.push({path,...location(source,node.getStart(source)),tag,classification,additionalFindings,owner,imported:imported?.target??null,material:attrs.material??attrs['data-material-role']??null,
+      nodes.push({path,...location(source,node.getStart(source)),tag,classification,additionalFindings,owner,ownerExport,imported:imported?.target??null,material:attrs.material??attrs['data-material-role']??null,
         role:attrs.role??null,classes:attrs.className??null,inlineStyle:attrs.style??null,spread:node.attributes.properties.some(ts.isJsxSpreadAttribute),
         attributes:Object.keys(attrs),interactive,directMarker,visualAttributes:Object.fromEntries(Object.entries(attrs).filter(([name])=>['fill','stroke','color','opacity','width','height','strokeWidth','fillOpacity','strokeOpacity','strokeDasharray','fontFamily','fontSize','fontWeight','textDecoration','filter','mask'].includes(name)))});
     }
@@ -147,7 +150,7 @@ export function runAudit({strict=false,output='test-results/ui-audit/source.json
   const files=new Set(paths);
   const jsxPaths=paths.filter(p=>/\.tsx?$/.test(p)&&!p.endsWith('.d.ts'));
   const program=ts.createProgram(jsxPaths,{target:ts.ScriptTarget.ESNext,module:ts.ModuleKind.ESNext,moduleResolution:ts.ModuleResolutionKind.Bundler,jsx:ts.JsxEmit.ReactJSX,resolveJsonModule:true,skipLibCheck:true,noEmit:true});
-  const resolveOwner=createOwnerResolver(program,registry);
+  const resolveOwner=createOwnerResolver(program,registry,{details:true});
   const markup=jsxPaths.flatMap(path=>scanJsx(path,readFileSync(path,'utf8'),registry,files,{source:program.getSourceFile(path),resolveOwner}));
   const bootHtml=readFileSync('index.html','utf8');
   const bootMarkup=[...bootHtml.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'').matchAll(/<([a-z][\w-]*)\b([^<>]*)>/gi)].map(m=>({tag:m[1],attributes:m[2],classification:'boot-markup-review'}));
