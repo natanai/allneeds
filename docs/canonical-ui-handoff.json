@@ -92,10 +92,10 @@
     "url": "https://github.com/natanai/allneeds/actions/runs/46324189675",
     "sourceInventory": {
       "files": 189,
-      "sourceSites": 2233,
-      "cssRules": 2097,
-      "open": 696,
-      "localPaintRules": 587,
+      "sourceSites": 2235,
+      "cssRules": 2099,
+      "open": 688,
+      "localPaintRules": 579,
       "presentationAttributes": 46,
       "imperativePaint": 32,
       "inlineStyles": 9,
@@ -107,9 +107,9 @@
       "approvedExceptions": 0,
       "staleExceptions": 0,
       "missingOwners": 0,
-      "comparisonNote": "Exact source job 141548623489; 26 fewer local paint review candidates than expanded baseline. New section/writing migrations not counted yet.",
-      "commit": "86f4471050b2afb2b4b7e7a373f59b42ecfe2742",
-      "runId": 46327196100
+      "comparisonNote": "Exact source job 141550262133; 34 fewer local paint candidates than expanded baseline of 722. Subsequent section/dialog migrations not included.",
+      "commit": "5296eb2f0b80e9e7ea0bf8ca81b4aa836b601558",
+      "runId": 46327721674
     },
     "checks": {
       "unit": {
@@ -125,12 +125,14 @@
       },
       "browser": {
         "status": "verified",
+        "commit": "86f4471050b2afb2b4b7e7a373f59b42ecfe2742",
+        "runId": 46327196100,
         "shardsPassed": 4,
         "shardsTotal": 4
       },
       "strictAudit": {
         "status": "blocked",
-        "reason": "696 open candidates at 86f4471; later migrations awaiting CI."
+        "reason": "688 source review candidates at 5296eb2; later changes await validation."
       },
       "routeMatrix": {
         "status": "stale",
@@ -145,14 +147,14 @@
         "limitation": "Chromium expanded provenance passed; skipped explicit unsupported-protocol test intended for non-Chromium. Shared effects still not fully authorized."
       },
       "stateMatrix": {
-        "status": "failed_partial_coverage",
-        "commit": "ac3cae1e8e450b0e76d39794f5ab5ac33d27337a",
-        "runId": 46326184539,
-        "scenarioIds": 53,
-        "workflowTestsPassed": 147,
+        "status": "verified_implemented_subset",
+        "commit": "61542f9a05dbb2aa0bbbcd46f58b90e35f9a5774",
+        "runId": 46327486237,
+        "scenarioIds": 54,
+        "workflowTestsPassed": 154,
         "workflowTestsTotal": 154,
         "pendingFamilies": 15,
-        "reason": "Each preset: 21/22 passed. Sole repeated failure is desktop Body Cues attempting mobile-only pin. Responsive applicability and desktop expansion added; new CI pending."
+        "limitation": "Seven preset jobs passed; each of two widths has 53 applicable IDs (mobile pin vs desktop expansion). Later runtime migrations require rerun; 15 broader families still pending."
       },
       "settingsDerivations": {
         "status": "verified",
@@ -185,6 +187,24 @@
         "unmapped": 120,
         "total": 123,
         "verifiedComplete": 0
+      },
+      "headingPropagation": {
+        "status": "verified_pilot",
+        "commit": "86f4471050b2afb2b4b7e7a373f59b42ecfe2742",
+        "runId": 46327196100,
+        "engines": [
+          "chromium",
+          "webkit"
+        ],
+        "passedPerEngine": 2,
+        "presets": [
+          "Default"
+        ],
+        "widths": [
+          390,
+          1280
+        ],
+        "limitation": "Ordinary route titles plus History/Check-in intro and stage-one. Subsequent section/dialog pilots pending; not full setting proof."
       }
     },
     "jobsAtHandoff": [
@@ -358,7 +378,7 @@
       "evidence": [
         "latestVerified.sourceInventory"
       ],
-      "gap": "696 open (587 local paint) verified at 86f4471; 26 fewer than expanded baseline. Ordinary titles, History and Check-in headings migrated; later section, writing and dialog heading migrations pending validation."
+      "gap": "688 open (579 local paint) verified at 5296eb2; 34 fewer than expanded 722 baseline. Later section/dialog/Check-in migrations pending source inventory. Full dynamic ownership remains unproven."
     },
     {
       "id": "P02",
@@ -391,7 +411,7 @@
         "Capture all routes, detail templates/records and missing paths; menus, dialogs, all five Check-in stages and sheets, resumed drafts, Journal editing/reading/history, inventory and strategy management, observation and wheel interactions, selected/disabled/hover/focus/empty/error/loading states.",
         "Report uncovered reachable states, never equate a mounted route with all state coverage."
       ],
-      "gap": "Expanded 53-scenario matrix 147/154 workflow tests passed, all seven failures desktop-only pin locator. Manifest now encodes width applicability, adds desktop expanded results, 54 IDs. New CI pending; 15 broader families unresolved."
+      "gap": "Expanded responsive 54-ID manifest passed all 154 workflow tests on 61542f9 across seven presets and two widths; each width has 53 applicable IDs. 15 broader pending families and newer runtime changes require coverage and rerun."
     },
     {
       "id": "P05",
@@ -402,7 +422,7 @@
         "Enforce intended differences only when justified by functional context and shared recipe.",
         "Check selection, accessible focus, readable contrasts and mobile geometry; audit real rendered output."
       ],
-      "gap": "First cross-route field color and search-glyph invariant test implemented in Default and Win95, two widths, two colors. CI pending; all other role/context comparisons open."
+      "gap": "Two heading pilot cases per engine passed on 86f4471 (Default, two widths, ordinary titles plus History and Check-in intro/stage-one). Win95 field pilot passed on earlier revision. Default field repair and section/dialog role comparisons await CI; all other roles open."
     },
     {
       "id": "P06",
@@ -772,6 +792,13 @@
       "kind": "implementation",
       "baseCommit": "fd14f0f892263c097bbafe4062006ac0dae36d00",
       "summary": "Migrated Check-in section and sheet titles and Journal paper heading to existing SectionHeading roles. Added manifest-driven rendered typography comparison for section/group/dialog titles across Body Cues, Need detail, Inventory, menu and Customizer, Default/Win95 and both widths/engines. Same three setting IDs mapped, broader contexts remain pending. No exceptions or merge.",
+      "nextTask": "T02"
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "verification_and_repair",
+      "baseCommit": "d1fbddb8b02db5b613207886dc9aaf164a9ebc04",
+      "summary": "Verified seven state jobs at 61542f9: 154/154 workflow tests, 54 scenario IDs with one viewport-exclusive state each width. Verified 86f4471 all four ordinary regression shards, 2/2 heading pilots per engine, 435 unit/build, offline, Chromium and portable WebKit provenance. Source at 5296eb2: 688 open, 579 local paint, 435 unit/build passed. Removed residual local Check-in composer h2 paint left after grouped-selector migration. Latest combined state matrix requested. Field repair and new section/dialog pilot results pending; no exceptions or merge.",
       "nextTask": "T02"
     }
   ],
