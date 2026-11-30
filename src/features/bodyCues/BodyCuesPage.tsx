@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { PageHeading, SectionHeading, Action, Surface, CueRating, Notice, Readout, MatchResult } from '../../ui';
+import { LineIcon, PageHeading, SectionHeading, Action, Surface, CueRating, Notice, Readout, MatchResult } from '../../ui';
 
 import bodyRegionsRaw from '../../data/body-regions.json';
 import { alexithymiaCandidateByKey, alexithymiaCandidates } from '../alexithymia/alexithymiaData';
@@ -148,10 +148,7 @@ export function BodyCuesPage() {
               title={resultsPinned ? 'Unpin possible words' : 'Pin possible words'}
               onClick={() => setResultsPinned((value) => !value)}
             >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M9 3h6l-1 5 4 4v2H6v-2l4-4-1-5M12 14v7" />
-                {!resultsPinned ? <path d="M4 4l16 16" /> : null}
-              </svg>
+              <LineIcon name={resultsPinned?'pin':'pin-off'} />
             </Action>
             <Action type="button" className={styles.reset} onClick={reset} aria-label="Reset all cues">Reset</Action>
           </div>

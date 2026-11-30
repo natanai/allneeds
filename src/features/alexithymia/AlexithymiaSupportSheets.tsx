@@ -1,4 +1,4 @@
-import { SectionHeading, Action, SearchField, SelectField, Surface, CueRating, RadioChoice, Readout, DisclosureTrigger, ReferenceLink, Disclosure, TextRouteLink } from '../../ui';
+import { LineIcon, SectionHeading, Action, SearchField, SelectField, Surface, CueRating, RadioChoice, Readout, DisclosureTrigger, ReferenceLink, Disclosure, TextRouteLink } from '../../ui';
 import { useEffect, useRef, useState } from 'react';
 
 import { DisclosureRow } from '../../components/disclosure/DisclosureRow';
@@ -160,7 +160,7 @@ function ShapeScale({
         <span id={`alex-shape-label-${dimension}`}>{label}</span>
         {disclosure ? (
           <Disclosure>
-            <DisclosureTrigger variant="icon" aria-label={`About ${label}`}><InfoIcon /></DisclosureTrigger>
+            <DisclosureTrigger variant="icon" aria-label={`About ${label}`}><LineIcon name="info" /></DisclosureTrigger>
             <p>{disclosure}</p>
           </Disclosure>
         ) : null}
@@ -447,26 +447,14 @@ export function NeedCatalogSheet({
   );
 }
 
-export function BackIcon() {
-  return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>;
-}
 
-export function CloseIcon() {
-  return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>;
-}
 
-export function InfoIcon() {
-  return <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 10v7M12 7h.01" /></svg>;
-}
 
-export function SearchIcon() {
-  return <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m16 16 5 5" /></svg>;
-}
 
-export function BodyIcon() {
-  return <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.5" /><path d="M9 10c0-1.7 1.3-3 3-3s3 1.3 3 3v4l2 6M9 10v4l-2 6M9 13h6" /></svg>;
-}
 
-export function ShapeIcon() {
-  return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16c2-8 5-10 8-4s5 4 8-4" /><circle cx="4" cy="16" r="1.5" /><circle cx="12" cy="12" r="1.5" /><circle cx="20" cy="8" r="1.5" /></svg>;
-}
+
+
+
+
+
+

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { SectionHeading, Action, HexField, IntensitySlider, SelectField, Surface, SwitchControl, Readout, ColorSwatch, CloseAction } from '../../ui';
+import { LineIcon, SectionHeading, Action, HexField, IntensitySlider, SelectField, Surface, SwitchControl, Readout, ColorSwatch, CloseAction } from '../../ui';
 
 import { useDialogFocus } from '../../app/useDialogFocus';
 import {
@@ -135,87 +135,21 @@ function orientationLockPresentation(lock: OrientationLockState) {
   };
 }
 
-function PresetIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="m12 3 1.1 3.2L16 7.5l-2.9 1.3L12 12l-1.1-3.2L8 7.5l2.9-1.3L12 3Z" />
-      <path d="m18 13 .8 2.2L21 16l-2.2.8L18 19l-.8-2.2L15 16l2.2-.8L18 13Z" />
-      <path d="m6 13 .7 1.8 1.8.7-1.8.7L6 18l-.7-1.8-1.8-.7 1.8-.7L6 13Z" />
-    </svg>
-  );
-}
 
-function CornersIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M4 10V8a4 4 0 0 1 4-4h2" />
-      <path d="M14 4h2a4 4 0 0 1 4 4v2" />
-      <path d="M20 14v2a4 4 0 0 1-4 4h-2" />
-      <path d="M10 20H8a4 4 0 0 1-4-4v-2" />
-    </svg>
-  );
-}
 
-function PaletteIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <circle cx="8" cy="8" r="2" />
-      <circle cx="16" cy="8" r="2" />
-      <circle cx="8" cy="16" r="2" />
-      <circle cx="16" cy="16" r="2" />
-    </svg>
-  );
-}
 
-function NavigationIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect x="4" y="5" width="16" height="4" rx="2" />
-      <rect x="4" y="11" width="7" height="4" rx="2" />
-      <rect x="13" y="11" width="7" height="4" rx="2" />
-      <rect x="4" y="17" width="16" height="2" rx="1" />
-    </svg>
-  );
-}
 
-function DeviceSectionIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect x="7" y="3" width="10" height="18" rx="2.2" />
-      <path d="M10 17.5h4" />
-    </svg>
-  );
-}
 
-function TiltIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect x="7" y="3" width="10" height="18" rx="2.2" />
-      <path d="M10 17.5h4" />
-      <path d="M4.5 8.5 3 10l1.5 1.5M19.5 8.5 21 10l-1.5 1.5" />
-    </svg>
-  );
-}
 
-function OrientationIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M7.5 9.5a5 5 0 0 1 8.8-2.7L18 8.5" />
-      <path d="M18 5v3.5h-3.5" />
-      <rect x="8.2" y="11" width="7.6" height="7" rx="1.5" />
-      <path d="M10 11V9.8a2 2 0 0 1 4 0V11" />
-    </svg>
-  );
-}
 
-function ResetIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M4 7v5h5" />
-      <path d="M5.2 16.5a8 8 0 1 0 .5-9.5L4 9" />
-    </svg>
-  );
-}
+
+
+
+
+
+
+
+
 
 export function CustomizerPanel({ onClose, page }: CustomizerPanelProps) {
   const [initial] = useState(readTheme);
@@ -369,7 +303,7 @@ export function CustomizerPanel({ onClose, page }: CustomizerPanelProps) {
         </section>
         <section className={styles.settingsGroup} aria-label="Appearance">
           <label className={styles.settingsRow}>
-            <span className={styles.rowIcon}><PresetIcon /></span>
+            <span className={styles.rowIcon}><LineIcon name="preset" /></span>
             <span className={styles.rowCopy}><span>Preset</span></span>
             <SelectField className={styles.compactSelect} value={matchedPreset} aria-label="Preset" onChange={(event) => choosePreset(event.target.value)}>
               <option value="" disabled>Custom settings</option>
@@ -384,7 +318,7 @@ export function CustomizerPanel({ onClose, page }: CustomizerPanelProps) {
 
         <section className={styles.compactSection} aria-labelledby="navigation-title">
           <div className={styles.sectionHeader}>
-            <span className={styles.sectionIcon}><NavigationIcon /></span>
+            <span className={styles.sectionIcon}><LineIcon name="navigation" /></span>
             <SectionHeading purpose="group" id="navigation-title">Navigation</SectionHeading>
             <small>Menu always on</small>
           </div>
@@ -398,7 +332,7 @@ export function CustomizerPanel({ onClose, page }: CustomizerPanelProps) {
 
         <section className={styles.settingsGroup} aria-label="Corners">
           <div className={styles.settingsRow}>
-            <span className={styles.rowIcon}><CornersIcon /></span>
+            <span className={styles.rowIcon}><LineIcon name="corners" /></span>
             <span className={styles.rowCopy}><span>Corners</span><Readout>{roundness}%</Readout></span>
             <IntensitySlider className={styles.inlineRange} min={0} max={200} value={roundness} label={`Corner roundness ${roundness}%`}
               valueText={`${roundness}%`} displayValue={`${roundness}%`} onChange={(value) => { setRoundness(value); setPreset(''); }} />
@@ -407,7 +341,7 @@ export function CustomizerPanel({ onClose, page }: CustomizerPanelProps) {
 
         <section className={styles.compactSection} aria-labelledby="colors-title">
           <div className={styles.sectionHeader}>
-            <span className={styles.sectionIcon}><PaletteIcon /></span>
+            <span className={styles.sectionIcon}><LineIcon name="palette" /></span>
             <SectionHeading purpose="group" id="colors-title">Colors</SectionHeading>
             <small>Drag swatch · tap for picker</small>
           </div>
@@ -427,18 +361,18 @@ export function CustomizerPanel({ onClose, page }: CustomizerPanelProps) {
 
         <section className={styles.compactSection} aria-labelledby="device-title">
           <div className={styles.sectionHeader}>
-            <span className={styles.sectionIcon}><DeviceSectionIcon /></span>
+            <span className={styles.sectionIcon}><LineIcon name="device" /></span>
             <SectionHeading purpose="group" id="device-title">Device</SectionHeading>
           </div>
           <div className={styles.deviceControls}>
             <div className={styles.deviceControl} data-state={tiltPermission.pending ? 'pending' : tiltPermission.state}>
-              <span className={styles.deviceIcon}><TiltIcon /></span>
+              <span className={styles.deviceIcon}><LineIcon name="tilt" /></span>
               <div className={styles.deviceCopy}><SectionHeading as="h3" purpose="group" id="tilt-title">Device tilt</SectionHeading><p id="tilt-description" role="status">{tilt.status}</p></div>
               <Action material="key" className={styles.controlAction} role="switch" aria-label="Device tilt access" aria-checked={tiltPermission.state === 'granted'} aria-describedby="tilt-description" disabled={tilt.disabled} onClick={requestTilt}>{tilt.label}</Action>
             </div>
             {orientationLock.mobile ? (
               <div className={styles.deviceControl} data-state={orientationLock.error ? 'error' : orientationLock.pending ? 'pending' : orientationLock.locked ? 'granted' : 'unknown'}>
-                <span className={styles.deviceIcon}><OrientationIcon /></span>
+                <span className={styles.deviceIcon}><LineIcon name="orientation" /></span>
                 <div className={styles.deviceCopy}><SectionHeading as="h3" purpose="group" id="orientation-lock-title">Orientation lock</SectionHeading><p id="orientation-lock-description" role="status">{orientation.status}</p></div>
                 <Action material="key" className={styles.controlAction} role="switch" aria-label="Lock screen orientation" aria-checked={orientationLock.locked} aria-describedby="orientation-lock-description" disabled={orientation.disabled} onClick={toggleOrientationLock}>{orientation.label}</Action>
               </div>
@@ -447,7 +381,7 @@ export function CustomizerPanel({ onClose, page }: CustomizerPanelProps) {
         </section>
 
         <footer className={styles.footer}>
-          <Action className={styles.resetAction} onClick={reset}><ResetIcon /><span>Reset</span></Action>
+          <Action className={styles.resetAction} onClick={reset}><LineIcon name="reset" /><span>Reset</span></Action>
           <Action material="text" onClick={deleteLocalData}>Delete local storage</Action>
         </footer>
       </div>

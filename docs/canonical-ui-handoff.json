@@ -168,8 +168,13 @@
         "status": "verified_pilot",
         "commit": "5296eb2f0b80e9e7ea0bf8ca81b4aa836b601558",
         "runId": 46327721674,
-        "engine": "chromium",
-        "limitation": "Full six-case setting propagation job passed after paper contextual ink repair. WebKit pending at inspection; other presets/materials and states remain open."
+        "engines": [
+          "chromium",
+          "webkit"
+        ],
+        "passedPerEngine": 6,
+        "totalPerEngine": 6,
+        "limitation": "Both setting jobs green after contextual writing repair, including heading tests and physical-paper non-effects. Full setting coverage still pending."
       },
       "settingsMapping": {
         "status": "verified_inventory",
@@ -806,6 +811,13 @@
       "baseCommit": "4244c04c4a71b31298ceeb4ba5efcdc28303b1eb",
       "summary": "Added real editor-driven StrategyCardTitle comparisons across active deck, synthetic saved card and populated public feed, including preservation of authored capitalization as deliberate non-effect. Added keyboard focus setting pilot using actual dotted/solid choice and keyboard modality, computed outline properties across five routes. Four of 123 settings mapped; 119 unmapped. CI pending.",
       "nextTask": "T02"
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "implementation",
+      "baseCommit": "d27bc4dc2edae3ee8a445ef994e176fc53ed904e",
+      "summary": "Introduced named LineIcon geometry and shared contextual monochrome paint; migrated Check-in icons, standalone Body Cues pin, Customizer glyphs and common InfoAction/SearchField. Removed feature-local stroke rules including hard-coded black magnifier ink; retained necessary icon sizing geometry and differentiated thin detail glyph. Both engine setting jobs passed on earlier paper repair revision. New icon validation pending; navigation, history, other artwork/plots remain open.",
+      "nextTask": "T04"
     }
   ],
   "stateManifest": "docs/canonical-ui-state-matrix.json"

@@ -79,7 +79,7 @@ export function TaskChoice({ title, description, descriptionId, className, ...pr
 
 /** Identical help affordance across forms, check-in and research screens. */
 export function InfoAction(props: Omit<ActionProps,'children'|'material'|'size'>) {
-  return <Action {...props} material="quiet" size="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 11v5" strokeLinecap="round" /><circle cx="12" cy="8" r=".85" fill="currentColor" stroke="none" /></svg></Action>;
+  return <Action {...props} material="quiet" size="icon"><LineIcon name="info" /></Action>;
 }
 
 /** Annotated rich text keeps native editing semantics and one material face. */
@@ -106,7 +106,7 @@ export function RadioChoice({ label, variant = 'segment', className, ...props }:
 /** Every search has the same field, icon and accessible name. */
 export function SearchField({ label, className, ...props }: Omit<FieldProps<'input'>,'type'|'material'> & { label:string }) {
   return <label className={[styles.searchField,className].filter(Boolean).join(' ')} data-ui-owner="SearchField" data-ui-role="search">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m16 16 5 5" /></svg>
+    <LineIcon name="search" />
     <Field {...props} material="recess" type="search" aria-label={label} autoComplete="off" />
   </label>;
 }
@@ -207,4 +207,33 @@ export function SectionHeading({ as: Tag = 'h2', className, purpose = 'section',
 /** Rich-text placeholder uses the same contextual ink as native writing. */
 export function WritingPlaceholder({ className, ...props }: ComponentPropsWithRef<'div'>) {
   return <div {...props} aria-hidden="true" className={[styles.writingPlaceholder,className].filter(Boolean).join(' ')} data-ui-owner="WritingPlaceholder" data-ui-role="writingPlaceholder" />;
+}
+
+/** One contextual monochrome line-art renderer for interface affordances.
+ * Geometry is named, never copied into a feature-local SVG. Artwork and
+ * data plots are distinct roles and do not use this renderer. */
+const lineGlyphs = {
+  'back': <><path d="m15 18-6-6 6-6" /></>,
+  'close': <><path d="m6 6 12 12M18 6 6 18" /></>,
+  'info': <><circle cx="12" cy="12" r="8.5" /><path d="M12 11v5" /><circle cx="12" cy="8" r=".85" fill="currentColor" stroke="none" /></>,
+  'search': <><circle cx="11" cy="11" r="7" /><path d="m16 16 5 5" /></>,
+  'body': <><circle cx="12" cy="5" r="2.5" /><path d="M9 10c0-1.7 1.3-3 3-3s3 1.3 3 3v4l2 6M9 10v4l-2 6M9 13h6" /></>,
+  'shape': <><path d="M4 16c2-8 5-10 8-4s5 4 8-4" /><circle cx="4" cy="16" r="1.5" /><circle cx="12" cy="12" r="1.5" /><circle cx="20" cy="8" r="1.5" /></>,
+  'copy': <><rect x="8" y="8" width="11" height="11" rx="2" /><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" /></>,
+  'speak': <><path d="M4 10v4h4l5 4V6L8 10H4Z" /><path d="M16 9c1.3 1.6 1.3 4.4 0 6M19 6c3.3 3.3 3.3 8.7 0 12" /></>,
+  'stop': <><rect x="6" y="6" width="12" height="12" rx="1" /></>,
+  'reset': <><path d="M4 4v6h6M5.5 16a8 8 0 1 0 .5-9l-2 3" /></>,
+  'pin': <><path d="M9 3h6l-1 5 4 4v2H6v-2l4-4-1-5M12 14v7" /></>,
+  'pin-off': <><path d="M9 3h6l-1 5 4 4v2H6v-2l4-4-1-5M12 14v7" /><path d="M4 4l16 16" /></>,
+  'preset': <><path d="m12 3 1.1 3.2L16 7.5l-2.9 1.3L12 12l-1.1-3.2L8 7.5l2.9-1.3L12 3Z" /> <path d="m18 13 .8 2.2L21 16l-2.2.8L18 19l-.8-2.2L15 16l2.2-.8L18 13Z" /> <path d="m6 13 .7 1.8 1.8.7-1.8.7L6 18l-.7-1.8-1.8-.7 1.8-.7L6 13Z" /></>,
+  'corners': <><path d="M4 10V8a4 4 0 0 1 4-4h2" /> <path d="M14 4h2a4 4 0 0 1 4 4v2" /> <path d="M20 14v2a4 4 0 0 1-4 4h-2" /> <path d="M10 20H8a4 4 0 0 1-4-4v-2" /></>,
+  'palette': <><circle cx="8" cy="8" r="2" /> <circle cx="16" cy="8" r="2" /> <circle cx="8" cy="16" r="2" /> <circle cx="16" cy="16" r="2" /></>,
+  'navigation': <><rect x="4" y="5" width="16" height="4" rx="2" /> <rect x="4" y="11" width="7" height="4" rx="2" /> <rect x="13" y="11" width="7" height="4" rx="2" /> <rect x="4" y="17" width="16" height="2" rx="1" /></>,
+  'device': <><rect x="7" y="3" width="10" height="18" rx="2.2" /> <path d="M10 17.5h4" /></>,
+  'tilt': <><rect x="7" y="3" width="10" height="18" rx="2.2" /> <path d="M10 17.5h4" /> <path d="M4.5 8.5 3 10l1.5 1.5M19.5 8.5 21 10l-1.5 1.5" /></>,
+  'orientation': <><path d="M7.5 9.5a5 5 0 0 1 8.8-2.7L18 8.5" /> <path d="M18 5v3.5h-3.5" /> <rect x="8.2" y="11" width="7.6" height="7" rx="1.5" /> <path d="M10 11V9.8a2 2 0 0 1 4 0V11" /></>,
+} as const;
+export type LineIconName=keyof typeof lineGlyphs;
+export function LineIcon({name,detail=false,className}: {name:LineIconName;detail?:boolean;className?:string}) {
+  return <svg className={[styles.lineIcon,className].filter(Boolean).join(' ')} viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ui-owner="LineIcon" data-ui-role={detail?'detailGlyph':'lineGlyph'} data-glyph={name}>{lineGlyphs[name]}</svg>;
 }

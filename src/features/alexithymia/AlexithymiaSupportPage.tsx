@@ -1,4 +1,4 @@
-import { PageHeading, SectionHeading, Action, ActionLink, SearchField, StepProgress, Notice, Surface, DisclosureTrigger, ReferenceLink, WritingField, InstrumentChoice, PageFrame, PageFrameBar, PageCustomizerAction, WordLabel, UndoNotice, Disclosure, Readout, NumberedGuide } from '../../ui';
+import { LineIcon, PageHeading, SectionHeading, Action, ActionLink, SearchField, StepProgress, Notice, Surface, DisclosureTrigger, ReferenceLink, WritingField, InstrumentChoice, PageFrame, PageFrameBar, PageCustomizerAction, WordLabel, UndoNotice, Disclosure, Readout, NumberedGuide } from '../../ui';
 import { type MouseEvent, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 
@@ -22,16 +22,10 @@ import type { AlexithymiaDraft } from '../../persistence/workflowDrafts';
 import { readMagnetPlayPreference } from '../../persistence/magnetLayoutStore';
 import { useWorkflowDraftPersistence } from '../../persistence/useWorkflowDraftPersistence';
 import {
-  BackIcon,
   BodyClueSheet,
-  BodyIcon,
   CandidateSheet,
-  CloseIcon,
   FeelingShapeSheet,
-  InfoIcon,
   NeedCatalogSheet,
-  SearchIcon,
-  ShapeIcon,
   SupportSheet,
   type BodyRegion,
 } from './AlexithymiaSupportSheets';
@@ -92,21 +86,13 @@ function wordDecisionLabel(decision?: AlexithymiaDraft['decisions'][string]) {
   return decision === 'fits' ? 'Fits' : decision === 'maybe' ? 'Maybe' : decision === 'not-this-time' ? 'Not this time' : undefined;
 }
 
-function CopyIcon() {
-  return <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2" /><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" /></svg>;
-}
 
-function SpeakIcon() {
-  return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10H4Z" /><path d="M16 9c1.3 1.6 1.3 4.4 0 6M19 6c3.3 3.3 3.3 8.7 0 12" /></svg>;
-}
 
-function StopIcon() {
-  return <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1" /></svg>;
-}
 
-function ResetIcon() {
-  return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M5.5 16a8 8 0 1 0 .5-9l-2 3" /></svg>;
-}
+
+
+
+
 
 function keepTextareaFocus(event: MouseEvent<HTMLButtonElement>) {
   if (document.activeElement instanceof HTMLTextAreaElement) event.preventDefault();
@@ -341,9 +327,9 @@ export function AlexithymiaSupportPage() {
       onActivate: isFeeling ? openOptions : () => kept ? clearTerm(term) : decideTerm(term, 'fits'),
       actions: <>
         <Action type="button" material="key" size="icon" className={`${styles.wordMagnetAction} ${styles.wordDetailsAction}`} aria-label={`Options for ${term.label}`} aria-haspopup="dialog" onClick={openOptions}>
-          <SearchIcon />
+          <LineIcon name="search" detail />
         </Action>
-        <Action type="button" material="key" size="icon" className={styles.wordMagnetAction} aria-label={`Not this time: ${term.label}`} onClick={() => dismissTerm(term)}><CloseIcon /></Action>
+        <Action type="button" material="key" size="icon" className={styles.wordMagnetAction} aria-label={`Not this time: ${term.label}`} onClick={() => dismissTerm(term)}><LineIcon name="close" /></Action>
       </>,
       controls: isFeeling ? <IntensitySlider
         appearance="line" label={`${term.label} intensity`} value={intensity ?? 0} min={0} max={10} step={1}
@@ -632,7 +618,7 @@ export function AlexithymiaSupportPage() {
                 Continue previous check-in
               </Action>
             ) : null}
-            <Action type="button" material="key" size="icon" className={styles.iconButton} aria-label="About this feeling check-in" onClick={() => setSheet('info')}><InfoIcon /></Action>
+            <Action type="button" material="key" size="icon" className={styles.iconButton} aria-label="About this feeling check-in" onClick={() => setSheet('info')}><LineIcon name="info" /></Action>
           </div>
         </div>
         <SupportSheet open={sheet === 'info'} title="About this check-in" titleId="alex-info-sheet-title" onClose={() => setSheet(null)}>
@@ -663,14 +649,14 @@ export function AlexithymiaSupportPage() {
           if (draft.stage <= 1) void navigate('/alexithymia-support', { state: null });
           else if (routeState?.previousStage === draft.stage - 1) void navigate(-1);
           else goToStage(draft.stage - 1);
-        }}><BackIcon /></Action>
+        }}><LineIcon name="back" /></Action>
         <div className={styles.appBarCenter}>
           <span className={styles.appBarTitle}><strong>{stageTitle}</strong><small>{draft.stage} of {CHECK_IN_STAGE_COUNT}</small></span>
           <StepProgress labels={stageSteps.map(step => step.label)} step={draft.stage} label={`${draft.stage} of ${CHECK_IN_STAGE_COUNT}, ${stageTitle}`} />
         </div>
-        <Action type="button" material="key" size="icon" className={styles.iconButton} aria-label="About this check-in" onClick={() => setSheet('info')}><InfoIcon /></Action>
+        <Action type="button" material="key" size="icon" className={styles.iconButton} aria-label="About this check-in" onClick={() => setSheet('info')}><LineIcon name="info" /></Action>
         {compactViewport && <PageCustomizerAction className={styles.iconButton} />}
-        <Action type="button" material="key" size="icon" className={styles.iconButton} aria-label="Close check-in" onClick={() => openReference('/feelings')}><CloseIcon /></Action>
+        <Action type="button" material="key" size="icon" className={styles.iconButton} aria-label="Close check-in" onClick={() => openReference('/feelings')}><LineIcon name="close" /></Action>
       </PageFrameBar>
 
       {draft.stage !== 3 ? storageNotice : null}
@@ -741,11 +727,11 @@ export function AlexithymiaSupportPage() {
           <div className={styles.clueWorkspace}>
             <div className={styles.clueSourceArea}>
               <div className={styles.clueCards}>
-                <InstrumentChoice tone="observations" label="Body clues" symbol={<BodyIcon />} description={draft.bodyClear ? 'Nothing clear right now.' : bodySelections.length ? `${bodySelections.length} ${bodySelections.length === 1 ? 'cue' : 'cues'} selected.` : 'Choose sensations that stand out.'} onActivate={() => {
+                <InstrumentChoice tone="observations" label="Body clues" symbol={<LineIcon name="body" />} description={draft.bodyClear ? 'Nothing clear right now.' : bodySelections.length ? `${bodySelections.length} ${bodySelections.length === 1 ? 'cue' : 'cues'} selected.` : 'Choose sensations that stand out.'} onActivate={() => {
                   if (!draft.openRegion) updateDraft((current) => ({ ...current, openRegion: bodyRegions[0]?.id ?? null }));
                   setSheet('body');
                 }} />
-                <InstrumentChoice tone="feelings" label="Overall feeling" symbol={<ShapeIcon />} description={draft.overallMood ? (draft.overallMood === 'mixed' ? 'Mixed feelings selected.' : 'Not sure selected.') : shapeDimensionList.length ? `${shapeDimensionList.length} of 4 ratings chosen.` : 'Rate pleasantness and energy.'} onActivate={() => setSheet('shape')} />
+                <InstrumentChoice tone="feelings" label="Overall feeling" symbol={<LineIcon name="shape" />} description={draft.overallMood ? (draft.overallMood === 'mixed' ? 'Mixed feelings selected.' : 'Not sure selected.') : shapeDimensionList.length ? `${shapeDimensionList.length} of 4 ratings chosen.` : 'Rate pleasantness and energy.'} onActivate={() => setSheet('shape')} />
               </div>
             </div>
             <aside className={styles.clueSummary}>
@@ -924,7 +910,7 @@ export function AlexithymiaSupportPage() {
                   <ul className={styles.chosenNeedList}>
                     {draft.selectedNeeds.flatMap((slug) => {
                       const need = needsBySlug.get(slug);
-                      return need ? <li key={slug}><span>{need.title}</span><Action type="button" material="key" size="icon" className={styles.iconButton} aria-label={`Remove ${need.title}`} onClick={() => toggleNeed(slug)}><CloseIcon /></Action></li> : [];
+                      return need ? <li key={slug}><span>{need.title}</span><Action type="button" material="key" size="icon" className={styles.iconButton} aria-label={`Remove ${need.title}`} onClick={() => toggleNeed(slug)}><LineIcon name="close" /></Action></li> : [];
                     })}
                   </ul>
                   <Action type="button" className={styles.textButton} onClick={() => clearWithUndo((current) => ({ ...current, selectedNeeds: [] }), 'Selected Needs cleared.')}>Clear selected Needs</Action>
@@ -993,9 +979,9 @@ export function AlexithymiaSupportPage() {
                     } catch {
                       setStatus('Copy was unavailable. Select the statement to copy it.');
                     }
-                  }} disabled={!draft.statement.trim()}><CopyIcon /><span>Copy</span></Action>
-                  <Action type="button" onClick={toggleReadAloud} disabled={!reading && !draft.statement.trim()}>{reading ? <StopIcon /> : <SpeakIcon />}<span>{reading ? 'Stop reading' : 'Read aloud'}</span></Action>
-                  <Action type="button" onClick={() => resetCheckIn()}><ResetIcon /><span>Start over</span></Action>
+                  }} disabled={!draft.statement.trim()}><LineIcon name="copy" /><span>Copy</span></Action>
+                  <Action type="button" onClick={toggleReadAloud} disabled={!reading && !draft.statement.trim()}>{reading ? <LineIcon name="stop" /> : <LineIcon name="speak" />}<span>{reading ? 'Stop reading' : 'Read aloud'}</span></Action>
+                  <Action type="button" onClick={() => resetCheckIn()}><LineIcon name="reset" /><span>Start over</span></Action>
                 </div>
                 {draft.statementEdited && draft.statementBasis && draft.statementBasis !== supportStatementBasis(draft) ? <Notice tone="warning">Your choices changed. Your wording is kept; you can update the draft or keep your own statement.</Notice> : null}
                 <p className={styles.helperLink}>Journal opens a draft for you to review and save.</p>
