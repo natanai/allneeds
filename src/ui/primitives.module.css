@@ -359,3 +359,20 @@
 @keyframes sharedGlyphSpin { to { transform:rotate(360deg); } }
 @media(prefers-reduced-motion:reduce) { .lineIcon[data-spinning='true'] { animation:none; } }
 .disclosurePanel { border:var(--material-sheet-edge) solid var(--material-edge-ink); border-radius:var(--material-sheet-radius); background:var(--surface-raised); color:var(--material-paper-ink); --text:var(--material-paper-ink); --secondary:var(--material-paper-secondary); box-shadow:var(--material-sheet-shadow); }
+
+/* Shared optional discrete scale: geometry and rail belong to this owner. */
+.pointScale { min-width:0; margin:0; padding:.68rem 0; border:0; border-block-start:var(--material-sheet-edge) solid var(--rule); background:transparent; }
+.pointScale:first-child { border-block-start:0; }
+.pointScale legend { position:relative; width:100%; padding:0; display:block; font-family:var(--heading-font); font-size:var(--text-sm); font-weight:700; line-height:1.2; }
+.pointScale legend > span { min-height:var(--control-min); padding:.6rem calc(var(--control-min) + var(--space-2)) .6rem 0; display:block; }
+.pointScale details { font-family:var(--font-body); font-size:var(--text-xs); font-weight:400; line-height:1.4; }
+.pointScale summary { position:absolute; top:0; right:0; }
+.pointScale details p { margin:.4rem 0; color:var(--secondary); }
+.pointPositions { position:relative; margin-top:.45rem; display:grid; gap:var(--space-1); }
+.pointPositions::before { content:''; position:absolute; z-index:0; top:50%; right:8%; left:8%; height:var(--material-sheet-edge); min-height:1px; border-radius:var(--material-sheet-radius); background:var(--rule); transform:translateY(-50%); }
+.pointSelection { margin:.3rem 0; }
+.pointEndpoints { display:flex; justify-content:space-between; gap:var(--space-4); color:var(--secondary); font-size:var(--text-xs); line-height:1.2; }
+.pointEndpoints span:last-child { text-align:right; }
+.pointClear { margin-top:.4rem; }
+/* Checked-state mark and keyboard-focus outline must remain independently visible. */
+.radioChoice[data-ui-variant='point'] input:checked:focus-visible + span { outline:2px var(--focus-line,solid) currentColor; outline-offset:var(--focus-offset,2px); box-shadow:inset 0 0 0 3px currentColor; }

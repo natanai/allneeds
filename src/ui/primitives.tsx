@@ -179,8 +179,8 @@ export function CloseAction(props:Omit<ActionProps,'children'|'size'|'material'>
 
 /** The native disclosure owns open state and keyboard semantics; the
  * separately selectable trigger determines the role of its visual face. */
-export function Disclosure({className,...props}:ComponentPropsWithRef<'details'>) {
-  return <details {...props} className={[styles.disclosureRoot,className].filter(Boolean).join(' ')} data-ui-owner="Disclosure" data-ui-role="disclosureContainer" />;
+export function Disclosure({className,stock='plain',...props}:ComponentPropsWithRef<'details'> & {stock?:'plain'|'paper'}) {
+  return <details {...props} className={[styles.disclosureRoot,stock==='paper'?styles.disclosurePanel:'',className].filter(Boolean).join(' ')} data-material-role={stock==='paper'?'paper':undefined} data-ui-owner="Disclosure" data-ui-role="disclosureContainer" />;
 }
 /** Inline navigation is prose, not a word magnet or an action key. */
 export function TextRouteLink({className,...props}:LinkProps) {
@@ -282,4 +282,25 @@ export function VisibilityMark({visibility,variant='icon',label}: {visibility:ke
  * Placement, size and the actual disclosure state remain feature geometry. */
 export function DisclosurePanel({className,...props}:ComponentPropsWithRef<'div'>) {
   return <Surface material="paper" {...props} className={[styles.disclosurePanel,className].filter(Boolean).join(' ')} />;
+}
+
+/** A discrete optional coordinate rating is distinct from a continuous
+ * intensity slider. Every point is a native radio, with one shared rail,
+ * keyboard focus, optional explanation and explicit no-answer action. */
+const defaultScalePoints=[0,.25,.5,.75,1] as const;
+export function PointScale({id,label,low,high,help,value,onChange,points=defaultScalePoints}: {id:string;label:string;low:string;high:string;help?:string;value?:number;onChange:(value:number|undefined)=>void;points?:readonly number[]}) {
+  const selected=points.indexOf(value??-1);
+  return <fieldset className={styles.pointScale} data-ui-owner="PointScale" data-ui-role="discreteRating" aria-labelledby={id+'-label'}>
+    <legend><span id={id+'-label'}>{label}</span>{help?<Disclosure>
+      <DisclosureTrigger variant="icon" aria-label={'About '+label}><LineIcon name="info"/></DisclosureTrigger><p>{help}</p>
+    </Disclosure>:null}</legend>
+    <div className={styles.pointPositions} style={{gridTemplateColumns:'repeat('+points.length+',minmax(0,1fr))'}}>
+      {points.map((position,index)=><RadioChoice key={position} variant="point" label={String(index+1)} name={id}
+        aria-label={label+': position '+(index+1)+' of '+points.length} aria-describedby={id+'-endpoints'}
+        value={position} checked={value===position} onChange={()=>onChange(position)}/>)}
+    </div>
+    <Readout className={styles.pointSelection} aria-live="polite" active={selected>=0}>{value===undefined?'No rating selected':selected<0?'Previous rating retained':'Selected: '+(selected+1)+' of '+points.length}</Readout>
+    <div id={id+'-endpoints'} className={styles.pointEndpoints}><span>{low}</span>{' '}<span>{high}</span></div>
+    <Action className={styles.pointClear} onClick={()=>onChange(undefined)}>Not sure</Action>
+  </fieldset>;
 }

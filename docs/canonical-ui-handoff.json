@@ -992,6 +992,13 @@
       "baseCommit": "60d7c62300bb84f9c436446e4e285f55395df681",
       "summary": "Added 35 explicit Customizer states: all actual Advanced target/subtarget controls against preset values, all 16 page material/housing selectors, board and material preview state, saved preset name conflict/save/restore/reload. Three independent groups; state matrix now both Chromium and WebKit, 7 presets x 2 widths. 116 scenarios implemented; no complete family credit until CI passes. New state matrix requested.",
       "nextTask": "T03"
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "implementation",
+      "baseCommit": "95c89216f2d2819873b21043f82c596812343a76",
+      "summary": "Check-in shape/candidate sheet migration: shared PointScale owns optional discrete radio rating rail, legend/help/readout and Not sure, retaining five positions and accessible labels. Shared printed sections, WordLabel, Readout, Notice and paper Disclosure replace feature-local shape group, badge, score, faux note and match detail paint. Checked/focused point visual cues now independent. Existing clinical wording and workflow retained. New source and regression CI pending.",
+      "nextTask": "T04"
     }
   ],
   "stateManifest": "docs/canonical-ui-state-matrix.json"

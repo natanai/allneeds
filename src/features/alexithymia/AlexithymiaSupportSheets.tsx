@@ -1,4 +1,4 @@
-import { LineIcon, SectionHeading, Action, SearchField, SelectField, Surface, CueRating, RadioChoice, Readout, DisclosureTrigger, ReferenceLink, Disclosure, TextRouteLink } from '../../ui';
+import { LineIcon, SectionHeading, Action, SearchField, SelectField, Surface, CueRating, Readout, DisclosureTrigger, ReferenceLink, Disclosure, TextRouteLink, PointScale, WordLabel, Notice } from '../../ui';
 import { useEffect, useRef, useState } from 'react';
 
 import { DisclosureRow } from '../../components/disclosure/DisclosureRow';
@@ -143,44 +143,8 @@ const shapeControls: Array<{
   },
 ];
 
-function ShapeScale({
-  dimension,
-  label,
-  low,
-  high,
-  disclosure,
-  value,
-  onChange,
-}: (typeof shapeControls)[number] & { value?: number; onChange: (value: number | undefined) => void }) {
-  const positions = [0, 0.25, 0.5, 0.75, 1];
-  const selectedPosition = positions.indexOf(value ?? -1);
-  return (
-    <fieldset className={styles.shapeScale} aria-labelledby={`alex-shape-label-${dimension}`}>
-      <legend>
-        <span id={`alex-shape-label-${dimension}`}>{label}</span>
-        {disclosure ? (
-          <Disclosure>
-            <DisclosureTrigger variant="icon" aria-label={`About ${label}`}><LineIcon name="info" /></DisclosureTrigger>
-            <p>{disclosure}</p>
-          </Disclosure>
-        ) : null}
-      </legend>
-      <div className={styles.shapePositions}>
-        {positions.map((position, index) => (
-          <RadioChoice key={position} variant="point" label={String(index + 1)} name={`alex-shape-${dimension}`} aria-label={`${label}: position ${index + 1} of 5`} aria-describedby={`alex-shape-endpoints-${dimension}`} value={position} checked={value === position} onChange={() => onChange(position)} />
-        ))}
-      </div>
-      <p className={styles.scaleSelection} aria-live="polite">{value === undefined ? 'No rating selected' : selectedPosition < 0 ? 'Previous rating retained' : `Selected: ${selectedPosition + 1} of 5`}</p>
-      <div id={`alex-shape-endpoints-${dimension}`} className={styles.shapeEndpoints}><span>{low}</span>{' '}<span>{high}</span></div>
-      <Action
-        type="button"
-        className={styles.notSureButton}
-        onClick={() => onChange(undefined)}
-      >
-        Not sure
-      </Action>
-    </fieldset>
-  );
+function ShapeScale({dimension,label,low,high,disclosure,value,onChange}: (typeof shapeControls)[number] & {value?:number;onChange:(value:number|undefined)=>void}) {
+  return <PointScale id={`alex-shape-${dimension}`} label={label} low={low} high={high} help={disclosure} value={value} onChange={onChange} />;
 }
 
 export function FeelingShapeSheet({
@@ -203,9 +167,9 @@ export function FeelingShapeSheet({
       footer={<div className={styles.pickerActions}><Action type="button" intent="primary" className={styles.primaryButton} onClick={onClose}>Done</Action></div>}>
       <p className={styles.sheetIntro}>Place a point for pleasantness and energy, or choose another mood option. Skip anything unclear.</p>
       <div className={styles.shapeGroups}>
-        <section className={styles.shapeGroup} aria-labelledby="alex-shape-core-title">
+        <Surface as="section" material="printedSection" className={styles.shapeGroup} aria-labelledby="alex-shape-core-title">
           <header>
-            <p>Start here</p>
+            <WordLabel>Start here</WordLabel>
             <SectionHeading as="h3" id="alex-shape-core-title">General feeling</SectionHeading>
             <span>One point supplies both ratings for comparison.</span>
           </header>
@@ -215,10 +179,10 @@ export function FeelingShapeSheet({
               onChange={onOverallChange}
             />
           </Surface>
-        </section>
-        <section className={`${styles.shapeGroup} ${styles.shapeGroupSecondary}`} aria-labelledby="alex-shape-context-title">
+        </Surface>
+        <Surface as="section" material="printedSection" className={styles.shapeGroup} aria-labelledby="alex-shape-context-title">
           <header>
-            <p>Optional detail</p>
+            <WordLabel>Optional detail</WordLabel>
             <SectionHeading as="h3" id="alex-shape-context-title">How the situation felt</SectionHeading>
             <span>These ratings can make the comparison more specific.</span>
           </header>
@@ -237,7 +201,7 @@ export function FeelingShapeSheet({
               />
             ))}
           </Surface>
-        </section>
+        </Surface>
       </div>
     </SupportSheet>
   );
@@ -302,12 +266,12 @@ export function CandidateSheet({
       {term ? (
         <>
           <div className={styles.termHeading}>
-            <span className={styles.roleBadge}>{term.roleLabel}</span>
-            {match !== null ? <strong>{match}% {matchLabel}</strong> : null}
+            <WordLabel>{term.roleLabel}</WordLabel>
+            {match !== null ? <Readout>{match}% {matchLabel}</Readout> : null}
           </div>
           {observationSource ? <p className={styles.scoreDisclosure}>{observationSource}</p> : null}
 
-          {term.role === 'faux-feeling' ? <p className={styles.fauxNotice}>{term.definition}</p> : (
+          {term.role === 'faux-feeling' ? <Notice tone="warning" role="note" className={styles.fauxNotice}>{term.definition}</Notice> : (
             <p className={styles.termDefinition}>{term.definition}</p>
           )}
           {term.role === 'working' ? <p className={styles.scoreDisclosure}>{term.candidate ? 'This is an emotion word you can use here, but it is not one of the site’s linked Feeling pages.' : 'This is a word you entered for this check-in.'}</p> : null}
@@ -336,7 +300,7 @@ export function CandidateSheet({
           </div> : null}
 
           {!previewOnly && term.role !== 'faux-feeling' && term.candidate ? (
-            <Disclosure className={styles.matchDetails}>
+            <Disclosure stock="paper" className={styles.matchDetails}>
               <DisclosureTrigger variant="row">How this was compared</DisclosureTrigger>
               {score?.usedChannels.length ? (
                 <dl>
