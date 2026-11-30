@@ -6386,6 +6386,66 @@
         "Other presets, no-key device face, touch/pointer cancellation and drag under custom durations",
         "Actual phone and all interaction-state combinations"
       ]
+    },
+    {
+      "id": "material-setting-doorkeydepth",
+      "settings": [
+        "appearance:doorkeydepth"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/material-settings.spec.ts",
+      "testTitlePrefix": "material and artwork setting propagation",
+      "presets": [
+        "Default"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        0.5,
+        3.5
+      ],
+      "derivedChannels": [
+        "--material-key-shadow"
+      ],
+      "targets": [
+        {
+          "route": "/",
+          "owner": "DeviceFace",
+          "role": "deviceFace",
+          "selector": "main [data-shortcut-key]",
+          "property": "box-shadow",
+          "token": "--material-key-shadow"
+        },
+        {
+          "route": "/alexithymia-support",
+          "owner": "Action",
+          "role": "key",
+          "selector": "main button[aria-label=\"About this feeling check-in\"]",
+          "property": "box-shadow",
+          "token": "--material-key-shadow"
+        }
+      ],
+      "properties": [
+        "box-shadow"
+      ],
+      "editor": {
+        "key": "doorkeydepth",
+        "group": "Materials",
+        "subgroup": null,
+        "label": "Key protrusion",
+        "kind": "range"
+      },
+      "nonEffects": [],
+      "pendingContexts": [
+        "Other native keys, legacy panel recipes, disabled states, e-ink intentionally flat context and active press",
+        "All material combinations and rendered visual review"
+      ]
     }
   ]
 }

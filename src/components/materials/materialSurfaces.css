@@ -105,12 +105,19 @@ html:not([data-theme-surfaces='panels']) [data-material-role='status'] {
 html:not([data-theme-surfaces='panels']) [data-material-role='status'][data-status='success'] { --material-control-ink: var(--material-card-ink); background: var(--positive); color: var(--material-control-ink); }
 html:not([data-theme-surfaces='panels']) [data-material-role='status'][data-status='warning'] { background: var(--attention); color: var(--material-attention-ink); }
 html:not([data-theme-surfaces='panels']) [data-material-role='status'][data-status='error'] { --material-control-ink: var(--material-action-ink); background: var(--action); color: var(--material-control-ink); }
+/* The miniature START marking and a native physical key have the same
+ * stock, contact/recess shadow and press motion. Only their geometry and
+ * accessible activation target differ. */
+html [data-shortcut-key],
 html:not([data-theme-surfaces='panels']) :is([data-material-role='key'],[data-material-controls='keys'] > button) {
-  min-height: var(--control-min); border: var(--material-sheet-edge) solid var(--material-edge-ink); border-radius: var(--material-key-radius);
-  background: var(--shortcut-key); color: var(--shortcut-key-foreground); box-shadow: var(--material-key-shadow); transform: none;
-  transition: transform var(--shortcut-motion) ease-out, box-shadow var(--shortcut-motion) linear;
+  background:var(--shortcut-key); color:var(--shortcut-key-foreground); box-shadow:var(--material-key-shadow);
+  transition:transform var(--shortcut-motion) ease-out, box-shadow var(--shortcut-motion) linear;
 }
-html:not([data-theme-surfaces='panels']) :is([data-material-role='key'],[data-material-controls='keys'] > button):active:not(:disabled) { transform: translateY(var(--shortcut-travel)); box-shadow: var(--material-recess-shadow); }
+html:not([data-theme-surfaces='panels']) :is([data-material-role='key'],[data-material-controls='keys'] > button) {
+  min-height:var(--control-min); border:var(--material-sheet-edge) solid var(--material-edge-ink); border-radius:var(--material-key-radius); transform:none;
+}
+html [data-shortcut-link][data-pressed='true'] [data-shortcut-key],
+html:not([data-theme-surfaces='panels']) :is([data-material-role='key'],[data-material-controls='keys'] > button):active:not(:disabled) { transform:translateY(var(--shortcut-travel)); box-shadow:var(--material-recess-shadow); }
 html:not([data-theme-surfaces='panels']) [data-material-role='instrument'] {
   border: var(--material-sheet-edge) solid var(--material-edge-ink); border-radius: var(--material-card-radius); background: var(--shortcut-observations);
   background-image: linear-gradient(165deg, color-mix(in srgb, white var(--shortcut-sheen), transparent), transparent 24%);
@@ -135,7 +142,9 @@ html:not([data-theme-surfaces='panels']) [data-material-role='readout'] {
 }
 html:not([data-theme-surfaces='panels']) [data-material-role]:focus-visible,html:not([data-theme-surfaces='panels']) [data-material-controls] > :is(button,a):focus-visible { outline: 2px var(--focus-line,solid) currentColor; outline-offset: var(--focus-offset,2px); }
 @media (prefers-reduced-motion: reduce) {
-  html:not([data-theme-surfaces='panels']) :is([data-material-role='key'],[data-material-controls='keys'] > button):active { transform: none; }
+  html [data-shortcut-link][data-pressed='true'] [data-shortcut-key],
+  html:not([data-theme-surfaces='panels']) :is([data-material-role='key'],[data-material-controls='keys'] > button):active { transform:none; }
+  html [data-shortcut-key], html:not([data-theme-surfaces='panels']) :is([data-material-role='key'],[data-material-controls='keys'] > button) { transition:none; }
 }
 
 /* Native disclosure and disabled cues are independent of palette selection. */
