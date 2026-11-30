@@ -163,10 +163,13 @@
         "limitation": "Pure derivation test, not rendered propagation."
       },
       "fieldPropagation": {
-        "status": "failed",
-        "commit": "8e4609a8795a7ef7afe9b922f2065f8b02915b33",
-        "runId": 46325867558,
-        "reason": "All four cases per engine timed out on second Check-in visit at first-visit Start check-in locator. Resume existing draft; partial evidence now attached in finally. Actual field paint still unverified."
+        "status": "failed_partial",
+        "commit": "62eb73b2d6949ce14ee0a5708e5f36074d6d8704",
+        "runId": 46326829707,
+        "engine": "chromium",
+        "passed": 4,
+        "total": 6,
+        "reason": "Win95 field tests and heading tests passed; Default physical writing fields intentionally transparent, but custom ink could mismatch paper. Corrected shared contextual writing/placeholder ink and explicit non-effect contract. Fresh CI required."
       }
     },
     "jobsAtHandoff": [
@@ -362,7 +365,7 @@
         "Perturb one real setting through actual UI and verify rendered change and persistence in every relevant role across routes and overlays.",
         "Reconstruct every preset from editable settings and verify equivalent output; test equal-pigment and high/low-contrast configurations."
       ],
-      "gap": "Machine-readable setting-to-role manifest now drives initial field and heading pilot tests, 3 of 123 settings mapped; 120 remain unmapped. All contexts and rendered results require validation. New derivation/mapping test pending."
+      "gap": "Chromium at 62eb73b passed Win95 field and ordinary heading pilots; Default writing stock assertion failed because physical writing is transparent. Corrected shared contextual ink/placeholder behavior and added explicit paper non-effect contract. 3/123 settings mapped; 120 unmapped, current tests pending."
     },
     {
       "id": "P04",
@@ -726,6 +729,13 @@
       "baseCommit": "86f4471050b2afb2b4b7e7a373f59b42ecfe2742",
       "summary": "Introduced native shared SectionHeading with section/subsection roles and editable heading type, case, spacing. Migrated standalone Body Cues and Inventory panel titles; retained grid geometry and left strategy card titles separate. Corrected desktop Body Cues expanded-result scenario: one cue has <=5 associations, so select a second disjoint cue before requiring expansion. CI pending; no exceptions.",
       "nextTask": "T04"
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "verification_and_repair",
+      "baseCommit": "61542f9a05dbb2aa0bbbcd46f58b90e35f9a5774",
+      "summary": "Chromium setting run 46326829707 reported 4/6 passes: two Default field failures on transparent Observation/Check-in writing stock. Physical writing intentionally shares its paper pigment; custom window field ink/placeholder could previously mismatch it. Scoped custom field rules to recessed controls and panel writing; centralized rich and native contextual writing/placeholder ink; added explicit non-effect evidence across both colors, actual ink checks and shared WritingPlaceholder renderer. No local exceptions. CI pending.",
+      "nextTask": "T02"
     }
   ],
   "stateManifest": "docs/canonical-ui-state-matrix.json"

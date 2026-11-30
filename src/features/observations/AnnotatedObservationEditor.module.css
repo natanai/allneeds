@@ -15,8 +15,6 @@
   display: grid;
   align-content: start;
   gap: var(--space-1);
-  color: var(--field-placeholder);
-  pointer-events: none;
 }
 
 .annotationTools {

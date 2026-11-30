@@ -8,7 +8,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { Action, ActionLink, Surface, WritingArea, EditableText } from '../../ui';
+import { Action, ActionLink, Surface, WritingArea, EditableText, WritingPlaceholder } from '../../ui';
 
 import { annotationDescriptions } from '../../domain/observationInference';
 import type {
@@ -390,7 +390,7 @@ export function AnnotatedObservationEditor({
       ) : null}
 
       <WritingArea className={styles.root} data-empty={!value}>
-        {placeholder && !value ? <div className={styles.placeholder} aria-hidden="true">{placeholder}</div> : null}
+        {placeholder && !value ? <WritingPlaceholder className={styles.placeholder}>{placeholder}</WritingPlaceholder> : null}
         <EditableText
           ref={editorRef}
           id={id}

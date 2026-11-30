@@ -68,15 +68,23 @@
       "properties": [
         "background-color",
         "color",
-        "search-glyph stroke"
+        "search-glyph stroke",
+        "writing placeholder color"
       ],
-      "nonEffects": [],
+      "nonEffects": [
+        {
+          "context": "non-panel writing surfaces",
+          "property": "field-pigment",
+          "expected": "Transparent writing stock and contextual text/placeholder ink do not change when recessed field pigment changes.",
+          "reason": "Writing is ink on paper, not a separately pigmented recessed control. Panel recipe retains field pigment."
+        }
+      ],
       "pendingContexts": [
         "All other presets",
         "Other native field occurrences, portal fields and select controls",
-        "Placeholder contrast, focus and disabled states",
         "E-ink-specific ink and legitimate non-effects",
-        "All page materials and low-contrast palettes"
+        "All page materials and low-contrast palettes",
+        "Other placeholder contrast, focus and disabled states; all paper pigments and materials"
       ]
     },
     {

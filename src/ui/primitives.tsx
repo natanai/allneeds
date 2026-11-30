@@ -202,3 +202,8 @@ export function PageHeading({ className, stock = 'plain', purpose = 'page', ...p
 export function SectionHeading({ as: Tag = 'h2', className, ...props }: ComponentPropsWithRef<'h2'> & { as?: 'h2' | 'h3' | 'h4' }) {
   return <Tag {...props} className={[styles.sectionHeading,className].filter(Boolean).join(' ')} data-ui-owner="SectionHeading" data-ui-role={Tag==='h2'?'sectionHeading':'subsectionHeading'} />;
 }
+
+/** Rich-text placeholder uses the same contextual ink as native writing. */
+export function WritingPlaceholder({ className, ...props }: ComponentPropsWithRef<'div'>) {
+  return <div {...props} aria-hidden="true" className={[styles.writingPlaceholder,className].filter(Boolean).join(' ')} data-ui-owner="WritingPlaceholder" data-ui-role="writingPlaceholder" />;
+}

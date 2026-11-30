@@ -39,8 +39,17 @@ async function captureField(field:Locator){
  return field.evaluate(el=>{
    const css=getComputedStyle(el);
    const icon=el.parentElement?.querySelector(':scope > svg');
-   const stock=el.getAttribute('data-ui-owner')==='EditableText'?getComputedStyle(el.parentElement!).backgroundColor:css.backgroundColor;
-   return {owner:el.getAttribute('data-ui-owner'),role:el.getAttribute('data-ui-role'),background:stock,ink:css.color,icon:icon?getComputedStyle(icon).stroke:null,font:css.fontFamily,selection:css.outlineStyle};
+   const rich=el.getAttribute('data-ui-owner')==='EditableText';
+   const stock=rich?getComputedStyle(el.parentElement!).backgroundColor:css.backgroundColor;
+   const placeholder=rich?el.parentElement?.querySelector('[data-ui-owner="WritingPlaceholder"]'):null;
+   const probe=document.createElement('span');probe.hidden=true;el.parentElement!.append(probe);
+   const resolve=(key:string)=>{probe.style.setProperty('color','var('+key+')','important');return getComputedStyle(probe).color;};
+   try{
+     return {owner:el.getAttribute('data-ui-owner'),role:el.getAttribute('data-ui-role'),background:stock,ink:css.color,icon:icon?getComputedStyle(icon).stroke:null,font:css.fontFamily,selection:css.outlineStyle,
+       surfaces:document.documentElement.getAttribute('data-theme-surfaces'),
+       contextInk:resolve('--text'),contextSecondary:resolve('--secondary'),fieldInk:resolve('--field-ink'),fieldPlaceholder:resolve('--field-placeholder'),
+       placeholder:rich?(placeholder?getComputedStyle(placeholder).color:null):el instanceof HTMLTextAreaElement?getComputedStyle(el,'::placeholder').color:null};
+   }finally{probe.remove();}
  });
 }
 const rgb=(hex:string)=>'rgb('+[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)).join(', ')+')';
@@ -81,7 +90,13 @@ for(const width of fieldContract.widths)for(const preset of fieldContract.preset
      await expect(page.locator('html')).toHaveCSS('--field-color',hex);
      const paint=await captureField(field);
      evidence.push({setting:'field',value:hex,route,paint});
-     if(paint.background!==rgb(hex))failures.push(route+' '+hex+' expected field background '+rgb(hex)+' got '+paint.background);
+     const paper=target.role==='writing'&&paint.surfaces!=='panels';
+     const expectedBackground=paper?'rgba(0, 0, 0, 0)':rgb(hex);
+     const expectedInk=paper?paint.contextInk:paint.fieldInk;
+     const expectedPlaceholder=paper?paint.contextSecondary:paint.fieldPlaceholder;
+     if(paint.background!==expectedBackground)failures.push(route+' '+hex+' expected '+(paper?'paper transparency':'field background')+' '+expectedBackground+' got '+paint.background);
+     if(paint.ink!==expectedInk)failures.push(route+' '+hex+' ink '+paint.ink+' != contextual ink '+expectedInk);
+     if(target.role==='writing'&&paint.placeholder!==expectedPlaceholder)failures.push(route+' '+hex+' placeholder '+paint.placeholder+' != contextual placeholder '+expectedPlaceholder);
      if(paint.icon!==null&&paint.icon!==paint.ink)failures.push(route+' '+hex+' icon '+paint.icon+' != field ink '+paint.ink);
      const expectedOwner=target.owner;
      if(paint.owner!==expectedOwner)failures.push(route+' expected owner '+expectedOwner+' got '+paint.owner);
@@ -89,6 +104,17 @@ for(const width of fieldContract.widths)for(const preset of fieldContract.preset
  }
  }finally{
    await info.attach('field-propagation',{body:JSON.stringify({preset,width,evidence,failures},null,2),contentType:'application/json'});
+ }
+ // Physical paper is a deliberate non-effect: changing window field
+ // pigment must not change its transparent stock or its contextual ink.
+ for(const target of fieldContract.targets.filter(t=>t.role==='writing')){
+   const samples=evidence.filter(e=>e.route===target.route&&e.paint.surfaces!=='panels');
+   if(samples.length){
+     expect(samples).toHaveLength(fieldContract.variants.length);
+     expect(new Set(samples.map(e=>e.paint.background)).size).toBe(1);
+     expect(new Set(samples.map(e=>e.paint.ink)).size).toBe(1);
+     expect(new Set(samples.map(e=>e.paint.placeholder)).size).toBe(1);
+   }
  }
  expect(failures).toEqual([]);
 });

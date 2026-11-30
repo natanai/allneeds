@@ -130,14 +130,16 @@
 .action[data-ui-intent='attention'] { background:var(--attention); color:var(--material-attention-ink); }
 .action[data-ui-selection-tone='action']:is([aria-pressed='true'],[aria-selected='true'],[aria-checked='true']) { background:var(--action); color:var(--material-action-ink); }
 .action[data-ui-selection-tone='positive']:is([aria-pressed='true'],[aria-selected='true'],[aria-checked='true']) { background:var(--positive); color:var(--material-card-ink); }
-.writingArea { border:1px solid var(--outline); border-radius:var(--radius-xl); background:var(--surface-raised); box-shadow:var(--shadow-small); }
+.writingArea { --writing-ink:var(--text); --writing-placeholder-ink:var(--field-placeholder); border:1px solid var(--outline); border-radius:var(--radius-xl); background:var(--surface-raised); box-shadow:var(--shadow-small); }
 .writingArea:focus-within { outline:2px solid currentColor; outline-offset:2px; }
-.editableText { border:0; border-radius:inherit; background:transparent; color:var(--text); font:inherit; line-height:1.55; white-space:pre-wrap; overflow-wrap:anywhere; caret-color:currentColor; }
+.editableText { border:0; border-radius:inherit; background:transparent; color:var(--writing-ink,var(--text)); font:inherit; line-height:1.55; white-space:pre-wrap; overflow-wrap:anywhere; caret-color:currentColor; }
 .editableText:focus { outline:none; box-shadow:none; }
 :global([data-theme-layout='ruled']) .writingArea { border:1px solid var(--rule); border-inline-start:3px solid var(--rule); box-shadow:none; }
-:global([data-theme-layout='ruled']) .editableText { color:var(--sheet-ink); }
-:global([data-theme-field='custom']) .writingArea { background-color:var(--field-color); }
-:global([data-theme-field='custom']) .editableText { color:var(--field-ink); }
+:global([data-theme-layout='ruled']) .writingArea { --writing-ink:var(--sheet-ink); }
+:global(html[data-theme-surfaces='panels'][data-theme-field='custom']) .writingArea { background-color:var(--field-color); --writing-ink:var(--field-ink); }
+:global(html:not([data-theme-surfaces='panels'])) .writingArea { --writing-ink:var(--text); --writing-placeholder-ink:var(--secondary); }
+.writingPlaceholder { color:var(--writing-placeholder-ink,var(--secondary)); pointer-events:none; }
+:global(html:not([data-theme-surfaces='panels'])) .writing[data-ui-owner]::placeholder { color:var(--secondary); }
 :global([data-theme-bevel='on']) .writingArea { box-shadow:var(--bevel-inset); }
 @media (max-width:720px), (any-pointer:coarse) { .editableText { font-size:max(16px,var(--text-base)); } }
 
