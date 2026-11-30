@@ -476,6 +476,236 @@
         "Magnets, sliders, switches, SVG plots, portals, native select and rich text",
         "Other presets, materials, forced-colors and contrast"
       ]
+    },
+    {
+      "id": "per-page-material-and-housing",
+      "settings": [
+        "appearance:pageHome",
+        "appearance:pageHomeHousing",
+        "appearance:pageObservations",
+        "appearance:pageObservationsHousing",
+        "appearance:pageCheckIn",
+        "appearance:pageCheckInHousing",
+        "appearance:pageFeelings",
+        "appearance:pageFeelingsHousing",
+        "appearance:pageFeelingDetail",
+        "appearance:pageFeelingDetailHousing",
+        "appearance:pageBodyCues",
+        "appearance:pageBodyCuesHousing",
+        "appearance:pageEmotionsWheel",
+        "appearance:pageEmotionsWheelHousing",
+        "appearance:pageNeeds",
+        "appearance:pageNeedsHousing",
+        "appearance:pageNeedDetail",
+        "appearance:pageNeedDetailHousing",
+        "appearance:pageFauxFeelings",
+        "appearance:pageFauxFeelingsHousing",
+        "appearance:pageFauxFeelingDetail",
+        "appearance:pageFauxFeelingDetailHousing",
+        "appearance:pageInventory",
+        "appearance:pageInventoryHousing",
+        "appearance:pageHistory",
+        "appearance:pageHistoryHousing",
+        "appearance:pageFeed",
+        "appearance:pageFeedHousing",
+        "appearance:pageDesignLab",
+        "appearance:pageDesignLabHousing",
+        "appearance:pageNotFound",
+        "appearance:pageNotFoundHousing"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/page-housing.spec.ts",
+      "testTitlePrefix": "page material and housing propagation",
+      "presets": [
+        "Default"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        "inherit",
+        "paper",
+        "board",
+        "canvas",
+        "device",
+        "#142C44",
+        "#FBEBCD"
+      ],
+      "derivedChannels": [
+        "page:material:pageHome",
+        "page:housing:pageHome",
+        "page:material:pageObservations",
+        "page:housing:pageObservations",
+        "page:material:pageCheckIn",
+        "page:housing:pageCheckIn",
+        "page:material:pageFeelings",
+        "page:housing:pageFeelings",
+        "page:material:pageFeelingDetail",
+        "page:housing:pageFeelingDetail",
+        "page:material:pageBodyCues",
+        "page:housing:pageBodyCues",
+        "page:material:pageEmotionsWheel",
+        "page:housing:pageEmotionsWheel",
+        "page:material:pageNeeds",
+        "page:housing:pageNeeds",
+        "page:material:pageNeedDetail",
+        "page:housing:pageNeedDetail",
+        "page:material:pageFauxFeelings",
+        "page:housing:pageFauxFeelings",
+        "page:material:pageFauxFeelingDetail",
+        "page:housing:pageFauxFeelingDetail",
+        "page:material:pageInventory",
+        "page:housing:pageInventory",
+        "page:material:pageHistory",
+        "page:housing:pageHistory",
+        "page:material:pageFeed",
+        "page:housing:pageFeed",
+        "page:material:pageDesignLab",
+        "page:housing:pageDesignLab",
+        "page:material:pageNotFound",
+        "page:housing:pageNotFound"
+      ],
+      "targets": [
+        {
+          "pageKey": "pageHome",
+          "route": "/",
+          "label": "Home",
+          "owner": "PageFrame",
+          "role": "pageFrame"
+        },
+        {
+          "pageKey": "pageObservations",
+          "route": "/observations",
+          "label": "Observations",
+          "owner": "PageFrame",
+          "role": "pageFrame"
+        },
+        {
+          "pageKey": "pageCheckIn",
+          "route": "/alexithymia-support",
+          "label": "Check-in",
+          "owner": "PageFrame",
+          "role": "pageFrame"
+        },
+        {
+          "pageKey": "pageFeelings",
+          "route": "/feelings",
+          "label": "Feelings",
+          "owner": "PageFrame",
+          "role": "pageFrame"
+        },
+        {
+          "pageKey": "pageFeelingDetail",
+          "route": "/feelings/:slug",
+          "label": "Feeling details",
+          "owner": "PageFrame",
+          "role": "pageFrame"
+        },
+        {
+          "pageKey": "pageBodyCues",
+          "route": "/feelings/body-cues",
+          "label": "Body cues",
+          "owner": "PageFrame",
+          "role": "pageFrame"
+        },
+        {
+          "pageKey": "pageEmotionsWheel",
+          "route": "/feelings/emotions-wheel",
+          "label": "Emotions wheel",
+          "owner": "PageFrame",
+          "role": "pageFrame"
+        },
+        {
+          "pageKey": "pageNeeds",
+          "route": "/needs",
+          "label": "Needs",
+          "owner": "PageFrame",
+          "role": "pageFrame"
+        },
+        {
+          "pageKey": "pageNeedDetail",
+          "route": "/needs/:slug",
+          "label": "Need details",
+          "owner": "PageFrame",
+          "role": "pageFrame"
+        },
+        {
+          "pageKey": "pageFauxFeelings",
+          "route": "/faux-feelings",
+          "label": "Faux feelings",
+          "owner": "PageFrame",
+          "role": "pageFrame"
+        },
+        {
+          "pageKey": "pageFauxFeelingDetail",
+          "route": "/faux-feelings/:slug",
+          "label": "Faux feeling details",
+          "owner": "PageFrame",
+          "role": "pageFrame"
+        },
+        {
+          "pageKey": "pageInventory",
+          "route": "/inventory",
+          "label": "Inventory",
+          "owner": "PageFrame",
+          "role": "pageFrame"
+        },
+        {
+          "pageKey": "pageHistory",
+          "route": "/inventory/journal",
+          "label": "History / Journal",
+          "owner": "PageFrame",
+          "role": "pageFrame"
+        },
+        {
+          "pageKey": "pageFeed",
+          "route": "/feed",
+          "label": "Shared strategies",
+          "owner": "PageFrame",
+          "role": "pageFrame"
+        },
+        {
+          "pageKey": "pageDesignLab",
+          "route": "/design-lab/need-magnets",
+          "label": "Need magnet audit",
+          "owner": "PageFrame",
+          "role": "pageFrame"
+        },
+        {
+          "pageKey": "pageNotFound",
+          "route": "*",
+          "label": "Not found",
+          "owner": "PageFrame",
+          "role": "pageFrame"
+        }
+      ],
+      "properties": [
+        "background-color",
+        "background-image",
+        "color",
+        "border-bottom-width",
+        "data-page-material",
+        "--page-housing-pigment"
+      ],
+      "nonEffects": [
+        {
+          "context": "Other routes",
+          "property": "per-page material and housing",
+          "expected": "Another route retains its original material and housing after editing the target",
+          "reason": "Page settings belong to a route template, not the global recipe."
+        }
+      ],
+      "pendingContexts": [
+        "Other six presets, alternative housing palette sources",
+        "All catalog records and missing detail records",
+        "Active Check-in stage-specific controls and immersion",
+        "All material state interactions, visual screenshot inspection, contrast"
+      ]
     }
   ]
 }

@@ -397,7 +397,7 @@
         "Perturb one real setting through actual UI and verify rendered change and persistence in every relevant role across routes and overlays.",
         "Reconstruct every preset from editable settings and verify equivalent output; test equal-pigment and high/low-contrast configurations."
       ],
-      "gap": "Four of 123 settings now have manifest-driven pilots (field, headings, titles, focus); 119 unmapped. Chromium prior six-case run passed after paper repair; expanded strategy card, dialog and keyboard focus results pending. No complete setting proof."
+      "gap": "36/123 settings now have explicit pilot mapping (four previous settings plus all 16 page materials and 16 housing pigments); 87 unmapped. New independent per-template real-editor, reload, computed paint and route isolation pilot for Default at both widths/engines, gated CI pending. No complete proof."
     },
     {
       "id": "P04",
@@ -465,7 +465,8 @@
         "Enumerate actual Customizer schema and every role/material/state, including per-page material, housing, typography, presets and chrome.",
         "Perturb settings through real editor and compare computed property deltas, legitimate invariants and persistence. Add cross-route equivalence tests.",
         "Read CI artifact test-results/ui-audit/setting-derivations.json; use actual derived output channels as discovery for real editor perturbation tests. Textual references are not visual proof; reconcile missing channels and intentionally inactive contexts.",
-        "docs/canonical-ui-setting-matrix.json now drives initial browser pilot variants, route targets, widths and presets. Unit derivation inventory validates contract setting/channel references and writes setting-mapping-coverage.json listing all unmapped settings. 3/123 mapped pilots, no completed setting proof."
+        "docs/canonical-ui-setting-matrix.json now drives initial browser pilot variants, route targets, widths and presets. Unit derivation inventory validates contract setting/channel references and writes setting-mapping-coverage.json listing all unmapped settings. 3/123 mapped pilots, no completed setting proof.",
+        "Page registry-driven material/housing audit covers 16 templates and 32 setting IDs. Uses actual contextual editor, all material choices, two housing colors, computed paint and unrelated-route invariance after reload. Dedicated Chromium/WebKit x width jobs on [page-audit]."
       ],
       "acceptance": "Every setting and recurring role has tested mappings with coverage and no unexamined failures."
     },
@@ -818,6 +819,13 @@
       "baseCommit": "d27bc4dc2edae3ee8a445ef994e176fc53ed904e",
       "summary": "Introduced named LineIcon geometry and shared contextual monochrome paint; migrated Check-in icons, standalone Body Cues pin, Customizer glyphs and common InfoAction/SearchField. Removed feature-local stroke rules including hard-coded black magnifier ink; retained necessary icon sizing geometry and differentiated thin detail glyph. Both engine setting jobs passed on earlier paper repair revision. New icon validation pending; navigation, history, other artwork/plots remain open.",
       "nextTask": "T04"
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "implementation",
+      "baseCommit": "4dfd94a4537ddf4a68b385d203ef43acff3714b4",
+      "summary": "Added per-template material/housing propagation pilot driven by existing 16-page registry, 32 more mapped settings (36/123 total). Independent actual UI tests per template, all five materials, two contrasting housing colors, computed appearance after reload, non-effect on other route, both widths and engines. Dedicated workflow jobs run on page-audit. Default only, other recipes and active stages still open. New CI pending.",
+      "nextTask": "T02"
     }
   ],
   "stateManifest": "docs/canonical-ui-state-matrix.json"
