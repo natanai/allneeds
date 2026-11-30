@@ -402,7 +402,7 @@ export function InventoryPage() {
                           <ActionLink className={popoverStyles.needLink} to={`/needs/${need.slug}`} onClick={() => setExpandedNeed(null)}>
                             <CommandCopy title={need.title} description="Open need details" />
                           </ActionLink>
-                          <Action type="button" className={popoverStyles.closeButton} material="key" size="icon" aria-label={`Close ${need.title} strategies`} onClick={() => setExpandedNeed(null)}><LineIcon name="close" /></Action>
+                          <Action type="button" material="key" size="icon" aria-label={`Close ${need.title} strategies`} onClick={() => setExpandedNeed(null)}><LineIcon name="close" /></Action>
                         </div>
                         {matching.length ? (
                           <>
@@ -463,7 +463,7 @@ export function InventoryPage() {
                   key={entry.id}
                   id={`inventory-strategy-${entry.id}`}
                   tabIndex={-1}
-                  className={`${styles.savedCard} ${popoverStyles.savedCard}`}
+                  className={styles.savedCard}
                   data-editing={editDraft?.id === entry.id || undefined}
                 >
                   {editDraft?.id === entry.id ? (

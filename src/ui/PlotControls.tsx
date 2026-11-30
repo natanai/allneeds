@@ -42,7 +42,7 @@ export function CoordinatePoint({placed,className,...props}:ComponentPropsWithRe
 }
 
 /** Graph pigment and marks are part of the display material, not the data. */
-export function PlotLabel({kind='tick',...props}:ComponentPropsWithRef<'text'> & {kind?:'tick'|'title'|'empty'}) {
+export function PlotLabel({kind='tick',...props}:ComponentPropsWithRef<'text'> & {kind?:'tick'|'title'|'empty'|'wheelTitle'}) {
   return <text {...props} className={styles.plotLabel} data-plot-kind={kind} data-ui-owner="PlotLabel" />;
 }
 export function PlotRule({kind='grid',...props}:ComponentPropsWithRef<'line'> & {kind?:'grid'|'zero'|'annotation'|'cursor'|'today'|'density'}) {
@@ -68,3 +68,30 @@ export function RangeRail(props:ComponentPropsWithRef<'div'>) {return <div {...p
 export function RangeMark(props:ComponentPropsWithRef<'span'>) {return <span {...props} className={styles.rangeMark} data-ui-owner="RangeMark" />;}
 export function RangeSelection(props:ComponentPropsWithRef<'div'>) {return <div {...props} className={styles.rangeSelection} data-ui-owner="RangeSelection" />;}
 export function RangeLabels(props:ComponentPropsWithRef<'div'>) {return <div {...props} className={styles.rangeLabels} data-ui-owner="RangeLabels" />;}
+
+/** Categories have semantic palette sources, not ordinal hardcoded colors.
+ * The small wheel mark and the actual plot use the same sector renderer. */
+export const plotCategoryTones=['positive','selection','action','attention','mixed'] as const;
+export type PlotCategoryTone=typeof plotCategoryTones[number];
+export function radialSectorPath(center:number,innerRadius:number,outerRadius:number,start:number,end:number){
+ const point=(radius:number,angle:number)=>({x:center+radius*Math.cos(angle),y:center+radius*Math.sin(angle)});
+ const largeArc=end-start>Math.PI?1:0;
+ const a=point(outerRadius,start),b=point(outerRadius,end),c=point(innerRadius,end),d=point(innerRadius,start);
+ return `M ${a.x} ${a.y} A ${outerRadius} ${outerRadius} 0 ${largeArc} 1 ${b.x} ${b.y} L ${c.x} ${c.y} A ${innerRadius} ${innerRadius} 0 ${largeArc} 0 ${d.x} ${d.y} Z`;
+}
+export function PlotSector({tone,...props}:Omit<ComponentPropsWithRef<'path'>,'fill'|'stroke'|'className'> & {tone:PlotCategoryTone}){
+ return <path {...props} className={styles.categorySector} data-plot-category={tone} data-ui-owner="PlotSector" data-ui-role="plotSector"/>;
+}
+export function PlotCategoryLabel({tone,...props}:Omit<ComponentPropsWithRef<'text'>,'fill'|'className'> & {tone:PlotCategoryTone}){
+ return <text {...props} className={styles.categoryLabel} data-plot-category={tone} data-ui-owner="PlotCategoryLabel" data-ui-role="plotCategoryLabel"/>;
+}
+export function PlotHub(props:Omit<ComponentPropsWithRef<'circle'>,'fill'|'stroke'|'className'>){
+ return <circle {...props} className={styles.plotHub} data-ui-owner="PlotHub" data-ui-role="plotHub"/>;
+}
+export function WheelMark({className}: {className?:string}){
+ const step=Math.PI*2/plotCategoryTones.length;
+ return <PlotSurface className={className} viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+  {plotCategoryTones.map((tone,i)=><PlotSector key={tone} tone={tone} d={radialSectorPath(50,16,46,-Math.PI/2+i*step,-Math.PI/2+(i+1)*step)}/>)}
+  <PlotHub cx={50} cy={50} r={16}/>
+ </PlotSurface>;
+}

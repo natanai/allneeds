@@ -91,3 +91,16 @@
 .rangeLabels {display:flex;justify-content:space-between;font-size:var(--text-xs);color:var(--quiet-secondary);}
 .rangeLabels span {white-space:nowrap;}
 @media print { :global(.printReport) :is(.plotSeries,.legendMark)[data-series='1'] {--plot-ink:#333;} }
+
+/* Categorical plot stock and ink are resolved by the same theme derivation,
+ * including very dark, very light or identical user palette values. */
+[data-plot-category='positive'] { --category-fill:var(--plot-category-positive); --category-ink:var(--plot-category-positive-ink); }
+[data-plot-category='selection'] { --category-fill:var(--plot-category-selection); --category-ink:var(--plot-category-selection-ink); }
+[data-plot-category='action'] { --category-fill:var(--plot-category-action); --category-ink:var(--plot-category-action-ink); }
+[data-plot-category='attention'] { --category-fill:var(--plot-category-attention); --category-ink:var(--plot-category-attention-ink); }
+[data-plot-category='mixed'] { --category-fill:var(--plot-category-mixed); --category-ink:var(--plot-category-mixed-ink); }
+.categorySector { fill:var(--category-fill); stroke:var(--surface-raised); stroke-width:var(--material-sheet-edge); transition:filter var(--motion-fast); }
+.categoryLabel { fill:var(--category-ink); font-family:var(--font-body); font-size:10px; font-weight:600; text-anchor:middle; dominant-baseline:middle; pointer-events:none; }
+.plotHub { fill:var(--plot-hub); stroke:var(--plot-hub-ink); stroke-width:var(--material-sheet-edge); }
+.plotLabel[data-plot-kind='wheelTitle'] { fill:var(--plot-hub-ink); font:700 16px var(--font-body); text-anchor:middle; }
+@media(max-width:520px){ .categoryLabel {font-size:11px;font-weight:700;} }

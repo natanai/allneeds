@@ -42,12 +42,7 @@
   flex-wrap: wrap;
 }
 
-.sectionTitle {
-  margin: 0;
-  font-size: var(--text-lg);
-  letter-spacing: 0.06em;
-  text-transform: var(--heading-case);
-}
+.sectionTitle { margin: 0; }
 
 .wheelLink { max-width:100%; }
 
@@ -68,10 +63,6 @@
     gap: var(--space-2);
   }
 
-
-  .sectionTitle {
-    font-size: clamp(var(--text-base), 4.2vw, var(--text-lg));
-  }
 
   .altLink { margin-left:0; }
 

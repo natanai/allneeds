@@ -29,43 +29,9 @@
   display: block;
 }
 
-.slicePath {
-  stroke: var(--surface-raised);
-  stroke-width: 1.5;
-  transition: filter var(--motion-fast);
-}
-
-
-
-.label {
-  fill: var(--text);
-  font-family: var(--font-body);
-  font-size: 10px;
-  font-weight: 600;
-  text-anchor: middle;
-  dominant-baseline: middle;
-  pointer-events: none;
-}
-
-.center {
-  fill: color-mix(in srgb, var(--surface-raised) 80%, var(--action));
-  stroke: color-mix(in srgb, var(--outline) 30%, transparent);
-  stroke-width: 1.25;
-}
-
-.centerText {
-  fill: var(--text);
-  font-family: var(--font-body);
-  font-size: 16px;
-  font-weight: 700;
-  text-anchor: middle;
-}
-
-
-
 .listGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: var(--space-3); }
-.listGroup { padding: .7rem; border-left: var(--border-strong) solid var(--group-color); border-radius: var(--radius-md); background: color-mix(in srgb, var(--group-color) 16%, var(--surface-raised) 84%); }
-.listGroup h2 { margin: 0 0 .5rem; font-size: var(--text-base); }
+.listGroup { padding: .7rem; }
+.listGroup h2 { margin: 0 0 .5rem; }
 .listGroup div { display: flex; flex-wrap: wrap; gap: var(--space-1); }
 
 
@@ -76,9 +42,5 @@
     padding: 0.45rem;
   }
 
-  .label {
-    font-size: 11px;
-    font-weight: 700;
-  }
 
 }

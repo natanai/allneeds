@@ -44,7 +44,7 @@ async function capture(scope:Locator,target:Target,hex:string,direct:boolean){
  for(const item of await items.all()){
    await expect(item).toBeVisible();
    await expect(item.locator('xpath=ancestor-or-self::*[@data-ui-owner="'+target.owner+'"][1]')).toHaveAttribute('data-ui-owner',target.owner);
-   const result=await item.evaluate((el,t)=>{
+   const read=()=>item.evaluate((el,t)=>{
      const root=document.documentElement;
      const raw=getComputedStyle(root).getPropertyValue(t.token).trim();
      const probe=document.createElement('span');probe.hidden=true;document.body.append(probe);
@@ -53,6 +53,11 @@ async function capture(scope:Locator,target:Target,hex:string,direct:boolean){
        return {raw,actual:getComputedStyle(el).getPropertyValue(t.property),expected:getComputedStyle(probe).getPropertyValue(t.property)};
      }finally{probe.remove();}
    },target);
+   await expect.poll(async()=>{
+     const current=await read();
+     return current.actual===current.expected&&(!direct||current.raw.toUpperCase()===hex.toUpperCase());
+   },{timeout:10000,message:target.state+' '+target.selector+' must settle to the actual derived pigment'}).toBe(true);
+   const result=await read();
    expect(result.raw,target.token).not.toBe('');
    if(direct)expect(result.raw.toUpperCase(),target.token).toBe(hex.toUpperCase());
    expect(result.actual,target.state+' '+target.selector+' '+target.property).toBe(result.expected);

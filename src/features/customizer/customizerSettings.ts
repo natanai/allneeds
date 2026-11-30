@@ -296,6 +296,16 @@ export function themeCssValues(theme: ThemePresentation) {
   css['--surface-raised'] = sheetTint === 100 ? quiet : `color-mix(in srgb, ${quiet} ${sheetTint}%, #FFFFFF ${100 - sheetTint}%)`;
   const sheetColor = mixColor('#FFFFFF', quiet, sheetTint / 100);
   css['--sheet-ink'] = contrastForeground(sheetColor, css['--text']);
+  // Keep categorical plot pigments and their readable ink at the same
+  // palette boundary as the material system. Mixed preserves the existing
+  // 28% primary / 72% quiet relationship without a feature-local paint rule.
+  const plotCategories = { positive:css['--positive']!, selection:css['--selection']!, action:css['--action']!, attention:css['--attention']!, mixed:mixColor(css['--primary']!,quiet,.72) };
+  for(const [category,pigment] of Object.entries(plotCategories)){
+    css['--plot-category-'+category]=pigment;
+    css['--plot-category-'+category+'-ink']=contrastForeground(pigment,css['--text']);
+  }
+  css['--plot-hub']=mixColor(sheetColor,css['--action']!,.2);
+  css['--plot-hub-ink']=contrastForeground(css['--plot-hub'],css['--text']);
   const canvas = surfaceColor('desktop', settings, theme.values);
   const caption = surfaceColor('caption', settings, theme.values);
   const field = surfaceColor('field', settings, theme.values);
