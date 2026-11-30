@@ -92,10 +92,10 @@
     "url": "https://github.com/natanai/allneeds/actions/runs/46330814064",
     "sourceInventory": {
       "files": 189,
-      "sourceSites": 2216,
-      "cssRules": 2061,
-      "open": 607,
-      "localPaintRules": 515,
+      "sourceSites": 2217,
+      "cssRules": 2057,
+      "open": 590,
+      "localPaintRules": 498,
       "presentationAttributes": 46,
       "imperativePaint": 32,
       "inlineStyles": 9,
@@ -107,20 +107,20 @@
       "approvedExceptions": 0,
       "staleExceptions": 0,
       "missingOwners": 0,
-      "comparisonNote": "Source job 141583122371 passed 435 units/build. 115 fewer candidates than expanded baseline; later discrete scale migration pending.",
-      "commit": "95c89216f2d2819873b21043f82c596812343a76",
-      "runId": 46338124963
+      "comparisonNote": "Source job 141583920748 passed 435 unit tests/build; 132 fewer candidates than expanded baseline. New scenario/classifier and feed split revisions still pending.",
+      "commit": "c459856249e4212e46d8a99c374edef932f38abb",
+      "runId": 46338377896
     },
     "checks": {
       "unit": {
         "status": "verified",
-        "commit": "56b718177b6468d5030639d807b6412ef9cea095",
+        "commit": "c459856249e4212e46d8a99c374edef932f38abb",
         "passed": 435,
         "total": 435
       },
       "productionBuild": {
         "status": "verified",
-        "commit": "56b718177b6468d5030639d807b6412ef9cea095"
+        "commit": "c459856249e4212e46d8a99c374edef932f38abb"
       },
       "offline": {
         "status": "verified",
@@ -128,14 +128,14 @@
       },
       "browser": {
         "status": "verified",
-        "commit": "56b718177b6468d5030639d807b6412ef9cea095",
-        "runId": 46330814064,
+        "commit": "95c89216f2d2819873b21043f82c596812343a76",
+        "runId": 46338124963,
         "shardsPassed": 4,
         "shardsTotal": 4
       },
       "strictAudit": {
         "status": "blocked",
-        "reason": "630 source candidates at 56b7181"
+        "reason": "590 source review candidates (498 local paint) at c459856. No new exceptions."
       },
       "routeMatrix": {
         "status": "stale",
@@ -269,83 +269,49 @@
           1280
         ],
         "limitation": "13 Classic board/word/nav settings; other consuming contexts pending. Source manifest repaired at later head."
+      },
+      "stateMatrixExpanded": {
+        "status": "running_partial",
+        "commit": "95c89216f2d2819873b21043f82c596812343a76",
+        "runId": 46338124963,
+        "scenarioIds": 116,
+        "presetEngineJobsPassed": 3,
+        "presetEngineJobsTotal": 14,
+        "passed": [
+          "Refrigerator chromium",
+          "Win95 chromium",
+          "Blueprint chromium"
+        ],
+        "limitation": "Other 11 jobs in progress at observation; latest 123-ID matrix queued at 263c476."
       }
     },
     "jobsAtHandoff": [
       {
-        "name": "offline",
-        "status": "completed",
-        "conclusion": "success"
-      },
-      {
-        "name": "state-matrix (Refrigerator)",
-        "status": "in_progress",
-        "conclusion": null
-      },
-      {
-        "name": "browser (1)",
-        "status": "in_progress",
-        "conclusion": null
-      },
-      {
-        "name": "browser (4)",
-        "status": "in_progress",
-        "conclusion": null
-      },
-      {
-        "name": "state-matrix (Classic)",
-        "status": "in_progress",
-        "conclusion": null
-      },
-      {
-        "name": "browser (2)",
-        "status": "in_progress",
-        "conclusion": null
-      },
-      {
         "name": "source",
+        "commit": "c459856249e4212e46d8a99c374edef932f38abb",
         "status": "completed",
-        "conclusion": "success"
+        "conclusion": "success",
+        "runId": 46338377896
       },
       {
-        "name": "state-matrix (Matrix)",
+        "name": "state-matrix",
+        "commit": "95c89216f2d2819873b21043f82c596812343a76",
         "status": "in_progress",
-        "conclusion": null
+        "passedJobs": 3,
+        "totalJobs": 14,
+        "runId": 46338124963
       },
       {
-        "name": "state-matrix (Blueprint)",
-        "status": "in_progress",
-        "conclusion": null
+        "name": "state-matrix",
+        "commit": "263c476abeded18523801b8faa181600fbc1b617",
+        "status": "queued",
+        "runId": 46338513821
       },
       {
-        "name": "browser (3)",
-        "status": "in_progress",
-        "conclusion": null
-      },
-      {
-        "name": "state-matrix (Pixel Art)",
-        "status": "in_progress",
-        "conclusion": null
-      },
-      {
-        "name": "paint-provenance",
-        "status": "in_progress",
-        "conclusion": null
-      },
-      {
-        "name": "state-matrix (Win95)",
-        "status": "in_progress",
-        "conclusion": null
-      },
-      {
-        "name": "state-matrix (Default)",
-        "status": "in_progress",
-        "conclusion": null
-      },
-      {
-        "name": "route-matrix",
-        "status": "completed",
-        "conclusion": "skipped"
+        "name": "setting-propagation",
+        "commit": "1b535916a33363dfa7ebdb785830bc978c247dfb",
+        "status": "queued",
+        "runId": 46338707969
       }
     ]
   },
@@ -442,7 +408,7 @@
       "evidence": [
         "latestVerified.sourceInventory"
       ],
-      "gap": "607 open / 515 local paint at 95c8921. New discrete sheet migration pending. Real native/router/factory trace verified on both engines."
+      "gap": "590 open / 498 local paint verified at c459856, 132 fewer than 722 expanded baseline. Native/router/factory producer trace verified, exact dynamic/internal ownership open."
     },
     {
       "id": "P02",
@@ -1012,6 +978,13 @@
       "kind": "verification_and_repair",
       "baseCommit": "263c476abeded18523801b8faa181600fbc1b617",
       "summary": "Source 607/515 at 95c8921, 435 units/build. New producer provenance 10 Chromium/9 WebKit passed at 956ee16. Four WebKit feed failures now precise no-response timeout, CORS headers alone insufficient. Separate actual persisted public feed rendering from transport, still require dedicated refresh test with explicit preflight response, request fulfillment/failure diagnostics, and audit-only SW blocking. Offline regression config unchanged. New CI pending.",
+      "nextTask": "T02"
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "verification",
+      "baseCommit": "1b535916a33363dfa7ebdb785830bc978c247dfb",
+      "summary": "Latest source at c459856: 590 open/498 local paint, 435 units/build passed, Chromium provenance success. Browser shards 4/4 at 95c8921. Expanded 116-ID state matrix 3/14 preset-engine jobs completed green; remaining in progress, latest 123-ID matrix queued. Cached-feed paint/transport split revision queued. No merge-ready claim, no deployment.",
       "nextTask": "T02"
     }
   ],
