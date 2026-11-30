@@ -1,4 +1,4 @@
-import { PageHeading, StrategyCard, StrategyCardTitle, Action, SelectField, Surface, Notice, ActionLink, DisclosureTrigger, Disclosure } from '../../ui';
+import { PageHeading, StrategyCard, StrategyCardTitle, Action, SelectField, Surface, Notice, ActionLink, DisclosureTrigger, Disclosure, LineIcon, VisibilityMark, DisclosurePanel } from '../../ui';
 import { useEffect, useMemo, useState } from 'react';
 
 import { SaveControl } from '../../components/forms/SaveControl';
@@ -14,7 +14,6 @@ import {
   inventoryHasStrategy,
   readInventory,
   writeInventory,
-  type InventoryVisibility,
 } from '../inventory/inventoryRepository';
 import {
   hideSharedStrategy,
@@ -44,12 +43,6 @@ function formatTime(value: string) {
     minute: '2-digit',
     second: '2-digit',
   }).format(date);
-}
-
-function visibility(value?: InventoryVisibility) {
-  if (value === 'public') return 'Public';
-  if (value === 'followers') return 'Followers';
-  return 'Private';
 }
 
 function initialFeed(scope: string, sort: string) {
@@ -244,7 +237,7 @@ export function FeedPage() {
               aria-label="Refresh shared strategies"
               title="Refresh shared strategies"
             >
-              <span className={styles.refreshIcon} aria-hidden="true" />
+              <LineIcon name="refresh" spinning={loading} />
             </Action>
           </div>
         ) : <p className={styles.adminReviewLabel}>Admin review · hidden from community</p>}
@@ -283,14 +276,8 @@ export function FeedPage() {
           const isSaved = savedIds.has(String(strategy.id).toLocaleLowerCase())
             || Boolean(isOwner && savedIds.has(clientKey.toLocaleLowerCase()));
           const strategyTitle = strategy.title || 'Untitled strategy';
-          const visibilityLabel = reviewHidden ? 'Hidden' : visibility(strategy.visibility);
-          const visibilityClass = reviewHidden
-            ? styles.hiddenBadge
-            : strategy.visibility === 'public'
-              ? styles.publicBadge
-              : strategy.visibility === 'followers'
-                ? styles.followersBadge
-                : styles.privateBadge;
+          const visibility = reviewHidden?'hidden':strategy.visibility==='public'?'public':strategy.visibility==='followers'?'followers':'private';
+          const visibilityLabel = visibility.charAt(0).toUpperCase()+visibility.slice(1);
           return (
             <StrategyCard
               className={styles.card}
@@ -305,18 +292,11 @@ export function FeedPage() {
 
               <footer className={styles.cardFooter}>
                 <div className={styles.postActions}>
-                  <span
-                    className={`${styles.visibilityBadge} ${visibilityClass}`}
-                    aria-label={`${visibilityLabel} strategy`}
-                    title={visibilityLabel}
-                  >
-                    <span className={styles.visibilityIcon} aria-hidden="true" />
-                    <span className={styles.srOnly}>{visibilityLabel}</span>
-                  </span>
+                  <VisibilityMark visibility={visibility} label={`${visibilityLabel} strategy`} />
                   {strategyNeeds.length ? (
                     <Disclosure className={styles.needsMenu}>
                       <DisclosureTrigger aria-label={`Needs supported by ${strategyTitle}`}>Needs</DisclosureTrigger>
-                      <ul>{strategyNeeds.map((need) => <li key={need}>{need}</li>)}</ul>
+                      <DisclosurePanel className={styles.needsPanel}><ul>{strategyNeeds.map((need) => <li key={need}>{need}</li>)}</ul></DisclosurePanel>
                     </Disclosure>
                   ) : null}
                   {isOwner ? (
@@ -326,17 +306,17 @@ export function FeedPage() {
                       aria-label={`Edit ${strategyTitle}`}
                       title="Edit strategy"
                     >
-                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16-.8 4 4-.8L18.5 8 16 5.5 4 16Z" /></svg>
+                      <LineIcon name="edit" />
                     </ActionLink>
                   ) : null}
                   {session?.admin ? (
                     <Disclosure className={styles.adminMenu}>
                       <DisclosureTrigger variant="icon" aria-label={`Admin actions for ${strategyTitle}`} title="Admin actions">⋯</DisclosureTrigger>
-                      <Surface className={styles.adminMenuPopover} material="paper">
+                      <DisclosurePanel className={styles.adminMenuPopover}>
                         <Action type="button" onClick={() => void (reviewHidden ? restore(strategy) : hide(strategy))}>
                           {reviewHidden ? 'Restore to community' : 'Hide from community'}
                         </Action>
-                      </Surface>
+                      </DisclosurePanel>
                     </Disclosure>
                   ) : null}
                   {!reviewHidden ? (

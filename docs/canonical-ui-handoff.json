@@ -971,6 +971,13 @@
       "baseCommit": "c871329ce2d5aa697e80f096b28c884e114051cf",
       "summary": "Improved audit trace of actual producing function rather than shared owner marker. Native JSX, router links and direct createElement object props get independent source/function/kind trace in audit builds only; marked dynamic JSX explicitly unresolved. Source inventory records resolved symbol name, occurrence snapshot classifies marker/source/function mismatch or untraced status. MagnetBoard item markers now distinguish ordinary, navigation, compound and home roles. Live real-frame/router-magnet/dynamic-section tests pending. No final ownership certification.",
       "nextTask": "T01"
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "implementation",
+      "baseCommit": "956ee16d087d82e647e5859791170d229346dc47",
+      "summary": "Moved duplicated strategy visibility masks/SVG/badges in Feed, Inventory and StrategySharingFields to one VisibilityMark and LineIcon glyph vocabulary. Passive status shares editable stock/ink/edge; compact icon or authored label distinguish audience without hue. Feed refresh/edit use shared glyphs with reduced-motion spin. Strategy disclosure popovers use shared DisclosurePanel paper face, local placement only. No change to audience permissions or save behavior. CI pending.",
+      "nextTask": "T04"
     }
   ],
   "stateManifest": "docs/canonical-ui-state-matrix.json"

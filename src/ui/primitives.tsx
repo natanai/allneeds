@@ -254,9 +254,32 @@ const lineGlyphs = {
   'navigation': <><rect x="4" y="5" width="16" height="4" rx="2" /> <rect x="4" y="11" width="7" height="4" rx="2" /> <rect x="13" y="11" width="7" height="4" rx="2" /> <rect x="4" y="17" width="16" height="2" rx="1" /></>,
   'device': <><rect x="7" y="3" width="10" height="18" rx="2.2" /> <path d="M10 17.5h4" /></>,
   'tilt': <><rect x="7" y="3" width="10" height="18" rx="2.2" /> <path d="M10 17.5h4" /> <path d="M4.5 8.5 3 10l1.5 1.5M19.5 8.5 21 10l-1.5 1.5" /></>,
+  'public': <><circle cx="12" cy="12" r="8.5" /><path d="M3.8 12h16.4M12 3.5c2.2 2.3 3.4 5.2 3.4 8.5S14.2 18.2 12 20.5M12 3.5C9.8 5.8 8.6 8.7 8.6 12s1.2 6.2 3.4 8.5" /></>,
+  'followers': <><circle cx="9" cy="8" r="3" /><circle cx="17" cy="9" r="2.3" /><path d="M3.5 19c.6-3.4 2.6-5.2 5.5-5.2s4.9 1.8 5.5 5.2M14 14.8c.7-.5 1.6-.8 2.6-.8 2.1 0 3.5 1.3 3.9 3.8" /></>,
+  'private': <><rect x="5" y="10" width="14" height="10" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></>,
+  'hidden': <><path d="M3 3l18 18M10.6 5.2A10 10 0 0 1 12 5c5.2 0 8.6 4.2 9.5 6-.4.8-1.3 2.1-2.6 3.3M6.2 6.4C4.3 7.7 3.1 9.6 2.5 11c.9 1.8 4.3 6 9.5 6 1 0 1.9-.2 2.7-.5M9.8 9.8A3.1 3.1 0 0 0 14.2 14.2" /></>,
+  'refresh': <path d="M20 6v5h-5M4 18v-5h5M6.1 8.2A7 7 0 0 1 18.8 7L20 11M4 13l1.2 4A7 7 0 0 0 17.9 15.8" />,
+  'edit': <path d="m4 16-.8 4 4-.8L18.5 8 16 5.5 4 16Z" />,
   'orientation': <><path d="M7.5 9.5a5 5 0 0 1 8.8-2.7L18 8.5" /> <path d="M18 5v3.5h-3.5" /> <rect x="8.2" y="11" width="7.6" height="7" rx="1.5" /> <path d="M10 11V9.8a2 2 0 0 1 4 0V11" /></>,
 } as const;
 export type LineIconName=keyof typeof lineGlyphs;
-export function LineIcon({name,detail=false,className}: {name:LineIconName;detail?:boolean;className?:string}) {
-  return <svg className={[styles.lineIcon,className].filter(Boolean).join(' ')} viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ui-owner="LineIcon" data-ui-role={detail?'detailGlyph':'lineGlyph'} data-glyph={name}>{lineGlyphs[name]}</svg>;
+export function LineIcon({name,detail=false,spinning=false,className}: {name:LineIconName;detail?:boolean;spinning?:boolean;className?:string}) {
+  return <svg className={[styles.lineIcon,className].filter(Boolean).join(' ')} viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ui-owner="LineIcon" data-ui-role={detail?'detailGlyph':'lineGlyph'} data-glyph={name} data-spinning={spinning?'true':undefined}>{lineGlyphs[name]}</svg>;
+}
+
+/** Visibility is a passive status, not a clickable button or selection state.
+ * One face and symbol vocabulary across the feed, saved cards and composer. */
+const visibilityNames={public:'Public',followers:'Followers',private:'Private',hidden:'Hidden'} as const;
+export function VisibilityMark({visibility,variant='icon',label}: {visibility:keyof typeof visibilityNames;variant?:'icon'|'label';label?:string}) {
+  const text=visibilityNames[visibility];
+  return <span className={styles.visibilityMark} data-ui-owner="VisibilityMark" data-ui-role="visibilityStatus" data-visibility={visibility} data-visibility-variant={variant}
+    role={variant==='icon'?'img':undefined} aria-label={variant==='icon'?(label??text):undefined} title={label??text}>
+    {variant==='icon'?<LineIcon name={visibility}/>:text}
+  </span>;
+}
+
+/** Nonmodal disclosure content shares the paper stock and material edge.
+ * Placement, size and the actual disclosure state remain feature geometry. */
+export function DisclosurePanel({className,...props}:ComponentPropsWithRef<'div'>) {
+  return <Surface material="paper" {...props} className={[styles.disclosurePanel,className].filter(Boolean).join(' ')} />;
 }

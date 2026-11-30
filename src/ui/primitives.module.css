@@ -348,3 +348,14 @@
 .lineIcon[data-ui-role='detailGlyph'] { stroke-width:1.5; }
 
 .quietAction[data-ui-size='icon'] > .lineIcon[data-ui-role='detailGlyph'] { width:14px; height:14px; }
+
+/* Passive sharing status and nonmodal paper disclosures use the same
+ * editable stock, ink, edge and corner recipe as the surrounding UI. */
+.visibilityMark { display:inline-flex; align-items:center; justify-content:center; flex:none; min-width:0; border:var(--material-sheet-edge) solid var(--material-edge-ink); border-radius:var(--material-sheet-radius); background:var(--nav-stock); color:var(--nav-stock-ink); font-family:var(--font-nav-magnet); font-size:var(--text-xs); font-weight:var(--nav-magnet-weight); line-height:1.2; }
+.visibilityMark[data-visibility-variant='icon'] { width:32px; height:32px; padding:0; }
+.visibilityMark[data-visibility-variant='icon'] > .lineIcon { width:1rem; height:1rem; }
+.visibilityMark[data-visibility-variant='label'] { padding:.18rem .44rem; }
+.lineIcon[data-spinning='true'] { animation:sharedGlyphSpin .9s linear infinite; }
+@keyframes sharedGlyphSpin { to { transform:rotate(360deg); } }
+@media(prefers-reduced-motion:reduce) { .lineIcon[data-spinning='true'] { animation:none; } }
+.disclosurePanel { border:var(--material-sheet-edge) solid var(--material-edge-ink); border-radius:var(--material-sheet-radius); background:var(--surface-raised); color:var(--material-paper-ink); --text:var(--material-paper-ink); --secondary:var(--material-paper-secondary); box-shadow:var(--material-sheet-shadow); }

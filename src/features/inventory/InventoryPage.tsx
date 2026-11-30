@@ -1,4 +1,4 @@
-import { PageHeading, SectionHeading, StrategyCard, StrategyCardTitle, Action, ActionLink, ActionAnchor, Field, SearchField, WritingField, Surface, Notice, EmptyState, DisclosureTrigger, Disclosure } from '../../ui';
+import { PageHeading, SectionHeading, StrategyCard, StrategyCardTitle, Action, ActionLink, ActionAnchor, Field, SearchField, WritingField, Surface, Notice, EmptyState, DisclosureTrigger, Disclosure, VisibilityMark, DisclosurePanel } from '../../ui';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useSearchParams } from 'react-router';
@@ -500,7 +500,7 @@ export function InventoryPage() {
                         <StrategyCardTitle>{entry.title}</StrategyCardTitle>
                         <Disclosure className={styles.cardMenu}>
                           <DisclosureTrigger variant="icon" aria-label={`More actions for ${entry.title}`}><span aria-hidden="true">•••</span></DisclosureTrigger>
-                          <Surface className={styles.cardMenuPanel} material="paper">
+                          <DisclosurePanel className={styles.cardMenuPanel}>
                             {entry.personal ? (
                               <>
                                 <Action material="command" onClick={() => shareOneWithNat(entry)}>Share this strategy with Nat…</Action>
@@ -509,7 +509,7 @@ export function InventoryPage() {
                             ) : null}
                             <Action material="command" onClick={() => setEditDraft(editDraftForEntry(entry))}>Edit</Action>
                             <Action material="command" className={styles.destructiveMenuItem} onClick={() => void removeEntry(entry)}>Remove</Action>
-                          </Surface>
+                          </DisclosurePanel>
                         </Disclosure>
                       </div>
                       <p>{entry.description}</p>
@@ -517,9 +517,7 @@ export function InventoryPage() {
                       <div className={styles.cardMeta}>
                         <small>{entry.personal ? 'Personal strategy' : 'Saved strategy'} · Stored on this device</small>
                         {entry.personal ? (
-                          <span className={styles.shareStatus} data-shareable={entry.visibility === 'public' || undefined}>
-                            {entry.visibility === 'public' ? 'Public' : entry.visibility === 'followers' ? 'Followers' : 'Private'}
-                          </span>
+                          <VisibilityMark visibility={entry.visibility==='public'?'public':entry.visibility==='followers'?'followers':'private'} variant="label" />
                         ) : null}
                       </div>
                     </>
