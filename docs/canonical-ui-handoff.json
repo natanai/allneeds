@@ -475,7 +475,7 @@
         "Capture all routes, detail templates/records and missing paths; menus, dialogs, all five Check-in stages and sheets, resumed drafts, Journal editing/reading/history, inventory and strategy management, observation and wheel interactions, selected/disabled/hover/focus/empty/error/loading states.",
         "Report uncovered reachable states, never equate a mounted route with all state coverage."
       ],
-      "gap": "81 concrete IDs; 224/224 workflows passed across 7 presets at 5749ac8. 15 broader families remain pending; per-occurrence capture expansion needs rerun."
+      "gap": "81 IDs verified in 224 Chromium workflows at 5749ac8. Now 116 IDs implemented including 35 actual Advanced editor target/page/preset scenarios, independent groups and both engines configured. New full state matrix pending; 15 broad families remain until verified."
     },
     {
       "id": "P05",
@@ -985,6 +985,13 @@
       "baseCommit": "394fefd2b7f8e0f48665f9934cb70698b5f980e2",
       "summary": "Verified source 610/518 and Chromium real producer provenance 10 passed at 394fefd. Customizer board/material samples now use passive MagnetBoardSample with actual shared board class and play stock, WordLabel/Readout/ActionSample actual renderers; removed duplicate preview skin and inert preview button, preserved sample geometry. Shortcut home mount preview still pending. CI pending.",
       "nextTask": "T04"
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "implementation",
+      "baseCommit": "60d7c62300bb84f9c436446e4e285f55395df681",
+      "summary": "Added 35 explicit Customizer states: all actual Advanced target/subtarget controls against preset values, all 16 page material/housing selectors, board and material preview state, saved preset name conflict/save/restore/reload. Three independent groups; state matrix now both Chromium and WebKit, 7 presets x 2 widths. 116 scenarios implemented; no complete family credit until CI passes. New state matrix requested.",
+      "nextTask": "T03"
     }
   ],
   "stateManifest": "docs/canonical-ui-state-matrix.json"

@@ -213,8 +213,10 @@ jobs:
       fail-fast: false
       matrix:
         preset: [Default, Classic, Refrigerator, Pixel Art, Matrix, Blueprint, Win95]
+        browser: [chromium, webkit]
     env:
       ALLNEEDS_UI_AUDIT_PRESET: ${{ matrix.preset }}
+      ALLNEEDS_UI_AUDIT_BROWSER: ${{ matrix.browser }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -223,11 +225,11 @@ jobs:
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
       - run: pnpm compile:alexithymia
-      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
       - run: pnpm audit:ui:states
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: state-inventory-${{ matrix.preset }}
+          name: state-inventory-${{ matrix.preset }}-${{ matrix.browser }}
           path: test-results/ui-route-audit/
           if-no-files-found: error

@@ -602,6 +602,216 @@
       "route": "/alexithymia-support",
       "description": "Actual active Check-in stage 5 after switching to and from canvas; draft state retained",
       "implementation": "scenario"
+    },
+    {
+      "id": "customizer-targets.board-preview",
+      "route": "/",
+      "description": "Real Advanced editor target board-preview; all applicable values match selected recipe and preview state",
+      "implementation": "scenario"
+    },
+    {
+      "id": "customizer-targets.board",
+      "route": "/",
+      "description": "Real Advanced editor target board; all applicable values match selected recipe and preview state",
+      "implementation": "scenario"
+    },
+    {
+      "id": "customizer-targets.paper",
+      "route": "/",
+      "description": "Real Advanced editor target paper; all applicable values match selected recipe and preview state",
+      "implementation": "scenario"
+    },
+    {
+      "id": "customizer-targets.materials",
+      "route": "/",
+      "description": "Real Advanced editor target materials; all applicable values match selected recipe and preview state",
+      "implementation": "scenario"
+    },
+    {
+      "id": "customizer-targets.layout",
+      "route": "/",
+      "description": "Real Advanced editor target layout; all applicable values match selected recipe and preview state",
+      "implementation": "scenario"
+    },
+    {
+      "id": "customizer-targets.windows",
+      "route": "/",
+      "description": "Real Advanced editor target windows; all applicable values match selected recipe and preview state",
+      "implementation": "scenario"
+    },
+    {
+      "id": "customizer-targets.doorways-housing",
+      "route": "/",
+      "description": "Real Advanced editor target doorways-housing; all applicable values match selected recipe and preview state",
+      "implementation": "scenario"
+    },
+    {
+      "id": "customizer-targets.doorways-artwork",
+      "route": "/",
+      "description": "Real Advanced editor target doorways-artwork; all applicable values match selected recipe and preview state",
+      "implementation": "scenario"
+    },
+    {
+      "id": "customizer-targets.doorways-key",
+      "route": "/",
+      "description": "Real Advanced editor target doorways-key; all applicable values match selected recipe and preview state",
+      "implementation": "scenario"
+    },
+    {
+      "id": "customizer-targets.doorways-caption",
+      "route": "/",
+      "description": "Real Advanced editor target doorways-caption; all applicable values match selected recipe and preview state",
+      "implementation": "scenario"
+    },
+    {
+      "id": "customizer-targets.lettering-reading",
+      "route": "/",
+      "description": "Real Advanced editor target lettering-reading; all applicable values match selected recipe and preview state",
+      "implementation": "scenario"
+    },
+    {
+      "id": "customizer-targets.lettering-words",
+      "route": "/",
+      "description": "Real Advanced editor target lettering-words; all applicable values match selected recipe and preview state",
+      "implementation": "scenario"
+    },
+    {
+      "id": "customizer-targets.lettering-navigation",
+      "route": "/",
+      "description": "Real Advanced editor target lettering-navigation; all applicable values match selected recipe and preview state",
+      "implementation": "scenario"
+    },
+    {
+      "id": "customizer-targets.lettering-headings",
+      "route": "/",
+      "description": "Real Advanced editor target lettering-headings; all applicable values match selected recipe and preview state",
+      "implementation": "scenario"
+    },
+    {
+      "id": "customizer-targets.artwork-feelings",
+      "route": "/",
+      "description": "Real Advanced editor target artwork-feelings; all applicable values match selected recipe and preview state",
+      "implementation": "scenario"
+    },
+    {
+      "id": "customizer-targets.artwork-needs",
+      "route": "/",
+      "description": "Real Advanced editor target artwork-needs; all applicable values match selected recipe and preview state",
+      "implementation": "scenario"
+    },
+    {
+      "id": "customizer-pages.pageHome",
+      "route": "/",
+      "description": "Actual Advanced page target pageHome displays saved material and housing",
+      "implementation": "scenario"
+    },
+    {
+      "id": "customizer-pages.pageObservations",
+      "route": "/",
+      "description": "Actual Advanced page target pageObservations displays saved material and housing",
+      "implementation": "scenario"
+    },
+    {
+      "id": "customizer-pages.pageCheckIn",
+      "route": "/",
+      "description": "Actual Advanced page target pageCheckIn displays saved material and housing",
+      "implementation": "scenario"
+    },
+    {
+      "id": "customizer-pages.pageFeelings",
+      "route": "/",
+      "description": "Actual Advanced page target pageFeelings displays saved material and housing",
+      "implementation": "scenario"
+    },
+    {
+      "id": "customizer-pages.pageFeelingDetail",
+      "route": "/",
+      "description": "Actual Advanced page target pageFeelingDetail displays saved material and housing",
+      "implementation": "scenario"
+    },
+    {
+      "id": "customizer-pages.pageBodyCues",
+      "route": "/",
+      "description": "Actual Advanced page target pageBodyCues displays saved material and housing",
+      "implementation": "scenario"
+    },
+    {
+      "id": "customizer-pages.pageEmotionsWheel",
+      "route": "/",
+      "description": "Actual Advanced page target pageEmotionsWheel displays saved material and housing",
+      "implementation": "scenario"
+    },
+    {
+      "id": "customizer-pages.pageNeeds",
+      "route": "/",
+      "description": "Actual Advanced page target pageNeeds displays saved material and housing",
+      "implementation": "scenario"
+    },
+    {
+      "id": "customizer-pages.pageNeedDetail",
+      "route": "/",
+      "description": "Actual Advanced page target pageNeedDetail displays saved material and housing",
+      "implementation": "scenario"
+    },
+    {
+      "id": "customizer-pages.pageFauxFeelings",
+      "route": "/",
+      "description": "Actual Advanced page target pageFauxFeelings displays saved material and housing",
+      "implementation": "scenario"
+    },
+    {
+      "id": "customizer-pages.pageFauxFeelingDetail",
+      "route": "/",
+      "description": "Actual Advanced page target pageFauxFeelingDetail displays saved material and housing",
+      "implementation": "scenario"
+    },
+    {
+      "id": "customizer-pages.pageInventory",
+      "route": "/",
+      "description": "Actual Advanced page target pageInventory displays saved material and housing",
+      "implementation": "scenario"
+    },
+    {
+      "id": "customizer-pages.pageHistory",
+      "route": "/",
+      "description": "Actual Advanced page target pageHistory displays saved material and housing",
+      "implementation": "scenario"
+    },
+    {
+      "id": "customizer-pages.pageFeed",
+      "route": "/",
+      "description": "Actual Advanced page target pageFeed displays saved material and housing",
+      "implementation": "scenario"
+    },
+    {
+      "id": "customizer-pages.pageDesignLab",
+      "route": "/",
+      "description": "Actual Advanced page target pageDesignLab displays saved material and housing",
+      "implementation": "scenario"
+    },
+    {
+      "id": "customizer-pages.pageNotFound",
+      "route": "/",
+      "description": "Actual Advanced page target pageNotFound displays saved material and housing",
+      "implementation": "scenario"
+    },
+    {
+      "id": "customizer-presets.name-conflict",
+      "route": "/",
+      "description": "Actual preset save/name conflict/restore workflow name-conflict",
+      "implementation": "scenario"
+    },
+    {
+      "id": "customizer-presets.saved",
+      "route": "/",
+      "description": "Actual preset save/name conflict/restore workflow saved",
+      "implementation": "scenario"
+    },
+    {
+      "id": "customizer-presets.reloaded",
+      "route": "/",
+      "description": "Actual preset save/name conflict/restore workflow reloaded",
+      "implementation": "scenario"
     }
   ]
 }

@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs';
 import type { Locator,Page } from '@playwright/test';
 import { test,expect,revealWordControl,routeReviewedSharedStrategies } from '../e2e/fixtures';
-import { pageMaterials } from '../../src/features/customizer/pageAppearance';
+import { pageMaterials,pageKeys,pageAppearance,housingKey } from '../../src/features/customizer/pageAppearance';
+import { controlGroups,letteringTargets,shortcutTargets,appearanceChoices,appearanceRanges,appearanceColors,isRange,isColor,type AppearanceKey,type AppearanceOptions } from '../../src/features/customizer/appearanceOptions';
+import { themePresets } from '../../src/features/customizer/themePresets';
 
 const manifest=JSON.parse(readFileSync('docs/canonical-ui-state-matrix.json','utf8')) as {
  presets:string[];viewports:{width:number;height:number}[];states:{id:string;route:string;description:string;implementation:'scenario'|'pending';appliesToWidths?:number[]}[]
@@ -14,6 +16,9 @@ const pending=manifest.states.filter(s=>s.implementation==='pending');
 // regression from suppressing all unrelated scenario evidence in the matrix.
 const groups=[
  {id:'customizer',prefixes:['customizer.']},
+ {id:'customizer-targets',prefixes:['customizer-targets.']},
+ {id:'customizer-pages',prefixes:['customizer-pages.']},
+ {id:'customizer-presets',prefixes:['customizer-presets.']},
  {id:'menu',prefixes:['menu.']},
  {id:'observations',prefixes:['observations.']},
  {id:'wheel',prefixes:['wheel.']},
@@ -40,7 +45,7 @@ async function visit(page:Page,route:string){
  await expect(page.getByText('Loading page…',{exact:true})).toBeHidden();
  await page.evaluate(async()=>{await document.fonts.ready;});
 }
-for(const preset of selected)for(const viewport of manifest.viewports)for(const group of groups)test('explicit state inventory / '+preset+' / '+viewport.width+' / '+group.id,async({page},info)=>{
+for(const preset of selected)for(const viewport of manifest.viewports)for(const group of groups)test('explicit state inventory / '+preset+' / '+viewport.width+' / '+group.id,async({page,browserName},info)=>{
  test.setTimeout(240000);
  page.setDefaultTimeout(20000);
  const groupStates=expected.filter(s=>group.prefixes.some(prefix=>s.id.startsWith(prefix)));
@@ -76,6 +81,122 @@ for(const preset of selected)for(const viewport of manifest.viewports)for(const 
      await capture('customizer.context',panel.getByRole('region',{name:'This page'}));
      await panel.getByText('Advanced',{exact:true}).click();
      await capture('customizer.advanced',panel.getByRole('group',{name:'Edit appearance',exact:true}));
+   }
+   if(group.id.startsWith('customizer-')){
+     const recipe=themePresets.find(candidate=>candidate.name===preset);
+     if(!recipe)throw Error('Unknown built-in recipe '+preset);
+     await panel.getByText('Advanced',{exact:true}).click();
+     const targetPicker=panel.getByRole('group',{name:'Edit appearance',exact:true});
+     const choose=async(name:string)=>{
+       await targetPicker.getByRole('radio',{name,exact:true}).check();
+       await expect(targetPicker.getByRole('radio',{name,exact:true})).toBeChecked();
+     };
+     // Verify actual rendered controls against the serialized recipe, rather
+     // than treating the presence of a heading or group as editor coverage.
+     const verifyControl=async(key:AppearanceKey,scope:Locator=panel):Promise<Locator>=>{
+       const value=recipe.options[key];
+       if(isRange(key)){
+         const slider=scope.getByRole('slider',{name:appearanceRanges[key][0],exact:true});
+         if(key==='depth'&&recipe.options.surfaces!=='panels'){await expect(slider).toHaveCount(0);return targetPicker;}
+         await expect(slider).toBeVisible();await expect(slider).toHaveValue(String(value));return slider;
+       }
+       if(isColor(key)){
+         const label=appearanceColors[key][0];
+         const select=scope.getByLabel(label+' source',{exact:true});
+         await expect(select).toBeVisible();
+         await expect(select).toHaveValue(String(value).startsWith('#')?'custom':String(value));
+         if(String(value).startsWith('#'))await expect(scope.getByLabel(label+' hex',{exact:true})).toHaveValue(String(value));
+         return select;
+       }
+       const [label,choices]=appearanceChoices[key];
+       if(Object.keys(choices).length<4){
+         const choice=scope.getByRole('group',{name:label,exact:true});
+         await expect(choice).toBeVisible();
+         await expect(choice.locator('input:checked')).toHaveValue(String(value));
+         return choice;
+       }
+       const select=scope.getByRole('combobox',{name:label,exact:true});
+       await expect(select).toBeVisible();await expect(select).toHaveValue(String(value));return select;
+     };
+     const verifyControls=async(keys:readonly AppearanceKey[])=>{
+       let target=targetPicker;
+       for(const key of keys)target=await verifyControl(key);
+       return target;
+     };
+     if(group.id==='customizer-targets'){
+       for(const section of ['Board','Paper','Materials','Layout','Windows'] as const){
+         await choose(section);
+         const target=await verifyControls(controlGroups[section]);
+         if(section==='Board'){
+           const preview=panel.getByRole('img',{name:'Board finish preview',exact:true});
+           await expect(preview).toHaveAttribute('data-ui-owner','MagnetBoardSample');
+           await capture('customizer-targets.board-preview',preview);
+         }
+         if(section==='Materials'){
+           const preview=panel.getByRole('group',{name:'Shared material preview',exact:true});
+           if(recipe.options.surfaces==='panels'){
+             await expect(preview).toHaveCount(0);
+             await expect(panel.getByText('Shared page materials are available in Layout. Home instrument settings remain editable here.',{exact:true})).toBeVisible();
+           }else{
+             await expect(preview).toHaveAttribute('data-ui-owner','MagnetBoardSample');
+             await expect(preview.locator('[data-material-role="readout"]')).toBeVisible();
+           }
+         }
+         await capture('customizer-targets.'+section.toLowerCase(),target);
+       }
+       await choose('Doorways');
+       for(const [target,keys] of Object.entries(shortcutTargets)){
+         await panel.getByRole('group',{name:'Edit shortcut',exact:true}).getByRole('radio',{name:target,exact:true}).check();
+         await capture('customizer-targets.doorways-'+target.toLowerCase(),await verifyControls(keys));
+       }
+       await choose('Lettering');
+       for(const [target,keys] of Object.entries(letteringTargets)){
+         await panel.getByRole('group',{name:'Lettering for',exact:true}).getByRole('radio',{name:target,exact:true}).check();
+         await capture('customizer-targets.lettering-'+target.toLowerCase(),await verifyControls(keys));
+       }
+       await choose('Magnets');
+       await verifyControls(['shape','stock','saturation','backing']);
+       const art=panel.getByRole('group',{name:'Artwork for',exact:true});
+       for(const target of ['Feelings','Needs']){
+         await art.getByRole('radio',{name:target,exact:true}).check();
+         await capture('customizer-targets.artwork-'+target.toLowerCase(),await verifyControls(target==='Feelings'?['artwork','feelingInk']:['needInk']));
+       }
+     }
+     if(group.id==='customizer-pages'){
+       await choose('Pages');
+       const pages=panel.getByRole('region',{name:'All page materials'});
+       const selector=pages.getByLabel('Page to customize',{exact:true});
+       for(const key of pageKeys){
+         await selector.selectOption(key);
+         await expect(pages.getByLabel(pageAppearance[key].label+' material',{exact:true})).toHaveValue(recipe.options[key]);
+         await capture('customizer-pages.'+key,await verifyControl(housingKey(key),pages));
+       }
+     }
+     if(group.id==='customizer-presets'){
+       await choose('Board');
+       const tint=panel.getByRole('slider',{name:'Board tint',exact:true});
+       const customTint=recipe.options.tint===13.5?14.5:13.5;
+       await tint.fill(String(customTint));await expect(tint).toHaveValue(String(customTint));
+       const name=panel.getByRole('textbox',{name:'Preset name',exact:true});
+       const save=panel.getByRole('button',{name:'Save preset',exact:true});
+       await expect(save).toBeDisabled();
+       await name.fill(preset);await save.click();
+       await capture('customizer-presets.name-conflict',panel.getByText('Choose a name other than a built-in preset.',{exact:true}));
+       const savedName='Synthetic audit recipe';
+       await name.fill(savedName);await save.click();
+       await capture('customizer-presets.saved',panel.getByText('Saved “'+savedName+'”.',{exact:true}));
+       await expect(panel.getByLabel('Preset',{exact:true})).toHaveValue(savedName);
+       await panel.getByLabel('Preset',{exact:true}).selectOption(preset);
+       await panel.getByLabel('Preset',{exact:true}).selectOption(savedName);
+       await expect(tint).toHaveValue(String(customTint));
+       await panel.getByRole('button',{name:'Close customizer'}).click();
+       await visit(page,'/');
+       await nav.getByRole('button',{name:'Customizer',exact:true}).click();
+       await expect(panel.getByLabel('Preset',{exact:true})).toHaveValue(savedName);
+       await panel.getByText('Advanced',{exact:true}).click();
+       await expect(tint).toHaveValue(String(customTint));
+       await capture('customizer-presets.reloaded',tint);
+     }
    }
    await panel.getByRole('button',{name:'Close customizer'}).click();
    if(group.id==='menu'){
@@ -400,6 +521,6 @@ for(const preset of selected)for(const viewport of manifest.viewports)for(const 
    }
    expect([...reached].sort()).toEqual(groupExpected.map(s=>s.id).sort());
  }finally{
-   await info.attach('state-coverage',{body:JSON.stringify({preset,viewport,workflow:group.id,notApplicable,expected:groupExpected.map(s=>s.id),reached:[...reached],missing:groupExpected.filter(s=>!reached.has(s.id)).map(s=>s.id),unimplemented:pending.map(s=>s.id)},null,2),contentType:'application/json'});
+   await info.attach('state-coverage',{body:JSON.stringify({preset,viewport,browserName,workflow:group.id,notApplicable,expected:groupExpected.map(s=>s.id),reached:[...reached],missing:groupExpected.filter(s=>!reached.has(s.id)).map(s=>s.id),unimplemented:pending.map(s=>s.id)},null,2),contentType:'application/json'});
  }
 });
