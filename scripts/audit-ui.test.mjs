@@ -86,3 +86,26 @@ it('scans non-JSX TypeScript for runtime paint writes',()=>{
  const nodes=scanJsx('src/features/theme.ts','root.style.setProperty("--action","red"); root.style.color="red";',registry);
  expect(nodes.map(n=>n.classification)).toEqual(['imperative-paint-review','imperative-paint-review']);
 });
+
+it('flags raw HTML even inside a registered renderer',()=>{
+ const source='const X=()=> <div dangerouslySetInnerHTML={{__html:markup}}/>';
+ for(const path of ['src/features/Page.tsx','src/ui/primitives.tsx']){
+   const [node]=scanJsx(path,source,registry);
+   expect(node.additionalFindings).toContain('imperative-dom-review');
+   expect(node.rawHtml).toContain('markup');
+ }
+});
+
+it('detects CSSOM, class list, compound assignments and dynamic presentation attributes',()=>{
+ const source='node.classList.toggle("override"); sheet.insertRule(".x{color:red}"); sheet.replaceSync(".x{color:red}"); node.style.cssText += ";color:red"; document.adoptedStyleSheets = [sheet]; node.setAttribute(name, value); node.setAttributeNS(null,"stroke-width","3"); node.toggleAttribute("data-ui-owner"); node.setAttribute("aria-label","name"); node.setAttribute("title","hint"); node.setAttribute("data-note","example");';
+ const nodes=scanJsx('src/features/Page.tsx',source,registry);
+ expect(nodes.map(n=>n.tag)).toEqual(['node.classList.toggle','sheet.insertRule','sheet.replaceSync','node.style.cssText','document.adoptedStyleSheets','node.setAttribute','node.setAttributeNS','node.toggleAttribute']);
+ expect(nodes.every(n=>n.classification==='imperative-paint-review')).toBe(true);
+});
+
+it('records additional DOM creation and replacement paths',()=>{
+ const source='node.insertAdjacentElement("beforeend",child); node.replaceChild(child,old); node.insertBefore(child,old); node.cloneNode(true); range.createContextualFragment(markup); parser.parseFromString(markup,"text/html");';
+ const nodes=scanJsx('src/features/Page.tsx',source,registry);
+ expect(nodes).toHaveLength(6);
+ expect(nodes.every(n=>n.classification==='imperative-dom-review')).toBe(true);
+});
