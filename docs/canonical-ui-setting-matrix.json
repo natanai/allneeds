@@ -1755,6 +1755,23 @@
           "selector": "main[data-ui-owner=\"PageShell\"]",
           "property": "background-color",
           "token": "--surface-raised"
+        },
+        {
+          "route": "/needs/understanding",
+          "owner": "Surface",
+          "role": "paper",
+          "selector": "section[aria-labelledby=\"need-function-lenses-heading\"] article[data-ui-owner=\"Surface\"][data-ui-role=\"paper\"]",
+          "property": "background-color",
+          "token": "--surface-raised"
+        },
+        {
+          "route": "/observations",
+          "owner": "Surface",
+          "role": "paper",
+          "selector": "aside[aria-label=\"Observation text notes\"][data-ui-owner=\"Surface\"][data-ui-role=\"paper\"]",
+          "property": "background-color",
+          "token": "--surface-raised",
+          "observationNotes": true
         }
       ],
       "properties": [
@@ -1818,6 +1835,23 @@
           "selector": "main[data-ui-owner=\"PageShell\"]",
           "property": "background-image",
           "token": "--paper-grain"
+        },
+        {
+          "route": "/needs/understanding",
+          "owner": "Surface",
+          "role": "paper",
+          "selector": "section[aria-labelledby=\"need-function-lenses-heading\"] article[data-ui-owner=\"Surface\"][data-ui-role=\"paper\"]",
+          "property": "background-image",
+          "token": "--paper-grain"
+        },
+        {
+          "route": "/observations",
+          "owner": "Surface",
+          "role": "paper",
+          "selector": "aside[aria-label=\"Observation text notes\"][data-ui-owner=\"Surface\"][data-ui-role=\"paper\"]",
+          "property": "background-image",
+          "token": "--paper-grain",
+          "observationNotes": true
         }
       ],
       "properties": [
@@ -1880,6 +1914,23 @@
           "selector": "main[data-ui-owner=\"PageShell\"]",
           "property": "box-shadow",
           "token": "--material-sheet-shadow"
+        },
+        {
+          "route": "/needs/understanding",
+          "owner": "Surface",
+          "role": "paper",
+          "selector": "section[aria-labelledby=\"need-function-lenses-heading\"] article[data-ui-owner=\"Surface\"][data-ui-role=\"paper\"]",
+          "property": "box-shadow",
+          "token": "--material-sheet-shadow"
+        },
+        {
+          "route": "/observations",
+          "owner": "Surface",
+          "role": "paper",
+          "selector": "aside[aria-label=\"Observation text notes\"][data-ui-owner=\"Surface\"][data-ui-role=\"paper\"]",
+          "property": "box-shadow",
+          "token": "--material-sheet-shadow",
+          "observationNotes": true
         }
       ],
       "properties": [
@@ -4707,6 +4758,23 @@
           "selector": "main [data-ui-owner=\"DeviceCaption\"]",
           "property": "box-shadow",
           "token": "--material-word-shadow"
+        },
+        {
+          "route": "/needs/understanding",
+          "owner": "Surface",
+          "role": "paper",
+          "selector": "section[aria-labelledby=\"need-function-lenses-heading\"] article[data-ui-owner=\"Surface\"][data-ui-role=\"paper\"]",
+          "property": "box-shadow",
+          "token": "--material-sheet-shadow"
+        },
+        {
+          "route": "/observations",
+          "owner": "Surface",
+          "role": "paper",
+          "selector": "aside[aria-label=\"Observation text notes\"][data-ui-owner=\"Surface\"][data-ui-role=\"paper\"]",
+          "property": "box-shadow",
+          "token": "--material-sheet-shadow",
+          "observationNotes": true
         }
       ],
       "properties": [
@@ -4777,6 +4845,23 @@
           "selector": "main [data-ui-owner=\"DeviceCaption\"]",
           "property": "box-shadow",
           "token": "--material-word-shadow"
+        },
+        {
+          "route": "/needs/understanding",
+          "owner": "Surface",
+          "role": "paper",
+          "selector": "section[aria-labelledby=\"need-function-lenses-heading\"] article[data-ui-owner=\"Surface\"][data-ui-role=\"paper\"]",
+          "property": "box-shadow",
+          "token": "--material-sheet-shadow"
+        },
+        {
+          "route": "/observations",
+          "owner": "Surface",
+          "role": "paper",
+          "selector": "aside[aria-label=\"Observation text notes\"][data-ui-owner=\"Surface\"][data-ui-role=\"paper\"]",
+          "property": "box-shadow",
+          "token": "--material-sheet-shadow",
+          "observationNotes": true
         }
       ],
       "properties": [
