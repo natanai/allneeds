@@ -292,6 +292,20 @@ for(const preset of selected)for(const viewport of manifest.viewports)for(const 
    await mixed.click();
    await expect(mixed).toHaveAttribute('aria-pressed','true');
    await capture('checkin.overall-mixed',mixed);
+   const power=overall.getByRole('group',{name:'Ability to influence what happens',exact:true});
+   await expect(power).toHaveAttribute('data-ui-owner','PointScale');
+   const point=power.getByRole('radio',{name:'Ability to influence what happens: position 3 of 5',exact:true});
+   await point.check();
+   await expect(point).toBeChecked();
+   await expect(power.getByText('Selected: 3 of 5',{exact:true})).toBeVisible();
+   await capture('checkin.discrete-point-rated',power);
+   await power.getByLabel('About Ability to influence what happens',{exact:true}).click();
+   const detail=power.getByText('This asks whether you feel able to influence or respond to what is happening. It is not asking whether you should be in control.',{exact:true});
+   await capture('checkin.discrete-point-help',detail);
+   await power.getByRole('button',{name:'Not sure',exact:true}).click();
+   await expect(point).not.toBeChecked();
+   await expect(power.getByText('No rating selected',{exact:true})).toBeVisible();
+   await capture('checkin.discrete-point-cleared',power);
    await overall.getByRole('button',{name:'Done',exact:true}).click();
    await page.getByRole('button',{name:'Continue to words',exact:true}).click();
    await stage(3);
@@ -313,6 +327,7 @@ for(const preset of selected)for(const viewport of manifest.viewports)for(const 
    await options.click();
    const word=page.getByRole('dialog',{name:'Calm',exact:true});
    await capture('checkin.word-options',word);
+   await expect(word.locator('[data-ui-owner="WordLabel"]').first()).toBeVisible();
    await word.getByRole('button',{name:'Close Calm'}).click();
    await page.getByRole('button',{name:'Continue',exact:true}).click();
    await stage(4);
@@ -454,7 +469,13 @@ for(const preset of selected)for(const viewport of manifest.viewports)for(const 
    await popover.getByRole('button',{name:'Open Synthetic strategy in Strategies'}).click();
    const card=page.locator('#inventory-strategy-audit-freedom');
    await capture('inventory.strategy',card);
+   const status=card.locator('[data-ui-owner="VisibilityMark"][data-visibility="private"]');
+   await expect(status).toHaveText('Private');
+   await capture('inventory.visibility-mark',status);
    await card.getByLabel('More actions for Synthetic strategy').click();
+   const menuFace=card.locator('details[open] [data-material-role="paper"]');
+   await expect(menuFace).toBeVisible();
+   await capture('inventory.strategy-menu',menuFace);
    await card.getByRole('button',{name:'Edit',exact:true}).click();
    await capture('inventory.edit',card.getByLabel('Strategy name'));
 
@@ -465,6 +486,15 @@ for(const preset of selected)for(const viewport of manifest.viewports)for(const 
    await routeReviewedSharedStrategies(page);
    await page.getByRole('button',{name:'Refresh shared strategies',exact:true}).click();
    await capture('feed.populated-signed-out',page.getByText('Read a character driven novel',{exact:true}));
+   const card=page.getByRole('feed',{name:'Shared strategies',exact:true}).locator('[data-strategy-card]').filter({has:page.getByRole('heading',{name:'Read a character driven novel',exact:true})});
+   const visibility=card.getByRole('img',{name:'Public strategy',exact:true});
+   await expect(visibility).toHaveAttribute('data-ui-owner','VisibilityMark');
+   await expect(visibility.locator('[data-ui-owner="LineIcon"][data-glyph="public"]')).toBeVisible();
+   await capture('feed.visibility-mark',visibility);
+   await card.getByLabel('Needs supported by Read a character driven novel',{exact:true}).click();
+   const needsFace=card.locator('details[open] [data-material-role="paper"]');
+   await expect(needsFace.getByText('connection',{exact:false})).toBeVisible();
+   await capture('feed.needs-disclosure',needsFace);
    }
    if(group.id==='bodycues'){
      await visit(page,'/feelings/body-cues');

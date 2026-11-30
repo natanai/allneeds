@@ -812,6 +812,48 @@
       "route": "/",
       "description": "Actual preset save/name conflict/restore workflow reloaded",
       "implementation": "scenario"
+    },
+    {
+      "id": "checkin.discrete-point-rated",
+      "route": "/alexithymia-support",
+      "description": "Native discrete scale rating and shared readout",
+      "implementation": "scenario"
+    },
+    {
+      "id": "checkin.discrete-point-help",
+      "route": "/alexithymia-support",
+      "description": "Opened native point scale explanation",
+      "implementation": "scenario"
+    },
+    {
+      "id": "checkin.discrete-point-cleared",
+      "route": "/alexithymia-support",
+      "description": "Explicit no-answer clears native radio choice",
+      "implementation": "scenario"
+    },
+    {
+      "id": "inventory.visibility-mark",
+      "route": "/inventory",
+      "description": "Shared passive private visibility label",
+      "implementation": "scenario"
+    },
+    {
+      "id": "inventory.strategy-menu",
+      "route": "/inventory",
+      "description": "Shared paper strategy popover",
+      "implementation": "scenario"
+    },
+    {
+      "id": "feed.visibility-mark",
+      "route": "/feed",
+      "description": "Shared passive public visibility glyph",
+      "implementation": "scenario"
+    },
+    {
+      "id": "feed.needs-disclosure",
+      "route": "/feed",
+      "description": "Shared paper Need disclosure",
+      "implementation": "scenario"
     }
   ]
 }

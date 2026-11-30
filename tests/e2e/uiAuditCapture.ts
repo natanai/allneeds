@@ -5,6 +5,17 @@ import { readFileSync } from 'node:fs';
 const registeredOwners=Object.keys((JSON.parse(readFileSync('src/ui/roles.json','utf8')) as {sharedOwners:Record<string,string>}).sharedOwners);
 
 type Entry = Record<string, unknown>;
+export function classifyRenderedOwner(row:Entry){
+  const source=typeof row.source==='string'?row.source.replace(/:\d+:\d+$/,''):null;
+  const shared=source!==null&&registeredOwners.includes(source);
+  return row.owner
+    ? !source||!row.renderer||!row.traceKind?'untraced-marker'
+      : !shared?'marker-on-unregistered-source'
+      : row.renderer!==row.owner?'marker-renderer-mismatch'
+      : row.traceKind==='marked-dynamic-jsx'?'dynamic-marker-review':'traced-owner'
+    : shared?'shared-internal':source?'feature-source':'untraced-element';
+}
+
 type OccurrenceInventory={ownershipSummary?:Record<string,number>;schemaVersion:number;paintProperties:string[];styles:string[][];occurrences:Entry[];elementCount:number;visibleCount:number;pseudoCount:number;pseudoReadFailures:number};
 type Snapshot = { occurrenceInventory?:OccurrenceInventory; scenario: string; route: string; preset: string; arrangement: string; pageMaterial:string; workflowStage:string; viewport: string; elements: Entry[] };
 
@@ -21,14 +32,7 @@ export async function attachUiAudit(page: Page, info: TestInfo) {
     if(snap.occurrenceInventory){
       const summary:Record<string,number>={};
       for(const row of snap.occurrenceInventory.occurrences){
-        const source=typeof row.source==='string'?row.source.replace(/:\d+:\d+$/,''):null;
-        const shared=source!==null&&registeredOwners.includes(source);
-        const status=row.owner
-          ? !source||!row.renderer||!row.traceKind?'untraced-marker'
-            : !shared?'marker-on-unregistered-source'
-            : row.renderer!==row.owner?'marker-renderer-mismatch'
-            : row.traceKind==='marked-dynamic-jsx'?'dynamic-marker-review':'traced-owner'
-          : shared?'shared-internal':source?'feature-source':'untraced-element';
+        const status=classifyRenderedOwner(row);
         row.ownershipStatus=status;
         summary[status]=(summary[status]??0)+1;
       }

@@ -51,6 +51,9 @@ it('resolves aliases and reexports to the implementation, not to the public barr
    const nodes=scanJsx(paths[3],sources[3],reg,new Set(),{source:program.getSourceFile(paths[3]),resolveOwner:createOwnerResolver(program,reg)});
    expect(nodes.find(n=>n.tag==='A').owner).toBe(owner);
    expect(nodes.find(n=>n.tag==='B').classification).toBe('expand-component');
+   const detailed=scanJsx(paths[3],sources[3],reg,new Set(),{source:program.getSourceFile(paths[3]),resolveOwner:createOwnerResolver(program,reg,{details:true})});
+   expect(detailed.find(n=>n.tag==='A').ownerExport).toBe('Action');
+   expect(detailed.find(n=>n.tag==='B').ownerExport).toBeNull();
  }finally{rmSync(dir,{recursive:true,force:true});}
 });
 

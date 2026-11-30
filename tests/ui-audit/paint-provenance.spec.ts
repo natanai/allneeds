@@ -1,6 +1,7 @@
 import { test, expect } from '../e2e/fixtures';
 import { probePaint, assertNoUnauthorizedPaint } from './paintProvenance';
 import { captureMatchedPaint } from './matchedPaint';
+import { classifyRenderedOwner } from '../e2e/uiAuditCapture';
 
 test('counterfactual provenance detects actual local overrides and restores paint',async({page})=>{
  test.setTimeout(120000);
@@ -264,4 +265,14 @@ test('real dynamic surfaces and router magnets carry producing-function provenan
    if(!flush)throw Error('Missing audit fixture');
    await flush('real-renderer-trace');
  });
+});
+
+test('ownership labels cannot certify the wrong renderer or untraced dynamic marker',()=>{
+ const actual={owner:'Action',source:'src/ui/primitives.tsx:10:1',renderer:'Action',traceKind:'native-jsx'};
+ expect(classifyRenderedOwner(actual)).toBe('traced-owner');
+ expect(classifyRenderedOwner({...actual,source:'src/features/example/Page.tsx:3:1'})).toBe('marker-on-unregistered-source');
+ expect(classifyRenderedOwner({...actual,renderer:'Field'})).toBe('marker-renderer-mismatch');
+ expect(classifyRenderedOwner({...actual,source:null})).toBe('untraced-marker');
+ expect(classifyRenderedOwner({...actual,traceKind:'marked-dynamic-jsx'})).toBe('dynamic-marker-review');
+ expect(classifyRenderedOwner({...actual,owner:null})).toBe('shared-internal');
 });

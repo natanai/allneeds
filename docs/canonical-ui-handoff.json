@@ -475,7 +475,7 @@
         "Capture all routes, detail templates/records and missing paths; menus, dialogs, all five Check-in stages and sheets, resumed drafts, Journal editing/reading/history, inventory and strategy management, observation and wheel interactions, selected/disabled/hover/focus/empty/error/loading states.",
         "Report uncovered reachable states, never equate a mounted route with all state coverage."
       ],
-      "gap": "81 IDs verified in 224 Chromium workflows at 5749ac8. Now 116 IDs implemented including 35 actual Advanced editor target/page/preset scenarios, independent groups and both engines configured. New full state matrix pending; 15 broad families remain until verified."
+      "gap": "81 scenarios verified at 5749ac8; 123 now implemented including Advanced editor, point ratings, sharing marks and menus. Chromium/WebKit matrix at 95c8921 running, new 7 cases require rerun. Broader families remain."
     },
     {
       "id": "P05",
@@ -999,6 +999,13 @@
       "baseCommit": "95c89216f2d2819873b21043f82c596812343a76",
       "summary": "Check-in shape/candidate sheet migration: shared PointScale owns optional discrete radio rating rail, legend/help/readout and Not sure, retaining five positions and accessible labels. Shared printed sections, WordLabel, Readout, Notice and paper Disclosure replace feature-local shape group, badge, score, faux note and match detail paint. Checked/focused point visual cues now independent. Existing clinical wording and workflow retained. New source and regression CI pending.",
       "nextTask": "T04"
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "implementation",
+      "baseCommit": "c459856249e4212e46d8a99c374edef932f38abb",
+      "summary": "Added seven explicit state scenarios for shared PointScale rating/help/no-answer, strategy status and disclosure faces. Runtime owner classifier now pure and adversarial tests reject forged feature marker, wrong producing function and unresolved dynamic marker; static alias test verifies exact resolved export. 123 concrete IDs now implemented; prior 116-ID two-engine matrix already running, latest tests require validation.",
+      "nextTask": "T03"
     }
   ],
   "stateManifest": "docs/canonical-ui-state-matrix.json"
