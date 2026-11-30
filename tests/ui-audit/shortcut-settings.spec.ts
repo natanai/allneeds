@@ -1,6 +1,7 @@
 import {readFileSync} from 'node:fs';
 import type {Locator,Page} from '@playwright/test';
-import {expect,test,openCheckInClues} from '../e2e/fixtures';
+import {expect,test,openCheckInClues,expectAppearanceCommit} from '../e2e/fixtures';
+import type { AppearanceKey } from '../../src/features/customizer/appearanceOptions';
 type Target={route:string;state:'home'|'preview'|'checkin';owner:string;role:string;selector:string;property:string;token:string;count:number};
 type Contract={id:string;presets:string[];widths:number[];variants:string[];derivedChannels:string[];targets:Target[];directPigment:boolean;editor:{key:string;group:string;subgroup:string|null;label:string}};
 type Arrangement='modular'|'preserved';
@@ -177,7 +178,7 @@ for(const width of composition.widths.filter(w=>!process.env.ALLNEEDS_UI_AUDIT_W
  * home and active Check-in. Ratios use the actual parent housing width
  * or height rather than guessing pixel dimensions from a CSS token. */
 type GeometryTarget={state:'home'|'preview'|'checkin';route:string;owner:string;role:string;selector:string;count:number};
-type GeometryContract={id:string;variants:number[];widths:number[];targets:GeometryTarget[];metric:'width'|'ratioHeight'|'relativeWidth'|'relativeHeight'|'radius'|'padding'|'font';editor:{key:string;group:string;subgroup:string;label:string}};
+type GeometryContract={id:string;variants:number[];widths:number[];derivedChannels:string[];targets:GeometryTarget[];metric:'width'|'ratioHeight'|'relativeWidth'|'relativeHeight'|'radius'|'padding'|'font';editor:{key:string;group:string;subgroup:string;label:string}};
 const geometryContracts=allContracts.filter(c=>c.id.startsWith('shortcut-geometry-')) as unknown as GeometryContract[];
 async function measureGeometry(scope:Locator,target:GeometryTarget,metric:GeometryContract['metric']){
  const items=scope.locator(target.selector);
@@ -219,6 +220,7 @@ for(const c of geometryContracts)for(const width of c.widths.filter(w=>!process.
     await panel.getByRole('group',{name:'Edit shortcut',exact:true}).getByRole('radio',{name:c.editor.subgroup,exact:true}).check();
     const range=panel.getByRole('slider',{name:c.editor.label,exact:true});
     await range.fill(String(value));await expect(range).toHaveValue(String(value));
+    await expectAppearanceCommit(page,c.editor.key as AppearanceKey,value,c.derivedChannels);
     const preview=c.targets.find(t=>t.state==='preview')!;
     evidence.push({target:preview,value,readings:await measureGeometry(panel,preview,c.metric)});
     await panel.getByRole('button',{name:'Close customizer'}).click();
@@ -272,6 +274,7 @@ for(const width of [390,1280].filter(w=>!process.env.ALLNEEDS_UI_AUDIT_WIDTH||w=
    await panel.getByRole('radio',{name:'Doorways',exact:true}).check();
    await panel.getByRole('group',{name:'Edit shortcut',exact:true}).getByRole('radio',{name:'Housing',exact:true}).check();
    await panel.getByRole('group',{name:'Home panel',exact:true}).getByRole('radio',{name:label,exact:true}).check();
+   await expectAppearanceCommit(page,'mount',mount,['data-theme-mount']);
    const preview=panel.locator('[data-home-mount-preview]');
    await expect(preview).toBeVisible();
    const previewPaint=await sample(preview);
@@ -345,6 +348,9 @@ for(const c of choices)for(const width of c.widths.filter(w=>!process.env.ALLNEE
    await panel.getByRole('group',{name:'Edit shortcut',exact:true}).getByRole('radio',{name:c.editor.subgroup,exact:true}).check();
    if(c.metric==='silhouette')await panel.getByLabel(c.editor.label,{exact:true}).selectOption({label:value});
    else await panel.getByRole('group',{name:c.editor.label,exact:true}).getByRole('radio',{name:value,exact:true}).check();
+   const saved=c.metric==='silhouette'?({Rectangle:'rect',Capsule:'capsule','Folded corner':'icons'} as Record<string,string>)[value]:value==='Show'?'on':'off';
+   if(!saved)throw Error('Unmapped instrument choice '+value);
+   await expectAppearanceCommit(page,c.editor.key as AppearanceKey,saved,['data-theme-'+c.editor.key]);
    samples.push({state:'preview',value,data:await readChoices(panel,3,c,value)});
    await panel.getByRole('button',{name:'Close customizer'}).click();
    await ready(page,'/');
@@ -377,6 +383,7 @@ for(const c of pressContracts)for(const width of c.widths.filter(w=>!process.env
  for(const value of c.variants){
    await panel.getByRole('radio',{name:'Materials',exact:true}).check();
    const range=panel.getByRole('slider',{name:c.editor.label,exact:true});await range.fill(String(value));await expect(range).toHaveValue(String(value));
+   await expectAppearanceCommit(page,c.editor.key as AppearanceKey,value,[c.metric==='travel'?'--shortcut-travel':'--shortcut-motion']);
    await panel.getByRole('radio',{name:'Doorways',exact:true}).check();
    const preview=panel.getByRole('button',{name:'Preview Observations shortcut press'});
    // In the editor use a normal click after the held press so focus stays

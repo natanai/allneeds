@@ -420,7 +420,8 @@ test('homepage shortcut re-arms on repeated immediate browser Back',async({page}
     await expect(page).toHaveURL(/\/feelings$/);
     await page.goBack();
     await expect(caption).toBeVisible();
-    await expect(caption).toHaveAttribute('data-pressed','false');
+    await expect(device).toHaveAttribute('data-pressed','false');
+    await expect(caption).not.toHaveAttribute('data-pressed','true');
   }
   await caption.click();
   await expect(page).toHaveURL(/\/feelings$/);

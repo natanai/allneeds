@@ -1,4 +1,6 @@
 import { attachUiAudit } from './uiAuditCapture';
+import { themeCssValues, THEME_KEY, type ThemeState } from '../../src/features/customizer/customizerSettings';
+import { appearanceAttributes, type AppearanceKey } from '../../src/features/customizer/appearanceOptions';
 import { expect, test as base, type Locator, type Page } from '@playwright/test';
 
 const reviewedSharedStrategies = [
@@ -88,4 +90,21 @@ export async function openCheckInClues(page:Page) {
   await expect(frame.getByRole('button',{name:/^Body clues/})).toBeVisible();
   await expect(frame.getByRole('button',{name:/^Overall feeling/})).toBeVisible();
   return frame;
+}
+
+/** Do not record a frame belonging to the previous edit. Prove that the
+ * actual persisted setting and its derived live root output agree, then
+ * measure the consumer. This does not write storage or inject styles. */
+export async function expectAppearanceCommit(page:Page,key:AppearanceKey,value:string|number,channels:readonly string[]=[]){
+ await expect.poll(async()=>{
+   const raw=await page.evaluate(key=>localStorage.getItem(key),THEME_KEY);
+   if(!raw)return false;
+   const theme=JSON.parse(raw) as ThemeState;
+   if(theme.options[key]!==value)return false;
+   const css=themeCssValues(theme),attrs=appearanceAttributes(theme.options);
+   return page.locator('html').evaluate((root,expected)=>{
+      const computed=getComputedStyle(root);
+      return expected.every(([name,expectedValue])=>name.startsWith('data-')?root.getAttribute(name)===expectedValue:computed.getPropertyValue(name).trim()===expectedValue.trim());
+   },channels.map(channel=>[channel,channel.startsWith('data-')?attrs[channel]??'':css[channel]??''] as [string,string]));
+ },{timeout:10000,message:'Accepted '+key+'='+value+' must reach persisted state and live material tokens'}).toBe(true);
 }

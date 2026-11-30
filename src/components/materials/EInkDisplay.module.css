@@ -35,7 +35,7 @@
 }
 .screen :global(:is([data-ui-owner='Action'],[data-ui-owner='ActionLink'],[data-ui-owner='Field'],[data-ui-owner='SelectField']):is([data-ui-role='word'],[data-ui-role='key'],[data-ui-role='recess'])) {
   --text:var(--display-text); --secondary:var(--display-secondary);
-  background:var(--display-fill);
+  background-color:var(--display-fill);
   border:var(--material-sheet-edge) solid var(--display-rule); border-radius:var(--radius-xs);
   box-shadow:none;
 }

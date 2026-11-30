@@ -1,6 +1,7 @@
 import {readFileSync} from 'node:fs';
 import type {Locator,Page} from '@playwright/test';
-import {expect,test} from '../e2e/fixtures';
+import {expect,test,expectAppearanceCommit} from '../e2e/fixtures';
+import type { AppearanceKey } from '../../src/features/customizer/appearanceOptions';
 
 type Target={route:string;owner:string;role:string;selector:string;property:string;token:string;pseudo?:string;open?:{button:string}};
 type Contract={id:string;presets:string[];widths:number[];variants:(string|number)[];targets:Target[];editor:{key:string;group:string;subgroup:string|null;label:string;kind:'range'|'choice'|'color'};setup?:{group:string;label:string;choice:string}};
@@ -26,13 +27,14 @@ async function editor(page:Page){
 async function choice(panel:Locator,label:string,value:string){
  await panel.getByRole('group',{name:label,exact:true}).getByRole('radio',{name:value,exact:true}).check();
 }
-async function set(panel:Locator,c:Contract,value:string|number){
+async function set(page:Page,panel:Locator,c:Contract,value:string|number){
  const {group,subgroup,label,kind}=c.editor;
  await panel.getByRole('radio',{name:group,exact:true}).check();
  if(subgroup)await panel.getByRole('group',{name:group==='Magnets'?'Artwork for':'Lettering for',exact:true}).getByRole('radio',{name:subgroup,exact:true}).check();
  if(kind==='range'){
    const range=panel.getByRole('slider',{name:label,exact:true});
    await range.fill(String(value));await expect(range).toHaveValue(String(value));
+   await expectAppearanceCommit(page,c.editor.key as AppearanceKey,value);
  }else if(kind==='choice')await choice(panel,label,String(value));
  else{
    await panel.getByLabel(label+' source',{exact:true}).selectOption('custom');
@@ -104,7 +106,7 @@ for(const c of contracts)for(const preset of c.presets)for(const width of c.widt
  const evidence:{target:Target;value:string|number;actual:unknown;expected:unknown}[]=[];
  try{
    for(const value of c.variants){
-     await set(panel,c,value);
+     await set(page,panel,c,value);
      for(const target of c.targets){
        await ready(page,target.route);
        const paint=await sample(page,target,value);
