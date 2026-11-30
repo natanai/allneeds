@@ -1,4 +1,4 @@
-import { SectionHeading, Action, ActionLink, Field, Surface, WritingField, SearchField, Readout, WordLabel, Notice, MetricReading, PageTurnSurface, FieldCaption } from '../../ui';
+import { SectionHeading, Action, ActionLink, Field, Surface, WritingField, SearchField, Readout, WordLabel, Notice, MetricReading, PageTurnSurface, FieldCaption, LineIcon } from '../../ui';
 import { orderedJournalPages } from './journalPageTurn';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
@@ -134,7 +134,7 @@ export function JournalBook({ entries, initialEntryId, signedIn, onSave, onRemov
               </DisclosureRow>
               <div className={styles.metadata}>
                 <div className={styles.metaRow}><FieldCaption>Feeling</FieldCaption><div className={styles.catalogControl}>
-                  <Action material="command" aria-label="Feeling" aria-expanded={picker} onClick={() => setPicker(!picker)}><span>{draft.feelings?.length ? draft.feelings.map((item) => item.feeling).join(', ') : 'Choose feelings'}</span><i aria-hidden="true" /></Action>
+                  <Action material="command" aria-label="Feeling" aria-expanded={picker} onClick={() => setPicker(!picker)}><span>{draft.feelings?.length ? draft.feelings.map((item) => item.feeling).join(', ') : 'Choose feelings'}</span><LineIcon name={picker?'up':'down'} /></Action>
                   <OverlayShell open={picker} variant="sheet" title="Feelings" onClose={() => setPicker(false)} bodyClassName={styles.pickerSheetBody}>
                     <div className={styles.pickerSheet}>
                     <p className={styles.pickerInstructions}>Move a slider above zero to include a feeling and record its intensity.</p>

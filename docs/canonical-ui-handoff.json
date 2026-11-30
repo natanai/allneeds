@@ -1037,6 +1037,13 @@
       "baseCommit": "557ba27e70a13f72ec807a36cb4286c4c982b2bd",
       "summary": "Verified latest source 576/484 at 8fdba0a; 435 unit/build. Both engines 19/19 setting/transport at fae87e1. State 13/14 jobs green at e8a1e68, 531/532 workflows; Classic desktop WebKit paper swap lost observation. Captured textarea value synchronously before functional updater, both observation and statement; added immediate and intermediate material assertions to isolate any remaining loss. Switch audit now awaits stable actual paint; reduced-motion disables shared track/thumb transitions. New material and state runs requested.",
       "nextTask": "T03"
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "implementation",
+      "baseCommit": "6ae7e9abee2a8584fb884c94e2f9e8b1235e97fc",
+      "summary": "Centralized Menu navigation arrows, Journal feeling picker and NeedCatalogPicker expand/collapse glyphs in named LineIcon up/down/back/forward. Removed local CSS border-arrow shapes and typography. Menu account Settings/username labels use FieldCaption, account section h4 use SectionHeading; product allneeds.app branding untouched. CI pending.",
+      "nextTask": "T04"
     }
   ],
   "stateManifest": "docs/canonical-ui-state-matrix.json"

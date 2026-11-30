@@ -35,9 +35,6 @@
 .accountHeading p,
 .personalCard p,
 .systemCard p,
-.systemCard h4 {
-  margin: 0;
-}
 
 
 
@@ -51,10 +48,6 @@
 
 .back { width: fit-content; }
 
-.back span {
-  font-size: 1.4rem;
-  line-height: 1;
-}
 
 .section,
 .systemSection {
@@ -82,11 +75,6 @@
 }
 
 
-.disclosure {
-  flex: 0 0 auto;
-  font-size: var(--text-lg);
-  color: color-mix(in srgb, var(--secondary) 72%, transparent);
-}
 
 .personalCard,
 .systemCard {
@@ -133,16 +121,12 @@
   gap: var(--space-2);
 }
 
-.systemCard h4 {
-  font-family: var(--font-display);
-  font-size: var(--text-sm);
-}
 
 .systemCard label {
   display: grid;
   gap: var(--space-1);
-  font-size: 0.69rem;
-  font-weight: 720;
+
+
 }
 
 .actionPair {
@@ -210,5 +194,5 @@
 :global([data-theme-menu='desktop']) .view .section { padding: .2rem 0; }
 :global([data-theme-menu='desktop']) .view .rowCopy { gap: .08rem; }
 :global([data-theme-menu='desktop']) .view .rowTitle { font-weight: 400; }
-:global([data-theme-menu='desktop']) .view :global([data-ui-role='command']:is(:hover, :focus-visible, [aria-current='page'])) :is(.rowNote, .disclosure) { color: inherit; }
+:global([data-theme-menu='desktop']) .view :global([data-ui-role='command']:is(:hover, :focus-visible, [aria-current='page'])) .rowNote { color: inherit; }
 

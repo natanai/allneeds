@@ -1,4 +1,4 @@
-import { Action, SearchField, Surface, EmptyState } from '../../ui/primitives';
+import { Action, SearchField, Surface, EmptyState, LineIcon } from '../../ui/primitives';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 
 import { needs } from '../../data/catalog';
@@ -108,7 +108,7 @@ export function NeedCatalogPicker({ labelId, selectedNeeds, onChange, presentati
         <span className={selectedTitles.length ? styles.value : styles.placeholder}>
           {selectedTitles.length ? selectedTitles.join(', ') : 'Choose needs'}
         </span>
-        <span className={styles.chevron} aria-hidden="true" />
+        <LineIcon name={open?'up':'down'} />
       </Action>
 
       {open && presentation === 'popover' ? (

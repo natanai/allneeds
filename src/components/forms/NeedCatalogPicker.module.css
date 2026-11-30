@@ -18,20 +18,7 @@
   color: var(--secondary);
 }
 
-.chevron {
-  width: .55rem;
-  height: .55rem;
-  margin: -.18rem .15rem 0 0;
-  border-right: 1.5px solid currentColor;
-  border-bottom: 1.5px solid currentColor;
-  transform: rotate(45deg);
-  transition: transform var(--motion-fast);
-}
 
-.trigger[aria-expanded='true'] .chevron {
-  margin-top: .18rem;
-  transform: rotate(225deg);
-}
 
 .popover {
   position: absolute;

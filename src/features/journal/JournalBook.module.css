@@ -63,8 +63,6 @@
 .catalogControl { position: relative; min-width: 0; }
 .catalogControl > button { width:100%; display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; text-align:right; }
 .catalogControl > button span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.catalogControl > button i { width: .55rem; height: .55rem; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg) translateY(-.12rem); opacity: .6; }
-.catalogControl > button[aria-expanded='true'] i { transform: rotate(225deg) translate(-.08rem, -.08rem); }
 .pickerSheetBody { overflow: hidden; }
 .pickerSheet {
   height: min(64dvh, 36rem);

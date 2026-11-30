@@ -2,7 +2,7 @@ import { PRODUCT_NAME } from '../../data/productLanguage';
 import { useEffect, useRef, useState } from 'react';
 import type { MouseEvent } from 'react';
 import { useNavigate } from 'react-router';
-import { SectionHeading, Action, ActionLink, ActionAnchor, Field, Notice, Surface, FileField, CloseAction, ModalBackdrop, CommandGroup, Readout, WindowCaption } from '../../ui';
+import { SectionHeading, Action, ActionLink, ActionAnchor, Field, Notice, Surface, FileField, CloseAction, ModalBackdrop, CommandGroup, Readout, WindowCaption, FieldCaption, LineIcon } from '../../ui';
 
 import { useDialogFocus } from '../../app/useDialogFocus';
 import { ALEXITHYMIA_SUPPORT_LABEL } from '../../data/productLanguage';
@@ -331,7 +331,7 @@ export function AppMenu({
                 <SectionHeading as="h3" purpose="group" id="menu-settings">Settings</SectionHeading>
                 <Action material="command" onClick={() => setView('account-data')}>
                   <span className={styles.rowCopy}><span className={styles.rowTitle}>Account &amp; data</span><span className={styles.rowNote}>{session ? 'Signed in · journal auto backup enabled' : 'Signed out · data stored on this device'}</span></span>
-                  <span className={styles.disclosure} aria-hidden="true">›</span>
+                  <LineIcon name="forward" />
                 </Action>
                 <Action material="command" onClick={openCustomizer}>
                   <span className={styles.rowCopy}><span className={styles.rowTitle}>Customize…</span><span className={styles.rowNote}>Appearance and navigation magnets</span></span>
@@ -352,12 +352,12 @@ export function AppMenu({
         ) : (
           <div className={styles.view}>
             <WindowCaption className={`${styles.header} ${styles.subheader}`}>
-              <Action className={styles.back} onClick={() => { setView('root'); setStatus(null); setShareEmailReady(false); }} aria-label="Back to Menu"><span aria-hidden="true">‹</span> Menu</Action>
+              <Action className={styles.back} onClick={() => { setView('root'); setStatus(null); setShareEmailReady(false); }} aria-label="Back to Menu"><LineIcon name="back" /> Menu</Action>
               <CloseAction className={styles.close} onClick={onClose} aria-label="Close menu" />
             </WindowCaption>
 
             <div className={styles.accountHeading}>
-              <p className={styles.eyebrow}>Settings</p>
+              <FieldCaption>Settings</FieldCaption>
               <SectionHeading purpose="dialog">Account &amp; data</SectionHeading>
               <p>Your data is saved on this device. {session ? 'Saved journal entries also back up automatically when online.' : 'Sign in to back it up to your profile.'}</p>
             </div>
@@ -365,15 +365,15 @@ export function AppMenu({
             <section className={styles.systemSection} aria-labelledby="menu-account">
               <SectionHeading as="h3" purpose="group" id="menu-account">Account</SectionHeading>
               <Surface className={styles.systemCard} material="printedSection">
-                <h4>Bluesky</h4>
+                <SectionHeading as="h4">Bluesky</SectionHeading>
                 <p>Sign in to back up or load saved data across browsers and devices.</p>
-                {session ? <p><strong>{session.handle ? `Signed in as @${session.handle.replace(/^@/, '')}` : 'Signed in with Bluesky'}</strong></p> : <label>Bluesky username<Field type="text" value={handle} placeholder="yourname.bsky.social" autoCapitalize="none" autoCorrect="off" spellCheck="false" onChange={(event) => { setHandle(event.target.value); setStatus(null); }} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); void toggleBluesky(); } }} /></label>}
+                {session ? <p><strong>{session.handle ? `Signed in as @${session.handle.replace(/^@/, '')}` : 'Signed in with Bluesky'}</strong></p> : <label><FieldCaption>Bluesky username</FieldCaption><Field type="text" value={handle} placeholder="yourname.bsky.social" autoCapitalize="none" autoCorrect="off" spellCheck="false" onChange={(event) => { setHandle(event.target.value); setStatus(null); }} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); void toggleBluesky(); } }} /></label>}
                 <Action disabled={accountBusy || (!session && !handle.trim())} onClick={() => void toggleBluesky()}>{accountBusy ? (session ? 'Please wait…' : 'Checking username…') : session ? 'Sign out' : 'Sign in'}</Action>
                 <StatusNotice status={status} target="account" />
                 <small>Signing in warns you before replacing local data and offers to merge local entries when needed.</small>
               </Surface>
               <Surface className={styles.systemCard} material="printedSection">
-                <h4>Profile backup</h4>
+                <SectionHeading as="h4">Profile backup</SectionHeading>
                 <p>Back up journal entries, personal strategies, and settings to your account. Saved journal entries back up automatically when you're signed in and online.</p>
                 <div className={styles.actionPair}><Action disabled={!session || accountBusy} onClick={() => void saveProfile()}>Back up profile</Action><Action disabled={!session || accountBusy} onClick={() => void loadProfile()}>Load saved profile</Action></div>
                 <StatusNotice status={status} target="profile" />
@@ -393,7 +393,7 @@ export function AppMenu({
             <section className={styles.systemSection} aria-labelledby="menu-device">
               <SectionHeading as="h3" purpose="group" id="menu-device">This device</SectionHeading>
               <Surface className={styles.systemCard} material="printedSection">
-                <h4>Backup &amp; restore</h4>
+                <SectionHeading as="h4">Backup &amp; restore</SectionHeading>
                 <p>Download a backup file, or restore one to this browser.</p>
                 <div className={styles.actionPair}>
                   <Action intent="primary" onClick={exportAll}>Download backup</Action>
@@ -404,7 +404,7 @@ export function AppMenu({
                 <StatusNotice status={status} target="device" />
               </Surface>
               {recovery ? <Surface className={styles.systemCard} material="printedSection">
-                <h4>Before the last combine</h4>
+                <SectionHeading as="h4">Before the last combine</SectionHeading>
                 <p>Download either original as a backup if you need to recover something.</p>
                 <div className={styles.actionPair}><Action onClick={() => downloadBrowserBackup(recovery.device, 'allneeds-device-before-combining')}>Original device data</Action><Action onClick={() => downloadBrowserBackup(recovery.profile, 'allneeds-saved-profile-before-combining')}>Original profile data</Action></div>
               </Surface> : null}
