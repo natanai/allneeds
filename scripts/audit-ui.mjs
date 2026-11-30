@@ -85,6 +85,8 @@ export function scanJsx(path, content, registry, files = new Set(), analysis) {
         : 'content-or-layout';
       const additionalFindings=[];
       if(!shared.has(path)&&node.attributes.properties.some(ts.isJsxSpreadAttribute))additionalFindings.push('spread-prop-review');
+      // Raw HTML escapes the JSX inventory, including inside a shared owner.
+      if(attrs.dangerouslySetInnerHTML!==undefined)additionalFindings.push('imperative-dom-review');
       // Shared callsites must not bypass the renderer through forwarded style or markers.
       if(!shared.has(path) && classification!=='inline-style-review' && inline) additionalFindings.push('inline-style-review');
       if(!shared.has(path) && classification!=='raw-material-marker' && directMarker) additionalFindings.push('raw-material-marker');
@@ -92,22 +94,29 @@ export function scanJsx(path, content, registry, files = new Set(), analysis) {
       if(!shared.has(path) && Object.keys(attrs).some(k=>/^(?:fill|stroke|color|opacity|fillOpacity|strokeOpacity|strokeWidth|strokeDasharray|fontFamily|fontSize|fontWeight|textDecoration|filter|mask)$/.test(k))) additionalFindings.push('presentation-attribute-review');
       nodes.push({path,...location(source,node.getStart(source)),tag,classification,additionalFindings,owner,ownerExport,imported:imported?.target??null,material:attrs.material??attrs['data-material-role']??null,
         role:attrs.role??null,classes:attrs.className??null,inlineStyle:attrs.style??null,spread:node.attributes.properties.some(ts.isJsxSpreadAttribute),
-        attributes:Object.keys(attrs),interactive,directMarker,visualAttributes:Object.fromEntries(Object.entries(attrs).filter(([name])=>['fill','stroke','color','opacity','width','height','strokeWidth','fillOpacity','strokeOpacity','strokeDasharray','fontFamily','fontSize','fontWeight','textDecoration','filter','mask'].includes(name)))});
+        attributes:Object.keys(attrs),rawHtml:attrs.dangerouslySetInnerHTML??null,interactive,directMarker,visualAttributes:Object.fromEntries(Object.entries(attrs).filter(([name])=>['fill','stroke','color','opacity','width','height','strokeWidth','fillOpacity','strokeOpacity','strokeDasharray','fontFamily','fontSize','fontWeight','textDecoration','filter','mask'].includes(name)))});
     }
     // Imperative DOM paths are part of the UI too, including non-JSX .ts files.
     if (ts.isCallExpression(node)) {
       const name=node.expression.getText(source);
       const imported=imports.get(name);
       const reactElement=/^(?:React\.)?createElement$/.test(name)||(imported?.target==='react'&&imported.name==='createElement');
-      const domElement=/\.(?:createElement|createElementNS|insertAdjacentHTML|appendChild|replaceChildren)$/.test(name)&&!reactElement;
-      const attributeMutation=/\.(?:setAttribute|setAttributeNS|removeAttribute|removeAttributeNS)$/.test(name)&&node.arguments.some(arg=>ts.isStringLiteral(arg)&&/^(?:style|class|fill|stroke|color|opacity|data-(?:material-|ui-))/.test(arg.text));
+      const domElement=/\.(?:createElement|createElementNS|insertAdjacentHTML|insertAdjacentElement|appendChild|replaceChildren|replaceChild|insertBefore|cloneNode|createContextualFragment|parseFromString)$/.test(name)&&!reactElement;
+      // Attribute names may be expressions. A dynamic attribute is an open
+      // review candidate, not presumed nonvisual; literal semantic attributes
+      // still stay outside the paint inventory.
+      const attributeMethod=name.match(/\.(setAttribute|setAttributeNS|removeAttribute|removeAttributeNS|toggleAttribute)$/)?.[1];
+      const attributeName=attributeMethod?node.arguments[attributeMethod.endsWith('NS')?1:0]:undefined;
+      const attributeMutation=!!attributeMethod&&(!attributeName||!ts.isStringLiteralLike(attributeName)||/^(?:style$|class$|fill(?:-|$)|stroke(?:-|$)|color$|opacity$|font-|filter$|mask$|clip-path$|text-decoration$|data-(?:material-|ui-))/.test(attributeName.text));
       const styleMutation=/\.style\.(?:setProperty|removeProperty)$/.test(name);
-      const role=reactElement?'dynamic-element-review':domElement?'imperative-dom-review':attributeMutation||styleMutation?'imperative-paint-review':null;
+      const classMutation=/\.classList\.(?:add|remove|toggle|replace)$/.test(name);
+      const sheetMutation=/\.(?:insertRule|deleteRule|replaceSync|addRule|removeRule)$/.test(name);
+      const role=reactElement?'dynamic-element-review':domElement?'imperative-dom-review':attributeMutation||styleMutation||classMutation||sheetMutation?'imperative-paint-review':null;
       if(role)nodes.push({path,...location(source,node.getStart(source)),tag:name,classification:reactElement&&shared.has(path)?'owner-internal':role,owner:shared.has(path)?path:null,material:null,classes:null,attributes:[],interactive:false,directMarker:false,expression:node.getText(source)});
     }
-    if(ts.isBinaryExpression(node)&&node.operatorToken.kind===ts.SyntaxKind.EqualsToken){
+    if(ts.isBinaryExpression(node)&&node.operatorToken.kind>=ts.SyntaxKind.FirstAssignment&&node.operatorToken.kind<=ts.SyntaxKind.LastAssignment){
       const target=node.left.getText(source);
-      if(/\.(?:innerHTML|outerHTML|className)$|\.style(?:\.|\[)/.test(target))
+      if(/\.(?:innerHTML|outerHTML|className|adoptedStyleSheets|cssText)$|\.style(?:\.|\[)/.test(target))
         nodes.push({path,...location(source,node.getStart(source)),tag:target,classification:/\.(?:innerHTML|outerHTML)$/.test(target)?'imperative-dom-review':'imperative-paint-review',owner:shared.has(path)?path:null,material:null,classes:null,attributes:[],interactive:false,directMarker:false,expression:node.getText(source)});
     }
     ts.forEachChild(node,visit);
@@ -158,7 +167,7 @@ export function runAudit({strict=false,output='test-results/ui-audit/source.json
   const css=paths.filter(p=>p.endsWith('.css')).flatMap(path=>scanCss(path,readFileSync(path,'utf8'),registry));
   // Each exception is a narrow, explicitly reviewed occurrence, never a file
   // whitelist. An obsolete exception is itself a failure, not a free pass.
-  const key=r=>r.path+'|'+(r.tag??r.selector)+'|'+r.classification+'|'+createHash('sha256').update(JSON.stringify({classes:r.classes,material:r.material,attributes:r.attributes,inlineStyle:r.inlineStyle,visualAttributes:r.visualAttributes,context:r.context,expression:r.expression,declarations:r.declarations?.map(({property,value,important})=>({property,value,important}))})).digest('hex').slice(0,20);
+  const key=r=>r.path+'|'+(r.tag??r.selector)+'|'+r.classification+'|'+createHash('sha256').update(JSON.stringify({classes:r.classes,material:r.material,attributes:r.attributes,inlineStyle:r.inlineStyle,rawHtml:r.rawHtml,visualAttributes:r.visualAttributes,context:r.context,expression:r.expression,declarations:r.declarations?.map(({property,value,important})=>({property,value,important}))})).digest('hex').slice(0,20);
   const exceptionKeys=new Set(registry.reviewedExceptions.map(e=>e.key));
   const candidates=[...markup,...css,...bootCss].flatMap(r=>[r,...(r.additionalFindings??[]).map(classification=>({...r,classification}))]).filter(r=>debtKinds.has(r.classification));
   const counts=new Map();
