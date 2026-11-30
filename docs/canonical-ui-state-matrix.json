@@ -854,6 +854,42 @@
       "route": "/feed",
       "description": "Shared paper Need disclosure",
       "implementation": "scenario"
+    },
+    {
+      "id": "home.packed",
+      "route": "/",
+      "description": "All six independent homepage objects, same renderer and solver, no redundant mode switch",
+      "implementation": "scenario"
+    },
+    {
+      "id": "home.caption-focus",
+      "route": "/",
+      "description": "Native keyboard focus on independent caption magnet",
+      "implementation": "scenario"
+    },
+    {
+      "id": "home.caption-dragged",
+      "route": "/",
+      "description": "Caption moves independently; paired molded device is not pressed or displaced",
+      "implementation": "scenario"
+    },
+    {
+      "id": "home.instrument-pressed",
+      "route": "/",
+      "description": "Real held pointer on device starts shared physical press",
+      "implementation": "scenario"
+    },
+    {
+      "id": "home.instrument-dragged",
+      "route": "/",
+      "description": "Device drag cancels press and never overlaps solid devices",
+      "implementation": "scenario"
+    },
+    {
+      "id": "home.reset-on-return",
+      "route": "/",
+      "description": "Return to home resets independent objects without moving stationary printing",
+      "implementation": "scenario"
     }
   ]
 }

@@ -15,6 +15,7 @@ const pending=manifest.states.filter(s=>s.implementation==='pending');
 // Independent route/workflow groups prevent one broken locator or genuine
 // regression from suppressing all unrelated scenario evidence in the matrix.
 const groups=[
+ {id:'home',prefixes:['home.']},
  {id:'customizer',prefixes:['customizer.']},
  {id:'customizer-targets',prefixes:['customizer-targets.']},
  {id:'customizer-pages',prefixes:['customizer-pages.']},
@@ -155,7 +156,7 @@ for(const preset of selected)for(const viewport of manifest.viewports)for(const 
          await capture('customizer-targets.lettering-'+target.toLowerCase(),await verifyControls(keys));
        }
        await choose('Magnets');
-       await verifyControls(['shape','stock','saturation','backing']);
+       await verifyControls(['shape','stock','saturation','backing','accent']);
        const art=panel.getByRole('group',{name:'Artwork for',exact:true});
        for(const target of ['Feelings','Needs']){
          await art.getByRole('radio',{name:target,exact:true}).check();
@@ -199,6 +200,69 @@ for(const preset of selected)for(const viewport of manifest.viewports)for(const 
      }
    }
    await panel.getByRole('button',{name:'Close customizer'}).click();
+   if(group.id==='home'){
+     const board=page.getByLabel('Home shortcuts',{exact:true});
+     await expect(board).toHaveAttribute('data-ready','true');
+     await expect(board.locator('[data-home-part="device"]')).toHaveCount(3);
+     await expect(board.locator('[data-home-part="caption"]')).toHaveCount(3);
+     await expect(board.getByRole('switch')).toHaveCount(0);
+     const device=board.getByRole('link',{name:'Feelings',exact:true});
+     const caption=board.getByRole('link',{name:'Feelings word magnet',exact:true});
+     const positions=()=>board.locator('[data-home-part]').evaluateAll(els=>els.map(el=>({id:el.getAttribute('data-magnet-id'),x:parseFloat((el as HTMLElement).style.getPropertyValue('--magnet-x')),y:parseFloat((el as HTMLElement).style.getPropertyValue('--magnet-y'))})));
+     const printing=()=>board.locator('[data-home-print]').evaluateAll(els=>els.map(el=>{const r=el.getBoundingClientRect(),parent=el.parentElement!.getBoundingClientRect();return {x:r.x-parent.x,y:r.y-parent.y};}));
+     const initial=await positions(),printed=await printing();
+     const find=(rows:Awaited<ReturnType<typeof positions>>,id:string)=>rows.find(row=>row.id===id)!;
+     const noCollision=async()=>{
+       const boxes=await board.locator('[data-home-part="device"]').evaluateAll(els=>els.map(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom};}));
+       for(let i=0;i<boxes.length;i++)for(let j=i+1;j<boxes.length;j++){
+         const a=boxes[i]!,b=boxes[j]!;
+         expect(Math.min(a.right,b.right)-Math.max(a.left,b.left)>.5&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>.5).toBe(false);
+       }
+     };
+     await noCollision();
+     await capture('home.packed',board);
+     await device.focus();await page.keyboard.press('Tab');
+     await expect(caption).toBeFocused();
+     await capture('home.caption-focus',caption);
+     const captionBox=await caption.boundingBox();if(!captionBox)throw Error('Missing caption geometry');
+     await page.mouse.move(captionBox.x+captionBox.width/2,captionBox.y+captionBox.height/2);
+     await page.mouse.down();
+     try{
+       await page.mouse.move(captionBox.x+captionBox.width/2,captionBox.y+captionBox.height/2+22,{steps:8});
+       await expect(caption).toHaveAttribute('data-dragging','true');
+       await expect(device).toHaveAttribute('data-pressed','false');
+       const moved=await positions();
+       expect(find(moved,'home-caption-feelings').y).toBeGreaterThan(find(initial,'home-caption-feelings').y+5);
+       expect(find(moved,'home-device-feelings')).toEqual(find(initial,'home-device-feelings'));
+       await capture('home.caption-dragged',caption);
+     }finally{await page.mouse.up();}
+     await expect(page).toHaveURL(/\/$/);
+     await expect(caption).not.toHaveAttribute('data-dragging','true');
+     await device.scrollIntoViewIfNeeded();
+     const box=await device.boundingBox();if(!box)throw Error('Missing device geometry');
+     await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
+     await page.mouse.down();
+     try{
+       await expect(device).toHaveAttribute('data-pressed','true');
+       await expect(caption).not.toHaveAttribute('data-pressed','true');
+       await capture('home.instrument-pressed',device);
+       await page.mouse.move(box.x+box.width/2,box.y+box.height/2-24,{steps:8});
+       await expect(device).toHaveAttribute('data-dragging','true');
+       await expect(device).toHaveAttribute('data-pressed','false');
+       expect(find(await positions(),'home-device-feelings').y).toBeLessThan(find(initial,'home-device-feelings').y-5);
+       await noCollision();
+       await capture('home.instrument-dragged',device);
+     }finally{await page.mouse.up();}
+     await expect(page).toHaveURL(/\/$/);
+     await noCollision();
+     expect(await printing()).toEqual(printed);
+     await board.getByRole('link',{name:'Needs',exact:true}).press('Enter');
+     await expect(page).toHaveURL(/\/needs$/);
+     await page.goBack();
+     await expect(board).toHaveAttribute('data-ready','true');
+     await expect.poll(positions).toEqual(initial);
+     await capture('home.reset-on-return',board);
+   }
    if(group.id==='menu'){
    await nav.getByRole('button',{name:'Open menu',exact:true}).click();
    const menu=page.getByRole('dialog',{name:'allneeds.app menu'});

@@ -16,7 +16,7 @@ export function classifyRenderedOwner(row:Entry){
     : shared?'shared-internal':source?'feature-source':'untraced-element';
 }
 
-type OccurrenceInventory={ownershipSummary?:Record<string,number>;schemaVersion:number;paintProperties:string[];styles:string[][];occurrences:Entry[];elementCount:number;visibleCount:number;pseudoCount:number;pseudoReadFailures:number};
+export type OccurrenceInventory={ownershipSummary?:Record<string,number>;schemaVersion:number;paintProperties:string[];styles:string[][];occurrences:Entry[];elementCount:number;visibleCount:number;pseudoCount:number;pseudoReadFailures:number};
 type Snapshot = { occurrenceInventory?:OccurrenceInventory; scenario: string; route: string; preset: string; arrangement: string; pageMaterial:string; workflowStage:string; viewport: string; elements: Entry[] };
 
 /** Opt-in, synthetic browser-test evidence. No user-entered text, values,
@@ -82,6 +82,15 @@ export async function attachUiAudit(page: Page, info: TestInfo) {
         const nodes=[document.documentElement,root,...root.querySelectorAll('*')];
         const ids=new Map(nodes.map((el,i)=>[el,i]));
         let visibleCount=0,pseudoCount=0,pseudoReadFailures=0;
+        const pathOf=(el:Element)=>{
+          const parts:string[]=[];
+          for(let node:Element|null=el;node;node=node.parentElement){
+            const siblings=node.parentElement?.children;
+            const index=siblings?Array.prototype.indexOf.call(siblings,node)+1:1;
+            parts.push(node.localName+':nth-child('+index+')');
+          }
+          return parts.reverse().join('>');
+        };
         const occurrences=nodes.map((el,ordinal)=>{
           const css=getComputedStyle(el);
           const rendered=!!el.getClientRects().length&&css.visibility!=='hidden'&&css.visibility!=='collapse'&&css.display!=='none';
@@ -105,7 +114,7 @@ export async function attachUiAudit(page: Page, info: TestInfo) {
           const box=rendered?el.getBoundingClientRect():null;
           const round=(n:number)=>Math.round(n*100)/100;
           return {
-            ordinal,parent:el.parentElement?ids.get(el.parentElement)??null:null,
+            ordinal,domPath:pathOf(el),parent:el.parentElement?ids.get(el.parentElement)??null:null,
             tag:el.localName,source:el.getAttribute('data-ui-source'),callsite:el.getAttribute('data-ui-callsite'),
             owner:el.getAttribute('data-ui-owner'),uiRole:el.getAttribute('data-ui-role'),renderer:el.getAttribute('data-ui-renderer'),traceKind:el.getAttribute('data-ui-trace-kind'),nearestOwner:owner?ids.get(owner)??null:null,
             material:el.getAttribute('data-material-role'),nearestMaterial:material?ids.get(material)??null:null,

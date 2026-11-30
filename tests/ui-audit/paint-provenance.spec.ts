@@ -1,6 +1,7 @@
 import { test, expect } from '../e2e/fixtures';
 import { probePaint, assertNoUnauthorizedPaint } from './paintProvenance';
-import { captureMatchedPaint } from './matchedPaint';
+import { captureMatchedPaint, joinOccurrenceCascade } from './matchedPaint';
+import type { OccurrenceInventory } from '../e2e/uiAuditCapture';
 import { classifyRenderedOwner } from '../e2e/uiAuditCapture';
 
 test('counterfactual provenance detects actual local overrides and restores paint',async({page})=>{
@@ -275,4 +276,45 @@ test('ownership labels cannot certify the wrong renderer or untraced dynamic mar
  expect(classifyRenderedOwner({...actual,source:null})).toBe('untraced-marker');
  expect(classifyRenderedOwner({...actual,traceKind:'marked-dynamic-jsx'})).toBe('dynamic-marker-review');
  expect(classifyRenderedOwner({...actual,owner:null})).toBe('shared-internal');
+});
+
+for(const width of [390,1280])test('every rendered home and menu occurrence joins actual matched CSS at '+width+'px',async({page,browserName},info)=>{
+ test.skip(browserName!=='chromium'||process.env.ALLNEEDS_UI_AUDIT!=='1','Full matched-style protocol requires Chromium audit build; portable proof remains separate');
+ test.setTimeout(240000);
+ await page.setViewportSize({width,height:844});await page.emulateMedia({reducedMotion:'reduce'});
+ await page.goto('/');
+ await expect(page.locator('html')).toHaveAttribute('data-app-state','ready',{timeout:20000});
+ await expect(page.locator('#app-boot')).toBeHidden();
+ const nav=page.getByLabel('Primary navigation magnets');
+ await expect(nav).toHaveAttribute('data-ready','true');
+ await expect(page.getByLabel('Home shortcuts',{exact:true})).toHaveAttribute('data-ready','true');
+ for(const state of ['home','menu']){
+   if(state==='menu'){
+     const trigger=nav.getByRole('button',{name:'Open menu',exact:true});
+     await trigger.focus();await trigger.press('Enter');
+     await expect(page.getByRole('dialog',{name:'allneeds.app menu'})).toBeVisible();
+   }
+   const inventory=await page.evaluate(async state=>{
+     await document.fonts.ready;
+     const flush=(window as Window&{__flushUiAudit?:(scenario:string)=>Promise<OccurrenceInventory|undefined>}).__flushUiAudit;
+     if(!flush)throw Error('Missing occurrence fixture');
+     return flush('cascade-crosswalk-'+state);
+   },state);
+   if(!inventory)throw Error('No stable occurrence inventory');
+   const report=await captureMatchedPaint(page,'html,body,body *',{maxTargets:inventory.elementCount});
+   const join=joinOccurrenceCascade(inventory,report);
+   await info.attach('full-cascade-'+state,{body:JSON.stringify({join,report},null,2),contentType:'application/json'});
+   expect(join.status).toBe('joined');
+   expect(join.missing).toEqual([]);
+   expect(join.extra).toEqual([]);
+   expect(join.identityMismatches).toEqual([]);
+   expect(join.omittedTargets).toBe(0);
+   expect(join.rows).toHaveLength(inventory.elementCount);
+   expect(report.targets.some(t=>t.entries.some(e=>e.origin==='shared'))).toBe(true);
+   // A negative fixture proves that a same-looking omitted occurrence
+   // cannot be mistaken for a complete cascade report.
+   const incomplete=joinOccurrenceCascade(inventory,{...report,targets:report.targets.slice(1),omittedTargets:1});
+   expect(incomplete.status).toBe('incomplete');
+   expect(incomplete.missing).toHaveLength(1);
+ }
 });
