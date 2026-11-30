@@ -1,4 +1,4 @@
-import { StrategyDeck, StrategyCard, Action, ActionLink, Surface, Notice, DisclosureTrigger, ReferenceLink, Disclosure } from '../../ui';
+import { PageHeading, StrategyDeck, StrategyCard, Action, ActionLink, Surface, Notice, DisclosureTrigger, ReferenceLink, Disclosure } from '../../ui';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, FormEvent } from 'react';
 import { useParams } from 'react-router';
@@ -195,7 +195,7 @@ export function NeedDetailPage() {
   if (!need) {
     return (
       <section className={styles.notFound}>
-        <h1>Need not found</h1>
+        <PageHeading>Need not found</PageHeading>
         <p>That need is not in the current catalog.</p>
         <ActionLink material="text" to="/needs">Return to needs</ActionLink>
       </section>
@@ -359,10 +359,10 @@ export function NeedDetailPage() {
     <article className={styles.page} aria-labelledby="need-title">
       <Surface material="paper" data-material-group="sheet">
       <header className={styles.pageHeader} data-material-part="heading">
-        <h1 id="need-title" className={styles.pageTitle}>
+        <PageHeading id="need-title" className={styles.pageTitle}>
           <span className={styles.titleIcon} style={iconStyle} aria-hidden="true" />
           <span>Need for {need.title}</span>
-        </h1>
+        </PageHeading>
       </header>
 
       {need.evidence && (need.evidence.claimSummary || need.evidence.narrative || need.evidence.sources.length) ? (

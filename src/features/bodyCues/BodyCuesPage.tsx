@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Action, Surface, CueRating, Notice, Readout, MatchResult } from '../../ui';
+import { PageHeading, Action, Surface, CueRating, Notice, Readout, MatchResult } from '../../ui';
 
 import bodyRegionsRaw from '../../data/body-regions.json';
 import { alexithymiaCandidateByKey, alexithymiaCandidates } from '../alexithymia/alexithymiaData';
@@ -100,7 +100,7 @@ export function BodyCuesPage() {
     <div className={styles.page}>
       {storageError ? <Notice tone="error">{storageError}</Notice> : null}
       <header className={styles.pageHeader}>
-        <h1>Body cues</h1>
+        <PageHeading>Body cues</PageHeading>
         <p>Notice what stands out, then compare possible Feeling words.</p>
       </header>
       <div className={styles.explorer}>

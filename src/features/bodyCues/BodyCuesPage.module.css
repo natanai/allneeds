@@ -1,6 +1,6 @@
 .page { display: grid; gap: var(--space-4); }
 .pageHeader { display: grid; gap: var(--space-1); }
-.pageHeader h1 { margin: 0; font-family: var(--font-display); font-size: clamp(1.45rem, 4vw, 2.2rem); line-height: 1.08; }
+
 .pageHeader p { max-width: 60ch; margin: 0; color: var(--secondary); }
 .explorer { display: grid; grid-template-columns: minmax(17rem, .82fr) minmax(0, 1.18fr); gap: clamp(1rem, 3vw, 1.5rem); align-items: start; }
 .resultsPanel { position: sticky; top: 1rem; padding: clamp(1rem, 3vw, 1.35rem); }

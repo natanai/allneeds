@@ -106,3 +106,5 @@ Shared-owner causal scope: `probePaint(...,{includeShared:true})` now probes reg
 The responsive state matrix passed all seven preset jobs (126/126 independent workflow tests for 32 implemented states) at 40abc3b, run 46325713469. Added 21 concrete scenarios for Quick Check guidance, wheel focus, selected clue/map controls, Journal pickers/read/edit, feed refresh, Body Cues and strategy browsing. The new matrix has 53 implemented IDs in 11 workflows; broader pending families remain explicitly unverified.
 
 Ordinary route heading migration begins with `PageHeading`, one native h1 and responsive recipe using the existing editable heading font, case and spacing. Needs, Feelings and Faux Feelings catalog titles consume it; local title paint removed. Other ordinary titles and distinct workflow/display roles remain open.
+
+PageHeading now also serves Need/Feeling/Faux detail titles and missing-record titles, Observations and Body Cues. Local Need icon alignment remains geometry; existing paper heading stock is preserved.

@@ -9,18 +9,7 @@
   gap: var(--space-3);
 }
 
-.pageTitle {
-  margin: 0;
-  max-width: 100%;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-3);
-  font-family: var(--font-display);
-  font-size: clamp(1.25rem, calc(var(--text-xs) + 3.6vw), 2.5rem);
-  letter-spacing: 0.06em;
-  text-transform: var(--heading-case);
-  text-wrap: balance;
-}
+.pageTitle { display:inline-flex; align-items:center; gap:var(--space-3); }
 
 .titleIcon {
   width: 2.2rem;
@@ -330,7 +319,6 @@
   gap: var(--space-4);
 }
 
-.notFound h1,
 .notFound p {
   margin: 0;
 }
@@ -346,12 +334,7 @@
     gap: var(--space-1);
   }
 
-  .pageTitle {
-    gap: var(--space-2);
-    font-size: clamp(var(--text-base), 5.2vw, 1.35rem);
-    letter-spacing: .035em;
-    line-height: 1.08;
-  }
+  .pageTitle { gap:var(--space-2); }
 
   .titleIcon {
     width: 1.6rem;

@@ -1,4 +1,4 @@
-import { Surface, ActionLink } from '../../ui';
+import { PageHeading, Surface, ActionLink } from '../../ui';
 import { useMemo, useState } from 'react';
 import { useParams } from 'react-router';
 
@@ -52,12 +52,12 @@ export function FauxFeelingDetailPage() {
   })) ?? [], [fauxFeeling]);
 
   if (!fauxFeeling) {
-    return <Surface as="section" className={styles.notFound} material="paper"><h1>Faux feeling not found</h1><ActionLink material="text" to="/faux-feelings">Return to faux feelings</ActionLink></Surface>;
+    return <Surface as="section" className={styles.notFound} material="paper"><PageHeading>Faux feeling not found</PageHeading><ActionLink material="text" to="/faux-feelings">Return to faux feelings</ActionLink></Surface>;
   }
 
   return (
     <article className={styles.page}>
-      <Surface as="h1" material="paperHeading">Faux feeling: {fauxFeeling.title}</Surface>
+      <PageHeading stock="paper">Faux feeling: {fauxFeeling.title}</PageHeading>
       {feelingItems.length ? <RelatedBoard title="Feelings" items={feelingItems} storageKey={`/faux-feelings/${slug}:feelings`} /> : null}
       {needItems.length ? <RelatedBoard title="Needs" items={needItems} storageKey={`/faux-feelings/${slug}:needs`} /> : null}
     </article>

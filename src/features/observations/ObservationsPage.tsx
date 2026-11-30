@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Action, ActionLink, InfoAction, SelectField, Surface, Notice, ReferenceLink, DisclosureTrigger, Disclosure, CheckStatusRow, ExpandAction } from '../../ui';
+import { PageHeading, Action, ActionLink, InfoAction, SelectField, Surface, Notice, ReferenceLink, DisclosureTrigger, Disclosure, CheckStatusRow, ExpandAction } from '../../ui';
 
 import { DisclosureRow } from '../../components/disclosure/DisclosureRow';
 import { OverlayShell } from '../../components/overlays/OverlayShell';
@@ -287,7 +287,7 @@ export function ObservationsPage() {
     <article className={styles.page}>
       <header className={styles.header}>
         <div>
-          <h1>Observations</h1>
+          <PageHeading>Observations</PageHeading>
           <p>Write what happened in your own words. This page can point out concrete details and offer Feelings and Needs you may want to consider.</p>
         </div>
         <InfoAction onClick={() => setHelpTopic('basics')} aria-label="Observation basics" />

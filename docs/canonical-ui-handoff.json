@@ -673,6 +673,13 @@
       "baseCommit": "ac3cae1e8e450b0e76d39794f5ab5ac33d27337a",
       "summary": "Introduced actual shared PageHeading and migrated three catalog titles (Needs, Feelings, Faux Feelings). Removed duplicated local typography; uses editable --heading-font, --heading-case and --heading-spacing. Chose a single responsive route-title recipe based on existing catalog scale. Other page titles, workflow steps and History remain open; validation pending.",
       "nextTask": "T04"
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "implementation",
+      "baseCommit": "fff80b9c64c07f83637ea83b4e19c6e64f3b1422",
+      "summary": "PageHeading migration extended to Need/Feeling/Faux detail including missing records, Observations and standalone Body Cues. Removed local heading paint. Preserved Need detail icon geometry and Faux detail paper stock. CI pending.",
+      "nextTask": "T04"
     }
   ],
   "stateManifest": "docs/canonical-ui-state-matrix.json"
