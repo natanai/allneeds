@@ -307,6 +307,61 @@ for(const preset of selected)for(const viewport of manifest.viewports)for(const 
    });
    const explanation=page.getByRole('complementary',{name:'About “sometimes”'});
    await expect(explanation).toContainText('add a count, duration, or timeframe');
+   if(preset==='Default'){
+     const highlight=await editor.evaluate(el=>{
+       const name='observation-active';
+       const registered=CSS.highlights?.get(name);
+       const rules:CSSStyleRule[]=[];
+       const walk=(list:CSSRuleList)=>{for(const rule of Array.from(list)){
+         if(rule instanceof CSSStyleRule&&rule.selectorText.endsWith('::highlight('+name+')')){
+           const base=rule.selectorText.slice(0,-('::highlight('+name+')').length);
+           if(el.matches(base))rules.push(rule);
+         }else if('cssRules' in rule)walk((rule as CSSGroupingRule).cssRules);
+       }};
+       for(const sheet of Array.from(document.styleSheets))walk(sheet.cssRules);
+       return {ranges:registered?Array.from(registered).map(range=>({inside:el.contains(range.startContainer)&&el.contains(range.endContainer),length:range.toString().length})):[],rules:rules.map(rule=>({selector:rule.selectorText,source:rule.style.getPropertyValue('--allneeds-audit-origin'),paint:rule.style.getPropertyValue('background-color')}))};
+     });
+     expect(highlight.ranges.some(range=>range.inside&&range.length==='sometimes'.length)).toBe(true);
+     expect(highlight.rules).toHaveLength(1);
+     expect(highlight.rules[0]!.source).toContain('src/ui/primitives.module.css');
+     expect(highlight.rules[0]!.paint).toContain('var(--attention)');
+     const before=await editor.screenshot({animations:'disabled',caret:'hide'});
+     // The actual named highlight is a browser-rendered text range, not an
+     // ordinary DOM pseudo. Perturb its real rule, leaving text and ranges
+     // intact, and verify the editor pixels change and then restore.
+     const original=await editor.evaluate((el)=>{
+       const selector='::highlight(observation-active)';
+       const walk=(rules:CSSRuleList):CSSStyleRule|undefined=>{
+         for(const rule of Array.from(rules)){
+           if(rule instanceof CSSStyleRule&&rule.selectorText.endsWith(selector)&&el.matches(rule.selectorText.slice(0,-selector.length)))return rule;
+           if('cssRules' in rule){const found=walk((rule as CSSGroupingRule).cssRules);if(found)return found;}
+         }
+       };
+       const rule=Array.from(document.styleSheets).map(sheet=>walk(sheet.cssRules)).find(Boolean);
+       if(!rule)throw Error('Missing active highlight rule');
+       const original=rule.style.cssText;
+       rule.style.setProperty('background-color','rgb(255, 0, 255)');
+       return {original,selector:rule.selectorText};
+     });
+     try{
+       const changed=await editor.screenshot({animations:'disabled',caret:'hide'});
+       expect(changed.equals(before)).toBe(false);
+       await info.attach('active-highlight-counterfactual',{body:changed,contentType:'image/png'});
+     }finally{
+       await editor.evaluate(({original,selector})=>{
+         const walk=(rules:CSSRuleList):boolean=>{
+           for(const rule of Array.from(rules)){
+             if(rule instanceof CSSStyleRule&&rule.selectorText===selector){rule.style.cssText=original;return true;}
+             if('cssRules' in rule&&walk((rule as CSSGroupingRule).cssRules))return true;
+           }return false;
+         };
+         if(!Array.from(document.styleSheets).some(sheet=>walk(sheet.cssRules)))throw Error('Missing rule to restore');
+       },original);
+     }
+     const restored=await editor.screenshot({animations:'disabled',caret:'hide'});
+     expect(restored.equals(before)).toBe(true);
+     await info.attach('active-highlight-source',{body:JSON.stringify(highlight),contentType:'application/json'});
+   }
    await capture('observations.text-explanation',explanation);
    await explanation.getByRole('button',{name:'Close text explanation'}).click();
    await editor.fill('Tuesday at 3 p.m. in the kitchen, I heard “Please wait” twice. I feel anxious, I need rest, and I felt ignored.');

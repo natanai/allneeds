@@ -81,39 +81,6 @@
 .annotationAction > div { display: grid; gap: var(--space-2); }
 .annotationAction p { display: flex; align-items: baseline; gap: var(--space-2); flex-wrap: wrap; }
 
-.surface::highlight(observation-formula) {
-  background-color: color-mix(in srgb, var(--positive) 48%, transparent);
-  text-decoration: underline solid color-mix(in srgb, var(--outline) 45%, transparent) 1px;
-}
-
-.surface::highlight(observation-feeling) {
-  background-color: color-mix(in srgb, var(--selection) 62%, transparent);
-  text-decoration: underline solid var(--outline) 1px;
-}
-
-.surface::highlight(observation-need) {
-  background-color: color-mix(in srgb, var(--action) 47%, transparent);
-  text-decoration: underline solid var(--outline) 1px;
-}
-
-.surface::highlight(observation-faux-feeling) {
-  background-color: color-mix(in srgb, var(--attention) 50%, transparent);
-  text-decoration: underline double var(--outline) 1px;
-}
-
-.surface::highlight(observation-guidance) {
-  text-decoration: underline wavy color-mix(in srgb, var(--attention) 78%, var(--outline)) 1.5px;
-}
-
-.surface::highlight(observation-cue) {
-  text-decoration: underline dotted color-mix(in srgb, var(--secondary) 76%, transparent) 1.5px;
-}
-
-.surface::highlight(observation-active) {
-  background-color: color-mix(in srgb, var(--attention) 64%, transparent);
-  text-decoration-color: var(--outline);
-}
-
 @media (max-width: 640px) {
   .shell { gap: var(--space-1); }
   .root { min-height: 11.4rem; }

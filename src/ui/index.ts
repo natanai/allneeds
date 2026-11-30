@@ -1,7 +1,7 @@
 // Feature-facing public UI API. Existing specialized implementations remain
 // the owners of their actual interaction and geometry; do not wrap or clone.
-export { PrintedRow, PrintedNote, StatusMark, SelectionMark, PageHeading, SectionHeading, LineIcon, VisibilityMark, DisclosurePanel, PointScale, WindowCaption, FieldCaption, CommandCopy, Surface, Action, ActionLink, ActionAnchor, ActionSample, Notice, TaskChoice, InfoAction, WritingArea, EditableText, WritingPlaceholder, CheckField, Field, HexField, WritingField, SelectField, ActionGroup, EmptyState, Readout, RadioChoice, SearchField, StepProgress, ReferenceLink, DisclosureTrigger, WordLabel, UndoNotice, MatchResult, MetricReading, CloseAction, Disclosure, ExpandAction, CheckStatusRow, NumberedGuide, TextRouteLink, HiddenField, FileField } from './primitives';
-export type { SurfaceRole, ActionRole, FieldRole } from './primitives';
+export { PrintedRow, PrintedNote, StatusMark, SelectionMark, PageHeading, SectionHeading, LineIcon, VisibilityMark, DisclosurePanel, PointScale, WindowCaption, FieldCaption, CommandCopy, Surface, Action, ActionLink, ActionAnchor, ActionSample, Notice, TaskChoice, InfoAction, WritingArea, EditableText, WritingPlaceholder, CheckField, Field, HexField, WritingField, SelectField, ActionGroup, EmptyState, Readout, RadioChoice, SearchField, StepProgress, ReferenceLink, DisclosureTrigger, WordLabel, UndoNotice, MatchResult, MetricReading, CloseAction, Disclosure, ExpandAction, CheckStatusRow, NumberedGuide, TextRouteLink, HiddenField, FileField, writingHighlightNames, applyWritingHighlights } from './primitives';
+export type { SurfaceRole, ActionRole, FieldRole, WritingHighlightName } from './primitives';
 export { MagnetBoard, MagnetBoardSample } from '../components/magnets/MagnetBoard';
 export { IntensitySlider } from '../components/intensity/IntensitySlider';
 export { EInkDisplay } from '../components/materials/EInkDisplay';

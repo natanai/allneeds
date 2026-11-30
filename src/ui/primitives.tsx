@@ -109,6 +109,26 @@ export function EditableText({ className, ...props }: ComponentPropsWithRef<'div
   return <div {...props} role="textbox" aria-multiline="true" contentEditable className={[styles.editableText,className].filter(Boolean).join(' ')} data-ui-owner="EditableText" data-ui-role="writingText" />;
 }
 
+/** Named writing marks are painted by EditableText, not by a route's
+ * stylesheet. Callers classify evidence and supply native ranges; the
+ * shared writing renderer owns the registration and material vocabulary.
+ * Preserve registry identifiers for compatibility with existing editors. */
+export const writingHighlightNames = [
+  'observation-formula', 'observation-feeling', 'observation-need',
+  'observation-faux-feeling', 'observation-guidance', 'observation-cue',
+  'observation-active',
+] as const;
+export type WritingHighlightName = typeof writingHighlightNames[number];
+export function applyWritingHighlights(buckets: ReadonlyMap<WritingHighlightName, readonly Range[]>) {
+  if (typeof CSS === 'undefined' || !CSS.highlights || typeof Highlight === 'undefined') return undefined;
+  writingHighlightNames.forEach(name => {
+    const ranges = buckets.get(name) ?? [];
+    if (ranges.length) CSS.highlights.set(name, new Highlight(...ranges));
+    else CSS.highlights.delete(name);
+  });
+  return () => writingHighlightNames.forEach(name => CSS.highlights.delete(name));
+}
+
 /** A numeric or textual instrument reading, never an editable field. */
 export function Readout({ className, active = false, variant = 'display', ...props }: ComponentPropsWithRef<'output'> & { active?: boolean; variant?: 'display'|'compact' }) {
   return <Surface as="output" material="readout" {...props} data-active={active ? 'true' : undefined} data-readout-variant={variant} className={[styles.readout,className].filter(Boolean).join(' ')} />;

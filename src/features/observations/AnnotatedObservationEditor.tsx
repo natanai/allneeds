@@ -8,7 +8,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { Action, ActionLink, Surface, WritingArea, EditableText, WritingPlaceholder, DisclosurePanel, PrintedRow, PrintedNote, SectionHeading, CloseAction, ExpandAction } from '../../ui';
+import { Action, ActionLink, Surface, WritingArea, EditableText, WritingPlaceholder, DisclosurePanel, PrintedRow, PrintedNote, SectionHeading, CloseAction, ExpandAction, writingHighlightNames, applyWritingHighlights, type WritingHighlightName } from '../../ui';
 
 import { annotationDescriptions } from '../../domain/observationInference';
 import type {
@@ -27,25 +27,6 @@ type AnnotatedObservationEditorProps = {
   placeholder?: ReactNode;
 };
 
-type HighlightName =
-  | 'observation-formula'
-  | 'observation-feeling'
-  | 'observation-need'
-  | 'observation-faux-feeling'
-  | 'observation-guidance'
-  | 'observation-cue'
-  | 'observation-active';
-
-const HIGHLIGHT_NAMES: HighlightName[] = [
-  'observation-formula',
-  'observation-feeling',
-  'observation-need',
-  'observation-faux-feeling',
-  'observation-guidance',
-  'observation-cue',
-  'observation-active',
-];
-
 const CARET_SENTINEL = '\u200B';
 
 function routeForEvidence(evidence: ObservationEvidence) {
@@ -55,8 +36,8 @@ function routeForEvidence(evidence: ObservationEvidence) {
   return `/faux-feelings/${evidence.slug}`;
 }
 
-function highlightNames(annotation: ObservationAnnotation): HighlightName[] {
-  const names = new Set<HighlightName>();
+function highlightNames(annotation: ObservationAnnotation): WritingHighlightName[] {
+  const names = new Set<WritingHighlightName>();
   annotation.evidence.forEach((evidence) => {
     if (evidence.kind === 'formula') names.add('observation-formula');
     else if (evidence.kind === 'guidance') names.add('observation-guidance');
@@ -248,19 +229,14 @@ export function AnnotatedObservationEditor({
   useLayoutEffect(() => {
     const editor = editorRef.current;
     if (!editor || typeof CSS === 'undefined' || !CSS.highlights || typeof Highlight === 'undefined') return undefined;
-    const buckets = new Map<HighlightName, Range[]>();
-    HIGHLIGHT_NAMES.forEach((name) => buckets.set(name, []));
+    const buckets = new Map<WritingHighlightName, Range[]>();
+    writingHighlightNames.forEach((name) => buckets.set(name, []));
     analysis.annotations.forEach((annotation) => {
       const range = rangeForOffsets(editor, annotation.start, annotation.end);
       highlightNames(annotation).forEach((name) => buckets.get(name)?.push(range));
       if (annotation.id === activeAnnotationId) buckets.get('observation-active')?.push(range);
     });
-    HIGHLIGHT_NAMES.forEach((name) => {
-      const ranges = buckets.get(name) ?? [];
-      if (ranges.length) CSS.highlights.set(name, new Highlight(...ranges));
-      else CSS.highlights.delete(name);
-    });
-    return () => HIGHLIGHT_NAMES.forEach((name) => CSS.highlights.delete(name));
+    return applyWritingHighlights(buckets);
   }, [activeAnnotationId, analysis]);
 
   const inspectCaret = () => {
