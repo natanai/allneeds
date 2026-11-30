@@ -1,4 +1,4 @@
-import { createElement, useRef, type ComponentPropsWithRef } from 'react';
+import { createElement, useRef, type ComponentPropsWithRef, type ReactNode } from 'react';
 import { normalizeHex } from '../features/customizer/colorDrag';
 import { Link, type LinkProps } from 'react-router';
 import roles from './roles.json';
@@ -91,7 +91,7 @@ export function CheckField({ className, ...props }: Omit<ComponentPropsWithRef<'
 /** A described choice between tasks uses the same navigation word stock. */
 export function TaskChoice({ title, description, descriptionId, className, ...props }: Omit<ActionProps,'title'|'children'|'material'|'size'> & { title:string; description:string; descriptionId:string }) {
   return <Action {...props} material="word" className={[styles.taskChoice,className].filter(Boolean).join(' ')} aria-label={title} aria-describedby={descriptionId}>
-    <span className={styles.choiceCopy}><strong>{title}</strong><span id={descriptionId}>{description}</span></span>
+    <CommandCopy purpose="task" title={title} description={description} descriptionId={descriptionId} />
     <LineIcon name="forward" className={styles.choiceArrow} />
   </Action>;
 }
@@ -179,8 +179,8 @@ export function CloseAction(props:Omit<ActionProps,'children'|'size'|'material'>
 
 /** The native disclosure owns open state and keyboard semantics; the
  * separately selectable trigger determines the role of its visual face. */
-export function Disclosure({className,stock='plain',...props}:ComponentPropsWithRef<'details'> & {stock?:'plain'|'paper'}) {
-  return <details {...props} className={[styles.disclosureRoot,stock==='paper'?styles.disclosurePanel:'',className].filter(Boolean).join(' ')} data-material-role={stock==='paper'?'paper':undefined} data-ui-owner="Disclosure" data-ui-role="disclosureContainer" />;
+export function Disclosure({className,stock='plain',edge='none',...props}:ComponentPropsWithRef<'details'> & {stock?:'plain'|'paper';edge?:'none'|'start'|'block'}) {
+  return <details {...props} className={[styles.disclosureRoot,stock==='paper'?styles.disclosurePanel:'',className].filter(Boolean).join(' ')} data-material-role={stock==='paper'?'paper':undefined} data-disclosure-edge={edge} data-ui-owner="Disclosure" data-ui-role="disclosureContainer" />;
 }
 /** Inline navigation is prose, not a word magnet or an action key. */
 export function TextRouteLink({className,...props}:LinkProps) {
@@ -315,4 +315,12 @@ export function WindowCaption({className,variant='ordinary',...props}:ComponentP
 /** Shared printed captions retain native label association and editable type. */
 export function FieldCaption({as='span',className,variant='field',...props}:Omit<ComponentPropsWithRef<'label'>,'ref'> & {as?:'span'|'label';variant?:'field'|'section'}) {
   return createElement(as,{...props,className:[styles.fieldCaption,className].filter(Boolean).join(' '),'data-ui-owner':'FieldCaption','data-ui-role':variant==='section'?'sectionCaption':'fieldCaption'});
+}
+
+/** A described control's copy is one renderer; hierarchy follows its
+ * functional purpose, not the route on which it appears. */
+export function CommandCopy({title,description,descriptionId,purpose='command'}:{title:ReactNode;description?:ReactNode;descriptionId?:string;purpose?:'command'|'task'|'disclosure'}) {
+  return <span className={styles.commandCopy} data-ui-owner="CommandCopy" data-ui-role={purpose+'Copy'}>
+    <strong>{title}</strong>{description!=null?<span id={descriptionId}>{description}</span>:null}
+  </span>;
 }

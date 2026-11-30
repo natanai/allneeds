@@ -1058,6 +1058,13 @@
       "baseCommit": "b79b6c9dcf719603a9528bc7e97245b4bad01fbc",
       "summary": "Mapped all nine palette roles through actual editor edits, shared window captions and linked page device housing. Two contrasting values, computed color/gradient and ink, persisted reload, independent fixed caption non-effect. 78/123 mapped, 45 unmapped. Scope intentionally linked-source behavior, not every semantic palette consumer; both engines/widths via material audit. CI pending.",
       "nextTask": "T02"
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "implementation",
+      "baseCommit": "87f037d71528bcde24243e2cef8c32db204dedff",
+      "summary": "Shared CommandCopy now owns described command, task and disclosure typography; Menu and shared DisclosureRow use it, retaining meaningful hierarchy and existing print/desktop command weights. DisclosureRow uses canonical paper face and edge variants instead of independent card/row/section paint. No behavior or authored text changes; CI pending.",
+      "nextTask": "T04"
     }
   ],
   "stateManifest": "docs/canonical-ui-state-matrix.json"

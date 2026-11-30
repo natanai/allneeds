@@ -1,4 +1,4 @@
-import { Disclosure, DisclosureTrigger } from '../../ui/primitives';
+import { Disclosure, DisclosureTrigger, CommandCopy } from '../../ui/primitives';
 import type { ReactNode } from 'react';
 
 import styles from './DisclosureRow.module.css';
@@ -23,9 +23,9 @@ export function DisclosureRow({
   defaultOpen = false,
 }: DisclosureRowProps) {
   return (
-    <Disclosure className={`${styles.root} ${styles[variant]} ${className}`.trim()} open={defaultOpen || undefined}>
+    <Disclosure stock={variant==='card'?'paper':'plain'} edge={variant==='row'?'start':variant==='section'?'block':'none'} className={`${styles.root} ${styles[variant]} ${className}`.trim()} open={defaultOpen || undefined}>
       <DisclosureTrigger variant="row">
-        <span><strong>{title}</strong>{description ? <small>{description}</small> : null}</span>
+        <CommandCopy purpose="disclosure" title={title} description={description} />
       </DisclosureTrigger>
       <div className={`${styles.body} ${bodyClassName}`.trim()}>{children}</div>
     </Disclosure>

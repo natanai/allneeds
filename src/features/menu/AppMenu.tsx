@@ -2,7 +2,7 @@ import { PRODUCT_NAME } from '../../data/productLanguage';
 import { useEffect, useRef, useState } from 'react';
 import type { MouseEvent } from 'react';
 import { useNavigate } from 'react-router';
-import { SectionHeading, Action, ActionLink, ActionAnchor, Field, Notice, Surface, FileField, CloseAction, ModalBackdrop, CommandGroup, Readout, WindowCaption, FieldCaption, LineIcon } from '../../ui';
+import { SectionHeading, Action, ActionLink, ActionAnchor, Field, Notice, Surface, FileField, CloseAction, ModalBackdrop, CommandGroup, Readout, WindowCaption, FieldCaption, LineIcon, CommandCopy } from '../../ui';
 
 import { useDialogFocus } from '../../app/useDialogFocus';
 import { ALEXITHYMIA_SUPPORT_LABEL } from '../../data/productLanguage';
@@ -67,10 +67,7 @@ function MenuLink({ to, label, note, count, pathname, onClose }: MenuLinkProps) 
       aria-current={isCurrentPath(pathname, to) ? 'page' : undefined}
       onClick={onClose}
     >
-      <span className={styles.rowCopy}>
-        <span className={styles.rowTitle}>{label}</span>
-        {note ? <span className={styles.rowNote}>{note}</span> : null}
-      </span>
+      <CommandCopy title={label} description={note} />
       {typeof count === 'number' && count > 0 ? <Readout>{count}</Readout> : null}
     </ActionLink>
   );
@@ -317,7 +314,7 @@ export function AppMenu({
                 <SectionHeading as="h3" purpose="group" id="menu-practice">Your practice</SectionHeading>
                 <MenuLink to="/inventory" label="Strategy inventory" note="Your personal library of what helps" count={inventoryCount} pathname={pathname} onClose={onClose} />
                 <Action material="command" onClick={openJournal}>
-                  <span className={styles.rowCopy}><span className={styles.rowTitle}>New journal entry</span><span className={styles.rowNote}>Check in with what is present now</span></span>
+                  <CommandCopy title="New journal entry" description="Check in with what is present now" />
                 </Action>
                 <MenuLink to="/inventory/journal" label="History" pathname={pathname} onClose={onClose} />
               </section>
@@ -330,11 +327,11 @@ export function AppMenu({
               <section className={styles.section} aria-labelledby="menu-settings">
                 <SectionHeading as="h3" purpose="group" id="menu-settings">Settings</SectionHeading>
                 <Action material="command" onClick={() => setView('account-data')}>
-                  <span className={styles.rowCopy}><span className={styles.rowTitle}>Account &amp; data</span><span className={styles.rowNote}>{session ? 'Signed in · journal auto backup enabled' : 'Signed out · data stored on this device'}</span></span>
+                  <CommandCopy title="Account & data" description={session ? 'Signed in · journal auto backup enabled' : 'Signed out · data stored on this device'} />
                   <LineIcon name="forward" />
                 </Action>
                 <Action material="command" onClick={openCustomizer}>
-                  <span className={styles.rowCopy}><span className={styles.rowTitle}>Customize…</span><span className={styles.rowNote}>Appearance and navigation magnets</span></span>
+                  <CommandCopy title="Customize…" description="Appearance and navigation magnets" />
                 </Action>
               </section>
 

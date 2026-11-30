@@ -57,22 +57,11 @@
 
 .section > h3, .systemSection > h3 { margin:0 0 .2rem .46rem; }
 
-.rowCopy {
-  min-width: 0;
-  display: grid;
-  gap: var(--space-1);
-}
 
-.rowTitle {
-  font-weight: 760;
-  line-height: 1.2;
-}
 
-.rowNote {
-  font-size: var(--text-xs);
-  line-height: 1.3;
-  color: var(--secondary);
-}
+
+
+
 
 
 
@@ -166,7 +155,7 @@
 :global([data-theme-menu='print']) .header .brand { font-family: var(--heading-font); }
 :global([data-theme-menu='print']) .header .eyebrow { color: inherit; }
 
-:global([data-theme-menu='print']) .rowTitle { font-weight: 600; }
+
 
 :global(:is([data-theme-dock='bottom'], [data-theme-dock='top'])) .sheet {
   left: 0; right: auto; width: min(24rem, 100%); margin: 0;
@@ -192,7 +181,7 @@
 :global([data-theme-menu='desktop']) .view .header { align-items: center; padding: .14rem .25rem; }
 
 :global([data-theme-menu='desktop']) .view .section { padding: .2rem 0; }
-:global([data-theme-menu='desktop']) .view .rowCopy { gap: .08rem; }
-:global([data-theme-menu='desktop']) .view .rowTitle { font-weight: 400; }
-:global([data-theme-menu='desktop']) .view :global([data-ui-role='command']:is(:hover, :focus-visible, [aria-current='page'])) .rowNote { color: inherit; }
+
+
+
 
