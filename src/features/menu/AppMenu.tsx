@@ -2,7 +2,7 @@ import { PRODUCT_NAME } from '../../data/productLanguage';
 import { useEffect, useRef, useState } from 'react';
 import type { MouseEvent } from 'react';
 import { useNavigate } from 'react-router';
-import { SectionHeading, Action, ActionLink, ActionAnchor, Field, Notice, Surface, FileField, CloseAction, ModalBackdrop, CommandGroup, Readout } from '../../ui';
+import { SectionHeading, Action, ActionLink, ActionAnchor, Field, Notice, Surface, FileField, CloseAction, ModalBackdrop, CommandGroup, Readout, WindowCaption } from '../../ui';
 
 import { useDialogFocus } from '../../app/useDialogFocus';
 import { ALEXITHYMIA_SUPPORT_LABEL } from '../../data/productLanguage';
@@ -296,10 +296,10 @@ export function AppMenu({
         {view === 'root' ? (
           <CommandGroup className={styles.view} data-menu-root>
             <span className={styles.menuRail} aria-hidden="true" translate="no">{PRODUCT_NAME}</span>
-            <header className={styles.header} data-window-caption>
+            <WindowCaption className={styles.header}>
               <div><p className={`${styles.eyebrow} ${styles.brand}`} translate="no">{PRODUCT_NAME}</p><SectionHeading purpose="dialog">Menu</SectionHeading></div>
               <CloseAction className={styles.close} onClick={onClose} aria-label="Close menu" data-dialog-initial-focus />
-            </header>
+            </WindowCaption>
 
             <nav aria-label={`${PRODUCT_NAME} menu`}>
               <section className={styles.section} aria-labelledby="menu-explore">
@@ -351,10 +351,10 @@ export function AppMenu({
           </CommandGroup>
         ) : (
           <div className={styles.view}>
-            <header className={`${styles.header} ${styles.subheader}`} data-window-caption>
+            <WindowCaption className={`${styles.header} ${styles.subheader}`}>
               <Action className={styles.back} onClick={() => { setView('root'); setStatus(null); setShareEmailReady(false); }} aria-label="Back to Menu"><span aria-hidden="true">‹</span> Menu</Action>
               <CloseAction className={styles.close} onClick={onClose} aria-label="Close menu" />
-            </header>
+            </WindowCaption>
 
             <div className={styles.accountHeading}>
               <p className={styles.eyebrow}>Settings</p>

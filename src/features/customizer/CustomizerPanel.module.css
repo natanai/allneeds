@@ -23,8 +23,6 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  border-bottom: 1px solid color-mix(in srgb, var(--outline) 24%, transparent);
-  background: color-mix(in srgb, var(--quiet) 82%, var(--surface-raised) 18%);
 }
 
 
@@ -374,7 +372,7 @@
 .savePreset label { display: grid; gap: .25rem; font-size: var(--text-sm); }
 .savePreset output { grid-column: 1 / -1; font-size: var(--text-sm); }
 
-:global([data-theme-menu='print']) .header { background: var(--board-background); color: var(--board-foreground); }
+
 
 
 .targetPicker > div:has(> label:nth-child(7)) { grid-template-columns: repeat(auto-fit, minmax(4.1rem, 1fr)); }

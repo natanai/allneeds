@@ -29,8 +29,6 @@
   gap: var(--space-3);
   align-items: start;
   padding: 0.2rem 0.35rem 0.72rem;
-  border-bottom: 1px solid color-mix(in srgb, var(--outline) 12%, transparent);
-  background: color-mix(in srgb, var(--surface-raised) 94%, var(--quiet) 6%);
 }
 
 .header p,
@@ -180,9 +178,6 @@
 :global([data-theme-menu='print']) .header {
   padding: .55rem .75rem;
   align-items: center;
-  background: var(--board-background);
-  color: var(--board-foreground);
-  border-bottom: 1px solid var(--board-outline);
 }
 :global([data-theme-menu='print']) .header .brand { font-family: var(--heading-font); }
 :global([data-theme-menu='print']) .header .eyebrow { color: inherit; }

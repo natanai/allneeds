@@ -1014,6 +1014,13 @@
       "baseCommit": "fae87e10106eb6950262e24b999ae8de51384e59",
       "summary": "Material pilot initial runs: inspected Chromium 390 and WebKit 1280 each 16/18, failures due to reading checked switch as off and Need artwork ::before instead of ::after. Corrected actual checked/unchecked switch comparison with both states, correct artwork layer. Legacy candidate intensity regression now scoped to Rate Anxiety region and Readout (not first output). Source at fae87e1 590 open/498 local paint, 435 units/build; 67/123 mappings validated. Fresh CI required.",
       "nextTask": "T02"
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "implementation",
+      "baseCommit": "3cde150ffebe79f054a10e62d432e6eee4d6de9b",
+      "summary": "WindowCaption now owns shared paper/print caption paint and caption attribute in OverlayShell, Customizer, Menu root and account views; removed 3 local face rules and 3 print overrides, preserve ordinary vs alert border behavior and existing shared window customization. Layout remains local. CI pending.",
+      "nextTask": "T04"
     }
   ],
   "stateManifest": "docs/canonical-ui-state-matrix.json"

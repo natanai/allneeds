@@ -1,4 +1,4 @@
-import { CloseAction, SectionHeading } from '../../ui/primitives';
+import { CloseAction, SectionHeading, WindowCaption } from '../../ui/primitives';
 import { ModalBackdrop } from '../../ui/ModalBackdrop';
 import { useId, useRef } from 'react';
 import type { ReactNode } from 'react';
@@ -96,10 +96,10 @@ export function OverlayShell({
           onLostPointerCapture={resetDrag}
         >
           {variant === 'sheet' ? <div className={styles.handle} aria-hidden="true" /> : null}
-          <header className={styles.header} data-window-caption>
+          <WindowCaption className={styles.header} variant={variant==='alert'?'alert':'ordinary'}>
             <SectionHeading purpose={variant==='alert'?'alert':'dialog'} id={headingId}>{title}</SectionHeading>
             <CloseAction className={styles.close} onClick={onClose} aria-label={closeLabel} {...(closeInitialFocus ? { 'data-dialog-initial-focus': true } : {})} />
-          </header>
+          </WindowCaption>
         </div>
         {toolbar ? <div className={styles.toolbar}>{toolbar}</div> : null}
         <div className={`${styles.body} ${bodyClassName}`.trim()} data-overlay-body>{children}</div>

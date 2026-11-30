@@ -1,6 +1,6 @@
 // Feature-facing public UI API. Existing specialized implementations remain
 // the owners of their actual interaction and geometry; do not wrap or clone.
-export { PageHeading, SectionHeading, LineIcon, VisibilityMark, DisclosurePanel, PointScale, Surface, Action, ActionLink, ActionAnchor, ActionSample, Notice, TaskChoice, InfoAction, WritingArea, EditableText, WritingPlaceholder, CheckField, Field, HexField, WritingField, SelectField, ActionGroup, EmptyState, Readout, RadioChoice, SearchField, StepProgress, ReferenceLink, DisclosureTrigger, WordLabel, UndoNotice, MatchResult, MetricReading, CloseAction, Disclosure, ExpandAction, CheckStatusRow, NumberedGuide, TextRouteLink, HiddenField, FileField } from './primitives';
+export { PageHeading, SectionHeading, LineIcon, VisibilityMark, DisclosurePanel, PointScale, WindowCaption, Surface, Action, ActionLink, ActionAnchor, ActionSample, Notice, TaskChoice, InfoAction, WritingArea, EditableText, WritingPlaceholder, CheckField, Field, HexField, WritingField, SelectField, ActionGroup, EmptyState, Readout, RadioChoice, SearchField, StepProgress, ReferenceLink, DisclosureTrigger, WordLabel, UndoNotice, MatchResult, MetricReading, CloseAction, Disclosure, ExpandAction, CheckStatusRow, NumberedGuide, TextRouteLink, HiddenField, FileField } from './primitives';
 export type { SurfaceRole, ActionRole, FieldRole } from './primitives';
 export { MagnetBoard, MagnetBoardSample } from '../components/magnets/MagnetBoard';
 export { IntensitySlider } from '../components/intensity/IntensitySlider';

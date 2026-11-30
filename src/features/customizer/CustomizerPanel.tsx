@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { LineIcon, SectionHeading, Action, HexField, IntensitySlider, SelectField, Surface, SwitchControl, Readout, ColorSwatch, CloseAction } from '../../ui';
+import { LineIcon, SectionHeading, Action, HexField, IntensitySlider, SelectField, Surface, SwitchControl, Readout, ColorSwatch, CloseAction, WindowCaption } from '../../ui';
 
 import { useDialogFocus } from '../../app/useDialogFocus';
 import {
@@ -293,10 +293,10 @@ export function CustomizerPanel({ onClose, page }: CustomizerPanelProps) {
 
   return (
     <Surface as="section" ref={panelRef} className={styles.panel} material="paper" role="dialog" aria-modal="false" aria-labelledby="customizer-title" tabIndex={-1}>
-      <header className={styles.header} data-window-caption>
+      <WindowCaption className={styles.header}>
         <SectionHeading purpose="dialog" id="customizer-title">Customizer</SectionHeading>
         <CloseAction className={styles.close} onClick={onClose} aria-label="Close customizer" data-dialog-initial-focus />
-      </header>
+      </WindowCaption>
 
       <div className={styles.scrollBody} data-customizer-scroll-body>
         <section className={styles.compactSection} aria-label="This page">

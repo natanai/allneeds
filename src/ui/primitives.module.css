@@ -376,3 +376,7 @@
 .pointClear { margin-top:.4rem; }
 /* Checked-state mark and keyboard-focus outline must remain independently visible. */
 .radioChoice[data-ui-variant='point'] input:checked:focus-visible + span { outline:2px var(--focus-line,solid) currentColor; outline-offset:var(--focus-offset,2px); box-shadow:inset 0 0 0 3px currentColor; }
+
+.windowCaption { min-width:0; background:var(--surface-raised); color:var(--material-paper-ink); border-block-end:var(--material-sheet-edge) solid var(--rule); }
+.windowCaption[data-caption-variant='alert'] { border-block-end:0; }
+:global([data-theme-menu='print']) .windowCaption { background:var(--board-background); color:var(--board-foreground); border-block-end-color:var(--board-outline); }
