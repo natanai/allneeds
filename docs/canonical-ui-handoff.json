@@ -92,10 +92,10 @@
     "url": "https://github.com/natanai/allneeds/actions/runs/46324189675",
     "sourceInventory": {
       "files": 189,
-      "sourceSites": 2214,
-      "cssRules": 2078,
-      "open": 645,
-      "localPaintRules": 544,
+      "sourceSites": 2215,
+      "cssRules": 2072,
+      "open": 633,
+      "localPaintRules": 538,
       "presentationAttributes": 46,
       "imperativePaint": 32,
       "inlineStyles": 9,
@@ -107,9 +107,9 @@
       "approvedExceptions": 0,
       "staleExceptions": 0,
       "missingOwners": 0,
-      "comparisonNote": "Exact source job 141553629477, 435 unit tests and build passed; 77 fewer candidates than expanded baseline.",
-      "commit": "4dfd94a4537ddf4a68b385d203ef43acff3714b4",
-      "runId": 46328805926
+      "comparisonNote": "Exact source job 141556267160; 89 fewer candidates than expanded baseline, newer migrations pending.",
+      "commit": "08bd3d5160fd284ad5c9beaa3070c92e8781e066",
+      "runId": 46329650424
     },
     "checks": {
       "unit": {
@@ -148,13 +148,13 @@
       },
       "stateMatrix": {
         "status": "verified_implemented_subset",
-        "commit": "fdefad9833ab42f1b68d482d185080b8cbe061c6",
-        "runId": 46328194597,
-        "scenarioIds": 54,
+        "commit": "057ca36944377d1666d00956d14690f4034850fd",
+        "runId": 46329202707,
+        "scenarioIds": 56,
         "workflowTestsPassed": 154,
         "workflowTestsTotal": 154,
         "pendingFamilies": 15,
-        "limitation": "All seven preset jobs passed after section/dialog typography migration. New glyph cases added, combined matrix pending."
+        "limitation": "All seven preset jobs passed including shared glyph checks; newer material-specific workflow expansion not yet run."
       },
       "settingsDerivations": {
         "status": "verified",
@@ -406,7 +406,7 @@
       "evidence": [
         "latestVerified.sourceInventory"
       ],
-      "gap": "645 open (544 local paint) verified at 4dfd94a. Removed four residual shell-level heading overrides, pending source validation."
+      "gap": "633 open (538 local paint) at 08bd3d5; 89 fewer than 722 expanded baseline. Later focus and board migrations await source validation."
     },
     {
       "id": "P02",
@@ -439,7 +439,7 @@
         "Capture all routes, detail templates/records and missing paths; menus, dialogs, all five Check-in stages and sheets, resumed drafts, Journal editing/reading/history, inventory and strategy management, observation and wheel interactions, selected/disabled/hover/focus/empty/error/loading states.",
         "Report uncovered reachable states, never equate a mounted route with all state coverage."
       ],
-      "gap": "54 scenario IDs passed 154/154 workflows after section/dialog migration at fdefad9; added two glyph scenarios (56 IDs) and requested rerun. 15 broader families remain pending."
+      "gap": "56 concrete IDs passed all 154 workflows at 057ca36. Expanded to 81 concrete IDs, including all five active stages under all five page materials and real material switches/reload. Pending CI; broader required families remain until verified."
     },
     {
       "id": "P05",
@@ -900,6 +900,13 @@
       "baseCommit": "6f99bc36703d37bc76686b7152b045981023ae44",
       "summary": "Implemented 13 independent board/magnet settings contracts and actual editor tests, including layered paint, computed edges/radius, word and nav type/case/weight/spacing, visible difference and persisted cross-route samples. Classic retained panel recipe chosen so catalog board material isn't intentionally suppressed by parent enclosure. Two widths/engines; 49/123 maps, 74 unmapped. New CI pending.",
       "nextTask": "T02"
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "verification_and_implementation",
+      "baseCommit": "58168ee88af9303f696551d850e35bab0fd75a24",
+      "summary": "Verified expanded glyph state matrix 154/154 at 057ca36, 56 IDs. Source at 08bd3d5: 633 open/538 local paint. Added five independent Check-in material workflows and 25 active stage IDs (81 total), switching to alternate material/back in each stage while preserving actual observation/cue/word/need selections and final reload/resume. No coverage family marked complete before execution. CI pending.",
+      "nextTask": "T03"
     }
   ],
   "stateManifest": "docs/canonical-ui-state-matrix.json"

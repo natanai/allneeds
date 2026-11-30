@@ -452,6 +452,156 @@
       "route": "/inventory/journal",
       "description": "Shared settings glyph on e-ink control with matching ink",
       "implementation": "scenario"
+    },
+    {
+      "id": "checkin-material.inherit.stage-1",
+      "route": "/alexithymia-support",
+      "description": "Actual active Check-in stage 1 after switching to and from inherit; draft state retained",
+      "implementation": "scenario"
+    },
+    {
+      "id": "checkin-material.inherit.stage-2",
+      "route": "/alexithymia-support",
+      "description": "Actual active Check-in stage 2 after switching to and from inherit; draft state retained",
+      "implementation": "scenario"
+    },
+    {
+      "id": "checkin-material.inherit.stage-3",
+      "route": "/alexithymia-support",
+      "description": "Actual active Check-in stage 3 after switching to and from inherit; draft state retained",
+      "implementation": "scenario"
+    },
+    {
+      "id": "checkin-material.inherit.stage-4",
+      "route": "/alexithymia-support",
+      "description": "Actual active Check-in stage 4 after switching to and from inherit; draft state retained",
+      "implementation": "scenario"
+    },
+    {
+      "id": "checkin-material.inherit.stage-5",
+      "route": "/alexithymia-support",
+      "description": "Actual active Check-in stage 5 after switching to and from inherit; draft state retained",
+      "implementation": "scenario"
+    },
+    {
+      "id": "checkin-material.paper.stage-1",
+      "route": "/alexithymia-support",
+      "description": "Actual active Check-in stage 1 after switching to and from paper; draft state retained",
+      "implementation": "scenario"
+    },
+    {
+      "id": "checkin-material.paper.stage-2",
+      "route": "/alexithymia-support",
+      "description": "Actual active Check-in stage 2 after switching to and from paper; draft state retained",
+      "implementation": "scenario"
+    },
+    {
+      "id": "checkin-material.paper.stage-3",
+      "route": "/alexithymia-support",
+      "description": "Actual active Check-in stage 3 after switching to and from paper; draft state retained",
+      "implementation": "scenario"
+    },
+    {
+      "id": "checkin-material.paper.stage-4",
+      "route": "/alexithymia-support",
+      "description": "Actual active Check-in stage 4 after switching to and from paper; draft state retained",
+      "implementation": "scenario"
+    },
+    {
+      "id": "checkin-material.paper.stage-5",
+      "route": "/alexithymia-support",
+      "description": "Actual active Check-in stage 5 after switching to and from paper; draft state retained",
+      "implementation": "scenario"
+    },
+    {
+      "id": "checkin-material.device.stage-1",
+      "route": "/alexithymia-support",
+      "description": "Actual active Check-in stage 1 after switching to and from device; draft state retained",
+      "implementation": "scenario"
+    },
+    {
+      "id": "checkin-material.device.stage-2",
+      "route": "/alexithymia-support",
+      "description": "Actual active Check-in stage 2 after switching to and from device; draft state retained",
+      "implementation": "scenario"
+    },
+    {
+      "id": "checkin-material.device.stage-3",
+      "route": "/alexithymia-support",
+      "description": "Actual active Check-in stage 3 after switching to and from device; draft state retained",
+      "implementation": "scenario"
+    },
+    {
+      "id": "checkin-material.device.stage-4",
+      "route": "/alexithymia-support",
+      "description": "Actual active Check-in stage 4 after switching to and from device; draft state retained",
+      "implementation": "scenario"
+    },
+    {
+      "id": "checkin-material.device.stage-5",
+      "route": "/alexithymia-support",
+      "description": "Actual active Check-in stage 5 after switching to and from device; draft state retained",
+      "implementation": "scenario"
+    },
+    {
+      "id": "checkin-material.board.stage-1",
+      "route": "/alexithymia-support",
+      "description": "Actual active Check-in stage 1 after switching to and from board; draft state retained",
+      "implementation": "scenario"
+    },
+    {
+      "id": "checkin-material.board.stage-2",
+      "route": "/alexithymia-support",
+      "description": "Actual active Check-in stage 2 after switching to and from board; draft state retained",
+      "implementation": "scenario"
+    },
+    {
+      "id": "checkin-material.board.stage-3",
+      "route": "/alexithymia-support",
+      "description": "Actual active Check-in stage 3 after switching to and from board; draft state retained",
+      "implementation": "scenario"
+    },
+    {
+      "id": "checkin-material.board.stage-4",
+      "route": "/alexithymia-support",
+      "description": "Actual active Check-in stage 4 after switching to and from board; draft state retained",
+      "implementation": "scenario"
+    },
+    {
+      "id": "checkin-material.board.stage-5",
+      "route": "/alexithymia-support",
+      "description": "Actual active Check-in stage 5 after switching to and from board; draft state retained",
+      "implementation": "scenario"
+    },
+    {
+      "id": "checkin-material.canvas.stage-1",
+      "route": "/alexithymia-support",
+      "description": "Actual active Check-in stage 1 after switching to and from canvas; draft state retained",
+      "implementation": "scenario"
+    },
+    {
+      "id": "checkin-material.canvas.stage-2",
+      "route": "/alexithymia-support",
+      "description": "Actual active Check-in stage 2 after switching to and from canvas; draft state retained",
+      "implementation": "scenario"
+    },
+    {
+      "id": "checkin-material.canvas.stage-3",
+      "route": "/alexithymia-support",
+      "description": "Actual active Check-in stage 3 after switching to and from canvas; draft state retained",
+      "implementation": "scenario"
+    },
+    {
+      "id": "checkin-material.canvas.stage-4",
+      "route": "/alexithymia-support",
+      "description": "Actual active Check-in stage 4 after switching to and from canvas; draft state retained",
+      "implementation": "scenario"
+    },
+    {
+      "id": "checkin-material.canvas.stage-5",
+      "route": "/alexithymia-support",
+      "description": "Actual active Check-in stage 5 after switching to and from canvas; draft state retained",
+      "implementation": "scenario"
     }
   ]
 }

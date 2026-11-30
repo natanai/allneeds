@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import type { Locator,Page } from '@playwright/test';
 import { test,expect,revealWordControl,routeReviewedSharedStrategies } from '../e2e/fixtures';
+import { pageMaterials } from '../../src/features/customizer/pageAppearance';
 
 const manifest=JSON.parse(readFileSync('docs/canonical-ui-state-matrix.json','utf8')) as {
  presets:string[];viewports:{width:number;height:number}[];states:{id:string;route:string;description:string;implementation:'scenario'|'pending';appliesToWidths?:number[]}[]
@@ -23,6 +24,7 @@ const groups=[
  {id:'missing',prefixes:['route.']},
  {id:'bodycues',prefixes:['bodycues.']},
  {id:'strategy',prefixes:['strategy.']},
+ ...Object.keys(pageMaterials).map(material=>({id:'checkin-material-'+material,prefixes:['checkin-material.'+material+'.']})),
 ] as const;
 for(const state of expected){
  if(state.appliesToWidths&&(!state.appliesToWidths.length||new Set(state.appliesToWidths).size!==state.appliesToWidths.length||state.appliesToWidths.some(width=>!manifest.viewports.some(v=>v.width===width))))throw new Error('Invalid viewport applicability: '+state.id);
@@ -202,6 +204,76 @@ for(const preset of selected)for(const viewport of manifest.viewports)for(const 
    await page.getByRole('button',{name:'Continue to your words',exact:true}).click();
    await stage(5);
 
+   }
+   if(group.id.startsWith('checkin-material-')){
+     const material=group.id.slice('checkin-material-'.length);
+     if(!(material in pageMaterials))throw new Error('Unknown material '+material);
+     await visit(page,'/alexithymia-support');
+     await page.getByRole('button',{name:'Start check-in',exact:true}).click();
+     const frame=page.locator('article[data-page-immersive="true"]');
+     const observation=frame.getByRole('textbox',{name:'What happened?',exact:true});
+     const written='Synthetic material audit observation.';
+     await observation.fill(written);
+     const launcher=viewport.width<=640?frame.getByRole('button',{name:'Customize this page',exact:true}):nav.getByRole('button',{name:'Customizer',exact:true});
+     const swap=async(value:string,n:number)=>{
+       await launcher.click();
+       await panel.getByRole('region',{name:'This page'}).getByLabel('Check-in material',{exact:true}).selectOption(value);
+       await panel.getByRole('button',{name:'Close customizer'}).click();
+       await expect(frame).toHaveAttribute('data-page-material',value);
+       await expect(frame).toHaveAttribute('data-workflow-stage',String(n));
+       expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+     };
+     const stages=[
+       observation,
+       frame.getByRole('button',{name:/^Body clues/}),
+       frame.getByRole('searchbox',{name:'Search feelings and other emotion words'}),
+       frame.getByRole('button',{name:'Add Needs',exact:true}),
+       frame.getByRole('button',{name:'Continue in Journal',exact:true}),
+     ];
+     const verify=async(n:number)=>{
+       // Change to a different face and back in the current stage. The
+       // frame and its real interactive control must survive both changes.
+       await swap(material==='device'?'paper':'device',n);
+       await expect(stages[n-1]!).toBeVisible();
+       await swap(material,n);
+       await capture('checkin-material.'+material+'.stage-'+n,stages[n-1]!);
+     };
+     await verify(1);
+     await expect(observation).toHaveValue(written);
+     await frame.getByRole('button',{name:'Continue',exact:true}).click();
+     await frame.getByRole('button',{name:/^Body clues/}).click();
+     const body=page.getByRole('dialog',{name:'Body clues',exact:true});
+     await body.getByRole('slider',{name:'Tight or constricted intensity',exact:true}).fill('5');
+     await body.getByRole('button',{name:'Done',exact:true}).click();
+     await verify(2);
+     await frame.getByRole('button',{name:/^Body clues/}).click();
+     await expect(body.getByRole('slider',{name:'Tight or constricted intensity',exact:true})).toHaveValue('5');
+     await body.getByRole('button',{name:'Done',exact:true}).click();
+     await frame.getByRole('button',{name:'Continue to words',exact:true}).click();
+     await frame.getByRole('radio',{name:'All words',exact:true}).click();
+     await stages[2]!.fill('Calm');
+     const slider=frame.getByRole('slider',{name:'Calm intensity',exact:true});
+     await slider.fill('5');
+     await verify(3);
+     await expect(stages[2]!).toHaveValue('Calm');
+     await expect(slider).toHaveValue('5');
+     await frame.getByRole('button',{name:'Continue',exact:true}).click();
+     await stages[3]!.click();
+     const picker=page.getByRole('dialog',{name:'What matters to you here?',exact:true});
+     await picker.getByRole('searchbox').fill('Understanding');
+     await picker.getByRole('button',{name:'Understanding',exact:true}).click();
+     await picker.getByRole('button',{name:'Done',exact:true}).click();
+     await verify(4);
+     await expect(frame.getByLabel('Remove Understanding',{exact:true})).toBeVisible();
+     await frame.getByRole('button',{name:'Continue to your words',exact:true}).click();
+     await verify(5);
+     await expect(stages[4]!).toBeEnabled();
+     // Persisted draft content survives a real route reload and resume.
+     await visit(page,'/alexithymia-support');
+     await page.getByRole('button',{name:'Continue previous check-in',exact:true}).click();
+     await expect(frame).toHaveAttribute('data-workflow-stage','5');
+     await expect(frame).toHaveAttribute('data-page-material',material);
+     await expect(stages[4]!).toBeEnabled();
    }
    if(group.id==='journal'){
    await visit(page,'/inventory/journal');
