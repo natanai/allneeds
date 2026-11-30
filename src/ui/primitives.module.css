@@ -394,3 +394,13 @@
 :global([data-theme-menu='desktop']) .command:is(:hover,:focus-visible,[aria-current='page']) .commandCopy > span { color:inherit; }
 .disclosureRoot[data-disclosure-edge='start'] { border-block-start:var(--material-sheet-edge) solid var(--rule); }
 .disclosureRoot[data-disclosure-edge='block'] { border-block:var(--material-sheet-edge) solid var(--rule); }
+
+/* One passive non-color answer cue; preserve the established dimensions of
+   compact magnets, decision keys and framed list options. */
+.selectionMark { flex: 0 0 auto; width: .85em; visibility: hidden; }
+.selectionMark[data-selected='true'] { visibility: visible; }
+.selectionMark[data-selection-variant='magnet'] { position:relative; z-index:1; flex-basis:1em; width:1em; color:var(--text); font-weight:800; }
+.selectionMark[data-selection-variant='magnet'][data-selection-compact='true'] { flex-basis:.9em; width:.9em; font-size:var(--text-xs); }
+:global([data-theme-stock='paper']) .selectionMark[data-selection-stock-ink='true'] { color:inherit; }
+.selectionMark[data-selection-variant='option'] { visibility:visible; width:1.25rem; height:1.25rem; display:inline-flex; align-items:center; justify-content:center; border:1px solid color-mix(in srgb,var(--outline) 38%,transparent); border-radius:var(--radius-sm); font-size:var(--text-xs); }
+.selectionMark[data-selection-variant='option'][data-selected='true'] { border-color:var(--outline); background:var(--positive); }
