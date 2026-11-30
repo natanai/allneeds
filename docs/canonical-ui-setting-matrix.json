@@ -736,7 +736,7 @@
         "#FBEBCD"
       ],
       "derivedChannels": [
-        "--board-background",
+        "--board-base",
         "--board-foreground"
       ],
       "targets": [
@@ -783,6 +783,10 @@
         "Embedded boards, mounted surfaces, switches and physics play mode",
         "Other actual consuming roles, including page shells, controls and paper where applicable",
         "Long-label and contrast review"
+      ],
+      "dependentChannels": [
+        "--board-background",
+        "--board-play-background"
       ]
     },
     {

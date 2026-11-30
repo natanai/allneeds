@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { LineIcon, SectionHeading, Action, HexField, IntensitySlider, SelectField, Surface, SwitchControl, Readout, ColorSwatch, CloseAction } from '../../ui';
 
 import { useDialogFocus } from '../../app/useDialogFocus';
@@ -166,7 +166,9 @@ export function CustomizerPanel({ onClose, page }: CustomizerPanelProps) {
 
   const lastTheme = useRef({ values, roundness, preset: matchedPreset, options, savedPresets });
   const lastNavigation = useRef(navSettings);
-  useEffect(() => {
+  // Persist and apply the accepted edit before a close/navigation can
+  // remove the editor or expose a stale material face.
+  useLayoutEffect(() => {
     const previous = lastTheme.current;
     if (values === previous.values && roundness === previous.roundness && matchedPreset === previous.preset
       && options === previous.options && savedPresets === previous.savedPresets) return;
@@ -351,7 +353,7 @@ export function CustomizerPanel({ onClose, page }: CustomizerPanelProps) {
                 <span className={styles.colorLabel}>{themeRoleMetadata[key].label}</span>
                 <ColorSwatch compact value={values[key]} label={`Adjust ${themeRoleMetadata[key].ariaLabel} color. Drag to change it, or tap to open the color picker.`}
                   onChange={hex => updateHex(key, hex)} />
-                <HexField key={values[key]} defaultValue={values[key]} aria-label={themeRoleMetadata[key].ariaLabel} maxLength={7} pattern="^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$" title="Use a hex color like #A1B2C3" onBlur={(event) => updateHex(key, event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') event.currentTarget.blur(); }} />
+                <HexField key={values[key]} defaultValue={values[key]} aria-label={themeRoleMetadata[key].ariaLabel} maxLength={7} pattern="^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$" title="Use a hex color like #A1B2C3" onCommit={value=>updateHex(key,value)} />
               </div>
             ))}
           </div>

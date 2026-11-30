@@ -2,7 +2,6 @@ import { useId } from 'react';
 import { HexField, SelectField } from '../../ui/primitives';
 import { appearanceColors, type AppearanceOptions, type ColorKey } from './appearanceOptions';
 import { surfaceColor, type ThemeValues } from './customizerSettings';
-import { normalizeHex } from './colorDrag';
 import { ColorSwatch } from '../../ui/ColorSwatch';
 import styles from './CustomizerPanel.module.css';
 
@@ -21,8 +20,7 @@ export function AppearanceColorField({ setting, options, values, onChange }: { s
         <option value="custom">Custom color</option>
       </SelectField>
       {source.startsWith('#') && <HexField key={source} className={styles.surfaceHex} aria-label={`${label} hex`} maxLength={7} defaultValue={source}
-        onBlur={event=>{ const next=normalizeHex(event.target.value); if(next) onChange(setting,next); else event.target.value=source; }}
-        onKeyDown={event=>{if(event.key==='Enter')event.currentTarget.blur();}} />}
+        onCommit={value=>onChange(setting,value)} />}
     </span>
   </div>;
 }

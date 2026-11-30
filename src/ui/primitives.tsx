@@ -1,4 +1,5 @@
-import { createElement, type ComponentPropsWithRef } from 'react';
+import { createElement, useRef, type ComponentPropsWithRef } from 'react';
+import { normalizeHex } from '../features/customizer/colorDrag';
 import { Link, type LinkProps } from 'react-router';
 import roles from './roles.json';
 import styles from './primitives.module.css';
@@ -55,8 +56,26 @@ export function Notice({ tone = 'neutral', className, ...props }: ComponentProps
 }
 
 /** Hexadecimal color entry is a short, fixed-format native field, not a new palette. */
-export function HexField({ className, ...props }: Omit<FieldProps<'input'>, 'type' | 'material'>) {
-  return <Field {...props} type="text" maxLength={7} className={[styles.hexField, className].filter(Boolean).join(' ')} />;
+export function HexField({ className, onCommit, onBlur, onKeyDown, defaultValue, ...props }: Omit<FieldProps<'input'>, 'type' | 'material'> & { onCommit?: (value:string)=>void }) {
+  // Enter is an explicit commit, not a request for the browser to happen
+  // to dispatch blur. Pointer/Tab blur uses the same normalization.
+  const lastCommitted=useRef(normalizeHex(String(defaultValue??'')));
+  const commit=(input:HTMLInputElement)=>{
+    if(!onCommit)return;
+    const value=normalizeHex(input.value);
+    if(!value){input.value=lastCommitted.current??'';return;}
+    input.value=value;
+    if(value===lastCommitted.current)return;
+    lastCommitted.current=value;onCommit(value);
+  };
+  return <Field {...props} defaultValue={defaultValue} type="text" maxLength={7} className={[styles.hexField, className].filter(Boolean).join(' ')}
+    onBlur={event=>{commit(event.currentTarget);onBlur?.(event);}}
+    onKeyDown={event=>{
+      onKeyDown?.(event);
+      if(onCommit&&event.key==='Enter'&&!event.defaultPrevented){
+        event.preventDefault();commit(event.currentTarget);event.currentTarget.blur();
+      }
+    }} />;
 }
 
 /** A noninteractive sample uses the exact same action recipe as a real action. */

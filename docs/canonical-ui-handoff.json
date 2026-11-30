@@ -216,14 +216,20 @@
         "limitation": "Both engines' entire ten-case field/heading/dialog suite green. Later strategy, keyboard, glyph and page contracts awaiting verification."
       },
       "pageMaterialPropagation": {
-        "status": "failed_pilot",
-        "commit": "ba45d03a9ce0343f66ae13b5845fb5288105f423",
-        "runId": 46328995034,
-        "engine": "chromium",
-        "width": 1280,
-        "passed": 0,
-        "total": 16,
-        "reason": "All 16 failed at board stock assertion: test resolved a layered CSS background shorthand as color. Corrected to compare computed background-color and background-image. Subsequent choices still unverified."
+        "status": "verified_partial",
+        "commit": "08bd3d5160fd284ad5c9beaa3070c92e8781e066",
+        "runId": 46329650424,
+        "passed": 63,
+        "total": 64,
+        "engines": [
+          "chromium",
+          "webkit"
+        ],
+        "widths": [
+          390,
+          1280
+        ],
+        "reason": "All Chromium cases and mobile-width WebKit passed; desktop WebKit 15/16, Observation second housing hex retained previous color after reload. Explicit shared hex commit and synchronous layout persistence repair, new CI required."
       },
       "expandedSettingPropagation": {
         "status": "failed_partial",
@@ -233,6 +239,12 @@
         "passed": 12,
         "total": 18,
         "reason": "All ten previous cases and two Win95 focus cases passed. Four strategy title tests failed to reach fixture-backed feed (explicit refresh now added). Two Default focus tests revealed physical stock solid focus override; shared physical and primitive focus rules now consume focus-line/offset variables. New CI pending."
+      },
+      "boardSettingMapping": {
+        "status": "failed_manifest_validation",
+        "commit": "58168ee88af9303f696551d850e35bab0fd75a24",
+        "runId": 46330154686,
+        "reason": "Direct derivation inventory rejects board-background as direct output of board pigment: value references board-base and can remain textually identical. Corrected direct channels and declared dependent channels, rendered assertion unchanged."
       }
     },
     "jobsAtHandoff": [
@@ -914,6 +926,13 @@
       "baseCommit": "5749ac8a7f489a7c92b67d8759bd5e278e907c0d",
       "summary": "Extended actual stable route/state capture to per-occurrence structural identity and parent/nearest owner/material/frame links, 51 computed paint/interaction properties, focus/hover/active/selection states, boxes, generated pseudo surfaces and explicit pseudo-read failure count. Interns repeated computed styles for compactness, preserves legacy aggregate snapshots, excludes text/field values and literal pseudo content. Synthetic test verifies identical renderer occurrences, hidden element, focused control, generated paint, placeholder, full element count and no collected text. Both engines run via provenance suite; pending CI. No claim of full cascade proof.",
       "nextTask": "T01"
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "verification_and_repair",
+      "baseCommit": "894f54b7a73eaa3c09b7d81ba3b9dbc6b8042e61",
+      "summary": "Corrected page material audit passed 63/64 cases across both engines/widths at 08bd3d5, single desktop WebKit Observation housing second hex failed persisted paint. Shared HexField now explicitly commits normalized Enter or blur, avoids duplicate commit, reverts invalid input; Customizer applies/persists accepted edits in layout effect. Page audit checks live and stored edit before reload. Board manifest direct channel board-base replaces dependent board-background reference without changing rendered test. New CI pending.",
+      "nextTask": "T02"
     }
   ],
   "stateManifest": "docs/canonical-ui-state-matrix.json"

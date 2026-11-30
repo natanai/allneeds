@@ -95,6 +95,9 @@ for(const preset of contract.presets)for(const width of widths)for(const target 
    await local.getByLabel(target.label+' housing color source',{exact:true}).selectOption('custom');
    const hexField=local.getByLabel(target.label+' housing color hex',{exact:true});
    await hexField.fill(hex);await hexField.press('Enter');
+   // Verify the accepted edit is rendered and committed before reload.
+   await expect(frame(page)).toHaveCSS('--page-housing-pigment',hex);
+   await expect.poll(()=>page.evaluate(key=>JSON.parse(localStorage.getItem('nvcApp.theme')??'{}').options?.[key],housingKey(target.pageKey))).toBe(hex);
    await panel.getByRole('button',{name:'Close customizer'}).click();
    await ready(page,route);
    await expect(frame(page)).toHaveAttribute('data-page-material','device');
