@@ -1,5 +1,5 @@
 import type { Locator,Page } from '@playwright/test';
-import { expect,test,routeReviewedSharedStrategies,seedReviewedSharedFeed } from '../e2e/fixtures';
+import { expect,test,routeReviewedSharedStrategies,seedReviewedSharedFeed ,openCheckInClues} from '../e2e/fixtures';
 import { readFileSync } from 'node:fs';
 type ContractTarget={route:string;owner:string;role:string;label?:string;state?:string;controlType?:'searchbox'|'textbox'};
 type Contract={id:string;presets:string[];widths:number[];variants:unknown[];targets:ContractTarget[]};
@@ -437,14 +437,8 @@ for(const width of labelContract.widths)for(const preset of labelContract.preset
        }
      }
      if(target.state==='body-clue-sheet'){
-       const open=page.getByRole('button',{name:/^Body clues/});
-       if(!await open.isVisible()){
-         const entry=page.getByRole('button',{name:/^(?:Start check-in|Continue previous check-in)$/});
-         if(await entry.isVisible())await entry.click();
-         const skip=page.getByRole('button',{name:'Skip',exact:true});
-         if(await skip.isVisible())await skip.click();
-       }
-       await expect(open).toBeVisible();await open.click();
+       const frame=await openCheckInClues(page);
+       await frame.getByRole('button',{name:/^Body clues/}).click();
        await expect(page.getByRole('dialog',{name:'Body clues',exact:true})).toBeVisible();
      }
      const label=page.locator('[data-ui-owner="'+target.owner+'"][data-ui-role="'+target.role+'"]').and(page.getByText(target.label!,{exact:true}));

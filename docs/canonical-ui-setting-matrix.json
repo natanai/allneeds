@@ -4865,6 +4865,942 @@
         "Other presets, material combinations and all consuming occurrences",
         "Actual molded face inset/key and active gesture states, contrast and rendered visual review"
       ]
+    },
+    {
+      "id": "shortcut-geometry-doorwidth",
+      "settings": [
+        "appearance:doorwidth"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/shortcut-settings.spec.ts",
+      "testTitlePrefix": "shortcut geometry propagation",
+      "presets": [
+        "Default"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        48,
+        64
+      ],
+      "derivedChannels": [
+        "--shortcut-width"
+      ],
+      "targets": [
+        {
+          "route": "/",
+          "state": "home",
+          "owner": "DeviceFace",
+          "role": "deviceFace",
+          "selector": "[data-shortcut-face]",
+          "count": 3
+        },
+        {
+          "route": "/",
+          "state": "preview",
+          "owner": "DeviceFace",
+          "role": "deviceFace",
+          "selector": "[data-shortcut-face]",
+          "count": 3
+        },
+        {
+          "route": "/alexithymia-support",
+          "state": "checkin",
+          "owner": "DeviceFace",
+          "role": "deviceFace",
+          "selector": "[data-shortcut-face]",
+          "count": 2
+        }
+      ],
+      "properties": [
+        "measured width",
+        "housing pigment",
+        "persistence"
+      ],
+      "editor": {
+        "key": "doorwidth",
+        "group": "Doorways",
+        "subgroup": "Housing",
+        "label": "Housing width",
+        "kind": "range"
+      },
+      "metric": "width",
+      "nonEffects": [
+        {
+          "context": "all measured instruments",
+          "property": "housing pigment",
+          "expected": "unchanged for both edits",
+          "reason": "geometry is independent of pigment"
+        }
+      ],
+      "pendingContexts": [
+        "Non-rectangular silhouettes and geometry limits where constraints deliberately clip the requested value",
+        "Other presets, arrangements and relevant motion states; rendered visual review"
+      ]
+    },
+    {
+      "id": "shortcut-geometry-doorheight",
+      "settings": [
+        "appearance:doorheight"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/shortcut-settings.spec.ts",
+      "testTitlePrefix": "shortcut geometry propagation",
+      "presets": [
+        "Default"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        110,
+        160
+      ],
+      "derivedChannels": [
+        "--shortcut-aspect"
+      ],
+      "targets": [
+        {
+          "route": "/",
+          "state": "home",
+          "owner": "DeviceFace",
+          "role": "deviceFace",
+          "selector": "[data-shortcut-face]",
+          "count": 3
+        },
+        {
+          "route": "/",
+          "state": "preview",
+          "owner": "DeviceFace",
+          "role": "deviceFace",
+          "selector": "[data-shortcut-face]",
+          "count": 3
+        },
+        {
+          "route": "/alexithymia-support",
+          "state": "checkin",
+          "owner": "DeviceFace",
+          "role": "deviceFace",
+          "selector": "[data-shortcut-face]",
+          "count": 2
+        }
+      ],
+      "properties": [
+        "height/width percentage",
+        "housing pigment",
+        "persistence"
+      ],
+      "editor": {
+        "key": "doorheight",
+        "group": "Doorways",
+        "subgroup": "Housing",
+        "label": "Housing height relative to width",
+        "kind": "range"
+      },
+      "metric": "ratioHeight",
+      "nonEffects": [
+        {
+          "context": "all measured instruments",
+          "property": "housing pigment",
+          "expected": "unchanged for both edits",
+          "reason": "geometry is independent of pigment"
+        }
+      ],
+      "pendingContexts": [
+        "Non-rectangular silhouettes and geometry limits where constraints deliberately clip the requested value",
+        "Other presets, arrangements and relevant motion states; rendered visual review"
+      ]
+    },
+    {
+      "id": "shortcut-geometry-doorround",
+      "settings": [
+        "appearance:doorround"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/shortcut-settings.spec.ts",
+      "testTitlePrefix": "shortcut geometry propagation",
+      "presets": [
+        "Default"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        4,
+        24
+      ],
+      "derivedChannels": [
+        "--shortcut-radius"
+      ],
+      "targets": [
+        {
+          "route": "/",
+          "state": "home",
+          "owner": "DeviceFace",
+          "role": "deviceFace",
+          "selector": "[data-shortcut-face]",
+          "count": 3
+        },
+        {
+          "route": "/",
+          "state": "preview",
+          "owner": "DeviceFace",
+          "role": "deviceFace",
+          "selector": "[data-shortcut-face]",
+          "count": 3
+        },
+        {
+          "route": "/alexithymia-support",
+          "state": "checkin",
+          "owner": "DeviceFace",
+          "role": "deviceFace",
+          "selector": "[data-shortcut-face]",
+          "count": 2
+        }
+      ],
+      "properties": [
+        "border-top-left-radius",
+        "housing pigment",
+        "persistence"
+      ],
+      "editor": {
+        "key": "doorround",
+        "group": "Doorways",
+        "subgroup": "Housing",
+        "label": "Housing corner radius",
+        "kind": "range"
+      },
+      "metric": "radius",
+      "nonEffects": [
+        {
+          "context": "all measured instruments",
+          "property": "housing pigment",
+          "expected": "unchanged for both edits",
+          "reason": "geometry is independent of pigment"
+        }
+      ],
+      "pendingContexts": [
+        "Non-rectangular silhouettes and geometry limits where constraints deliberately clip the requested value",
+        "Other presets, arrangements and relevant motion states; rendered visual review"
+      ]
+    },
+    {
+      "id": "shortcut-geometry-doorscreenwidth",
+      "settings": [
+        "appearance:doorscreenwidth"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/shortcut-settings.spec.ts",
+      "testTitlePrefix": "shortcut geometry propagation",
+      "presets": [
+        "Default"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        45,
+        70
+      ],
+      "derivedChannels": [
+        "--shortcut-inset-width"
+      ],
+      "targets": [
+        {
+          "route": "/",
+          "state": "home",
+          "owner": "DeviceFace",
+          "role": "deviceFace",
+          "selector": "[data-shortcut-art]",
+          "count": 3
+        },
+        {
+          "route": "/",
+          "state": "preview",
+          "owner": "DeviceFace",
+          "role": "deviceFace",
+          "selector": "[data-shortcut-art]",
+          "count": 3
+        },
+        {
+          "route": "/alexithymia-support",
+          "state": "checkin",
+          "owner": "DeviceFace",
+          "role": "deviceFace",
+          "selector": "[data-shortcut-art]",
+          "count": 2
+        }
+      ],
+      "properties": [
+        "measured width / housing",
+        "housing pigment",
+        "persistence"
+      ],
+      "editor": {
+        "key": "doorscreenwidth",
+        "group": "Doorways",
+        "subgroup": "Artwork",
+        "label": "Inset width",
+        "kind": "range"
+      },
+      "metric": "relativeWidth",
+      "nonEffects": [
+        {
+          "context": "all measured instruments",
+          "property": "housing pigment",
+          "expected": "unchanged for both edits",
+          "reason": "geometry is independent of pigment"
+        }
+      ],
+      "pendingContexts": [
+        "Non-rectangular silhouettes and geometry limits where constraints deliberately clip the requested value",
+        "Other presets, arrangements and relevant motion states; rendered visual review"
+      ]
+    },
+    {
+      "id": "shortcut-geometry-doorscreenheight",
+      "settings": [
+        "appearance:doorscreenheight"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/shortcut-settings.spec.ts",
+      "testTitlePrefix": "shortcut geometry propagation",
+      "presets": [
+        "Default"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        30,
+        45
+      ],
+      "derivedChannels": [
+        "--shortcut-inset-height"
+      ],
+      "targets": [
+        {
+          "route": "/",
+          "state": "home",
+          "owner": "DeviceFace",
+          "role": "deviceFace",
+          "selector": "[data-shortcut-art]",
+          "count": 3
+        },
+        {
+          "route": "/",
+          "state": "preview",
+          "owner": "DeviceFace",
+          "role": "deviceFace",
+          "selector": "[data-shortcut-art]",
+          "count": 3
+        },
+        {
+          "route": "/alexithymia-support",
+          "state": "checkin",
+          "owner": "DeviceFace",
+          "role": "deviceFace",
+          "selector": "[data-shortcut-art]",
+          "count": 2
+        }
+      ],
+      "properties": [
+        "measured height / housing",
+        "housing pigment",
+        "persistence"
+      ],
+      "editor": {
+        "key": "doorscreenheight",
+        "group": "Doorways",
+        "subgroup": "Artwork",
+        "label": "Inset height",
+        "kind": "range"
+      },
+      "metric": "relativeHeight",
+      "nonEffects": [
+        {
+          "context": "all measured instruments",
+          "property": "housing pigment",
+          "expected": "unchanged for both edits",
+          "reason": "geometry is independent of pigment"
+        }
+      ],
+      "pendingContexts": [
+        "Non-rectangular silhouettes and geometry limits where constraints deliberately clip the requested value",
+        "Other presets, arrangements and relevant motion states; rendered visual review"
+      ]
+    },
+    {
+      "id": "shortcut-geometry-doorscreenround",
+      "settings": [
+        "appearance:doorscreenround"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/shortcut-settings.spec.ts",
+      "testTitlePrefix": "shortcut geometry propagation",
+      "presets": [
+        "Default"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        3,
+        15
+      ],
+      "derivedChannels": [
+        "--shortcut-inset-radius"
+      ],
+      "targets": [
+        {
+          "route": "/",
+          "state": "home",
+          "owner": "DeviceFace",
+          "role": "deviceFace",
+          "selector": "[data-shortcut-art]",
+          "count": 3
+        },
+        {
+          "route": "/",
+          "state": "preview",
+          "owner": "DeviceFace",
+          "role": "deviceFace",
+          "selector": "[data-shortcut-art]",
+          "count": 3
+        },
+        {
+          "route": "/alexithymia-support",
+          "state": "checkin",
+          "owner": "DeviceFace",
+          "role": "deviceFace",
+          "selector": "[data-shortcut-art]",
+          "count": 2
+        }
+      ],
+      "properties": [
+        "border-top-left-radius",
+        "housing pigment",
+        "persistence"
+      ],
+      "editor": {
+        "key": "doorscreenround",
+        "group": "Doorways",
+        "subgroup": "Artwork",
+        "label": "Inset corner radius",
+        "kind": "range"
+      },
+      "metric": "radius",
+      "nonEffects": [
+        {
+          "context": "all measured instruments",
+          "property": "housing pigment",
+          "expected": "unchanged for both edits",
+          "reason": "geometry is independent of pigment"
+        }
+      ],
+      "pendingContexts": [
+        "Non-rectangular silhouettes and geometry limits where constraints deliberately clip the requested value",
+        "Other presets, arrangements and relevant motion states; rendered visual review"
+      ]
+    },
+    {
+      "id": "shortcut-geometry-dooricon",
+      "settings": [
+        "appearance:dooricon"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/shortcut-settings.spec.ts",
+      "testTitlePrefix": "shortcut geometry propagation",
+      "presets": [
+        "Default"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        30,
+        40
+      ],
+      "derivedChannels": [
+        "--shortcut-icon-size"
+      ],
+      "targets": [
+        {
+          "route": "/",
+          "state": "home",
+          "owner": "DeviceFace",
+          "role": "deviceFace",
+          "selector": "[data-shortcut-ink]",
+          "count": 3
+        },
+        {
+          "route": "/",
+          "state": "preview",
+          "owner": "DeviceFace",
+          "role": "deviceFace",
+          "selector": "[data-shortcut-ink]",
+          "count": 3
+        },
+        {
+          "route": "/alexithymia-support",
+          "state": "checkin",
+          "owner": "DeviceFace",
+          "role": "deviceFace",
+          "selector": "[data-shortcut-ink]",
+          "count": 2
+        }
+      ],
+      "properties": [
+        "measured width / housing",
+        "housing pigment",
+        "persistence"
+      ],
+      "editor": {
+        "key": "dooricon",
+        "group": "Doorways",
+        "subgroup": "Artwork",
+        "label": "Illustration size",
+        "kind": "range"
+      },
+      "metric": "relativeWidth",
+      "nonEffects": [
+        {
+          "context": "all measured instruments",
+          "property": "housing pigment",
+          "expected": "unchanged for both edits",
+          "reason": "geometry is independent of pigment"
+        }
+      ],
+      "pendingContexts": [
+        "Non-rectangular silhouettes and geometry limits where constraints deliberately clip the requested value",
+        "Other presets, arrangements and relevant motion states; rendered visual review"
+      ]
+    },
+    {
+      "id": "shortcut-geometry-doorkeywidth",
+      "settings": [
+        "appearance:doorkeywidth"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/shortcut-settings.spec.ts",
+      "testTitlePrefix": "shortcut geometry propagation",
+      "presets": [
+        "Default"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        32,
+        55
+      ],
+      "derivedChannels": [
+        "--shortcut-key-width"
+      ],
+      "targets": [
+        {
+          "route": "/",
+          "state": "home",
+          "owner": "DeviceFace",
+          "role": "deviceFace",
+          "selector": "[data-shortcut-key]",
+          "count": 3
+        },
+        {
+          "route": "/",
+          "state": "preview",
+          "owner": "DeviceFace",
+          "role": "deviceFace",
+          "selector": "[data-shortcut-key]",
+          "count": 3
+        },
+        {
+          "route": "/alexithymia-support",
+          "state": "checkin",
+          "owner": "DeviceFace",
+          "role": "deviceFace",
+          "selector": "[data-shortcut-key]",
+          "count": 2
+        }
+      ],
+      "properties": [
+        "measured width / housing",
+        "housing pigment",
+        "persistence"
+      ],
+      "editor": {
+        "key": "doorkeywidth",
+        "group": "Doorways",
+        "subgroup": "Key",
+        "label": "START key width",
+        "kind": "range"
+      },
+      "metric": "relativeWidth",
+      "nonEffects": [
+        {
+          "context": "all measured instruments",
+          "property": "housing pigment",
+          "expected": "unchanged for both edits",
+          "reason": "geometry is independent of pigment"
+        }
+      ],
+      "pendingContexts": [
+        "Non-rectangular silhouettes and geometry limits where constraints deliberately clip the requested value",
+        "Other presets, arrangements and relevant motion states; rendered visual review"
+      ]
+    },
+    {
+      "id": "shortcut-geometry-doorkeyheight",
+      "settings": [
+        "appearance:doorkeyheight"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/shortcut-settings.spec.ts",
+      "testTitlePrefix": "shortcut geometry propagation",
+      "presets": [
+        "Default"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        10,
+        18
+      ],
+      "derivedChannels": [
+        "--shortcut-key-height"
+      ],
+      "targets": [
+        {
+          "route": "/",
+          "state": "home",
+          "owner": "DeviceFace",
+          "role": "deviceFace",
+          "selector": "[data-shortcut-key]",
+          "count": 3
+        },
+        {
+          "route": "/",
+          "state": "preview",
+          "owner": "DeviceFace",
+          "role": "deviceFace",
+          "selector": "[data-shortcut-key]",
+          "count": 3
+        },
+        {
+          "route": "/alexithymia-support",
+          "state": "checkin",
+          "owner": "DeviceFace",
+          "role": "deviceFace",
+          "selector": "[data-shortcut-key]",
+          "count": 2
+        }
+      ],
+      "properties": [
+        "measured height / housing",
+        "housing pigment",
+        "persistence"
+      ],
+      "editor": {
+        "key": "doorkeyheight",
+        "group": "Doorways",
+        "subgroup": "Key",
+        "label": "START key height",
+        "kind": "range"
+      },
+      "metric": "relativeHeight",
+      "nonEffects": [
+        {
+          "context": "all measured instruments",
+          "property": "housing pigment",
+          "expected": "unchanged for both edits",
+          "reason": "geometry is independent of pigment"
+        }
+      ],
+      "pendingContexts": [
+        "Non-rectangular silhouettes and geometry limits where constraints deliberately clip the requested value",
+        "Other presets, arrangements and relevant motion states; rendered visual review"
+      ]
+    },
+    {
+      "id": "shortcut-geometry-doorkeyround",
+      "settings": [
+        "appearance:doorkeyround"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/shortcut-settings.spec.ts",
+      "testTitlePrefix": "shortcut geometry propagation",
+      "presets": [
+        "Default"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        5,
+        30
+      ],
+      "derivedChannels": [
+        "--shortcut-key-radius"
+      ],
+      "targets": [
+        {
+          "route": "/",
+          "state": "home",
+          "owner": "DeviceFace",
+          "role": "deviceFace",
+          "selector": "[data-shortcut-key]",
+          "count": 3
+        },
+        {
+          "route": "/",
+          "state": "preview",
+          "owner": "DeviceFace",
+          "role": "deviceFace",
+          "selector": "[data-shortcut-key]",
+          "count": 3
+        },
+        {
+          "route": "/alexithymia-support",
+          "state": "checkin",
+          "owner": "DeviceFace",
+          "role": "deviceFace",
+          "selector": "[data-shortcut-key]",
+          "count": 2
+        }
+      ],
+      "properties": [
+        "border-top-left-radius",
+        "housing pigment",
+        "persistence"
+      ],
+      "editor": {
+        "key": "doorkeyround",
+        "group": "Doorways",
+        "subgroup": "Key",
+        "label": "START key roundness",
+        "kind": "range"
+      },
+      "metric": "radius",
+      "nonEffects": [
+        {
+          "context": "all measured instruments",
+          "property": "housing pigment",
+          "expected": "unchanged for both edits",
+          "reason": "geometry is independent of pigment"
+        }
+      ],
+      "pendingContexts": [
+        "Non-rectangular silhouettes and geometry limits where constraints deliberately clip the requested value",
+        "Other presets, arrangements and relevant motion states; rendered visual review"
+      ]
+    },
+    {
+      "id": "shortcut-geometry-doorlabelpad",
+      "settings": [
+        "appearance:doorlabelpad"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/shortcut-settings.spec.ts",
+      "testTitlePrefix": "shortcut geometry propagation",
+      "presets": [
+        "Default"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        1,
+        5
+      ],
+      "derivedChannels": [
+        "--shortcut-label-padding"
+      ],
+      "targets": [
+        {
+          "route": "/",
+          "state": "home",
+          "owner": "DeviceCaption",
+          "role": "deviceCaption",
+          "selector": "[data-shortcut-caption]",
+          "count": 3
+        },
+        {
+          "route": "/",
+          "state": "preview",
+          "owner": "DeviceCaption",
+          "role": "deviceCaption",
+          "selector": "[data-shortcut-caption]",
+          "count": 3
+        },
+        {
+          "route": "/alexithymia-support",
+          "state": "checkin",
+          "owner": "DeviceCaption",
+          "role": "deviceCaption",
+          "selector": "[data-shortcut-caption]",
+          "count": 2
+        }
+      ],
+      "properties": [
+        "padding-top",
+        "housing pigment",
+        "persistence"
+      ],
+      "editor": {
+        "key": "doorlabelpad",
+        "group": "Doorways",
+        "subgroup": "Caption",
+        "label": "Caption padding",
+        "kind": "range"
+      },
+      "metric": "padding",
+      "nonEffects": [
+        {
+          "context": "all measured instruments",
+          "property": "housing pigment",
+          "expected": "unchanged for both edits",
+          "reason": "geometry is independent of pigment"
+        }
+      ],
+      "pendingContexts": [
+        "Non-rectangular silhouettes and geometry limits where constraints deliberately clip the requested value",
+        "Other presets, arrangements and relevant motion states; rendered visual review"
+      ]
+    },
+    {
+      "id": "shortcut-geometry-doorlabelsize",
+      "settings": [
+        "appearance:doorlabelsize"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/shortcut-settings.spec.ts",
+      "testTitlePrefix": "shortcut geometry propagation",
+      "presets": [
+        "Default"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        10,
+        12
+      ],
+      "derivedChannels": [
+        "--shortcut-label-size"
+      ],
+      "targets": [
+        {
+          "route": "/",
+          "state": "home",
+          "owner": "DeviceCaption",
+          "role": "deviceCaption",
+          "selector": "[data-shortcut-caption]",
+          "count": 3
+        },
+        {
+          "route": "/",
+          "state": "preview",
+          "owner": "DeviceCaption",
+          "role": "deviceCaption",
+          "selector": "[data-shortcut-caption]",
+          "count": 3
+        },
+        {
+          "route": "/alexithymia-support",
+          "state": "checkin",
+          "owner": "DeviceCaption",
+          "role": "deviceCaption",
+          "selector": "[data-shortcut-caption]",
+          "count": 2
+        }
+      ],
+      "properties": [
+        "font-size",
+        "housing pigment",
+        "persistence"
+      ],
+      "editor": {
+        "key": "doorlabelsize",
+        "group": "Doorways",
+        "subgroup": "Caption",
+        "label": "Caption text size",
+        "kind": "range"
+      },
+      "metric": "font",
+      "nonEffects": [
+        {
+          "context": "all measured instruments",
+          "property": "housing pigment",
+          "expected": "unchanged for both edits",
+          "reason": "geometry is independent of pigment"
+        }
+      ],
+      "pendingContexts": [
+        "Non-rectangular silhouettes and geometry limits where constraints deliberately clip the requested value",
+        "Other presets, arrangements and relevant motion states; rendered visual review"
+      ]
     }
   ]
 }

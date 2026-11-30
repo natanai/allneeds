@@ -71,3 +71,21 @@ export async function openCheckInReview(page: Page) {
   if (await next.isVisible()) await next.click();
   await expect(page.getByRole('heading', { name: 'Your check-in', exact: true })).toBeVisible();
 }
+
+/** Enter or resume the real Clues stage; wait for each route transition
+ * rather than sampling an optional locator immediately after a click. */
+export async function openCheckInClues(page:Page) {
+  const frame=page.locator('article[data-workflow-stage]');
+  const entry=page.getByRole('button',{name:/^(?:Start check-in|Continue previous check-in)$/});
+  await expect(frame.or(entry)).toBeVisible({timeout:20000});
+  if(await entry.isVisible())await entry.click();
+  await expect(frame).toBeVisible({timeout:20000});
+  await expect(frame).toHaveAttribute('data-workflow-stage',/^[12]$/);
+  if(await frame.getAttribute('data-workflow-stage')==='1'){
+    await frame.getByRole('button',{name:'Skip',exact:true}).click();
+  }
+  await expect(frame).toHaveAttribute('data-workflow-stage','2');
+  await expect(frame.getByRole('button',{name:/^Body clues/})).toBeVisible();
+  await expect(frame.getByRole('button',{name:/^Overall feeling/})).toBeVisible();
+  return frame;
+}

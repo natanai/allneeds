@@ -1,6 +1,6 @@
 import {readFileSync} from 'node:fs';
 import type {Locator,Page} from '@playwright/test';
-import {expect,test} from '../e2e/fixtures';
+import {expect,test,openCheckInClues} from '../e2e/fixtures';
 type Target={route:string;state:'home'|'preview'|'checkin';owner:string;role:string;selector:string;property:string;token:string;count:number};
 type Contract={id:string;presets:string[];widths:number[];variants:string[];derivedChannels:string[];targets:Target[];directPigment:boolean;editor:{key:string;group:string;subgroup:string|null;label:string}};
 type Arrangement='modular'|'preserved';
@@ -71,16 +71,7 @@ async function homeFaces(scope:Locator){
 }
 async function checkin(page:Page){
  await ready(page,'/alexithymia-support');
- const body=page.getByRole('button',{name:/^Body clues/});
- if(!await body.isVisible()){
-   const entry=page.getByRole('button',{name:/^(?:Start check-in|Continue previous check-in)$/});
-   if(await entry.isVisible())await entry.click();
-   const skip=page.getByRole('button',{name:'Skip',exact:true});
-   if(await skip.isVisible())await skip.click();
- }
- await expect(body).toBeVisible();
- await expect(page.getByRole('button',{name:/^Overall feeling/})).toBeVisible();
- return page.locator('main');
+ return openCheckInClues(page);
 }
 for(const c of contracts)for(const width of c.widths.filter(w=>!process.env.ALLNEEDS_UI_AUDIT_WIDTH||w===Number(process.env.ALLNEEDS_UI_AUDIT_WIDTH)))test('shortcut color propagation / '+c.editor.key+' / '+width,async({page},info)=>{
  test.setTimeout(210000);page.setDefaultTimeout(15000);
@@ -175,4 +166,86 @@ for(const width of composition.widths.filter(w=>!process.env.ALLNEEDS_UI_AUDIT_W
  expect(gap(reloaded)).toBeCloseTo(gap(spaced),0);
  expect(material(reloaded)).toEqual(material(spaced));
  await info.attach('home-arrangement',{body:JSON.stringify({width,compact,spaced,reloaded},null,2),contentType:'application/json'});
+});
+
+/** Measure real geometry in the shared face, in the actual editor, live
+ * home and active Check-in. Ratios use the actual parent housing width
+ * or height rather than guessing pixel dimensions from a CSS token. */
+type GeometryTarget={state:'home'|'preview'|'checkin';route:string;owner:string;role:string;selector:string;count:number};
+type GeometryContract={id:string;variants:number[];widths:number[];targets:GeometryTarget[];metric:'width'|'ratioHeight'|'relativeWidth'|'relativeHeight'|'radius'|'padding'|'font';editor:{key:string;group:string;subgroup:string;label:string}};
+const geometryContracts=allContracts.filter(c=>c.id.startsWith('shortcut-geometry-')) as unknown as GeometryContract[];
+async function measureGeometry(scope:Locator,target:GeometryTarget,metric:GeometryContract['metric']){
+ const items=scope.locator(target.selector);
+ await expect(items).toHaveCount(target.count);
+ const readings=[];
+ for(const item of await items.all()){
+   await expect(item).toBeVisible();
+   await expect(item.locator('xpath=ancestor-or-self::*[@data-ui-owner="'+target.owner+'"][1]')).toHaveAttribute('data-ui-owner',target.owner);
+   const reading=await item.evaluate((el,metric)=>{
+     const rect=el.getBoundingClientRect(), css=getComputedStyle(el);
+     const housing=el.closest('[data-shortcut-face]');
+     const face=housing?.getBoundingClientRect();
+     let value:number;
+     switch(metric){
+       case 'width':value=rect.width;break;
+       case 'ratioHeight':value=100*rect.height/rect.width;break;
+       case 'relativeWidth':value=100*rect.width/face!.width;break;
+       case 'relativeHeight':value=100*rect.height/face!.height;break;
+       case 'radius':value=parseFloat(css.borderTopLeftRadius);break;
+       case 'padding':value=parseFloat(css.paddingTop);break;
+       case 'font':value=parseFloat(css.fontSize);break;
+     }
+     return {value,computed:css.getPropertyValue('border-top-left-radius'),pigment:housing?getComputedStyle(housing).backgroundColor:null,width:rect.width,height:rect.height};
+   },metric);
+   readings.push(reading);
+ }
+ return readings;
+}
+for(const c of geometryContracts)for(const width of c.widths.filter(w=>!process.env.ALLNEEDS_UI_AUDIT_WIDTH||w===Number(process.env.ALLNEEDS_UI_AUDIT_WIDTH)))test('shortcut geometry propagation / '+c.editor.key+' / '+width,async({page},info)=>{
+ test.setTimeout(180000);page.setDefaultTimeout(15000);
+ await page.setViewportSize({width,height:844});await page.emulateMedia({reducedMotion:'reduce'});
+ await ready(page,'/');
+ let panel=await editor(page);
+ await panel.getByLabel('Preset',{exact:true}).selectOption('Default');
+ const evidence:{target:GeometryTarget;value:number;readings:Awaited<ReturnType<typeof measureGeometry>>}[]=[];
+ try{
+  for(const value of c.variants){
+    await panel.getByRole('radio',{name:'Doorways',exact:true}).check();
+    await panel.getByRole('group',{name:'Edit shortcut',exact:true}).getByRole('radio',{name:c.editor.subgroup,exact:true}).check();
+    const range=panel.getByRole('slider',{name:c.editor.label,exact:true});
+    await range.fill(String(value));await expect(range).toHaveValue(String(value));
+    const preview=c.targets.find(t=>t.state==='preview')!;
+    evidence.push({target:preview,value,readings:await measureGeometry(panel,preview,c.metric)});
+    await panel.getByRole('button',{name:'Close customizer'}).click();
+    await ready(page,'/');
+    const home=c.targets.find(t=>t.state==='home')!;
+    const board=page.getByLabel('Home shortcuts',{exact:true});
+    await expect(board).toHaveAttribute('data-ready','true');
+    evidence.push({target:home,value,readings:await measureGeometry(board,home,c.metric)});
+    const stage=await checkin(page);
+    const checkinTarget=c.targets.find(t=>t.state==='checkin')!;
+    evidence.push({target:checkinTarget,value,readings:await measureGeometry(stage,checkinTarget,c.metric)});
+    await ready(page,'/');panel=await editor(page);
+  }
+  for(const target of c.targets){
+    const samples=evidence.filter(e=>e.target===target);
+    expect(samples).toHaveLength(2);
+    for(let i=0;i<target.count;i++){
+      const a=samples[0]!.readings[i]!,b=samples[1]!.readings[i]!;
+      // A measured delta, independent of pigment. Subpixel rounding and
+      // responsive geometry can differ slightly across engines.
+      expect(b.value-a.value,target.state+' '+c.editor.key+' visible delta').toBeGreaterThan(.5);
+      expect(b.pigment).toBe(a.pigment);
+      if(c.metric!=='relativeWidth'&&c.metric!=='relativeHeight'&&c.metric!=='ratioHeight'){
+        expect(a.value).toBeCloseTo(c.variants[0]!,0);
+        expect(b.value).toBeCloseTo(c.variants[1]!,0);
+      }
+      if(c.metric==='ratioHeight'||c.metric==='relativeWidth'||c.metric==='relativeHeight'){
+        expect(Math.abs(a.value-c.variants[0]!)).toBeLessThan(2);
+        expect(Math.abs(b.value-c.variants[1]!)).toBeLessThan(2);
+      }
+    }
+  }
+  await panel.getByRole('button',{name:'Close customizer'}).click();
+ }finally{await info.attach('shortcut-geometry',{body:JSON.stringify({setting:c.editor.key,width,evidence},null,2),contentType:'application/json'});}
 });
