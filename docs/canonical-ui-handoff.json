@@ -93,7 +93,7 @@
     "sourceInventory": {
       "files": 189,
       "sourceSites": 2220,
-      "cssRules": 2056,
+      "cssRules": 2057,
       "open": 576,
       "localPaintRules": 484,
       "presentationAttributes": 46,
@@ -107,20 +107,20 @@
       "approvedExceptions": 0,
       "staleExceptions": 0,
       "missingOwners": 0,
-      "comparisonNote": "Source job 141594716328 passed 435 units/build; 146 fewer candidates than baseline 722.",
-      "commit": "8fdba0a613c1a7c419fe215b93fe911baccebe96",
-      "runId": 46341725667
+      "comparisonNote": "Source job 141596259365 passed, 146 fewer open candidates than baseline 722. Later glyph and command migration pending.",
+      "commit": "6ae7e9abee2a8584fb884c94e2f9e8b1235e97fc",
+      "runId": 46342213116
     },
     "checks": {
       "unit": {
         "status": "verified",
-        "commit": "c459856249e4212e46d8a99c374edef932f38abb",
+        "commit": "6ae7e9abee2a8584fb884c94e2f9e8b1235e97fc",
         "passed": 435,
         "total": 435
       },
       "productionBuild": {
         "status": "verified",
-        "commit": "c459856249e4212e46d8a99c374edef932f38abb"
+        "commit": "6ae7e9abee2a8584fb884c94e2f9e8b1235e97fc"
       },
       "offline": {
         "status": "verified",
@@ -135,7 +135,7 @@
       },
       "strictAudit": {
         "status": "blocked",
-        "reason": "590 source review candidates (498 local paint) at c459856. No new exceptions."
+        "reason": "576 source review candidates on 6ae7e9a; full rendered ownership and coverage not yet verified"
       },
       "routeMatrix": {
         "status": "stale",
@@ -187,12 +187,13 @@
       },
       "settingsMapping": {
         "status": "verified_inventory",
-        "commit": "56b718177b6468d5030639d807b6412ef9cea095",
-        "runId": 46330814064,
-        "mappedPilotSettings": 49,
-        "unmapped": 74,
+        "commit": "6ae7e9abee2a8584fb884c94e2f9e8b1235e97fc",
+        "runId": 46342213116,
+        "mappedPilotSettings": 69,
+        "unmapped": 54,
         "total": 123,
-        "verifiedComplete": 0
+        "verifiedComplete": 0,
+        "limitation": "78 mappings implemented on later revision; latest nine palette maps awaiting validation."
       },
       "headingPropagation": {
         "status": "verified_pilot",
@@ -285,6 +286,22 @@
         "commit": "263c476abeded18523801b8faa181600fbc1b617",
         "runId": 46338513821,
         "reason": "14 old tests in two shards failed because generic output locators match the new two optional scale outputs plus map reading. Scoped to General feeling region; assertions retained."
+      },
+      "materialSettingPropagation": {
+        "status": "verified_pilot",
+        "commit": "6ae7e9abee2a8584fb884c94e2f9e8b1235e97fc",
+        "runId": 46342213116,
+        "passed": 72,
+        "total": 72,
+        "engines": [
+          "chromium",
+          "webkit"
+        ],
+        "widths": [
+          390,
+          1280
+        ],
+        "limitation": "All four material-setting jobs passed after actual on/off switch state, reduced-motion and artwork layer corrections. 18 independent settings, Default/Classic pilot contexts only. Later palette contracts not yet run."
       }
     },
     "jobsAtHandoff": [
@@ -432,7 +449,7 @@
         "Perturb one real setting through actual UI and verify rendered change and persistence in every relevant role across routes and overlays.",
         "Reconstruct every preset from editable settings and verify equivalent output; test equal-pigment and high/low-contrast configurations."
       ],
-      "gap": "78/123 setting IDs mapped, 45 unmapped. Nine palette-linked material pilots added, verify actual palette edits propagate to contextual page housing and two shared caption occurrences, independent fixed caption does not change. Native semantic consumers remain pending. Previous 19/19 setting/transport in both engines, latest material/caption runs pending."
+      "gap": "78/123 mapped, 45 unmapped, source verified 69/123 on 6ae7e9a. All 72 material pilot cases passed at 6ae7e9a, earlier page 64/64, board 52/52, setting/transport 19/19 per engine. Latest caption and palette tests pending; native palette role coverage incomplete."
     },
     {
       "id": "P04",
@@ -1065,6 +1082,13 @@
       "baseCommit": "87f037d71528bcde24243e2cef8c32db204dedff",
       "summary": "Shared CommandCopy now owns described command, task and disclosure typography; Menu and shared DisclosureRow use it, retaining meaningful hierarchy and existing print/desktop command weights. DisclosureRow uses canonical paper face and edge variants instead of independent card/row/section paint. No behavior or authored text changes; CI pending.",
       "nextTask": "T04"
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "verification",
+      "baseCommit": "7b2f682c4c04be902e70b063caecd1e67e5be744",
+      "summary": "Checkpoint: 72/72 material-setting cases passed in all four engine/width jobs at 6ae7e9a, 435 units/build, 576 open/484 local paint, 69/123 mapping inventory. 78/123 implemented on later revisions, 45 unmapped. 531/532 state workflow result at e8a1e68 remains last complete matrix; new state run in progress. Caption tests and latest glyph/command/copy and palette changes await verification. No merge or deployment.",
+      "nextTask": "T02"
     }
   ],
   "stateManifest": "docs/canonical-ui-state-matrix.json"
