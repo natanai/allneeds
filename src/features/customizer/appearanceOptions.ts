@@ -46,7 +46,7 @@ const ranges = {
   track: ['Navigation letter spacing', 0, 12, '%', .5],
   feelingInk: ['Feeling artwork strength', 0, 100, '%', 1],
   needInk: ['Need artwork strength', 0, 100, '%', 1],
-  accent: ['Door icon accent mix', 0, 100, '%', 1],
+  accent: ['Navigation feature icon accent', 0, 100, '%', 1],
   blur: ['Overlay backdrop blur', 0, 8, 'px', .5],
   doorwidth: ['Housing width', 40, 180, 'px', 1],
   doorheight: ['Housing height relative to width', 95, 180, '%', 1],
@@ -122,9 +122,9 @@ export const controlGroups = {
   Materials: ['doorgap', 'doorrelief', 'doorsheen', 'doorthick', 'doorshadow', 'doorsoft', 'doorscreenrelief', 'doorinsert', 'doorbutton', 'doorbuttonink', 'doorkeydepth', 'doorpress', 'doormotion'],
   Doorways: ['mount', 'doorcomposition', 'doors', 'doorwidth', 'doorheight', 'doorround', 
     'doorobservation', 'doorfeeling', 'doorneed', 'doorscreen', 'doorscreenwidth', 'doorscreenheight', 'doorscreenround', 
-    'doormark', 'dooricon', 'dooriconpos', 'accent', 'doorkey', 'doorkeywidth', 'doorkeyheight', 'doorkeyround', 'doorkeyfont',
+    'doormark', 'dooricon', 'dooriconpos', 'doorkey', 'doorkeywidth', 'doorkeyheight', 'doorkeyround', 'doorkeyfont',
     'doorlabelback', 'doorlabel', 'doorlabelink', 'doorlabelgap', 'doorlabelsize', 'doorlabelpad', ],
-  Magnets: ['shape', 'stock', 'artwork', 'saturation', 'backing', 'feelingInk', 'needInk'],
+  Magnets: ['shape', 'stock', 'artwork', 'saturation', 'backing', 'feelingInk', 'needInk', 'accent'],
   Lettering: ['bodytype', 'type', 'wordcase', 'weight', 'navtype', 'navcase', 'navweight', 'track', 'headings', 'titles'],
   Layout: ['surfaces', 'layout', 'trail', 'steps', 'menu'],
   Windows: ['caption', 'field', 'bevel', 'focus', 'dock', 'blur', 'chrome'],
@@ -139,7 +139,7 @@ export const letteringTargets = {
 
 export const shortcutTargets = {
   Housing: ['mount', 'doorcomposition', 'doors', 'doorwidth', 'doorheight', 'doorround', 'doorobservation', 'doorfeeling', 'doorneed'],
-  Artwork: ['doorscreen', 'doorscreenwidth', 'doorscreenheight', 'doorscreenround', 'doormark', 'dooricon', 'dooriconpos', 'accent'],
+  Artwork: ['doorscreen', 'doorscreenwidth', 'doorscreenheight', 'doorscreenround', 'doormark', 'dooricon', 'dooriconpos'],
   Key: ['doorkey', 'doorkeywidth', 'doorkeyheight', 'doorkeyround', 'doorkeyfont'],
   Caption: ['doorlabelback', 'doorlabel', 'doorlabelink', 'doorlabelgap', 'doorlabelsize', 'doorlabelpad'],
 } as const satisfies Record<string, readonly AppearanceKey[]>;

@@ -6869,6 +6869,325 @@
         "All device materials, preview and framed pages; actual reflection legibility and extreme palette combinations",
         "Other presets, mobile Safari, all states"
       ]
+    },
+    {
+      "id": "contextual-setting-surfaces",
+      "settings": [
+        "appearance:surfaces"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/shortcut-settings.spec.ts",
+      "testTitlePrefix": "contextual setting propagation",
+      "presets": [
+        "Default"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        "panels",
+        "mounted",
+        "lifted",
+        "adaptive"
+      ],
+      "derivedChannels": [
+        "data-theme-surfaces"
+      ],
+      "targets": [
+        {
+          "route": "/needs",
+          "owner": "PageShell",
+          "role": "pageComposition"
+        },
+        {
+          "route": "/observations",
+          "owner": "PageShell",
+          "role": "pageComposition"
+        }
+      ],
+      "properties": [
+        "background-color",
+        "background-image",
+        "contextual ink"
+      ],
+      "editor": {
+        "key": "surfaces",
+        "group": "Layout",
+        "label": "Surface arrangement",
+        "kind": "select"
+      },
+      "nonEffects": [],
+      "pendingContexts": [
+        "All per-page explicit overrides, all surface roles and states, additional recipes"
+      ]
+    },
+    {
+      "id": "contextual-setting-layout",
+      "settings": [
+        "appearance:layout"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/shortcut-settings.spec.ts",
+      "testTitlePrefix": "contextual setting propagation",
+      "presets": [
+        "Classic"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        "ruled",
+        "cards"
+      ],
+      "derivedChannels": [
+        "data-theme-layout"
+      ],
+      "targets": [
+        {
+          "route": "/observations",
+          "owner": "Surface",
+          "role": "writingField"
+        }
+      ],
+      "properties": [
+        "border-left-width"
+      ],
+      "editor": {
+        "key": "layout",
+        "group": "Layout",
+        "label": "Page layout",
+        "kind": "choice",
+        "choices": {
+          "ruled": "Ruled worksheets",
+          "cards": "Framed cards"
+        }
+      },
+      "nonEffects": [],
+      "pendingContexts": [
+        "All writing and reading contexts in all recipes; physical paper overrides and interactive states"
+      ]
+    },
+    {
+      "id": "contextual-setting-steps",
+      "settings": [
+        "appearance:steps"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/shortcut-settings.spec.ts",
+      "testTitlePrefix": "contextual setting propagation",
+      "presets": [
+        "Classic"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        "list",
+        "tiles"
+      ],
+      "derivedChannels": [
+        "data-theme-steps"
+      ],
+      "targets": [
+        {
+          "route": "/alexithymia-support",
+          "owner": "NumberedGuide",
+          "role": "orderedGuide"
+        }
+      ],
+      "properties": [
+        "number mark paint",
+        "five item count",
+        "same step labels"
+      ],
+      "editor": {
+        "key": "steps",
+        "group": "Layout",
+        "label": "Check-in outline",
+        "kind": "choice",
+        "choices": {
+          "list": "Numbered list",
+          "tiles": "Tiles"
+        }
+      },
+      "nonEffects": [
+        {
+          "context": "workflow",
+          "property": "steps",
+          "expected": "same five labels",
+          "reason": "visual layout cannot change actual workflow"
+        }
+      ],
+      "pendingContexts": [
+        "All recipes and text sizes, keyboard and visual review"
+      ]
+    },
+    {
+      "id": "contextual-setting-depth",
+      "settings": [
+        "appearance:depth"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/shortcut-settings.spec.ts",
+      "testTitlePrefix": "contextual setting propagation",
+      "presets": [
+        "Classic"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        0,
+        100
+      ],
+      "derivedChannels": [
+        "--sheet-shadow",
+        "--shadow-tactile-hover"
+      ],
+      "targets": [
+        {
+          "route": "/needs",
+          "owner": "PageShell",
+          "role": "pageComposition"
+        }
+      ],
+      "properties": [
+        "box-shadow"
+      ],
+      "editor": {
+        "key": "depth",
+        "group": "Paper",
+        "label": "Original panel shadow depth",
+        "kind": "range"
+      },
+      "nonEffects": [],
+      "pendingContexts": [
+        "Other legacy panel roles and presets; physical material recipes intentionally share material shadow instead"
+      ]
+    },
+    {
+      "id": "contextual-setting-accent",
+      "settings": [
+        "appearance:accent"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/shortcut-settings.spec.ts",
+      "testTitlePrefix": "contextual setting propagation",
+      "presets": [
+        "Default"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        0,
+        100
+      ],
+      "derivedChannels": [
+        "--feature-role-share"
+      ],
+      "targets": [
+        {
+          "route": "/",
+          "owner": "FeatureMark",
+          "role": "featureGlyph"
+        }
+      ],
+      "properties": [
+        "navigation mask pigment",
+        "same mask as Feelings face",
+        "independent housing art pigment"
+      ],
+      "editor": {
+        "key": "accent",
+        "group": "Magnets",
+        "label": "Navigation feature icon accent",
+        "kind": "range"
+      },
+      "nonEffects": [
+        {
+          "context": "physical Feelings instrument",
+          "property": "art pigment",
+          "expected": "unchanged",
+          "reason": "navigation accent and user-selected illustration ink are separate"
+        }
+      ],
+      "pendingContexts": [
+        "Other navigation states, actual contrast on all user palettes, other preset recipes"
+      ]
+    },
+    {
+      "id": "contextual-setting-chrome",
+      "settings": [
+        "appearance:chrome"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/shortcut-settings.spec.ts",
+      "testTitlePrefix": "contextual setting propagation",
+      "presets": [
+        "Default"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        "#123456",
+        "#F5E5C1"
+      ],
+      "derivedChannels": [
+        "meta:theme-color"
+      ],
+      "targets": [
+        {
+          "route": "/needs",
+          "owner": "document",
+          "role": "browserChromeMetadata"
+        }
+      ],
+      "properties": [
+        "meta[name=theme-color] content after save and reload"
+      ],
+      "editor": {
+        "key": "chrome",
+        "group": "Windows",
+        "label": "Browser bar color",
+        "kind": "color"
+      },
+      "nonEffects": [],
+      "pendingContexts": [
+        "Native browser chrome is outside page DOM; actual iPhone and standalone browser review required",
+        "Palette-linked modes and other routes"
+      ]
     }
   ]
 }

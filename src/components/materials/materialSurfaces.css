@@ -123,7 +123,7 @@ html:not([data-theme-surfaces='panels']) [data-material-role='instrument'] {
   background-image: var(--material-molded-gloss);
   --text: var(--material-instrument-ink); --secondary: var(--material-instrument-secondary);
   color: var(--material-instrument-ink);
-  box-shadow: var(--material-molded-relief), var(--material-card-shadow);
+  box-shadow: var(--material-instrument-shadow);
 }
 /* The search glyph and input share the exact same ink declaration. The
  * wrapper owns only icon geometry; the input still owns its field stock. */
@@ -178,7 +178,7 @@ html [data-page-material='device'] {
   background:linear-gradient(var(--shortcut-insert),var(--shortcut-insert)) padding-box,
     var(--material-molded-gloss) border-box,
     linear-gradient(var(--page-housing-pigment),var(--page-housing-pigment)) border-box;
-  box-shadow:var(--material-card-shadow),var(--material-recess-shadow);
+  box-shadow:var(--material-frame-shadow);
 }
 html [data-page-material='board'] {
   --text:var(--board-foreground); --secondary:var(--board-foreground);

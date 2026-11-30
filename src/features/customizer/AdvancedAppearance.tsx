@@ -108,6 +108,7 @@ export function AdvancedAppearance({ currentPage, options, values, savedNames, o
         {control('shape')}{control('stock')}{control('saturation')}{control('backing')}
         <TargetPicker label="Artwork for" targets={['Feelings', 'Needs'] as const} value={artTarget} onChange={setArtTarget} />
         {artTarget === 'Feelings' ? <>{control('artwork')}{control('feelingInk')}</> : control('needInk')}
+        {control('accent')}
       </> : controlGroups[section].map(control)}
       <form className={styles.savePreset} onSubmit={event => {
         event.preventDefault();

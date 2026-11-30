@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { Outlet, useLocation, useNavigationType } from 'react-router';
 
 import { assetPath } from '../data/catalog';
-import pulse from '../../public/icons/feature-feelings.svg?inline';
+import { FeatureMark, shortcutDestinations } from '../components/materials/ShortcutVisual';
 import { MagnetBoard } from '../components/magnets/MagnetBoard';
 import type { MagnetBoardItem } from '../components/magnets/MagnetBoard';
 import { CustomizerPanel } from '../features/customizer/CustomizerPanel';
@@ -272,8 +272,7 @@ function AppShellContent() {
         pending: Boolean(suspendedCheckIn),
         state: suspendedCheckIn,
         // Reuse the exact homepage Feelings doorway SVG, not a separate glyph.
-        iconUrl: pulse,
-        icon: <span className={styles.checkInPulse} />,
+        icon: <FeatureMark iconUrl={shortcutDestinations[1].icon} variant="navigation" />,
       },
       {
         id: 'nav-inventory',

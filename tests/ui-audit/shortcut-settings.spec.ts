@@ -493,3 +493,107 @@ for(const c of gapContracts)for(const width of c.widths.filter(w=>!process.env.A
  await panel.getByRole('button',{name:'Close customizer'}).click();
  await info.attach('instrument-spacing',{body:JSON.stringify(evidence,null,2),contentType:'application/json'});
 });
+
+type ContextContract={id:string;variants:(string|number)[];widths:number[];presets:string[];derivedChannels:string[];editor:{key:AppearanceKey;group:string;label:string;kind:'range'|'choice'|'color'|'select';choices?:Record<string,string>}};
+const contexts=allContracts.filter(c=>c.id.startsWith('contextual-setting-')) as unknown as ContextContract[];
+async function contextualPaint(scope:Locator,property:string,expression:string){
+ await expect(scope).toBeVisible();
+ const sample=await scope.evaluate((el,{property,expression})=>{
+   const actual=getComputedStyle(el).getPropertyValue(property);
+   const probe=document.createElement('span');probe.hidden=true;el.append(probe);
+   try{probe.style.setProperty(property,expression,'important');return {actual,expected:getComputedStyle(probe).getPropertyValue(property)};}finally{probe.remove();}
+ },{property,expression});
+ expect(sample.actual).toBe(sample.expected);
+ return sample.actual;
+}
+for(const c of contexts)for(const width of c.widths.filter(w=>!process.env.ALLNEEDS_UI_AUDIT_WIDTH||w===Number(process.env.ALLNEEDS_UI_AUDIT_WIDTH)))test('contextual setting propagation / '+c.editor.key+' / '+width,async({page},info)=>{
+ test.setTimeout(180000);page.setDefaultTimeout(15000);
+ await page.setViewportSize({width,height:844});await page.emulateMedia({reducedMotion:'reduce'});
+ await ready(page,'/needs');let panel=await editor(page);
+ await panel.getByLabel('Preset',{exact:true}).selectOption(c.presets[0]!);
+ const {key,group,label,kind}=c.editor;
+ if(key==='accent'){
+   const toggle=panel.getByRole('switch',{name:'Check-In',exact:true});
+   if(!await toggle.isChecked())await toggle.check();
+   await expect(page.getByLabel('Primary navigation magnets').locator('[data-magnet-id="nav-check-in"]')).toBeVisible();
+ }
+ const evidence:{value:string|number;actual:unknown}[]=[];
+ try{
+ for(const value of c.variants){
+   await panel.getByRole('radio',{name:group,exact:true}).check();
+   if(kind==='range'){
+     const slider=panel.getByRole('slider',{name:label,exact:true});
+     await slider.fill(String(value));await expect(slider).toHaveValue(String(value));
+   }else if(kind==='select'){
+     await panel.getByLabel(label,{exact:true}).selectOption(String(value));
+   }else if(kind==='choice'){
+     await panel.getByRole('group',{name:label,exact:true}).getByRole('radio',{name:c.editor.choices![String(value)],exact:true}).check();
+   }else{
+     await panel.getByLabel(label+' source',{exact:true}).selectOption('custom');
+     const hex=panel.getByLabel(label+' hex',{exact:true});await hex.fill(String(value));await hex.press('Enter');
+   }
+   await expectAppearanceCommit(page,key,value,c.derivedChannels.filter(ch=>!ch.startsWith('meta:')));
+   await panel.getByRole('button',{name:'Close customizer'}).click();
+   if(key==='surfaces'){
+     const rows=[];
+     for(const [route,surface] of [['/needs','objects'],['/observations','reading']] as const){
+       await ready(page,route);
+       const shell=page.locator('main[data-ui-owner="PageShell"]');
+       await expect(shell).toHaveAttribute('data-page-surface',surface);
+       await expect(shell).not.toHaveAttribute('data-page-frame-active','true');
+       const mounted=value==='mounted'||(value==='adaptive'&&surface==='objects');
+       const paint=await contextualPaint(shell,'background-color',mounted?'var(--board-base)':value==='panels'?'var(--quiet)':'var(--surface-raised)');
+       if(value!=='panels')await contextualPaint(shell,'color',mounted?'var(--board-foreground)':'var(--material-paper-ink)');
+       rows.push({route,paint,image:await shell.evaluate(el=>getComputedStyle(el).backgroundImage)});
+     }
+     evidence.push({value,actual:rows});
+   }else if(key==='layout'){
+     await ready(page,'/observations');
+     const writing=page.locator('[data-material-role="writing-field"]').filter({has:page.locator('[data-ui-owner="EditableText"]')}).first();
+     await expect(writing).toBeVisible();
+     await expect(writing).toHaveCSS('border-left-width',value==='ruled'?'3px':'1px');
+     evidence.push({value,actual:await writing.evaluate(el=>getComputedStyle(el).borderLeftWidth)});
+   }else if(key==='steps'){
+     await ready(page,'/alexithymia-support');
+     const guide=page.getByLabel('Five check-in steps',{exact:true});
+     await expect(guide).toHaveAttribute('data-ui-owner','NumberedGuide');
+     await expect(guide.locator('li')).toHaveCount(5);
+     const marker=guide.locator('li > span').first();
+     await expect(marker).toBeVisible();
+     const bg=await marker.evaluate(el=>getComputedStyle(el).backgroundColor);
+     expect(bg==='rgba(0, 0, 0, 0)').toBe(value==='list');
+     evidence.push({value,actual:{bg,labels:await guide.locator('li strong').allTextContents()}});
+   }else if(key==='depth'){
+     await ready(page,'/needs');
+     const shell=page.locator('main[data-ui-owner="PageShell"]');
+     const shadow=await contextualPaint(shell,'box-shadow',width<=640?'var(--shadow-tactile-hover)':'var(--sheet-shadow)');
+     evidence.push({value,actual:shadow});
+   }else if(key==='accent'){
+     await ready(page,'/');
+     const mark=page.locator('[data-magnet-id="nav-check-in"] [data-ui-owner="FeatureMark"]');
+     const actual=await contextualPaint(mark,'background-color','color-mix(in srgb,var(--action) var(--feature-role-share),var(--outline))');
+     // The same graphic is present in the physical Feelings instrument.
+     const face=page.locator('[data-device-tone="feelings"] [data-ui-owner="FeatureMark"]');
+     await expect(face).toBeVisible();
+     expect(await mark.evaluate(el=>getComputedStyle(el).maskImage)).toBe(await face.evaluate(el=>getComputedStyle(el).maskImage));
+     evidence.push({value,actual:{paint:actual,face:await face.evaluate(el=>getComputedStyle(el).backgroundColor)}});
+   }else if(key==='chrome'){
+     await ready(page,'/needs');
+     const chrome=page.locator('meta[name="theme-color"]');
+     await expect(chrome).toHaveAttribute('content',String(value));
+     evidence.push({value,actual:await chrome.getAttribute('content')});
+   }else throw Error('No contextual consumer for '+key);
+   await ready(page,'/needs');panel=await editor(page);
+ }
+ if(key==='steps'){
+   const rows=evidence.map(e=>e.actual as {bg:string;labels:string[]});
+   expect(rows[0]!.labels).toEqual(rows[1]!.labels);
+ }
+ if(key==='accent'){
+   const rows=evidence.map(e=>e.actual as {paint:string;face:string});
+   expect(rows[0]!.face).toBe(rows[1]!.face);
+ }
+ expect(new Set(evidence.map(e=>JSON.stringify(e.actual))).size).toBe(c.variants.length);
+ await panel.getByRole('button',{name:'Close customizer'}).click();
+ }finally{await info.attach('contextual-setting',{body:JSON.stringify({key,width,evidence},null,2),contentType:'application/json'});}
+});
