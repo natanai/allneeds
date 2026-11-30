@@ -313,3 +313,12 @@
 @media(max-width:640px) {
   .pageHeading { font-size:clamp(var(--text-lg),6vw,1.6rem); line-height:1.12; }
 }
+
+/* A workflow introduction and a step prompt have different functional
+ * hierarchy from a route title, but share the same editable lettering. */
+.pageHeading[data-ui-role='workflowIntroHeading'] { font-size:clamp(1.85rem,6vw,3.7rem); font-weight:800; line-height:1.08; }
+.pageHeading[data-ui-role='workflowStepHeading'] { font-size:clamp(1.45rem,4.7vw,2.35rem); font-weight:800; line-height:1.12; }
+@media(max-width:640px) {
+  .pageHeading[data-ui-role='workflowIntroHeading'] { font-size:clamp(1.65rem,8vw,2.15rem); }
+  .pageHeading[data-ui-role='workflowStepHeading'] { font-size:clamp(var(--text-lg),5.7vw,1.48rem); }
+}

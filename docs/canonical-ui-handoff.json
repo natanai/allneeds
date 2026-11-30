@@ -712,6 +712,13 @@
       "baseCommit": "62eb73b2d6949ce14ee0a5708e5f36074d6d8704",
       "summary": "Verified source job at 2e83fe4: 435 unit tests and build green, 703 open candidates vs 722 baseline, 594 local paint vs 613, zero exceptions. Added docs/canonical-ui-setting-matrix.json driving actual pilot browser targets/variants/presets/widths for field and headings/titles; derivation test validates mapping and explicitly lists 120 unmapped settings and untested contexts. No complete setting proof claimed; CI pending.",
       "nextTask": "T02"
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "implementation",
+      "baseCommit": "2603b03b9d49eed009cd99e27622e1d1377844a7",
+      "summary": "History title is outside its EInkDisplay, migrated to ordinary PageHeading with local flex geometry only. Check-in intro and all five workflow headings use same native renderer with distinct semantic hierarchy variants and same editable typography; removed local font/size/spacing rules and local programmatic-heading focus suppression. Propagation contract now targets History and Check-in entry/stage-one; other steps still pending. CI required, no new settings or exceptions.",
+      "nextTask": "T04"
     }
   ],
   "stateManifest": "docs/canonical-ui-state-matrix.json"

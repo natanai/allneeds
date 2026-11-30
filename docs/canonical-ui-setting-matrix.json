@@ -167,6 +167,23 @@
           "route": "/feed",
           "owner": "PageHeading",
           "role": "pageHeading"
+        },
+        {
+          "route": "/inventory/journal",
+          "owner": "PageHeading",
+          "role": "pageHeading"
+        },
+        {
+          "route": "/alexithymia-support",
+          "owner": "PageHeading",
+          "role": "workflowIntroHeading",
+          "state": "entry"
+        },
+        {
+          "route": "/alexithymia-support",
+          "owner": "PageHeading",
+          "role": "workflowStepHeading",
+          "state": "stage-one"
         }
       ],
       "properties": [
@@ -181,9 +198,9 @@
       "pendingContexts": [
         "Faux detail and missing route templates",
         "All other presets and page materials",
-        "Workflow step, intro and e-ink titles",
         "Section/subsection/overlay titles and focus",
-        "Prove legitimate non-effects for unrelated roles"
+        "Prove legitimate non-effects for unrelated roles",
+        "Workflow steps 2–5, suspended/resumed drafts and headings inside the e-ink display"
       ]
     }
   ]

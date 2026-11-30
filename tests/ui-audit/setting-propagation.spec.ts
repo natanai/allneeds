@@ -107,11 +107,16 @@ for(const width of headingContract.widths)for(const preset of headingContract.pr
    await panel.getByRole('group',{name:'Heading typeface',exact:true}).getByRole('radio',{name:typeface,exact:true}).check();
    await panel.getByRole('group',{name:'Heading lettering',exact:true}).getByRole('radio',{name:lettering,exact:true}).check();
    await panel.getByRole('button',{name:'Close customizer'}).click();
-   let baseline:unknown=null;
+   const baselines=new Map<string,unknown>();
    for(const target of headingContract.targets){
      const route=target.route;
      await ready(page,route);
-     const title=page.locator('main h1[data-ui-owner="'+target.owner+'"]');
+     if(target.state==='stage-one'){
+       const entry=page.getByRole('button',{name:/^(?:Start check-in|Continue previous check-in)$/});
+       await entry.click();
+       await expect(page.locator('article[data-workflow-stage]')).toHaveAttribute('data-workflow-stage','1');
+     }
+     const title=page.locator('main h1[data-ui-owner="'+target.owner+'"][data-ui-role="'+target.role+'"]');
      await expect(title).toHaveCount(1);
      await expect(title).toBeVisible();
      const paint=await title.evaluate(el=>{
@@ -120,9 +125,10 @@ for(const width of headingContract.widths)for(const preset of headingContract.pr
      });
      expect(paint.case,route).toBe(lettering==='Uppercase'?'uppercase':'none');
      expect(paint.font.replace(/['"\s]/g,''),route).toBe(paint.recipe.replace(/['"\s]/g,''));
-     if(baseline===null)baseline=paint;
+     const baseline=baselines.get(target.role);
+     if(baseline===undefined)baselines.set(target.role,paint);
      else expect(paint,route).toEqual(baseline);
-     evidence.push({typeface,lettering,route,paint});
+     evidence.push({typeface,lettering,route,role:target.role,state:target.state??null,paint});
      expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),route).toBe(true);
    }
    await ready(page,'/needs');

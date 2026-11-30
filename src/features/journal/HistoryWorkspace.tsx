@@ -1,4 +1,4 @@
-import { Action, Field, SelectField, CheckField, Notice, Surface, WordLabel, MetricReading, SearchField, PageTurnSurface } from '../../ui';
+import { PageHeading, Action, Field, SelectField, CheckField, Notice, Surface, WordLabel, MetricReading, SearchField, PageTurnSurface } from '../../ui';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { DisclosureRow } from '../../components/disclosure/DisclosureRow';
 import { EInkDisplay } from '../../components/materials/EInkDisplay';
@@ -149,7 +149,7 @@ export function HistoryWorkspace({ entries, onOpenEntry, journalSettings, entryA
   </Action>;
 
   return <PageTurnSurface as="section" older={()=>{if(latestEntry)onOpenEntry(latestEntry.id);}} className={`${styles.workspace}`} aria-label="Emotional history" data-history-period={viewport ? 'exploring' : settings.period} data-history-measure={settings.metric}>
-    <header className={styles.historyHeader}><h1>History</h1><div className={styles.headerActions}>{entryActions}</div></header>
+    <header className={styles.historyHeader}><PageHeading className={styles.historyTitle}>History</PageHeading><div className={styles.headerActions}>{entryActions}</div></header>
     <EInkDisplay className={styles.graphCard}>
       <div className={styles.displayHeader}><label className={styles.displayPeriod}><span className="visually-hidden">Period</span><SelectField aria-label="Period" value={viewport ? 'exploring' : settings.period} onChange={(event) => { const period = event.target.value as HistorySettings['period']; changePeriod({ period }); if (period === 'custom') setToolsOpen(true); }}>{viewport ? <option value="exploring">Exploring</option> : null}<option value="recent">Recent</option><option value="7">7 days</option><option value="30">30 days</option><option value="90">90 days</option><option value="all">All history</option><option value="custom">Custom</option></SelectField></label><Action type="button" className={styles.toolsButton} material="quiet" size="icon" aria-label={toolsOpen ? 'Close History settings' : 'History settings'} aria-expanded={toolsOpen} aria-controls="history-display-settings" onClick={() => { setToolsOpen(value => !value); setExportOpen(false); }}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/><circle cx="8" cy="6" r="2" fill="var(--surface-raised)"/><circle cx="16" cy="12" r="2" fill="var(--surface-raised)"/><circle cx="10" cy="18" r="2" fill="var(--surface-raised)"/></svg>

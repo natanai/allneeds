@@ -192,6 +192,7 @@ export function CheckStatusRow({complete,label,description,onHelp}: {complete:bo
 }
 
 /** Ordinary route title. Optional paper stock does not change the type recipe. */
-export function PageHeading({ className, stock = 'plain', ...props }: ComponentPropsWithRef<'h1'> & { stock?: 'plain' | 'paper' }) {
-  return <h1 {...props} className={[styles.pageHeading,className].filter(Boolean).join(' ')} data-ui-owner="PageHeading" data-ui-role="pageHeading" data-material-role={stock==='paper'?roles.surface.paperHeading:undefined} />;
+export function PageHeading({ className, stock = 'plain', purpose = 'page', ...props }: ComponentPropsWithRef<'h1'> & { stock?: 'plain' | 'paper'; purpose?: 'page' | 'intro' | 'step' }) {
+  const role=purpose==='intro'?'workflowIntroHeading':purpose==='step'?'workflowStepHeading':'pageHeading';
+  return <h1 {...props} className={[styles.pageHeading,className].filter(Boolean).join(' ')} data-ui-owner="PageHeading" data-ui-role={role} data-material-role={stock==='paper'?roles.surface.paperHeading:undefined} />;
 }

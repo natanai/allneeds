@@ -110,7 +110,7 @@
 
 .workspace { gap:.25rem; }
 .historyHeader { display:flex; align-items:center; gap:.3rem; min-width:0; }
-.historyHeader h1 { margin:0; font-family:var(--font-body); font-size:clamp(1.35rem,4vw,2.1rem); font-weight:820; line-height:1.1; flex:1; min-width:0; }
+
 .headerActions { display:flex; align-items:center; gap:.15rem; }
 .overview {min-width:0;display:grid;gap:0; margin:0 0 .2rem; }
 .previewScores {gap:.5rem;align-items:center;flex-wrap:nowrap;margin-inline-start:auto}
@@ -121,7 +121,7 @@
 .workspace .dayPreviewAction {justify-content:flex-start;gap:.5rem;}
 @media(max-width:640px) {
  .historyHeader {gap:.1rem}
- .historyHeader h1 {font-size:clamp(1.15rem,4.6vw,1.55rem);}
+
  .headerActions {gap:0}
 }
 
@@ -148,3 +148,5 @@
 .graphControls .quickTimeline {justify-content:flex-start;}
 
 .graphCard {min-width:0;}
+
+.historyTitle { flex:1; min-width:0; }

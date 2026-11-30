@@ -1,4 +1,4 @@
-import { Action, ActionLink, SearchField, StepProgress, Notice, Surface, DisclosureTrigger, ReferenceLink, WritingField, InstrumentChoice, PageFrame, PageFrameBar, PageCustomizerAction, WordLabel, UndoNotice, Disclosure, Readout, NumberedGuide } from '../../ui';
+import { PageHeading, Action, ActionLink, SearchField, StepProgress, Notice, Surface, DisclosureTrigger, ReferenceLink, WritingField, InstrumentChoice, PageFrame, PageFrameBar, PageCustomizerAction, WordLabel, UndoNotice, Disclosure, Readout, NumberedGuide } from '../../ui';
 import { type MouseEvent, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 
@@ -613,7 +613,7 @@ export function AlexithymiaSupportPage() {
         <div className={styles.entryMain}>
           <header>
             <p className={styles.eyebrow}>{ALEXITHYMIA_SUPPORT_LABEL}</p>
-            <h1 id="alexithymia-title">Find words for right now</h1>
+            <PageHeading purpose="intro" id="alexithymia-title">Find words for right now</PageHeading>
             <p>Use any clues you can notice. The app can compare possible words, but you decide what fits.</p>
           </header>
           <NumberedGuide aria-label="Five check-in steps" items={stageSteps} />
@@ -687,7 +687,7 @@ export function AlexithymiaSupportPage() {
         <section className={`${styles.stage} ${styles.stageOne}`} aria-labelledby="alex-stage-one">
           <header className={styles.stageHeader}>
             <p>1 of 5 · What happened?</p>
-            <h1 tabIndex={-1} id="alex-stage-one">What are you trying to put into words?</h1>
+            <PageHeading purpose="step" tabIndex={-1} id="alex-stage-one">What are you trying to put into words?</PageHeading>
             <p>If it helps, write one or two details someone could have seen or heard, such as what happened or the exact words used.</p>
           </header>
           <div className={styles.observationWorkspace}>
@@ -735,7 +735,7 @@ export function AlexithymiaSupportPage() {
         <section className={`${styles.stage} ${styles.stageClues}`} aria-labelledby="alex-stage-two">
           <header className={styles.stageHeader}>
             <p>2 of 5 · Clues</p>
-            <h1 tabIndex={-1} id="alex-stage-two">What can you notice right now?</h1>
+            <PageHeading purpose="step" tabIndex={-1} id="alex-stage-two">What can you notice right now?</PageHeading>
             <p>Use any clue that is available. You can skip the rest.</p>
           </header>
           <div className={styles.clueWorkspace}>
@@ -800,7 +800,7 @@ export function AlexithymiaSupportPage() {
           {storageNotice}
           <header className={styles.stageHeader}>
             <p>3 of 5 · Words</p>
-            <h1 tabIndex={-1} id="alex-stage-three">Possible words</h1>
+            <PageHeading purpose="step" tabIndex={-1} id="alex-stage-three">Possible words</PageHeading>
             <p>Slide to choose intensity; zero clears.</p>
           </header>
           <div className={styles.wordWorkspace}>
@@ -897,7 +897,7 @@ export function AlexithymiaSupportPage() {
         <section className={`${styles.stage} ${styles.stageNeeds}`} aria-labelledby="alex-stage-four">
           <header className={styles.stageHeader}>
             <p>4 of 5 · Needs</p>
-            <h1 tabIndex={-1} id="alex-stage-four">What matters to you here?</h1>
+            <PageHeading purpose="step" tabIndex={-1} id="alex-stage-four">What matters to you here?</PageHeading>
             <p>Choose any Needs that fit. You can add others or skip this step.</p>
           </header>
           <div className={styles.needWorkspace}>
@@ -943,7 +943,7 @@ export function AlexithymiaSupportPage() {
         <section className={`${styles.stage} ${styles.stageReview}`} aria-labelledby="alex-stage-five">
           <header className={styles.stageHeader}>
             <p>5 of 5 · Your words</p>
-            <h1 tabIndex={-1} id="alex-stage-five">Your check-in</h1>
+            <PageHeading purpose="step" tabIndex={-1} id="alex-stage-five">Your check-in</PageHeading>
             <p>Review your choices, then put them into your words.</p>
           </header>
           <div className={styles.reviewWorkspace}>

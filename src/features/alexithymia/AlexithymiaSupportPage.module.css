@@ -6,9 +6,7 @@
   color: var(--text);
 }
 
-.entry h1,
 .entry p,
-.stageHeader h1,
 .stageHeader p,
 .appBar strong,
 .selectionSection h2,
@@ -38,10 +36,7 @@
   gap: var(--space-2);
 }
 
-.entry h1 {
-  font: 800 clamp(1.85rem, 6vw, 3.7rem) / 1 var(--font-display);
-  letter-spacing: .012em;
-}
+
 
 .entryMain > header > p:last-child {
   max-width: 33rem;
@@ -190,10 +185,7 @@
   gap: var(--space-1);
 }
 
-.stageHeader h1 {
-  font: 800 clamp(1.45rem, 4.7vw, 2.35rem) / 1.04 var(--font-display);
-  letter-spacing: .006em;
-}
+
 
 .stageHeader > p:last-child {
   max-width: 39rem;
@@ -686,7 +678,7 @@ button[aria-pressed='true'] > .choiceCheck { visibility: visible; }
 
   .entryMain { gap: var(--space-3); }
   .entryMain > header { gap: var(--space-1); }
-  .entry h1 { font-size: clamp(1.65rem, 8vw, 2.15rem); }
+
   .entryMain > header > p:last-child { font-size: var(--text-sm); line-height: 1.4; }
 
 
@@ -735,7 +727,7 @@ button[aria-pressed='true'] > .choiceCheck { visibility: visible; }
 
   .stageHeader { gap: var(--space-1); }
   .stageHeader > p:first-child { display: none; }
-  .stageHeader h1 { font-size: clamp(var(--text-lg), 5.7vw, 1.48rem); line-height: 1.08; }
+
   .stageHeader > p:last-child { font-size: var(--text-xs); line-height: 1.35; }
 
   .observationWorkspace,
@@ -822,7 +814,7 @@ button[aria-pressed='true'] > .choiceCheck { visibility: visible; }
 .bodyAreaContent { min-width: 0; display: grid; gap: var(--space-4); }
 .helpButton { justify-self:start; text-align:start; }
 .separateTool { margin-top: var(--space-3); border-top: 1px solid color-mix(in srgb, var(--outline) 18%, transparent); font-size: var(--text-xs); color: var(--secondary); }
-.stageHeader h1:focus { outline: none; }
+
 
 :global([data-theme-layout='ruled']) .entry { min-height: 0; grid-template-columns: minmax(0, 1fr); max-width: 42rem; }
 :global([data-theme-layout='ruled']) :is(.eyebrow, .sectionLabel, .regionPickerLabel, .regionEyebrow) { font-family: var(--heading-font); color: var(--quiet-secondary); }
