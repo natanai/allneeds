@@ -1,4 +1,4 @@
-import { Action, SearchField, Surface, EmptyState, LineIcon } from '../../ui/primitives';
+import { Action, SearchField, Surface, EmptyState, LineIcon, SelectionMark } from '../../ui/primitives';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 
 import { needs } from '../../data/catalog';
@@ -83,7 +83,7 @@ export function NeedCatalogPicker({ labelId, selectedNeeds, onChange, presentati
             onClick={() => toggleNeed(need.slug)}
           >
             <span>{need.title}</span>
-            <span className={styles.check} aria-hidden="true">{selected ? '✓' : ''}</span>
+            <SelectionMark selected={selected} variant="option" />
           </Action>
         );
       })}
