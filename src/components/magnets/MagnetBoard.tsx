@@ -38,6 +38,7 @@ import { assetPath } from '../../data/catalog';
 import styles from './MagnetBoard.module.css';
 import needArt from './NeedMagnetArt.module.css';
 import { PhysicsToggle } from './PhysicsToggle';
+import { SelectionMark } from '../../ui/primitives';
 
 export type MagnetTone = 'action' | 'positive' | 'attention' | 'selection' | 'quiet' | 'primary';
 export type MagnetKind = 'default' | 'feeling' | 'need' | 'nav';
@@ -1502,7 +1503,7 @@ export function MagnetBoard({
             {compound && item.annotation !== undefined ? <span className={styles.compoundAnnotation} aria-hidden="true">{item.annotation}</span> : null}
             {item.badge ? <span className={styles.badge}>{item.badge}</span> : null}
             {variant === 'content' && item.selected !== undefined ? (
-              <span className={styles.selectionCheck} aria-hidden="true" data-selected={item.selected}>✓</span>
+              <SelectionMark selected={item.selected} variant="magnet" compact={compound&&Boolean(item.controls)} stockInk={item.kind==='need'||item.kind==='feeling'} />
             ) : null}
           </>
         );
