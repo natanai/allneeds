@@ -1,7 +1,7 @@
 import type { Locator,Page } from '@playwright/test';
 import { expect,test,routeReviewedSharedStrategies } from '../e2e/fixtures';
 import { readFileSync } from 'node:fs';
-type ContractTarget={route:string;owner:string;role:string;label?:string;state?:string};
+type ContractTarget={route:string;owner:string;role:string;label?:string;state?:string;controlType?:'searchbox'|'textbox'};
 type Contract={id:string;presets:string[];widths:number[];variants:unknown[];targets:ContractTarget[]};
 const contracts=(JSON.parse(readFileSync('docs/canonical-ui-setting-matrix.json','utf8')) as {contracts:Contract[]}).contracts;
 function getContract(id:string){const contract=contracts.find(c=>c.id===id);if(!contract)throw new Error('Missing setting contract '+id);return contract;}
@@ -75,7 +75,7 @@ for(const width of fieldContract.widths)for(const preset of fieldContract.preset
      await ready(page,route);
      let field:Locator;
      if(target.state==='strategies')await page.getByRole('tab',{name:/Strategies/}).click();
-     field=page.getByRole(target.role==='search'?'searchbox':'textbox',{name:target.label,exact:true});
+     field=page.getByRole(target.controlType!,{name:target.label,exact:true});
      if(target.state==='stage-one-resumed'){
        // The second color revisits the existing synthetic stage-one draft.
        // Resume instead of clearing data or expecting a first-visit button.
@@ -90,16 +90,19 @@ for(const width of fieldContract.widths)for(const preset of fieldContract.preset
      await expect(page.locator('html')).toHaveCSS('--field-color',hex);
      const paint=await captureField(field);
      evidence.push({setting:'field',value:hex,route,paint});
-     const paper=target.role==='writing'&&paint.surfaces!=='panels';
+     const writing=target.controlType==='textbox';
+     const paper=writing&&paint.surfaces!=='panels';
      const expectedBackground=paper?'rgba(0, 0, 0, 0)':rgb(hex);
      const expectedInk=paper?paint.contextInk:paint.fieldInk;
      const expectedPlaceholder=paper?paint.contextSecondary:paint.fieldPlaceholder;
      if(paint.background!==expectedBackground)failures.push(route+' '+hex+' expected '+(paper?'paper transparency':'field background')+' '+expectedBackground+' got '+paint.background);
      if(paint.ink!==expectedInk)failures.push(route+' '+hex+' ink '+paint.ink+' != contextual ink '+expectedInk);
-     if(target.role==='writing'&&paint.placeholder!==expectedPlaceholder)failures.push(route+' '+hex+' placeholder '+paint.placeholder+' != contextual placeholder '+expectedPlaceholder);
+     if(writing&&paint.placeholder!==expectedPlaceholder)failures.push(route+' '+hex+' placeholder '+paint.placeholder+' != contextual placeholder '+expectedPlaceholder);
      if(paint.icon!==null&&paint.icon!==paint.ink)failures.push(route+' '+hex+' icon '+paint.icon+' != field ink '+paint.ink);
      const expectedOwner=target.owner;
      if(paint.owner!==expectedOwner)failures.push(route+' expected owner '+expectedOwner+' got '+paint.owner);
+     if(paint.role!==target.role)failures.push(route+' expected role '+target.role+' got '+paint.role);
+     if(target.controlType==='searchbox'&&paint.icon===null)failures.push(route+' missing search glyph');
    }
  }
  }finally{
@@ -107,7 +110,7 @@ for(const width of fieldContract.widths)for(const preset of fieldContract.preset
  }
  // Physical paper is a deliberate non-effect: changing window field
  // pigment must not change its transparent stock or its contextual ink.
- for(const target of fieldContract.targets.filter(t=>t.role==='writing')){
+ for(const target of fieldContract.targets.filter(t=>t.controlType==='textbox')){
    const samples=evidence.filter(e=>e.route===target.route&&e.paint.surfaces!=='panels');
    if(samples.length){
      expect(samples).toHaveLength(fieldContract.variants.length);
@@ -291,6 +294,8 @@ for(const width of focusContract.widths)for(const preset of focusContract.preset
        return {owner:el.getAttribute('data-ui-owner'),role:el.getAttribute('data-ui-role'),visible:el.matches(':focus-visible'),style:css.outlineStyle,width:css.outlineWidth,offset:css.outlineOffset};
      });
      evidence.push({preset,width,choice,target,paint});
+     expect(paint.owner,target.route).toBe(target.owner);
+     expect(paint.role,target.route).toBe(target.role);
      expect(paint.visible,target.route).toBe(true);
      expect(paint.style,target.route).toBe(style);
      expect(paint.width,target.route).toBe('2px');

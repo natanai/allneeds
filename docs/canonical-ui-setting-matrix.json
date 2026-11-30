@@ -35,34 +35,39 @@
         {
           "route": "/needs",
           "owner": "Field",
-          "role": "search",
-          "label": "Search needs"
+          "role": "recess",
+          "label": "Search needs",
+          "controlType": "searchbox"
         },
         {
           "route": "/feelings",
           "owner": "Field",
-          "role": "search",
-          "label": "Search feelings"
+          "role": "recess",
+          "label": "Search feelings",
+          "controlType": "searchbox"
         },
         {
           "route": "/observations",
           "owner": "EditableText",
-          "role": "writing",
-          "label": "What did you notice?"
+          "role": "writingText",
+          "label": "What did you notice?",
+          "controlType": "textbox"
         },
         {
           "route": "/inventory",
           "owner": "Field",
-          "role": "search",
+          "role": "recess",
           "label": "Search saved strategies",
-          "state": "strategies"
+          "state": "strategies",
+          "controlType": "searchbox"
         },
         {
           "route": "/alexithymia-support",
           "owner": "WritingField",
           "role": "writing",
           "label": "What happened?",
-          "state": "stage-one-resumed"
+          "state": "stage-one-resumed",
+          "controlType": "textbox"
         }
       ],
       "properties": [
@@ -438,8 +443,8 @@
         },
         {
           "route": "/observations",
-          "owner": "InfoAction",
-          "role": "key",
+          "owner": "Action",
+          "role": "quiet",
           "label": "Observation basics",
           "state": "button"
         },

@@ -207,10 +207,13 @@
         "status": "verified_pilot",
         "commit": "d1fbddb8b02db5b613207886dc9aaf164a9ebc04",
         "runId": 46328092739,
-        "engine": "chromium",
-        "passed": 10,
-        "total": 10,
-        "limitation": "Expanded setting suite passed in Chromium; WebKit still pending at inspection."
+        "engines": [
+          "chromium",
+          "webkit"
+        ],
+        "passedPerEngine": 10,
+        "totalPerEngine": 10,
+        "limitation": "Both engines' entire ten-case field/heading/dialog suite green. Later strategy, keyboard, glyph and page contracts awaiting verification."
       }
     },
     "jobsAtHandoff": [
@@ -428,7 +431,7 @@
         "Enforce intended differences only when justified by functional context and shared recipe.",
         "Check selection, accessible focus, readable contrasts and mobile geometry; audit real rendered output."
       ],
-      "gap": "Two heading pilot cases per engine passed on 86f4471 (Default, two widths, ordinary titles plus History and Check-in intro/stage-one). Win95 field pilot passed on earlier revision. Default field repair and section/dialog role comparisons await CI; all other roles open."
+      "gap": "Both engines' ten-case field/ordinary/workflow/section/dialog heading pilot suite passed at d1fbddb; later strategy/card, focus, page material/housing and icon comparisons pending. All other role/context comparisons remain open."
     },
     {
       "id": "P06",
@@ -841,6 +844,13 @@
       "kind": "verification_and_implementation",
       "baseCommit": "ba45d03a9ce0343f66ae13b5845fb5288105f423",
       "summary": "Verified source at d27bc4d: 657 open, 548 local paint, 435 unit tests, 4/123 mapping inventory. Verified all seven state jobs at fdefad9 (154/154), 10-case expanded Chromium setting suite at d1fbddb. Shared LineIcon now serves nav menu/home, History settings, task arrow and close controls; word magnet utilities use actual quiet role instead of key plus local transparent paint. Added 2 glyph scenarios checking contextual ink, thin detail size/stroke and e-ink settings icon; 56 IDs pending matrix. New audit variants and all remaining families still unverified.",
+      "nextTask": "T02"
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "verification_and_repair",
+      "baseCommit": "057ca36944377d1666d00956d14690f4034850fd",
+      "summary": "Both Chromium and WebKit expanded ten-case field/heading/dialog suites passed at d1fbddb. Corrected field manifest role IDs to exact rendered role (recess/writingText/writing), separate accessibility control type; focus InfoAction is actual Action quiet. Tests now assert exact owner+role and require search glyph rather than accepting absent glyph. Current branch pending CI; no exceptions.",
       "nextTask": "T02"
     }
   ],
