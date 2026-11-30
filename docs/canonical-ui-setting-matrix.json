@@ -2695,6 +2695,218 @@
         "Other consuming roles, active/disabled/hover/focus states and detail records",
         "Contrast and visual review"
       ]
+    },
+    {
+      "id": "window-caption-pigment",
+      "settings": [
+        "appearance:caption"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/setting-propagation.spec.ts",
+      "testTitlePrefix": "window caption pigment and restoration",
+      "presets": [
+        "Default",
+        "Win95"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        "none",
+        "#142C44",
+        "#FBEBCD",
+        "none"
+      ],
+      "derivedChannels": [
+        "data-theme-caption",
+        "--caption-color",
+        "--caption-ink"
+      ],
+      "targets": [
+        {
+          "route": "/",
+          "owner": "WindowCaption",
+          "role": "windowCaption",
+          "state": "menu"
+        },
+        {
+          "route": "/needs",
+          "owner": "WindowCaption",
+          "role": "windowCaption",
+          "state": "customizer"
+        },
+        {
+          "route": "/observations",
+          "owner": "WindowCaption",
+          "role": "windowCaption",
+          "state": "observation-help"
+        }
+      ],
+      "properties": [
+        "background-color",
+        "background-image",
+        "color",
+        "border-bottom-width"
+      ],
+      "nonEffects": [
+        {
+          "context": "Caption disabled",
+          "property": "title-bar color",
+          "expected": "Original shared material face restored",
+          "reason": "No title bars is a real stock choice, not a transparent custom color"
+        }
+      ],
+      "pendingContexts": [
+        "Other presets and modal states",
+        "Contrast of child controls and menu subviews",
+        "Custom palette source changes and alert caption"
+      ]
+    },
+    {
+      "id": "window-caption-mode",
+      "settings": [
+        "appearance:menu"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/setting-propagation.spec.ts",
+      "testTitlePrefix": "window caption material mode",
+      "presets": [
+        "Default"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        "Printed index",
+        "Plain headers",
+        "Desktop menu"
+      ],
+      "derivedChannels": [
+        "data-theme-menu"
+      ],
+      "targets": [
+        {
+          "route": "/",
+          "owner": "WindowCaption",
+          "role": "windowCaption",
+          "state": "menu"
+        },
+        {
+          "route": "/needs",
+          "owner": "WindowCaption",
+          "role": "windowCaption",
+          "state": "customizer"
+        },
+        {
+          "route": "/observations",
+          "owner": "WindowCaption",
+          "role": "windowCaption",
+          "state": "observation-help"
+        }
+      ],
+      "properties": [
+        "background-color",
+        "background-image",
+        "color"
+      ],
+      "nonEffects": [
+        {
+          "context": "Plain and desktop headers",
+          "property": "caption paint",
+          "expected": "Same paper face; layout may differ",
+          "reason": "Both are paper caption stock"
+        }
+      ],
+      "pendingContexts": [
+        "Other presets and menu account states",
+        "Desktop menu placement and row styling",
+        "Title bar enabled override and alert behavior"
+      ]
+    },
+    {
+      "id": "printed-field-caption-lettering",
+      "settings": [
+        "appearance:headings",
+        "appearance:titles"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/setting-propagation.spec.ts",
+      "testTitlePrefix": "printed field caption typography",
+      "presets": [
+        "Default",
+        "Win95"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        [
+          "Typewriter",
+          "Written case"
+        ],
+        [
+          "Classic system sans",
+          "Uppercase"
+        ]
+      ],
+      "derivedChannels": [
+        "data-theme-headings",
+        "data-theme-titles"
+      ],
+      "targets": [
+        {
+          "route": "/observations",
+          "owner": "FieldCaption",
+          "role": "sectionCaption",
+          "label": "What did you notice?"
+        },
+        {
+          "route": "/observations",
+          "owner": "FieldCaption",
+          "role": "fieldCaption",
+          "label": "Quick Check"
+        },
+        {
+          "route": "/needs/support",
+          "owner": "FieldCaption",
+          "role": "fieldCaption",
+          "label": "Strategy name"
+        },
+        {
+          "route": "/needs/support",
+          "owner": "FieldCaption",
+          "role": "fieldCaption",
+          "label": "How do you put it into practice?"
+        }
+      ],
+      "properties": [
+        "font-family",
+        "font-size",
+        "font-weight",
+        "line-height",
+        "text-transform"
+      ],
+      "nonEffects": [],
+      "pendingContexts": [
+        "Journal metadata, strategy edit, research tab and all other field captions",
+        "Other presets and material choices",
+        "Accessible names, contrast and narrow long labels"
+      ]
     }
   ]
 }

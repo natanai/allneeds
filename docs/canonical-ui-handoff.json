@@ -437,7 +437,7 @@
         "Perturb one real setting through actual UI and verify rendered change and persistence in every relevant role across routes and overlays.",
         "Reconstruct every preset from editable settings and verify equivalent output; test equal-pigment and high/low-contrast configurations."
       ],
-      "gap": "67/123 pilot maps, 56 unmapped. Added 18 independent actual editor tests for paper/canvas/material depth, reading type, breadcrumb, overlay blur, switch, magnet stock/art and taskbar. New matrix pending; no completed setting proof."
+      "gap": "69/123 settings mapped (54 unmapped). New window caption pigment/mode and field-caption lettering pilots exercise shared renderer, computed paint, restoration and cross-route consistency. Previous 67-setting inventory validated. New CI pending."
     },
     {
       "id": "P04",
@@ -1028,6 +1028,13 @@
       "baseCommit": "56c4a2f73dccc1b344d4b325baf6f40a5101e4b3",
       "summary": "Shared FieldCaption now renders Observation, strategy composer/edit, Journal reflection/metadata labels; retains native label association and existing IDs, uses shared heading lettering. Removed feature-local label typography, reflection badge paint and strategy cardstock form skin; geometry retained. CI pending.",
       "nextTask": "T04"
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "implementation",
+      "baseCommit": "8fdba0a613c1a7c419fe215b93fe911baccebe96",
+      "summary": "Added actual Customizer tests for WindowCaption pigment (two custom colors + none restoration), menu/panel header mode and FieldCaption typeface/case. Tests cover Menu, Customizer, Observation help and real printed labels in Observation/strategy form, both engines/widths. 69/123 settings mapped, 54 unmapped. New tests require CI.",
+      "nextTask": "T02"
     }
   ],
   "stateManifest": "docs/canonical-ui-state-matrix.json"

@@ -333,3 +333,109 @@ test('shared feed refresh transport delivers the deterministic response',async({
    await expect(title).toBeVisible();
  }finally{await info.attach('feed-transport-diagnostics',{body:JSON.stringify({requests,errors},null,2),contentType:'application/json'});}
 });
+
+async function openCaption(page:Page,target:ContractTarget){
+ await ready(page,target.route);
+ if(target.state==='menu')await page.getByRole('button',{name:'Open menu',exact:true}).click();
+ else if(target.state==='customizer')await editor(page);
+ else if(target.state==='observation-help')await page.getByRole('button',{name:'Observation basics',exact:true}).click();
+ const caption=page.locator('[data-ui-owner="'+target.owner+'"][data-ui-role="'+target.role+'"]:visible');
+ await expect(caption).toHaveCount(1);
+ return caption;
+}
+async function captionPaint(caption:Locator,custom:boolean){
+ return caption.evaluate((el,custom)=>{
+   const css=getComputedStyle(el);
+   const probe=document.createElement('span');probe.hidden=true;el.append(probe);
+   const printed=document.documentElement.getAttribute('data-theme-menu')==='print';
+   try{
+     probe.style.background=custom?'var(--caption-color)':printed?'var(--board-background)':'var(--surface-raised)';
+     probe.style.color=custom?'var(--caption-ink)':printed?'var(--board-foreground)':'var(--material-paper-ink)';
+     const expected=getComputedStyle(probe);
+     return {actual:{bg:css.backgroundColor,image:css.backgroundImage,ink:css.color},expected:{bg:expected.backgroundColor,image:expected.backgroundImage,ink:expected.color},border:css.borderBottomWidth};
+   }finally{probe.remove();}
+ },custom);
+}
+const captionContract=getContract('window-caption-pigment');
+for(const width of captionContract.widths)for(const preset of captionContract.presets)test('window caption pigment and restoration / '+preset+' / '+width,async({page},info)=>{
+ test.setTimeout(150000);page.setDefaultTimeout(15000);
+ await page.setViewportSize({width,height:844});await page.emulateMedia({reducedMotion:'reduce'});
+ await ready(page,'/needs');
+ let panel=await editor(page);await panel.getByLabel('Preset',{exact:true}).selectOption(preset);
+ const evidence:unknown[]=[];const initial=new Map<string,unknown>();
+ try{
+ for(const [index,value] of (captionContract.variants as string[]).entries()){
+   await advanced(panel,'Windows');
+   const source=panel.getByLabel('Title bar color source',{exact:true});
+   await source.selectOption(value==='none'?'none':'custom');
+   if(value!=='none'){const field=panel.getByLabel('Title bar color hex',{exact:true});await field.fill(value);await field.press('Enter');await expect(field).toHaveValue(value);}
+   await panel.getByRole('button',{name:'Close customizer'}).click();
+   for(const target of captionContract.targets){
+     const caption=await openCaption(page,target);
+     await expect(page.locator('html')).toHaveAttribute('data-theme-caption',value==='none'?'off':'on');
+     const paint=await captionPaint(caption,value!=='none');
+     evidence.push({preset,width,index,value,target,paint});
+     expect(paint.actual,target.state).toEqual(paint.expected);
+     if(index===0)initial.set(target.state!,paint.actual);
+     if(index===captionContract.variants.length-1)expect(paint.actual,target.state).toEqual(initial.get(target.state!));
+   }
+   await ready(page,'/needs');panel=await editor(page);
+ }
+ await panel.getByRole('button',{name:'Close customizer'}).click();
+ }finally{await info.attach('window-caption-pigment',{body:JSON.stringify(evidence,null,2),contentType:'application/json'});}
+});
+const modeContract=getContract('window-caption-mode');
+for(const width of modeContract.widths)for(const preset of modeContract.presets)test('window caption material mode / '+preset+' / '+width,async({page},info)=>{
+ test.setTimeout(120000);page.setDefaultTimeout(15000);
+ await page.setViewportSize({width,height:844});await ready(page,'/needs');
+ let panel=await editor(page);await panel.getByLabel('Preset',{exact:true}).selectOption(preset);
+ const evidence:unknown[]=[];const plain=new Map<string,unknown>();
+ try{
+ for(const value of modeContract.variants as string[]){
+   await advanced(panel,'Layout');
+   await panel.getByRole('group',{name:'Menu and panel headers',exact:true}).getByRole('radio',{name:value,exact:true}).check();
+   await panel.getByRole('button',{name:'Close customizer'}).click();
+   for(const target of modeContract.targets){
+     const caption=await openCaption(page,target);
+     await expect(page.locator('html')).toHaveAttribute('data-theme-menu',value==='Printed index'?'print':value==='Plain headers'?'plain':'desktop');
+     const paint=await captionPaint(caption,false);
+     expect(paint.actual,target.state).toEqual(paint.expected);
+     if(value==='Plain headers')plain.set(target.state!,paint.actual);
+     if(value==='Desktop menu')expect(paint.actual,target.state).toEqual(plain.get(target.state!));
+     evidence.push({preset,width,value,target,paint});
+   }
+   await ready(page,'/needs');panel=await editor(page);
+ }
+ await panel.getByRole('button',{name:'Close customizer'}).click();
+ }finally{await info.attach('window-caption-mode',{body:JSON.stringify(evidence,null,2),contentType:'application/json'});}
+});
+const labelContract=getContract('printed-field-caption-lettering');
+for(const width of labelContract.widths)for(const preset of labelContract.presets)test('printed field caption typography / '+preset+' / '+width,async({page},info)=>{
+ test.setTimeout(120000);page.setDefaultTimeout(15000);
+ await page.setViewportSize({width,height:844});await ready(page,'/needs');
+ let panel=await editor(page);await panel.getByLabel('Preset',{exact:true}).selectOption(preset);
+ const evidence:unknown[]=[];
+ try{
+ for(const [typeface,lettering] of labelContract.variants as [string,string][]){
+   await advanced(panel,'Lettering');
+   await panel.getByRole('group',{name:'Lettering for',exact:true}).getByRole('radio',{name:'Headings',exact:true}).check();
+   await panel.getByRole('group',{name:'Heading typeface',exact:true}).getByRole('radio',{name:typeface,exact:true}).check();
+   await panel.getByRole('group',{name:'Heading lettering',exact:true}).getByRole('radio',{name:lettering,exact:true}).check();
+   await panel.getByRole('button',{name:'Close customizer'}).click();
+   const baselines=new Map<string,unknown>();
+   for(const target of labelContract.targets){
+     await ready(page,target.route);
+     const label=page.locator('[data-ui-owner="'+target.owner+'"][data-ui-role="'+target.role+'"]').and(page.getByText(target.label!,{exact:true}));
+     await expect(label).toHaveCount(1);await expect(label).toBeVisible();
+     const paint=await label.evaluate(el=>{const css=getComputedStyle(el);return {font:css.fontFamily,case:css.textTransform,weight:css.fontWeight,size:css.fontSize,line:css.lineHeight,recipe:css.getPropertyValue('--heading-font').trim()};});
+     expect(paint.case).toBe(lettering==='Uppercase'?'uppercase':'none');
+     expect(paint.font.replace(/['"\s]/g,'')).toBe(paint.recipe.replace(/['"\s]/g,''));
+     if(baselines.has(target.role))expect(paint).toEqual(baselines.get(target.role));
+     else baselines.set(target.role,paint);
+     evidence.push({preset,width,typeface,lettering,target,paint});
+   }
+   await ready(page,'/needs');panel=await editor(page);
+ }
+ await panel.getByRole('button',{name:'Close customizer'}).click();
+ }finally{await info.attach('printed-field-caption-lettering',{body:JSON.stringify(evidence,null,2),contentType:'application/json'});}
+});
