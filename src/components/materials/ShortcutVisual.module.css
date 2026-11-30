@@ -25,6 +25,12 @@
 :global([data-theme-doors='capsule']) .housing { border-radius: 999px; }
 :global([data-theme-doors='oval']) .housing { border-radius: 50%; }
 :global([data-theme-doors='icons']) .housing { border-radius: 0; clip-path: polygon(0 0, 78% 0, 100% 19%, 100% 100%, 0 100%); }
+:global([data-theme-doors='icons']) .housing::before {
+  content: ''; position: absolute; top: 0; right: 0; width: 22%; height: 19%;
+  clip-path: polygon(0 0, 100% 100%, 0 100%);
+  background: color-mix(in srgb, var(--shortcut-pigment) 65%, var(--shortcut-mark));
+  pointer-events: none;
+}
 .inset {
   position: absolute;
   left: 50%;

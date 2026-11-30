@@ -191,7 +191,8 @@ test('Customizer sample uses the same press lifecycle and reduced motion navigat
   await expect(page).toHaveURL(/\/feelings$/);
 });
 
-test('non-default presets retain their original homepage layouts at phone and desktop widths', async ({ page }) => {
+test('non-default presets retain grouped destinations and use the common editable instrument face at phone and desktop widths', async ({ page }) => {
+  test.setTimeout(180000);
   await page.goto('/');
   const panel = page.getByRole('dialog', { name: 'Customizer' });
   for (const width of [390, 1280]) {
@@ -206,16 +207,35 @@ test('non-default presets retain their original homepage layouts at phone and de
       const link = main.getByRole('link', { name: 'Feelings', exact: true });
       const face = link.locator('[data-shortcut-face]');
       await expect(face).toBeVisible();
-      await expect(link.locator('[data-shortcut-key]')).toHaveCount(0);
-      const metrics = await face.evaluate(el => ({ ratio: getComputedStyle(el).aspectRatio, width: el.getBoundingClientRect().width }));
+      await expect(link).toHaveAttribute('data-ui-owner','ShortcutLink');
+      await expect(face).toHaveAttribute('data-ui-owner','DeviceFace');
+      await expect(link.locator('[data-shortcut-caption]')).toHaveAttribute('data-ui-owner','DeviceCaption');
+      await expect(link.locator('[data-shortcut-key]')).toBeHidden();
+      const metrics = await face.evaluate(el => ({ ratio: getComputedStyle(el).aspectRatio, width: el.getBoundingClientRect().width, recipe: getComputedStyle(el).getPropertyValue('--shortcut-aspect').trim() }));
+      expect(metrics.ratio).toBe(metrics.recipe);
       if (name === 'Win95') {
         expect(metrics.width).toBeLessThan(45);
         await expect(page.getByRole('navigation', { name: 'Taskbar' })).toBeVisible();
         await expect(page.getByRole('button', { name: 'Customize appearance' })).toHaveCount(0);
         await expect(page.getByLabel('Primary navigation magnets').getByRole('button', { name: 'Customizer' })).toBeVisible();
       }
-      else expect(metrics.ratio).toBe('3 / 5');
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+      const paint = (node:Element) => {
+        const css=getComputedStyle(node);
+        return {color:css.backgroundColor,shadow:css.boxShadow,shape:css.borderRadius,ratio:css.aspectRatio};
+      };
+      const livePaint=await face.evaluate(paint);
+      const trigger=page.getByLabel('Primary navigation magnets').getByRole('button',{name:'Customizer',exact:true});
+      await trigger.focus();await trigger.press('Enter');
+      const advanced=panel.locator('summary:text-is("Advanced")');
+      if(await advanced.evaluate(el=>!el.parentElement?.hasAttribute('open')))await advanced.click();
+      await panel.getByRole('radio',{name:'Doorways',exact:true}).check();
+      const sample=panel.getByRole('button',{name:'Preview Feelings shortcut press',exact:true});
+      await expect(sample).toHaveAttribute('data-ui-owner','ShortcutSample');
+      const previewFace=sample.locator('[data-ui-owner="DeviceFace"]');
+      await expect(previewFace).toBeVisible();
+      expect(await previewFace.evaluate(paint)).toEqual(livePaint);
+      await panel.getByRole('button',{name:'Close customizer'}).click();
     }
   }
   await page.getByLabel('Primary navigation magnets').getByRole('button', { name: 'Customizer' }).click();

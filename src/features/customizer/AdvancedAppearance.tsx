@@ -7,7 +7,6 @@ import { PageAppearancePicker } from './PageAppearanceFields';
 import type { PageKey } from './pageAppearance';
 import { shortcutDestinations } from '../../components/materials/ShortcutVisual';
 import { ShortcutSample } from '../../ui/InstrumentChoice';
-import { PreservedShortcutSample } from '../../components/materials/PreservedShortcutLayout';
 import { type ThemeValues } from './customizerSettings';
 import styles from './CustomizerPanel.module.css';
 
@@ -98,12 +97,9 @@ export function AdvancedAppearance({ currentPage, options, values, savedNames, o
       </MagnetBoardSample>}
       {section === 'Pages' ? <PageAppearancePicker page={page} onPageChange={setPage} options={options} values={values} onChange={onChange} /> : section === 'Doorways' ? <>
         <div className={styles.shortcutSample}>
-          {shortcutDestinations.map(destination => options.doorcomposition === 'preserved'
-            ? <PreservedShortcutSample key={destination.to} destination={destination} />
-            : <ShortcutSample key={destination.to} destination={destination} />)}
+          {shortcutDestinations.map(destination => <ShortcutSample key={destination.to} destination={destination} />)}
         </div>
         <TargetPicker label="Edit shortcut" targets={Object.keys(shortcutTargets) as (keyof typeof shortcutTargets)[]} value={shortcutTarget} onChange={setShortcutTarget} />
-        {options.doorcomposition === 'preserved' && <p className={styles.optionRow}>Original layouts preserve their historic geometry and palette relationships. Choose Customizable instruments to apply independent housing, artwork and key settings.</p>}
         {shortcutTargets[shortcutTarget].map(control)}
       </> : section === 'Lettering' ? <>
         <TargetPicker label="Lettering for" targets={textTargets} value={textTarget} onChange={setTextTarget} />
