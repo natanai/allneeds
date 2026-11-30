@@ -346,7 +346,7 @@ export function InventoryPage() {
               setStrategyNeedFilter(null);
               setView('strategies');
             }}
-          >Strategies{inventory.length ? <Readout>{inventory.length}</Readout> : null}</Action>
+          >Strategies{inventory.length ? <Readout variant="compact">{inventory.length}</Readout> : null}</Action>
         </div>
 
         {view === 'needs' ? (

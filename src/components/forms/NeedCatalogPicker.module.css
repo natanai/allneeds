@@ -30,10 +30,6 @@
   display: grid;
   grid-template-rows: auto auto minmax(0, 1fr) auto;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--outline) 30%, transparent);
-  border-radius: var(--radius-lg);
-  background: var(--surface-raised);
-  box-shadow: 0 14px 30px color-mix(in srgb, var(--outline) 20%, transparent);
 }
 
 .instructions {
@@ -57,7 +53,7 @@
 
 .toolbar {
   padding: .5rem;
-  border-bottom: 1px solid color-mix(in srgb, var(--outline) 16%, transparent);
+  border-bottom: var(--material-sheet-edge) solid var(--rule);
 }
 
 
@@ -79,7 +75,7 @@
   display: flex;
   justify-content: space-between;
   gap: var(--space-2);
-  border-top: 1px solid color-mix(in srgb, var(--outline) 16%, transparent);
+  border-top: var(--material-sheet-edge) solid var(--rule);
 }
 
 .sheetContent .footer { padding-inline: 0; padding-bottom: 0; }

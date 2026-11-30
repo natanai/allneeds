@@ -350,6 +350,14 @@
 .needPickerActions .selectedCount { margin: 0; }
 .needPickerActions .primaryButton { grid-column: 2; grid-row: 1 / span 2; }
 .needPickerActions .pickerClear { justify-self:start; }
+/* A count is short printed status; give it the full width at phone sizes
+ * so doubled text cannot turn the footer into a tall narrow stack. */
+@media (max-width:420px) {
+  .needPickerActions { grid-template-columns:minmax(0,1fr) auto; grid-template-rows:auto minmax(var(--control-min),auto); }
+  .needPickerActions .selectedCount { grid-column:1/-1; grid-row:1; justify-self:start; }
+  .needPickerActions .pickerClear { grid-column:1; grid-row:2; }
+  .needPickerActions .primaryButton { grid-column:2; grid-row:2; }
+}
 
 .partialWords {
   display: grid;

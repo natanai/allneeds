@@ -110,8 +110,8 @@ export function EditableText({ className, ...props }: ComponentPropsWithRef<'div
 }
 
 /** A numeric or textual instrument reading, never an editable field. */
-export function Readout({ className, active = false, ...props }: ComponentPropsWithRef<'output'> & { active?: boolean }) {
-  return <Surface as="output" material="readout" {...props} data-active={active ? 'true' : undefined} className={[styles.readout,className].filter(Boolean).join(' ')} />;
+export function Readout({ className, active = false, variant = 'display', ...props }: ComponentPropsWithRef<'output'> & { active?: boolean; variant?: 'display'|'compact' }) {
+  return <Surface as="output" material="readout" {...props} data-active={active ? 'true' : undefined} data-readout-variant={variant} className={[styles.readout,className].filter(Boolean).join(' ')} />;
 }
 
 /** Native single-choice semantics; segment and point are geometry, not themes. */

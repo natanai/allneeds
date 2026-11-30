@@ -99,7 +99,9 @@ for (const viewport of [
     await choice.click();
     await expect(choice).toHaveAttribute('aria-pressed', 'true');
     await expect(choice.locator('[aria-hidden="true"]').filter({ hasText: '✓' })).toBeVisible();
-    await expect(sheet.getByText('1 Need selected', { exact: true })).toBeInViewport();
+    const count=sheet.getByText('1 Need selected', { exact: true });
+    await expect(count).toBeInViewport();
+    await expect(count).toHaveAttribute('data-readout-variant','compact');
     await expect(done).toBeInViewport();
     await expect(sheet.getByRole('button', { name: 'Clear selected Needs', exact: true })).toBeInViewport();
     const visibleChoice = await choice.boundingBox();

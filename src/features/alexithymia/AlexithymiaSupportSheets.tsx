@@ -379,7 +379,7 @@ export function NeedCatalogSheet({
   return (
     <SupportSheet open={open} title="What matters to you here?" titleId="alex-needs-sheet-title" onClose={onClose} wide fillHeight
       footer={<div className={styles.needPickerActions}>
-        <Readout className={styles.selectedCount} aria-live="polite" active={selected.length>0}>{selected.length} {selected.length === 1 ? 'Need' : 'Needs'} selected</Readout>
+        <Readout variant="compact" className={styles.selectedCount} aria-live="polite" active={selected.length>0}>{selected.length} {selected.length === 1 ? 'Need' : 'Needs'} selected</Readout>
         {selected.length ? <Action material="text" className={styles.pickerClear} aria-label="Clear selected Needs" onClick={onClear}>Clear</Action> : null}
         <Action type="button" intent="primary" className={styles.primaryButton} onClick={onClose}>Done</Action>
       </div>}

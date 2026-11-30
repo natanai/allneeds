@@ -1,4 +1,4 @@
-import { Action, SearchField, Surface, EmptyState, LineIcon, SelectionMark } from '../../ui/primitives';
+import { Action, SearchField, DisclosurePanel, EmptyState, LineIcon, SelectionMark } from '../../ui/primitives';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 
 import { needs } from '../../data/catalog';
@@ -112,9 +112,9 @@ export function NeedCatalogPicker({ labelId, selectedNeeds, onChange, presentati
       </Action>
 
       {open && presentation === 'popover' ? (
-        <Surface material="paper" id={popoverId} className={styles.popover} role="dialog" aria-label="Choose one or more needs">
+        <DisclosurePanel id={popoverId} className={styles.popover} role="dialog" aria-label="Choose one or more needs">
           {choices}
-        </Surface>
+        </DisclosurePanel>
       ) : null}
       {presentation === 'sheet' ? <OverlayShell open={open} variant="sheet" title="Needs" onClose={() => setOpen(false)} bodyClassName={styles.sheetBody}>
         <div id={popoverId} className={styles.sheetContent}>{choices}</div>
