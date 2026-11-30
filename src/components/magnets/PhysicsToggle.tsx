@@ -24,8 +24,8 @@ export function SwitchControl({ checked, onChange, label, visibleLabel, status, 
         data-ui-role="switch"
         onChange={(event) => onChange(event.target.checked)}
       />
-      <span className={styles.track} aria-hidden="true">
-        <span className={styles.thumb} />
+      <span className={styles.track} aria-hidden="true" data-ui-owner="SwitchControl" data-ui-role="switchTrack">
+        <span className={styles.thumb} data-ui-owner="SwitchControl" data-ui-role="switchThumb" />
       </span>
       {status ? <span className="visually-hidden">{status}</span> : null}
     </label>

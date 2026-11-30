@@ -437,7 +437,7 @@
         "Perturb one real setting through actual UI and verify rendered change and persistence in every relevant role across routes and overlays.",
         "Reconstruct every preset from editable settings and verify equivalent output; test equal-pigment and high/low-contrast configurations."
       ],
-      "gap": "49/123 pilots, 74 unmapped. Page 64/64, board 52/52, expanded Chromium 18/18, WebKit 14/18 at prior revisions. Isolated WebKit transport failure remains explicit separate gate; actual cached-feed paint test pending."
+      "gap": "67/123 pilot maps, 56 unmapped. Added 18 independent actual editor tests for paper/canvas/material depth, reading type, breadcrumb, overlay blur, switch, magnet stock/art and taskbar. New matrix pending; no completed setting proof."
     },
     {
       "id": "P04",
@@ -999,6 +999,13 @@
       "kind": "verification_and_repair",
       "baseCommit": "d7b05ec51c931c0c65acdcb03ca9ac79ae518944",
       "summary": "116-ID matrix Chromium all 266 workflows passed; WebKit all seven jobs failed, observed only feed locator failures in Default/Pixel Art logs. Scoped legacy map reading assertions to named General feeling region after PointScale adds actual outputs; no change to expected values. State feed populated capture uses real persisted cache hydration; refresh transport remains separately required. CI pending.",
+      "nextTask": "T02"
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "implementation",
+      "baseCommit": "e8a1e68122d0e7d77a60ecd0a28a2bc30e8f275f",
+      "summary": "Mapped 18 additional Customizer settings to actual rendered effects, including paper/canvas, reading type, breadcrumb, modal blur, board switches, magnet artwork, bevel and taskbar geometry. Dedicated two-engine/two-width [material-audit], real editor plus persisted routes and visible-delta requirement. Shape pilot records actual geometry change; other targets use token/property comparisons. Switch track/thumb markers and shared focus recipe now apply to physical switches and magnets; no test waiver. Pending source and browser validation.",
       "nextTask": "T02"
     }
   ],
