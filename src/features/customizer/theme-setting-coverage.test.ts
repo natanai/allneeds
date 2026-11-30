@@ -6,6 +6,8 @@ import { themeCssValues,themeRoleMetadata,surfaceColor,contrastForeground } from
 import { pageKeys,housingKey } from './pageAppearance';
 
 type Output=Record<string,string>;
+type SettingContract={id:string;settings:string[];status:'pilot_implemented';testFile:string;testTitlePrefix:string;presets:string[];widths:number[];engines:string[];variants:unknown[];derivedChannels:string[];targets:{route:string;owner:string;role:string}[];properties:string[];nonEffects:unknown[];pendingContexts:string[]};
+const settingContracts=(JSON.parse(readFileSync('docs/canonical-ui-setting-matrix.json','utf8')) as {contracts:SettingContract[]}).contracts;
 function outputs(theme:ThemePreset):Output {
  const result:Output={...themeCssValues(theme),...appearanceAttributes(theme.options),'meta:theme-color':surfaceColor('chrome',theme.options,theme.values)};
  // PageFrame consumes these two outputs directly, not as root variables.
@@ -59,7 +61,28 @@ describe('Customizer derivation inventory (not rendered propagation proof)',()=>
    });
    const missing=rows.filter(row=>!row.outputChannels.length).map(row=>row.id);
    const unreferenced=rows.flatMap(row=>row.outputChannels.filter(channel=>!channel.textualConsumers.length).map(channel=>({setting:row.id,output:channel.key})));
+   // A mapped pilot is never a passing rendered proof. Validate the
+   // actual settings and derived channels and enumerate every missing map.
+   const ids=new Set(rows.map(row=>row.id));
+   const mapped=new Set<string>();
+   expect(new Set(settingContracts.map(c=>c.id)).size).toBe(settingContracts.length);
+   for(const contract of settingContracts){
+     expect(contract.settings.length,contract.id).toBeGreaterThan(0);
+     expect(contract.targets.length,contract.id).toBeGreaterThan(0);
+     expect(contract.properties.length,contract.id).toBeGreaterThan(0);
+     expect(contract.variants.length,contract.id).toBeGreaterThan(1);
+     expect(contract.pendingContexts.length,contract.id).toBeGreaterThan(0);
+     expect(contract.status,contract.id).toBe('pilot_implemented');
+     expect(readFileSync(contract.testFile,'utf8'),contract.id).toContain(contract.testTitlePrefix);
+     expect(contract.presets.every(name=>themePresets.some(preset=>preset.name===name)),contract.id).toBe(true);
+     for(const id of contract.settings){expect(ids.has(id),id).toBe(true);mapped.add(id);}
+     const outputs=new Set(rows.filter(row=>contract.settings.includes(row.id)).flatMap(row=>row.outputChannels.map(channel=>channel.key)));
+     for(const channel of contract.derivedChannels)expect(outputs.has(channel),contract.id+' '+channel).toBe(true);
+   }
+   const mappingCoverage={schemaVersion:1,totalSettings:rows.length,mappedPilotSettings:[...mapped].sort(),unmappedSettings:rows.filter(row=>!mapped.has(row.id)).map(row=>row.id),contracts:settingContracts,verifiedCompleteSettings:[],limitation:'Mapping coverage is not execution, and listed pilots intentionally leave pending contexts.'};
    mkdirSync('test-results/ui-audit',{recursive:true});
+   writeFileSync('test-results/ui-audit/setting-mapping-coverage.json',JSON.stringify(mappingCoverage,null,2)+'\n');
+   console.log('Rendered setting mapping inventory: '+mapped.size+'/'+rows.length+' settings have pilot contracts; '+mappingCoverage.unmappedSettings.length+' unmapped; no complete setting proof.');
    writeFileSync('test-results/ui-audit/setting-derivations.json',JSON.stringify({schemaVersion:1,settingCount:rows.length,missingDerivedOutputs:missing,unreferencedOutputCandidates:unreferenced,settings:rows,limitations:['Textual consumers are discovery only, not cascade or visible output proof.','Inactive material settings may intentionally produce no effect in particular recipes.','Per-page outputs are derived even when the device housing is not currently rendered.','Every setting still needs real editor and computed-style tests at all applicable roles and states.']},null,2)+'\n');
    console.log('Customizer derivation inventory: '+rows.length+' settings; '+missing.length+' without a derived output; '+unreferenced.length+' unreferenced output candidates');
    expect(missing).toEqual([]);

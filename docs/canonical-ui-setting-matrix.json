@@ -1,0 +1,190 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Partial executable setting-to-role coverage. Every declared appearance/palette/roundness setting is inventoried from the actual Customizer schema. A listed contract is a test implementation, not verified completion; unmapped settings and untested contexts remain blocking.",
+  "contracts": [
+    {
+      "id": "field-pigment",
+      "settings": [
+        "appearance:field"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/setting-propagation.spec.ts",
+      "testTitlePrefix": "field color propagates",
+      "presets": [
+        "Default",
+        "Win95"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        "#142C44",
+        "#FBEBCD"
+      ],
+      "derivedChannels": [
+        "--field-color",
+        "--field-ink",
+        "data-theme-field"
+      ],
+      "targets": [
+        {
+          "route": "/needs",
+          "owner": "Field",
+          "role": "search",
+          "label": "Search needs"
+        },
+        {
+          "route": "/feelings",
+          "owner": "Field",
+          "role": "search",
+          "label": "Search feelings"
+        },
+        {
+          "route": "/observations",
+          "owner": "EditableText",
+          "role": "writing",
+          "label": "What did you notice?"
+        },
+        {
+          "route": "/inventory",
+          "owner": "Field",
+          "role": "search",
+          "label": "Search saved strategies",
+          "state": "strategies"
+        },
+        {
+          "route": "/alexithymia-support",
+          "owner": "WritingField",
+          "role": "writing",
+          "label": "What happened?",
+          "state": "stage-one-resumed"
+        }
+      ],
+      "properties": [
+        "background-color",
+        "color",
+        "search-glyph stroke"
+      ],
+      "nonEffects": [],
+      "pendingContexts": [
+        "All other presets",
+        "Other native field occurrences, portal fields and select controls",
+        "Placeholder contrast, focus and disabled states",
+        "E-ink-specific ink and legitimate non-effects",
+        "All page materials and low-contrast palettes"
+      ]
+    },
+    {
+      "id": "page-heading-lettering",
+      "settings": [
+        "appearance:headings",
+        "appearance:titles"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/setting-propagation.spec.ts",
+      "testTitlePrefix": "editable page heading typography",
+      "presets": [
+        "Default"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        [
+          "Typewriter",
+          "Written case"
+        ],
+        [
+          "Classic system sans",
+          "Uppercase"
+        ],
+        [
+          "Display type",
+          "Written case"
+        ]
+      ],
+      "derivedChannels": [
+        "data-theme-headings",
+        "data-theme-titles"
+      ],
+      "targets": [
+        {
+          "route": "/needs",
+          "owner": "PageHeading",
+          "role": "pageHeading"
+        },
+        {
+          "route": "/feelings",
+          "owner": "PageHeading",
+          "role": "pageHeading"
+        },
+        {
+          "route": "/faux-feelings",
+          "owner": "PageHeading",
+          "role": "pageHeading"
+        },
+        {
+          "route": "/needs/support",
+          "owner": "PageHeading",
+          "role": "pageHeading"
+        },
+        {
+          "route": "/feelings/hurt",
+          "owner": "PageHeading",
+          "role": "pageHeading"
+        },
+        {
+          "route": "/observations",
+          "owner": "PageHeading",
+          "role": "pageHeading"
+        },
+        {
+          "route": "/feelings/body-cues",
+          "owner": "PageHeading",
+          "role": "pageHeading"
+        },
+        {
+          "route": "/feelings/emotions-wheel",
+          "owner": "PageHeading",
+          "role": "pageHeading"
+        },
+        {
+          "route": "/inventory",
+          "owner": "PageHeading",
+          "role": "pageHeading"
+        },
+        {
+          "route": "/feed",
+          "owner": "PageHeading",
+          "role": "pageHeading"
+        }
+      ],
+      "properties": [
+        "font-family",
+        "font-size",
+        "font-weight",
+        "letter-spacing",
+        "line-height",
+        "text-transform"
+      ],
+      "nonEffects": [],
+      "pendingContexts": [
+        "Faux detail and missing route templates",
+        "All other presets and page materials",
+        "Workflow step, intro and e-ink titles",
+        "Section/subsection/overlay titles and focus",
+        "Prove legitimate non-effects for unrelated roles"
+      ]
+    }
+  ]
+}

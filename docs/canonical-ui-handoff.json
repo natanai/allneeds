@@ -92,10 +92,10 @@
     "url": "https://github.com/natanai/allneeds/actions/runs/46324189675",
     "sourceInventory": {
       "files": 189,
-      "sourceSites": 2232,
-      "cssRules": 2113,
-      "open": 722,
-      "localPaintRules": 613,
+      "sourceSites": 2233,
+      "cssRules": 2099,
+      "open": 703,
+      "localPaintRules": 594,
       "presentationAttributes": 46,
       "imperativePaint": 32,
       "inlineStyles": 9,
@@ -107,7 +107,9 @@
       "approvedExceptions": 0,
       "staleExceptions": 0,
       "missingOwners": 0,
-      "comparisonNote": "Expanded scope and parser; not directly comparable to earlier inventories. Inventory last recorded at 4a2da7a; later changes are audit/test/docs only, current exact count not yet re-extracted."
+      "comparisonNote": "Exact source job 141546920838. 19 fewer local paint rules than expanded 722 baseline. No exceptions added.",
+      "commit": "2e83fe4919eb98b079d9da82710b17f4e144620c",
+      "runId": 46326661738
     },
     "checks": {
       "unit": {
@@ -128,7 +130,7 @@
       },
       "strictAudit": {
         "status": "blocked",
-        "reason": "722 open review candidates; reporting inventory is not strict pass."
+        "reason": "703 open source review candidates at 2e83fe4. Reporting audit is not strict pass."
       },
       "routeMatrix": {
         "status": "stale",
@@ -338,7 +340,7 @@
       "evidence": [
         "latestVerified.sourceInventory"
       ],
-      "gap": "Resolved TS exports through actual declarations; PostCSS AST, SVG attributes, inline/spread, imperative DOM and paint, boot and shared literals now inventoried. 722 review candidates. Need complete conditional/dynamic occurrence proof; source inventory still not sufficient."
+      "gap": "Source audit at 2e83fe4: 703 open (594 local paint); 19 fewer than expanded baseline, no exceptions. Twelve ordinary title templates migrated. Full dynamic ownership remains unproven."
     },
     {
       "id": "P02",
@@ -360,7 +362,7 @@
         "Perturb one real setting through actual UI and verify rendered change and persistence in every relevant role across routes and overlays.",
         "Reconstruct every preset from editable settings and verify equivalent output; test equal-pigment and high/low-contrast configurations."
       ],
-      "gap": "Field propagation failed on second Check-in visit across both engines; corrected actual resume path and partial evidence on failure. Heading typography pilot implemented; no rendered setting proof yet."
+      "gap": "Machine-readable setting-to-role manifest now drives initial field and heading pilot tests, 3 of 123 settings mapped; 120 remain unmapped. All contexts and rendered results require validation. New derivation/mapping test pending."
     },
     {
       "id": "P04",
@@ -427,7 +429,8 @@
       "actions": [
         "Enumerate actual Customizer schema and every role/material/state, including per-page material, housing, typography, presets and chrome.",
         "Perturb settings through real editor and compare computed property deltas, legitimate invariants and persistence. Add cross-route equivalence tests.",
-        "Read CI artifact test-results/ui-audit/setting-derivations.json; use actual derived output channels as discovery for real editor perturbation tests. Textual references are not visual proof; reconcile missing channels and intentionally inactive contexts."
+        "Read CI artifact test-results/ui-audit/setting-derivations.json; use actual derived output channels as discovery for real editor perturbation tests. Textual references are not visual proof; reconcile missing channels and intentionally inactive contexts.",
+        "docs/canonical-ui-setting-matrix.json now drives initial browser pilot variants, route targets, widths and presets. Unit derivation inventory validates contract setting/channel references and writes setting-mapping-coverage.json listing all unmapped settings. 3/123 mapped pilots, no completed setting proof."
       ],
       "acceptance": "Every setting and recurring role has tested mappings with coverage and no unexamined failures."
     },
@@ -458,7 +461,6 @@
       "title": "Remove actual remaining local appearance overrides",
       "actions": [
         "Use source inventory and provenance to prioritize shared role implementations; retain only justified layout/data geometry.",
-        "Uncommitted next batch: catalog/detail/workflow heading typography shared renderer and search icon ink matching actual field, including custom color and e-ink context. Reinspect files; no edits from aborted tool call were committed.",
         "Review major local paint concentrations: Check-in 83, History 61, Observation 66 (49 page + 17 editor), Inventory 44, Customizer 41, Need details 39, pop-out menu 24, JournalBook 23, Emotion wheel 9. Four inline review candidates at design lab (2), wheel (1), need detail (1). Review all other files too.",
         "SearchField icon ink migration initiated: wrapper marker uses the same shared color declarations as actual field in physical, custom-field and e-ink context. Verify new setting-propagation artifact; if mismatches remain repair actual source, not tests.",
         "Ordinary page titles now use PageHeading on 12 feature templates; test real Customizer typeface and lettering through ten routes, two widths and both browser engines. Review entry/step/display heading roles separately."
@@ -702,6 +704,13 @@
       "kind": "verification_and_repair",
       "baseCommit": "2e83fe4919eb98b079d9da82710b17f4e144620c",
       "summary": "Verified 8 Chromium provenance tests passed (1 WebKit-only test skipped), 147/154 expanded state workflow tests passed at ac3cae1. Corrected width-specific pin applicability and added desktop expanded matches, 54 concrete IDs. Both field-color engine jobs failed due to existing draft locator; now resume via actual Continue previous check-in, assert stage, bound action timeout and attach partial evidence on failure. No product behavior change or exceptions.",
+      "nextTask": "T02"
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "verification_and_implementation",
+      "baseCommit": "62eb73b2d6949ce14ee0a5708e5f36074d6d8704",
+      "summary": "Verified source job at 2e83fe4: 435 unit tests and build green, 703 open candidates vs 722 baseline, 594 local paint vs 613, zero exceptions. Added docs/canonical-ui-setting-matrix.json driving actual pilot browser targets/variants/presets/widths for field and headings/titles; derivation test validates mapping and explicitly lists 120 unmapped settings and untested contexts. No complete setting proof claimed; CI pending.",
       "nextTask": "T02"
     }
   ],

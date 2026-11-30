@@ -1,5 +1,12 @@
 import type { Locator,Page } from '@playwright/test';
 import { expect,test } from '../e2e/fixtures';
+import { readFileSync } from 'node:fs';
+type ContractTarget={route:string;owner:string;role:string;label?:string;state?:string};
+type Contract={id:string;presets:string[];widths:number[];variants:unknown[];targets:ContractTarget[]};
+const contracts=(JSON.parse(readFileSync('docs/canonical-ui-setting-matrix.json','utf8')) as {contracts:Contract[]}).contracts;
+function getContract(id:string){const contract=contracts.find(c=>c.id===id);if(!contract)throw new Error('Missing setting contract '+id);return contract;}
+const fieldContract=getContract('field-pigment');
+const headingContract=getContract('page-heading-lettering');
 
 async function ready(page:Page,route:string){
  await page.goto(route);
@@ -37,7 +44,7 @@ async function captureField(field:Locator){
  });
 }
 const rgb=(hex:string)=>'rgb('+[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)).join(', ')+')';
-for(const width of [390,1280])for(const preset of ['Default','Win95'])test('field color propagates to real fields and their search glyphs / '+preset+' / '+width,async({page},info)=>{
+for(const width of fieldContract.widths)for(const preset of fieldContract.presets)test('field color propagates to real fields and their search glyphs / '+preset+' / '+width,async({page},info)=>{
  test.setTimeout(120000);
  page.setDefaultTimeout(15000);
  await page.setViewportSize({width,height:844});
@@ -49,21 +56,18 @@ for(const width of [390,1280])for(const preset of ['Default','Win95'])test('fiel
  const evidence:{setting:string;value:string;route:string;paint:Awaited<ReturnType<typeof captureField>>}[]=[];
  const failures:string[]=[];
  try{
- for(const hex of ['#142C44','#FBEBCD']){
+ for(const hex of fieldContract.variants as string[]){
    await ready(page,'/needs');
    await editor(page);
    await setField(panel,hex);
    await panel.getByRole('button',{name:'Close customizer'}).click();
-   for(const route of ['/needs','/feelings','/observations','/inventory','/alexithymia-support']){
+   for(const target of fieldContract.targets){
+     const route=target.route;
      await ready(page,route);
      let field:Locator;
-     if(route==='/needs')field=page.getByRole('searchbox',{name:'Search needs',exact:true});
-     else if(route==='/feelings')field=page.getByRole('searchbox',{name:'Search feelings',exact:true});
-     else if(route==='/observations')field=page.getByRole('textbox',{name:'What did you notice?',exact:true});
-     else if(route==='/inventory'){
-       await page.getByRole('tab',{name:/Strategies/}).click();
-       field=page.getByRole('searchbox',{name:'Search saved strategies',exact:true});
-     }else{
+     if(target.state==='strategies')await page.getByRole('tab',{name:/Strategies/}).click();
+     field=page.getByRole(target.role==='search'?'searchbox':'textbox',{name:target.label,exact:true});
+     if(target.state==='stage-one-resumed'){
        // The second color revisits the existing synthetic stage-one draft.
        // Resume instead of clearing data or expecting a first-visit button.
        field=page.getByRole('textbox',{name:'What happened?',exact:true});
@@ -79,7 +83,7 @@ for(const width of [390,1280])for(const preset of ['Default','Win95'])test('fiel
      evidence.push({setting:'field',value:hex,route,paint});
      if(paint.background!==rgb(hex))failures.push(route+' '+hex+' expected field background '+rgb(hex)+' got '+paint.background);
      if(paint.icon!==null&&paint.icon!==paint.ink)failures.push(route+' '+hex+' icon '+paint.icon+' != field ink '+paint.ink);
-     const expectedOwner=route==='/observations'?'EditableText':route==='/alexithymia-support'?'WritingField':'Field';
+     const expectedOwner=target.owner;
      if(paint.owner!==expectedOwner)failures.push(route+' expected owner '+expectedOwner+' got '+paint.owner);
    }
  }
@@ -89,25 +93,25 @@ for(const width of [390,1280])for(const preset of ['Default','Win95'])test('fiel
  expect(failures).toEqual([]);
 });
 
-for(const width of [390,1280])test('editable page heading typography is consistent across real routes / '+width,async({page},info)=>{
+for(const width of headingContract.widths)for(const preset of headingContract.presets)test('editable page heading typography is consistent across real routes / '+width,async({page},info)=>{
  test.setTimeout(180000);
  page.setDefaultTimeout(15000);
  await page.setViewportSize({width,height:844});
  await ready(page,'/needs');
  const panel=await editor(page);
- await panel.getByLabel('Preset',{exact:true}).selectOption('Default');
- const routes=['/needs','/feelings','/faux-feelings','/needs/support','/feelings/hurt','/observations','/feelings/body-cues','/feelings/emotions-wheel','/inventory','/feed'];
+ await panel.getByLabel('Preset',{exact:true}).selectOption(preset);
  const evidence:unknown[]=[];
- for(const [typeface,lettering] of [['Typewriter','Written case'],['Classic system sans','Uppercase'],['Display type','Written case']]){
+ for(const [typeface,lettering] of headingContract.variants as [string,string][]){
    await advanced(panel,'Lettering');
    await panel.getByRole('group',{name:'Lettering for',exact:true}).getByRole('radio',{name:'Headings',exact:true}).check();
    await panel.getByRole('group',{name:'Heading typeface',exact:true}).getByRole('radio',{name:typeface,exact:true}).check();
    await panel.getByRole('group',{name:'Heading lettering',exact:true}).getByRole('radio',{name:lettering,exact:true}).check();
    await panel.getByRole('button',{name:'Close customizer'}).click();
    let baseline:unknown=null;
-   for(const route of routes){
+   for(const target of headingContract.targets){
+     const route=target.route;
      await ready(page,route);
-     const title=page.locator('main h1[data-ui-owner="PageHeading"]');
+     const title=page.locator('main h1[data-ui-owner="'+target.owner+'"]');
      await expect(title).toHaveCount(1);
      await expect(title).toBeVisible();
      const paint=await title.evaluate(el=>{
