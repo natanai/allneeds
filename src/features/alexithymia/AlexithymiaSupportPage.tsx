@@ -208,6 +208,11 @@ export function AlexithymiaSupportPage() {
     const frame = requestAnimationFrame(() => {
       const page = pageRef.current;
       if (!page) return;
+      // A delayed stage-entry announcement must never steal focus or scroll
+      // away from a field the user has already begun to operate. Safari can
+      // focus a textarea between the route commit and this animation frame.
+      const active = document.activeElement;
+      if (active && page.contains(active) && active.matches('textarea,input,select,[contenteditable="true"]')) return;
       const scroller = getComputedStyle(page).position === 'fixed' ? wordsRef.current ?? page : window;
       scroller.scrollTo({ top, behavior: 'instant' });
       page.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true });

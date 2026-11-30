@@ -1,4 +1,4 @@
-import { PageHeading, SectionHeading, StrategyCard, StrategyCardTitle, Action, ActionLink, ActionAnchor, Field, SearchField, WritingField, Surface, Notice, EmptyState, DisclosureTrigger, Disclosure, VisibilityMark, DisclosurePanel, FieldCaption } from '../../ui';
+import { PageHeading, SectionHeading, StrategyCard, StrategyCardTitle, Action, ActionLink, ActionAnchor, Field, SearchField, WritingField, Surface, Notice, EmptyState, DisclosureTrigger, Disclosure, VisibilityMark, DisclosurePanel, FieldCaption, LineIcon, CommandCopy, Readout } from '../../ui';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useSearchParams } from 'react-router';
@@ -316,7 +316,7 @@ export function InventoryPage() {
           <p>Build a personal library of strategies that help you care for your needs. Browse by need or review everything you have saved.</p>
         </div>
         <Action type="button" className={styles.addAction} intent="primary" onClick={() => openAddForm()}>
-          <span aria-hidden="true">+</span> Add strategy
+          <LineIcon name="add" /> Add strategy
         </Action>
       </Surface>
 
@@ -346,7 +346,7 @@ export function InventoryPage() {
               setStrategyNeedFilter(null);
               setView('strategies');
             }}
-          >Strategies{inventory.length ? <span>{inventory.length}</span> : null}</Action>
+          >Strategies{inventory.length ? <Readout>{inventory.length}</Readout> : null}</Action>
         </div>
 
         {view === 'needs' ? (
@@ -393,20 +393,16 @@ export function InventoryPage() {
                       onClick={() => setExpandedNeed(expanded ? null : need.slug)}
                     >
                       <span className={styles.needStatus} aria-hidden="true" />
-                      <span className={styles.needText}>
-                        <span className={styles.needLabel}>{need.title}</span>
-                        <small>{matching.length ? `${matching.length} saved` : 'No strategies'}</small>
-                      </span>
-                      <span className={styles.chevron} aria-hidden="true">›</span>
+                      <CommandCopy title={need.title} description={matching.length ? `${matching.length} saved` : 'No strategies'} />
+                      <LineIcon name={expanded?'down':'forward'} />
                     </Action>
                     {expanded ? (
-                      <Surface id={popoverId} className={`${styles.needDetail} ${popoverStyles.popover}`} material="paper" role="region" aria-label={`${need.title} strategies`}>
+                      <DisclosurePanel id={popoverId} className={`${styles.needDetail} ${popoverStyles.popover}`} role="region" aria-label={`${need.title} strategies`}>
                         <div className={popoverStyles.popoverHeader}>
                           <ActionLink className={popoverStyles.needLink} to={`/needs/${need.slug}`} onClick={() => setExpandedNeed(null)}>
-                            <span>{need.title}</span>
-                            <small>Open need details</small>
+                            <CommandCopy title={need.title} description="Open need details" />
                           </ActionLink>
-                          <Action type="button" className={popoverStyles.closeButton} material="key" size="icon" aria-label={`Close ${need.title} strategies`} onClick={() => setExpandedNeed(null)}>×</Action>
+                          <Action type="button" className={popoverStyles.closeButton} material="key" size="icon" aria-label={`Close ${need.title} strategies`} onClick={() => setExpandedNeed(null)}><LineIcon name="close" /></Action>
                         </div>
                         {matching.length ? (
                           <>
@@ -419,7 +415,7 @@ export function InventoryPage() {
                                   aria-label={`Open ${item.title} in Strategies`}
                                   onClick={() => openStrategiesForNeed(need.slug, item.id)}
                                 >
-                                  <span>{item.title}</span><span aria-hidden="true">›</span>
+                                  <span>{item.title}</span><LineIcon name="forward" />
                                 </Action>
                               ))}
                             </div>
@@ -431,7 +427,7 @@ export function InventoryPage() {
                           <p>Add something that reliably helps you care for {need.title.toLocaleLowerCase()}.</p>
                         )}
                         <Action type="button" className={styles.detailAdd} intent="primary" onClick={() => openAddForm(need.slug)}>Add a strategy</Action>
-                      </Surface>
+                      </DisclosurePanel>
                     ) : null}
                   </article>
                 );
@@ -513,7 +509,7 @@ export function InventoryPage() {
                         </Disclosure>
                       </div>
                       <p>{entry.description}</p>
-                      <div className={styles.tags}>{entry.needSlugs.map((slug) => <ActionLink material="text" key={slug} to={`/needs/${slug}`}>{needsBySlug.get(slug)?.title ?? slug}</ActionLink>)}</div>
+                      <div className={styles.tags}>{entry.needSlugs.map((slug) => <ActionLink material="word" key={slug} to={`/needs/${slug}`}>{needsBySlug.get(slug)?.title ?? slug}</ActionLink>)}</div>
                       <div className={styles.cardMeta}>
                         <small>{entry.personal ? 'Personal strategy' : 'Saved strategy'} · Stored on this device</small>
                         {entry.personal ? (
@@ -529,7 +525,7 @@ export function InventoryPage() {
         )}
       </Surface>
 
-      <Surface as="details" ref={addFormShellRef} className={styles.formShell} material="paper" id="inventory-form-shell">
+      <Disclosure stock="paper" ref={addFormShellRef} className={styles.formShell} id="inventory-form-shell">
         <DisclosureTrigger variant="row">Add a personal strategy</DisclosureTrigger>
         <div className={styles.formBody}>
           <StrategyForm
@@ -543,7 +539,7 @@ export function InventoryPage() {
           />
           <p className={styles.formNote}>Backup, restore, and account sync are in Menu → Account &amp; data.</p>
         </div>
-      </Surface>
+      </Disclosure>
     </article>
   );
 }

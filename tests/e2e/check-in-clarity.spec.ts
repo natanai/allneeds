@@ -701,3 +701,23 @@ test('keyboard-only completion keeps sheet focus contained and returns to the op
   await page.keyboard.press('Enter');
   await expect(page.getByText('Journal entry saved to this device.', { exact: true })).toBeVisible();
 });
+
+for(const width of [390,1280])test('early Check-in writing keeps its focus and draft through stage entry at '+width+'px',async({page})=>{
+  await page.setViewportSize({width,height:844});
+  await page.goto('/alexithymia-support');
+  await page.getByRole('button',{name:'Start check-in',exact:true}).click();
+  const observation=page.getByRole('textbox',{name:'What happened?',exact:true});
+  // Deliberately operate the real textarea as soon as it is actionable.
+  await observation.focus();
+  await observation.fill('Early writing must be kept.');
+  await page.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+  await expect(observation).toBeFocused();
+  await expect(observation).toHaveValue('Early writing must be kept.');
+  await observation.press('End');
+  await observation.pressSequentially(' More.');
+  await expect(observation).toHaveValue('Early writing must be kept. More.');
+  await page.getByRole('button',{name:'Continue',exact:true}).click();
+  await expect(page.locator('article[data-workflow-stage]')).toHaveAttribute('data-workflow-stage','2');
+  await page.goBack();
+  await expect(observation).toHaveValue('Early writing must be kept. More.');
+});

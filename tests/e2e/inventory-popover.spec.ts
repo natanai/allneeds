@@ -64,6 +64,10 @@ test('need rows open a compact floating strategy popover without stretching the 
   await freedomButton.click();
   const popover = page.getByRole('region', { name: 'Freedom strategies' });
   await expect(popover).toBeVisible();
+  await expect(popover).toHaveAttribute('data-material-role','paper');
+  await expect(popover.getByRole('button',{name:'Close Freedom strategies'}).locator('[data-ui-owner="LineIcon"]')).toHaveAttribute('data-glyph','close');
+  await expect(freedomButton.locator('[data-ui-owner="CommandCopy"]')).toBeVisible();
+  await expect(freedomButton.locator('[data-ui-owner="LineIcon"]')).toHaveAttribute('data-glyph','down');
   await expect(popover.getByRole('link', { name: /Freedom/ })).toHaveAttribute('href', '/needs/freedom');
   await expect(popover.getByText('Open a strategy to see its full description and controls.', { exact: true })).toBeHidden();
 
@@ -90,6 +94,8 @@ test('need rows open a compact floating strategy popover without stretching the 
   await expect(strategyCard).toBeVisible();
   await expect(strategyCard).toBeFocused();
   await expect(strategyCard.getByRole('heading', { level: 3, name: 'Play a video game' })).toBeVisible();
+  await expect(strategyCard.getByRole('link',{name:'Freedom',exact:true})).toHaveAttribute('data-material-role','word');
+  await expect(page.locator('#inventory-form-shell')).toHaveAttribute('data-ui-owner','Disclosure');
 });
 
 test('direct Edit links prefill the exact strategy search and use the strategy palette cleanly', async ({ page }) => {
