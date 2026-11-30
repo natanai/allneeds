@@ -1,4 +1,4 @@
-import { LineIcon, SectionHeading, Action, SearchField, SelectField, Surface, CueRating, Readout, DisclosureTrigger, ReferenceLink, Disclosure, TextRouteLink, PointScale, WordLabel, Notice, SelectionMark } from '../../ui';
+import { LineIcon, SectionHeading, Action, SearchField, SelectField, Surface, CueRating, Readout, DisclosureTrigger, ReferenceLink, Disclosure, TextRouteLink, PointScale, WordLabel, Notice, SelectionMark, FieldCaption } from '../../ui';
 import { useEffect, useRef, useState } from 'react';
 
 import { DisclosureRow } from '../../components/disclosure/DisclosureRow';
@@ -84,7 +84,7 @@ export function BodyClueSheet({
     <SupportSheet open={open} title="Body clues" titleId="alex-body-sheet-title" onClose={close} wide>
       <p className={styles.sheetIntro}>Move the slider for any sensation you notice. Leave the others at zero. All areas are optional.</p>
       <label className={styles.areaChooser}>
-        <span>Show body sensations in</span>
+        <FieldCaption>Show body sensations in</FieldCaption>
         <SelectField material="recess" aria-label="Body area" value={areaFilter} onChange={(event) => {
           const next = event.currentTarget.value;
           setAreaFilter(next);
@@ -379,7 +379,7 @@ export function NeedCatalogSheet({
   return (
     <SupportSheet open={open} title="What matters to you here?" titleId="alex-needs-sheet-title" onClose={onClose} wide fillHeight
       footer={<div className={styles.needPickerActions}>
-        <p className={styles.selectedCount} aria-live="polite">{selected.length} {selected.length === 1 ? 'Need' : 'Needs'} selected</p>
+        <Readout className={styles.selectedCount} aria-live="polite" active={selected.length>0}>{selected.length} {selected.length === 1 ? 'Need' : 'Needs'} selected</Readout>
         {selected.length ? <Action material="text" className={styles.pickerClear} aria-label="Clear selected Needs" onClick={onClear}>Clear</Action> : null}
         <Action type="button" intent="primary" className={styles.primaryButton} onClick={onClose}>Done</Action>
       </div>}

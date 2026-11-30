@@ -2913,6 +2913,20 @@
           "role": "fieldCaption",
           "label": "Start new entries with",
           "state": "journal-preference"
+        },
+        {
+          "route": "/alexithymia-support",
+          "owner": "FieldCaption",
+          "role": "fieldCaption",
+          "label": "Alexithymia support",
+          "state": "checkin-entry"
+        },
+        {
+          "route": "/alexithymia-support",
+          "owner": "FieldCaption",
+          "role": "fieldCaption",
+          "label": "Show body sensations in",
+          "state": "body-clue-sheet"
         }
       ],
       "properties": [
@@ -4640,6 +4654,216 @@
       "pendingContexts": [
         "Extreme slider combinations, other presets and actual iPhone Safari",
         "Rendered reference review of historical layouts; drag, push, collision and reset regressions separately in paper-theme.spec.ts"
+      ]
+    },
+    {
+      "id": "material-setting-doorthick",
+      "settings": [
+        "appearance:doorthick"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/material-settings.spec.ts",
+      "testTitlePrefix": "material and artwork setting propagation",
+      "presets": [
+        "Default"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        1,
+        6
+      ],
+      "derivedChannels": [
+        "--material-sheet-shadow",
+        "--material-word-shadow"
+      ],
+      "targets": [
+        {
+          "route": "/observations",
+          "owner": "PageShell",
+          "role": "pageComposition",
+          "selector": "main[data-ui-owner=\"PageShell\"]",
+          "property": "box-shadow",
+          "token": "--material-sheet-shadow"
+        },
+        {
+          "route": "/feelings/body-cues",
+          "owner": "PageShell",
+          "role": "pageComposition",
+          "selector": "main[data-ui-owner=\"PageShell\"]",
+          "property": "box-shadow",
+          "token": "--material-sheet-shadow"
+        },
+        {
+          "route": "/",
+          "owner": "DeviceCaption",
+          "role": "deviceCaption",
+          "selector": "main [data-ui-owner=\"DeviceCaption\"]",
+          "property": "box-shadow",
+          "token": "--material-word-shadow"
+        }
+      ],
+      "properties": [
+        "box-shadow"
+      ],
+      "editor": {
+        "key": "doorthick",
+        "group": "Materials",
+        "subgroup": null,
+        "label": "Object thickness",
+        "kind": "range"
+      },
+      "setup": null,
+      "nonEffects": [],
+      "pendingContexts": [
+        "Other presets, material combinations and all consuming occurrences",
+        "Actual molded face inset/key and active gesture states, contrast and rendered visual review"
+      ]
+    },
+    {
+      "id": "material-setting-doorsoft",
+      "settings": [
+        "appearance:doorsoft"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/material-settings.spec.ts",
+      "testTitlePrefix": "material and artwork setting propagation",
+      "presets": [
+        "Default"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        0,
+        8
+      ],
+      "derivedChannels": [
+        "--material-sheet-shadow",
+        "--material-word-shadow"
+      ],
+      "targets": [
+        {
+          "route": "/observations",
+          "owner": "PageShell",
+          "role": "pageComposition",
+          "selector": "main[data-ui-owner=\"PageShell\"]",
+          "property": "box-shadow",
+          "token": "--material-sheet-shadow"
+        },
+        {
+          "route": "/feelings/body-cues",
+          "owner": "PageShell",
+          "role": "pageComposition",
+          "selector": "main[data-ui-owner=\"PageShell\"]",
+          "property": "box-shadow",
+          "token": "--material-sheet-shadow"
+        },
+        {
+          "route": "/",
+          "owner": "DeviceCaption",
+          "role": "deviceCaption",
+          "selector": "main [data-ui-owner=\"DeviceCaption\"]",
+          "property": "box-shadow",
+          "token": "--material-word-shadow"
+        }
+      ],
+      "properties": [
+        "box-shadow"
+      ],
+      "editor": {
+        "key": "doorsoft",
+        "group": "Materials",
+        "subgroup": null,
+        "label": "Material shadow softness",
+        "kind": "range"
+      },
+      "setup": null,
+      "nonEffects": [],
+      "pendingContexts": [
+        "Other presets, material combinations and all consuming occurrences",
+        "Actual molded face inset/key and active gesture states, contrast and rendered visual review"
+      ]
+    },
+    {
+      "id": "material-setting-doorscreenrelief",
+      "settings": [
+        "appearance:doorscreenrelief"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/material-settings.spec.ts",
+      "testTitlePrefix": "material and artwork setting propagation",
+      "presets": [
+        "Default"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        0,
+        75
+      ],
+      "derivedChannels": [
+        "--material-recess-shadow",
+        "--shortcut-inset-edge"
+      ],
+      "targets": [
+        {
+          "route": "/feelings/body-cues",
+          "owner": "Surface",
+          "role": "readout",
+          "selector": "main [data-ui-owner=\"Surface\"][data-ui-role=\"readout\"]",
+          "property": "box-shadow",
+          "token": "--material-recess-shadow"
+        },
+        {
+          "route": "/inventory/journal",
+          "owner": "Surface",
+          "role": "readout",
+          "selector": "[data-material=\"e-ink\"] [data-ui-owner=\"Surface\"][data-ui-role=\"readout\"]",
+          "property": "box-shadow",
+          "token": "--material-recess-shadow"
+        },
+        {
+          "route": "/feed",
+          "owner": "SelectField",
+          "role": "field",
+          "selector": "main select[data-material-role=\"field\"]",
+          "property": "box-shadow",
+          "token": "--material-recess-shadow"
+        }
+      ],
+      "properties": [
+        "box-shadow"
+      ],
+      "editor": {
+        "key": "doorscreenrelief",
+        "group": "Materials",
+        "subgroup": null,
+        "label": "Recess depth",
+        "kind": "range"
+      },
+      "setup": null,
+      "nonEffects": [],
+      "pendingContexts": [
+        "Other presets, material combinations and all consuming occurrences",
+        "Actual molded face inset/key and active gesture states, contrast and rendered visual review"
       ]
     }
   ]

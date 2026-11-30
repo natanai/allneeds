@@ -1,7 +1,7 @@
 import { createContext, createElement, useContext, useEffect, useState, type ComponentPropsWithRef, type CSSProperties, type ReactNode } from 'react';
 import { readTheme, surfaceColor, contrastForeground, THEME_CHANGED_EVENT, THEME_KEY, type ThemeState } from '../features/customizer/customizerSettings';
 import { housingKey, type PageKey, type PageMaterial } from '../features/customizer/pageAppearance';
-import { Action, type SurfaceRole } from './primitives';
+import { Action, LineIcon, type SurfaceRole } from './primitives';
 import roles from './roles.json';
 
 type PageContext = { page:PageKey; material:PageMaterial; pigment:string; housingInk:string; openCustomizer:()=>void };
@@ -33,7 +33,7 @@ export function PageFrame<T extends 'div'|'article' = 'div'>({as,unframed=false,
 /** The same popup remains reachable from an immersive phone screen. */
 export function PageCustomizerAction({className}: {className?:string}) {
   const {openCustomizer}=useContext(Context);
-  return <Action material="key" size="icon" className={className} aria-label="Customize this page" aria-haspopup="dialog" data-page-customizer="" onClick={openCustomizer}>+</Action>;
+  return <Action material="key" size="icon" className={className} aria-label="Customize this page" aria-haspopup="dialog" data-page-customizer="" onClick={openCustomizer}><LineIcon name="add" /></Action>;
 }
 
 /** The controls belong to the physical frame, not the screen's content. */

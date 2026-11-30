@@ -436,6 +436,17 @@ for(const width of labelContract.widths)for(const preset of labelContract.preset
          await expect(history.getByLabel('Start new entries with',{exact:true})).toBeVisible();
        }
      }
+     if(target.state==='body-clue-sheet'){
+       const open=page.getByRole('button',{name:/^Body clues/});
+       if(!await open.isVisible()){
+         const entry=page.getByRole('button',{name:/^(?:Start check-in|Continue previous check-in)$/});
+         if(await entry.isVisible())await entry.click();
+         const skip=page.getByRole('button',{name:'Skip',exact:true});
+         if(await skip.isVisible())await skip.click();
+       }
+       await expect(open).toBeVisible();await open.click();
+       await expect(page.getByRole('dialog',{name:'Body clues',exact:true})).toBeVisible();
+     }
      const label=page.locator('[data-ui-owner="'+target.owner+'"][data-ui-role="'+target.role+'"]').and(page.getByText(target.label!,{exact:true}));
      await expect(label).toHaveCount(1);await expect(label).toBeVisible();
      const paint=await label.evaluate(el=>{const css=getComputedStyle(el);return {font:css.fontFamily,case:css.textTransform,weight:css.fontWeight,size:css.fontSize,line:css.lineHeight,recipe:css.getPropertyValue('--heading-font').trim()};});

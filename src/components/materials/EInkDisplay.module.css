@@ -26,7 +26,7 @@
   background:var(--display-fill);
   border:1px solid color-mix(in srgb,var(--display-text) 28%,var(--display-fill));
   border-radius:var(--radius-xs);
-  box-shadow:inset 0 1px 2px color-mix(in srgb,var(--display-text) 12%,transparent);
+  box-shadow:var(--material-recess-shadow);
 }
 
 /* Controls inside the readout inherit the display's material, not a second stock. */

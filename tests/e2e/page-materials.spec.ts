@@ -63,6 +63,9 @@ for(const width of [320,390]) test('active Check-in retains input and stage acro
     await panel.getByRole('region',{name:'This page'}).getByLabel('Check-in material',{exact:true}).selectOption(material);
     await panel.getByRole('button',{name:'Close customizer'}).click();
     await expect(frame).toHaveAttribute('data-page-material',material);
+    const header=frame.locator('header[data-page-part="controls"]');
+    await expect(header).toBeVisible();
+    expect(await header.evaluate(el=>{const css=getComputedStyle(el);return css.backdropFilter||css.getPropertyValue('-webkit-backdrop-filter')||'none';})).toBe('none');
     await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
   };
   for(const material of Object.keys(pageMaterials)){

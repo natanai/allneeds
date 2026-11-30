@@ -1,5 +1,5 @@
 import type { ComponentPropsWithRef, ReactNode } from 'react';
-import { Action, ActionAnchor, TextRouteLink } from './primitives';
+import { Action, ActionAnchor, TextRouteLink, LineIcon } from './primitives';
 import styles from './NavigationChrome.module.css';
 
 type Crumb = { to: string; label: string; icon?: ReactNode };
@@ -18,7 +18,7 @@ export function SkipLink({ target }: { target: string }) {
 }
 /** Alternate desktop launcher, suppressed when a dock or compact navigation owns the entry. */
 export function FloatingCustomizerAction({ hidden, expanded, onClick }: { hidden: boolean; expanded: boolean; onClick: () => void }) {
-  return <Action material="key" size="icon" className={[styles.customizerButton,hidden&&styles.launcherHidden].filter(Boolean).join(' ')} onClick={onClick} aria-expanded={expanded} aria-label="Open customizer">+</Action>;
+  return <Action material="key" size="icon" className={[styles.customizerButton,hidden&&styles.launcherHidden].filter(Boolean).join(' ')} onClick={onClick} aria-expanded={expanded} aria-label="Open customizer"><LineIcon name="add" /></Action>;
 }
 export function TaskDock({ children }: { children: ReactNode }) {
   return <nav className={styles.taskbar} aria-label="Taskbar" data-ui-owner="TaskDock">{children}</nav>;

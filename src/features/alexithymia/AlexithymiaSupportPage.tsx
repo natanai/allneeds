@@ -1,4 +1,4 @@
-import { LineIcon, PageHeading, SectionHeading, Action, ActionLink, SearchField, StepProgress, Notice, Surface, DisclosureTrigger, ReferenceLink, WritingField, InstrumentChoice, PageFrame, PageFrameBar, PageCustomizerAction, WordLabel, UndoNotice, Disclosure, Readout, NumberedGuide } from '../../ui';
+import { LineIcon, PageHeading, SectionHeading, Action, TextRouteLink, SearchField, StepProgress, Notice, Surface, DisclosureTrigger, ReferenceLink, WritingField, InstrumentChoice, PageFrame, PageFrameBar, PageCustomizerAction, WordLabel, UndoNotice, Disclosure, Readout, NumberedGuide, FieldCaption } from '../../ui';
 import { type MouseEvent, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 
@@ -598,7 +598,7 @@ export function AlexithymiaSupportPage() {
       <PageFrame as="article" className={styles.entry} aria-labelledby="alexithymia-title">
         <div className={styles.entryMain}>
           <header>
-            <p className={styles.eyebrow}>{ALEXITHYMIA_SUPPORT_LABEL}</p>
+            <FieldCaption>{ALEXITHYMIA_SUPPORT_LABEL}</FieldCaption>
             <PageHeading purpose="intro" id="alexithymia-title">Find words for right now</PageHeading>
             <p>Use any clues you can notice. The app can compare possible words, but you decide what fits.</p>
           </header>
@@ -637,7 +637,7 @@ export function AlexithymiaSupportPage() {
   const wordActions = draft.stage === 3 ? (
     <PageFrameBar as="footer" className={mobileWords ? styles.wordActions : `${styles.stickyActions} ${styles.wordActions}`}>
       {undo ? <UndoNotice className={styles.wordUndo} onUndo={undoChange}>{undo.message}</UndoNotice> : null}
-      <span className={styles.selectedCount} aria-live="polite">{selectedTerms.length} {selectedTerms.length === 1 ? 'word' : 'words'} selected</span>
+      <Readout className={styles.selectedCount} aria-live="polite" active={selectedTerms.length>0}>{selectedTerms.length} {selectedTerms.length === 1 ? 'word' : 'words'} selected</Readout>
       <Action type="button" intent="primary" className={styles.primaryButton} onClick={continueToNeeds}>{selectedTerms.length ? 'Continue' : 'Continue without a word'}</Action>
     </PageFrameBar>
   ) : null;
@@ -651,7 +651,7 @@ export function AlexithymiaSupportPage() {
           else goToStage(draft.stage - 1);
         }}><LineIcon name="back" /></Action>
         <div className={styles.appBarCenter}>
-          <span className={styles.appBarTitle}><strong>{stageTitle}</strong><small>{draft.stage} of {CHECK_IN_STAGE_COUNT}</small></span>
+          <span className={styles.appBarTitle}><FieldCaption>{stageTitle}</FieldCaption><small>{draft.stage} of {CHECK_IN_STAGE_COUNT}</small></span>
           <StepProgress labels={stageSteps.map(step => step.label)} step={draft.stage} label={`${draft.stage} of ${CHECK_IN_STAGE_COUNT}, ${stageTitle}`} />
         </div>
         <Action type="button" material="key" size="icon" className={styles.iconButton} aria-label="About this check-in" onClick={() => setSheet('info')}><LineIcon name="info" /></Action>
@@ -672,7 +672,7 @@ export function AlexithymiaSupportPage() {
       {draft.stage === 1 ? (
         <section className={`${styles.stage} ${styles.stageOne}`} aria-labelledby="alex-stage-one">
           <header className={styles.stageHeader}>
-            <p>1 of 5 · What happened?</p>
+            <FieldCaption className={styles.stageCaption}>1 of 5 · What happened?</FieldCaption>
             <PageHeading purpose="step" tabIndex={-1} id="alex-stage-one">What are you trying to put into words?</PageHeading>
             <p>If it helps, write one or two details someone could have seen or heard, such as what happened or the exact words used.</p>
           </header>
@@ -720,7 +720,7 @@ export function AlexithymiaSupportPage() {
       {draft.stage === 2 ? (
         <section className={`${styles.stage} ${styles.stageClues}`} aria-labelledby="alex-stage-two">
           <header className={styles.stageHeader}>
-            <p>2 of 5 · Clues</p>
+            <FieldCaption className={styles.stageCaption}>2 of 5 · Clues</FieldCaption>
             <PageHeading purpose="step" tabIndex={-1} id="alex-stage-two">What can you notice right now?</PageHeading>
             <p>Use any clue that is available. You can skip the rest.</p>
           </header>
@@ -785,7 +785,7 @@ export function AlexithymiaSupportPage() {
         <section ref={wordsRef} className={`${styles.stage} ${styles.stageWords}`} aria-labelledby="alex-stage-three">
           {storageNotice}
           <header className={styles.stageHeader}>
-            <p>3 of 5 · Words</p>
+            <FieldCaption className={styles.stageCaption}>3 of 5 · Words</FieldCaption>
             <PageHeading purpose="step" tabIndex={-1} id="alex-stage-three">Possible words</PageHeading>
             <p>Slide to choose intensity; zero clears.</p>
           </header>
@@ -882,7 +882,7 @@ export function AlexithymiaSupportPage() {
       {draft.stage === 4 ? (
         <section className={`${styles.stage} ${styles.stageNeeds}`} aria-labelledby="alex-stage-four">
           <header className={styles.stageHeader}>
-            <p>4 of 5 · Needs</p>
+            <FieldCaption className={styles.stageCaption}>4 of 5 · Needs</FieldCaption>
             <PageHeading purpose="step" tabIndex={-1} id="alex-stage-four">What matters to you here?</PageHeading>
             <p>Choose any Needs that fit. You can add others or skip this step.</p>
           </header>
@@ -928,7 +928,7 @@ export function AlexithymiaSupportPage() {
       {draft.stage === 5 ? (
         <section className={`${styles.stage} ${styles.stageReview}`} aria-labelledby="alex-stage-five">
           <header className={styles.stageHeader}>
-            <p>5 of 5 · Your words</p>
+            <FieldCaption className={styles.stageCaption}>5 of 5 · Your words</FieldCaption>
             <PageHeading purpose="step" tabIndex={-1} id="alex-stage-five">Your check-in</PageHeading>
             <p>Review your choices, then put them into your words.</p>
           </header>
@@ -1047,11 +1047,11 @@ export function AlexithymiaSupportPage() {
           <p>Describe a visible action or the words you heard. Your own feelings can stay in the text too.</p>
           <p><strong>For example:</strong> “They closed the laptop.”</p>
           <div className={styles.observationReference}>
-            <ActionLink material="text" to="/observations" aria-describedby="alex-observation-reference-note" onClick={(event) => {
+            <TextRouteLink to="/observations" aria-describedby="alex-observation-reference-note" onClick={(event) => {
               if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
               event.preventDefault();
               openReference('/observations');
-            }}>Observations guide</ActionLink>
+            }}>Observations guide</TextRouteLink>
             <small id="alex-observation-reference-note">Leaves check-in</small>
           </div>
         </div>
