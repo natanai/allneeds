@@ -1,4 +1,4 @@
-import { PageHeading, Surface, ActionLink, ReferenceLink } from '../../ui';
+import { PageHeading, SectionHeading, Surface, ActionLink, ReferenceLink } from '../../ui';
 import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router';
 
@@ -56,7 +56,7 @@ export function FeelingDetailPage() {
       {needs.length ? (
         <section className={styles.magnetSection} aria-labelledby="related-needs-heading">
           <div className={styles.sectionHeader}>
-            <h2 id="related-needs-heading" className={styles.sectionTitle}>Related needs</h2>
+            <SectionHeading id="related-needs-heading">Related needs</SectionHeading>
             <ShuffleButton onClick={() => setShuffleVersion((current) => current + 1)} />
           </div>
           <div className={styles.boardWrapper}>
@@ -74,7 +74,7 @@ export function FeelingDetailPage() {
 
       {feeling.poem ? (
         <Surface as="section" className={styles.poem} material="paper" aria-labelledby={`poem-${feeling.slug}`}>
-          <h2 id={`poem-${feeling.slug}`} className={styles.sectionTitle}>Poem reflection</h2>
+          <SectionHeading id={`poem-${feeling.slug}`}>Poem reflection</SectionHeading>
           <figure>
             <blockquote>{feeling.poem.quotation}</blockquote>
             {feeling.poem.url ? (

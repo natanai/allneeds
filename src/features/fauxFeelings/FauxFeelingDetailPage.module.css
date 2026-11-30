@@ -2,7 +2,7 @@
 
 .related { min-width: 0; display: grid; gap: var(--space-4); }
 .sectionHeader { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
-.sectionHeader h2 { margin: 0; font-family: var(--font-display); font-size: var(--text-lg); letter-spacing: .08em; text-transform: var(--heading-case); }
+
 .boardWrapper { position: relative; }
 .notFound { display: grid; gap: var(--space-4); }
 

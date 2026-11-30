@@ -16,12 +16,7 @@
   flex-wrap: wrap;
 }
 
-.sectionTitle {
-  margin: 0;
-  font-size: var(--text-lg);
-  letter-spacing: 0.06em;
-  text-transform: var(--heading-case);
-}
+
 
 .boardWrapper {
   position: relative;
@@ -83,9 +78,7 @@
 @media (max-width: 640px) {
   .page { padding-inline: .8rem; }
 
-  .sectionTitle {
-    font-size: clamp(var(--text-base), 4.2vw, var(--text-lg));
-  }
+
 
   .poem {
     max-width: none;

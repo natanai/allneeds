@@ -1,4 +1,4 @@
-import { PageHeading, Surface, ActionLink } from '../../ui';
+import { PageHeading, SectionHeading, Surface, ActionLink } from '../../ui';
 import { useMemo, useState } from 'react';
 import { useParams } from 'react-router';
 
@@ -21,7 +21,7 @@ function RelatedBoard({ title, items, storageKey }: RelatedBoardProps) {
   return (
     <section className={styles.related} aria-labelledby={`${storageKey}-title`}>
       <div className={styles.sectionHeader}>
-        <h2 id={`${storageKey}-title`}>{title}</h2>
+        <SectionHeading id={`${storageKey}-title`}>{title}</SectionHeading>
         <ShuffleButton onClick={() => setShuffleVersion((current) => current + 1)} />
       </div>
       <div className={styles.boardWrapper}>

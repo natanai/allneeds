@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { PageHeading, Action, ActionLink, InfoAction, SelectField, Surface, Notice, ReferenceLink, DisclosureTrigger, Disclosure, CheckStatusRow, ExpandAction } from '../../ui';
+import { PageHeading, SectionHeading, Action, ActionLink, InfoAction, SelectField, Surface, Notice, ReferenceLink, DisclosureTrigger, Disclosure, CheckStatusRow, ExpandAction } from '../../ui';
 
 import { DisclosureRow } from '../../components/disclosure/DisclosureRow';
 import { OverlayShell } from '../../components/overlays/OverlayShell';
@@ -318,17 +318,17 @@ export function ObservationsPage() {
                     {hasSuggestions ? (
                       <>
                         <header className={styles.resultsHeader}>
-                          <div><h2 aria-label="Feelings and Needs to explore">Feelings &amp; Needs</h2><p>Possibilities to consider — you decide what fits.</p></div>
+                          <div><SectionHeading aria-label="Feelings and Needs to explore">Feelings &amp; Needs</SectionHeading><p>Possibilities to consider — you decide what fits.</p></div>
                           <div className={styles.resultActions}><Action type="button"  onClick={reviseObservation} aria-label="Revise observation">Revise</Action><Action type="button" material="text" onClick={clear} aria-label="Clear observation">Clear</Action></div>
                         </header>
 
                         <div className={styles.resultPanels}>
                           <section className={styles.resultPanel} data-testid="observation-needs">
-                            <h3>Needs that may be alive in you</h3>
+                            <SectionHeading as="h3">Needs that may be alive in you</SectionHeading>
                             {analysis.suggestions.needs.length ? <div className={styles.chips}>{analysis.suggestions.needs.map((need) => <ActionLink key={need.slug} to={`/needs/${need.slug}`}>{need.title}</ActionLink>)}</div> : <p>No specific Need suggestions from this wording yet.</p>}
                           </section>
                           <section className={styles.resultPanel} data-testid="observation-feelings">
-                            <h3>Possible Feelings</h3>
+                            <SectionHeading as="h3">Possible Feelings</SectionHeading>
                             {analysis.suggestions.feelings.length ? <div className={styles.chips}>{analysis.suggestions.feelings.map((feeling) => <ActionLink key={feeling.slug} to={`/feelings/${feeling.slug}`}>{feeling.title}</ActionLink>)}</div> : <p>No specific Feeling suggestions from this wording yet.</p>}
                             <Surface material="printedSection" className={styles.modeControl}>
                               <p className={styles.modePrompt}>If these Needs are</p>
@@ -348,7 +348,7 @@ export function ObservationsPage() {
                       </>
                     ) : (
                       <section className={styles.noResults} data-testid="observation-no-suggestions">
-                        {hasConcreteObservation ? <><h2>No specific Feeling or Need matches yet</h2><p>Your observation already includes useful concrete details. I couldn't connect its wording with specific Feeling or Need possibilities yet.</p></> : <><h2>Not enough information yet</h2><p>I couldn't connect this wording with specific Feelings or Needs yet. Add a little more about what happened, who was involved, or what was said.</p></>}
+                        {hasConcreteObservation ? <><SectionHeading>No specific Feeling or Need matches yet</SectionHeading><p>Your observation already includes useful concrete details. I couldn't connect its wording with specific Feeling or Need possibilities yet.</p></> : <><SectionHeading>Not enough information yet</SectionHeading><p>I couldn't connect this wording with specific Feelings or Needs yet. Add a little more about what happened, who was involved, or what was said.</p></>}
                         <div className={styles.noResultActions}><Action type="button"  onClick={reviseObservation}>Add more detail</Action><Action type="button" material="text" onClick={clear} aria-label="Clear observation">Clear</Action></div>
                       </section>
                     )}
@@ -414,7 +414,7 @@ export function ObservationsPage() {
         <DisclosureTrigger variant="row"><strong>Research behind observations</strong></DisclosureTrigger>
         {guideOpen ? <div className={styles.guideCard}>
           <header className={styles.guideIntro}>
-            <h2>{guide.intro.title}</h2>
+            <SectionHeading>{guide.intro.title}</SectionHeading>
             {guide.intro.paragraphs.map((paragraph, index) => <p key={index}><GuideText text={paragraph} onReference={openGuideSource} /></p>)}
           </header>
           <div className={styles.guideNavigation}>
@@ -430,7 +430,7 @@ export function ObservationsPage() {
           </div>
           {activeGuideSection ? <Surface as="section" id="observation-guide-panel" className={styles.guidePanel} material="printedSection" aria-label={activeGuideSection.title}>
             <div className={styles.guidePanelHeading}>
-              <h3>{activeGuideSection.title}</h3>
+              <SectionHeading as="h3">{activeGuideSection.title}</SectionHeading>
             </div>
             <GuideContent blocks={activeGuideSection.content} onReference={openGuideSource} />
             {activeGuideSection.id === 'references' ? <ol className={styles.guideSources}>

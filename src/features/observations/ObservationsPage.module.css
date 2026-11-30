@@ -82,16 +82,9 @@
   gap: var(--space-1);
 }
 
-.resultsHeader h2,
-.resultPanel h3,
-.noResults h2 {
-  margin: 0;
-  font-family: var(--font-display);
-}
 
-.resultsHeader h2 {
-  font-size: var(--text-base);
-}
+
+
 
 .resultsHeader p {
   max-width: 58ch;
@@ -163,9 +156,7 @@
   border-inline-start: 1px solid color-mix(in srgb, var(--outline) 14%, transparent);
 }
 
-.resultPanel h3 {
-  font-size: var(--text-sm);
-}
+
 
 .resultPanel p {
   margin: .48rem 0 0;
@@ -198,9 +189,7 @@
   border-inline-start: 4px solid var(--attention);
 }
 
-.noResults h2 {
-  font-size: var(--text-base);
-}
+
 
 .noResults p {
   max-width: 62ch;
@@ -404,11 +393,7 @@
   padding: .55rem 0 .9rem;
 }
 
-.guideIntro h2 {
-  margin: .1rem 0 .5rem;
-  font-family: var(--font-display);
-  font-size: clamp(1.15rem, 2.5vw, 1.4rem);
-}
+.guideIntro h2 { margin: .1rem 0 .5rem; }
 
 .guideIntro p {
   margin: .4rem 0;
@@ -441,11 +426,7 @@
   overflow-wrap: anywhere;
 }
 
-.guidePanelHeading h3 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--text-lg);
-}
+
 
 .guidePanel > p {
   max-width: 82ch;
@@ -599,9 +580,7 @@
     gap: .25rem .45rem;
   }
 
-  .resultsHeader h2 {
-    font-size: var(--text-base);
-  }
+
 
   .resultsHeader p {
     font-size: var(--text-xs);

@@ -1,4 +1,4 @@
-import { PageHeading, StrategyDeck, StrategyCard, Action, ActionLink, Surface, Notice, DisclosureTrigger, ReferenceLink, Disclosure } from '../../ui';
+import { PageHeading, SectionHeading, StrategyDeck, StrategyCard, Action, ActionLink, Surface, Notice, DisclosureTrigger, ReferenceLink, Disclosure } from '../../ui';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, FormEvent } from 'react';
 import { useParams } from 'react-router';
@@ -367,7 +367,7 @@ export function NeedDetailPage() {
 
       {need.evidence && (need.evidence.claimSummary || need.evidence.narrative || need.evidence.sources.length) ? (
         <section className={styles.evidence} data-material-part="body" aria-labelledby="need-evidence-heading">
-          <h2 id="need-evidence-heading" className={styles.sectionTitle}>Evidence</h2>
+          <SectionHeading id="need-evidence-heading">Evidence</SectionHeading>
           {need.evidence.claimSummary ? <p className={styles.claim}>{need.evidence.claimSummary}</p> : null}
           {need.evidence.narrative ? (
             <Disclosure className={styles.details}>
@@ -381,7 +381,7 @@ export function NeedDetailPage() {
           ) : null}
           {need.evidence.sources.length ? (
             <div className={styles.sources}>
-              <h3>Supporting sources</h3>
+              <SectionHeading as="h3">Supporting sources</SectionHeading>
               <div className={styles.citationRow} aria-label="Supporting sources">
                 {need.evidence.sources.map((source, index) => (
                   <span key={`${source.url}-${index}`}>[<ReferenceLink href={source.url} target="_blank" rel="noreferrer noopener" title={source.description}>{index + 1}</ReferenceLink>]</span>
@@ -412,7 +412,7 @@ export function NeedDetailPage() {
 
       <section className={styles.strategySection} aria-labelledby="strategy-heading">
         <div className={styles.strategySectionHeader}>
-          <h2 id="strategy-heading" className={styles.sectionTitle}>Strategies</h2>
+          <SectionHeading id="strategy-heading">Strategies</SectionHeading>
           {orderedStrategies.length ? (
             <div className={styles.deckHeader} aria-label="Strategy browsing controls">
               <ShuffleButton label="Shuffle strategy cards" onClick={() => {
@@ -515,7 +515,7 @@ export function NeedDetailPage() {
       </section>
 
       <section className={styles.suggestion} aria-labelledby="suggestion-heading">
-        <h2 id="suggestion-heading" className={styles.sectionTitle}>Add a strategy</h2>
+        <SectionHeading id="suggestion-heading">Add a strategy</SectionHeading>
         <StrategyForm
           id="suggestion-form"
           needsLabelId="need-strategy-needs-label"

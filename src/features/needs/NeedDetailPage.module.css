@@ -20,13 +20,7 @@
   -webkit-mask: var(--need-icon) center / contain no-repeat;
 }
 
-.sectionTitle {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: clamp(var(--text-base), 3vw, 1.35rem);
-  letter-spacing: 0.08em;
-  text-transform: var(--heading-case);
-}
+
 
 .evidence {
   margin: 1.5rem 0 2rem;
@@ -76,13 +70,7 @@
   gap: var(--space-2);
 }
 
-.sources h3 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--text-sm);
-  letter-spacing: 0.12em;
-  text-transform: var(--heading-case);
-}
+
 
 .sources a {
   color: var(--text);
@@ -341,11 +329,7 @@
     height: 1.6rem;
   }
 
-  .sectionTitle {
-    font-size: var(--text-sm);
-    letter-spacing: .065em;
-    line-height: 1.1;
-  }
+
 
   .evidence {
     margin: .34rem 0 .52rem;
@@ -382,11 +366,7 @@
     gap: .28rem .42rem;
   }
 
-  .sources h3 {
-    font-size: var(--text-xs);
-    letter-spacing: .08em;
-    white-space: nowrap;
-  }
+
 
   .citationRow {
     gap: var(--space-1);

@@ -736,6 +736,13 @@
       "baseCommit": "61542f9a05dbb2aa0bbbcd46f58b90e35f9a5774",
       "summary": "Chromium setting run 46326829707 reported 4/6 passes: two Default field failures on transparent Observation/Check-in writing stock. Physical writing intentionally shares its paper pigment; custom window field ink/placeholder could previously mismatch it. Scoped custom field rules to recessed controls and panel writing; centralized rich and native contextual writing/placeholder ink; added explicit non-effect evidence across both colors, actual ink checks and shared WritingPlaceholder renderer. No local exceptions. CI pending.",
       "nextTask": "T02"
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "implementation",
+      "baseCommit": "5296eb2f0b80e9e7ea0bf8ca81b4aa836b601558",
+      "summary": "Migrated section/subsection headings in Observation results/no-results/research, Need detail evidence/strategies/add/sources, Feeling detail related needs/poem and Faux detail related boards to shared SectionHeading. Card titles retained as distinct role; removed local font, size, case and tracking rules. Observation intro spacing remains layout. CI pending.",
+      "nextTask": "T04"
     }
   ],
   "stateManifest": "docs/canonical-ui-state-matrix.json"
