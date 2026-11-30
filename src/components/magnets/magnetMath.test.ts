@@ -12,6 +12,7 @@ import {
   packMagnets,
   packHomeMagnets,
   slideSolidMagnet,
+  homeLiftedPressureApplies,
   placementsOverlap,
   scalePointerDelta,
   stableHash,
@@ -255,5 +256,18 @@ describe('solid magnet contact', () => {
         }
       }
     }
+  });
+});
+
+describe('home lifted-object pressure',()=>{
+  const device={id:'device',x:20,y:20,width:100,height:120};
+  const caption={id:'caption',x:20,y:148,width:100,height:22};
+  it('does not disturb a separated device when its caption moves away or rests',()=>{
+    expect(homeLiftedPressureApplies(caption,device,-100)).toBe(false);
+    expect(homeLiftedPressureApplies(caption,device,0)).toBe(false);
+  });
+  it('preserves deliberate approach and contact pressure',()=>{
+    expect(homeLiftedPressureApplies(caption,device,100)).toBe(true);
+    expect(homeLiftedPressureApplies({...caption,y:130},device,0)).toBe(true);
   });
 });

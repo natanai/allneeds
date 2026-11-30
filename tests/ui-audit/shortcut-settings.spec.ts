@@ -537,7 +537,8 @@ for(const c of contexts)for(const width of c.widths.filter(w=>!process.env.ALLNE
  const {key,group,label,kind}=c.editor;
  if(key==='accent'){
    const toggle=panel.getByRole('switch',{name:'Check-In',exact:true});
-   if(!await toggle.isChecked())await toggle.check();
+   if(!await toggle.isChecked())await panel.getByText('Check-In',{exact:true}).click();
+   await expect(toggle).toBeChecked();
    await expect(page.getByLabel('Primary navigation magnets').locator('[data-magnet-id="nav-check-in"]')).toBeVisible();
  }
  const evidence:{value:string|number;actual:unknown}[]=[];

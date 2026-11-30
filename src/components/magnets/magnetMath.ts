@@ -364,3 +364,10 @@ export function slideSolidMagnet<T extends MagnetPlacement>(
   }
   return new Map(before.map(({ other, x, y }) => [other, { x: other.x - x, y: other.y - y }]));
 }
+
+/** Home solids and lifted captions interact through actual contact or a
+ * deliberate approach. A retreating or stationary separated object does
+ * not exert a phantom repulsion on the neighboring resting object. */
+export function homeLiftedPressureApplies(lifted: MagnetPlacement, resting: MagnetPlacement, approachSpeed: number): boolean {
+  return approachSpeed > 0 || getAabbCollision(lifted, resting) !== null;
+}

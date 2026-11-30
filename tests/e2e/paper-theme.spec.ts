@@ -426,3 +426,25 @@ test('homepage shortcut re-arms on repeated immediate browser Back',async({page}
   await caption.click();
   await expect(page).toHaveURL(/\/feelings$/);
 });
+
+test('a separated home caption can retreat without displacing its stationary device',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('/');
+  const board=page.getByLabel('Home shortcuts',{exact:true});
+  await expect(board).toHaveAttribute('data-ready','true');
+  const caption=board.getByRole('link',{name:'Feelings word magnet',exact:true});
+  const device=board.getByRole('link',{name:'Feelings',exact:true});
+  const position=()=>device.evaluate(el=>({x:(el as HTMLElement).style.getPropertyValue('--magnet-x'),y:(el as HTMLElement).style.getPropertyValue('--magnet-y')}));
+  const initial=await position();
+  const bounds=(await caption.boundingBox())!;
+  await page.mouse.move(bounds.x+bounds.width/2,bounds.y+bounds.height/2);
+  await page.mouse.down();
+  try {
+    await page.mouse.move(bounds.x+bounds.width/2,bounds.y+bounds.height/2+22,{steps:8});
+    await expect(caption).toHaveAttribute('data-dragging','true');
+    await expect(device).toHaveAttribute('data-pressed','false');
+    expect(await position()).toEqual(initial);
+  }finally{await page.mouse.up();}
+  await expect(page).toHaveURL(/\/$/);
+});

@@ -28,6 +28,7 @@ import {
   packHomeMagnets,
   scalePointerDelta,
   slideSolidMagnet,
+  homeLiftedPressureApplies,
 } from './magnetMath';
 import {
   magnetViewportForWidth,
@@ -900,10 +901,12 @@ export function MagnetBoard({
                 const influence = (1 - scaledDistance) ** 1.15;
                 const normalX = clearX / clearDistance;
                 const normalY = clearY / clearDistance;
-                const approachSpeed = Math.max(
-                  lifted.vx * normalX + lifted.vy * normalY,
-                  0,
-                );
+                const relativeApproach = lifted.vx * normalX + lifted.vy * normalY;
+                // A separated, retreating home object must not move its
+                // neighbor merely because it is still within a pressure radius.
+                // Contact and deliberate approach remain part of the solver.
+                if (variant === 'home' && !homeLiftedPressureApplies(lifted, resting, relativeApproach)) continue;
+                const approachSpeed = Math.max(relativeApproach, 0);
                 const approachMultiplier = 1 + (
                   clamp(approachSpeed / MAX_POINTER_SPEED, 0, 1)
                   * LIFTED_PRESSURE_APPROACH_GAIN
