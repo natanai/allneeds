@@ -5921,6 +5921,471 @@
         "All recipes and custom surface pigments; rendered visual review of reflected enamel",
         "Real iPhone Safari and pointer/tilt behavior"
       ]
+    },
+    {
+      "id": "instrument-choice-doors",
+      "settings": [
+        "appearance:doors"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/shortcut-settings.spec.ts",
+      "testTitlePrefix": "instrument choice propagation",
+      "presets": [
+        "Default"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        "Rectangle",
+        "Capsule",
+        "Folded corner"
+      ],
+      "derivedChannels": [
+        "data-theme-doors"
+      ],
+      "targets": [
+        {
+          "route": "/",
+          "state": "home",
+          "owner": "DeviceFace",
+          "role": "deviceFace",
+          "selector": "[data-shortcut-face]",
+          "count": 3
+        },
+        {
+          "route": "/",
+          "state": "preview",
+          "owner": "DeviceFace",
+          "role": "deviceFace",
+          "selector": "[data-shortcut-face]",
+          "count": 3
+        },
+        {
+          "route": "/alexithymia-support",
+          "state": "checkin",
+          "owner": "DeviceFace",
+          "role": "deviceFace",
+          "selector": "[data-shortcut-face]",
+          "count": 2
+        }
+      ],
+      "properties": [
+        "computed silhouette or visible material state",
+        "housing pigment",
+        "accessible activation"
+      ],
+      "editor": {
+        "key": "doors",
+        "group": "Doorways",
+        "subgroup": "Housing",
+        "label": "Shortcut silhouette"
+      },
+      "metric": "silhouette",
+      "nonEffects": [
+        {
+          "context": "instrument housing",
+          "property": "background-color",
+          "expected": "unchanged",
+          "reason": "material feature switches are independent from pigments"
+        }
+      ],
+      "pendingContexts": [
+        "All silhouette/visibility combinations and other presets",
+        "Rendered review, drag and keyboard activation in every setting combination"
+      ]
+    },
+    {
+      "id": "instrument-choice-doorscreen",
+      "settings": [
+        "appearance:doorscreen"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/shortcut-settings.spec.ts",
+      "testTitlePrefix": "instrument choice propagation",
+      "presets": [
+        "Default"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        "Show",
+        "Hide"
+      ],
+      "derivedChannels": [
+        "data-theme-doorscreen"
+      ],
+      "targets": [
+        {
+          "route": "/",
+          "state": "home",
+          "owner": "DeviceFace",
+          "role": "deviceFace",
+          "selector": "[data-shortcut-face]",
+          "count": 3
+        },
+        {
+          "route": "/",
+          "state": "preview",
+          "owner": "DeviceFace",
+          "role": "deviceFace",
+          "selector": "[data-shortcut-face]",
+          "count": 3
+        },
+        {
+          "route": "/alexithymia-support",
+          "state": "checkin",
+          "owner": "DeviceFace",
+          "role": "deviceFace",
+          "selector": "[data-shortcut-face]",
+          "count": 2
+        }
+      ],
+      "properties": [
+        "computed silhouette or visible material state",
+        "housing pigment",
+        "accessible activation"
+      ],
+      "editor": {
+        "key": "doorscreen",
+        "group": "Doorways",
+        "subgroup": "Artwork",
+        "label": "Recessed artwork"
+      },
+      "metric": "recess",
+      "nonEffects": [
+        {
+          "context": "instrument housing",
+          "property": "background-color",
+          "expected": "unchanged",
+          "reason": "material feature switches are independent from pigments"
+        }
+      ],
+      "pendingContexts": [
+        "All silhouette/visibility combinations and other presets",
+        "Rendered review, drag and keyboard activation in every setting combination"
+      ]
+    },
+    {
+      "id": "instrument-choice-doorkey",
+      "settings": [
+        "appearance:doorkey"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/shortcut-settings.spec.ts",
+      "testTitlePrefix": "instrument choice propagation",
+      "presets": [
+        "Default"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        "Show",
+        "Hide"
+      ],
+      "derivedChannels": [
+        "data-theme-doorkey"
+      ],
+      "targets": [
+        {
+          "route": "/",
+          "state": "home",
+          "owner": "DeviceFace",
+          "role": "deviceFace",
+          "selector": "[data-shortcut-face]",
+          "count": 3
+        },
+        {
+          "route": "/",
+          "state": "preview",
+          "owner": "DeviceFace",
+          "role": "deviceFace",
+          "selector": "[data-shortcut-face]",
+          "count": 3
+        },
+        {
+          "route": "/alexithymia-support",
+          "state": "checkin",
+          "owner": "DeviceFace",
+          "role": "deviceFace",
+          "selector": "[data-shortcut-face]",
+          "count": 2
+        }
+      ],
+      "properties": [
+        "computed silhouette or visible material state",
+        "housing pigment",
+        "accessible activation"
+      ],
+      "editor": {
+        "key": "doorkey",
+        "group": "Doorways",
+        "subgroup": "Key",
+        "label": "Physical START key"
+      },
+      "metric": "key",
+      "nonEffects": [
+        {
+          "context": "instrument housing",
+          "property": "background-color",
+          "expected": "unchanged",
+          "reason": "material feature switches are independent from pigments"
+        }
+      ],
+      "pendingContexts": [
+        "All silhouette/visibility combinations and other presets",
+        "Rendered review, drag and keyboard activation in every setting combination"
+      ]
+    },
+    {
+      "id": "instrument-choice-doorlabelback",
+      "settings": [
+        "appearance:doorlabelback"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/shortcut-settings.spec.ts",
+      "testTitlePrefix": "instrument choice propagation",
+      "presets": [
+        "Default"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        "Show",
+        "Hide"
+      ],
+      "derivedChannels": [
+        "data-theme-doorlabelback"
+      ],
+      "targets": [
+        {
+          "route": "/",
+          "state": "home",
+          "owner": "DeviceFace",
+          "role": "deviceFace",
+          "selector": "[data-shortcut-face]",
+          "count": 3
+        },
+        {
+          "route": "/",
+          "state": "preview",
+          "owner": "DeviceFace",
+          "role": "deviceFace",
+          "selector": "[data-shortcut-face]",
+          "count": 3
+        },
+        {
+          "route": "/alexithymia-support",
+          "state": "checkin",
+          "owner": "DeviceFace",
+          "role": "deviceFace",
+          "selector": "[data-shortcut-face]",
+          "count": 2
+        }
+      ],
+      "properties": [
+        "computed silhouette or visible material state",
+        "housing pigment",
+        "accessible activation"
+      ],
+      "editor": {
+        "key": "doorlabelback",
+        "group": "Doorways",
+        "subgroup": "Caption",
+        "label": "Caption backing"
+      },
+      "metric": "caption",
+      "nonEffects": [
+        {
+          "context": "instrument housing",
+          "property": "background-color",
+          "expected": "unchanged",
+          "reason": "material feature switches are independent from pigments"
+        }
+      ],
+      "pendingContexts": [
+        "All silhouette/visibility combinations and other presets",
+        "Rendered review, drag and keyboard activation in every setting combination"
+      ]
+    },
+    {
+      "id": "instrument-press-doorpress",
+      "settings": [
+        "appearance:doorpress"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/shortcut-settings.spec.ts",
+      "testTitlePrefix": "instrument press propagation",
+      "presets": [
+        "Default"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        0.5,
+        3.5
+      ],
+      "derivedChannels": [
+        "--shortcut-travel"
+      ],
+      "targets": [
+        {
+          "route": "/",
+          "state": "home",
+          "owner": "MagnetBoard",
+          "role": "press",
+          "selector": "[data-shortcut-link]",
+          "count": 1
+        },
+        {
+          "route": "/",
+          "state": "preview",
+          "owner": "ShortcutSample",
+          "role": "press",
+          "selector": "[data-shortcut-link]",
+          "count": 1
+        },
+        {
+          "route": "/alexithymia-support",
+          "state": "checkin",
+          "owner": "InstrumentChoice",
+          "role": "press",
+          "selector": "[data-shortcut-link]",
+          "count": 1
+        }
+      ],
+      "properties": [
+        "actual pressed transform",
+        "transition duration",
+        "activation and release",
+        "reduced motion non-effect"
+      ],
+      "editor": {
+        "key": "doorpress",
+        "group": "Materials",
+        "subgroup": null,
+        "label": "Press travel"
+      },
+      "metric": "travel",
+      "nonEffects": [
+        {
+          "context": "reduced motion",
+          "property": "press transform",
+          "expected": "none",
+          "reason": "respect system reduced-motion preference without suppressing activation"
+        }
+      ],
+      "pendingContexts": [
+        "Other presets, no-key device face, touch/pointer cancellation and drag under custom durations",
+        "Actual phone and all interaction-state combinations"
+      ]
+    },
+    {
+      "id": "instrument-press-doormotion",
+      "settings": [
+        "appearance:doormotion"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/shortcut-settings.spec.ts",
+      "testTitlePrefix": "instrument press propagation",
+      "presets": [
+        "Default"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        40,
+        160
+      ],
+      "derivedChannels": [
+        "--shortcut-motion"
+      ],
+      "targets": [
+        {
+          "route": "/",
+          "state": "home",
+          "owner": "MagnetBoard",
+          "role": "press",
+          "selector": "[data-shortcut-link]",
+          "count": 1
+        },
+        {
+          "route": "/",
+          "state": "preview",
+          "owner": "ShortcutSample",
+          "role": "press",
+          "selector": "[data-shortcut-link]",
+          "count": 1
+        },
+        {
+          "route": "/alexithymia-support",
+          "state": "checkin",
+          "owner": "InstrumentChoice",
+          "role": "press",
+          "selector": "[data-shortcut-link]",
+          "count": 1
+        }
+      ],
+      "properties": [
+        "actual pressed transform",
+        "transition duration",
+        "activation and release",
+        "reduced motion non-effect"
+      ],
+      "editor": {
+        "key": "doormotion",
+        "group": "Materials",
+        "subgroup": null,
+        "label": "Press duration"
+      },
+      "metric": "duration",
+      "nonEffects": [
+        {
+          "context": "reduced motion",
+          "property": "press transform",
+          "expected": "none",
+          "reason": "respect system reduced-motion preference without suppressing activation"
+        }
+      ],
+      "pendingContexts": [
+        "Other presets, no-key device face, touch/pointer cancellation and drag under custom durations",
+        "Actual phone and all interaction-state combinations"
+      ]
     }
   ]
 }

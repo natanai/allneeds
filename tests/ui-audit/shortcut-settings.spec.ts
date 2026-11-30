@@ -299,3 +299,135 @@ for(const width of [390,1280].filter(w=>!process.env.ALLNEEDS_UI_AUDIT_WIDTH||w=
  await panel.getByRole('button',{name:'Close customizer'}).click();
  await info.attach('home-mount',{body:JSON.stringify(evidence,null,2),contentType:'application/json'});
 });
+
+type ChoiceContract={id:string;variants:string[];widths:number[];metric:'silhouette'|'recess'|'key'|'caption';editor:{key:string;group:string;subgroup:string;label:string}};
+const choices=allContracts.filter(c=>c.id.startsWith('instrument-choice-')) as unknown as ChoiceContract[];
+async function readChoices(scope:Locator,faces:number,c:ChoiceContract,value:string){
+ const housing=scope.locator('[data-shortcut-face]');
+ const captions=scope.locator('[data-shortcut-caption]');
+ await expect(housing).toHaveCount(faces);await expect(captions).toHaveCount(faces);
+ const readings=[];
+ for(const face of await housing.all()){
+  await expect(face).toBeVisible();
+  const reading=await face.evaluate(el=>{
+   const css=getComputedStyle(el),art=el.querySelector('[data-shortcut-art]')!,ink=art.querySelector('[data-shortcut-ink]')!,key=el.querySelector('[data-shortcut-key]')!;
+   const a=getComputedStyle(art),k=getComputedStyle(key);
+   return {pigment:css.backgroundColor,radius:css.borderTopLeftRadius,clip:css.clipPath,artBg:a.backgroundColor,artShadow:a.boxShadow,artInk:getComputedStyle(ink).display,keyDisplay:k.display};
+  });
+  if(c.metric==='silhouette'){
+   if(value==='Capsule')expect(reading.radius).toBe('999px');
+   if(value==='Folded corner')expect(reading.clip).toContain('polygon');
+   if(value==='Rectangle')expect(reading.clip).toBe('none');
+  }
+  if(c.metric==='recess'){
+   expect(reading.artBg==='rgba(0, 0, 0, 0)').toBe(value==='Hide');
+   expect(reading.artShadow==='none').toBe(value==='Hide');
+   expect(reading.artInk).not.toBe('none');
+  }
+  if(c.metric==='key')expect(reading.keyDisplay==='none').toBe(value==='Hide');
+  readings.push(reading);
+ }
+ const captionPaint=await captions.evaluateAll(els=>els.map(el=>{const css=getComputedStyle(el);return {fill:css.backgroundColor,shadow:css.boxShadow};}));
+ if(c.metric==='caption')for(const caption of captionPaint){
+   expect(caption.fill==='rgba(0, 0, 0, 0)').toBe(value==='Hide');
+   expect(caption.shadow==='none').toBe(value==='Hide');
+ }
+ return {readings,captionPaint};
+}
+for(const c of choices)for(const width of c.widths.filter(w=>!process.env.ALLNEEDS_UI_AUDIT_WIDTH||w===Number(process.env.ALLNEEDS_UI_AUDIT_WIDTH)))test('instrument choice propagation / '+c.editor.key+' / '+width,async({page},info)=>{
+ test.setTimeout(180000);page.setDefaultTimeout(15000);
+ await page.setViewportSize({width,height:844});await page.emulateMedia({reducedMotion:'reduce'});
+ await ready(page,'/');let panel=await editor(page);
+ await panel.getByLabel('Preset',{exact:true}).selectOption('Default');
+ const samples:{state:string;value:string;data:Awaited<ReturnType<typeof readChoices>>}[]=[];
+ for(const value of c.variants){
+   await panel.getByRole('radio',{name:'Doorways',exact:true}).check();
+   await panel.getByRole('group',{name:'Edit shortcut',exact:true}).getByRole('radio',{name:c.editor.subgroup,exact:true}).check();
+   if(c.metric==='silhouette')await panel.getByLabel(c.editor.label,{exact:true}).selectOption({label:value});
+   else await panel.getByRole('group',{name:c.editor.label,exact:true}).getByRole('radio',{name:value,exact:true}).check();
+   samples.push({state:'preview',value,data:await readChoices(panel,3,c,value)});
+   await panel.getByRole('button',{name:'Close customizer'}).click();
+   await ready(page,'/');
+   const home=page.getByLabel('Home shortcuts',{exact:true});await expect(home).toHaveAttribute('data-ready','true');
+   samples.push({state:'home',value,data:await readChoices(home,3,c,value)});
+   const stage=await checkin(page);
+   samples.push({state:'checkin',value,data:await readChoices(stage,2,c,value)});
+   await stage.getByRole('button',{name:/^Body clues/}).press('Enter');
+   await expect(page.getByRole('dialog',{name:'Body clues',exact:true})).toBeVisible();
+   await ready(page,'/');panel=await editor(page);
+ }
+ for(const state of ['home','preview','checkin']){
+  const rows=samples.filter(s=>s.state===state);
+  expect(rows).toHaveLength(c.variants.length);
+  for(const row of rows)expect(row.data.readings.map(r=>r.pigment)).toEqual(rows[0]!.data.readings.map(r=>r.pigment));
+  expect(new Set(rows.map(r=>JSON.stringify(r.data))).size).toBe(c.variants.length);
+ }
+ await panel.getByRole('button',{name:'Close customizer'}).click();
+ await info.attach('instrument-choices',{body:JSON.stringify(samples,null,2),contentType:'application/json'});
+});
+
+type PressContract={id:string;variants:number[];widths:number[];metric:'travel'|'duration';editor:{key:string;group:string;label:string}};
+const pressContracts=allContracts.filter(c=>c.id.startsWith('instrument-press-')) as unknown as PressContract[];
+for(const c of pressContracts)for(const width of c.widths.filter(w=>!process.env.ALLNEEDS_UI_AUDIT_WIDTH||w===Number(process.env.ALLNEEDS_UI_AUDIT_WIDTH)))test('instrument press propagation / '+c.editor.key+' / '+width,async({page},info)=>{
+ test.setTimeout(180000);page.setDefaultTimeout(15000);
+ await page.setViewportSize({width,height:844});await page.emulateMedia({reducedMotion:'no-preference'});
+ await ready(page,'/');let panel=await editor(page);
+ await panel.getByLabel('Preset',{exact:true}).selectOption('Default');
+ const samples:{state:string;value:number;paint:{travel:number;duration:number}}[]=[];
+ for(const value of c.variants){
+   await panel.getByRole('radio',{name:'Materials',exact:true}).check();
+   const range=panel.getByRole('slider',{name:c.editor.label,exact:true});await range.fill(String(value));await expect(range).toHaveValue(String(value));
+   await panel.getByRole('radio',{name:'Doorways',exact:true}).check();
+   const preview=panel.getByRole('button',{name:'Preview Observations shortcut press'});
+   // In the editor use a normal click after the held press so focus stays
+   // inside the Customizer. Mouse-up outside may dismiss the overlay.
+   await preview.focus();
+   const previewKey=preview.locator('[data-shortcut-key]');
+   const box=await previewKey.boundingBox();if(!box)throw Error('No preview key');
+   await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();
+   try{
+     await expect(preview).toHaveAttribute('data-pressed','true');
+     const travel=()=>previewKey.evaluate(el=>new DOMMatrixReadOnly(getComputedStyle(el).transform).m42);
+     const expected=await previewKey.evaluate(el=>parseFloat(getComputedStyle(el).getPropertyValue('--shortcut-travel')));
+     await expect.poll(travel).toBeCloseTo(expected,1);
+     samples.push({state:'preview',value,paint:{travel:await travel(),duration:await previewKey.evaluate(el=>parseFloat(getComputedStyle(el).transitionDuration)*1000)}});
+   }finally{await page.mouse.up();}
+   await expect(preview).toHaveAttribute('data-pressed','false');
+   await panel.getByRole('button',{name:'Close customizer'}).click();
+   await ready(page,'/');
+   const device=page.getByLabel('Home shortcuts',{exact:true}).getByRole('link',{name:'Observations',exact:true});
+   // Hold and release a real pointer activation. It navigates exactly once.
+   await device.focus();
+   const key=device.locator('[data-shortcut-key]');const homeBox=await key.boundingBox();if(!homeBox)throw Error('No home key');
+   await page.mouse.move(homeBox.x+homeBox.width/2,homeBox.y+homeBox.height/2);await page.mouse.down();
+   try{
+    await expect(device).toHaveAttribute('data-pressed','true');
+    const read=()=>key.evaluate(el=>new DOMMatrixReadOnly(getComputedStyle(el).transform).m42);
+    const expected=await key.evaluate(el=>parseFloat(getComputedStyle(el).getPropertyValue('--shortcut-travel')));
+    await expect.poll(read).toBeCloseTo(expected,1);
+    samples.push({state:'home',value,paint:{travel:await read(),duration:await key.evaluate(el=>parseFloat(getComputedStyle(el).transitionDuration)*1000)}});
+    await expect(page.getByRole('link',{name:'Observations word magnet',exact:true})).not.toHaveAttribute('data-pressed','true');
+   }finally{await page.mouse.up();}
+   await expect(page).toHaveURL(/\/observations$/);
+   const stage=await checkin(page);const body=stage.getByRole('button',{name:/^Body clues/});
+   const bodyKey=body.locator('[data-shortcut-key]');const clueBox=await bodyKey.boundingBox();if(!clueBox)throw Error('No clue key');
+   await page.mouse.move(clueBox.x+clueBox.width/2,clueBox.y+clueBox.height/2);await page.mouse.down();
+   try{
+    await expect(body).toHaveAttribute('data-pressed','true');
+    const read=()=>bodyKey.evaluate(el=>new DOMMatrixReadOnly(getComputedStyle(el).transform).m42);
+    const expected=await bodyKey.evaluate(el=>parseFloat(getComputedStyle(el).getPropertyValue('--shortcut-travel')));
+    await expect.poll(read).toBeCloseTo(expected,1);
+    samples.push({state:'checkin',value,paint:{travel:await read(),duration:await bodyKey.evaluate(el=>parseFloat(getComputedStyle(el).transitionDuration)*1000)}});
+   }finally{await page.mouse.up();}
+   await expect(page.getByRole('dialog',{name:'Body clues',exact:true})).toBeVisible();
+   await ready(page,'/');panel=await editor(page);
+ }
+ for(const sample of samples)expect(sample.paint[c.metric],sample.state).toBeCloseTo(sample.value,1);
+ await panel.getByRole('button',{name:'Close customizer'}).click();
+ // Reduced motion must still permit the same native button activation.
+ await page.emulateMedia({reducedMotion:'reduce'});
+ const stage=await checkin(page),body=stage.getByRole('button',{name:/^Body clues/});
+ await body.press('Enter');
+ await expect(page.getByRole('dialog',{name:'Body clues',exact:true})).toBeVisible();
+ await info.attach('instrument-press',{body:JSON.stringify(samples,null,2),contentType:'application/json'});
+});

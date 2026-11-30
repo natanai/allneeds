@@ -13,7 +13,7 @@ export function InstrumentChoice({ label, description, symbol, tone, onActivate 
   return <button type="button" className={styles.deviceChoice}
     data-ui-owner="InstrumentChoice" data-ui-role="instrumentChoice" data-shortcut-link=""
     aria-label={label+' '+description} {...press.handlers}
-    onClick={event => { press.activate(event); onActivate(); }}>
+    onClick={event => press.activate(event,onActivate)}>
     <DeviceFace tone={tone} symbol={symbol} />
     <span className={styles.deviceCopy}><DeviceCaption>{label}</DeviceCaption><small>{description}</small></span>
   </button>;

@@ -67,8 +67,11 @@ export function useShortcutPress<T extends HTMLElement>() {
     if (committed.current) { event.preventDefault(); return; }
     const duration = pressDuration(event.currentTarget);
     if (!duration) {
-      reset();
-      return; // Native link navigation; no artificial wait in reduced motion.
+      // The caller supplies the same completion action for links and buttons.
+      // Reduced motion removes the wait, not the action.
+      if (onCommit) event.preventDefault();
+      try { onCommit?.(); } finally { reset(); }
+      return;
     }
     if (onCommit) event.preventDefault();
     clearRelease();

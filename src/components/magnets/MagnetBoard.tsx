@@ -75,13 +75,13 @@ export type MagnetBoardItem = {
     column: number;
     part: 'device' | 'caption';
     content: ReactNode;
-    pressed: boolean;
-    onPointerDown: (event: ReactPointerEvent<HTMLElement>) => void;
-    onPointerUp: (event: ReactPointerEvent<HTMLElement>) => void;
-    onPointerCancel: (event: ReactPointerEvent<HTMLElement>) => void;
-    onPointerLeave: (event: ReactPointerEvent<HTMLElement>) => void;
-    onDrag: () => void;
-    onClick: (event: ReactMouseEvent<HTMLElement>) => void;
+    pressed?: boolean;
+    onPointerDown?: (event: ReactPointerEvent<HTMLElement>) => void;
+    onPointerUp?: (event: ReactPointerEvent<HTMLElement>) => void;
+    onPointerCancel?: (event: ReactPointerEvent<HTMLElement>) => void;
+    onPointerLeave?: (event: ReactPointerEvent<HTMLElement>) => void;
+    onDrag?: () => void;
+    onClick?: (event: ReactMouseEvent<HTMLElement>) => void;
   };
 };
 
@@ -1091,7 +1091,7 @@ export function MagnetBoard({
         motionDirtyRef.current = true;
       }
     }
-    if (cancelled) itemsRef.current.find(item => item.id === drag.id)?.home?.onDrag();
+    if (cancelled) itemsRef.current.find(item => item.id === drag.id)?.home?.onDrag?.();
     if (drag.moved) {
       suppressClickUntilRef.current.set(drag.id, performance.now() + CLICK_SUPPRESSION_MS);
     }
@@ -1283,7 +1283,7 @@ export function MagnetBoard({
         try { drag.captureTarget.setPointerCapture(event.pointerId); } catch { /* Window cleanup still owns release. */ }
       }
       drag.moved = true;
-      itemsRef.current.find(item => item.id === drag.id)?.home?.onDrag();
+      itemsRef.current.find(item => item.id === drag.id)?.home?.onDrag?.();
       drag.element.dataset.dragging = 'true';
       board.dataset.dragging = 'true';
     }
@@ -1576,12 +1576,12 @@ export function MagnetBoard({
             className={styles.homeObject}
             data-home-part={object.part}
             data-shortcut-link={object.part === 'device' ? '' : undefined}
-            data-pressed={object.pressed}
-            onPointerDown={event => { handlePointerDown(event, item.id); object.onPointerDown(event); }}
-            onPointerUp={event => { finishDrag(event); object.onPointerUp(event); }}
-            onPointerCancel={event => { finishDrag(event); object.onPointerCancel(event); }}
+            data-pressed={object.part==='device' ? Boolean(object.pressed) : undefined}
+            onPointerDown={event => { handlePointerDown(event, item.id); object.onPointerDown?.(event); }}
+            onPointerUp={event => { finishDrag(event); object.onPointerUp?.(event); }}
+            onPointerCancel={event => { finishDrag(event); object.onPointerCancel?.(event); }}
             onPointerLeave={object.onPointerLeave}
-            onClick={event => { handleClick(event, item.id); if (!event.defaultPrevented) object.onClick(event); }}>
+            onClick={event => { handleClick(event, item.id); if (!event.defaultPrevented) object.onClick?.(event); }}>
             {object.content}
           </Link>;
         }

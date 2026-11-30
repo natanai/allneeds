@@ -22,7 +22,7 @@ function useHomeObjects(destination: ShortcutDestination, column: number): Magne
     { id: `home-device-${destination.tone}`, label: destination.label, to: destination.to,
       ariaLabel: destination.label, home: { ...interaction, part: 'device', content: <ShortcutFace destination={destination} /> } },
     { id: `home-caption-${destination.tone}`, label: destination.label, to: destination.to,
-      ariaLabel: `${destination.label} word magnet`, home: { ...interaction, part: 'caption', content: <ShortcutCaption destination={destination} /> } },
+      ariaLabel: `${destination.label} word magnet`, home: { column, part: 'caption', content: <ShortcutCaption destination={destination} /> } },
   ];
 }
 
