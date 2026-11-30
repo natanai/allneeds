@@ -2892,6 +2892,27 @@
           "owner": "FieldCaption",
           "role": "fieldCaption",
           "label": "How do you put it into practice?"
+        },
+        {
+          "route": "/inventory/journal",
+          "owner": "FieldCaption",
+          "role": "fieldCaption",
+          "label": "Show",
+          "state": "history-settings"
+        },
+        {
+          "route": "/inventory/journal",
+          "owner": "FieldCaption",
+          "role": "fieldCaption",
+          "label": "Feeling in entry",
+          "state": "history-filters"
+        },
+        {
+          "route": "/inventory/journal",
+          "owner": "FieldCaption",
+          "role": "fieldCaption",
+          "label": "Start new entries with",
+          "state": "journal-preference"
         }
       ],
       "properties": [
@@ -2903,7 +2924,7 @@
       ],
       "nonEffects": [],
       "pendingContexts": [
-        "Journal metadata, strategy edit, research tab and all other field captions",
+        "Remaining Journal metadata and history states, strategy edit, research tab and all other field captions",
         "Other presets and material choices",
         "Accessible names, contrast and narrow long labels"
       ]

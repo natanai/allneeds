@@ -1,4 +1,4 @@
-import { Action, CheckField, SelectField, Notice, TaskChoice, FileField, LineIcon } from '../../ui';
+import { Action, CheckField, SelectField, Notice, TaskChoice, FileField, LineIcon, FieldCaption } from '../../ui';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ChangeEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router';
@@ -162,7 +162,7 @@ export function JournalPage() {
       {entryPreference !== 'ask' ? <Action type="button" material="quiet" size="icon" aria-label={entryPreference === 'check-in' ? 'Write directly' : 'Guided check-in'} title={entryPreference === 'check-in' ? 'Write directly' : 'Guided check-in'} onClick={() => startEntry(entryPreference === 'check-in' ? 'writing' : 'check-in')}><LineIcon name={entryPreference === 'check-in' ? 'edit' : 'pulse'} /></Action> : null}
     </div>} journalSettings={<>
     <DisclosureRow variant="card" title="New entry preference" description={entryPreference === 'check-in' ? 'Guided check-in · This device' : entryPreference === 'writing' ? 'Direct writing · This device' : 'Choose each time'}>
-      <div className={`${styles.entryPreference}`}><label htmlFor="journal-entry-start">Start new entries with</label><SelectField id="journal-entry-start" value={entryPreference} onChange={(event) => {
+      <div className={`${styles.entryPreference}`}><FieldCaption as="label" htmlFor="journal-entry-start">Start new entries with</FieldCaption><SelectField id="journal-entry-start" value={entryPreference} onChange={(event) => {
         const value = event.target.value as JournalEntryPreference;
         try { writeJournalEntryPreference(value); setEntryPreference(value); }
         catch { setFeedback({ kind: 'error', message: 'Your starting preference could not be saved on this device.' }); }

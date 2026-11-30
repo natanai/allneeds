@@ -239,6 +239,7 @@ export function WritingPlaceholder({ className, ...props }: ComponentPropsWithRe
  * data plots are distinct roles and do not use this renderer. */
 const lineGlyphs = {
   add: <path d="M12 5v14M5 12h14" />,
+  minus: <path d="M5 12h14" />,
   pulse: <path d="M2 12h4l3-6 4 12 3-6h6" />,
   forward: <path d="m9 5 7 7-7 7" />,
   down: <path d="m5 9 7 7 7-7" />,

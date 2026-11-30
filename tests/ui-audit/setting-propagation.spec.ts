@@ -425,6 +425,17 @@ for(const width of labelContract.widths)for(const preset of labelContract.preset
    const baselines=new Map<string,unknown>();
    for(const target of labelContract.targets){
      await ready(page,target.route);
+     if(target.state==='history-settings'||target.state==='history-filters'||target.state==='journal-preference'){
+       await page.getByRole('button',{name:'History settings',exact:true}).click();
+       const history=page.getByRole('region',{name:'History settings',exact:true});
+       await expect(history).toBeVisible();
+       if(target.state==='history-filters')await history.getByText('Focus & compare',{exact:true}).click();
+       if(target.state==='journal-preference'){
+         await history.getByText('Journal preferences and backup',{exact:true}).click();
+         await history.getByText('New entry preference',{exact:true}).click();
+         await expect(history.getByLabel('Start new entries with',{exact:true})).toBeVisible();
+       }
+     }
      const label=page.locator('[data-ui-owner="'+target.owner+'"][data-ui-role="'+target.role+'"]').and(page.getByText(target.label!,{exact:true}));
      await expect(label).toHaveCount(1);await expect(label).toBeVisible();
      const paint=await label.evaluate(el=>{const css=getComputedStyle(el);return {font:css.fontFamily,case:css.textTransform,weight:css.fontWeight,size:css.fontSize,line:css.lineHeight,recipe:css.getPropertyValue('--heading-font').trim()};});

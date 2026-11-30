@@ -1,8 +1,7 @@
 .workspace { min-width: 0; display: grid; gap: var(--space-3); }
 .graphControls { display: grid; gap: var(--space-2); padding-top: var(--space-2); border-top: 1px solid color-mix(in srgb, var(--outline) 14%, transparent); }
 .controlHeading { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
-.controlHeading strong { font-size: var(--text-sm); }
-.controlHeading button { flex: 0 0 auto; font-size: var(--text-xs); }
+.controlHeading button { flex: 0 0 auto; }
 .controls, .seriesControls { display: grid; gap: var(--space-2); }
 .controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .seriesControls { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -16,7 +15,7 @@
 .dayRanges { display: grid; gap: .15rem; color: var(--secondary); font-size: var(--text-xs); line-height: 1.5; }
 .dayRanges p { margin: 0; }
 .dayRanges strong { color: var(--text); font-size: inherit; }
-.workspace label { min-width: 0; display: grid; gap: .3rem; font-size: var(--text-xs); font-weight: 700; }
+.workspace label { min-width: 0; display: grid; gap: .3rem; }
 .workspace :is(select, input:not([type='checkbox'])) { box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0; }
 .dateRange { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
 .timelineNav { display: flex; gap: var(--space-1); align-items: center; flex-wrap: wrap; }
@@ -32,7 +31,6 @@
 .focusControls > button { justify-self: start; }
 .activeFilters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); }
 .activeFilters button { font-size: var(--text-xs); }
-.comparison h3 { margin: 0; font-size: var(--text-base); }
 .comparison p { font-size: var(--text-xs); color: var(--secondary); line-height: 1.5; }
 .tableScroll { overflow: auto; }
 .comparison table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
