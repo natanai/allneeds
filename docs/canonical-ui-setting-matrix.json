@@ -2146,7 +2146,8 @@
         }
       ],
       "properties": [
-        "background-color"
+        "background-color",
+        "checked track background"
       ],
       "editor": {
         "key": "switch",
@@ -2160,7 +2161,8 @@
       "pendingContexts": [
         "Other presets and page material overrides",
         "Other consuming roles, active/disabled/hover/focus states and detail records",
-        "Contrast and visual review"
+        "Contrast and visual review",
+        "Switch thumb and focus/hover geometry"
       ]
     },
     {
@@ -2431,7 +2433,7 @@
           "selector": "[data-need-slug=\"connection\"][data-magnet-id]",
           "property": "opacity",
           "token": "--need-art-strength",
-          "pseudo": "::before"
+          "pseudo": "::after"
         }
       ],
       "properties": [

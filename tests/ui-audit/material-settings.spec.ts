@@ -42,6 +42,16 @@ async function set(panel:Locator,c:Contract,value:string|number){
 async function sample(page:Page,target:Target,value:string|number){
  if(target.open)await page.getByRole('button',{name:target.open.button,exact:true}).click();
  const item=page.locator(target.selector).first();
+ if(target.role==='switchTrack'){
+   const input=item.locator('xpath=ancestor::label[1]').getByRole('switch');
+   await expect(item).toBeVisible();
+   if(await input.isChecked())await item.click();
+   await expect(input).not.toBeChecked();
+   const read=()=>item.evaluate(el=>{const probe=document.createElement('span');probe.hidden=true;el.append(probe);try{const checked=el.parentElement!.querySelector('input')!.checked;probe.style.backgroundColor='var(--physics-'+(checked?'on':'off')+')';return {actual:getComputedStyle(el).backgroundColor,expected:getComputedStyle(probe).backgroundColor};}finally{probe.remove();}});
+   const off=await read();await item.click();await expect(input).toBeChecked();const on=await read();
+   await item.click();await expect(input).not.toBeChecked();
+   return {actual:[off.actual,on.actual],expected:[off.expected,on.expected]};
+ }
  if(target.property==='dock'&&value==='Off'){
    await expect(item).toBeHidden();return {actual:'hidden',expected:'hidden'};
  }

@@ -1007,6 +1007,13 @@
       "baseCommit": "e8a1e68122d0e7d77a60ecd0a28a2bc30e8f275f",
       "summary": "Mapped 18 additional Customizer settings to actual rendered effects, including paper/canvas, reading type, breadcrumb, modal blur, board switches, magnet artwork, bevel and taskbar geometry. Dedicated two-engine/two-width [material-audit], real editor plus persisted routes and visible-delta requirement. Shape pilot records actual geometry change; other targets use token/property comparisons. Switch track/thumb markers and shared focus recipe now apply to physical switches and magnets; no test waiver. Pending source and browser validation.",
       "nextTask": "T02"
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "verification_and_repair",
+      "baseCommit": "fae87e10106eb6950262e24b999ae8de51384e59",
+      "summary": "Material pilot initial runs: inspected Chromium 390 and WebKit 1280 each 16/18, failures due to reading checked switch as off and Need artwork ::before instead of ::after. Corrected actual checked/unchecked switch comparison with both states, correct artwork layer. Legacy candidate intensity regression now scoped to Rate Anxiety region and Readout (not first output). Source at fae87e1 590 open/498 local paint, 435 units/build; 67/123 mappings validated. Fresh CI required.",
+      "nextTask": "T02"
     }
   ],
   "stateManifest": "docs/canonical-ui-state-matrix.json"
