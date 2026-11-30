@@ -67,10 +67,12 @@ for (const scenario of scenarios) {
     const mixed = shape.getByRole('button', { name: 'Mixed feelings', exact: true });
     const unsure = shape.getByRole('button', { name: 'Not sure', exact: true }).first();
     await expect(check(mixed)).toBeHidden();
+    await expect(mixed.locator('[data-ui-owner="SelectionMark"]')).toHaveAttribute('data-selected','false');
     await expect(check(unsure)).toBeHidden();
     await mixed.focus();
     await mixed.press('Enter');
     await expect(check(mixed)).toBeVisible();
+    await expect(mixed.locator('[data-ui-owner="SelectionMark"]')).toHaveAttribute('data-selected','true');
     if (scenario.largeText) {
       const alternatives = shape.getByRole('group', { name: 'Instead of a point', exact: true });
       expect(await alternatives.evaluate((element) => {

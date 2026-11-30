@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Action, CoordinatePlane, CoordinatePoint, Readout } from '../../ui';
+import { Action, CoordinatePlane, CoordinatePoint, Readout, SelectionMark } from '../../ui';
 import type { CSSProperties, KeyboardEvent, PointerEvent } from 'react';
 import type { JournalMood } from './journalRepository';
 import styles from './ValenceArousalField.module.css';
@@ -129,8 +129,8 @@ export function ValenceArousalField({ mood, onChange }: Props) {
     <fieldset className={styles.alternatives}>
       <legend>Instead of a point</legend>
       <div className={styles.states}>
-        <Action aria-pressed={mood?.kind === 'mixed'} onClick={() => onChange({ kind: 'mixed' })}><span className={styles.choiceCheck} aria-hidden="true">✓</span>Mixed feelings</Action>
-        <Action aria-pressed={mood?.kind === 'unsure'} onClick={() => onChange({ kind: 'unsure' })}><span className={styles.choiceCheck} aria-hidden="true">✓</span>Not sure</Action>
+        <Action aria-pressed={mood?.kind === 'mixed'} onClick={() => onChange({ kind: 'mixed' })}><SelectionMark selected={mood?.kind === 'mixed'} />Mixed feelings</Action>
+        <Action aria-pressed={mood?.kind === 'unsure'} onClick={() => onChange({ kind: 'unsure' })}><SelectionMark selected={mood?.kind === 'unsure'} />Not sure</Action>
       </div>
     </fieldset>
   </div>;

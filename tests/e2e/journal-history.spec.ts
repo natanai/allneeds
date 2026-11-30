@@ -85,6 +85,7 @@ for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 
       await reflection.fill('My unfinished new page');
       await journal.locator('summary').filter({ hasText: 'Emotional coordinates' }).click();
       await journal.getByRole('button', { name: 'Mixed feelings', exact: true }).click();
+      await expect(journal.getByRole('button', { name: 'Mixed feelings', exact: true }).locator('[data-ui-owner="SelectionMark"]')).toHaveAttribute('data-selected','true');
       await journal.getByRole('button', { name: 'Turn to older journal page' }).click();
       await expect(journal.getByText('Today’s private reflection', { exact: true })).toBeVisible();
       await expect(journal.getByLabel('Reflection', { exact: true })).toHaveCount(0);

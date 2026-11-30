@@ -16,9 +16,9 @@ type DeviceTone = ShortcutDestination['tone'];
  * The wrapping link/button owns all interaction and the accessible label. */
 export function DeviceFace({ tone, iconUrl, symbol }: { tone: DeviceTone; iconUrl?: string; symbol?: ReactNode }) {
   return (
-    <span aria-hidden="true" data-shortcut-face="" className={`${styles.housing} ${styles[tone]}`}>
+    <span aria-hidden="true" data-shortcut-face="" data-ui-owner="DeviceFace" data-ui-role="deviceFace" data-device-tone={tone} className={`${styles.housing} ${styles[tone]}`}>
       <span className={styles.inset} data-shortcut-art="">
-        {iconUrl ? <span className={styles.icon} style={{ '--shortcut-icon': `url("${iconUrl}")` } as CSSProperties} /> : <span className={styles.symbol}>{symbol}</span>}
+        {iconUrl ? <span className={styles.icon} data-shortcut-ink="mask" style={{ '--shortcut-icon': `url("${iconUrl}")` } as CSSProperties} /> : <span className={styles.symbol} data-shortcut-ink="symbol">{symbol}</span>}
       </span>
       <span className={styles.key} data-shortcut-key="">START</span>
     </span>
@@ -28,7 +28,7 @@ export function ShortcutFace({ destination }: { destination: ShortcutDestination
   return <DeviceFace tone={destination.tone} iconUrl={destination.icon} />;
 }
 export function DeviceCaption({ children }: { children: ReactNode }) {
-  return <span className={styles.caption} data-shortcut-caption="">{children}</span>;
+  return <span className={styles.caption} data-shortcut-caption="" data-ui-owner="DeviceCaption" data-ui-role="deviceCaption">{children}</span>;
 }
 export function ShortcutCaption({ destination }: { destination: ShortcutDestination }) {
   return <DeviceCaption>{destination.label}</DeviceCaption>;

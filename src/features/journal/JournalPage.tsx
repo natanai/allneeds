@@ -1,4 +1,4 @@
-import { Action, CheckField, SelectField, Notice, TaskChoice, FileField } from '../../ui';
+import { Action, CheckField, SelectField, Notice, TaskChoice, FileField, LineIcon } from '../../ui';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ChangeEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router';
@@ -158,8 +158,8 @@ export function JournalPage() {
 
     {feedback ? <Notice tone={feedback.kind} role="status">{feedback.message}</Notice> : null}
     <HistoryWorkspace entries={entries} onOpenEntry={openEntry} entryActions={<div className={styles.entryActions}>
-      <Action type="button" material="key" size="icon" aria-label="New entry" title="New entry" onClick={newEntry} aria-expanded={open || entryChoice} aria-controls={entryChoice ? 'journal-entry-choice' : 'journal-layer'}><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M12 5v14M5 12h14"/></svg></Action>
-      {entryPreference !== 'ask' ? <Action type="button" material="quiet" size="icon" aria-label={entryPreference === 'check-in' ? 'Write directly' : 'Guided check-in'} title={entryPreference === 'check-in' ? 'Write directly' : 'Guided check-in'} onClick={() => startEntry(entryPreference === 'check-in' ? 'writing' : 'check-in')}><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d={entryPreference === 'check-in' ? 'M4 20l4-1 12-12-3-3L5 16z' : 'M2 12h4l3-6 4 12 3-6h6'}/></svg></Action> : null}
+      <Action type="button" material="key" size="icon" aria-label="New entry" title="New entry" onClick={newEntry} aria-expanded={open || entryChoice} aria-controls={entryChoice ? 'journal-entry-choice' : 'journal-layer'}><LineIcon name="add" /></Action>
+      {entryPreference !== 'ask' ? <Action type="button" material="quiet" size="icon" aria-label={entryPreference === 'check-in' ? 'Write directly' : 'Guided check-in'} title={entryPreference === 'check-in' ? 'Write directly' : 'Guided check-in'} onClick={() => startEntry(entryPreference === 'check-in' ? 'writing' : 'check-in')}><LineIcon name={entryPreference === 'check-in' ? 'edit' : 'pulse'} /></Action> : null}
     </div>} journalSettings={<>
     <DisclosureRow variant="card" title="New entry preference" description={entryPreference === 'check-in' ? 'Guided check-in · This device' : entryPreference === 'writing' ? 'Direct writing · This device' : 'Choose each time'}>
       <div className={`${styles.entryPreference}`}><label htmlFor="journal-entry-start">Start new entries with</label><SelectField id="journal-entry-start" value={entryPreference} onChange={(event) => {
