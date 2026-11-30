@@ -6446,6 +6446,429 @@
         "Other native keys, legacy panel recipes, disabled states, e-ink intentionally flat context and active press",
         "All material combinations and rendered visual review"
       ]
+    },
+    {
+      "id": "shortcut-geometry-dooriconpos",
+      "settings": [
+        "appearance:dooriconpos"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/shortcut-settings.spec.ts",
+      "testTitlePrefix": "shortcut geometry propagation",
+      "presets": [
+        "Default"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        33,
+        45
+      ],
+      "derivedChannels": [
+        "--shortcut-icon-position"
+      ],
+      "targets": [
+        {
+          "route": "/",
+          "state": "home",
+          "owner": "DeviceFace",
+          "role": "deviceFace",
+          "selector": "[data-shortcut-art]",
+          "count": 3
+        },
+        {
+          "route": "/",
+          "state": "preview",
+          "owner": "DeviceFace",
+          "role": "deviceFace",
+          "selector": "[data-shortcut-art]",
+          "count": 3
+        },
+        {
+          "route": "/alexithymia-support",
+          "state": "checkin",
+          "owner": "DeviceFace",
+          "role": "deviceFace",
+          "selector": "[data-shortcut-art]",
+          "count": 2
+        }
+      ],
+      "properties": [
+        "inset center relative to housing height",
+        "housing pigment"
+      ],
+      "editor": {
+        "key": "dooriconpos",
+        "group": "Doorways",
+        "subgroup": "Artwork",
+        "label": "Illustration vertical position",
+        "kind": "range"
+      },
+      "metric": "position",
+      "nonEffects": [
+        {
+          "context": "housing",
+          "property": "pigment",
+          "expected": "unchanged",
+          "reason": "geometry is independent of pigment"
+        }
+      ],
+      "pendingContexts": [
+        "Geometry limits, other silhouettes, other presets and states",
+        "Rendered visual review"
+      ]
+    },
+    {
+      "id": "shortcut-geometry-doorkeyfont",
+      "settings": [
+        "appearance:doorkeyfont"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/shortcut-settings.spec.ts",
+      "testTitlePrefix": "shortcut geometry propagation",
+      "presets": [
+        "Default"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        6,
+        8.5
+      ],
+      "derivedChannels": [
+        "--shortcut-key-font"
+      ],
+      "targets": [
+        {
+          "route": "/",
+          "state": "home",
+          "owner": "DeviceFace",
+          "role": "deviceFace",
+          "selector": "[data-shortcut-key]",
+          "count": 3
+        },
+        {
+          "route": "/",
+          "state": "preview",
+          "owner": "DeviceFace",
+          "role": "deviceFace",
+          "selector": "[data-shortcut-key]",
+          "count": 3
+        },
+        {
+          "route": "/alexithymia-support",
+          "state": "checkin",
+          "owner": "DeviceFace",
+          "role": "deviceFace",
+          "selector": "[data-shortcut-key]",
+          "count": 2
+        }
+      ],
+      "properties": [
+        "font size relative to housing width",
+        "housing pigment"
+      ],
+      "editor": {
+        "key": "doorkeyfont",
+        "group": "Doorways",
+        "subgroup": "Key",
+        "label": "START lettering size",
+        "kind": "range"
+      },
+      "metric": "relativeFont",
+      "nonEffects": [
+        {
+          "context": "housing",
+          "property": "pigment",
+          "expected": "unchanged",
+          "reason": "geometry is independent of pigment"
+        }
+      ],
+      "pendingContexts": [
+        "Geometry limits, other silhouettes, other presets and states",
+        "Rendered visual review"
+      ]
+    },
+    {
+      "id": "instrument-gap-doorlabelgap",
+      "settings": [
+        "appearance:doorlabelgap"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/shortcut-settings.spec.ts",
+      "testTitlePrefix": "instrument gap propagation",
+      "presets": [
+        "Default"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        4,
+        14
+      ],
+      "derivedChannels": [
+        "--shortcut-label-gap"
+      ],
+      "targets": [
+        {
+          "route": "/",
+          "state": "home",
+          "owner": "MagnetBoard",
+          "role": "instrumentSpacing"
+        },
+        {
+          "route": "/",
+          "state": "preview",
+          "owner": "ShortcutSample",
+          "role": "instrumentSpacing"
+        },
+        {
+          "route": "/alexithymia-support",
+          "state": "checkin",
+          "owner": "InstrumentChoice",
+          "role": "instrumentSpacing"
+        }
+      ],
+      "properties": [
+        "actual gap between objects",
+        "persistence"
+      ],
+      "editor": {
+        "key": "doorlabelgap",
+        "group": "Doorways",
+        "subgroup": "Caption",
+        "label": "Caption spacing",
+        "kind": "range"
+      },
+      "nonEffects": [],
+      "pendingContexts": [
+        "Responsive upper bounds and packed/dragged positions, additional material surface spacing consumers",
+        "Other presets and all states"
+      ]
+    },
+    {
+      "id": "instrument-gap-doorgap",
+      "settings": [
+        "appearance:doorgap"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/shortcut-settings.spec.ts",
+      "testTitlePrefix": "instrument gap propagation",
+      "presets": [
+        "Default"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        4,
+        7
+      ],
+      "derivedChannels": [
+        "--shortcut-gap",
+        "--material-object-gap"
+      ],
+      "targets": [
+        {
+          "route": "/",
+          "state": "home",
+          "owner": "MagnetBoard",
+          "role": "instrumentSpacing"
+        },
+        {
+          "route": "/",
+          "state": "preview",
+          "owner": "ShortcutSample",
+          "role": "instrumentSpacing"
+        },
+        {
+          "route": "/alexithymia-support",
+          "state": "checkin",
+          "owner": "InstrumentChoice",
+          "role": "instrumentSpacing"
+        }
+      ],
+      "properties": [
+        "actual gap between objects",
+        "persistence"
+      ],
+      "editor": {
+        "key": "doorgap",
+        "group": "Materials",
+        "subgroup": null,
+        "label": "Object spacing",
+        "kind": "range"
+      },
+      "nonEffects": [],
+      "pendingContexts": [
+        "Responsive upper bounds and packed/dragged positions, additional material surface spacing consumers",
+        "Other presets and all states"
+      ]
+    },
+    {
+      "id": "material-setting-doorrelief",
+      "settings": [
+        "appearance:doorrelief"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/material-settings.spec.ts",
+      "testTitlePrefix": "material and artwork setting propagation",
+      "presets": [
+        "Default"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        0,
+        80
+      ],
+      "derivedChannels": [
+        "--shortcut-edge"
+      ],
+      "targets": [
+        {
+          "route": "/",
+          "owner": "DeviceFace",
+          "role": "deviceFace",
+          "selector": "main [data-shortcut-face]",
+          "property": "box-shadow",
+          "token": "--material-housing-shadow"
+        },
+        {
+          "route": "/alexithymia-support",
+          "owner": "DeviceFace",
+          "role": "deviceFace",
+          "selector": "article[data-workflow-stage] [data-shortcut-face]",
+          "property": "box-shadow",
+          "token": "--material-housing-shadow",
+          "checkin": true
+        },
+        {
+          "route": "/alexithymia-support",
+          "owner": "PageFrameBar",
+          "role": "pageControls",
+          "selector": "article[data-workflow-stage] header[data-page-part='controls']",
+          "property": "box-shadow",
+          "token": "--material-molded-relief",
+          "checkin": true
+        }
+      ],
+      "properties": [
+        "box-shadow",
+        "persistence"
+      ],
+      "editor": {
+        "key": "doorrelief",
+        "group": "Materials",
+        "subgroup": null,
+        "label": "Molded relief",
+        "kind": "range"
+      },
+      "nonEffects": [],
+      "pendingContexts": [
+        "All device materials, preview and framed pages; actual reflection legibility and extreme palette combinations",
+        "Other presets, mobile Safari, all states"
+      ]
+    },
+    {
+      "id": "material-setting-doorsheen",
+      "settings": [
+        "appearance:doorsheen"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/material-settings.spec.ts",
+      "testTitlePrefix": "material and artwork setting propagation",
+      "presets": [
+        "Default"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        0,
+        80
+      ],
+      "derivedChannels": [
+        "--shortcut-sheen"
+      ],
+      "targets": [
+        {
+          "route": "/",
+          "owner": "DeviceFace",
+          "role": "deviceFace",
+          "selector": "main [data-shortcut-face]",
+          "property": "background-image",
+          "token": "--material-molded-gloss"
+        },
+        {
+          "route": "/alexithymia-support",
+          "owner": "DeviceFace",
+          "role": "deviceFace",
+          "selector": "article[data-workflow-stage] [data-shortcut-face]",
+          "property": "background-image",
+          "token": "--material-molded-gloss",
+          "checkin": true
+        },
+        {
+          "route": "/alexithymia-support",
+          "owner": "PageFrameBar",
+          "role": "pageControls",
+          "selector": "article[data-workflow-stage] header[data-page-part='controls']",
+          "property": "background-image",
+          "token": "--material-molded-gloss",
+          "checkin": true
+        }
+      ],
+      "properties": [
+        "background-image",
+        "persistence"
+      ],
+      "editor": {
+        "key": "doorsheen",
+        "group": "Materials",
+        "subgroup": null,
+        "label": "Plastic sheen",
+        "kind": "range"
+      },
+      "nonEffects": [],
+      "pendingContexts": [
+        "All device materials, preview and framed pages; actual reflection legibility and extreme palette combinations",
+        "Other presets, mobile Safari, all states"
+      ]
     }
   ]
 }

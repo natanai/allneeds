@@ -178,7 +178,7 @@ for(const width of composition.widths.filter(w=>!process.env.ALLNEEDS_UI_AUDIT_W
  * home and active Check-in. Ratios use the actual parent housing width
  * or height rather than guessing pixel dimensions from a CSS token. */
 type GeometryTarget={state:'home'|'preview'|'checkin';route:string;owner:string;role:string;selector:string;count:number};
-type GeometryContract={id:string;variants:number[];widths:number[];derivedChannels:string[];targets:GeometryTarget[];metric:'width'|'ratioHeight'|'relativeWidth'|'relativeHeight'|'radius'|'padding'|'font';editor:{key:string;group:string;subgroup:string;label:string}};
+type GeometryContract={id:string;variants:number[];widths:number[];derivedChannels:string[];targets:GeometryTarget[];metric:'width'|'ratioHeight'|'relativeWidth'|'relativeHeight'|'radius'|'padding'|'font'|'relativeFont'|'position';editor:{key:string;group:string;subgroup:string;label:string}};
 const geometryContracts=allContracts.filter(c=>c.id.startsWith('shortcut-geometry-')) as unknown as GeometryContract[];
 async function measureGeometry(scope:Locator,target:GeometryTarget,metric:GeometryContract['metric']){
  const items=scope.locator(target.selector);
@@ -200,6 +200,8 @@ async function measureGeometry(scope:Locator,target:GeometryTarget,metric:Geomet
        case 'radius':value=parseFloat(css.borderTopLeftRadius);break;
        case 'padding':value=parseFloat(css.paddingTop);break;
        case 'font':value=parseFloat(css.fontSize);break;
+       case 'relativeFont':value=100*parseFloat(css.fontSize)/face!.width;break;
+       case 'position':value=100*(rect.y+rect.height/2-face!.y)/face!.height;break;
      }
      return {value,computed:css.getPropertyValue('border-top-left-radius'),pigment:housing?getComputedStyle(housing).backgroundColor:null,width:rect.width,height:rect.height};
    },metric);
@@ -243,11 +245,11 @@ for(const c of geometryContracts)for(const width of c.widths.filter(w=>!process.
       // responsive geometry can differ slightly across engines.
       expect(b.value-a.value,target.state+' '+c.editor.key+' visible delta').toBeGreaterThan(.5);
       expect(b.pigment).toBe(a.pigment);
-      if(c.metric!=='relativeWidth'&&c.metric!=='relativeHeight'&&c.metric!=='ratioHeight'){
+      if(c.metric==='width'||c.metric==='radius'||c.metric==='padding'||c.metric==='font'){
         expect(a.value).toBeCloseTo(c.variants[0]!,0);
         expect(b.value).toBeCloseTo(c.variants[1]!,0);
       }
-      if(c.metric==='ratioHeight'||c.metric==='relativeWidth'||c.metric==='relativeHeight'){
+      if(c.metric==='ratioHeight'||c.metric==='relativeWidth'||c.metric==='relativeHeight'||c.metric==='relativeFont'||c.metric==='position'){
         expect(Math.abs(a.value-c.variants[0]!)).toBeLessThan(2);
         expect(Math.abs(b.value-c.variants[1]!)).toBeLessThan(2);
       }
@@ -437,4 +439,57 @@ for(const c of pressContracts)for(const width of c.widths.filter(w=>!process.env
  await body.press('Enter');
  await expect(page.getByRole('dialog',{name:'Body clues',exact:true})).toBeVisible();
  await info.attach('instrument-press',{body:JSON.stringify(samples,null,2),contentType:'application/json'});
+});
+
+type GapContract={id:string;variants:number[];widths:number[];derivedChannels:string[];editor:{key:string;group:string;subgroup:string|null;label:string}};
+const gapContracts=allContracts.filter(c=>c.id.startsWith('instrument-gap-')) as unknown as GapContract[];
+async function readGap(scope:Locator,context:'home'|'preview'|'checkin',caption:boolean){
+ const targets=context==='home'?scope.locator('[data-home-part="device"]'):scope.locator('[data-shortcut-link]');
+ const count=context==='checkin'?2:3;
+ await expect(targets).toHaveCount(count);
+ if(caption){
+   const values:number[]=[];
+   for(let i=0;i<count;i++){
+     const face=await targets.nth(i).boundingBox();
+     const label=await (context==='home'?scope.locator('[data-home-part="caption"]').nth(i):targets.nth(i).locator('[data-shortcut-caption]')).boundingBox();
+     const device=await (context==='home'?targets.nth(i):targets.nth(i).locator('[data-shortcut-face]')).boundingBox();
+     if(!face||!label||!device)throw Error('Missing physical objects');
+     values.push(label.y-device.y-device.height);
+   }
+   return values;
+ }
+ // In the packed layout, column width is the wider object, the caption.
+ // In preview and Clues, the native button fills the column.
+ const columns=context==='home'?scope.locator('[data-home-part="caption"]'):targets;
+ const a=await columns.nth(0).boundingBox(),b=await columns.nth(1).boundingBox();
+ if(!a||!b)throw Error('Missing physical columns');
+ return [b.x-a.x-a.width];
+}
+for(const c of gapContracts)for(const width of c.widths.filter(w=>!process.env.ALLNEEDS_UI_AUDIT_WIDTH||w===Number(process.env.ALLNEEDS_UI_AUDIT_WIDTH)))test('instrument gap propagation / '+c.editor.key+' / '+width,async({page},info)=>{
+ test.setTimeout(180000);
+ await page.setViewportSize({width,height:844});await page.emulateMedia({reducedMotion:'reduce'});
+ await ready(page,'/');let panel=await editor(page);
+ await panel.getByLabel('Preset',{exact:true}).selectOption('Default');await setArrangement(panel,'modular');
+ const housing=panel.getByRole('slider',{name:'Housing width',exact:true});await housing.fill('64');
+ await expectAppearanceCommit(page,'doorwidth',64,['--shortcut-width']);
+ const caption=c.editor.key==='doorlabelgap';
+ const evidence:{state:string;value:number;geometry:number[]}[]=[];
+ for(const value of c.variants){
+    await panel.getByRole('radio',{name:c.editor.group,exact:true}).check();
+    if(c.editor.subgroup)await panel.getByRole('group',{name:'Edit shortcut',exact:true}).getByRole('radio',{name:c.editor.subgroup,exact:true}).check();
+    const control=panel.getByRole('slider',{name:c.editor.label,exact:true});await control.fill(String(value));
+    await expectAppearanceCommit(page,c.editor.key as AppearanceKey,value,c.derivedChannels);
+    await panel.getByRole('radio',{name:'Doorways',exact:true}).check();
+    const preview=panel.locator('[data-home-mount-preview]');
+    evidence.push({state:'preview',value,geometry:await readGap(preview,'preview',caption)});
+    await panel.getByRole('button',{name:'Close customizer'}).click();await ready(page,'/');
+    const home=page.getByLabel('Home shortcuts',{exact:true});await expect(home).toHaveAttribute('data-ready','true');
+    evidence.push({state:'home',value,geometry:await readGap(home,'home',caption)});
+    const stage=await checkin(page);
+    evidence.push({state:'checkin',value,geometry:await readGap(stage,'checkin',caption)});
+    await ready(page,'/');panel=await editor(page);
+ }
+ for(const row of evidence)for(const observed of row.geometry)expect(Math.abs(observed-row.value),row.state+' measured gap').toBeLessThan(1.5);
+ await panel.getByRole('button',{name:'Close customizer'}).click();
+ await info.attach('instrument-spacing',{body:JSON.stringify(evidence,null,2),contentType:'application/json'});
 });

@@ -12,11 +12,8 @@
   isolation: isolate;
   border-radius: var(--shortcut-radius);
   background-color: var(--shortcut-pigment);
-  background-image: linear-gradient(165deg, color-mix(in srgb, white var(--shortcut-sheen), transparent), transparent 24% 100%);
-  box-shadow:
-    inset 0 var(--shortcut-edge) var(--shortcut-edge) calc(var(--shortcut-edge) * -0.4) color-mix(in srgb, white var(--shortcut-edge-light), transparent),
-    inset 0 calc(var(--shortcut-edge) * -1) var(--shortcut-edge) calc(var(--shortcut-edge) * -0.4) color-mix(in srgb, black var(--shortcut-edge-dark), transparent),
-    0 var(--shortcut-thickness) var(--shortcut-softness) color-mix(in srgb, black var(--shortcut-contact), transparent);
+  background-image: var(--material-molded-gloss);
+  box-shadow: var(--material-housing-shadow);
   transition: transform var(--shortcut-motion) cubic-bezier(.2, .7, .3, 1);
 }
 /* Silhouette alone changes. Every other material/property remains independent. */

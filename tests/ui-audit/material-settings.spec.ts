@@ -1,9 +1,9 @@
 import {readFileSync} from 'node:fs';
 import type {Locator,Page} from '@playwright/test';
-import {expect,test,expectAppearanceCommit} from '../e2e/fixtures';
+import {expect,test,expectAppearanceCommit,openCheckInClues} from '../e2e/fixtures';
 import type { AppearanceKey } from '../../src/features/customizer/appearanceOptions';
 
-type Target={route:string;owner:string;role:string;selector:string;property:string;token:string;pseudo?:string;open?:{button:string}};
+type Target={route:string;owner:string;role:string;selector:string;property:string;token:string;pseudo?:string;open?:{button:string};checkin?:boolean};
 type Contract={id:string;presets:string[];widths:number[];variants:(string|number)[];targets:Target[];editor:{key:string;group:string;subgroup:string|null;label:string;kind:'range'|'choice'|'color'};setup?:{group:string;label:string;choice:string}};
 const contracts=(JSON.parse(readFileSync('docs/canonical-ui-setting-matrix.json','utf8')) as {contracts:Contract[]}).contracts.filter(c=>c.id.startsWith('material-setting-'));
 if(!contracts.length)throw Error('Missing material setting contracts');
@@ -44,6 +44,7 @@ async function set(page:Page,panel:Locator,c:Contract,value:string|number){
  await panel.getByRole('button',{name:'Close customizer'}).click();
 }
 async function sample(page:Page,target:Target,value:string|number){
+ if(target.checkin)await openCheckInClues(page);
  if(target.open)await page.getByRole('button',{name:target.open.button,exact:true}).click();
  const item=page.locator(target.selector).first();
  if(target.role==='switchTrack'){

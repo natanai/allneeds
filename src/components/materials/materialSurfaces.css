@@ -120,10 +120,10 @@ html [data-shortcut-link][data-pressed='true'] [data-shortcut-key],
 html:not([data-theme-surfaces='panels']) :is([data-material-role='key'],[data-material-controls='keys'] > button):active:not(:disabled) { transform:translateY(var(--shortcut-travel)); box-shadow:var(--material-recess-shadow); }
 html:not([data-theme-surfaces='panels']) [data-material-role='instrument'] {
   border: var(--material-sheet-edge) solid var(--material-edge-ink); border-radius: var(--material-card-radius); background: var(--shortcut-observations);
-  background-image: linear-gradient(165deg, color-mix(in srgb, white var(--shortcut-sheen), transparent), transparent 24%);
+  background-image: var(--material-molded-gloss);
   --text: var(--material-instrument-ink); --secondary: var(--material-instrument-secondary);
   color: var(--material-instrument-ink);
-  box-shadow: inset 0 var(--shortcut-edge) var(--shortcut-edge) color-mix(in srgb, white var(--shortcut-edge-light), transparent), inset 0 calc(var(--shortcut-edge) * -1) var(--shortcut-edge) color-mix(in srgb, black var(--shortcut-edge-dark), transparent), var(--material-card-shadow);
+  box-shadow: var(--material-molded-relief), var(--material-card-shadow);
 }
 /* The search glyph and input share the exact same ink declaration. The
  * wrapper owns only icon geometry; the input still owns its field stock. */
@@ -176,7 +176,7 @@ html [data-page-material='device'] {
   border:clamp(4px,1.2vw,12px) solid transparent;
   border-radius:var(--material-card-radius);
   background:linear-gradient(var(--shortcut-insert),var(--shortcut-insert)) padding-box,
-    linear-gradient(165deg,color-mix(in srgb,white var(--shortcut-sheen),transparent),transparent 24%) border-box,
+    var(--material-molded-gloss) border-box,
     linear-gradient(var(--page-housing-pigment),var(--page-housing-pigment)) border-box;
   box-shadow:var(--material-card-shadow),var(--material-recess-shadow);
 }
@@ -207,9 +207,9 @@ html [data-page-immersive='true'][data-page-material='device'] {
 html [data-page-material='device'] [data-page-part='controls'] {
   --text:var(--page-housing-ink); --secondary:var(--page-housing-ink);
   color:var(--page-housing-ink);
-  background:linear-gradient(165deg,color-mix(in srgb,white var(--shortcut-sheen),transparent),transparent 35%),var(--page-housing-pigment);
+  background:var(--material-molded-gloss),var(--page-housing-pigment);
   border-color:color-mix(in srgb,var(--page-housing-ink) 20%,transparent);
-  box-shadow:inset 0 var(--shortcut-edge) var(--shortcut-edge) color-mix(in srgb,white var(--shortcut-edge-light),transparent);
+  box-shadow:var(--material-molded-relief);
   backdrop-filter:none;
 }
 html [data-page-material='device'] [data-page-part='controls'] :is([data-ui-owner='Action'],[data-ui-owner='ActionLink'])[data-ui-role='word'] {
@@ -287,7 +287,7 @@ html[data-theme-surfaces='panels'] [data-ui-owner='Surface']:is([data-ui-role='p
 html[data-theme-surfaces='panels'] [data-page-immersive='true'][data-page-material='inherit'] { background:var(--surface-raised); border:var(--material-sheet-edge) solid var(--outline); border-radius:var(--material-sheet-radius); box-shadow:var(--material-sheet-shadow); }
 html [data-page-part='controls'] { background:var(--surface-raised); border-block-start:var(--material-sheet-edge) solid var(--rule); color:var(--text); }
 html header[data-page-part='controls'] { border-block-start:0; border-block-end:var(--material-sheet-edge) solid var(--rule); }
-html [data-page-material='device'] [data-page-part='controls'] { background:linear-gradient(165deg,color-mix(in srgb,white var(--shortcut-sheen),transparent),transparent 35%),var(--page-housing-pigment); }
+html [data-page-material='device'] [data-page-part='controls'] { background:var(--material-molded-gloss),var(--page-housing-pigment); }
 @media(max-width:640px){ html [data-page-immersive='true'][data-page-material='inherit'] { border:0; border-radius:0; box-shadow:none; } }
 
 /* One mount recipe for the homepage and the actual editor preview.
