@@ -254,3 +254,48 @@ for(const c of geometryContracts)for(const width of c.widths.filter(w=>!process.
   await panel.getByRole('button',{name:'Close customizer'}).click();
  }finally{await info.attach('shortcut-geometry',{body:JSON.stringify({setting:c.editor.key,width,evidence},null,2),contentType:'application/json'});}
 });
+
+for(const width of [390,1280].filter(w=>!process.env.ALLNEEDS_UI_AUDIT_WIDTH||w===Number(process.env.ALLNEEDS_UI_AUDIT_WIDTH)))test('home mount propagation / '+width,async({page},info)=>{
+ test.setTimeout(120000);
+ await page.setViewportSize({width,height:844});await page.emulateMedia({reducedMotion:'reduce'});
+ await ready(page,'/');
+ let panel=await editor(page);
+ await panel.getByLabel('Preset',{exact:true}).selectOption('Refrigerator');
+ const evidence:unknown[]=[];
+ const sample=(scope:Locator)=>scope.evaluate(el=>{
+   const css=getComputedStyle(el);
+   return {ink:css.color,background:css.backgroundColor,image:css.backgroundImage,
+      edge:css.borderTopWidth,shadow:css.boxShadow};
+ });
+ const printed=page.getByLabel('Home shortcuts',{exact:true}).locator('[data-home-print="top"]');
+ for(const [mount,label] of [['board','Magnet board'],['sheet','Reading sheet'],['canvas','Open desktop']] as const){
+   await panel.getByRole('radio',{name:'Doorways',exact:true}).check();
+   await panel.getByRole('group',{name:'Edit shortcut',exact:true}).getByRole('radio',{name:'Housing',exact:true}).check();
+   await panel.getByRole('group',{name:'Home panel',exact:true}).getByRole('radio',{name:label,exact:true}).check();
+   const preview=panel.locator('[data-home-mount-preview]');
+   await expect(preview).toBeVisible();
+   const previewPaint=await sample(preview);
+   await panel.getByRole('button',{name:'Close customizer'}).click();
+   await ready(page,'/');
+   const home=page.locator('main[data-page-surface="home"]');
+   await expect(page.locator('html')).toHaveAttribute('data-theme-mount',mount);
+   await expect(printed).toBeVisible();
+   await expect(printed).toHaveCSS('color',previewPaint.ink);
+   const paint=await sample(home);
+   expect(paint.ink).toBe(previewPaint.ink);
+   expect(paint.edge).toBe(previewPaint.edge);
+   expect(paint.shadow).toBe(previewPaint.shadow);
+   if(mount!=='canvas'){
+      expect(paint.background).toBe(previewPaint.background);
+      expect(paint.image).toBe(previewPaint.image);
+   }else{
+      expect(paint.background).toBe('rgba(0, 0, 0, 0)');
+      expect(paint.image).toBe('none');
+   }
+   await expect(home.locator('[data-home-part]')).toHaveCount(6);
+   evidence.push({mount,paint,previewPaint});
+   panel=await editor(page);
+ }
+ await panel.getByRole('button',{name:'Close customizer'}).click();
+ await info.attach('home-mount',{body:JSON.stringify(evidence,null,2),contentType:'application/json'});
+});

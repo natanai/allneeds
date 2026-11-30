@@ -280,3 +280,32 @@ html [data-page-part='controls'] { background:var(--surface-raised); border-bloc
 html header[data-page-part='controls'] { border-block-start:0; border-block-end:var(--material-sheet-edge) solid var(--rule); }
 html [data-page-material='device'] [data-page-part='controls'] { background:linear-gradient(165deg,color-mix(in srgb,white var(--shortcut-sheen),transparent),transparent 35%),var(--page-housing-pigment); }
 @media(max-width:640px){ html [data-page-immersive='true'][data-page-material='inherit'] { border:0; border-radius:0; box-shadow:none; } }
+
+/* One mount recipe for the homepage and the actual editor preview.
+ * The kinetic board is a transparent interaction layer, not an enamel face
+ * when the user has selected paper or the open desktop. */
+html[data-theme-mount='board'] :is([data-page-surface='home'],[data-home-mount-preview]) {
+  --text:var(--board-foreground); --secondary:var(--board-foreground);
+  color:var(--board-foreground);
+  background:var(--board-background);
+  --enamel-position:min(0px,100%);
+  border:var(--board-border-width) solid var(--board-outline);
+  box-shadow:var(--board-edge);
+}
+html[data-theme-mount='sheet'] :is([data-page-surface='home'],[data-home-mount-preview]) {
+  --text:var(--material-paper-ink); --secondary:var(--material-paper-secondary);
+  color:var(--material-paper-ink);
+  background:var(--surface-raised);
+  background-image:var(--paper-grain);
+  border:var(--material-sheet-edge) solid var(--material-edge-ink);
+  border-radius:var(--material-sheet-radius);
+  box-shadow:var(--material-sheet-shadow);
+}
+html[data-theme-mount='canvas'] :is([data-page-surface='home'],[data-home-mount-preview]) {
+  --text:var(--canvas-ink); --secondary:var(--canvas-ink);
+  color:var(--canvas-ink);
+  background:var(--canvas-color);
+  border:0;
+  box-shadow:none;
+}
+html[data-theme-mount='canvas'] [data-page-surface='home'] { background:transparent; }

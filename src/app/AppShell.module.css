@@ -71,13 +71,6 @@
 
 .journalMobile { background: var(--surface-raised); }
 
-:global([data-theme-mount='board']) .homeMain {
-  color: var(--board-foreground);
-  background: var(--board-background);
-  --enamel-position: min(0px, 100%);
-  border: var(--board-border-width) solid var(--board-outline);
-  box-shadow: var(--board-edge);
-}
 :global([data-theme-mount='board']) .app:has(.homeMain) {
   gap: clamp(1.1rem, 3vw, 1.35rem);
 }
@@ -165,12 +158,6 @@
 :global([data-theme-caption='on']) .nav { gap: 0; }
 :global([data-theme-bevel='on']) :is(.nav, .main, .wheelApp) { box-shadow: var(--bevel-raised); }
 :global([data-theme-bevel='on']) .nav { padding: 3px; background: var(--surface-raised); }
-:global([data-theme-mount='canvas']) .homeMain {
-  background: transparent;
-  border-color: transparent;
-  box-shadow: none;
-  color: var(--canvas-ink);
-}
 :global([data-theme-dock='bottom']) .app { padding-bottom: calc(var(--control-min) + .75rem + env(safe-area-inset-bottom)); }
 :global([data-theme-dock='top']) .app { padding-top: calc(var(--control-min) + .75rem + env(safe-area-inset-top)); }
 

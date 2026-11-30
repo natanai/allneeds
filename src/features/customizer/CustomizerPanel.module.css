@@ -395,13 +395,7 @@
   gap: min(var(--shortcut-gap), 2vw);
   padding: .8rem;
   margin: .4rem .35rem .65rem;
-  background: var(--board-background);
-  border: var(--board-border-width) solid var(--board-outline);
-  color: var(--board-foreground);
 }
-
-:global([data-theme-mount='sheet']) .shortcutSample { background: var(--surface-raised); color: var(--sheet-ink); }
-:global([data-theme-mount='canvas']) .shortcutSample { background: var(--canvas-color); color: var(--canvas-ink); }
 
 .materialOverview { display: grid; height: auto; padding: .65rem; gap: .45rem; grid-template-columns: repeat(2,minmax(0,1fr)); }
 .materialOverview > div { min-width: 0; padding: .4rem; display: grid; gap: .3rem; align-content: start; font-size: var(--text-xs); overflow-wrap: anywhere; }

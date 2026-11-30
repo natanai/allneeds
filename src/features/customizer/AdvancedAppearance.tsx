@@ -96,7 +96,7 @@ export function AdvancedAppearance({ currentPage, options, values, savedNames, o
         <Surface material="instrument"><Readout>1 of 7</Readout><ActionSample material="key" aria-hidden="true">START</ActionSample></Surface>
       </MagnetBoardSample>}
       {section === 'Pages' ? <PageAppearancePicker page={page} onPageChange={setPage} options={options} values={values} onChange={onChange} /> : section === 'Doorways' ? <>
-        <div className={styles.shortcutSample}>
+        <div className={styles.shortcutSample} data-home-mount-preview="">
           {shortcutDestinations.map(destination => <ShortcutSample key={destination.to} destination={destination} />)}
         </div>
         <TargetPicker label="Edit shortcut" targets={Object.keys(shortcutTargets) as (keyof typeof shortcutTargets)[]} value={shortcutTarget} onChange={setShortcutTarget} />

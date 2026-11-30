@@ -5859,6 +5859,68 @@
         "Other palette tones, presets, focus/hover and equal-pigment rendered visual review",
         "WebKit execution and actual iPhone Safari"
       ]
+    },
+    {
+      "id": "home-mount-shared-stock",
+      "settings": [
+        "appearance:mount"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/shortcut-settings.spec.ts",
+      "testTitlePrefix": "home mount propagation",
+      "presets": [
+        "Refrigerator"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        "board",
+        "sheet",
+        "canvas"
+      ],
+      "derivedChannels": [
+        "data-theme-mount"
+      ],
+      "targets": [
+        {
+          "route": "/",
+          "owner": "PageShell",
+          "role": "pageComposition",
+          "state": "home"
+        },
+        {
+          "route": "/",
+          "owner": "ShortcutSample",
+          "role": "instrumentPreview",
+          "state": "customizer"
+        }
+      ],
+      "properties": [
+        "background-color",
+        "background-image",
+        "color",
+        "box-shadow",
+        "border-width",
+        "persisted mount"
+      ],
+      "nonEffects": [
+        {
+          "context": "kinetic home layer",
+          "property": "six physical objects",
+          "expected": "same six objects for each mount",
+          "reason": "surrounding stock is independent of packing and physics"
+        }
+      ],
+      "pendingContexts": [
+        "All recipes and custom surface pigments; rendered visual review of reflected enamel",
+        "Real iPhone Safari and pointer/tilt behavior"
+      ]
     }
   ]
 }

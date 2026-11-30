@@ -19,8 +19,6 @@
   display: inline-flex;
   align-items: center;
   min-height: var(--control-min);
-  text-decoration: underline;
-  text-underline-offset: .14em;
 }
 @media (max-width: 640px) {
   .prompt { max-width: 34ch; margin-inline: auto; font-size: var(--text-sm); }
