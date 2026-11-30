@@ -308,6 +308,174 @@
         "Check-in and Journal conditional section states",
         "Alert headings and contrast"
       ]
+    },
+    {
+      "id": "strategy-card-lettering",
+      "settings": [
+        "appearance:headings",
+        "appearance:titles"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/setting-propagation.spec.ts",
+      "testTitlePrefix": "strategy card typography across content sources",
+      "presets": [
+        "Default",
+        "Win95"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        [
+          "Typewriter",
+          "Written case"
+        ],
+        [
+          "Classic system sans",
+          "Uppercase"
+        ]
+      ],
+      "derivedChannels": [
+        "data-theme-headings",
+        "data-theme-titles"
+      ],
+      "targets": [
+        {
+          "route": "/needs/support",
+          "owner": "StrategyCardTitle",
+          "role": "strategyCardTitle",
+          "state": "active-deck"
+        },
+        {
+          "route": "/inventory",
+          "owner": "StrategyCardTitle",
+          "role": "strategyCardTitle",
+          "state": "saved-card"
+        },
+        {
+          "route": "/feed",
+          "owner": "StrategyCardTitle",
+          "role": "strategyCardTitle",
+          "state": "populated-feed"
+        }
+      ],
+      "properties": [
+        "font-family",
+        "font-size",
+        "font-weight",
+        "line-height",
+        "letter-spacing",
+        "text-transform",
+        "border-bottom-style",
+        "border-bottom-width"
+      ],
+      "nonEffects": [
+        {
+          "context": "Authored strategy title",
+          "property": "heading lettering",
+          "expected": "Written case always retained",
+          "reason": "User-authored content is not UI chrome."
+        }
+      ],
+      "pendingContexts": [
+        "Other presets and material choices",
+        "All saved/edited/expanded/swiped states",
+        "Long-title overflow and unusually short titles"
+      ]
+    },
+    {
+      "id": "keyboard-focus",
+      "settings": [
+        "appearance:focus"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/setting-propagation.spec.ts",
+      "testTitlePrefix": "keyboard focus propagates across controls",
+      "presets": [
+        "Default",
+        "Win95"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        [
+          "Dotted outline",
+          "dotted"
+        ],
+        [
+          "Solid outline",
+          "solid"
+        ]
+      ],
+      "derivedChannels": [
+        "data-theme-focus"
+      ],
+      "targets": [
+        {
+          "route": "/needs",
+          "owner": "Field",
+          "role": "recess",
+          "label": "Search needs",
+          "state": "searchbox"
+        },
+        {
+          "route": "/feelings",
+          "owner": "Field",
+          "role": "recess",
+          "label": "Search feelings",
+          "state": "searchbox"
+        },
+        {
+          "route": "/observations",
+          "owner": "InfoAction",
+          "role": "key",
+          "label": "Observation basics",
+          "state": "button"
+        },
+        {
+          "route": "/inventory",
+          "owner": "Action",
+          "role": "word",
+          "label": "Add strategy",
+          "state": "button"
+        },
+        {
+          "route": "/feelings/body-cues",
+          "owner": "Action",
+          "role": "word",
+          "label": "Reset all cues",
+          "state": "button"
+        }
+      ],
+      "properties": [
+        "outline-style",
+        "outline-width",
+        "outline-offset"
+      ],
+      "nonEffects": [
+        {
+          "context": "Blurred controls",
+          "property": "focus-visible",
+          "expected": "No retained focus-visible pseudo state",
+          "reason": "Keyboard cue must indicate actual focus."
+        }
+      ],
+      "pendingContexts": [
+        "Standard outline, disabled and pointer modality",
+        "Magnets, sliders, switches, SVG plots, portals, native select and rich text",
+        "Other presets, materials, forced-colors and contrast"
+      ]
     }
   ]
 }

@@ -392,7 +392,7 @@
         "Perturb one real setting through actual UI and verify rendered change and persistence in every relevant role across routes and overlays.",
         "Reconstruct every preset from editable settings and verify equivalent output; test equal-pigment and high/low-contrast configurations."
       ],
-      "gap": "Chromium at 62eb73b passed Win95 field and ordinary heading pilots; Default writing stock assertion failed because physical writing is transparent. Corrected shared contextual ink/placeholder behavior and added explicit paper non-effect contract. 3/123 settings mapped; 120 unmapped, current tests pending."
+      "gap": "Four of 123 settings now have manifest-driven pilots (field, headings, titles, focus); 119 unmapped. Chromium prior six-case run passed after paper repair; expanded strategy card, dialog and keyboard focus results pending. No complete setting proof."
     },
     {
       "id": "P04",
@@ -798,6 +798,13 @@
       "kind": "implementation",
       "baseCommit": "fdefad9833ab42f1b68d482d185080b8cbe061c6",
       "summary": "Moved recommended, saved, and shared strategy titles into one StrategyCardTitle native h3 renderer and shared cardstock paint. Uses editable heading typeface, preserves authored title capitalization rather than treating user content as UI labels. Removed local title paint in Need detail, Inventory, Feed. Verified earlier source 674 open/565 local paint at f501936; Chromium setting propagation passed at 5296eb2 after physical paper repair. WebKit and new card comparison pending.",
+      "nextTask": "T02"
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "implementation",
+      "baseCommit": "4244c04c4a71b31298ceeb4ba5efcdc28303b1eb",
+      "summary": "Added real editor-driven StrategyCardTitle comparisons across active deck, synthetic saved card and populated public feed, including preservation of authored capitalization as deliberate non-effect. Added keyboard focus setting pilot using actual dotted/solid choice and keyboard modality, computed outline properties across five routes. Four of 123 settings mapped; 119 unmapped. CI pending.",
       "nextTask": "T02"
     }
   ],

@@ -1,5 +1,5 @@
 import type { Locator,Page } from '@playwright/test';
-import { expect,test } from '../e2e/fixtures';
+import { expect,test,routeReviewedSharedStrategies } from '../e2e/fixtures';
 import { readFileSync } from 'node:fs';
 type ContractTarget={route:string;owner:string;role:string;label?:string;state?:string};
 type Contract={id:string;presets:string[];widths:number[];variants:unknown[];targets:ContractTarget[]};
@@ -211,4 +211,95 @@ for(const width of sectionContract.widths)for(const preset of sectionContract.pr
  }
  await panel.getByRole('button',{name:'Close customizer'}).click();
  }finally{await info.attach('section-dialog-heading-propagation',{body:JSON.stringify({preset,width,evidence},null,2),contentType:'application/json'});}
+});
+
+const cardContract=getContract('strategy-card-lettering');
+for(const width of cardContract.widths)for(const preset of cardContract.presets)test('strategy card typography across content sources / '+preset+' / '+width,async({page},info)=>{
+ test.setTimeout(150000);
+ page.setDefaultTimeout(15000);
+ await page.setViewportSize({width,height:844});
+ await ready(page,'/needs');
+ await routeReviewedSharedStrategies(page);
+ await page.evaluate(()=>{
+   const stamp=new Date().toISOString();
+   localStorage.setItem('allneeds.v2.inventory',JSON.stringify({schemaVersion:1,savedAt:stamp,data:{items:[{id:'audit-freedom',title:'Synthetic strategy',description:'Take a short break.',need:'Freedom',needSlug:'freedom',needSlugs:['freedom'],tags:['freedom'],personal:true,sourceNeedPage:'freedom',strategySlug:'',createdAt:stamp,visibility:'private'}]}}));
+ });
+ const panel=await editor(page);
+ await panel.getByLabel('Preset',{exact:true}).selectOption(preset);
+ const evidence:unknown[]=[];
+ try{
+ for(const [typeface,lettering] of cardContract.variants as [string,string][]){
+   await advanced(panel,'Lettering');
+   await panel.getByRole('group',{name:'Lettering for',exact:true}).getByRole('radio',{name:'Headings',exact:true}).check();
+   await panel.getByRole('group',{name:'Heading typeface',exact:true}).getByRole('radio',{name:typeface,exact:true}).check();
+   await panel.getByRole('group',{name:'Heading lettering',exact:true}).getByRole('radio',{name:lettering,exact:true}).check();
+   await panel.getByRole('button',{name:'Close customizer'}).click();
+   let baseline:unknown;
+   for(const target of cardContract.targets){
+     await ready(page,target.route);
+     let scope:Locator;
+     if(target.state==='active-deck')scope=page.locator('[data-strategy-deck] article[data-position="active"]');
+     else if(target.state==='saved-card'){
+       await page.getByRole('tab',{name:/Strategies/}).click();
+       scope=page.locator('#inventory-strategy-audit-freedom');
+     }else{
+       scope=page.locator('[data-strategy-card]').filter({hasText:'Read a character driven novel'});
+     }
+     const title=scope.locator('h3[data-ui-owner="'+target.owner+'"][data-ui-role="'+target.role+'"]');
+     await expect(title).toHaveCount(1);
+     await expect(title).toBeVisible();
+     const paint=await title.evaluate(el=>{
+       const css=getComputedStyle(el),root=getComputedStyle(document.documentElement);
+       return {font:css.fontFamily,case:css.textTransform,weight:css.fontWeight,size:css.fontSize,spacing:css.letterSpacing,line:css.lineHeight,border:css.borderBottomStyle,borderWidth:css.borderBottomWidth,recipe:root.getPropertyValue('--heading-font').trim()};
+     });
+     expect(paint.case,target.route).toBe('none');
+     expect(paint.font.replace(/['"\s]/g,''),target.route).toBe(paint.recipe.replace(/['"\s]/g,''));
+     if(baseline===undefined)baseline=paint;else expect(paint,target.route).toEqual(baseline);
+     evidence.push({preset,width,typeface,lettering,target,paint});
+   }
+   await ready(page,'/needs');await editor(page);
+ }
+ await panel.getByRole('button',{name:'Close customizer'}).click();
+ }finally{await info.attach('strategy-card-lettering',{body:JSON.stringify({preset,width,evidence},null,2),contentType:'application/json'});}
+});
+
+const focusContract=getContract('keyboard-focus');
+for(const width of focusContract.widths)for(const preset of focusContract.presets)test('keyboard focus propagates across controls / '+preset+' / '+width,async({page},info)=>{
+ test.setTimeout(150000);
+ page.setDefaultTimeout(15000);
+ await page.setViewportSize({width,height:844});
+ await ready(page,'/needs');
+ const panel=await editor(page);
+ await panel.getByLabel('Preset',{exact:true}).selectOption(preset);
+ const evidence:unknown[]=[];
+ try{
+ for(const [choice,style] of focusContract.variants as [string,string][]){
+   await advanced(panel,'Windows');
+   await panel.getByRole('group',{name:'Keyboard focus',exact:true}).getByRole('radio',{name:choice,exact:true}).check();
+   await panel.getByRole('button',{name:'Close customizer'}).click();
+   for(const target of focusContract.targets){
+     await ready(page,target.route);
+     const control=page.getByRole(target.state==='searchbox'?'searchbox':'button',{name:target.label,exact:true});
+     await expect(control).toBeVisible();
+     // Establish keyboard modality before programmatic focus on the specific
+     // real control, rather than force :focus-visible with CDP.
+     await page.keyboard.press('Tab');
+     await control.focus();
+     await expect(control).toBeFocused();
+     const paint=await control.evaluate(el=>{
+       const css=getComputedStyle(el);
+       return {owner:el.getAttribute('data-ui-owner'),role:el.getAttribute('data-ui-role'),visible:el.matches(':focus-visible'),style:css.outlineStyle,width:css.outlineWidth,offset:css.outlineOffset};
+     });
+     evidence.push({preset,width,choice,target,paint});
+     expect(paint.visible,target.route).toBe(true);
+     expect(paint.style,target.route).toBe(style);
+     expect(paint.width,target.route).toBe('2px');
+     expect(paint.offset,target.route).toBe('-3px');
+     await control.blur();
+     expect(await control.evaluate(el=>el.matches(':focus-visible')),target.route).toBe(false);
+   }
+   await ready(page,'/needs');await editor(page);
+ }
+ await panel.getByRole('button',{name:'Close customizer'}).click();
+ }finally{await info.attach('keyboard-focus-propagation',{body:JSON.stringify({preset,width,evidence},null,2),contentType:'application/json'});}
 });
