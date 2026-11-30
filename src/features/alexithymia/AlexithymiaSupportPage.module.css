@@ -505,8 +505,6 @@
 .decisionButtons { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(7rem, 100%), 1fr)); gap: var(--space-1); }
 .decisionButtons button { flex-wrap:wrap; }
 
-.choiceCheck { flex: 0 0 auto; width: .85em; visibility: hidden; }
-button[aria-pressed='true'] > .choiceCheck { visibility: visible; }
 
 .feelingIntensity {
   margin-top: var(--space-2);
