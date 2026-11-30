@@ -92,10 +92,10 @@
     "url": "https://github.com/natanai/allneeds/actions/runs/46330814064",
     "sourceInventory": {
       "files": 189,
-      "sourceSites": 2215,
+      "sourceSites": 2216,
       "cssRules": 2061,
-      "open": 610,
-      "localPaintRules": 518,
+      "open": 607,
+      "localPaintRules": 515,
       "presentationAttributes": 46,
       "imperativePaint": 32,
       "inlineStyles": 9,
@@ -107,9 +107,9 @@
       "approvedExceptions": 0,
       "staleExceptions": 0,
       "missingOwners": 0,
-      "comparisonNote": "Source job 141581863154 passed at 394fefd; 112 fewer candidates than expanded baseline.",
-      "commit": "394fefd2b7f8e0f48665f9934cb70698b5f980e2",
-      "runId": 46337735688
+      "comparisonNote": "Source job 141583122371 passed 435 units/build. 115 fewer candidates than expanded baseline; later discrete scale migration pending.",
+      "commit": "95c89216f2d2819873b21043f82c596812343a76",
+      "runId": 46338124963
     },
     "checks": {
       "unit": {
@@ -143,17 +143,17 @@
       },
       "paintProvenance": {
         "status": "verified_pilot",
-        "commit": "56b718177b6468d5030639d807b6412ef9cea095",
-        "runId": 46330814064,
+        "commit": "956ee16d087d82e647e5859791170d229346dc47",
+        "runId": 46337519652,
         "chromium": {
-          "passed": 9,
+          "passed": 10,
           "skipped": 1
         },
         "webkit": {
-          "passed": 8,
+          "passed": 9,
           "skipped": 2
         },
-        "limitation": "Per-occurrence synthetic proof now passes both engines. CDP Chromium only, full context/winner proof incomplete."
+        "limitation": "Both engines passed real producing-function trace and earlier provenance; latest adversarial classifier test pending."
       },
       "stateMatrix": {
         "status": "verified_implemented_subset",
@@ -242,8 +242,8 @@
       },
       "expandedSettingPropagation": {
         "status": "verified_partial",
-        "commit": "56b718177b6468d5030639d807b6412ef9cea095",
-        "runId": 46330814064,
+        "commit": "956ee16d087d82e647e5859791170d229346dc47",
+        "runId": 46337519652,
         "chromium": {
           "passed": 18,
           "total": 18
@@ -252,7 +252,7 @@
           "passed": 14,
           "total": 18
         },
-        "reason": "All focus and existing heading/field cases pass; 4 strategy feed cases fail only in WebKit. Fixture CORS contract and explicit response/refresh checks added."
+        "reason": "Four WebKit failures now isolated to waiting for refresh response; explicit CORS headers alone insufficient. Split actual persisted-feed paint from transport proof, added preflight and route diagnostics; audit config blocks service workers only (offline suite unchanged). Fresh CI pending."
       },
       "boardSettingMapping": {
         "status": "verified_pilot",
@@ -442,7 +442,7 @@
       "evidence": [
         "latestVerified.sourceInventory"
       ],
-      "gap": "610 open / 518 local paint verified at 394fefd. Producing function trace passed Chromium provenance; exact dynamic and internal ownership remains open."
+      "gap": "607 open / 515 local paint at 95c8921. New discrete sheet migration pending. Real native/router/factory trace verified on both engines."
     },
     {
       "id": "P02",
@@ -464,7 +464,7 @@
         "Perturb one real setting through actual UI and verify rendered change and persistence in every relevant role across routes and overlays.",
         "Reconstruct every preset from editable settings and verify equivalent output; test equal-pigment and high/low-contrast configurations."
       ],
-      "gap": "49/123 pilot mappings validated; 74 unmapped. Default page material/housing 64/64 at 56b7181, Classic board 52/52 at 58168ee. Expanded Chromium 18/18, WebKit 14/18; feed failure pending. No complete setting proof."
+      "gap": "49/123 pilots, 74 unmapped. Page 64/64, board 52/52, expanded Chromium 18/18, WebKit 14/18 at prior revisions. Isolated WebKit transport failure remains explicit separate gate; actual cached-feed paint test pending."
     },
     {
       "id": "P04",
@@ -1006,6 +1006,13 @@
       "baseCommit": "c459856249e4212e46d8a99c374edef932f38abb",
       "summary": "Added seven explicit state scenarios for shared PointScale rating/help/no-answer, strategy status and disclosure faces. Runtime owner classifier now pure and adversarial tests reject forged feature marker, wrong producing function and unresolved dynamic marker; static alias test verifies exact resolved export. 123 concrete IDs now implemented; prior 116-ID two-engine matrix already running, latest tests require validation.",
       "nextTask": "T03"
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "verification_and_repair",
+      "baseCommit": "263c476abeded18523801b8faa181600fbc1b617",
+      "summary": "Source 607/515 at 95c8921, 435 units/build. New producer provenance 10 Chromium/9 WebKit passed at 956ee16. Four WebKit feed failures now precise no-response timeout, CORS headers alone insufficient. Separate actual persisted public feed rendering from transport, still require dedicated refresh test with explicit preflight response, request fulfillment/failure diagnostics, and audit-only SW blocking. Offline regression config unchanged. New CI pending.",
+      "nextTask": "T02"
     }
   ],
   "stateManifest": "docs/canonical-ui-state-matrix.json"

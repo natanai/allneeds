@@ -8,33 +8,46 @@ const reviewedSharedStrategies = [
   { id: 10, title: 'Call a friend', body: 'Trust us, they want to hear from you <3', needIds: ['connection', 'support'], visibility: 'public', contributor: { name: 'Nat', location: 'Missouri' } },
 ];
 
-// The app uses credentialed cross-origin fetch. Supply the same CORS contract
-// in test responses, rather than relying on browser-specific interception.
+// Explicit credentialed CORS contract for the synthetic public feed.
 const feedPattern='https://backend.allneeds.app/api/strategies/feed**';
-function feedHeaders(url:string){
-  return {'access-control-allow-origin':new URL(url).origin,'access-control-allow-credentials':'true','cache-control':'no-store'};
+function feedHeaders(origin='http://127.0.0.1:4191',requestedHeaders='cache-control, pragma, content-type'){
+  return {'access-control-allow-origin':origin,'access-control-allow-credentials':'true',
+    'access-control-allow-methods':'GET, OPTIONS','access-control-allow-headers':requestedHeaders,
+    'cache-control':'no-store','vary':'Origin'};
+}
+export async function routeReviewedSharedStrategies(page: Page) {
+  const requests:{method:string;fulfilled:boolean}[]=[];
+  await page.unroute(feedPattern);
+  await page.route(feedPattern, async route=>{
+    const request=route.request();
+    const headers=request.headers();
+    const entry={method:request.method(),fulfilled:false};
+    requests.push(entry);
+    const cors=feedHeaders(headers.origin??'http://127.0.0.1:4191',headers['access-control-request-headers']);
+    if(request.method()==='OPTIONS')await route.fulfill({status:204,headers:cors});
+    else await route.fulfill({status:200,contentType:'application/json',headers:cors,body:JSON.stringify({status:'ok',strategies:reviewedSharedStrategies})});
+    entry.fulfilled=true;
+  });
+  return requests;
 }
 
-export async function routeReviewedSharedStrategies(page: Page) {
-  await page.unroute(feedPattern);
-  await page.route(feedPattern, (route) => route.fulfill({
-    status: 200,
-    contentType: 'application/json',
-    headers:feedHeaders('http://127.0.0.1:4191'),
-    body: JSON.stringify({ status: 'ok', strategies: reviewedSharedStrategies }),
-  }));
+/** Paint comparisons use the actual app's public-feed hydration path, not
+ * injected DOM. Transport and refresh are separately exercised in browser. */
+export async function seedReviewedSharedFeed(page:Page){
+  await page.addInitScript(strategies=>{
+    if(location.pathname!=='/feed')return;
+    localStorage.setItem('allneeds:shared-feed:public-recent:v1',JSON.stringify({version:1,fetchedAt:Date.now(),strategies}));
+  },reviewedSharedStrategies);
 }
 
 export const test = base.extend({
   page: async ({ page }, use, info) => {
     const finishAudit = await attachUiAudit(page, info);
-    await page.route(feedPattern, async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-    headers:feedHeaders('http://127.0.0.1:4191'),
-        body: JSON.stringify({ status: 'ok', strategies: [] }),
-      });
+    await page.route(feedPattern, async route=>{
+      const request=route.request(),headers=request.headers();
+      const cors=feedHeaders(headers.origin??'http://127.0.0.1:4191',headers['access-control-request-headers']);
+      if(request.method()==='OPTIONS')await route.fulfill({status:204,headers:cors});
+      else await route.fulfill({status:200,contentType:'application/json',headers:cors,body:JSON.stringify({status:'ok',strategies:[]})});
     });
     try { await use(page); } finally { await finishAudit(); }
   },

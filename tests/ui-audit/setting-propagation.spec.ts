@@ -1,5 +1,5 @@
 import type { Locator,Page } from '@playwright/test';
-import { expect,test,routeReviewedSharedStrategies } from '../e2e/fixtures';
+import { expect,test,routeReviewedSharedStrategies,seedReviewedSharedFeed } from '../e2e/fixtures';
 import { readFileSync } from 'node:fs';
 type ContractTarget={route:string;owner:string;role:string;label?:string;state?:string;controlType?:'searchbox'|'textbox'};
 type Contract={id:string;presets:string[];widths:number[];variants:unknown[];targets:ContractTarget[]};
@@ -222,7 +222,7 @@ for(const width of cardContract.widths)for(const preset of cardContract.presets)
  page.setDefaultTimeout(15000);
  await page.setViewportSize({width,height:844});
  await ready(page,'/needs');
- await routeReviewedSharedStrategies(page);
+ await seedReviewedSharedFeed(page);
  await page.evaluate(()=>{
    const stamp=new Date().toISOString();
    localStorage.setItem('allneeds.v2.inventory',JSON.stringify({schemaVersion:1,savedAt:stamp,data:{items:[{id:'audit-freedom',title:'Synthetic strategy',description:'Take a short break.',need:'Freedom',needSlug:'freedom',needSlugs:['freedom'],tags:['freedom'],personal:true,sourceNeedPage:'freedom',strategySlug:'',createdAt:stamp,visibility:'private'}]}}));
@@ -246,19 +246,9 @@ for(const width of cardContract.widths)for(const preset of cardContract.presets)
        await page.getByRole('tab',{name:/Strategies/}).click();
        scope=page.locator('#inventory-strategy-audit-freedom');
      }else{
-       // The populated route fixture was installed before this navigation.
-       // Prove that the actual refresh finished with a populated response,
-       // not just that a subsequent locator timed out.
-       const refresh=page.getByRole('button',{name:'Refresh shared strategies',exact:true});
-       await expect(refresh).toBeEnabled();
-       const responsePromise=page.waitForResponse(r=>r.url().includes('/api/strategies/feed?')&&r.request().method()==='GET');
-       await refresh.click();
-       const response=await responsePromise;
-       expect(response.ok()).toBe(true);
-       const payload=await response.json();
-       expect(payload.strategies.some((s:{title:string})=>s.title==='Read a character driven novel')).toBe(true);
-       await expect(refresh).toBeEnabled();
-       await expect(page.getByText(/^Shared strategies refreshed at/)).toBeVisible();
+       // Use the real persisted public feed hydration path. The separate
+       // transport test below must still prove refresh through the network.
+       await expect(page.getByText('Read a character driven novel',{exact:true})).toBeVisible();
        scope=page.getByRole('feed',{name:'Shared strategies',exact:true}).locator('[data-strategy-card]').filter({has:page.getByRole('heading',{name:'Read a character driven novel',exact:true})});
      }
      const title=scope.locator('h3[data-ui-owner="'+target.owner+'"][data-ui-role="'+target.role+'"]');
@@ -321,4 +311,25 @@ for(const width of focusContract.widths)for(const preset of focusContract.preset
  }
  await panel.getByRole('button',{name:'Close customizer'}).click();
  }finally{await info.attach('keyboard-focus-propagation',{body:JSON.stringify({preset,width,evidence},null,2),contentType:'application/json'});}
+});
+
+test('shared feed refresh transport delivers the deterministic response',async({page},info)=>{
+ test.setTimeout(90000);
+ page.setDefaultTimeout(15000);
+ const errors:string[]=[];
+ page.on('requestfailed',req=>{if(req.url().includes('/api/strategies/feed?'))errors.push(req.failure()?.errorText??'unknown failure');});
+ const requests=await routeReviewedSharedStrategies(page);
+ try{
+   await ready(page,'/feed');
+   const title=page.getByRole('heading',{name:'Read a character driven novel',exact:true});
+   await expect(title).toBeVisible({timeout:20000});
+   const initial=requests.filter(r=>r.method==='GET'&&r.fulfilled).length;
+   expect(initial).toBeGreaterThan(0);
+   const refresh=page.getByRole('button',{name:'Refresh shared strategies',exact:true});
+   await expect(refresh).toBeEnabled();
+   await refresh.click();
+   await expect.poll(()=>requests.filter(r=>r.method==='GET'&&r.fulfilled).length,{timeout:15000}).toBeGreaterThan(initial);
+   await expect(page.getByText(/^Shared strategies refreshed at/)).toBeVisible();
+   await expect(title).toBeVisible();
+ }finally{await info.attach('feed-transport-diagnostics',{body:JSON.stringify({requests,errors},null,2),contentType:'application/json'});}
 });
