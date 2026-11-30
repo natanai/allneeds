@@ -1,9 +1,20 @@
 import {test,expect} from '../e2e/fixtures';
+import {writeFile} from 'node:fs/promises';
+import type {TestInfo} from '@playwright/test';
 import type {Page} from '@playwright/test';
 import type {OccurrenceInventory} from '../e2e/uiAuditCapture';
 import {captureMatchedPaint,joinOccurrenceCascade} from './matchedPaint';
 import {probePaint} from './paintProvenance';
 import {pageAppearance,pageKeys,pageKeyForPath} from '../../src/features/customizer/pageAppearance';
+
+// Large declaration inventories must remain file-backed: embedding them as
+// reporter bodies causes Chromium's combined HTML report to exceed V8's
+// string limit. Retain every occurrence and declaration as a CI artifact.
+async function attachJson(info:TestInfo,name:string,value:unknown){
+ const path=info.outputPath(name+'.json');
+ await writeFile(path,JSON.stringify(value,null,2),'utf8');
+ await info.attach(name,{path,contentType:'application/json'});
+}
 
 const selector='html,body,body *';
 const widths=[390,1280].filter(width=>!process.env.ALLNEEDS_UI_AUDIT_WIDTH||width===Number(process.env.ALLNEEDS_UI_AUDIT_WIDTH));
@@ -58,7 +69,7 @@ for(const width of widths)for(const key of pageKeys)test('template provenance / 
  await page.screenshot({path:info.outputPath('route.png')});
  const matched=await captureMatchedPaint(page,selector,{maxTargets:inventory.elementCount});
  const join=joinOccurrenceCascade(inventory,matched);
- await info.attach('matched-declarations',{body:JSON.stringify({join,matched},null,2),contentType:'application/json'});
+ await attachJson(info,'matched-declarations',{join,matched});
  if(browserName==='chromium'){
   expect(join.status).toBe('joined');
   expect(join.missing).toEqual([]);
@@ -67,7 +78,7 @@ for(const width of widths)for(const key of pageKeys)test('template provenance / 
   expect(join.omittedTargets).toBe(0);
  }else expect(matched.status).toBe('unsupported');
  const portable=await probePaint(page,selector,{declarations:true});
- await info.attach('portable-local-paint',{body:JSON.stringify(portable,null,2),contentType:'application/json'});
+ await attachJson(info,'portable-local-paint',portable);
  // Count alone can conceal duplicate/missing occurrences. Compare the
  // complete structural identities, including non-rendered elements.
  const identity=inventory.occurrences.map(r=>({targetOrdinal:r.ordinal,domPath:r.domPath,tag:r.tag,owner:r.owner,role:r.uiRole,source:r.source,callsite:r.callsite}));
