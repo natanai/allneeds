@@ -350,6 +350,7 @@ for(const preset of selected)for(const viewport of manifest.viewports)for(const 
      const observation=frame.getByRole('textbox',{name:'What happened?',exact:true});
      const written='Synthetic material audit observation.';
      await observation.fill(written);
+     await expect(observation).toHaveValue(written);
      const launcher=viewport.width<=640?frame.getByRole('button',{name:'Customize this page',exact:true}):nav.getByRole('button',{name:'Customizer',exact:true});
      const swap=async(value:string,n:number)=>{
        await launcher.click();
@@ -371,6 +372,7 @@ for(const preset of selected)for(const viewport of manifest.viewports)for(const 
        // frame and its real interactive control must survive both changes.
        await swap(material==='device'?'paper':'device',n);
        await expect(stages[n-1]!).toBeVisible();
+       if(n===1)await expect(observation).toHaveValue(written);
        await swap(material,n);
        await capture('checkin-material.'+material+'.stage-'+n,stages[n-1]!);
      };

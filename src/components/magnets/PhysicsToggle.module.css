@@ -75,3 +75,5 @@
 /* Labelled switches use the same track, thumb and focus state. */
 .labelled { display:grid; grid-template-columns:minmax(0,1fr) auto; justify-content:stretch; gap:var(--space-1); min-width:0; min-height:var(--control-min); }
 .labelled > span:first-child { min-width:0; overflow-wrap:anywhere; }
+
+@media (prefers-reduced-motion: reduce) { .track, .thumb { transition:none; } }

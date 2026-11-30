@@ -684,7 +684,7 @@ export function AlexithymiaSupportPage() {
                   rows={7}
                   value={draft.observation}
                   placeholder={'For example: “When we stopped talking after…”'}
-                  onChange={(event) => updateDraft((current) => ({ ...current, observation: event.target.value }))}
+                  onChange={(event) => { const observation=event.currentTarget.value; updateDraft((current) => ({ ...current, observation })); }}
                 />
               </label>
               {draft.observation.trim() ? <Action type="button" className={styles.textButton} onMouseDown={keepTextareaFocus} onClick={() => clearWithUndo(
@@ -969,7 +969,7 @@ export function AlexithymiaSupportPage() {
                 <Action type="button" className={styles.buildButton} onClick={() => buildSentence()}>{draft.statement.trim() ? 'Update draft' : 'Build sentence'}</Action>
                 <label>
                   <span className="visually-hidden">Your statement</span>
-                  <WritingField rows={6} value={draft.statement} placeholder="Your words will appear here." onChange={(event) => updateDraft((current) => ({ ...current, statement: event.target.value, statementEdited: true, statementBasis: supportStatementBasis(current) }))} />
+                  <WritingField rows={6} value={draft.statement} placeholder="Your words will appear here." onChange={(event) => { const statement=event.currentTarget.value; updateDraft((current) => ({ ...current, statement, statementEdited: true, statementBasis: supportStatementBasis(current) })); }} />
                 </label>
                 <div className={styles.composerActions}>
                   <Action type="button" onClick={async () => {

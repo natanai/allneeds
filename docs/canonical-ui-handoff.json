@@ -92,10 +92,10 @@
     "url": "https://github.com/natanai/allneeds/actions/runs/46330814064",
     "sourceInventory": {
       "files": 189,
-      "sourceSites": 2217,
-      "cssRules": 2057,
-      "open": 590,
-      "localPaintRules": 498,
+      "sourceSites": 2220,
+      "cssRules": 2056,
+      "open": 576,
+      "localPaintRules": 484,
       "presentationAttributes": 46,
       "imperativePaint": 32,
       "inlineStyles": 9,
@@ -107,9 +107,9 @@
       "approvedExceptions": 0,
       "staleExceptions": 0,
       "missingOwners": 0,
-      "comparisonNote": "Source job 141583920748 passed 435 unit tests/build; 132 fewer candidates than expanded baseline. New scenario/classifier and feed split revisions still pending.",
-      "commit": "c459856249e4212e46d8a99c374edef932f38abb",
-      "runId": 46338377896
+      "comparisonNote": "Source job 141594716328 passed 435 units/build; 146 fewer candidates than baseline 722.",
+      "commit": "8fdba0a613c1a7c419fe215b93fe911baccebe96",
+      "runId": 46341725667
     },
     "checks": {
       "unit": {
@@ -241,18 +241,18 @@
         "limitation": "Default, all 16 template contextual material/housing choices; other presets/active states pending."
       },
       "expandedSettingPropagation": {
-        "status": "verified_partial",
-        "commit": "956ee16d087d82e647e5859791170d229346dc47",
-        "runId": 46337519652,
+        "status": "verified_pilot",
+        "commit": "fae87e10106eb6950262e24b999ae8de51384e59",
+        "runId": 46340177253,
         "chromium": {
-          "passed": 18,
-          "total": 18
+          "passed": 19,
+          "total": 19
         },
         "webkit": {
-          "passed": 14,
-          "total": 18
+          "passed": 19,
+          "total": 19
         },
-        "reason": "Four WebKit failures now isolated to waiting for refresh response; explicit CORS headers alone insufficient. Split actual persisted-feed paint from transport proof, added preflight and route diagnostics; audit config blocks service workers only (offline suite unchanged). Fresh CI pending."
+        "limitation": "Both engines passed existing setting and separate deterministic feed transport test. New caption tests pending."
       },
       "boardSettingMapping": {
         "status": "verified_pilot",
@@ -272,18 +272,13 @@
       },
       "stateMatrixExpanded": {
         "status": "verified_partial",
-        "commit": "95c89216f2d2819873b21043f82c596812343a76",
-        "runId": 46338124963,
-        "scenarioIds": 116,
-        "chromium": {
-          "passed": 266,
-          "total": 266
-        },
-        "webkit": {
-          "passed": 252,
-          "total": 266
-        },
-        "reason": "All 7 Chromium jobs passed. Each of 7 WebKit jobs failed both populated-feed widths; remaining 36/38 workflows per preset passed (spot-checked Pixel Art and Default logs; other jobs require exact count verification). Latest feed state uses actual cache hydration; independent transport test remains."
+        "commit": "e8a1e68122d0e7d77a60ecd0a28a2bc30e8f275f",
+        "runId": 46339872935,
+        "presetEngineJobsPassed": 13,
+        "presetEngineJobsTotal": 14,
+        "workflowTestsPassed": 531,
+        "workflowTestsTotal": 532,
+        "reason": "13/14 jobs passed; Classic WebKit 37/38, desktop paper material switch observation empty. Snapshot event value synchronously in both Check-in writing changes; assert value before/after first material switch. Root cause not yet proved; rerun required."
       },
       "browserNewReadouts": {
         "status": "failed_locator_ambiguity",
@@ -415,7 +410,7 @@
       "evidence": [
         "latestVerified.sourceInventory"
       ],
-      "gap": "590 open / 498 local paint verified at c459856, 132 fewer than 722 expanded baseline. Native/router/factory producer trace verified, exact dynamic/internal ownership open."
+      "gap": "576 source candidates (484 local paint) verified at 8fdba0a. New shared window and field captions included. Full ownership/cascade still open."
     },
     {
       "id": "P02",
@@ -437,7 +432,7 @@
         "Perturb one real setting through actual UI and verify rendered change and persistence in every relevant role across routes and overlays.",
         "Reconstruct every preset from editable settings and verify equivalent output; test equal-pigment and high/low-contrast configurations."
       ],
-      "gap": "69/123 settings mapped (54 unmapped). New window caption pigment/mode and field-caption lettering pilots exercise shared renderer, computed paint, restoration and cross-route consistency. Previous 67-setting inventory validated. New CI pending."
+      "gap": "69/123 mapped (54 unmapped); previous 19/19 per engine passed at fae87e1 including transport. Corrected artwork layer tests, switch transition sampling, added reduced-motion support. New caption and material tests pending."
     },
     {
       "id": "P04",
@@ -448,7 +443,7 @@
         "Capture all routes, detail templates/records and missing paths; menus, dialogs, all five Check-in stages and sheets, resumed drafts, Journal editing/reading/history, inventory and strategy management, observation and wheel interactions, selected/disabled/hover/focus/empty/error/loading states.",
         "Report uncovered reachable states, never equate a mounted route with all state coverage."
       ],
-      "gap": "81 scenarios verified at 5749ac8; 123 now implemented including Advanced editor, point ratings, sharing marks and menus. Chromium/WebKit matrix at 95c8921 running, new 7 cases require rerun. Broader families remain."
+      "gap": "123 scenario IDs, 531/532 workflows across both engines at e8a1e68. Only Classic desktop WebKit paper Check-in retained-observation failure. Captured text input synchronously before functional state updates; added intermediate assertions and requested rerun."
     },
     {
       "id": "P05",
@@ -1035,6 +1030,13 @@
       "baseCommit": "8fdba0a613c1a7c419fe215b93fe911baccebe96",
       "summary": "Added actual Customizer tests for WindowCaption pigment (two custom colors + none restoration), menu/panel header mode and FieldCaption typeface/case. Tests cover Menu, Customizer, Observation help and real printed labels in Observation/strategy form, both engines/widths. 69/123 settings mapped, 54 unmapped. New tests require CI.",
       "nextTask": "T02"
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "verification_and_repair",
+      "baseCommit": "557ba27e70a13f72ec807a36cb4286c4c982b2bd",
+      "summary": "Verified latest source 576/484 at 8fdba0a; 435 unit/build. Both engines 19/19 setting/transport at fae87e1. State 13/14 jobs green at e8a1e68, 531/532 workflows; Classic desktop WebKit paper swap lost observation. Captured textarea value synchronously before functional updater, both observation and statement; added immediate and intermediate material assertions to isolate any remaining loss. Switch audit now awaits stable actual paint; reduced-motion disables shared track/thumb transitions. New material and state runs requested.",
+      "nextTask": "T03"
     }
   ],
   "stateManifest": "docs/canonical-ui-state-matrix.json"
