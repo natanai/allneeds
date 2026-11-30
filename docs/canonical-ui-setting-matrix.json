@@ -3537,6 +3537,946 @@
         "All other presets and material roles",
         "Palette interactions, actual contrast at each consuming role and color picker drag"
       ]
+    },
+    {
+      "id": "shortcut-setting-doorobservation",
+      "settings": [
+        "appearance:doorobservation"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/shortcut-settings.spec.ts",
+      "testTitlePrefix": "shortcut color propagation",
+      "presets": [
+        "Default"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        "#142C44",
+        "#FBEBCD"
+      ],
+      "derivedChannels": [
+        "--shortcut-observations"
+      ],
+      "targets": [
+        {
+          "route": "/",
+          "state": "home",
+          "owner": "DeviceFace",
+          "role": "deviceFace",
+          "selector": "[data-ui-owner=\"DeviceFace\"][data-device-tone=\"observations\"]",
+          "property": "background-color",
+          "token": "--shortcut-observations",
+          "count": 1
+        },
+        {
+          "route": "/",
+          "state": "preview",
+          "owner": "DeviceFace",
+          "role": "deviceFace",
+          "selector": "[data-ui-owner=\"DeviceFace\"][data-device-tone=\"observations\"]",
+          "property": "background-color",
+          "token": "--shortcut-observations",
+          "count": 1
+        },
+        {
+          "route": "/alexithymia-support",
+          "state": "checkin",
+          "owner": "DeviceFace",
+          "role": "deviceFace",
+          "selector": "[data-ui-owner=\"DeviceFace\"][data-device-tone=\"observations\"]",
+          "property": "background-color",
+          "token": "--shortcut-observations",
+          "count": 1
+        }
+      ],
+      "properties": [
+        "background-color"
+      ],
+      "editor": {
+        "key": "doorobservation",
+        "group": "Doorways",
+        "subgroup": "Housing",
+        "label": "Observations housing",
+        "kind": "color"
+      },
+      "directPigment": true,
+      "nonEffects": [
+        {
+          "context": "Other home housing tones",
+          "property": "background-color",
+          "expected": "Housing fill outside the edited housing setting remains constant",
+          "reason": "Independent pigments must not leak across physical objects."
+        }
+      ],
+      "pendingContexts": [
+        "Preserved composition (intentionally different material geometry and relationships)",
+        "Other presets, alternate silhouettes, disabled artwork/backing/key and motion states",
+        "Every contextual PageFrame or shared material consuming these channels; complete contrast and visual review"
+      ]
+    },
+    {
+      "id": "shortcut-setting-doorfeeling",
+      "settings": [
+        "appearance:doorfeeling"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/shortcut-settings.spec.ts",
+      "testTitlePrefix": "shortcut color propagation",
+      "presets": [
+        "Default"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        "#142C44",
+        "#FBEBCD"
+      ],
+      "derivedChannels": [
+        "--shortcut-feelings"
+      ],
+      "targets": [
+        {
+          "route": "/",
+          "state": "home",
+          "owner": "DeviceFace",
+          "role": "deviceFace",
+          "selector": "[data-ui-owner=\"DeviceFace\"][data-device-tone=\"feelings\"]",
+          "property": "background-color",
+          "token": "--shortcut-feelings",
+          "count": 1
+        },
+        {
+          "route": "/",
+          "state": "preview",
+          "owner": "DeviceFace",
+          "role": "deviceFace",
+          "selector": "[data-ui-owner=\"DeviceFace\"][data-device-tone=\"feelings\"]",
+          "property": "background-color",
+          "token": "--shortcut-feelings",
+          "count": 1
+        },
+        {
+          "route": "/alexithymia-support",
+          "state": "checkin",
+          "owner": "DeviceFace",
+          "role": "deviceFace",
+          "selector": "[data-ui-owner=\"DeviceFace\"][data-device-tone=\"feelings\"]",
+          "property": "background-color",
+          "token": "--shortcut-feelings",
+          "count": 1
+        }
+      ],
+      "properties": [
+        "background-color"
+      ],
+      "editor": {
+        "key": "doorfeeling",
+        "group": "Doorways",
+        "subgroup": "Housing",
+        "label": "Feelings housing",
+        "kind": "color"
+      },
+      "directPigment": true,
+      "nonEffects": [
+        {
+          "context": "Other home housing tones",
+          "property": "background-color",
+          "expected": "Housing fill outside the edited housing setting remains constant",
+          "reason": "Independent pigments must not leak across physical objects."
+        }
+      ],
+      "pendingContexts": [
+        "Preserved composition (intentionally different material geometry and relationships)",
+        "Other presets, alternate silhouettes, disabled artwork/backing/key and motion states",
+        "Every contextual PageFrame or shared material consuming these channels; complete contrast and visual review"
+      ]
+    },
+    {
+      "id": "shortcut-setting-doorneed",
+      "settings": [
+        "appearance:doorneed"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/shortcut-settings.spec.ts",
+      "testTitlePrefix": "shortcut color propagation",
+      "presets": [
+        "Default"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        "#142C44",
+        "#FBEBCD"
+      ],
+      "derivedChannels": [
+        "--shortcut-needs"
+      ],
+      "targets": [
+        {
+          "route": "/",
+          "state": "home",
+          "owner": "DeviceFace",
+          "role": "deviceFace",
+          "selector": "[data-ui-owner=\"DeviceFace\"][data-device-tone=\"needs\"]",
+          "property": "background-color",
+          "token": "--shortcut-needs",
+          "count": 1
+        },
+        {
+          "route": "/",
+          "state": "preview",
+          "owner": "DeviceFace",
+          "role": "deviceFace",
+          "selector": "[data-ui-owner=\"DeviceFace\"][data-device-tone=\"needs\"]",
+          "property": "background-color",
+          "token": "--shortcut-needs",
+          "count": 1
+        }
+      ],
+      "properties": [
+        "background-color"
+      ],
+      "editor": {
+        "key": "doorneed",
+        "group": "Doorways",
+        "subgroup": "Housing",
+        "label": "Needs housing",
+        "kind": "color"
+      },
+      "directPigment": true,
+      "nonEffects": [
+        {
+          "context": "Other home housing tones",
+          "property": "background-color",
+          "expected": "Housing fill outside the edited housing setting remains constant",
+          "reason": "Independent pigments must not leak across physical objects."
+        }
+      ],
+      "pendingContexts": [
+        "Preserved composition (intentionally different material geometry and relationships)",
+        "Other presets, alternate silhouettes, disabled artwork/backing/key and motion states",
+        "Every contextual PageFrame or shared material consuming these channels; complete contrast and visual review"
+      ]
+    },
+    {
+      "id": "shortcut-setting-doorinsert",
+      "settings": [
+        "appearance:doorinsert"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/shortcut-settings.spec.ts",
+      "testTitlePrefix": "shortcut color propagation",
+      "presets": [
+        "Default"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        "#142C44",
+        "#FBEBCD"
+      ],
+      "derivedChannels": [
+        "--shortcut-insert"
+      ],
+      "targets": [
+        {
+          "route": "/",
+          "state": "home",
+          "owner": "DeviceFace",
+          "role": "inset",
+          "selector": "[data-ui-owner=\"DeviceFace\"][data-device-tone=\"observations\"] [data-shortcut-art]",
+          "property": "background-color",
+          "token": "--shortcut-insert",
+          "count": 1
+        },
+        {
+          "route": "/",
+          "state": "home",
+          "owner": "DeviceFace",
+          "role": "inset",
+          "selector": "[data-ui-owner=\"DeviceFace\"][data-device-tone=\"feelings\"] [data-shortcut-art]",
+          "property": "background-color",
+          "token": "--shortcut-insert",
+          "count": 1
+        },
+        {
+          "route": "/",
+          "state": "home",
+          "owner": "DeviceFace",
+          "role": "inset",
+          "selector": "[data-ui-owner=\"DeviceFace\"][data-device-tone=\"needs\"] [data-shortcut-art]",
+          "property": "background-color",
+          "token": "--shortcut-insert",
+          "count": 1
+        },
+        {
+          "route": "/",
+          "state": "preview",
+          "owner": "DeviceFace",
+          "role": "inset",
+          "selector": "[data-ui-owner=\"DeviceFace\"][data-device-tone=\"observations\"] [data-shortcut-art]",
+          "property": "background-color",
+          "token": "--shortcut-insert",
+          "count": 1
+        },
+        {
+          "route": "/",
+          "state": "preview",
+          "owner": "DeviceFace",
+          "role": "inset",
+          "selector": "[data-ui-owner=\"DeviceFace\"][data-device-tone=\"feelings\"] [data-shortcut-art]",
+          "property": "background-color",
+          "token": "--shortcut-insert",
+          "count": 1
+        },
+        {
+          "route": "/",
+          "state": "preview",
+          "owner": "DeviceFace",
+          "role": "inset",
+          "selector": "[data-ui-owner=\"DeviceFace\"][data-device-tone=\"needs\"] [data-shortcut-art]",
+          "property": "background-color",
+          "token": "--shortcut-insert",
+          "count": 1
+        },
+        {
+          "route": "/alexithymia-support",
+          "state": "checkin",
+          "owner": "DeviceFace",
+          "role": "inset",
+          "selector": "[data-ui-owner=\"DeviceFace\"][data-device-tone=\"observations\"] [data-shortcut-art]",
+          "property": "background-color",
+          "token": "--shortcut-insert",
+          "count": 1
+        },
+        {
+          "route": "/alexithymia-support",
+          "state": "checkin",
+          "owner": "DeviceFace",
+          "role": "inset",
+          "selector": "[data-ui-owner=\"DeviceFace\"][data-device-tone=\"feelings\"] [data-shortcut-art]",
+          "property": "background-color",
+          "token": "--shortcut-insert",
+          "count": 1
+        }
+      ],
+      "properties": [
+        "background-color"
+      ],
+      "editor": {
+        "key": "doorinsert",
+        "group": "Materials",
+        "subgroup": null,
+        "label": "Display and field color",
+        "kind": "color"
+      },
+      "directPigment": true,
+      "nonEffects": [
+        {
+          "context": "Other home housing tones",
+          "property": "background-color",
+          "expected": "Housing fill outside the edited housing setting remains constant",
+          "reason": "Independent pigments must not leak across physical objects."
+        }
+      ],
+      "pendingContexts": [
+        "Preserved composition (intentionally different material geometry and relationships)",
+        "Other presets, alternate silhouettes, disabled artwork/backing/key and motion states",
+        "Every contextual PageFrame or shared material consuming these channels; complete contrast and visual review"
+      ]
+    },
+    {
+      "id": "shortcut-setting-doorbutton",
+      "settings": [
+        "appearance:doorbutton"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/shortcut-settings.spec.ts",
+      "testTitlePrefix": "shortcut color propagation",
+      "presets": [
+        "Default"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        "#142C44",
+        "#FBEBCD"
+      ],
+      "derivedChannels": [
+        "--shortcut-key"
+      ],
+      "targets": [
+        {
+          "route": "/",
+          "state": "home",
+          "owner": "DeviceFace",
+          "role": "key",
+          "selector": "[data-ui-owner=\"DeviceFace\"][data-device-tone=\"observations\"] [data-shortcut-key]",
+          "property": "background-color",
+          "token": "--shortcut-key",
+          "count": 1
+        },
+        {
+          "route": "/",
+          "state": "home",
+          "owner": "DeviceFace",
+          "role": "key",
+          "selector": "[data-ui-owner=\"DeviceFace\"][data-device-tone=\"feelings\"] [data-shortcut-key]",
+          "property": "background-color",
+          "token": "--shortcut-key",
+          "count": 1
+        },
+        {
+          "route": "/",
+          "state": "home",
+          "owner": "DeviceFace",
+          "role": "key",
+          "selector": "[data-ui-owner=\"DeviceFace\"][data-device-tone=\"needs\"] [data-shortcut-key]",
+          "property": "background-color",
+          "token": "--shortcut-key",
+          "count": 1
+        },
+        {
+          "route": "/",
+          "state": "preview",
+          "owner": "DeviceFace",
+          "role": "key",
+          "selector": "[data-ui-owner=\"DeviceFace\"][data-device-tone=\"observations\"] [data-shortcut-key]",
+          "property": "background-color",
+          "token": "--shortcut-key",
+          "count": 1
+        },
+        {
+          "route": "/",
+          "state": "preview",
+          "owner": "DeviceFace",
+          "role": "key",
+          "selector": "[data-ui-owner=\"DeviceFace\"][data-device-tone=\"feelings\"] [data-shortcut-key]",
+          "property": "background-color",
+          "token": "--shortcut-key",
+          "count": 1
+        },
+        {
+          "route": "/",
+          "state": "preview",
+          "owner": "DeviceFace",
+          "role": "key",
+          "selector": "[data-ui-owner=\"DeviceFace\"][data-device-tone=\"needs\"] [data-shortcut-key]",
+          "property": "background-color",
+          "token": "--shortcut-key",
+          "count": 1
+        },
+        {
+          "route": "/alexithymia-support",
+          "state": "checkin",
+          "owner": "DeviceFace",
+          "role": "key",
+          "selector": "[data-ui-owner=\"DeviceFace\"][data-device-tone=\"observations\"] [data-shortcut-key]",
+          "property": "background-color",
+          "token": "--shortcut-key",
+          "count": 1
+        },
+        {
+          "route": "/alexithymia-support",
+          "state": "checkin",
+          "owner": "DeviceFace",
+          "role": "key",
+          "selector": "[data-ui-owner=\"DeviceFace\"][data-device-tone=\"feelings\"] [data-shortcut-key]",
+          "property": "background-color",
+          "token": "--shortcut-key",
+          "count": 1
+        }
+      ],
+      "properties": [
+        "background-color"
+      ],
+      "editor": {
+        "key": "doorbutton",
+        "group": "Materials",
+        "subgroup": null,
+        "label": "Physical key color",
+        "kind": "color"
+      },
+      "directPigment": true,
+      "nonEffects": [
+        {
+          "context": "Other home housing tones",
+          "property": "background-color",
+          "expected": "Housing fill outside the edited housing setting remains constant",
+          "reason": "Independent pigments must not leak across physical objects."
+        }
+      ],
+      "pendingContexts": [
+        "Preserved composition (intentionally different material geometry and relationships)",
+        "Other presets, alternate silhouettes, disabled artwork/backing/key and motion states",
+        "Every contextual PageFrame or shared material consuming these channels; complete contrast and visual review"
+      ]
+    },
+    {
+      "id": "shortcut-setting-doorbuttonink",
+      "settings": [
+        "appearance:doorbuttonink"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/shortcut-settings.spec.ts",
+      "testTitlePrefix": "shortcut color propagation",
+      "presets": [
+        "Default"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        "#142C44",
+        "#5A204C"
+      ],
+      "derivedChannels": [
+        "--shortcut-key-foreground"
+      ],
+      "targets": [
+        {
+          "route": "/",
+          "state": "home",
+          "owner": "DeviceFace",
+          "role": "keyInk",
+          "selector": "[data-ui-owner=\"DeviceFace\"][data-device-tone=\"observations\"] [data-shortcut-key]",
+          "property": "color",
+          "token": "--shortcut-key-foreground",
+          "count": 1
+        },
+        {
+          "route": "/",
+          "state": "home",
+          "owner": "DeviceFace",
+          "role": "keyInk",
+          "selector": "[data-ui-owner=\"DeviceFace\"][data-device-tone=\"feelings\"] [data-shortcut-key]",
+          "property": "color",
+          "token": "--shortcut-key-foreground",
+          "count": 1
+        },
+        {
+          "route": "/",
+          "state": "home",
+          "owner": "DeviceFace",
+          "role": "keyInk",
+          "selector": "[data-ui-owner=\"DeviceFace\"][data-device-tone=\"needs\"] [data-shortcut-key]",
+          "property": "color",
+          "token": "--shortcut-key-foreground",
+          "count": 1
+        },
+        {
+          "route": "/",
+          "state": "preview",
+          "owner": "DeviceFace",
+          "role": "keyInk",
+          "selector": "[data-ui-owner=\"DeviceFace\"][data-device-tone=\"observations\"] [data-shortcut-key]",
+          "property": "color",
+          "token": "--shortcut-key-foreground",
+          "count": 1
+        },
+        {
+          "route": "/",
+          "state": "preview",
+          "owner": "DeviceFace",
+          "role": "keyInk",
+          "selector": "[data-ui-owner=\"DeviceFace\"][data-device-tone=\"feelings\"] [data-shortcut-key]",
+          "property": "color",
+          "token": "--shortcut-key-foreground",
+          "count": 1
+        },
+        {
+          "route": "/",
+          "state": "preview",
+          "owner": "DeviceFace",
+          "role": "keyInk",
+          "selector": "[data-ui-owner=\"DeviceFace\"][data-device-tone=\"needs\"] [data-shortcut-key]",
+          "property": "color",
+          "token": "--shortcut-key-foreground",
+          "count": 1
+        },
+        {
+          "route": "/alexithymia-support",
+          "state": "checkin",
+          "owner": "DeviceFace",
+          "role": "keyInk",
+          "selector": "[data-ui-owner=\"DeviceFace\"][data-device-tone=\"observations\"] [data-shortcut-key]",
+          "property": "color",
+          "token": "--shortcut-key-foreground",
+          "count": 1
+        },
+        {
+          "route": "/alexithymia-support",
+          "state": "checkin",
+          "owner": "DeviceFace",
+          "role": "keyInk",
+          "selector": "[data-ui-owner=\"DeviceFace\"][data-device-tone=\"feelings\"] [data-shortcut-key]",
+          "property": "color",
+          "token": "--shortcut-key-foreground",
+          "count": 1
+        }
+      ],
+      "properties": [
+        "color"
+      ],
+      "editor": {
+        "key": "doorbuttonink",
+        "group": "Materials",
+        "subgroup": null,
+        "label": "Physical key ink",
+        "kind": "color"
+      },
+      "directPigment": false,
+      "nonEffects": [
+        {
+          "context": "Other home housing tones",
+          "property": "background-color",
+          "expected": "Housing fill outside the edited housing setting remains constant",
+          "reason": "Independent pigments must not leak across physical objects."
+        }
+      ],
+      "pendingContexts": [
+        "Preserved composition (intentionally different material geometry and relationships)",
+        "Other presets, alternate silhouettes, disabled artwork/backing/key and motion states",
+        "Every contextual PageFrame or shared material consuming these channels; complete contrast and visual review"
+      ]
+    },
+    {
+      "id": "shortcut-setting-doormark",
+      "settings": [
+        "appearance:doormark"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/shortcut-settings.spec.ts",
+      "testTitlePrefix": "shortcut color propagation",
+      "presets": [
+        "Default"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        "#142C44",
+        "#5A204C"
+      ],
+      "derivedChannels": [
+        "--shortcut-observations-foreground",
+        "--shortcut-feelings-foreground",
+        "--shortcut-needs-foreground"
+      ],
+      "targets": [
+        {
+          "route": "/",
+          "state": "home",
+          "owner": "DeviceFace",
+          "role": "artInk",
+          "selector": "[data-ui-owner=\"DeviceFace\"][data-device-tone=\"observations\"] [data-shortcut-ink=\"mask\"]",
+          "property": "background-color",
+          "token": "--shortcut-observations-foreground",
+          "count": 1
+        },
+        {
+          "route": "/",
+          "state": "home",
+          "owner": "DeviceFace",
+          "role": "artInk",
+          "selector": "[data-ui-owner=\"DeviceFace\"][data-device-tone=\"feelings\"] [data-shortcut-ink=\"mask\"]",
+          "property": "background-color",
+          "token": "--shortcut-feelings-foreground",
+          "count": 1
+        },
+        {
+          "route": "/",
+          "state": "home",
+          "owner": "DeviceFace",
+          "role": "artInk",
+          "selector": "[data-ui-owner=\"DeviceFace\"][data-device-tone=\"needs\"] [data-shortcut-ink=\"mask\"]",
+          "property": "background-color",
+          "token": "--shortcut-needs-foreground",
+          "count": 1
+        },
+        {
+          "route": "/",
+          "state": "preview",
+          "owner": "DeviceFace",
+          "role": "artInk",
+          "selector": "[data-ui-owner=\"DeviceFace\"][data-device-tone=\"observations\"] [data-shortcut-ink=\"mask\"]",
+          "property": "background-color",
+          "token": "--shortcut-observations-foreground",
+          "count": 1
+        },
+        {
+          "route": "/",
+          "state": "preview",
+          "owner": "DeviceFace",
+          "role": "artInk",
+          "selector": "[data-ui-owner=\"DeviceFace\"][data-device-tone=\"feelings\"] [data-shortcut-ink=\"mask\"]",
+          "property": "background-color",
+          "token": "--shortcut-feelings-foreground",
+          "count": 1
+        },
+        {
+          "route": "/",
+          "state": "preview",
+          "owner": "DeviceFace",
+          "role": "artInk",
+          "selector": "[data-ui-owner=\"DeviceFace\"][data-device-tone=\"needs\"] [data-shortcut-ink=\"mask\"]",
+          "property": "background-color",
+          "token": "--shortcut-needs-foreground",
+          "count": 1
+        },
+        {
+          "route": "/alexithymia-support",
+          "state": "checkin",
+          "owner": "DeviceFace",
+          "role": "artInk",
+          "selector": "[data-ui-owner=\"DeviceFace\"][data-device-tone=\"observations\"] [data-shortcut-ink=\"symbol\"]",
+          "property": "color",
+          "token": "--shortcut-observations-foreground",
+          "count": 1
+        },
+        {
+          "route": "/alexithymia-support",
+          "state": "checkin",
+          "owner": "DeviceFace",
+          "role": "artInk",
+          "selector": "[data-ui-owner=\"DeviceFace\"][data-device-tone=\"feelings\"] [data-shortcut-ink=\"symbol\"]",
+          "property": "color",
+          "token": "--shortcut-feelings-foreground",
+          "count": 1
+        }
+      ],
+      "properties": [
+        "background-color",
+        "color"
+      ],
+      "editor": {
+        "key": "doormark",
+        "group": "Doorways",
+        "subgroup": "Artwork",
+        "label": "Illustration ink",
+        "kind": "color"
+      },
+      "directPigment": false,
+      "nonEffects": [
+        {
+          "context": "Other home housing tones",
+          "property": "background-color",
+          "expected": "Housing fill outside the edited housing setting remains constant",
+          "reason": "Independent pigments must not leak across physical objects."
+        }
+      ],
+      "pendingContexts": [
+        "Preserved composition (intentionally different material geometry and relationships)",
+        "Other presets, alternate silhouettes, disabled artwork/backing/key and motion states",
+        "Every contextual PageFrame or shared material consuming these channels; complete contrast and visual review"
+      ]
+    },
+    {
+      "id": "shortcut-setting-doorlabel",
+      "settings": [
+        "appearance:doorlabel"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/shortcut-settings.spec.ts",
+      "testTitlePrefix": "shortcut color propagation",
+      "presets": [
+        "Default"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        "#142C44",
+        "#FBEBCD"
+      ],
+      "derivedChannels": [
+        "--shortcut-caption"
+      ],
+      "targets": [
+        {
+          "route": "/",
+          "state": "home",
+          "owner": "DeviceCaption",
+          "role": "deviceCaption",
+          "selector": "[data-ui-owner=\"DeviceCaption\"]",
+          "property": "background-color",
+          "token": "--shortcut-caption",
+          "count": 3
+        },
+        {
+          "route": "/",
+          "state": "preview",
+          "owner": "DeviceCaption",
+          "role": "deviceCaption",
+          "selector": "[data-ui-owner=\"DeviceCaption\"]",
+          "property": "background-color",
+          "token": "--shortcut-caption",
+          "count": 3
+        },
+        {
+          "route": "/alexithymia-support",
+          "state": "checkin",
+          "owner": "DeviceCaption",
+          "role": "deviceCaption",
+          "selector": "[data-ui-owner=\"DeviceCaption\"]",
+          "property": "background-color",
+          "token": "--shortcut-caption",
+          "count": 2
+        }
+      ],
+      "properties": [
+        "background-color"
+      ],
+      "editor": {
+        "key": "doorlabel",
+        "group": "Doorways",
+        "subgroup": "Caption",
+        "label": "Caption backing color",
+        "kind": "color"
+      },
+      "directPigment": true,
+      "nonEffects": [
+        {
+          "context": "Other home housing tones",
+          "property": "background-color",
+          "expected": "Housing fill outside the edited housing setting remains constant",
+          "reason": "Independent pigments must not leak across physical objects."
+        }
+      ],
+      "pendingContexts": [
+        "Preserved composition (intentionally different material geometry and relationships)",
+        "Other presets, alternate silhouettes, disabled artwork/backing/key and motion states",
+        "Every contextual PageFrame or shared material consuming these channels; complete contrast and visual review"
+      ]
+    },
+    {
+      "id": "shortcut-setting-doorlabelink",
+      "settings": [
+        "appearance:doorlabelink"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/shortcut-settings.spec.ts",
+      "testTitlePrefix": "shortcut color propagation",
+      "presets": [
+        "Default"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        "#142C44",
+        "#5A204C"
+      ],
+      "derivedChannels": [
+        "--shortcut-caption-foreground"
+      ],
+      "targets": [
+        {
+          "route": "/",
+          "state": "home",
+          "owner": "DeviceCaption",
+          "role": "deviceCaption",
+          "selector": "[data-ui-owner=\"DeviceCaption\"]",
+          "property": "color",
+          "token": "--shortcut-caption-foreground",
+          "count": 3
+        },
+        {
+          "route": "/",
+          "state": "preview",
+          "owner": "DeviceCaption",
+          "role": "deviceCaption",
+          "selector": "[data-ui-owner=\"DeviceCaption\"]",
+          "property": "color",
+          "token": "--shortcut-caption-foreground",
+          "count": 3
+        },
+        {
+          "route": "/alexithymia-support",
+          "state": "checkin",
+          "owner": "DeviceCaption",
+          "role": "deviceCaption",
+          "selector": "[data-ui-owner=\"DeviceCaption\"]",
+          "property": "color",
+          "token": "--shortcut-caption-foreground",
+          "count": 2
+        }
+      ],
+      "properties": [
+        "color"
+      ],
+      "editor": {
+        "key": "doorlabelink",
+        "group": "Doorways",
+        "subgroup": "Caption",
+        "label": "Caption ink",
+        "kind": "color"
+      },
+      "directPigment": false,
+      "nonEffects": [
+        {
+          "context": "Other home housing tones",
+          "property": "background-color",
+          "expected": "Housing fill outside the edited housing setting remains constant",
+          "reason": "Independent pigments must not leak across physical objects."
+        }
+      ],
+      "pendingContexts": [
+        "Preserved composition (intentionally different material geometry and relationships)",
+        "Other presets, alternate silhouettes, disabled artwork/backing/key and motion states",
+        "Every contextual PageFrame or shared material consuming these channels; complete contrast and visual review"
+      ]
     }
   ]
 }
