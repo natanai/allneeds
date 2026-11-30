@@ -1,4 +1,4 @@
-import { Field, WritingField, Surface } from '../../ui';
+import { Field, WritingField, Surface, FieldCaption } from '../../ui';
 import type { FormEventHandler } from 'react';
 
 import { NeedCatalogPicker } from '../../components/forms/NeedCatalogPicker';
@@ -33,26 +33,26 @@ export function StrategyForm({
   return (
     <Surface as="form" id={id} className={styles.form} material="cardstock" onSubmit={onSubmit}>
       <label className={styles.formField}>
-        <span>Strategy name</span>
+        <FieldCaption>Strategy name</FieldCaption>
         <Field material="writing" id={titleInputId} name="title" type="text" value={draft.title} onChange={(event) => update('title', event.target.value)} required />
       </label>
       <label className={styles.formField}>
-        <span>How do you put it into practice?</span>
+        <FieldCaption>How do you put it into practice?</FieldCaption>
         <WritingField name="description" rows={4} value={draft.description} onChange={(event) => update('description', event.target.value)} required />
       </label>
       <div className={`${styles.formField} ${styles.needsFormField}`}>
-        <span id={needsLabelId}>Needs</span>
+        <FieldCaption id={needsLabelId}>Needs</FieldCaption>
         <span className={styles.inputCard}>
           <NeedCatalogPicker labelId={needsLabelId} selectedNeeds={draft.selectedNeeds} onChange={(value) => update('selectedNeeds', value)} />
         </span>
       </div>
       <div className={styles.formRow}>
         <label className={styles.formField}>
-          <span>First name (optional)</span>
+          <FieldCaption>First name (optional)</FieldCaption>
           <Field material="writing" name="name" type="text" value={draft.firstName} onChange={(event) => update('firstName', event.target.value)} />
         </label>
         <label className={styles.formField}>
-          <span>Location (optional)</span>
+          <FieldCaption>Location (optional)</FieldCaption>
           <Field material="writing" name="location" type="text" value={draft.location} onChange={(event) => update('location', event.target.value)} />
         </label>
       </div>

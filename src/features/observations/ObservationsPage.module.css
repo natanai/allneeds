@@ -47,13 +47,6 @@
   gap: var(--space-3);
 }
 
-.editorLabel {
-  color: var(--secondary);
-  font-family: var(--font-display);
-  font-size: var(--text-sm);
-  letter-spacing: .09em;
-  text-transform: var(--heading-case);
-}
 
 .suggestions {
   display: grid;
@@ -300,11 +293,11 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
-  color: var(--secondary);
-  font-family: var(--font-display);
-  font-size: var(--text-xs);
-  letter-spacing: .075em;
-  text-transform: var(--heading-case);
+
+
+
+
+
 }
 
 .slots {
@@ -409,9 +402,9 @@
 .guideNavigation > label {
   display: block;
   margin-bottom: .35rem;
-  color: var(--secondary);
-  font-size: var(--text-sm);
-  font-weight: 650;
+
+
+
 }
 
 .guideSelect { width:100%; max-width:100%; }
@@ -634,4 +627,4 @@
   .overview summary strong { font-weight:500; }
 }
 
-:global([data-theme-layout='ruled']) :is(.editorLabel, .slotHeader) { font-family: var(--heading-font); color: var(--quiet-secondary); }
+

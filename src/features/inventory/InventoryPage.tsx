@@ -1,4 +1,4 @@
-import { PageHeading, SectionHeading, StrategyCard, StrategyCardTitle, Action, ActionLink, ActionAnchor, Field, SearchField, WritingField, Surface, Notice, EmptyState, DisclosureTrigger, Disclosure, VisibilityMark, DisclosurePanel } from '../../ui';
+import { PageHeading, SectionHeading, StrategyCard, StrategyCardTitle, Action, ActionLink, ActionAnchor, Field, SearchField, WritingField, Surface, Notice, EmptyState, DisclosureTrigger, Disclosure, VisibilityMark, DisclosurePanel, FieldCaption } from '../../ui';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useSearchParams } from 'react-router';
@@ -472,17 +472,17 @@ export function InventoryPage() {
                 >
                   {editDraft?.id === entry.id ? (
                     <form className={styles.editForm} onSubmit={(event) => void updateEntry(event, entry)}>
-                      <label className={strategyFormStyles.formField}><span>Strategy name</span><Field material="writing" value={editDraft.title} onChange={(event) => setEditDraft({ ...editDraft, title: event.target.value })} required /></label>
-                      <label className={strategyFormStyles.formField}><span>Description</span><WritingField value={editDraft.description} onChange={(event) => setEditDraft({ ...editDraft, description: event.target.value })} rows={4} required /></label>
+                      <label className={strategyFormStyles.formField}><FieldCaption>Strategy name</FieldCaption><Field material="writing" value={editDraft.title} onChange={(event) => setEditDraft({ ...editDraft, title: event.target.value })} required /></label>
+                      <label className={strategyFormStyles.formField}><FieldCaption>Description</FieldCaption><WritingField value={editDraft.description} onChange={(event) => setEditDraft({ ...editDraft, description: event.target.value })} rows={4} required /></label>
                       <div className={`${strategyFormStyles.formField} ${strategyFormStyles.needsFormField}`}>
-                        <span id={`inventory-edit-needs-${entry.id}`}>Needs</span>
+                        <FieldCaption id={`inventory-edit-needs-${entry.id}`}>Needs</FieldCaption>
                         <span className={strategyFormStyles.inputCard}>
                           <NeedCatalogPicker labelId={`inventory-edit-needs-${entry.id}`} selectedNeeds={editDraft.selectedNeeds} onChange={(selectedNeeds) => setEditDraft({ ...editDraft, selectedNeeds })} />
                         </span>
                       </div>
                       <div className={`${strategyFormStyles.formRow} ${styles.editFormRow}`}>
-                        <label className={strategyFormStyles.formField}><span>First name (optional)</span><Field material="writing" value={editDraft.firstName} onChange={(event) => setEditDraft({ ...editDraft, firstName: event.target.value })} /></label>
-                        <label className={strategyFormStyles.formField}><span>Location (optional)</span><Field material="writing" value={editDraft.location} onChange={(event) => setEditDraft({ ...editDraft, location: event.target.value })} /></label>
+                        <label className={strategyFormStyles.formField}><FieldCaption>First name (optional)</FieldCaption><Field material="writing" value={editDraft.firstName} onChange={(event) => setEditDraft({ ...editDraft, firstName: event.target.value })} /></label>
+                        <label className={strategyFormStyles.formField}><FieldCaption>Location (optional)</FieldCaption><Field material="writing" value={editDraft.location} onChange={(event) => setEditDraft({ ...editDraft, location: event.target.value })} /></label>
                       </div>
                       {entry.personal ? (
                         <StrategySharingFields

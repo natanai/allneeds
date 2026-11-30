@@ -309,3 +309,8 @@ export function PointScale({id,label,low,high,help,value,onChange,points=default
 export function WindowCaption({className,variant='ordinary',...props}:ComponentPropsWithRef<'header'> & {variant?:'ordinary'|'alert'}) {
   return <header {...props} className={[styles.windowCaption,className].filter(Boolean).join(' ')} data-window-caption="" data-ui-owner="WindowCaption" data-ui-role="windowCaption" data-caption-variant={variant} />;
 }
+
+/** Shared printed captions retain native label association and editable type. */
+export function FieldCaption({as='span',className,variant='field',...props}:Omit<ComponentPropsWithRef<'label'>,'ref'> & {as?:'span'|'label';variant?:'field'|'section'}) {
+  return createElement(as,{...props,className:[styles.fieldCaption,className].filter(Boolean).join(' '),'data-ui-owner':'FieldCaption','data-ui-role':variant==='section'?'sectionCaption':'fieldCaption'});
+}

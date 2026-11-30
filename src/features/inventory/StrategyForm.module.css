@@ -2,19 +2,13 @@
   padding: clamp(.52rem, 1.4vw, .68rem);
   display: grid;
   gap: var(--space-2);
-  border: 1px solid color-mix(in srgb, var(--outline) 18%, transparent);
-  border-radius: var(--radius-xl);
-  background: color-mix(in srgb, var(--surface-raised) 96%, var(--positive) 4%);
-  box-shadow: none;
+
+
+
+
 }
 
 .formField { display: grid; gap: var(--space-1); }
-.formField > span:first-child {
-  color: var(--secondary);
-  font-size: var(--text-xs);
-  font-weight: 720;
-  line-height: 1.2;
-}
 
 .inputCard { min-width:0; display:block; }
 .form textarea { min-height:5.75rem; }
@@ -37,7 +31,7 @@
 }
 
 @media (max-width: 640px) {
-  .form { padding: .48rem; gap: var(--space-1); border-radius: var(--radius-lg); }
+  .form { padding: .48rem; gap: var(--space-1);  }
   .form textarea { min-height: 5.25rem; }
 }
 

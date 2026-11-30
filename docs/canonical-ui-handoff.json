@@ -1021,6 +1021,13 @@
       "baseCommit": "3cde150ffebe79f054a10e62d432e6eee4d6de9b",
       "summary": "WindowCaption now owns shared paper/print caption paint and caption attribute in OverlayShell, Customizer, Menu root and account views; removed 3 local face rules and 3 print overrides, preserve ordinary vs alert border behavior and existing shared window customization. Layout remains local. CI pending.",
       "nextTask": "T04"
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "implementation",
+      "baseCommit": "56c4a2f73dccc1b344d4b325baf6f40a5101e4b3",
+      "summary": "Shared FieldCaption now renders Observation, strategy composer/edit, Journal reflection/metadata labels; retains native label association and existing IDs, uses shared heading lettering. Removed feature-local label typography, reflection badge paint and strategy cardstock form skin; geometry retained. CI pending.",
+      "nextTask": "T04"
     }
   ],
   "stateManifest": "docs/canonical-ui-state-matrix.json"

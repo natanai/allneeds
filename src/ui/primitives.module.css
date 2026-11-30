@@ -380,3 +380,6 @@
 .windowCaption { min-width:0; background:var(--surface-raised); color:var(--material-paper-ink); border-block-end:var(--material-sheet-edge) solid var(--rule); }
 .windowCaption[data-caption-variant='alert'] { border-block-end:0; }
 :global([data-theme-menu='print']) .windowCaption { background:var(--board-background); color:var(--board-foreground); border-block-end-color:var(--board-outline); }
+
+.fieldCaption { color:var(--secondary); font-family:var(--heading-font); font-size:var(--text-xs); font-weight:700; line-height:1.2; text-transform:var(--heading-case); overflow-wrap:anywhere; }
+.fieldCaption[data-ui-role='sectionCaption'] { font-size:var(--text-sm); }

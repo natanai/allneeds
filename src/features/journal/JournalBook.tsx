@@ -1,4 +1,4 @@
-import { SectionHeading, Action, ActionLink, Field, Surface, WritingField, SearchField, Readout, WordLabel, Notice, MetricReading, PageTurnSurface } from '../../ui';
+import { SectionHeading, Action, ActionLink, Field, Surface, WritingField, SearchField, Readout, WordLabel, Notice, MetricReading, PageTurnSurface, FieldCaption } from '../../ui';
 import { orderedJournalPages } from './journalPageTurn';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
@@ -125,7 +125,7 @@ export function JournalBook({ entries, initialEntryId, signedIn, onSave, onRemov
         {isForm ? <form onSubmit={save} className={styles.form}>
           <div className={styles.formPages}>
             <section className={styles.reflectionSheet}>
-              <label><span>Reflection</span><WritingField aria-label="Reflection" data-dialog-initial-focus value={draft.notes} onChange={(event) => patch({ notes: event.target.value })} /></label>
+              <label><FieldCaption variant="section">Reflection</FieldCaption><WritingField aria-label="Reflection" data-dialog-initial-focus value={draft.notes} onChange={(event) => patch({ notes: event.target.value })} /></label>
             </section>
             <Surface as="aside" material="sheetBody" className={styles.sidebar}>
               {error ? <Notice tone="error">{error}</Notice> : null}
@@ -133,7 +133,7 @@ export function JournalBook({ entries, initialEntryId, signedIn, onSave, onRemov
                 <fieldset className={styles.mood}><legend className="visually-hidden">Emotional coordinates</legend><ValenceArousalField mood={draft.mood} onChange={(mood) => patch({ mood })} /></fieldset>
               </DisclosureRow>
               <div className={styles.metadata}>
-                <div className={styles.metaRow}><label>Feeling</label><div className={styles.catalogControl}>
+                <div className={styles.metaRow}><FieldCaption>Feeling</FieldCaption><div className={styles.catalogControl}>
                   <Action material="command" aria-label="Feeling" aria-expanded={picker} onClick={() => setPicker(!picker)}><span>{draft.feelings?.length ? draft.feelings.map((item) => item.feeling).join(', ') : 'Choose feelings'}</span><i aria-hidden="true" /></Action>
                   <OverlayShell open={picker} variant="sheet" title="Feelings" onClose={() => setPicker(false)} bodyClassName={styles.pickerSheetBody}>
                     <div className={styles.pickerSheet}>
@@ -166,11 +166,11 @@ export function JournalBook({ entries, initialEntryId, signedIn, onSave, onRemov
                     </div>
                   </OverlayShell>
                 </div></div>
-                <div className={styles.metaRow}><label id="journal-needs">Needs</label><div><NeedCatalogPicker onOpen={()=>setPicker(false)} labelId="journal-needs" selectedNeeds={draft.selectedNeeds} onChange={(selectedNeeds) => patch({ selectedNeeds })} presentation="sheet" /></div></div>
-                <div className={styles.metaRow}><label htmlFor="journal-tags">Tags</label><div><Field id="journal-tags" list="journal-tag-suggestions" value={draft.tags} onChange={(event) => patch({ tags: event.target.value })} placeholder="Add tags" aria-description="Separate tags with commas" /></div><datalist id="journal-tag-suggestions">{tags.map((tag) => <option key={tag} value={tag} />)}</datalist></div>
+                <div className={styles.metaRow}><FieldCaption id="journal-needs">Needs</FieldCaption><div><NeedCatalogPicker onOpen={()=>setPicker(false)} labelId="journal-needs" selectedNeeds={draft.selectedNeeds} onChange={(selectedNeeds) => patch({ selectedNeeds })} presentation="sheet" /></div></div>
+                <div className={styles.metaRow}><FieldCaption as="label" htmlFor="journal-tags">Tags</FieldCaption><div><Field id="journal-tags" list="journal-tag-suggestions" value={draft.tags} onChange={(event) => patch({ tags: event.target.value })} placeholder="Add tags" aria-description="Separate tags with commas" /></div><datalist id="journal-tag-suggestions">{tags.map((tag) => <option key={tag} value={tag} />)}</datalist></div>
               </div>
               <DisclosureRow title="Date & reflection prompts">
-                <label className={styles.dateField}>When was this moment?<Field type="datetime-local" value={draft.experiencedAt ?? ''} onChange={(event) => patch({ experiencedAt: event.target.value })} /></label>
+                <label className={styles.dateField}><FieldCaption>When was this moment?</FieldCaption><Field type="datetime-local" value={draft.experiencedAt ?? ''} onChange={(event) => patch({ experiencedAt: event.target.value })} /></label>
                 <small>Leave blank to use {editing && entry ? 'the original entry date' : 'the time you save'}. The original save time is kept separately.</small>
                 <ul className={styles.prompts}><li>What did you notice in your body, thoughts, or emotions?</li><li>What was happening when you noticed it?</li><li>What would be useful to understand, request, or do next?</li></ul>
               </DisclosureRow>
@@ -181,7 +181,7 @@ export function JournalBook({ entries, initialEntryId, signedIn, onSave, onRemov
             </Surface>
           </div>
         </form> : entry ? <div className={styles.readerPages}>
-          <section className={`${styles.reflectionSheet} ${styles.savedSheet}`}><span className={styles.reflectionLabel}>Reflection</span><Surface material="writingSurface" className={styles.savedReflection}><p>{entry.notes || 'No written reflection on this page.'}</p>
+          <section className={`${styles.reflectionSheet} ${styles.savedSheet}`}><FieldCaption variant="section">Reflection</FieldCaption><Surface material="writingSurface" className={styles.savedReflection}><p>{entry.notes || 'No written reflection on this page.'}</p>
             {entry.guidedSupport ? <DisclosureRow title="Check-in context">
               {entry.guidedSupport.observation && !entry.notes.includes(entry.guidedSupport.observation) ? <p>Situation: {entry.guidedSupport.observation}</p> : null}
               {entry.guidedSupport.terms.length ? <p>Chosen words: {entry.guidedSupport.terms.map((term) => `${term.label} (${term.decision === 'maybe' ? 'Maybe · ' : term.decision === 'fits' ? 'Fits · ' : ''}${term.role})`).join(' · ')}</p> : null}

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { PageHeading, SectionHeading, Action, ActionLink, InfoAction, SelectField, Surface, Notice, ReferenceLink, DisclosureTrigger, Disclosure, CheckStatusRow, ExpandAction } from '../../ui';
+import { PageHeading, SectionHeading, Action, ActionLink, InfoAction, SelectField, Surface, Notice, ReferenceLink, DisclosureTrigger, Disclosure, CheckStatusRow, ExpandAction, FieldCaption } from '../../ui';
 
 import { DisclosureRow } from '../../components/disclosure/DisclosureRow';
 import { OverlayShell } from '../../components/overlays/OverlayShell';
@@ -297,7 +297,7 @@ export function ObservationsPage() {
         <Surface className={styles.editorCard} material="sheetBody">
           <div className={styles.editorGrid}>
             <div className={styles.field} data-testid="observation-workspace-main">
-              <span id="observation-text-label" className={styles.editorLabel}>What did you notice?</span>
+              <FieldCaption id="observation-text-label" variant="section">What did you notice?</FieldCaption>
               <AnnotatedObservationEditor
                 id="observation-text"
                 labelledBy="observation-text-label"
@@ -369,7 +369,7 @@ export function ObservationsPage() {
             <aside className={styles.supportRail} aria-label="Observation writing support">
               <Surface as="section" className={styles.quickCheck} material="printedSection">
                 <div className={styles.slotHeader}>
-                  <span>Quick Check</span>
+                  <FieldCaption>Quick Check</FieldCaption>
                   <InfoAction onClick={() => setHelpTopic('slots')} aria-label="How the observation checklist works" />
                 </div>
                 <div className={styles.slots} role="list" aria-label="Observation slots">
@@ -418,7 +418,7 @@ export function ObservationsPage() {
             {guide.intro.paragraphs.map((paragraph, index) => <p key={index}><GuideText text={paragraph} onReference={openGuideSource} /></p>)}
           </header>
           <div className={styles.guideNavigation}>
-            <label htmlFor="observation-research-topic">Research topic</label>
+            <FieldCaption as="label" htmlFor="observation-research-topic">Research topic</FieldCaption>
             <SelectField id="observation-research-topic" className={styles.guideSelect} value={guideSection} onChange={(event) => setGuideSection(event.target.value)}>
               {guide.sections.map((section) => <option key={section.id} value={section.id}>{section.title}</option>)}
             </SelectField>
