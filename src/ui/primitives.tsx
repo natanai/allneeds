@@ -206,6 +206,12 @@ export function ExpandAction({children,...props}:ActionProps & {'aria-expanded':
 }
 
 /** A status check reports detected evidence; it is not a checkbox the user toggles. */
+/** Passive, dimension-stable confirmation. The containing control owns the
+ * native choice semantics; the shared mark is never independently clickable. */
+export function SelectionMark({ selected, variant = 'decision', compact = false, stockInk = false }: { selected: boolean; variant?: 'decision' | 'magnet' | 'option'; compact?: boolean; stockInk?: boolean }) {
+  return <span className={styles.selectionMark} aria-hidden="true" data-ui-owner="SelectionMark" data-ui-role="selectionMark" data-selection-variant={variant} data-selection-compact={compact?'true':undefined} data-selection-stock-ink={stockInk?'true':undefined} data-selected={selected}>{variant==='option'&&!selected?'':'✓'}</span>;
+}
+
 export function CheckStatusRow({complete,label,description,onHelp}: {complete:boolean;label:string;description:string;onHelp?:()=>void}) {
   return <div className={styles.checkStatusRow} data-ui-owner="CheckStatusRow" data-ui-role="checkStatus" data-complete={complete} role="listitem"><span className={styles.checkStatusMark} aria-hidden="true">{complete?'✓':''}</span><span className={styles.checkStatusLabel}><strong>{label}</strong>{onHelp?<InfoAction onClick={onHelp} aria-label={`About ${label}`}/>:null}</span><small>{description}</small></div>;
 }
