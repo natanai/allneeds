@@ -1,4 +1,4 @@
-import { PageHeading, SectionHeading, StrategyDeck, StrategyCard, StrategyCardTitle, Action, ActionLink, Surface, Notice, DisclosureTrigger, ReferenceLink, Disclosure } from '../../ui';
+import { PrintedNote, FieldCaption, LineIcon, PageHeading, SectionHeading, StrategyDeck, StrategyCard, StrategyCardTitle, Action, ActionLink, Surface, Notice, DisclosureTrigger, ReferenceLink, Disclosure } from '../../ui';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, FormEvent } from 'react';
 import { useParams } from 'react-router';
@@ -366,15 +366,15 @@ export function NeedDetailPage() {
       </header>
 
       {need.evidence && (need.evidence.claimSummary || need.evidence.narrative || need.evidence.sources.length) ? (
-        <section className={styles.evidence} data-material-part="body" aria-labelledby="need-evidence-heading">
+        <Surface as="section" material="paper" className={styles.evidence} data-material-part="body" aria-labelledby="need-evidence-heading">
           <SectionHeading id="need-evidence-heading">Evidence</SectionHeading>
-          {need.evidence.claimSummary ? <p className={styles.claim}>{need.evidence.claimSummary}</p> : null}
+          {need.evidence.claimSummary ? <PrintedNote size="body">{need.evidence.claimSummary}</PrintedNote> : null}
           {need.evidence.narrative ? (
             <Disclosure className={styles.details}>
               <DisclosureTrigger>Details<span className="visually-hidden"> about the evidence</span></DisclosureTrigger>
               <Surface className={styles.rewrite} material="printedSection">
                 {need.evidence.narrative.split(/\n{2,}/).map((paragraph, index) => (
-                  <p key={`${need.slug}-evidence-${index}`}>{paragraph}</p>
+                  <PrintedNote size="body" key={`${need.slug}-evidence-${index}`}>{paragraph}</PrintedNote>
                 ))}
               </Surface>
             </Disclosure>
@@ -392,9 +392,9 @@ export function NeedDetailPage() {
                 <ol className={styles.citationList}>
                   {need.evidence.sources.map((source, index) => (
                     <li key={`${source.url}-full-${index}`}>
-                      <span className={styles.citationNumber}>{index + 1}</span>
+                      <FieldCaption>{index + 1}.</FieldCaption>
                       <div className={styles.citationBody}>
-                        {source.description ? <span>{source.description}</span> : null}
+                        {source.description ? <PrintedNote as="span">{source.description}</PrintedNote> : null}
                         <ReferenceLink href={source.url} target="_blank" rel="noreferrer noopener">{source.url}</ReferenceLink>
                       </div>
                     </li>
@@ -403,7 +403,7 @@ export function NeedDetailPage() {
               </Disclosure>
             </div>
           ) : null}
-        </section>
+        </Surface>
       ) : null}
 
       </Surface>
@@ -421,7 +421,7 @@ export function NeedDetailPage() {
                 setActiveIndex(0);
               }} />
               <Action type="button" aria-pressed={showAll} onClick={() => setShowAll((current) => !current)}>
-                {showAll ? 'View one at a time' : 'View all'}
+                <LineIcon name={showAll ? 'stack' : 'list'} />{showAll ? 'View one at a time' : 'View all'}
               </Action>
             </div>
           ) : null}
@@ -453,16 +453,16 @@ export function NeedDetailPage() {
                     >
                       <StrategyCardTitle>{strategy.title}</StrategyCardTitle>
                       <div className={styles.cardBody} data-deck-card-body>
-                        <p>{strategy.summary}</p>
+                        <PrintedNote size="body">{strategy.summary}</PrintedNote>
                       </div>
                       {strategy.provenance === 'user' && contributor ? (
                         <div className={styles.cardActions} aria-label="Strategy contributor">
-                          <span className={styles.meta}>{contributor}</span>
+                          <PrintedNote as="span" size="caption">{contributor}</PrintedNote>
                         </div>
                       ) : null}
                       {strategy.provenance === 'system' && strategy.evidence ? (
                         <div className={styles.cardActions} aria-label="Strategy citation">
-                          <span className={styles.meta}>
+                          <PrintedNote as="span" size="caption">
                             <ReferenceLink
                               href={strategy.evidence.url}
                               target="_blank"
@@ -474,16 +474,15 @@ export function NeedDetailPage() {
                             >
                               Supporting source ↗
                             </ReferenceLink>
-                          </span>
+                          </PrintedNote>
                         </div>
                       ) : null}
                       <div className={styles.cardActions}>
                         {isOwner && clientKey ? (
                           <ActionLink material="key"
-                            className={styles.editAction}
                             to={`/inventory?edit=${encodeURIComponent(clientKey)}`}
                             aria-label={`Edit ${strategy.title}`}
-                          >Edit</ActionLink>
+                          ><LineIcon name="edit" />Edit</ActionLink>
                         ) : null}
                         <SaveControl
                           type="button"
@@ -509,7 +508,7 @@ export function NeedDetailPage() {
                 })}
             </StrategyDeck>
           </>
-        ) : <p>No shared strategies have been added for this need yet.</p>}
+        ) : <PrintedNote>No shared strategies have been added for this need yet.</PrintedNote>}
 
         {feedback ? <Notice tone={feedback.kind} role="status">{feedback.message}</Notice> : null}
       </section>

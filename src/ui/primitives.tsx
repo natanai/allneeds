@@ -286,6 +286,8 @@ const lineGlyphs = {
   'hidden': <><path d="M3 3l18 18M10.6 5.2A10 10 0 0 1 12 5c5.2 0 8.6 4.2 9.5 6-.4.8-1.3 2.1-2.6 3.3M6.2 6.4C4.3 7.7 3.1 9.6 2.5 11c.9 1.8 4.3 6 9.5 6 1 0 1.9-.2 2.7-.5M9.8 9.8A3.1 3.1 0 0 0 14.2 14.2" /></>,
   'refresh': <path d="M20 6v5h-5M4 18v-5h5M6.1 8.2A7 7 0 0 1 18.8 7L20 11M4 13l1.2 4A7 7 0 0 0 17.9 15.8" />,
   'edit': <path d="m4 16-.8 4 4-.8L18.5 8 16 5.5 4 16Z" />,
+  'list': <><rect x="4" y="3" width="16" height="4.5" rx="1.25"/><rect x="4" y="9.75" width="16" height="4.5" rx="1.25"/><rect x="4" y="16.5" width="16" height="4.5" rx="1.25"/></>,
+  'stack': <><rect x="7" y="3" width="13" height="14" rx="1.5"/><rect x="5" y="5" width="13" height="14" rx="1.5"/><rect x="3" y="7" width="13" height="14" rx="1.5"/></>,
   'orientation': <><path d="M7.5 9.5a5 5 0 0 1 8.8-2.7L18 8.5" /> <path d="M18 5v3.5h-3.5" /> <rect x="8.2" y="11" width="7.6" height="7" rx="1.5" /> <path d="M10 11V9.8a2 2 0 0 1 4 0V11" /></>,
 } as const;
 export type LineIconName=keyof typeof lineGlyphs;

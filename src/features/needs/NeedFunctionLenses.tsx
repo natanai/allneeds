@@ -1,4 +1,4 @@
-import { Surface, DisclosureTrigger, ReferenceLink, Disclosure } from '../../ui';
+import { Surface, DisclosureTrigger, ReferenceLink, Disclosure, SectionHeading, FieldCaption, PrintedNote } from '../../ui';
 import type { NeedEvidenceLens } from '../../domain/models';
 import evidenceStyles from './NeedDetailPage.module.css';
 import styles from './NeedFunctionLenses.module.css';
@@ -12,15 +12,15 @@ export function NeedFunctionLenses({ lenses }: NeedFunctionLensesProps) {
 
   return (
     <section className={styles.section} aria-labelledby="need-function-lenses-heading">
-      <h2 id="need-function-lenses-heading" className={evidenceStyles.sectionTitle}>This need can involve</h2>
+      <SectionHeading id="need-function-lenses-heading">This need can involve</SectionHeading>
       <div className={styles.grid}>
         {lenses.map((lens) => (
           <Surface as="article" className={styles.card} material="paper" key={lens.id}>
             <header className={styles.cardHeader}>
-              <h3 className={styles.title}>{lens.title}</h3>
-              {lens.recognitionCue ? <p className={styles.cue}>{lens.recognitionCue}</p> : null}
+              <SectionHeading as="h3">{lens.title}</SectionHeading>
+              {lens.recognitionCue ? <PrintedNote><em>{lens.recognitionCue}</em></PrintedNote> : null}
             </header>
-            <p className={styles.summary}>{lens.summary}</p>
+            <PrintedNote size="body">{lens.summary}</PrintedNote>
 
             {lens.narrative ? (
               <Disclosure className={evidenceStyles.details}>
@@ -29,7 +29,7 @@ export function NeedFunctionLenses({ lenses }: NeedFunctionLensesProps) {
                 </DisclosureTrigger>
                 <Surface className={evidenceStyles.rewrite} material="printedSection">
                   {lens.narrative.split(/\n{2,}/).map((paragraph, index) => (
-                    <p key={`${lens.id}-paragraph-${index}`}>{paragraph}</p>
+                    <PrintedNote size="body" key={`${lens.id}-paragraph-${index}`}>{paragraph}</PrintedNote>
                   ))}
                 </Surface>
               </Disclosure>
@@ -38,7 +38,7 @@ export function NeedFunctionLenses({ lenses }: NeedFunctionLensesProps) {
             {lens.sources.length ? (
               <div className={`${styles.sourceGroup} ${evidenceStyles.sources}`}>
                 <div className={styles.sourceSummary}>
-                  <h4 className={styles.sourceLabel}>Supporting sources</h4>
+                  <SectionHeading as="h4" purpose="group">Supporting sources</SectionHeading>
                   <div className={evidenceStyles.citationRow} aria-label={`Supporting sources for ${lens.title}`}>
                     {lens.sources.map((source, index) => (
                       <span key={`${lens.id}-${source.url}-${index}`}>
@@ -52,9 +52,9 @@ export function NeedFunctionLenses({ lenses }: NeedFunctionLensesProps) {
                   <ol className={evidenceStyles.citationList}>
                     {lens.sources.map((source, index) => (
                       <li key={`${lens.id}-${source.url}-full-${index}`}>
-                        <span className={evidenceStyles.citationNumber}>{index + 1}</span>
+                        <FieldCaption>{index + 1}.</FieldCaption>
                         <div className={evidenceStyles.citationBody}>
-                          {source.description ? <span>{source.description}</span> : null}
+                          {source.description ? <PrintedNote as="span">{source.description}</PrintedNote> : null}
                           <ReferenceLink href={source.url} target="_blank" rel="noreferrer noopener">{source.url}</ReferenceLink>
                         </div>
                       </li>
