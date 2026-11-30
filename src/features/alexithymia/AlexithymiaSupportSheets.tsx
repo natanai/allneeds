@@ -1,4 +1,4 @@
-import { LineIcon, SectionHeading, Action, SearchField, SelectField, Surface, CueRating, Readout, DisclosureTrigger, ReferenceLink, Disclosure, TextRouteLink, PointScale, WordLabel, Notice } from '../../ui';
+import { LineIcon, SectionHeading, Action, SearchField, SelectField, Surface, CueRating, Readout, DisclosureTrigger, ReferenceLink, Disclosure, TextRouteLink, PointScale, WordLabel, Notice, SelectionMark } from '../../ui';
 import { useEffect, useRef, useState } from 'react';
 
 import { DisclosureRow } from '../../components/disclosure/DisclosureRow';
@@ -294,9 +294,9 @@ export function CandidateSheet({
             </section>
           ) : null}
           {!previewOnly ? <div className={styles.decisionButtons} role="group" aria-label={`Does ${term.label} fit?`}>
-            {term.role !== 'feeling' ? <Action selectionTone="positive" aria-pressed={decision === 'fits'} onClick={() => decideAndClose('fits')}><span className={styles.choiceCheck} aria-hidden="true">✓</span>Fits</Action> : null}
-            <Action selectionTone="positive" aria-pressed={decision === 'maybe'} onClick={() => decideAndClose('maybe')}><span className={styles.choiceCheck} aria-hidden="true">✓</span>Maybe</Action>
-            <Action selectionTone="positive" aria-pressed={decision === 'not-this-time'} onClick={() => decideAndClose('not-this-time')}><span className={styles.choiceCheck} aria-hidden="true">✓</span>Not this time</Action>
+            {term.role !== 'feeling' ? <Action selectionTone="positive" aria-pressed={decision === 'fits'} onClick={() => decideAndClose('fits')}><SelectionMark selected={decision === 'fits'} />Fits</Action> : null}
+            <Action selectionTone="positive" aria-pressed={decision === 'maybe'} onClick={() => decideAndClose('maybe')}><SelectionMark selected={decision === 'maybe'} />Maybe</Action>
+            <Action selectionTone="positive" aria-pressed={decision === 'not-this-time'} onClick={() => decideAndClose('not-this-time')}><SelectionMark selected={decision === 'not-this-time'} />Not this time</Action>
           </div> : null}
 
           {!previewOnly && term.role !== 'faux-feeling' && term.candidate ? (
