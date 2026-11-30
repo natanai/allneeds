@@ -3,7 +3,7 @@ import type { Locator,Page } from '@playwright/test';
 import { test,expect,revealWordControl,routeReviewedSharedStrategies } from '../e2e/fixtures';
 
 const manifest=JSON.parse(readFileSync('docs/canonical-ui-state-matrix.json','utf8')) as {
- presets:string[];viewports:{width:number;height:number}[];states:{id:string;route:string;description:string;implementation:'scenario'|'pending'}[]
+ presets:string[];viewports:{width:number;height:number}[];states:{id:string;route:string;description:string;implementation:'scenario'|'pending';appliesToWidths?:number[]}[]
 };
 const selected=process.env.ALLNEEDS_UI_AUDIT_PRESET?manifest.presets.filter(p=>p===process.env.ALLNEEDS_UI_AUDIT_PRESET):manifest.presets;
 if(!selected.length)throw new Error('Unknown audit preset');
@@ -25,6 +25,7 @@ const groups=[
  {id:'strategy',prefixes:['strategy.']},
 ] as const;
 for(const state of expected){
+ if(state.appliesToWidths&&(!state.appliesToWidths.length||new Set(state.appliesToWidths).size!==state.appliesToWidths.length||state.appliesToWidths.some(width=>!manifest.viewports.some(v=>v.width===width))))throw new Error('Invalid viewport applicability: '+state.id);
  const owners=groups.filter(g=>g.prefixes.some(prefix=>state.id.startsWith(prefix)));
  if(owners.length!==1)throw new Error('Scenario must belong to exactly one workflow: '+state.id);
 }
@@ -40,7 +41,9 @@ async function visit(page:Page,route:string){
 for(const preset of selected)for(const viewport of manifest.viewports)for(const group of groups)test('explicit state inventory / '+preset+' / '+viewport.width+' / '+group.id,async({page},info)=>{
  test.setTimeout(240000);
  page.setDefaultTimeout(20000);
- const groupExpected=expected.filter(s=>group.prefixes.some(prefix=>s.id.startsWith(prefix)));
+ const groupStates=expected.filter(s=>group.prefixes.some(prefix=>s.id.startsWith(prefix)));
+ const groupExpected=groupStates.filter(s=>!s.appliesToWidths||s.appliesToWidths.includes(viewport.width));
+ const notApplicable=groupStates.filter(s=>!groupExpected.includes(s)).map(s=>s.id);
  test.skip(process.env.ALLNEEDS_UI_AUDIT!=='1','Requires audit build');
  await page.setViewportSize(viewport);
  await page.emulateMedia({reducedMotion:'reduce'});
@@ -266,11 +269,22 @@ for(const preset of selected)for(const viewport of manifest.viewports)for(const 
      await capture('bodycues.rated',slider);
      const matches=results.locator('[data-empty="false"]');
      await capture('bodycues.matches',matches);
-     const pin=results.getByRole('button',{name:/^(?:Pin|Unpin) possible words$/});
-     const wasPinned=await pin.getAttribute('aria-pressed');
-     await pin.click();
-     await expect(pin).toHaveAttribute('aria-pressed',wasPinned==='true'?'false':'true');
-     await capture('bodycues.pin-changed',pin);
+     const pin=results.getByRole('button',{name:/^(?:Pin|Unpin) possible words$/,includeHidden:true});
+     if(viewport.width<=640){
+       await expect(pin).toBeVisible();
+       const wasPinned=await pin.getAttribute('aria-pressed');
+       await pin.click();
+       await expect(pin).toHaveAttribute('aria-pressed',wasPinned==='true'?'false':'true');
+       await capture('bodycues.pin-changed',pin);
+     }else{
+       await expect(pin).toBeHidden();
+       const more=results.getByRole('button',{name:/^Show \d+ more matches$/});
+       await expect(more).toBeVisible();
+       await more.click();
+       const fewer=results.getByRole('button',{name:'Show fewer matches',exact:true});
+       await expect(fewer).toHaveAttribute('aria-expanded','true');
+       await capture('bodycues.desktop-expanded',fewer);
+     }
      await results.getByRole('button',{name:'Reset all cues',exact:true}).click();
      await expect(slider).toHaveValue('0');
      await capture('bodycues.reset',results.getByText('Adjust a cue below to compare possible words.',{exact:true}));
@@ -296,6 +310,6 @@ for(const preset of selected)for(const viewport of manifest.viewports)for(const 
    }
    expect([...reached].sort()).toEqual(groupExpected.map(s=>s.id).sort());
  }finally{
-   await info.attach('state-coverage',{body:JSON.stringify({preset,viewport,workflow:group.id,expected:groupExpected.map(s=>s.id),reached:[...reached],missing:groupExpected.filter(s=>!reached.has(s.id)).map(s=>s.id),unimplemented:pending.map(s=>s.id)},null,2),contentType:'application/json'});
+   await info.attach('state-coverage',{body:JSON.stringify({preset,viewport,workflow:group.id,notApplicable,expected:groupExpected.map(s=>s.id),reached:[...reached],missing:groupExpected.filter(s=>!reached.has(s.id)).map(s=>s.id),unimplemented:pending.map(s=>s.id)},null,2),contentType:'application/json'});
  }
 });

@@ -6,6 +6,7 @@ async function ready(page:Page,route:string){
  await expect(page.locator('html')).toHaveAttribute('data-app-state','ready',{timeout:20000});
  await expect(page.locator('#app-boot')).toBeHidden();
  await expect(page.getByLabel('Primary navigation magnets')).toHaveAttribute('data-ready','true');
+ await expect(page.getByText('Loading page…',{exact:true})).toBeHidden();
 }
 async function editor(page:Page){
  await page.getByLabel('Primary navigation magnets').getByRole('button',{name:'Customizer',exact:true}).click();
@@ -38,6 +39,7 @@ async function captureField(field:Locator){
 const rgb=(hex:string)=>'rgb('+[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)).join(', ')+')';
 for(const width of [390,1280])for(const preset of ['Default','Win95'])test('field color propagates to real fields and their search glyphs / '+preset+' / '+width,async({page},info)=>{
  test.setTimeout(120000);
+ page.setDefaultTimeout(15000);
  await page.setViewportSize({width,height:844});
  await page.emulateMedia({reducedMotion:'reduce'});
  await ready(page,'/needs');
@@ -46,6 +48,7 @@ for(const width of [390,1280])for(const preset of ['Default','Win95'])test('fiel
  await panel.getByRole('button',{name:'Close customizer'}).click();
  const evidence:{setting:string;value:string;route:string;paint:Awaited<ReturnType<typeof captureField>>}[]=[];
  const failures:string[]=[];
+ try{
  for(const hex of ['#142C44','#FBEBCD']){
    await ready(page,'/needs');
    await editor(page);
@@ -61,8 +64,15 @@ for(const width of [390,1280])for(const preset of ['Default','Win95'])test('fiel
        await page.getByRole('tab',{name:/Strategies/}).click();
        field=page.getByRole('searchbox',{name:'Search saved strategies',exact:true});
      }else{
-       await page.getByRole('button',{name:'Start check-in',exact:true}).click();
+       // The second color revisits the existing synthetic stage-one draft.
+       // Resume instead of clearing data or expecting a first-visit button.
        field=page.getByRole('textbox',{name:'What happened?',exact:true});
+       if(!await field.isVisible()){
+         const entry=page.getByRole('button',{name:/^(?:Start check-in|Continue previous check-in)$/});
+         await expect(entry).toBeVisible();
+         await entry.click();
+       }
+       await expect(page.locator('article[data-workflow-stage]')).toHaveAttribute('data-workflow-stage','1');
      }
      await expect(page.locator('html')).toHaveCSS('--field-color',hex);
      const paint=await captureField(field);
@@ -73,12 +83,15 @@ for(const width of [390,1280])for(const preset of ['Default','Win95'])test('fiel
      if(paint.owner!==expectedOwner)failures.push(route+' expected owner '+expectedOwner+' got '+paint.owner);
    }
  }
- await info.attach('field-propagation',{body:JSON.stringify({preset,width,evidence,failures},null,2),contentType:'application/json'});
+ }finally{
+   await info.attach('field-propagation',{body:JSON.stringify({preset,width,evidence,failures},null,2),contentType:'application/json'});
+ }
  expect(failures).toEqual([]);
 });
 
 for(const width of [390,1280])test('editable page heading typography is consistent across real routes / '+width,async({page},info)=>{
  test.setTimeout(180000);
+ page.setDefaultTimeout(15000);
  await page.setViewportSize({width,height:844});
  await ready(page,'/needs');
  const panel=await editor(page);

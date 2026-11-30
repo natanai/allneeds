@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "purpose": "Explicit state coverage, not a claim that the current list exhausts all reachable states. Discover and add missing states from source and user workflows. Every implemented state must be captured at each listed recipe and viewport; pending states block final proof.",
+  "purpose": "Explicit state coverage, not a claim that the current list exhausts all reachable states. Discover and add missing states from source and user workflows. Every implemented state must be captured at each listed recipe and viewport; pending states block final proof. Responsive scenarios declare exact applicable widths; non-applicable states are separately reported, not passed or skipped silently.",
   "presets": [
     "Default",
     "Classic",
@@ -397,7 +397,10 @@
       "id": "bodycues.pin-changed",
       "route": "/feelings/body-cues",
       "description": "Result pin toggle changed",
-      "implementation": "scenario"
+      "implementation": "scenario",
+      "appliesToWidths": [
+        390
+      ]
     },
     {
       "id": "bodycues.reset",
@@ -428,6 +431,15 @@
       "route": "/needs/support",
       "description": "Add strategy section",
       "implementation": "scenario"
+    },
+    {
+      "id": "bodycues.desktop-expanded",
+      "route": "/feelings/body-cues",
+      "description": "Desktop result expansion; pin hidden",
+      "implementation": "scenario",
+      "appliesToWidths": [
+        1280
+      ]
     }
   ]
 }

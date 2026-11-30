@@ -136,19 +136,21 @@
       },
       "paintProvenance": {
         "status": "verified_pilot",
-        "passed": 6,
-        "total": 6,
-        "limitation": "Six pilot tests passed on exact head, including matched declarations and direct paint perturbation; not a complete cascade/ownership proof."
+        "commit": "ac3cae1e8e450b0e76d39794f5ab5ac33d27337a",
+        "runId": 46326184539,
+        "passed": 8,
+        "skipped": 1,
+        "limitation": "Chromium expanded provenance passed; skipped explicit unsupported-protocol test intended for non-Chromium. Shared effects still not fully authorized."
       },
       "stateMatrix": {
-        "status": "verified_implemented_subset",
-        "commit": "40abc3b77b6427a13e336a721dfde6d9d7802218",
-        "runId": 46325713469,
-        "scenarioIds": 32,
+        "status": "failed_partial_coverage",
+        "commit": "ac3cae1e8e450b0e76d39794f5ab5ac33d27337a",
+        "runId": 46326184539,
+        "scenarioIds": 53,
+        "workflowTestsPassed": 147,
+        "workflowTestsTotal": 154,
         "pendingFamilies": 15,
-        "workflowTestsPassed": 126,
-        "workflowTestsTotal": 126,
-        "limitation": "All seven preset jobs passed; previous 32 scenarios at two widths only. New expanded matrix pending."
+        "reason": "Each preset: 21/22 passed. Sole repeated failure is desktop Body Cues attempting mobile-only pin. Responsive applicability and desktop expansion added; new CI pending."
       },
       "settingsDerivations": {
         "status": "verified",
@@ -157,6 +159,12 @@
         "unreferencedOutputCandidates": 27,
         "artifact": "test-results/ui-audit/setting-derivations.json",
         "limitation": "Pure derivation test, not rendered propagation."
+      },
+      "fieldPropagation": {
+        "status": "failed",
+        "commit": "8e4609a8795a7ef7afe9b922f2065f8b02915b33",
+        "runId": 46325867558,
+        "reason": "All four cases per engine timed out on second Check-in visit at first-visit Start check-in locator. Resume existing draft; partial evidence now attached in finally. Actual field paint still unverified."
       }
     },
     "jobsAtHandoff": [
@@ -352,7 +360,7 @@
         "Perturb one real setting through actual UI and verify rendered change and persistence in every relevant role across routes and overlays.",
         "Reconstruct every preset from editable settings and verify equivalent output; test equal-pigment and high/low-contrast configurations."
       ],
-      "gap": "123 settings derive outputs; 27 unreferenced output candidates. First real setting-to-role browser pilot mutates field color twice through Customizer across Default/Win95, 390/1280, five routes and reload, including search glyph ink. New Chromium/WebKit job pending; exhaustive mapping, legitimate material non-effects, all remaining settings and states open."
+      "gap": "Field propagation failed on second Check-in visit across both engines; corrected actual resume path and partial evidence on failure. Heading typography pilot implemented; no rendered setting proof yet."
     },
     {
       "id": "P04",
@@ -363,7 +371,7 @@
         "Capture all routes, detail templates/records and missing paths; menus, dialogs, all five Check-in stages and sheets, resumed drafts, Journal editing/reading/history, inventory and strategy management, observation and wheel interactions, selected/disabled/hover/focus/empty/error/loading states.",
         "Report uncovered reachable states, never equate a mounted route with all state coverage."
       ],
-      "gap": "All 126 workflow tests for original 32 scenarios passed at 40abc3b. Expanded to 53 concrete scenarios across 11 independent workflows; CI pending. 15 broader required families remain pending; no claim of full coverage."
+      "gap": "Expanded 53-scenario matrix 147/154 workflow tests passed, all seven failures desktop-only pin locator. Manifest now encodes width applicability, adds desktop expanded results, 54 IDs. New CI pending; 15 broader families unresolved."
     },
     {
       "id": "P05",
@@ -688,6 +696,13 @@
       "baseCommit": "fdc250fde8a68b0216040b2a9c6bd583dfb48177",
       "summary": "Migrated wheel, Inventory, Feed and Placeholder ordinary page titles to PageHeading, removed local typography. Added actual Customizer heading propagation and cross-route test for all three typefaces and both case choices, ten routes and two widths. This completes the first 12 ordinary templates, not all headings. CI pending.",
       "nextTask": "T04"
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "verification_and_repair",
+      "baseCommit": "2e83fe4919eb98b079d9da82710b17f4e144620c",
+      "summary": "Verified 8 Chromium provenance tests passed (1 WebKit-only test skipped), 147/154 expanded state workflow tests passed at ac3cae1. Corrected width-specific pin applicability and added desktop expanded matches, 54 concrete IDs. Both field-color engine jobs failed due to existing draft locator; now resume via actual Continue previous check-in, assert stage, bound action timeout and attach partial evidence on failure. No product behavior change or exceptions.",
+      "nextTask": "T02"
     }
   ],
   "stateManifest": "docs/canonical-ui-state-matrix.json"
