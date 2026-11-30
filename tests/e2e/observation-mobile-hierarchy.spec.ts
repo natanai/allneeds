@@ -26,6 +26,10 @@ test('mobile keeps observation actions compact and results ahead of secondary co
 
   const resultsHeading = page.getByRole('heading', { name: 'Feelings and Needs to explore' });
   await expect(resultsHeading).toHaveText('Feelings & Needs');
+  await expect(page.getByText('Possibilities to consider — you decide what fits.')).toHaveAttribute('data-ui-owner','PrintedNote');
+  await expect(page.getByText('If these Needs are')).toHaveAttribute('data-ui-owner','FieldCaption');
+  await expect(page.getByText('Changes Feeling possibilities only.')).toHaveAttribute('data-ui-owner','PrintedNote');
+  await expect(page.getByRole('heading',{name:'Continue your reflection'})).toHaveAttribute('data-ui-owner','SectionHeading');
 
   const firstNeed = page.getByTestId('observation-needs').locator('a').first();
   const firstFeeling = page.getByTestId('observation-feelings').locator('a').first();
