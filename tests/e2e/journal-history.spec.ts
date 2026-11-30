@@ -187,6 +187,8 @@ test('daily means omit unexplained whiskers but day detail spells out genuine ra
   await expect(chart.getByRole('button', { name: /Pleasantness: -1, .*Reported range -3 to [+]1 across 2 ratings/ })).toHaveCount(1);
   await chart.getByRole('button', { name: `2 journal entries on ${day}. View day` }).click();
   const ranges = page.getByLabel('Recorded rating ranges');
+  await expect(ranges.locator('[data-ui-owner="PrintedNote"]')).toHaveCount(2);
+  await expect(page.getByLabel('Entries on selected day').locator('header [data-ui-owner="SectionHeading"]')).toBeVisible();
   await expect(ranges).toContainText('Pleasantness: -3 to +1 across 2 recorded ratings');
   await expect(ranges).toContainText('Arousal: -1 to +4 across 2 recorded ratings');
   await expect(page.getByLabel('Entries on selected day').getByRole('button', { name: /Open journal page/ })).toHaveCount(2);
@@ -483,6 +485,8 @@ test('History focuses recent records and keeps the full timeline and tools acces
   await expect(page.getByTestId('history-overview-entry')).toHaveCount(6);
   await expect(page.getByTestId('history-chart').getByRole('button', { name: /^Pleasantness: 0,/ })).toHaveCount(0);
   await expect(page.getByLabel('Selected day summary')).toBeVisible();
+  await expect(page.getByLabel('Selected day summary').locator('[data-ui-owner="CommandCopy"]')).toBeVisible();
+  await expect(page.getByLabel('Selected day summary').locator('[data-ui-owner="LineIcon"][data-glyph="forward"]')).toBeVisible();
   const readings=page.getByLabel('Selected day summary').locator('[data-ui-owner="PlotReading"]');
   await expect(readings).toHaveCount(2);
   for(const [index,shape] of [[0,'●'],[1,'■']] as const){

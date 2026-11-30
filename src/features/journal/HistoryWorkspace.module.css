@@ -7,14 +7,11 @@
 .seriesControls { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .detailHint { margin: -.15rem 0 .2rem; color: var(--secondary); font-size: var(--text-xs); }
 .dayNavigation { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); min-width: 0; }
-.dayNavigation button { flex: 0 0 auto; font-size: var(--text-xs); }
-.dayNavigation span { min-width: 0; font-size: var(--text-sm); font-weight: 700; text-align: right; }
+.dayNavigation button { flex: 0 0 auto; }
+.dayNavigation > span { min-width: 0; text-align: right; }
 .dayEntries { display: grid; gap: var(--space-2); padding-top: var(--space-3); border-top: 1px solid color-mix(in srgb, var(--outline) 20%, transparent); }
 .dayEntries header { display: grid; gap: .2rem; }
-.dayEntries header strong { font-size: var(--text-sm); }
-.dayRanges { display: grid; gap: .15rem; color: var(--secondary); font-size: var(--text-xs); line-height: 1.5; }
-.dayRanges p { margin: 0; }
-.dayRanges strong { color: var(--text); font-size: inherit; }
+.dayRanges { display: grid; gap: .15rem; }
 .workspace label { min-width: 0; display: grid; gap: .3rem; }
 .workspace :is(select, input:not([type='checkbox'])) { box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0; }
 .dateRange { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
@@ -38,7 +35,6 @@
 .comparison :is(th, td) { padding: .6rem .4rem; text-align: left; border-bottom: 1px solid color-mix(in srgb, var(--outline) 18%, transparent); }
 .selection { padding:.75rem; }
 .selection header { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
-.selection header strong { font-size: var(--text-sm); overflow-wrap: anywhere; }
 .selectionList, .entryList { display: grid; gap: .5rem; }
 .selectionList { max-height: 23rem; overflow: auto; }
 .workspace .entryButton { min-width:0; display:grid; gap:.3rem; padding:.9rem; text-align:start; }
@@ -52,7 +48,7 @@
 .annotations { list-style: none; padding: 0; margin: 0; display: grid; gap: .5rem; }
 .annotations li { display: flex; align-items: center; gap: .7rem; justify-content: space-between; font-size: var(--text-sm); overflow-wrap: anywhere; }
 .annotations li button { font-size: var(--text-xs); }
-.methods { color: var(--secondary); font-size: var(--text-sm); line-height: 1.6; }
+.methods { display: grid; gap: var(--space-2); }
 .exportBody { display: grid; gap: .75rem; color: var(--text); }
 .exportBody > p { margin: 0; line-height: 1.5; }
 .exportActions { display: flex; flex-wrap: wrap; gap: .5rem; }
@@ -86,12 +82,9 @@
 
 /* Graph-first History: controls and supporting content no longer consume the plot. */
 .toolsButton { position: relative; }
-.toolsButton svg { width: 1.2rem; height: 1.2rem; }
 .toolsButton span { position: absolute; top: 0; right: 0; font-size: .65rem; }
 .dayPreview { display: grid; gap: .35rem; border-top: 1px solid var(--rule); padding-top: .35rem; }
 .workspace .dayPreviewAction { display:flex; align-items:center; justify-content:space-between; gap:.5rem; text-align:start; padding:.25rem 0; }
-.dayPreviewAction small { display: block; font-weight: 400; font-size: var(--text-xs); }
-.dayPreviewAction > span:last-child { font-size: 1.5rem; }
 .previewScores { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
 .previewWords { display: flex; flex-wrap: wrap; gap: .25rem; }
 .quickTimeline { display: flex; justify-content: center; gap: .3rem; flex-wrap: wrap; }
@@ -119,7 +112,7 @@
 .periodWords {display:grid;gap:.2rem;padding-block:.25rem;font-size:var(--text-xs);}
 .periodWords > div {display:grid;grid-template-columns:4.2rem minmax(0,1fr);gap:.3rem;align-items:baseline;}
 .periodWords span {overflow-wrap:anywhere;}
-.pageTurn {display:flex;align-items:center;gap:.5rem; min-height:var(--control-min);color:var(--secondary);font-size:var(--text-sm);}
+.pageTurn {display:flex;align-items:center;gap:.5rem; min-height:var(--control-min);}
 .exportPanel {display:grid;gap:.35rem;border-top:1px solid var(--rule);padding-top:.35rem;}
 .reviewSummary {grid-template-columns:repeat(2,minmax(0,1fr));}
 @media print {
