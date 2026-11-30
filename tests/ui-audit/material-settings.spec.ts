@@ -14,7 +14,9 @@ async function ready(page:Page,route:string){
  await expect(page.getByLabel('Primary navigation magnets')).toHaveAttribute('data-ready','true');
 }
 async function editor(page:Page){
- await page.getByLabel('Primary navigation magnets').getByRole('button',{name:'Customizer',exact:true}).click();
+ // This contract measures setting propagation, not moving-magnet pointer targeting.
+ const trigger=page.getByLabel('Primary navigation magnets').getByRole('button',{name:'Customizer',exact:true});
+ await expect(trigger).toBeVisible();await trigger.focus();await expect(trigger).toBeFocused();await trigger.press('Enter');
  const panel=page.getByRole('dialog',{name:'Customizer'});
  await expect(panel).toBeVisible();
  const summary=panel.locator('summary:text-is("Advanced")');
