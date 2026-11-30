@@ -2907,6 +2907,636 @@
         "Other presets and material choices",
         "Accessible names, contrast and narrow long labels"
       ]
+    },
+    {
+      "id": "palette-linked-primary",
+      "settings": [
+        "palette:primary"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/palette-settings.spec.ts",
+      "testTitlePrefix": "palette linked material propagation",
+      "presets": [
+        "Default"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        "#142C44",
+        "#FBEBCD"
+      ],
+      "derivedChannels": [
+        "--primary"
+      ],
+      "targets": [
+        {
+          "route": "/needs",
+          "owner": "PageFrame",
+          "role": "pageFrame",
+          "state": "device-linked-housing"
+        },
+        {
+          "route": "/needs",
+          "owner": "WindowCaption",
+          "role": "windowCaption",
+          "state": "customizer"
+        },
+        {
+          "route": "/observations",
+          "owner": "WindowCaption",
+          "role": "windowCaption",
+          "state": "observation-help"
+        }
+      ],
+      "properties": [
+        "background-color",
+        "background-image",
+        "color",
+        "--page-housing-pigment"
+      ],
+      "editor": {
+        "key": "primary",
+        "label": "Primary emphasis"
+      },
+      "nonEffects": [
+        {
+          "context": "Independent fixed title-bar pigment",
+          "property": "palette change",
+          "expected": "Fixed custom hex does not follow edited palette slot",
+          "reason": "Palette reference and independently specified pigment are distinct source choices"
+        }
+      ],
+      "pendingContexts": [
+        "Every native semantic consumer of the palette slot, including selected/active/disabled states",
+        "All other presets and material roles",
+        "Palette interactions, actual contrast at each consuming role and color picker drag"
+      ]
+    },
+    {
+      "id": "palette-linked-quiet",
+      "settings": [
+        "palette:quiet"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/palette-settings.spec.ts",
+      "testTitlePrefix": "palette linked material propagation",
+      "presets": [
+        "Default"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        "#142C44",
+        "#FBEBCD"
+      ],
+      "derivedChannels": [
+        "--quiet"
+      ],
+      "targets": [
+        {
+          "route": "/needs",
+          "owner": "PageFrame",
+          "role": "pageFrame",
+          "state": "device-linked-housing"
+        },
+        {
+          "route": "/needs",
+          "owner": "WindowCaption",
+          "role": "windowCaption",
+          "state": "customizer"
+        },
+        {
+          "route": "/observations",
+          "owner": "WindowCaption",
+          "role": "windowCaption",
+          "state": "observation-help"
+        }
+      ],
+      "properties": [
+        "background-color",
+        "background-image",
+        "color",
+        "--page-housing-pigment"
+      ],
+      "editor": {
+        "key": "quiet",
+        "label": "Quiet emphasis"
+      },
+      "nonEffects": [
+        {
+          "context": "Independent fixed title-bar pigment",
+          "property": "palette change",
+          "expected": "Fixed custom hex does not follow edited palette slot",
+          "reason": "Palette reference and independently specified pigment are distinct source choices"
+        }
+      ],
+      "pendingContexts": [
+        "Every native semantic consumer of the palette slot, including selected/active/disabled states",
+        "All other presets and material roles",
+        "Palette interactions, actual contrast at each consuming role and color picker drag"
+      ]
+    },
+    {
+      "id": "palette-linked-text",
+      "settings": [
+        "palette:text"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/palette-settings.spec.ts",
+      "testTitlePrefix": "palette linked material propagation",
+      "presets": [
+        "Default"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        "#142C44",
+        "#FBEBCD"
+      ],
+      "derivedChannels": [
+        "--text"
+      ],
+      "targets": [
+        {
+          "route": "/needs",
+          "owner": "PageFrame",
+          "role": "pageFrame",
+          "state": "device-linked-housing"
+        },
+        {
+          "route": "/needs",
+          "owner": "WindowCaption",
+          "role": "windowCaption",
+          "state": "customizer"
+        },
+        {
+          "route": "/observations",
+          "owner": "WindowCaption",
+          "role": "windowCaption",
+          "state": "observation-help"
+        }
+      ],
+      "properties": [
+        "background-color",
+        "background-image",
+        "color",
+        "--page-housing-pigment"
+      ],
+      "editor": {
+        "key": "text",
+        "label": "Primary foreground"
+      },
+      "nonEffects": [
+        {
+          "context": "Independent fixed title-bar pigment",
+          "property": "palette change",
+          "expected": "Fixed custom hex does not follow edited palette slot",
+          "reason": "Palette reference and independently specified pigment are distinct source choices"
+        }
+      ],
+      "pendingContexts": [
+        "Every native semantic consumer of the palette slot, including selected/active/disabled states",
+        "All other presets and material roles",
+        "Palette interactions, actual contrast at each consuming role and color picker drag"
+      ]
+    },
+    {
+      "id": "palette-linked-secondary",
+      "settings": [
+        "palette:secondary"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/palette-settings.spec.ts",
+      "testTitlePrefix": "palette linked material propagation",
+      "presets": [
+        "Default"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        "#142C44",
+        "#FBEBCD"
+      ],
+      "derivedChannels": [
+        "--secondary"
+      ],
+      "targets": [
+        {
+          "route": "/needs",
+          "owner": "PageFrame",
+          "role": "pageFrame",
+          "state": "device-linked-housing"
+        },
+        {
+          "route": "/needs",
+          "owner": "WindowCaption",
+          "role": "windowCaption",
+          "state": "customizer"
+        },
+        {
+          "route": "/observations",
+          "owner": "WindowCaption",
+          "role": "windowCaption",
+          "state": "observation-help"
+        }
+      ],
+      "properties": [
+        "background-color",
+        "background-image",
+        "color",
+        "--page-housing-pigment"
+      ],
+      "editor": {
+        "key": "secondary",
+        "label": "Secondary foreground"
+      },
+      "nonEffects": [
+        {
+          "context": "Independent fixed title-bar pigment",
+          "property": "palette change",
+          "expected": "Fixed custom hex does not follow edited palette slot",
+          "reason": "Palette reference and independently specified pigment are distinct source choices"
+        }
+      ],
+      "pendingContexts": [
+        "Every native semantic consumer of the palette slot, including selected/active/disabled states",
+        "All other presets and material roles",
+        "Palette interactions, actual contrast at each consuming role and color picker drag"
+      ]
+    },
+    {
+      "id": "palette-linked-action",
+      "settings": [
+        "palette:action"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/palette-settings.spec.ts",
+      "testTitlePrefix": "palette linked material propagation",
+      "presets": [
+        "Default"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        "#142C44",
+        "#FBEBCD"
+      ],
+      "derivedChannels": [
+        "--action"
+      ],
+      "targets": [
+        {
+          "route": "/needs",
+          "owner": "PageFrame",
+          "role": "pageFrame",
+          "state": "device-linked-housing"
+        },
+        {
+          "route": "/needs",
+          "owner": "WindowCaption",
+          "role": "windowCaption",
+          "state": "customizer"
+        },
+        {
+          "route": "/observations",
+          "owner": "WindowCaption",
+          "role": "windowCaption",
+          "state": "observation-help"
+        }
+      ],
+      "properties": [
+        "background-color",
+        "background-image",
+        "color",
+        "--page-housing-pigment"
+      ],
+      "editor": {
+        "key": "action",
+        "label": "Action emphasis"
+      },
+      "nonEffects": [
+        {
+          "context": "Independent fixed title-bar pigment",
+          "property": "palette change",
+          "expected": "Fixed custom hex does not follow edited palette slot",
+          "reason": "Palette reference and independently specified pigment are distinct source choices"
+        }
+      ],
+      "pendingContexts": [
+        "Every native semantic consumer of the palette slot, including selected/active/disabled states",
+        "All other presets and material roles",
+        "Palette interactions, actual contrast at each consuming role and color picker drag"
+      ]
+    },
+    {
+      "id": "palette-linked-positive",
+      "settings": [
+        "palette:positive"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/palette-settings.spec.ts",
+      "testTitlePrefix": "palette linked material propagation",
+      "presets": [
+        "Default"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        "#142C44",
+        "#FBEBCD"
+      ],
+      "derivedChannels": [
+        "--positive"
+      ],
+      "targets": [
+        {
+          "route": "/needs",
+          "owner": "PageFrame",
+          "role": "pageFrame",
+          "state": "device-linked-housing"
+        },
+        {
+          "route": "/needs",
+          "owner": "WindowCaption",
+          "role": "windowCaption",
+          "state": "customizer"
+        },
+        {
+          "route": "/observations",
+          "owner": "WindowCaption",
+          "role": "windowCaption",
+          "state": "observation-help"
+        }
+      ],
+      "properties": [
+        "background-color",
+        "background-image",
+        "color",
+        "--page-housing-pigment"
+      ],
+      "editor": {
+        "key": "positive",
+        "label": "Strategy cards and strategy editing"
+      },
+      "nonEffects": [
+        {
+          "context": "Independent fixed title-bar pigment",
+          "property": "palette change",
+          "expected": "Fixed custom hex does not follow edited palette slot",
+          "reason": "Palette reference and independently specified pigment are distinct source choices"
+        }
+      ],
+      "pendingContexts": [
+        "Every native semantic consumer of the palette slot, including selected/active/disabled states",
+        "All other presets and material roles",
+        "Palette interactions, actual contrast at each consuming role and color picker drag"
+      ]
+    },
+    {
+      "id": "palette-linked-attention",
+      "settings": [
+        "palette:attention"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/palette-settings.spec.ts",
+      "testTitlePrefix": "palette linked material propagation",
+      "presets": [
+        "Default"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        "#142C44",
+        "#FBEBCD"
+      ],
+      "derivedChannels": [
+        "--attention"
+      ],
+      "targets": [
+        {
+          "route": "/needs",
+          "owner": "PageFrame",
+          "role": "pageFrame",
+          "state": "device-linked-housing"
+        },
+        {
+          "route": "/needs",
+          "owner": "WindowCaption",
+          "role": "windowCaption",
+          "state": "customizer"
+        },
+        {
+          "route": "/observations",
+          "owner": "WindowCaption",
+          "role": "windowCaption",
+          "state": "observation-help"
+        }
+      ],
+      "properties": [
+        "background-color",
+        "background-image",
+        "color",
+        "--page-housing-pigment"
+      ],
+      "editor": {
+        "key": "attention",
+        "label": "Attention emphasis"
+      },
+      "nonEffects": [
+        {
+          "context": "Independent fixed title-bar pigment",
+          "property": "palette change",
+          "expected": "Fixed custom hex does not follow edited palette slot",
+          "reason": "Palette reference and independently specified pigment are distinct source choices"
+        }
+      ],
+      "pendingContexts": [
+        "Every native semantic consumer of the palette slot, including selected/active/disabled states",
+        "All other presets and material roles",
+        "Palette interactions, actual contrast at each consuming role and color picker drag"
+      ]
+    },
+    {
+      "id": "palette-linked-selection",
+      "settings": [
+        "palette:selection"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/palette-settings.spec.ts",
+      "testTitlePrefix": "palette linked material propagation",
+      "presets": [
+        "Default"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        "#142C44",
+        "#FBEBCD"
+      ],
+      "derivedChannels": [
+        "--selection"
+      ],
+      "targets": [
+        {
+          "route": "/needs",
+          "owner": "PageFrame",
+          "role": "pageFrame",
+          "state": "device-linked-housing"
+        },
+        {
+          "route": "/needs",
+          "owner": "WindowCaption",
+          "role": "windowCaption",
+          "state": "customizer"
+        },
+        {
+          "route": "/observations",
+          "owner": "WindowCaption",
+          "role": "windowCaption",
+          "state": "observation-help"
+        }
+      ],
+      "properties": [
+        "background-color",
+        "background-image",
+        "color",
+        "--page-housing-pigment"
+      ],
+      "editor": {
+        "key": "selection",
+        "label": "Selection emphasis"
+      },
+      "nonEffects": [
+        {
+          "context": "Independent fixed title-bar pigment",
+          "property": "palette change",
+          "expected": "Fixed custom hex does not follow edited palette slot",
+          "reason": "Palette reference and independently specified pigment are distinct source choices"
+        }
+      ],
+      "pendingContexts": [
+        "Every native semantic consumer of the palette slot, including selected/active/disabled states",
+        "All other presets and material roles",
+        "Palette interactions, actual contrast at each consuming role and color picker drag"
+      ]
+    },
+    {
+      "id": "palette-linked-outline",
+      "settings": [
+        "palette:outline"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/palette-settings.spec.ts",
+      "testTitlePrefix": "palette linked material propagation",
+      "presets": [
+        "Default"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        "#142C44",
+        "#FBEBCD"
+      ],
+      "derivedChannels": [
+        "--outline"
+      ],
+      "targets": [
+        {
+          "route": "/needs",
+          "owner": "PageFrame",
+          "role": "pageFrame",
+          "state": "device-linked-housing"
+        },
+        {
+          "route": "/needs",
+          "owner": "WindowCaption",
+          "role": "windowCaption",
+          "state": "customizer"
+        },
+        {
+          "route": "/observations",
+          "owner": "WindowCaption",
+          "role": "windowCaption",
+          "state": "observation-help"
+        }
+      ],
+      "properties": [
+        "background-color",
+        "background-image",
+        "color",
+        "--page-housing-pigment"
+      ],
+      "editor": {
+        "key": "outline",
+        "label": "Structural contrast"
+      },
+      "nonEffects": [
+        {
+          "context": "Independent fixed title-bar pigment",
+          "property": "palette change",
+          "expected": "Fixed custom hex does not follow edited palette slot",
+          "reason": "Palette reference and independently specified pigment are distinct source choices"
+        }
+      ],
+      "pendingContexts": [
+        "Every native semantic consumer of the palette slot, including selected/active/disabled states",
+        "All other presets and material roles",
+        "Palette interactions, actual contrast at each consuming role and color picker drag"
+      ]
     }
   ]
 }

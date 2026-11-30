@@ -432,7 +432,7 @@
         "Perturb one real setting through actual UI and verify rendered change and persistence in every relevant role across routes and overlays.",
         "Reconstruct every preset from editable settings and verify equivalent output; test equal-pigment and high/low-contrast configurations."
       ],
-      "gap": "69/123 mapped (54 unmapped); previous 19/19 per engine passed at fae87e1 including transport. Corrected artwork layer tests, switch transition sampling, added reduced-motion support. New caption and material tests pending."
+      "gap": "78/123 setting IDs mapped, 45 unmapped. Nine palette-linked material pilots added, verify actual palette edits propagate to contextual page housing and two shared caption occurrences, independent fixed caption does not change. Native semantic consumers remain pending. Previous 19/19 setting/transport in both engines, latest material/caption runs pending."
     },
     {
       "id": "P04",
@@ -1050,6 +1050,13 @@
       "kind": "repair",
       "baseCommit": "529ee5878a65c30219940abed6063b2f07c7737e",
       "summary": "Corrected remaining legacy regression selector after observing 11 failures: Readout is a wrapper around actual Surface as output with owner Surface/role readout, not owner Readout. Added explicit accessible intensity reading name, test locates exact shared native surface in named Rate Anxiety region. Expected 6/10 unchanged. CI pending.",
+      "nextTask": "T02"
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "implementation",
+      "baseCommit": "b79b6c9dcf719603a9528bc7e97245b4bad01fbc",
+      "summary": "Mapped all nine palette roles through actual editor edits, shared window captions and linked page device housing. Two contrasting values, computed color/gradient and ink, persisted reload, independent fixed caption non-effect. 78/123 mapped, 45 unmapped. Scope intentionally linked-source behavior, not every semantic palette consumer; both engines/widths via material audit. CI pending.",
       "nextTask": "T02"
     }
   ],
