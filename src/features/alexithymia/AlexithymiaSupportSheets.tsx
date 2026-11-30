@@ -283,7 +283,7 @@ export function CandidateSheet({
               </div>
               <div className={styles.feelingIntensityValue}>
                 <span>Intensity</span>
-                <Readout active={intensity !== undefined}>{intensity === undefined ? 'Not rated' : formatIntensityRating(intensity)}</Readout>
+                <Readout aria-label={`${term.label} intensity reading`} active={intensity !== undefined}>{intensity === undefined ? 'Not rated' : formatIntensityRating(intensity)}</Readout>
               </div>
               <IntensitySlider
                 label={`${term.label} intensity`} value={intensity ?? 0} min={0} max={10} step={1}

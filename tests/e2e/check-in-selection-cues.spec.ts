@@ -131,7 +131,7 @@ for (const scenario of scenarios) {
       await page.screenshot({ path: 'test-results/selection-large-text-word.png' });
     }
     await openOptions();
-    await expect(candidate.getByRole('region',{name:'Rate Anxiety',exact:true}).locator('output[data-ui-owner="Readout"]')).toHaveText('6/10');
+    await expect(candidate.getByRole('region',{name:'Rate Anxiety',exact:true}).locator('output[data-ui-owner="Surface"][data-ui-role="readout"][aria-label="Anxiety intensity reading"]')).toHaveText('6/10');
     await expect(candidate.getByRole('slider', { name: 'Anxiety intensity' })).toHaveValue('6');
     await candidate.getByRole('button', { name: 'Close Anxiety', exact: true }).click();
     await openOptions();

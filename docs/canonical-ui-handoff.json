@@ -1044,6 +1044,13 @@
       "baseCommit": "6ae7e9abee2a8584fb884c94e2f9e8b1235e97fc",
       "summary": "Centralized Menu navigation arrows, Journal feeling picker and NeedCatalogPicker expand/collapse glyphs in named LineIcon up/down/back/forward. Removed local CSS border-arrow shapes and typography. Menu account Settings/username labels use FieldCaption, account section h4 use SectionHeading; product allneeds.app branding untouched. CI pending.",
       "nextTask": "T04"
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "repair",
+      "baseCommit": "529ee5878a65c30219940abed6063b2f07c7737e",
+      "summary": "Corrected remaining legacy regression selector after observing 11 failures: Readout is a wrapper around actual Surface as output with owner Surface/role readout, not owner Readout. Added explicit accessible intensity reading name, test locates exact shared native surface in named Rate Anxiety region. Expected 6/10 unchanged. CI pending.",
+      "nextTask": "T02"
     }
   ],
   "stateManifest": "docs/canonical-ui-state-matrix.json"
