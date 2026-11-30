@@ -306,8 +306,8 @@ export function VisibilityMark({visibility,variant='icon',label}: {visibility:ke
 
 /** Nonmodal disclosure content shares the paper stock and material edge.
  * Placement, size and the actual disclosure state remain feature geometry. */
-export function DisclosurePanel<T extends 'div'|'aside' = 'div'>({as,className,...props}:Omit<SurfaceProps<T>,'material'>) {
-  return <Surface<T> as={as} material="paper" {...props} className={[styles.disclosurePanel,className].filter(Boolean).join(' ')} />;
+export function DisclosurePanel({as='div',className,...props}:ComponentPropsWithRef<'div'> & {as?:'div'|'aside'}) {
+  return <Surface as={as} material="paper" {...props} className={[styles.disclosurePanel,className].filter(Boolean).join(' ')} />;
 }
 
 /** A discrete optional coordinate rating is distinct from a continuous
