@@ -196,3 +196,9 @@ export function PageHeading({ className, stock = 'plain', purpose = 'page', ...p
   const role=purpose==='intro'?'workflowIntroHeading':purpose==='step'?'workflowStepHeading':'pageHeading';
   return <h1 {...props} className={[styles.pageHeading,className].filter(Boolean).join(' ')} data-ui-owner="PageHeading" data-ui-role={role} data-material-role={stock==='paper'?roles.surface.paperHeading:undefined} />;
 }
+
+/** Section and subsection headings share editable type, not page-local paint.
+ * The native heading level preserves the document hierarchy. */
+export function SectionHeading({ as: Tag = 'h2', className, ...props }: ComponentPropsWithRef<'h2'> & { as?: 'h2' | 'h3' | 'h4' }) {
+  return <Tag {...props} className={[styles.sectionHeading,className].filter(Boolean).join(' ')} data-ui-owner="SectionHeading" data-ui-role={Tag==='h2'?'sectionHeading':'subsectionHeading'} />;
+}

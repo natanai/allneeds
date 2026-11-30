@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { PageHeading, Action, Surface, CueRating, Notice, Readout, MatchResult } from '../../ui';
+import { PageHeading, SectionHeading, Action, Surface, CueRating, Notice, Readout, MatchResult } from '../../ui';
 
 import bodyRegionsRaw from '../../data/body-regions.json';
 import { alexithymiaCandidateByKey, alexithymiaCandidates } from '../alexithymia/alexithymiaData';
@@ -110,7 +110,7 @@ export function BodyCuesPage() {
         >
           <Surface material="sheetBody" className={styles.resultsContent}>
             <header className={styles.resultsHeader}>
-              <h2 id="possible-words-heading">Possible words</h2>
+              <SectionHeading id="possible-words-heading">Possible words</SectionHeading>
               <p aria-live="polite">
                 {matches.length
                   ? `${shownCount} strongest clue ${shownCount === 1 ? 'match' : 'matches'} shown`
@@ -159,7 +159,7 @@ export function BodyCuesPage() {
 
         <Surface as="section" className={styles.sliderPanel} material="instrument" aria-labelledby="body-cues-heading">
           <header className={styles.sliderHeader}>
-            <h2 id="body-cues-heading">Cue intensity</h2>
+            <SectionHeading id="body-cues-heading">Cue intensity</SectionHeading>
             <p className={styles.instructions}>Move a slider above zero when you notice a sensation. Leave other sensations at zero.</p>
             <Readout className={styles.activeCount} active={activeCount>0}>{activeCount} {activeCount === 1 ? 'cue' : 'cues'} selected</Readout>
           </header>
@@ -168,7 +168,7 @@ export function BodyCuesPage() {
             {bodyRegions.map((region) => (
               <Surface as="section" material="paper" className={styles.region} key={region.id}>
                 <Surface as="header" material="printedSection" className={styles.regionHeader}>
-                  <h3>{region.label}</h3>
+                  <SectionHeading as="h3">{region.label}</SectionHeading>
                   <p>{region.prompt}</p>
                 </Surface>
                 <div className={styles.options}>

@@ -1,4 +1,4 @@
-import { PageHeading, StrategyCard, Action, ActionLink, ActionAnchor, Field, SearchField, WritingField, Surface, Notice, EmptyState, DisclosureTrigger, Disclosure } from '../../ui';
+import { PageHeading, SectionHeading, StrategyCard, Action, ActionLink, ActionAnchor, Field, SearchField, WritingField, Surface, Notice, EmptyState, DisclosureTrigger, Disclosure } from '../../ui';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useSearchParams } from 'react-router';
@@ -352,7 +352,7 @@ export function InventoryPage() {
         {view === 'needs' ? (
           <Surface as="section" id="inventory-needs-panel" className={styles.viewPanel} material="collection" role="tabpanel" aria-labelledby="inventory-view-needs">
             <header className={styles.panelHeader}>
-              <div><h2>Needs</h2><p>Tap a need to see the strategies you have saved for it.</p></div>
+              <div><SectionHeading>Needs</SectionHeading><p>Tap a need to see the strategies you have saved for it.</p></div>
               <p className={styles.countStatus}>{supportedCount} supported · {inventoryNeeds.length - supportedCount} without strategies</p>
             </header>
             <div className={styles.filters} role="group" aria-label="Filter needs">
@@ -441,7 +441,7 @@ export function InventoryPage() {
         ) : (
           <Surface as="section" id="inventory-strategies-panel" className={styles.viewPanel} material="collection" role="tabpanel" aria-labelledby="inventory-view-strategies">
             <header className={styles.panelHeader}>
-              <div><h2>My strategies</h2><p>Everything you have saved, regardless of which needs it supports.</p></div>
+              <div><SectionHeading>My strategies</SectionHeading><p>Everything you have saved, regardless of which needs it supports.</p></div>
               <p className={styles.countStatus}>{selectedStrategyNeed || strategySearch.trim() ? `${visibleStrategies.length} of ${inventory.length} saved` : `${inventory.length} saved`}</p>
             </header>
             <SearchField className={styles.search} label="Search saved strategies" placeholder="Search your strategies" value={strategySearch} onChange={(event) => setStrategySearch(event.target.value)} />

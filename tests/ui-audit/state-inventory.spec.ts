@@ -278,6 +278,10 @@ for(const preset of selected)for(const viewport of manifest.viewports)for(const 
        await capture('bodycues.pin-changed',pin);
      }else{
        await expect(pin).toBeHidden();
+       // One cue has at most five associated words. Select a second, disjoint cue to exercise the actual >5 branch.
+       const second=page.getByRole('slider',{name:'Relaxed or warm intensity',exact:true});
+       await second.fill('5');
+       await expect(second).toHaveValue('5');
        const more=results.getByRole('button',{name:/^Show \d+ more matches$/});
        await expect(more).toBeVisible();
        await more.click();

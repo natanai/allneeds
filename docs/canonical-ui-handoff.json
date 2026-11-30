@@ -719,6 +719,13 @@
       "baseCommit": "2603b03b9d49eed009cd99e27622e1d1377844a7",
       "summary": "History title is outside its EInkDisplay, migrated to ordinary PageHeading with local flex geometry only. Check-in intro and all five workflow headings use same native renderer with distinct semantic hierarchy variants and same editable typography; removed local font/size/spacing rules and local programmatic-heading focus suppression. Propagation contract now targets History and Check-in entry/stage-one; other steps still pending. CI required, no new settings or exceptions.",
       "nextTask": "T04"
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "implementation",
+      "baseCommit": "86f4471050b2afb2b4b7e7a373f59b42ecfe2742",
+      "summary": "Introduced native shared SectionHeading with section/subsection roles and editable heading type, case, spacing. Migrated standalone Body Cues and Inventory panel titles; retained grid geometry and left strategy card titles separate. Corrected desktop Body Cues expanded-result scenario: one cue has <=5 associations, so select a second disjoint cue before requiring expansion. CI pending; no exceptions.",
+      "nextTask": "T04"
     }
   ],
   "stateManifest": "docs/canonical-ui-state-matrix.json"

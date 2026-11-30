@@ -322,3 +322,14 @@
   .pageHeading[data-ui-role='workflowIntroHeading'] { font-size:clamp(1.65rem,8vw,2.15rem); }
   .pageHeading[data-ui-role='workflowStepHeading'] { font-size:clamp(var(--text-lg),5.7vw,1.48rem); }
 }
+
+.sectionHeading {
+  margin:0; min-width:0; max-width:100%; overflow-wrap:anywhere;
+  font-family:var(--heading-font); font-size:clamp(var(--text-base),3vw,1.35rem);
+  font-weight:700; line-height:1.2; letter-spacing:var(--heading-spacing); text-transform:var(--heading-case);
+}
+.sectionHeading[data-ui-role='subsectionHeading'] { font-size:var(--text-base); line-height:1.25; }
+@media(max-width:640px) {
+  .sectionHeading { font-size:var(--text-base); }
+  .sectionHeading[data-ui-role='subsectionHeading'] { font-size:var(--text-sm); }
+}
