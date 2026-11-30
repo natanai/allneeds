@@ -1,4 +1,4 @@
-import { Action, SearchField, SelectField, Surface, CueRating, RadioChoice, Readout, DisclosureTrigger, ReferenceLink, Disclosure, TextRouteLink } from '../../ui';
+import { SectionHeading, Action, SearchField, SelectField, Surface, CueRating, RadioChoice, Readout, DisclosureTrigger, ReferenceLink, Disclosure, TextRouteLink } from '../../ui';
 import { useEffect, useRef, useState } from 'react';
 
 import { DisclosureRow } from '../../components/disclosure/DisclosureRow';
@@ -100,7 +100,7 @@ export function BodyClueSheet({
       <div className={styles.bodySheetLayout}>
         <Surface className={styles.bodyAreaContent} material="instrument">
           {displayedRegions.map((area) => <section key={area.id} className={styles.bodyRegionSheet} aria-labelledby={`alex-region-${area.id}`}>
-            <Surface as="header" material="printedSection"><h3 id={`alex-region-${area.id}`}>{area.label}</h3><p>{area.prompt}</p></Surface>
+            <Surface as="header" material="printedSection"><SectionHeading as="h3" id={`alex-region-${area.id}`}>{area.label}</SectionHeading><p>{area.prompt}</p></Surface>
             <div className={styles.bodyOptions}>{area.options.map((option) => {
               return <CueRating key={option.id} title={option.title} note={option.note} value={(selected[option.id] ?? 0) / 10} onChange={(rating) => { const next = { ...selected }; if (rating <= 0) delete next[option.id]; else next[option.id] = Math.round(rating * 10); onSelectedChange(next); }} />;
             })}</div>
@@ -206,7 +206,7 @@ export function FeelingShapeSheet({
         <section className={styles.shapeGroup} aria-labelledby="alex-shape-core-title">
           <header>
             <p>Start here</p>
-            <h3 id="alex-shape-core-title">General feeling</h3>
+            <SectionHeading as="h3" id="alex-shape-core-title">General feeling</SectionHeading>
             <span>One point supplies both ratings for comparison.</span>
           </header>
           <Surface className={styles.shapeMap} material="readout">
@@ -219,7 +219,7 @@ export function FeelingShapeSheet({
         <section className={`${styles.shapeGroup} ${styles.shapeGroupSecondary}`} aria-labelledby="alex-shape-context-title">
           <header>
             <p>Optional detail</p>
-            <h3 id="alex-shape-context-title">How the situation felt</h3>
+            <SectionHeading as="h3" id="alex-shape-context-title">How the situation felt</SectionHeading>
             <span>These ratings can make the comparison more specific.</span>
           </header>
           <Surface className={styles.shapeScales} material="instrument">

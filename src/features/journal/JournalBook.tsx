@@ -1,4 +1,4 @@
-import { Action, ActionLink, Field, Surface, WritingField, SearchField, Readout, WordLabel, Notice, MetricReading, PageTurnSurface } from '../../ui';
+import { SectionHeading, Action, ActionLink, Field, Surface, WritingField, SearchField, Readout, WordLabel, Notice, MetricReading, PageTurnSurface } from '../../ui';
 import { orderedJournalPages } from './journalPageTurn';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
@@ -121,7 +121,7 @@ export function JournalBook({ entries, initialEntryId, signedIn, onSave, onRemov
   return <PageTurnSurface className={styles.book} older={older} newer={newer} enabled={Boolean(pageId) && !editing && !picker} keyboard>
     <Surface as="section" ref={paperRef} className={styles.paper} material="journalPaper" aria-label={isForm ? 'Journal writing page' : 'Saved journal page'}>
       <div className={styles.paperContent} key={`${pageId ?? 'new'}-${editing}`}>
-        <header className={styles.paperHeader}><h3>{isForm ? editing ? 'Edit entry' : 'New entry' : entry ? formatJournalDate(journalDate(entry)) : 'Page unavailable'}</h3></header>
+        <header className={styles.paperHeader}><SectionHeading as="h3">{isForm ? editing ? 'Edit entry' : 'New entry' : entry ? formatJournalDate(journalDate(entry)) : 'Page unavailable'}</SectionHeading></header>
         {isForm ? <form onSubmit={save} className={styles.form}>
           <div className={styles.formPages}>
             <section className={styles.reflectionSheet}>

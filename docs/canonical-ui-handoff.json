@@ -481,7 +481,8 @@
         "Use source inventory and provenance to prioritize shared role implementations; retain only justified layout/data geometry.",
         "Review major local paint concentrations: Check-in 83, History 61, Observation 66 (49 page + 17 editor), Inventory 44, Customizer 41, Need details 39, pop-out menu 24, JournalBook 23, Emotion wheel 9. Four inline review candidates at design lab (2), wheel (1), need detail (1). Review all other files too.",
         "SearchField icon ink migration initiated: wrapper marker uses the same shared color declarations as actual field in physical, custom-field and e-ink context. Verify new setting-propagation artifact; if mismatches remain repair actual source, not tests.",
-        "Ordinary page titles now use PageHeading on 12 feature templates; test real Customizer typeface and lettering through ten routes, two widths and both browser engines. Review entry/step/display heading roles separately."
+        "Ordinary page titles now use PageHeading on 12 feature templates; test real Customizer typeface and lettering through ten routes, two widths and both browser engines. Review entry/step/display heading roles separately.",
+        "SectionHeading now renders section/subsection/group/dialog/alert title roles in Body Cues, Inventory, Observation, catalog details, Check-in panels/sheets, Journal paper header, Menu, Customizer and OverlayShell. Separate card labels and app-bar titles still need canonical review."
       ],
       "acceptance": "Strict audit passes with no unapproved exceptions; same-purpose renderers and settings proven by P02/P03/P05."
     },
@@ -765,6 +766,13 @@
       "baseCommit": "f5019369a93b9d1865aa6a75ce2b81ccd35b05c3",
       "summary": "Source job at 86f4471: 696 open candidates, 587 local paint, 435 unit tests/build, 3/123 settings pilot mappings. Both engines pass ordinary heading tests and Win95 field tests at 62eb73b; physical-paper correction awaits CI. WebKit portable provenance passed 7 tests. Extended SectionHeading with functional group/dialog/alert hierarchy; migrated OverlayShell, pop-out Menu root/account/groups, Customizer title/group/device headings to actual shared renderer. Brand kept intact. New rendered propagation/state checks required.",
       "nextTask": "T04"
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "implementation",
+      "baseCommit": "fd14f0f892263c097bbafe4062006ac0dae36d00",
+      "summary": "Migrated Check-in section and sheet titles and Journal paper heading to existing SectionHeading roles. Added manifest-driven rendered typography comparison for section/group/dialog titles across Body Cues, Need detail, Inventory, menu and Customizer, Default/Win95 and both widths/engines. Same three setting IDs mapped, broader contexts remain pending. No exceptions or merge.",
+      "nextTask": "T02"
     }
   ],
   "stateManifest": "docs/canonical-ui-state-matrix.json"

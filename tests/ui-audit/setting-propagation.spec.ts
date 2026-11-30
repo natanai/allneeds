@@ -163,3 +163,52 @@ for(const width of headingContract.widths)for(const preset of headingContract.pr
  await panel.getByRole('button',{name:'Close customizer'}).click();
  await info.attach('heading-propagation',{body:JSON.stringify({width,evidence},null,2),contentType:'application/json'});
 });
+
+const sectionContract=getContract('section-dialog-lettering');
+for(const width of sectionContract.widths)for(const preset of sectionContract.presets)test('section and dialog heading typography / '+preset+' / '+width,async({page},info)=>{
+ test.setTimeout(180000);
+ page.setDefaultTimeout(15000);
+ await page.setViewportSize({width,height:844});
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await ready(page,'/needs');
+ const panel=await editor(page);
+ await panel.getByLabel('Preset',{exact:true}).selectOption(preset);
+ const evidence:unknown[]=[];
+ try{
+ for(const [typeface,lettering] of sectionContract.variants as [string,string][]){
+   await advanced(panel,'Lettering');
+   await panel.getByRole('group',{name:'Lettering for',exact:true}).getByRole('radio',{name:'Headings',exact:true}).check();
+   await panel.getByRole('group',{name:'Heading typeface',exact:true}).getByRole('radio',{name:typeface,exact:true}).check();
+   await panel.getByRole('group',{name:'Heading lettering',exact:true}).getByRole('radio',{name:lettering,exact:true}).check();
+   await panel.getByRole('button',{name:'Close customizer'}).click();
+   const baselines=new Map<string,unknown>();
+   for(const target of sectionContract.targets){
+     await ready(page,target.route);
+     let scope:Locator=page.locator('main');
+     if(target.state==='menu'){
+       await page.getByLabel('Primary navigation magnets').getByRole('button',{name:'Open menu',exact:true}).click();
+       scope=page.getByRole('dialog',{name:'allneeds.app menu'});
+     }else if(target.state==='customizer'){
+       scope=await editor(page);
+     }
+     const title=scope.getByRole('heading',{name:target.label,exact:true}).and(scope.locator('[data-ui-owner="'+target.owner+'"][data-ui-role="'+target.role+'"]'));
+     await expect(title).toHaveCount(1);
+     await expect(title).toBeVisible();
+     const paint=await title.evaluate(el=>{
+       const css=getComputedStyle(el),root=getComputedStyle(document.documentElement);
+       return {font:css.fontFamily,case:css.textTransform,weight:css.fontWeight,size:css.fontSize,spacing:css.letterSpacing,line:css.lineHeight,recipe:root.getPropertyValue('--heading-font').trim()};
+     });
+     const context=target.route+' '+target.label;
+     expect(paint.case,context).toBe(lettering==='Uppercase'?'uppercase':'none');
+     expect(paint.font.replace(/['"\s]/g,''),context).toBe(paint.recipe.replace(/['"\s]/g,''));
+     const baseline=baselines.get(target.role);
+     if(baseline===undefined)baselines.set(target.role,paint);
+     else expect(paint,context).toEqual(baseline);
+     evidence.push({preset,width,typeface,lettering,target,paint});
+   }
+   await ready(page,'/needs');
+   await editor(page);
+ }
+ await panel.getByRole('button',{name:'Close customizer'}).click();
+ }finally{await info.attach('section-dialog-heading-propagation',{body:JSON.stringify({preset,width,evidence},null,2),contentType:'application/json'});}
+});

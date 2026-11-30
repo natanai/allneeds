@@ -22,11 +22,7 @@
   margin-inline: auto;
   animation: arrive var(--motion-fast) ease-out;
 }
-.paperHeader h3 {
-  margin: 0 0 .85rem;
-  font-family: var(--font-body);
-  font-size: var(--text-base);
-}
+.paperHeader h3 { margin: 0 0 .85rem; }
 .form { min-width: 0; }
 .formPages, .readerPages {
   min-width: 0;

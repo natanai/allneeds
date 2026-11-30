@@ -210,6 +210,104 @@
         "Prove legitimate non-effects for unrelated roles",
         "Workflow steps 2–5, suspended/resumed drafts and headings inside the e-ink display"
       ]
+    },
+    {
+      "id": "section-dialog-lettering",
+      "settings": [
+        "appearance:headings",
+        "appearance:titles"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/setting-propagation.spec.ts",
+      "testTitlePrefix": "section and dialog heading typography",
+      "presets": [
+        "Default",
+        "Win95"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        [
+          "Typewriter",
+          "Written case"
+        ],
+        [
+          "Classic system sans",
+          "Uppercase"
+        ]
+      ],
+      "derivedChannels": [
+        "data-theme-headings",
+        "data-theme-titles"
+      ],
+      "targets": [
+        {
+          "route": "/feelings/body-cues",
+          "owner": "SectionHeading",
+          "role": "sectionHeading",
+          "label": "Possible words"
+        },
+        {
+          "route": "/needs/support",
+          "owner": "SectionHeading",
+          "role": "sectionHeading",
+          "label": "Strategies"
+        },
+        {
+          "route": "/inventory",
+          "owner": "SectionHeading",
+          "role": "sectionHeading",
+          "label": "Needs"
+        },
+        {
+          "route": "/",
+          "owner": "SectionHeading",
+          "role": "dialogHeading",
+          "label": "Menu",
+          "state": "menu"
+        },
+        {
+          "route": "/",
+          "owner": "SectionHeading",
+          "role": "groupHeading",
+          "label": "Explore",
+          "state": "menu"
+        },
+        {
+          "route": "/needs",
+          "owner": "SectionHeading",
+          "role": "dialogHeading",
+          "label": "Customizer",
+          "state": "customizer"
+        },
+        {
+          "route": "/needs",
+          "owner": "SectionHeading",
+          "role": "groupHeading",
+          "label": "Navigation",
+          "state": "customizer"
+        }
+      ],
+      "properties": [
+        "font-family",
+        "font-size",
+        "font-weight",
+        "letter-spacing",
+        "line-height",
+        "text-transform"
+      ],
+      "nonEffects": [],
+      "pendingContexts": [
+        "All remaining presets, materials, section and dialog occurrences",
+        "Check-in and Journal conditional section states",
+        "Alert headings and contrast"
+      ]
     }
   ]
 }
