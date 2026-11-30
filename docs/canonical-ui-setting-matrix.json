@@ -711,6 +711,842 @@
         "Active Check-in stage-specific controls and immersion",
         "All material state interactions, visual screenshot inspection, contrast"
       ]
+    },
+    {
+      "id": "board-setting-board",
+      "settings": [
+        "appearance:board"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/board-settings.spec.ts",
+      "testTitlePrefix": "board and magnet setting propagation",
+      "presets": [
+        "Classic"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        "#142C44",
+        "#FBEBCD"
+      ],
+      "derivedChannels": [
+        "--board-background",
+        "--board-foreground"
+      ],
+      "targets": [
+        {
+          "route": "/needs",
+          "owner": "MagnetBoard",
+          "role": "magnetBoard",
+          "label": "Needs magnet board"
+        },
+        {
+          "route": "/feelings",
+          "owner": "MagnetBoard",
+          "role": "magnetBoard",
+          "label": "Feelings magnet board"
+        },
+        {
+          "route": "/needs",
+          "owner": "MagnetBoard",
+          "role": "navigationBoard",
+          "label": "Primary navigation magnets"
+        },
+        {
+          "route": "/observations",
+          "owner": "MagnetBoard",
+          "role": "navigationBoard",
+          "label": "Primary navigation magnets"
+        }
+      ],
+      "properties": [
+        "background-color",
+        "background-image",
+        "color"
+      ],
+      "editor": {
+        "key": "board",
+        "group": "Board",
+        "subgroup": null,
+        "label": "Board color",
+        "kind": "color"
+      },
+      "nonEffects": [],
+      "pendingContexts": [
+        "Other six presets, active/selected, compound and detail magnets",
+        "Embedded boards, mounted surfaces, switches and physics play mode",
+        "Other actual consuming roles, including page shells, controls and paper where applicable",
+        "Long-label and contrast review"
+      ]
+    },
+    {
+      "id": "board-setting-sheen",
+      "settings": [
+        "appearance:sheen"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/board-settings.spec.ts",
+      "testTitlePrefix": "board and magnet setting propagation",
+      "presets": [
+        "Classic"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        0,
+        14
+      ],
+      "derivedChannels": [
+        "--board-edge"
+      ],
+      "targets": [
+        {
+          "route": "/needs",
+          "owner": "MagnetBoard",
+          "role": "magnetBoard",
+          "label": "Needs magnet board"
+        },
+        {
+          "route": "/feelings",
+          "owner": "MagnetBoard",
+          "role": "magnetBoard",
+          "label": "Feelings magnet board"
+        },
+        {
+          "route": "/needs",
+          "owner": "MagnetBoard",
+          "role": "navigationBoard",
+          "label": "Primary navigation magnets"
+        },
+        {
+          "route": "/observations",
+          "owner": "MagnetBoard",
+          "role": "navigationBoard",
+          "label": "Primary navigation magnets"
+        }
+      ],
+      "properties": [
+        "box-shadow"
+      ],
+      "editor": {
+        "key": "sheen",
+        "group": "Board",
+        "subgroup": null,
+        "label": "Board sheen",
+        "kind": "range"
+      },
+      "nonEffects": [],
+      "pendingContexts": [
+        "Other six presets, active/selected, compound and detail magnets",
+        "Embedded boards, mounted surfaces, switches and physics play mode",
+        "Other actual consuming roles, including page shells, controls and paper where applicable",
+        "Long-label and contrast review"
+      ]
+    },
+    {
+      "id": "board-setting-relief",
+      "settings": [
+        "appearance:relief"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/board-settings.spec.ts",
+      "testTitlePrefix": "board and magnet setting propagation",
+      "presets": [
+        "Classic"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        0,
+        100
+      ],
+      "derivedChannels": [
+        "--board-background"
+      ],
+      "targets": [
+        {
+          "route": "/needs",
+          "owner": "MagnetBoard",
+          "role": "magnetBoard",
+          "label": "Needs magnet board"
+        },
+        {
+          "route": "/feelings",
+          "owner": "MagnetBoard",
+          "role": "magnetBoard",
+          "label": "Feelings magnet board"
+        },
+        {
+          "route": "/needs",
+          "owner": "MagnetBoard",
+          "role": "navigationBoard",
+          "label": "Primary navigation magnets"
+        },
+        {
+          "route": "/observations",
+          "owner": "MagnetBoard",
+          "role": "navigationBoard",
+          "label": "Primary navigation magnets"
+        }
+      ],
+      "properties": [
+        "background-image"
+      ],
+      "editor": {
+        "key": "relief",
+        "group": "Board",
+        "subgroup": null,
+        "label": "Enamel gloss",
+        "kind": "range"
+      },
+      "nonEffects": [],
+      "pendingContexts": [
+        "Other six presets, active/selected, compound and detail magnets",
+        "Embedded boards, mounted surfaces, switches and physics play mode",
+        "Other actual consuming roles, including page shells, controls and paper where applicable",
+        "Long-label and contrast review"
+      ]
+    },
+    {
+      "id": "board-setting-tint",
+      "settings": [
+        "appearance:tint"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/board-settings.spec.ts",
+      "testTitlePrefix": "board and magnet setting propagation",
+      "presets": [
+        "Classic"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        0,
+        30
+      ],
+      "derivedChannels": [
+        "--board-background"
+      ],
+      "targets": [
+        {
+          "route": "/needs",
+          "owner": "MagnetBoard",
+          "role": "magnetBoard",
+          "label": "Needs magnet board"
+        },
+        {
+          "route": "/feelings",
+          "owner": "MagnetBoard",
+          "role": "magnetBoard",
+          "label": "Feelings magnet board"
+        },
+        {
+          "route": "/needs",
+          "owner": "MagnetBoard",
+          "role": "navigationBoard",
+          "label": "Primary navigation magnets"
+        },
+        {
+          "route": "/observations",
+          "owner": "MagnetBoard",
+          "role": "navigationBoard",
+          "label": "Primary navigation magnets"
+        }
+      ],
+      "properties": [
+        "background-image"
+      ],
+      "editor": {
+        "key": "tint",
+        "group": "Board",
+        "subgroup": null,
+        "label": "Board tint",
+        "kind": "range"
+      },
+      "nonEffects": [],
+      "pendingContexts": [
+        "Other six presets, active/selected, compound and detail magnets",
+        "Embedded boards, mounted surfaces, switches and physics play mode",
+        "Other actual consuming roles, including page shells, controls and paper where applicable",
+        "Long-label and contrast review"
+      ]
+    },
+    {
+      "id": "board-setting-edges",
+      "settings": [
+        "appearance:edges"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/board-settings.spec.ts",
+      "testTitlePrefix": "board and magnet setting propagation",
+      "presets": [
+        "Classic"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        1,
+        3
+      ],
+      "derivedChannels": [
+        "--board-border-width"
+      ],
+      "targets": [
+        {
+          "route": "/needs",
+          "owner": "MagnetBoard",
+          "role": "magnetBoard",
+          "label": "Needs magnet board"
+        },
+        {
+          "route": "/feelings",
+          "owner": "MagnetBoard",
+          "role": "magnetBoard",
+          "label": "Feelings magnet board"
+        },
+        {
+          "route": "/needs",
+          "owner": "MagnetBoard",
+          "role": "navigationBoard",
+          "label": "Primary navigation magnets"
+        },
+        {
+          "route": "/observations",
+          "owner": "MagnetBoard",
+          "role": "navigationBoard",
+          "label": "Primary navigation magnets"
+        }
+      ],
+      "properties": [
+        "border-bottom-width"
+      ],
+      "editor": {
+        "key": "edges",
+        "group": "Paper",
+        "subgroup": null,
+        "label": "Border width",
+        "kind": "range"
+      },
+      "nonEffects": [],
+      "pendingContexts": [
+        "Other six presets, active/selected, compound and detail magnets",
+        "Embedded boards, mounted surfaces, switches and physics play mode",
+        "Other actual consuming roles, including page shells, controls and paper where applicable",
+        "Long-label and contrast review"
+      ]
+    },
+    {
+      "id": "board-setting-roundness",
+      "settings": [
+        "roundness"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/board-settings.spec.ts",
+      "testTitlePrefix": "board and magnet setting propagation",
+      "presets": [
+        "Classic"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        0,
+        200
+      ],
+      "derivedChannels": [
+        "--corner-scale"
+      ],
+      "targets": [
+        {
+          "route": "/needs",
+          "owner": "MagnetBoard",
+          "role": "magnetBoard",
+          "label": "Needs magnet board"
+        },
+        {
+          "route": "/feelings",
+          "owner": "MagnetBoard",
+          "role": "magnetBoard",
+          "label": "Feelings magnet board"
+        },
+        {
+          "route": "/needs",
+          "owner": "MagnetBoard",
+          "role": "navigationBoard",
+          "label": "Primary navigation magnets"
+        },
+        {
+          "route": "/observations",
+          "owner": "MagnetBoard",
+          "role": "navigationBoard",
+          "label": "Primary navigation magnets"
+        }
+      ],
+      "properties": [
+        "border-bottom-left-radius"
+      ],
+      "editor": {
+        "key": "roundness",
+        "group": "Corners",
+        "subgroup": null,
+        "label": "Corner roundness",
+        "kind": "range"
+      },
+      "nonEffects": [],
+      "pendingContexts": [
+        "Other six presets, active/selected, compound and detail magnets",
+        "Embedded boards, mounted surfaces, switches and physics play mode",
+        "Other actual consuming roles, including page shells, controls and paper where applicable",
+        "Long-label and contrast review"
+      ]
+    },
+    {
+      "id": "board-setting-type",
+      "settings": [
+        "appearance:type"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/board-settings.spec.ts",
+      "testTitlePrefix": "board and magnet setting propagation",
+      "presets": [
+        "Classic"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        "Typewriter",
+        "Classic system sans"
+      ],
+      "derivedChannels": [
+        "data-theme-type"
+      ],
+      "targets": [
+        {
+          "route": "/needs",
+          "owner": "MagnetBoard",
+          "role": "wordMagnet",
+          "label": "Needs magnet board"
+        },
+        {
+          "route": "/feelings",
+          "owner": "MagnetBoard",
+          "role": "wordMagnet",
+          "label": "Feelings magnet board"
+        }
+      ],
+      "properties": [
+        "font-family"
+      ],
+      "editor": {
+        "key": "type",
+        "group": "Lettering",
+        "subgroup": "Words",
+        "label": "Magnet typeface",
+        "kind": "choice"
+      },
+      "nonEffects": [],
+      "pendingContexts": [
+        "Other six presets, active/selected, compound and detail magnets",
+        "Embedded boards, mounted surfaces, switches and physics play mode",
+        "Other actual consuming roles, including page shells, controls and paper where applicable",
+        "Long-label and contrast review"
+      ]
+    },
+    {
+      "id": "board-setting-wordcase",
+      "settings": [
+        "appearance:wordcase"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/board-settings.spec.ts",
+      "testTitlePrefix": "board and magnet setting propagation",
+      "presets": [
+        "Classic"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        "Original case",
+        "Lowercase"
+      ],
+      "derivedChannels": [
+        "data-theme-wordcase"
+      ],
+      "targets": [
+        {
+          "route": "/needs",
+          "owner": "MagnetBoard",
+          "role": "wordMagnet",
+          "label": "Needs magnet board"
+        },
+        {
+          "route": "/feelings",
+          "owner": "MagnetBoard",
+          "role": "wordMagnet",
+          "label": "Feelings magnet board"
+        }
+      ],
+      "properties": [
+        "text-transform"
+      ],
+      "editor": {
+        "key": "wordcase",
+        "group": "Lettering",
+        "subgroup": "Words",
+        "label": "Magnet lettering",
+        "kind": "choice"
+      },
+      "nonEffects": [],
+      "pendingContexts": [
+        "Other six presets, active/selected, compound and detail magnets",
+        "Embedded boards, mounted surfaces, switches and physics play mode",
+        "Other actual consuming roles, including page shells, controls and paper where applicable",
+        "Long-label and contrast review"
+      ]
+    },
+    {
+      "id": "board-setting-weight",
+      "settings": [
+        "appearance:weight"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/board-settings.spec.ts",
+      "testTitlePrefix": "board and magnet setting propagation",
+      "presets": [
+        "Classic"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        400,
+        700
+      ],
+      "derivedChannels": [
+        "--word-weight"
+      ],
+      "targets": [
+        {
+          "route": "/needs",
+          "owner": "MagnetBoard",
+          "role": "wordMagnet",
+          "label": "Needs magnet board"
+        },
+        {
+          "route": "/feelings",
+          "owner": "MagnetBoard",
+          "role": "wordMagnet",
+          "label": "Feelings magnet board"
+        }
+      ],
+      "properties": [
+        "font-weight"
+      ],
+      "editor": {
+        "key": "weight",
+        "group": "Lettering",
+        "subgroup": "Words",
+        "label": "Magnet weight",
+        "kind": "range"
+      },
+      "nonEffects": [],
+      "pendingContexts": [
+        "Other six presets, active/selected, compound and detail magnets",
+        "Embedded boards, mounted surfaces, switches and physics play mode",
+        "Other actual consuming roles, including page shells, controls and paper where applicable",
+        "Long-label and contrast review"
+      ]
+    },
+    {
+      "id": "board-setting-navtype",
+      "settings": [
+        "appearance:navtype"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/board-settings.spec.ts",
+      "testTitlePrefix": "board and magnet setting propagation",
+      "presets": [
+        "Classic"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        "Typewriter",
+        "Classic system sans"
+      ],
+      "derivedChannels": [
+        "data-theme-navtype"
+      ],
+      "targets": [
+        {
+          "route": "/needs",
+          "owner": "MagnetBoard",
+          "role": "navigationMagnet",
+          "label": "Primary navigation magnets"
+        },
+        {
+          "route": "/observations",
+          "owner": "MagnetBoard",
+          "role": "navigationMagnet",
+          "label": "Primary navigation magnets"
+        }
+      ],
+      "properties": [
+        "font-family"
+      ],
+      "editor": {
+        "key": "navtype",
+        "group": "Lettering",
+        "subgroup": "Navigation",
+        "label": "Navigation typeface",
+        "kind": "choice"
+      },
+      "nonEffects": [],
+      "pendingContexts": [
+        "Other six presets, active/selected, compound and detail magnets",
+        "Embedded boards, mounted surfaces, switches and physics play mode",
+        "Other actual consuming roles, including page shells, controls and paper where applicable",
+        "Long-label and contrast review"
+      ]
+    },
+    {
+      "id": "board-setting-navcase",
+      "settings": [
+        "appearance:navcase"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/board-settings.spec.ts",
+      "testTitlePrefix": "board and magnet setting propagation",
+      "presets": [
+        "Classic"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        "Lowercase",
+        "Uppercase"
+      ],
+      "derivedChannels": [
+        "data-theme-navcase"
+      ],
+      "targets": [
+        {
+          "route": "/needs",
+          "owner": "MagnetBoard",
+          "role": "navigationMagnet",
+          "label": "Primary navigation magnets"
+        },
+        {
+          "route": "/observations",
+          "owner": "MagnetBoard",
+          "role": "navigationMagnet",
+          "label": "Primary navigation magnets"
+        }
+      ],
+      "properties": [
+        "text-transform"
+      ],
+      "editor": {
+        "key": "navcase",
+        "group": "Lettering",
+        "subgroup": "Navigation",
+        "label": "Navigation lettering",
+        "kind": "choice"
+      },
+      "nonEffects": [],
+      "pendingContexts": [
+        "Other six presets, active/selected, compound and detail magnets",
+        "Embedded boards, mounted surfaces, switches and physics play mode",
+        "Other actual consuming roles, including page shells, controls and paper where applicable",
+        "Long-label and contrast review"
+      ]
+    },
+    {
+      "id": "board-setting-navweight",
+      "settings": [
+        "appearance:navweight"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/board-settings.spec.ts",
+      "testTitlePrefix": "board and magnet setting propagation",
+      "presets": [
+        "Classic"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        400,
+        700
+      ],
+      "derivedChannels": [
+        "--nav-magnet-weight"
+      ],
+      "targets": [
+        {
+          "route": "/needs",
+          "owner": "MagnetBoard",
+          "role": "navigationMagnet",
+          "label": "Primary navigation magnets"
+        },
+        {
+          "route": "/observations",
+          "owner": "MagnetBoard",
+          "role": "navigationMagnet",
+          "label": "Primary navigation magnets"
+        }
+      ],
+      "properties": [
+        "font-weight"
+      ],
+      "editor": {
+        "key": "navweight",
+        "group": "Lettering",
+        "subgroup": "Navigation",
+        "label": "Navigation weight",
+        "kind": "range"
+      },
+      "nonEffects": [],
+      "pendingContexts": [
+        "Other six presets, active/selected, compound and detail magnets",
+        "Embedded boards, mounted surfaces, switches and physics play mode",
+        "Other actual consuming roles, including page shells, controls and paper where applicable",
+        "Long-label and contrast review"
+      ]
+    },
+    {
+      "id": "board-setting-track",
+      "settings": [
+        "appearance:track"
+      ],
+      "status": "pilot_implemented",
+      "testFile": "tests/ui-audit/board-settings.spec.ts",
+      "testTitlePrefix": "board and magnet setting propagation",
+      "presets": [
+        "Classic"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "variants": [
+        0,
+        12
+      ],
+      "derivedChannels": [
+        "--nav-magnet-spacing"
+      ],
+      "targets": [
+        {
+          "route": "/needs",
+          "owner": "MagnetBoard",
+          "role": "navigationMagnet",
+          "label": "Primary navigation magnets"
+        },
+        {
+          "route": "/observations",
+          "owner": "MagnetBoard",
+          "role": "navigationMagnet",
+          "label": "Primary navigation magnets"
+        }
+      ],
+      "properties": [
+        "letter-spacing"
+      ],
+      "editor": {
+        "key": "track",
+        "group": "Lettering",
+        "subgroup": "Navigation",
+        "label": "Navigation letter spacing",
+        "kind": "range"
+      },
+      "nonEffects": [
+        {
+          "context": "Compact navigation at <=640px",
+          "property": "letter-spacing",
+          "expected": "Spacing is capped at .065em",
+          "reason": "Keep navigation readable and within touch targets."
+        }
+      ],
+      "pendingContexts": [
+        "Other six presets, active/selected, compound and detail magnets",
+        "Embedded boards, mounted surfaces, switches and physics play mode",
+        "Other actual consuming roles, including page shells, controls and paper where applicable",
+        "Long-label and contrast review"
+      ]
     }
   ]
 }

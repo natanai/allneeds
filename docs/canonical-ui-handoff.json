@@ -428,7 +428,7 @@
         "Perturb one real setting through actual UI and verify rendered change and persistence in every relevant role across routes and overlays.",
         "Reconstruct every preset from editable settings and verify equivalent output; test equal-pigment and high/low-contrast configurations."
       ],
-      "gap": "36/123 settings have pilot mappings, 87 unmapped. First 18-case Chromium run: 12 passed, 6 failed (feed fixture refresh + actual Default dotted focus conflict); fixes committed. Page pilot layered-background probe fixed; new CI pending."
+      "gap": "49/123 settings have explicit pilot maps; 74 unmapped. Added 13 independent real-editor board finish, border, roundness and magnet/navigation typography tests in Classic, two widths/engines. Actual effects plus persistence and cross-route comparisons required; latest page and focus fixes awaiting CI. No complete setting proof."
     },
     {
       "id": "P04",
@@ -497,7 +497,8 @@
         "Perturb settings through real editor and compare computed property deltas, legitimate invariants and persistence. Add cross-route equivalence tests.",
         "Read CI artifact test-results/ui-audit/setting-derivations.json; use actual derived output channels as discovery for real editor perturbation tests. Textual references are not visual proof; reconcile missing channels and intentionally inactive contexts.",
         "docs/canonical-ui-setting-matrix.json now drives initial browser pilot variants, route targets, widths and presets. Unit derivation inventory validates contract setting/channel references and writes setting-mapping-coverage.json listing all unmapped settings. 3/123 mapped pilots, no completed setting proof.",
-        "Page registry-driven material/housing audit covers 16 templates and 32 setting IDs. Uses actual contextual editor, all material choices, two housing colors, computed paint and unrelated-route invariance after reload. Dedicated Chromium/WebKit x width jobs on [page-audit]."
+        "Page registry-driven material/housing audit covers 16 templates and 32 setting IDs. Uses actual contextual editor, all material choices, two housing colors, computed paint and unrelated-route invariance after reload. Dedicated Chromium/WebKit x width jobs on [page-audit].",
+        "Board settings manifest now maps board pigment/sheen/gloss/tint, edges, roundness, word type/case/weight, navigation type/case/weight/spacing. Separate setting perturbations through actual editor, rendered properties and visible deltas across real boards/word magnets/nav controls. [board-audit] matrix both engines and widths, Classic pilot."
       ],
       "acceptance": "Every setting and recurring role has tested mappings with coverage and no unexamined failures."
     },
@@ -892,6 +893,13 @@
       "baseCommit": "9511c30d797611974c714cc603444ce4725351ee",
       "summary": "MagnetBoard now owns explicit native runtime owner/role and embedded mount semantics for nested collections. Removed Check-in's independent 1px/radius/shadow board skins; ordinary word/recap boards use canonical editable board edge, embedded Needs collections use shared mount without redundant edge and retain enamel/physics. Feature geometry remains. CI pending.",
       "nextTask": "T04"
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "implementation",
+      "baseCommit": "6f99bc36703d37bc76686b7152b045981023ae44",
+      "summary": "Implemented 13 independent board/magnet settings contracts and actual editor tests, including layered paint, computed edges/radius, word and nav type/case/weight/spacing, visible difference and persisted cross-route samples. Classic retained panel recipe chosen so catalog board material isn't intentionally suppressed by parent enclosure. Two widths/engines; 49/123 maps, 74 unmapped. New CI pending.",
+      "nextTask": "T02"
     }
   ],
   "stateManifest": "docs/canonical-ui-state-matrix.json"
