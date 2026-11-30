@@ -1,4 +1,4 @@
-import { PageHeading, SectionHeading, StrategyCard, Action, ActionLink, ActionAnchor, Field, SearchField, WritingField, Surface, Notice, EmptyState, DisclosureTrigger, Disclosure } from '../../ui';
+import { PageHeading, SectionHeading, StrategyCard, StrategyCardTitle, Action, ActionLink, ActionAnchor, Field, SearchField, WritingField, Surface, Notice, EmptyState, DisclosureTrigger, Disclosure } from '../../ui';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useSearchParams } from 'react-router';
@@ -497,7 +497,7 @@ export function InventoryPage() {
                   ) : (
                     <>
                       <div className={styles.cardHeading}>
-                        <h3>{entry.title}</h3>
+                        <StrategyCardTitle>{entry.title}</StrategyCardTitle>
                         <Disclosure className={styles.cardMenu}>
                           <DisclosureTrigger variant="icon" aria-label={`More actions for ${entry.title}`}><span aria-hidden="true">•••</span></DisclosureTrigger>
                           <Surface className={styles.cardMenuPanel} material="paper">

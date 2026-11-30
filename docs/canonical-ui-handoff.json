@@ -93,9 +93,9 @@
     "sourceInventory": {
       "files": 189,
       "sourceSites": 2235,
-      "cssRules": 2099,
-      "open": 688,
-      "localPaintRules": 579,
+      "cssRules": 2086,
+      "open": 674,
+      "localPaintRules": 565,
       "presentationAttributes": 46,
       "imperativePaint": 32,
       "inlineStyles": 9,
@@ -107,9 +107,9 @@
       "approvedExceptions": 0,
       "staleExceptions": 0,
       "missingOwners": 0,
-      "comparisonNote": "Exact source job 141550262133; 34 fewer local paint candidates than expanded baseline of 722. Subsequent section/dialog migrations not included.",
-      "commit": "5296eb2f0b80e9e7ea0bf8ca81b4aa836b601558",
-      "runId": 46327721674
+      "comparisonNote": "Exact source job 141550450293; 48 fewer local paint candidates than 722 expanded baseline. Later changes awaiting verification.",
+      "commit": "f5019369a93b9d1865aa6a75ce2b81ccd35b05c3",
+      "runId": 46327784750
     },
     "checks": {
       "unit": {
@@ -165,19 +165,11 @@
         "limitation": "Pure derivation test, not rendered propagation."
       },
       "fieldPropagation": {
-        "status": "failed_partial",
-        "commit": "62eb73b2d6949ce14ee0a5708e5f36074d6d8704",
-        "runId": 46326829707,
+        "status": "verified_pilot",
+        "commit": "5296eb2f0b80e9e7ea0bf8ca81b4aa836b601558",
+        "runId": 46327721674,
         "engine": "chromium",
-        "passed": 4,
-        "total": 6,
-        "reason": "Both engines pass Win95 field and ten-route ordinary heading tests; both fail two Default tests on transparent writing. Shared paper/contextual ink repair committed; fresh CI required.",
-        "engines": [
-          "chromium",
-          "webkit"
-        ],
-        "passedPerEngine": 4,
-        "totalPerEngine": 6
+        "limitation": "Full six-case setting propagation job passed after paper contextual ink repair. WebKit pending at inspection; other presets/materials and states remain open."
       },
       "settingsMapping": {
         "status": "verified_inventory",
@@ -378,7 +370,7 @@
       "evidence": [
         "latestVerified.sourceInventory"
       ],
-      "gap": "688 open (579 local paint) verified at 5296eb2; 34 fewer than expanded 722 baseline. Later section/dialog/Check-in migrations pending source inventory. Full dynamic ownership remains unproven."
+      "gap": "674 open (565 local paint) at f501936; 48 fewer candidates than expanded baseline. StrategyCardTitle renderer and shared cardstock edge now added, pending source verification. Complete dynamic ownership not proven."
     },
     {
       "id": "P02",
@@ -799,6 +791,13 @@
       "kind": "verification_and_repair",
       "baseCommit": "d1fbddb8b02db5b613207886dc9aaf164a9ebc04",
       "summary": "Verified seven state jobs at 61542f9: 154/154 workflow tests, 54 scenario IDs with one viewport-exclusive state each width. Verified 86f4471 all four ordinary regression shards, 2/2 heading pilots per engine, 435 unit/build, offline, Chromium and portable WebKit provenance. Source at 5296eb2: 688 open, 579 local paint, 435 unit/build passed. Removed residual local Check-in composer h2 paint left after grouped-selector migration. Latest combined state matrix requested. Field repair and new section/dialog pilot results pending; no exceptions or merge.",
+      "nextTask": "T02"
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "implementation",
+      "baseCommit": "fdefad9833ab42f1b68d482d185080b8cbe061c6",
+      "summary": "Moved recommended, saved, and shared strategy titles into one StrategyCardTitle native h3 renderer and shared cardstock paint. Uses editable heading typeface, preserves authored title capitalization rather than treating user content as UI labels. Removed local title paint in Need detail, Inventory, Feed. Verified earlier source 674 open/565 local paint at f501936; Chromium setting propagation passed at 5296eb2 after physical paper repair. WebKit and new card comparison pending.",
       "nextTask": "T02"
     }
   ],

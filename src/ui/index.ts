@@ -5,7 +5,7 @@ export type { SurfaceRole, ActionRole, FieldRole } from './primitives';
 export { MagnetBoard } from '../components/magnets/MagnetBoard';
 export { IntensitySlider } from '../components/intensity/IntensitySlider';
 export { EInkDisplay } from '../components/materials/EInkDisplay';
-export { StrategyCard } from '../components/materials/StrategyCard';
+export { StrategyCard, StrategyCardTitle } from '../components/materials/StrategyCard';
 export { SaveControl } from '../components/forms/SaveControl';
 export { CatalogToolbar } from '../components/forms/CatalogToolbar';
 export { ShuffleButton } from '../components/forms/ShuffleButton';

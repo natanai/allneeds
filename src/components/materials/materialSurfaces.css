@@ -56,7 +56,15 @@ html:not([data-theme-surfaces='panels']) [data-material-role='cardstock'] {
   color: var(--material-card-ink); background: var(--positive); background-image: var(--paper-grain);
   border: var(--material-sheet-edge) solid var(--material-edge-ink); border-radius: var(--material-card-radius); box-shadow: var(--material-card-shadow);
 }
-html:not([data-theme-surfaces='panels']) [data-material-role='cardstock'] h3 { border-block-end: var(--material-sheet-edge) solid var(--material-edge-ink); padding-block-end: .35rem; }
+[data-ui-owner='StrategyCardTitle'] {
+  margin:0; min-width:0; max-width:100%; overflow-wrap:anywhere;
+  color:var(--text); font-family:var(--heading-font); font-size:clamp(var(--text-base),2.4vw,1.12rem);
+  font-weight:800; line-height:1.2; letter-spacing:normal; text-transform:none;
+}
+html:not([data-theme-surfaces='panels']) [data-material-role='cardstock'] [data-ui-owner='StrategyCardTitle'] {
+  border-block-end:var(--material-sheet-edge) solid var(--material-edge-ink); padding-block-end:.35rem;
+}
+@media(max-width:640px) { [data-ui-owner='StrategyCardTitle'] { font-size:var(--text-base); } }
 html:not([data-theme-surfaces='panels']) [data-material-role='writing-line']:not(:has(select,button)) {
   background: transparent; border: 0; border-block-end: var(--material-sheet-edge) solid var(--material-edge-ink); border-radius: 0; box-shadow: none;
 }

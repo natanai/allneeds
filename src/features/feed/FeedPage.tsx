@@ -1,4 +1,4 @@
-import { PageHeading, StrategyCard, Action, SelectField, Surface, Notice, ActionLink, DisclosureTrigger, Disclosure } from '../../ui';
+import { PageHeading, StrategyCard, StrategyCardTitle, Action, SelectField, Surface, Notice, ActionLink, DisclosureTrigger, Disclosure } from '../../ui';
 import { useEffect, useMemo, useState } from 'react';
 
 import { SaveControl } from '../../components/forms/SaveControl';
@@ -299,7 +299,7 @@ export function FeedPage() {
               aria-setsize={displayedStrategies.length}
             >
               <div className={styles.content}>
-                <h3>{strategyTitle}</h3>
+                <StrategyCardTitle>{strategyTitle}</StrategyCardTitle>
                 <div className={styles.body}><p>{strategy.body || ''}</p></div>
               </div>
 

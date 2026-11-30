@@ -1,4 +1,4 @@
-import { PageHeading, SectionHeading, StrategyDeck, StrategyCard, Action, ActionLink, Surface, Notice, DisclosureTrigger, ReferenceLink, Disclosure } from '../../ui';
+import { PageHeading, SectionHeading, StrategyDeck, StrategyCard, StrategyCardTitle, Action, ActionLink, Surface, Notice, DisclosureTrigger, ReferenceLink, Disclosure } from '../../ui';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, FormEvent } from 'react';
 import { useParams } from 'react-router';
@@ -451,7 +451,7 @@ export function NeedDetailPage() {
                       aria-hidden={!showAll && position !== 'active' ? true : undefined}
                       inert={!showAll && position !== 'active' ? true : undefined}
                     >
-                      <h3>{strategy.title}</h3>
+                      <StrategyCardTitle>{strategy.title}</StrategyCardTitle>
                       <div className={styles.cardBody} data-deck-card-body>
                         <p>{strategy.summary}</p>
                       </div>

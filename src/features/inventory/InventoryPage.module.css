@@ -45,10 +45,10 @@
 .search { min-width:0; display:block; }
 .savedList { display: grid; gap: var(--space-2); }
 .savedCard { position: relative; padding: .8rem; display: grid; gap: var(--space-2); }
-.savedCard h3, .savedCard p { margin: 0; }
+.savedCard p { margin: 0; }
 .savedCard p { color: var(--secondary); }
 .cardHeading { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: var(--space-2); }
-.cardHeading h3 { min-width: 0; padding-top: .14rem; }
+
 .tags { display: flex; flex-wrap: wrap; gap: var(--space-1); }
 .tags a { padding: .25rem .5rem; border: 1px solid var(--outline); border-radius: var(--radius-pill); background: var(--surface-raised); font-size: var(--text-xs); }
 .cardMeta { min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: .45rem .7rem; flex-wrap: wrap; }
