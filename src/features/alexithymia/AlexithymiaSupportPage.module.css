@@ -363,23 +363,10 @@
 .recapBoard { min-height: 7rem; }
 .needBoard { border: 0; border-radius: 0; }
 
-.wordMagnetAction {
-  width: var(--control-min);
-  height: var(--control-min);
-  padding: 0;
-  display: grid;
-  place-items: center;
-  border: 0;
-  border-radius: var(--radius-md);
-  background: transparent;
-  color: var(--text);
-  font: inherit;
-  font-size: var(--text-base);
-  cursor: pointer;
-}
-.wordMagnetAction svg { width: 1rem; height: 1rem; }
-.wordDetailsAction svg { width: 14px; height: 14px; }
-.wordMagnetAction:focus-visible { outline: 2px solid var(--text); outline-offset: -2px; }
+
+
+
+
 .otherWords { min-width: 0; }
 .otherWords > .wordBoard { margin-block-start: var(--space-1); }
 .wordActions { flex-wrap: wrap; }

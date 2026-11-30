@@ -326,10 +326,10 @@ export function AlexithymiaSupportPage() {
       ariaPressed: isFeeling ? undefined : kept,
       onActivate: isFeeling ? openOptions : () => kept ? clearTerm(term) : decideTerm(term, 'fits'),
       actions: <>
-        <Action type="button" material="key" size="icon" className={`${styles.wordMagnetAction} ${styles.wordDetailsAction}`} aria-label={`Options for ${term.label}`} aria-haspopup="dialog" onClick={openOptions}>
+        <Action type="button" material="quiet" size="icon" aria-label={`Options for ${term.label}`} aria-haspopup="dialog" onClick={openOptions}>
           <LineIcon name="search" detail />
         </Action>
-        <Action type="button" material="key" size="icon" className={styles.wordMagnetAction} aria-label={`Not this time: ${term.label}`} onClick={() => dismissTerm(term)}><LineIcon name="close" /></Action>
+        <Action type="button" material="quiet" size="icon" aria-label={`Not this time: ${term.label}`} onClick={() => dismissTerm(term)}><LineIcon name="close" /></Action>
       </>,
       controls: isFeeling ? <IntensitySlider
         appearance="line" label={`${term.label} intensity`} value={intensity ?? 0} min={0} max={10} step={1}

@@ -7,6 +7,7 @@ import { MagnetBoard } from '../components/magnets/MagnetBoard';
 import type { MagnetBoardItem } from '../components/magnets/MagnetBoard';
 import { CustomizerPanel } from '../features/customizer/CustomizerPanel';
 import { pageKeyForPath } from '../features/customizer/pageAppearance';
+import { LineIcon } from '../ui/primitives';
 import { PageAppearanceProvider, PageFrame, PageShell, usePageAppearanceTheme } from '../ui/PageFrame';
 import { ProfileReview } from '../features/account/ProfileReview';
 import { JournalAutoBackup } from '../features/account/JournalAutoBackup';
@@ -229,9 +230,7 @@ function AppShellContent() {
         ariaHasPopup: 'dialog',
         ariaControls: 'app-menu',
         icon: (
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-            <path d="M4 7h16M4 12h16M4 17h16" />
-          </svg>
+          <LineIcon name="menu" />
         ),
       },
       {
@@ -243,9 +242,7 @@ function AppShellContent() {
         kind: 'nav',
         ariaLabel: 'Home',
         icon: (
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M3 10.5 12 3l9 7.5v9a1.5 1.5 0 0 1-1.5 1.5h-5v-6h-5v6h-5A1.5 1.5 0 0 1 3 19.5z" />
-          </svg>
+          <LineIcon name="home" />
         ),
       },
       {

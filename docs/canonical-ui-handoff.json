@@ -92,10 +92,10 @@
     "url": "https://github.com/natanai/allneeds/actions/runs/46324189675",
     "sourceInventory": {
       "files": 189,
-      "sourceSites": 2235,
-      "cssRules": 2086,
-      "open": 674,
-      "localPaintRules": 565,
+      "sourceSites": 2236,
+      "cssRules": 2074,
+      "open": 657,
+      "localPaintRules": 548,
       "presentationAttributes": 46,
       "imperativePaint": 32,
       "inlineStyles": 9,
@@ -107,9 +107,9 @@
       "approvedExceptions": 0,
       "staleExceptions": 0,
       "missingOwners": 0,
-      "comparisonNote": "Exact source job 141550450293; 48 fewer local paint candidates than 722 expanded baseline. Later changes awaiting verification.",
-      "commit": "f5019369a93b9d1865aa6a75ce2b81ccd35b05c3",
-      "runId": 46327784750
+      "comparisonNote": "Exact source job 141553050368; 65 fewer candidates than expanded 722 baseline. Later icon migration pending source verification.",
+      "commit": "d27bc4dc2edae3ee8a445ef994e176fc53ed904e",
+      "runId": 46328620121
     },
     "checks": {
       "unit": {
@@ -148,13 +148,13 @@
       },
       "stateMatrix": {
         "status": "verified_implemented_subset",
-        "commit": "61542f9a05dbb2aa0bbbcd46f58b90e35f9a5774",
-        "runId": 46327486237,
+        "commit": "fdefad9833ab42f1b68d482d185080b8cbe061c6",
+        "runId": 46328194597,
         "scenarioIds": 54,
         "workflowTestsPassed": 154,
         "workflowTestsTotal": 154,
         "pendingFamilies": 15,
-        "limitation": "Seven preset jobs passed; each of two widths has 53 applicable IDs (mobile pin vs desktop expansion). Later runtime migrations require rerun; 15 broader families still pending."
+        "limitation": "All seven preset jobs passed after section/dialog typography migration. New glyph cases added, combined matrix pending."
       },
       "settingsDerivations": {
         "status": "verified",
@@ -202,6 +202,15 @@
           1280
         ],
         "limitation": "Ordinary route titles plus History/Check-in intro and stage-one. Subsequent section/dialog pilots pending; not full setting proof."
+      },
+      "sectionHeadingPropagation": {
+        "status": "verified_pilot",
+        "commit": "d1fbddb8b02db5b613207886dc9aaf164a9ebc04",
+        "runId": 46328092739,
+        "engine": "chromium",
+        "passed": 10,
+        "total": 10,
+        "limitation": "Expanded setting suite passed in Chromium; WebKit still pending at inspection."
       }
     },
     "jobsAtHandoff": [
@@ -375,7 +384,7 @@
       "evidence": [
         "latestVerified.sourceInventory"
       ],
-      "gap": "674 open (565 local paint) at f501936; 48 fewer candidates than expanded baseline. StrategyCardTitle renderer and shared cardstock edge now added, pending source verification. Complete dynamic ownership not proven."
+      "gap": "657 open (548 local paint) verified at d27bc4d; 65 fewer than expanded baseline. Later named glyph and quiet-action migration not counted yet. Dynamic ownership remains open."
     },
     {
       "id": "P02",
@@ -408,7 +417,7 @@
         "Capture all routes, detail templates/records and missing paths; menus, dialogs, all five Check-in stages and sheets, resumed drafts, Journal editing/reading/history, inventory and strategy management, observation and wheel interactions, selected/disabled/hover/focus/empty/error/loading states.",
         "Report uncovered reachable states, never equate a mounted route with all state coverage."
       ],
-      "gap": "Expanded responsive 54-ID manifest passed all 154 workflow tests on 61542f9 across seven presets and two widths; each width has 53 applicable IDs. 15 broader pending families and newer runtime changes require coverage and rerun."
+      "gap": "54 scenario IDs passed 154/154 workflows after section/dialog migration at fdefad9; added two glyph scenarios (56 IDs) and requested rerun. 15 broader families remain pending."
     },
     {
       "id": "P05",
@@ -825,6 +834,13 @@
       "kind": "implementation",
       "baseCommit": "4dfd94a4537ddf4a68b385d203ef43acff3714b4",
       "summary": "Added per-template material/housing propagation pilot driven by existing 16-page registry, 32 more mapped settings (36/123 total). Independent actual UI tests per template, all five materials, two contrasting housing colors, computed appearance after reload, non-effect on other route, both widths and engines. Dedicated workflow jobs run on page-audit. Default only, other recipes and active stages still open. New CI pending.",
+      "nextTask": "T02"
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "verification_and_implementation",
+      "baseCommit": "ba45d03a9ce0343f66ae13b5845fb5288105f423",
+      "summary": "Verified source at d27bc4d: 657 open, 548 local paint, 435 unit tests, 4/123 mapping inventory. Verified all seven state jobs at fdefad9 (154/154), 10-case expanded Chromium setting suite at d1fbddb. Shared LineIcon now serves nav menu/home, History settings, task arrow and close controls; word magnet utilities use actual quiet role instead of key plus local transparent paint. Added 2 glyph scenarios checking contextual ink, thin detail size/stroke and e-ink settings icon; 56 IDs pending matrix. New audit variants and all remaining families still unverified.",
       "nextTask": "T02"
     }
   ],

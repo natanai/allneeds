@@ -209,7 +209,8 @@
 .metricReading span { font-size:var(--text-xs); color:var(--secondary); line-height:1.4; }
 @media(max-width:640px) { .metricReading strong { font-size:var(--text-base); } }
 
-.closeAction { font-size:1.3rem; line-height:1; padding:0; }
+.closeAction { padding:0; }
+.closeAction[data-ui-size='icon'] > svg { width:min(1.2rem,75%); height:min(1.2rem,75%); }
 
 .disclosureRoot { min-width:0; }
 
@@ -345,3 +346,5 @@
 
 .lineIcon { display:block; flex:none; width:1em; height:1em; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; pointer-events:none; }
 .lineIcon[data-ui-role='detailGlyph'] { stroke-width:1.5; }
+
+.quietAction[data-ui-size='icon'] > .lineIcon[data-ui-role='detailGlyph'] { width:14px; height:14px; }

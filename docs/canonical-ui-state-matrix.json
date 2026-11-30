@@ -440,6 +440,18 @@
       "appliesToWidths": [
         1280
       ]
+    },
+    {
+      "id": "checkin.word-detail-glyph",
+      "route": "/alexithymia-support",
+      "description": "Thin canonical magnifier on contextual quiet action, matching inherited ink",
+      "implementation": "scenario"
+    },
+    {
+      "id": "history.settings-glyph",
+      "route": "/inventory/journal",
+      "description": "Shared settings glyph on e-ink control with matching ink",
+      "implementation": "scenario"
     }
   ]
 }
