@@ -22,6 +22,7 @@ import { AdvancedAppearance } from './AdvancedAppearance';
 import { readAppearanceOptions, type AppearanceKey } from './appearanceOptions';
 import { pageAppearance, pageKeys, displayKey, housingKey, type PageKey } from './pageAppearance';
 import { PageAppearanceFields } from './PageAppearanceFields';
+import { PageFrameDisplay } from '../../ui';
 import { PageCustomizerSpecimen, pageCustomizerProfiles } from './PageCustomizerSpecimen';
 import { normalizeHex } from './colorDrag';
 import { resolveThemePresetName, themePresets } from './themePresets';
@@ -316,16 +317,16 @@ export function CustomizerPanel({ onClose, page }: CustomizerPanelProps) {
             <Readout aria-live="polite"><LineIcon name={profile.icon}/>{pageAppearance[target].label}</Readout>
             <Action material="key" size="icon" aria-label="Next page settings" onClick={()=>cycle(1)}><LineIcon name="forward"/></Action>
           </div>
-          <div data-page-part="display" className={styles.localDisplay}>
+          <PageFrameDisplay className={styles.localDisplay}>
             <PageCustomizerSpecimen key={target} page={target} options={options} values={values}/>
             <div className={styles.localControls}>
               <PageAppearanceFields page={target} options={options} values={values} onChange={updateOption} />
             </div>
-          </div>
+          </PageFrameDisplay>
         </section>
         <section className={styles.globalDevice} data-molded-housing="customizer" data-customizer-global="" data-device-display-kind="recess" style={housingStyle(globalPigment)} aria-label="Site-wide settings">
           <div className={styles.header}><SectionHeading purpose="group">allneeds.app · site-wide settings</SectionHeading></div>
-          <div data-page-part="display" className={styles.globalDisplay}>
+          <PageFrameDisplay className={styles.globalDisplay}>
         <Surface as="section" className={styles.settingsGroup} material="printedSection" aria-label="Appearance">
           <label className={styles.settingsRow}>
             <span className={styles.rowIcon}><LineIcon name="preset" /></span>
@@ -409,7 +410,7 @@ export function CustomizerPanel({ onClose, page }: CustomizerPanelProps) {
           <Action className={styles.resetAction} onClick={reset}><LineIcon name="reset" /><span>Reset</span></Action>
           <Action material="text" onClick={deleteLocalData}>Delete local storage</Action>
         </footer>
-          </div>
+          </PageFrameDisplay>
         </section>
       </div>
     </section>

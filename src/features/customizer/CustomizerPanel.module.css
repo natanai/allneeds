@@ -377,3 +377,5 @@
   .pageDevice .localDisplay .optionRow {grid-template-columns:minmax(0,1fr);}
 }
 @media(max-width:430px) {.globalDevice {margin-inline:.2rem;} .scrollBody {padding-inline:.15rem;} }
+
+.specimen .previewWheel {width:min(100%,5rem);height:auto;justify-self:center;}

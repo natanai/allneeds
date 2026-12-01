@@ -746,7 +746,8 @@
         "All catalog records and missing detail records",
         "Active Check-in stage-specific controls and immersion",
         "All material state interactions, visual screenshot inspection, contrast",
-        "Per-page screen choices across all routes and all presets; initial actual editor test covers Check-in LCD persistence and isolation."
+        "Per-page screen choices across all routes and all presets; initial actual editor test covers Check-in LCD persistence and isolation.",
+        "New page-local display variants are mapped and have focused browser verification; exhaustive per-template screen checks still pending."
       ]
     },
     {

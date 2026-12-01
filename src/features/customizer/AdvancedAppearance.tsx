@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
-import { Action, Field, IntensitySlider, SelectField, Surface, RadioChoice, Readout, Notice, DisclosureTrigger, Disclosure, MagnetBoardSample, WordLabel, PrintedNote, FieldCaption } from '../../ui';
+import { assetPath } from '../../data/catalog';
+import { Action, Field, IntensitySlider, SelectField, Surface, RadioChoice, Readout, Notice, DisclosureTrigger, Disclosure, MagnetBoardSample, MagnetSpecimen, PrintedNote, FieldCaption } from '../../ui';
 
 import { appearanceChoices, appearanceRanges, controlGroups, isColor, isRange, letteringTargets, shortcutTargets, type AppearanceKey, type AppearanceOptions, type RangeKey } from './appearanceOptions';
 import { AppearanceColorField } from './AppearanceColorField';
@@ -88,7 +89,7 @@ export function AdvancedAppearance({ currentPage, options, values, savedNames, o
     <Disclosure edge="start" className={styles.advanced}>
       <DisclosureTrigger variant="row">Advanced</DisclosureTrigger>
       <TargetPicker label="Edit appearance" targets={sections} value={section} onChange={setSection} />
-      {section === 'Board' && <MagnetBoardSample label="Board finish preview" description="Enamel and word stock" play className={styles.materialSample}><WordLabel aria-hidden="true">needs</WordLabel></MagnetBoardSample>}
+      {section === 'Board' && <MagnetBoardSample label="Board finish preview" description="Enamel and word stock" play className={styles.materialSample}><MagnetSpecimen item={{id:'board-preview',label:'belonging',tone:'selection',kind:'need',needSlug:'belonging'}}/></MagnetBoardSample>}
       {section === 'Materials' && options.surfaces === 'panels' && <PrintedNote size="caption">Shared page materials are available in Layout. Home instrument settings remain editable here.</PrintedNote>}
       {section === 'Materials' && <div className={styles.shortcutSample} data-home-mount-preview=""><ShortcutSample destination={shortcutDestinations[1]}/></div>}
       {section === 'Pages' ? <PageAppearancePicker page={page} onPageChange={setPage} options={options} values={values} onChange={onChange} /> : section === 'Doorways' ? <>
@@ -101,6 +102,7 @@ export function AdvancedAppearance({ currentPage, options, values, savedNames, o
         <TargetPicker label="Lettering for" targets={textTargets} value={textTarget} onChange={setTextTarget} />
         {letteringTargets[textTarget].map(control)}
       </> : section === 'Magnets' ? <>
+        <MagnetBoardSample label="Magnet preview" className={styles.materialSample}><MagnetSpecimen item={artTarget==='Needs'?{id:'need-preview',label:'belonging',tone:'selection',kind:'need',needSlug:'belonging'}:{id:'feeling-preview',label:'hopeful',tone:'selection',kind:'feeling',iconUrl:assetPath('icons/feelings/hopeful.svg')}}/></MagnetBoardSample>
         {control('shape')}{control('stock')}{control('saturation')}{control('backing')}
         <TargetPicker label="Artwork for" targets={['Feelings', 'Needs'] as const} value={artTarget} onChange={setArtTarget} />
         {artTarget === 'Feelings' ? <>{control('artwork')}{control('feelingInk')}</> : control('needInk')}

@@ -1,4 +1,5 @@
-import { Surface, PrintedNote, PageHeading, Readout, WordLabel, StrategyCard, StrategyCardTitle, PlotSurface, PlotSeries, PlotStroke, PlotRule, LineIcon, ActionSample, MagnetBoardSample } from '../../ui';
+import { assetPath } from '../../data/catalog';
+import { Surface, PrintedNote, SectionHeading, Readout, MagnetSpecimen, WheelMark, StrategyCard, StrategyCardTitle, PlotSurface, PlotSeries, PlotStroke, PlotRule, LineIcon, ActionSample, MagnetBoardSample } from '../../ui';
 import { ShortcutFace, shortcutDestinations } from '../../components/materials/ShortcutVisual';
 import { PageAppearanceProvider, PageFrame } from '../../ui/PageFrame';
 import { pageAppearance, type PageKey } from './pageAppearance';
@@ -36,12 +37,13 @@ export function PageCustomizerSpecimen({page,options,values}:{page:PageKey;optio
   <PageAppearanceProvider page={page} theme={theme} openCustomizer={()=>{}}>
    <PageFrame className={styles.specimen} fallbackMaterial={profile.layout==='words'?'collection':'paper'}>
     {profile.layout==='home'?<div className={styles.previewDevice}><ShortcutFace destination={destination}/></div>
-    :profile.layout==='words'?<MagnetBoardSample label="Word stock preview" className={styles.previewWords}><WordLabel>{profile.word}</WordLabel></MagnetBoardSample>
+    :profile.layout==='words'?<MagnetBoardSample label="Word stock preview" className={styles.previewWords}><MagnetSpecimen item={{id:'preview-'+page,label:profile.word,tone:'selection',kind:page==='pageNeeds'||page==='pageDesignLab'?'need':page==='pageFeelings'?'feeling':'default',needSlug:page==='pageNeeds'?'belonging':page==='pageDesignLab'?'safety':undefined,iconUrl:page==='pageFeelings'?assetPath('icons/feelings/hopeful.svg'):undefined}}/></MagnetBoardSample>
     :profile.layout==='card'?<StrategyCard><StrategyCardTitle>{profile.word}</StrategyCardTitle><PrintedNote size="caption">Make time for connection.</PrintedNote></StrategyCard>
-    :profile.layout==='history'||profile.layout==='wheel'?<Surface material="readout"><PlotSurface viewBox="0 0 120 42" aria-hidden="true" className={styles.previewChart}><PlotRule x1={5} y1={34} x2={115} y2={34}/><PlotSeries index={0}><PlotStroke d="M5 30L30 21L55 27L80 12L115 7"/></PlotSeries></PlotSurface></Surface>
+    :profile.layout==='wheel'?<WheelMark className={styles.previewWheel}/>
+    :profile.layout==='history'?<Surface material="readout"><PlotSurface viewBox="0 0 120 42" aria-hidden="true" className={styles.previewChart}><PlotRule x1={5} y1={34} x2={115} y2={34}/><PlotSeries index={0}><PlotStroke d="M5 30L30 21L55 27L80 12L115 7"/></PlotSeries></PlotSurface></Surface>
     :profile.layout==='measure'?<><Readout>{profile.word}</Readout><ActionSample material="key">continue</ActionSample></>
     :profile.layout==='writing'?<Surface material="writingSurface"><PrintedNote>{profile.word}</PrintedNote></Surface>
-    :<><PageHeading as="h2">{profile.word}</PageHeading><PrintedNote size="caption">Reading surface</PrintedNote></>}
+    :<><SectionHeading>{profile.word}</SectionHeading><PrintedNote size="caption">Reading surface</PrintedNote></>}
    </PageFrame>
   </PageAppearanceProvider>
  </div>;

@@ -635,3 +635,6 @@
 
 /* Material preview is the live board face without interactive geometry. */
 .board.sample { min-height:0; }
+
+/* The specimen is a real magnet face without kinetic positioning. */
+.magnet[data-magnet-specimen] {position:relative;inset:auto;transform:none;cursor:default;pointer-events:none;max-width:100%;}

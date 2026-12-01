@@ -1,7 +1,7 @@
 name: Canonical UI branch validation
 on:
   push:
-    branches: [design/canonical-ui]
+    branches: [design/canonical-ui, design/contextual-customizer-devices]
   workflow_dispatch:
 concurrency:
   group: canonical-ui-${{ github.ref }}${{ contains(github.event.head_commit.message, '[targeted-regression]') && '-targeted' || '' }}
@@ -43,7 +43,7 @@ jobs:
       - run: pnpm compile:alexithymia
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm exec playwright test tests/e2e/refrigerator-theme.spec.ts --workers=2
+      - run: pnpm exec playwright test tests/e2e/page-materials.spec.ts tests/e2e/editable-presets.spec.ts tests/e2e/refrigerator-theme.spec.ts tests/e2e/material-system.spec.ts tests/e2e/native-stability.spec.ts --workers=2
   browser:
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[review-candidate]') || contains(github.event.head_commit.message, '[full-audit]')
     runs-on: ubuntu-latest
