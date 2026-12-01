@@ -189,6 +189,8 @@ test('daily means omit unexplained whiskers but day detail spells out genuine ra
   const ranges = page.getByLabel('Recorded rating ranges');
   await expect(ranges.locator('[data-ui-owner="PrintedNote"]')).toHaveCount(2);
   await expect(page.getByLabel('Entries on selected day').locator('header [data-ui-owner="SectionHeading"]')).toBeVisible();
+  await expect(page.getByLabel('Entries on selected day')).toHaveAttribute('data-ui-owner','Surface');
+  await expect(page.getByLabel('Entries on selected day').getByRole('button',{name:/Open journal page/}).first().locator('[data-ui-owner="CommandCopy"]')).toBeVisible();
   await expect(ranges).toContainText('Pleasantness: -3 to +1 across 2 recorded ratings');
   await expect(ranges).toContainText('Arousal: -1 to +4 across 2 recorded ratings');
   await expect(page.getByLabel('Entries on selected day').getByRole('button', { name: /Open journal page/ })).toHaveCount(2);
