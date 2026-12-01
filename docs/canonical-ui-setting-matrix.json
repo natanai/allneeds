@@ -2012,8 +2012,8 @@
         },
         {
           "route": "/needs/understanding",
-          "selector": "section[aria-labelledby=\"need-function-lenses-heading\"] article [data-ui-owner=\"PrintedNote\"]",
-          "role": "smallNote",
+          "selector": "section[aria-labelledby=\"need-function-lenses-heading\"] article > [data-ui-owner=\"PrintedNote\"][data-note-size=\"body\"]",
+          "role": "bodyNote",
           "owner": "PrintedNote",
           "property": "font-family",
           "token": "--font-body"

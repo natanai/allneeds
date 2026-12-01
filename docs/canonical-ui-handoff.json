@@ -91,60 +91,52 @@
     "note": "Comparison baseline used in prior session reports; scanner improvements can legitimately change totals. Counts are prioritization signals, not completion proofs."
   },
   "latestVerified": {
-    "commit": "32c1ccd8f576fd0ddfe896872635cfb1147a71a0",
-    "runId": 46507233152,
-    "url": "https://github.com/natanai/allneeds/actions/runs/46507233152",
+    "commit": "a72d586c4854ec70c091f9f6bb6cd1300dde7317",
+    "runId": 46562197794,
+    "url": "https://github.com/natanai/allneeds/actions/runs/46562197794",
     "sourceInventory": {
       "files": 187,
-      "sourceSites": 2222,
-      "cssRules": 1860,
-      "open": 312,
-      "localPaintRules": 247,
+      "sourceSites": 2238,
+      "cssRules": 1822,
+      "open": 193,
+      "localPaintRules": 130,
       "unownedControls": 0,
       "rawMaterialMarkers": 0,
       "approvedExceptions": 0,
       "staleExceptions": 0,
       "missingOwners": 0,
-      "comparisonNote": "Latest verified scan 312 total and 247 local paint candidates; after Check-in 334/269. Both source jobs green, 441/441 units. This count is a review queue, not a progress percentage.",
-      "commit": "068808df231bae7d5f505cd111a8645d86c1640f",
-      "runId": 46556106336,
-      "jobId": 142331443621
+      "comparisonNote": "Verified source review queue: 247 before the revised plan, 208 after Customizer/menu/Journal, 155 after Feeling/Body Cues/Observation/feed/sharing batch, 148 after emotional map, 130 after page shell. 63 other candidates. Counts are prioritization signals, not completion percentages or approval.",
+      "commit": "a72d586c4854ec70c091f9f6bb6cd1300dde7317",
+      "runId": 46562197794,
+      "jobId": 142352207917
     },
     "checks": {
       "unit": {
-        "status": "verified_older_revision",
-        "commit": "6161742d0155d824e5c9564633e7d6351479c560",
-        "runId": 46555511251,
-        "jobId": 142329431335,
+        "status": "verified",
+        "commit": "a72d586c4854ec70c091f9f6bb6cd1300dde7317",
+        "runId": 46562197794,
+        "jobId": 142352207917,
         "passed": 441,
-        "total": 441,
-        "limitation": "Source job green before subsequent Check-in/History implementation. Prior complete standard run 46507233152."
+        "total": 441
       },
       "productionBuild": {
-        "status": "verified_older_revision",
-        "commit": "6161742d0155d824e5c9564633e7d6351479c560",
-        "runId": 46555511251,
-        "jobId": 142329431335
+        "status": "verified",
+        "commit": "a72d586c4854ec70c091f9f6bb6cd1300dde7317",
+        "runId": 46562197794,
+        "jobId": 142352207917
       },
       "offline": {
         "status": "verified_older_revision",
-        "commit": "6161742d0155d824e5c9564633e7d6351479c560",
-        "runId": 46555511251,
-        "jobId": 142329431237
+        "commit": "105c11c2834353ba5cd2442d94e3b051272275d8",
+        "runId": 46556196030
       },
       "browser": {
         "status": "verified_older_revision",
-        "commit": "32c1ccd8f576fd0ddfe896872635cfb1147a71a0",
-        "runId": 46507233152,
+        "commit": "105c11c2834353ba5cd2442d94e3b051272275d8",
+        "runId": 46556196030,
         "shardsPassed": 4,
         "shardsTotal": 4,
-        "jobIds": [
-          142160655565,
-          142160655584,
-          142160655645,
-          142160655829
-        ],
-        "reason": "All ordinary browser regression groups green before current Check-in and History migrations."
+        "limitation": "Green before Customizer/menu/Journal, further shared reading/instrument and shell migrations."
       },
       "strictAudit": {
         "status": "blocked",
@@ -162,14 +154,13 @@
         "limitation": "General provenance pilot green. Active highlight counterfactual passed both Default Chromium Observation scenarios at 6161742; WebKit not yet verified after restoration callback correction."
       },
       "stateMatrix": {
-        "status": "verified_implemented_subset",
-        "commit": "5749ac8a7f489a7c92b67d8759bd5e278e907c0d",
-        "runId": 46330339306,
-        "scenarioIds": 81,
-        "workflowTestsPassed": 224,
-        "workflowTestsTotal": 224,
-        "pendingFamilies": 15,
-        "limitation": "Seven Chromium preset jobs all green including 25 material-stage scenarios. Newer per-occurrence capture not yet exercised in full matrix."
+        "status": "verified_older_revision",
+        "commit": "105c11c2834353ba5cd2442d94e3b051272275d8",
+        "runId": 46556196030,
+        "jobsPassed": 14,
+        "jobsTotal": 14,
+        "scenarioIds": 138,
+        "limitation": "Corrected Support and Understanding fixtures; actual new states and latest candidate changes need regression. Exhaustive state families remain deferred."
       },
       "settingsDerivations": {
         "status": "verified",
@@ -3175,6 +3166,34 @@
       "limitations": [
         "Pilot settings, not every consuming context."
       ]
+    },
+    {
+      "kind": "full_state_and_standard_regression",
+      "commit": "105c11c2834353ba5cd2442d94e3b051272275d8",
+      "runId": 46556196030,
+      "status": "verified",
+      "scope": {
+        "allJobsPassed": 23,
+        "stateJobsPassed": 14,
+        "scenarioIds": 138
+      },
+      "limitations": [
+        "Before new UI changes."
+      ]
+    },
+    {
+      "kind": "latest_source_build_unit",
+      "commit": "a72d586c4854ec70c091f9f6bb6cd1300dde7317",
+      "runId": 46562197794,
+      "status": "verified",
+      "scope": {
+        "localPaintRules": 130,
+        "open": 193,
+        "unitPassed": 441
+      },
+      "limitations": [
+        "Browser and visual review not yet current."
+      ]
     }
   ],
   "proofs": [
@@ -3190,7 +3209,7 @@
       "evidence": [
         "latestVerified.sourceInventory"
       ],
-      "gap": "365 total review candidates, 300 local paint, verified with green standard run at 32c1ccd. Check-in and History actual renderer migration committed; new counts pending. Specialized print-export presentation requires explicit role/non-effect review, not unreviewed exemptions."
+      "gap": "Latest source 193 open, 130 local, 63 other; 441/441 unit/build green at a72d586. Candidate dispositions and core architecture review still in progress."
     },
     {
       "id": "P02",
@@ -3212,7 +3231,7 @@
         "Perturb one real setting through actual UI and verify rendered change and persistence in every relevant role across routes and overlays.",
         "Reconstruct every preset from editable settings and verify equivalent output; test equal-pigment and high/low-contrast configurations."
       ],
-      "gap": "123/123 pilot mapped, zero complete. 132/132 material and palette tests green at 0fefc786 including 10 new paper consumers. Reading typeface targets actual PrintedNote on Observations, Need lens, Check-in stage 2 and Body Clues sheet at 1e31ea3; run 46555894195 pending."
+      "gap": "123 settings mapped; actual 132/132 prior material checks, new bodytype pilot 3/4 jobs green with hidden lens target failure. Corrected target to direct visible body summary; rerun current batch."
     },
     {
       "id": "P04",
@@ -3223,7 +3242,7 @@
         "Capture all routes, detail templates/records and missing paths; menus, dialogs, all five Check-in stages and sheets, resumed drafts, Journal editing/reading/history, inventory and strategy management, observation and wheel interactions, selected/disabled/hover/focus/empty/error/loading states.",
         "Report uncovered reachable states, never equate a mounted route with all state coverage."
       ],
-      "gap": "133 implemented scenario IDs and 14/14 state jobs green at 27da833. Intermediate eca4ae2 state jobs 12/14, 556/560 workflows; Default restoration audit failed. Callback fixed; 5 more Need states added (138 IDs), Support top-level evidence fixture corrected at 105c11c; latest full state run 46556196030 pending. 15 broad pending families remain."
+      "gap": "138 scenarios, prior corrected full state suite 14/14 jobs green at 105c11c. Exhaustive 15 state families deferred until after live acceptance; current normal regression and representative checks still required."
     },
     {
       "id": "P05",
@@ -3234,7 +3253,7 @@
         "Enforce intended differences only when justified by functional context and shared recipe.",
         "Check selection, accessible focus, readable contrasts and mobile geometry; audit real rendered output."
       ],
-      "gap": "441/441 and standard browser 4/4, offline and build green at 32c1ccd; source green at 6161742. New Check-in/History implementation requires regression and rendered visual inspection."
+      "gap": "Current unit/build 441/441. Prior all state/browser at 105c11c green; newest shell/role changes require current normal browser, offline and representative rendered review."
     },
     {
       "id": "P06",
@@ -3343,7 +3362,8 @@
         "Need detail evidence and function lenses use shared paper, SectionHeading, PrintedNote, FieldCaption and ReferenceLink; deck uses shared list/stack/edit LineIcon. Remove local evidence/lens paint and obsolete action chrome. Named writing marks now use shared EditableText CSS and applyWritingHighlights registry with local classification/range geometry retained.",
         "4315ce9 unifies Check-in instructions, stage/status captions, selected Need rows, sheet copy/readout and section separators; removes local text overrides and dead entryAside styling. 068808d unifies History graph/day/export sections, entry command copy, note/checkbox copy, arrows and chart notes. Preserve actual workflow, draft/graph/page gestures and print output. Current source counts pending.",
         "User explicitly approved migration-first plan; prioritize remaining 247 local paint and 65 other candidates in coherent role batches before extending audits.",
-        "Batch: Customizer panel now consumes real paper stock (legacy dialog fallback shared with menu), groups/rows/readouts and advanced editor labels use shared printed roles. Menu groups/account notes and Journal metadata/measurement selection/page navigation use shared sections/notes/rows/marks/icons. Removed local duplicate paint. Preview at exact candidate after source check; normal regression pending."
+        "Batch: Customizer panel now consumes real paper stock (legacy dialog fallback shared with menu), groups/rows/readouts and advanced editor labels use shared printed roles. Menu groups/account notes and Journal metadata/measurement selection/page navigation use shared sections/notes/rows/marks/icons. Removed local duplicate paint. Preview at exact candidate after source check; normal regression pending.",
+        "Batch bcb4d32: actual shared PrintedNote, SectionHeading, FieldCaption, CommandCopy and printed sections on Feeling inference/detail, Body Cues, Observations, Feed, sharing. Source queue 155; old guide test assumed bare paragraphs, fixed at 2621cea; 441/441 unit and build green, queue 148. 2621cea moves emotional coordinate palette interpolation into shared PlotControls; feature supplies coordinates. a72d586 moves shell face to canonical PageShell material, removes special wheel surround, shares navigation WindowCaption, Journal preferences, Faux Feelings, missing-page and profile copy. Latest 130 local, 193 total, green source build. Review remaining exact rules rather than move specialist content wholesale."
       ],
       "acceptance": "Strict audit passes with no unapproved exceptions; same-purpose renderers and settings proven by P02/P03/P05."
     },
@@ -3574,7 +3594,7 @@
       "id": "I21",
       "status": "in_progress",
       "description": "CSS Custom Highlight annotation rules are specialized visual paint. Existing general DOM/pseudo capture does not demonstrate their actual winning declarations and semantic differentiation.",
-      "next": "Default Chromium Observation 390/1280 passed corrected pixel restore audit; verify WebKit and latest-head. Expand each named mark, overlapping states, actual palette controls, and contrast.",
+      "next": "Corrected restoration and five Need states passed full 14-job state suite at 105c11c. Exhaustive active mark palette/overlap proof remains deferred.",
       "evidence": {
         "commit": "6161742d0155d824e5c9564633e7d6351479c560",
         "runId": 46555511251,
@@ -3595,14 +3615,23 @@
     },
     {
       "id": "I23",
-      "status": "in_progress",
+      "status": "verified",
       "description": "New Need state audit used Understanding for both top-level narrative and lenses; actual editorial data deliberately has empty top-level narrative/sources for Understanding, but both lenses have research. Default Chromium strategy tests timed out on missing Details.",
       "evidence": {
-        "commit": "6161742d0155d824e5c9564633e7d6351479c560",
-        "runId": 46555511251,
-        "jobId": 142329431557
+        "commit": "105c11c2834353ba5cd2442d94e3b051272275d8",
+        "runId": 46556196030
       },
-      "next": "Corrected to use Support for top-level evidence and Understanding for lens disclosures at 105c11c; run 46556196030 pending. Do not add filler evidence to content for a test."
+      "next": "All state jobs green at corrected fixture revision. Keep existing tests."
+    },
+    {
+      "id": "I24",
+      "status": "in_progress",
+      "description": "Reading font actual consumer pilot at 1e31ea3 had one failed WebKit/width material job on a hidden first lens note; other three material jobs passed. Scope target to always-rendered body summary on each lens, not collapsed details. Preserve actual rendered font comparison.",
+      "evidence": {
+        "runId": 46555894195,
+        "jobId": 142330719695
+      },
+      "next": "Re-run consolidated material propagation with corrected target and other current UI changes."
     }
   ],
   "mergeGate": {
@@ -4206,6 +4235,14 @@
       "baseCommit": "5717fcf0312c4af3ac2e181e3edff7ae8fe5020c",
       "summary": "User rejected local preview; explicitly wants completed core architecture, verified backup of current main, merge and live Pages deployment for iPhone/Windows acceptance. Removed local preview requirement and deferred exhaustive audit infrastructure until after acceptance. Core architecture and regression/data safety remain release gates.",
       "nextTask": "Continue remaining migration, consolidated candidate checks, backup main and merge/publish when ready."
+    },
+    {
+      "date": "2026-11-30",
+      "kind": "migration_first_batch",
+      "baseCommit": "f4fb8d3a0d1a4e4666fbb0a036f6cee8f8816086",
+      "lastImplementationCommit": "a72d586c4854ec70c091f9f6bb6cd1300dde7317",
+      "summary": "247→208→155→148→130 local appearance review candidates; latest 193 total; 441/441 and build green. Actual shared-role consolidation across Feeling detail/inference, Body Cues, Observations, Feed, sharing, emotional map, app shell, window caption, Journal preferences, profile and Faux Feelings/missing page. Corrected stale guide example assertion without relaxing content test. Removed wheel-specific outer surround (design decision: wheel uses regular route frame, preserves chart and nav). Prior corrected state matrix 23 jobs green including 14 state jobs; earlier reading font test hidden lens selector corrected to visible direct body summary. Consolidated standard + material check requested on this batch, not full exhaustive matrices. No main changes, no publish.",
+      "nextTask": "Verify current review-candidate run; classify remaining 130 local candidates (especially boot prepaint, design lab, diagnostics, specialist print and artwork vs genuine role duplication), and 63 other candidates. Remove actual local appearance violations, verify representative real mobile and desktop customizer effects, then backup current main and merge/deploy only after conditional gate."
     }
   ],
   "stateManifest": "docs/canonical-ui-state-matrix.json",
@@ -4227,7 +4264,7 @@
       {
         "id": "R2",
         "name": "Consolidated candidate verification",
-        "status": "not_started",
+        "status": "in_progress",
         "tasks": [
           "Run existing normal regression, offline, route, state and setting suites together against stable candidate rather than every intermediate revision.",
           "Prioritize representative real user tasks, shared-role cross-route changes, persisted presets, mobile and desktop, readable selection/focus and navigation.",

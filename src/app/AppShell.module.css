@@ -108,7 +108,6 @@
 :global([data-theme-dock='top']) .app { padding-top: calc(var(--control-min) + .75rem + env(safe-area-inset-top)); }
 
 
-.windowCaption img { }
 
 @media (max-width: 640px) {
   .historyShell { gap: .25rem; }
