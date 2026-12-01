@@ -1,4 +1,4 @@
-import { PageHeading, Surface } from '../../ui';
+import { PageHeading, Surface, FieldCaption, PrintedNote } from '../../ui';
 import styles from './PlaceholderPage.module.css';
 
 interface PlaceholderPageProps {
@@ -10,9 +10,9 @@ interface PlaceholderPageProps {
 export function PlaceholderPage({ eyebrow, title, description }: PlaceholderPageProps) {
   return (
     <Surface as="section" material="paper" className={styles.page} aria-labelledby="placeholder-title">
-      <p className={styles.eyebrow}>{eyebrow}</p>
+      <FieldCaption className={styles.eyebrow}>{eyebrow}</FieldCaption>
       <PageHeading id="placeholder-title">{title}</PageHeading>
-      <p>{description}</p>
+      <PrintedNote size="body">{description}</PrintedNote>
     </Surface>
   );
 }

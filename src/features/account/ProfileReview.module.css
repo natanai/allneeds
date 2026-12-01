@@ -1,9 +1,9 @@
 .compactBody { max-width: 30rem; }
 .content { min-width: 0; display: grid; gap: .9rem; }
-.content p { margin: 0; line-height: 1.45; overflow-wrap: anywhere; }
+.content p { margin: 0; overflow-wrap: anywhere; }
 .actions { display: grid; gap: .55rem; }
 .codeForm { display: grid; gap: .55rem; }
-.codeForm label { font-weight: 750; }
+
 .codeForm input {
   font: 750 1.35rem/1 var(--font-body);
   letter-spacing: .08em;

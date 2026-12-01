@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 
-import { PageHeading, CatalogToolbar, MagnetBoard, EmptyState } from '../../ui';
+import { PageHeading, CatalogToolbar, MagnetBoard, EmptyState, PrintedNote } from '../../ui';
 import type { MagnetBoardItem } from '../../components/magnets/MagnetBoard';
 import { fauxFeelings } from '../../data/catalog';
 import { readBrowseQuery, writeBrowseQuery } from '../../persistence/browseState';
@@ -30,7 +30,7 @@ export function FauxFeelingsPage() {
     <section className={styles.page} aria-labelledby="faux-feelings-title">
       <header className={styles.pageHeader}>
         <PageHeading id="faux-feelings-title">Faux Feelings</PageHeading>
-        <p>Faux feelings (sometimes called evaluations) are often the first stories that surface. Follow them to the feelings and needs underneath.</p>
+        <PrintedNote size="body">Faux feelings (sometimes called evaluations) are often the first stories that surface. Follow them to the feelings and needs underneath.</PrintedNote>
       </header>
 
       <section className={styles.magnetSection} aria-label="Faux Feelings magnets">

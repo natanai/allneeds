@@ -1,6 +1,6 @@
 .page { display: grid; gap: clamp(1.25rem, 3vw, 2rem); }
 .pageHeader { display: grid; gap: var(--space-3); }
-.pageHeader p { max-width: 65ch; margin: 0; color: var(--secondary); }
+.pageHeader p { max-width: 65ch; margin: 0; }
 
 .magnetSection { display: grid; gap: var(--space-4); }
 .boardWrapper { position: relative; }

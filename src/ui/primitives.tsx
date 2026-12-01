@@ -354,7 +354,7 @@ export function PointScale({id,label,low,high,help,value,onChange,points=default
 }
 
 /** All window headers share material paint; callsites own layout only. */
-export function WindowCaption({className,variant='ordinary',...props}:ComponentPropsWithRef<'header'> & {variant?:'ordinary'|'alert'}) {
+export function WindowCaption({className,variant='ordinary',...props}:ComponentPropsWithRef<'header'> & {variant?:'ordinary'|'alert'|'navigation'}) {
   return <header {...props} className={[styles.windowCaption,className].filter(Boolean).join(' ')} data-window-caption="" data-ui-owner="WindowCaption" data-ui-role="windowCaption" data-caption-variant={variant} />;
 }
 

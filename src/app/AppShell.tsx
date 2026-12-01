@@ -7,7 +7,7 @@ import { MagnetBoard } from '../components/magnets/MagnetBoard';
 import type { MagnetBoardItem } from '../components/magnets/MagnetBoard';
 import { CustomizerPanel } from '../features/customizer/CustomizerPanel';
 import { pageKeyForPath } from '../features/customizer/pageAppearance';
-import { LineIcon } from '../ui/primitives';
+import { LineIcon, WindowCaption } from '../ui/primitives';
 import { PageAppearanceProvider, PageFrame, PageShell, usePageAppearanceTheme } from '../ui/PageFrame';
 import { ProfileReview } from '../features/account/ProfileReview';
 import { JournalAutoBackup } from '../features/account/JournalAutoBackup';
@@ -144,7 +144,6 @@ function AppShellContent() {
   const presentation = routePresentation(pathname, search);
   const pageKey = pageKeyForPath(pathname);
   const pageTheme = usePageAppearanceTheme();
-  const wheelRoute = pathname === '/feelings/emotions-wheel';
   const fullBleedMobile = pathname === '/observations'
     || pathname === '/inventory'
     || pathname === '/feed'
@@ -374,16 +373,16 @@ function AppShellContent() {
   });
 
   return (
-    <div className={`${styles.app} ${fullBleedMobile ? styles.compactMobileFlow : ''} ${wheelRoute ? styles.wheelApp : ''} ${journalMobile ? styles.historyShell : ''}`}>
+    <div className={`${styles.app} ${fullBleedMobile ? styles.compactMobileFlow : ''} ${journalMobile ? styles.historyShell : ''}`}>
       <ScrollAndFocusManager />
       <JournalAutoBackup />
       <SkipLink target="#main-content" />
 
-      <nav className={styles.nav} aria-label="Primary">
-        <div className={styles.windowCaption} data-window-caption aria-hidden="true">
+      <nav className={styles.nav} data-primary-navigation aria-label="Primary">
+        <WindowCaption variant="navigation" className={styles.windowCaption} aria-hidden="true">
           <img src={assetPath('icons/favicon-16x16.png')} width="16" height="16" alt="" />
           {presentation.documentTitle}
-        </div>
+        </WindowCaption>
         <div ref={navBoardWrapperRef} className={styles.navBoardWrapper}>
           <MagnetBoard
             items={navItems}
@@ -403,6 +402,7 @@ function AppShellContent() {
         id="main-content"
         data-enamel-surface={pathname === '/' ? 'home' : 'page'}
         surface={routeMaterialSurface(pathname)}
+        layout={journalMobile?'history':fullBleedMobile?'edge':'standard'}
         className={`${styles.main} ${pathname === '/' ? styles.homeMain : ''} ${fullBleedMobile ? styles.fullBleedMobile : ''} ${journalMobile ? styles.journalMobile : ''}`}
         tabIndex={-1}
         aria-label={presentation.label}

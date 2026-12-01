@@ -1,10 +1,6 @@
 .page {
   max-width: 46rem;
   padding: clamp(var(--space-4), 7vw, var(--space-7));
-  border: var(--border-strong) solid var(--color-outline);
-  border-radius: var(--radius-xl);
-  background: var(--surface-raised);
-  box-shadow: var(--shadow-tactile);
 }
 
 
@@ -12,15 +8,8 @@
 .page > p:not(.eyebrow) {
   max-width: 42rem;
   margin: var(--space-3) 0 0;
-  color: var(--color-secondary);
-  font-size: var(--text-base);
 }
 
 .eyebrow {
   margin: 0 0 var(--space-2);
-  color: var(--color-secondary);
-  font-size: var(--text-sm);
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }

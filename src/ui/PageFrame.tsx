@@ -42,7 +42,7 @@ export function PageFrameBar<T extends 'header'|'footer'|'div' = 'div'>({as, ...
 }
 
 /** The route composition and selected face share one owner. */
-export function PageShell({surface,...props}:ComponentPropsWithRef<'main'> & {surface:'home'|'objects'|'cards'|'reading'}) {
+export function PageShell({surface,layout='standard',...props}:ComponentPropsWithRef<'main'> & {surface:'home'|'objects'|'cards'|'reading';layout?:'standard'|'edge'|'history'}) {
   const {page,material}=useContext(Context);
-  return <main {...props} data-ui-owner="PageShell" data-ui-role="pageComposition" data-page-key={page} data-page-surface={surface} data-page-frame-active={material!=='inherit'?'true':undefined} />;
+  return <main {...props} data-ui-owner="PageShell" data-ui-role="pageComposition" data-page-key={page} data-page-surface={surface} data-page-shell-layout={layout} data-page-frame-active={material!=='inherit'?'true':undefined} />;
 }

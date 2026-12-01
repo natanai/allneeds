@@ -1,4 +1,4 @@
-import { Action, CheckField, SelectField, Notice, TaskChoice, FileField, LineIcon, FieldCaption } from '../../ui';
+import { Action, CheckField, SelectField, Notice, TaskChoice, FileField, LineIcon, FieldCaption, PrintedNote } from '../../ui';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ChangeEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router';
@@ -168,13 +168,13 @@ export function JournalPage() {
         catch { setFeedback({ kind: 'error', message: 'Your starting preference could not be saved on this device.' }); }
       }}><option value="ask">Choose each time</option><option value="check-in">Guided check-in</option><option value="writing">Direct writing</option></SelectField></div>
     </DisclosureRow>
-    <DisclosureRow variant="card" title="Backup & restore"><p className={styles.localNote}>Journal entries are saved on this device. {session ? 'Saved entries also back up to your profile automatically when online; Account & data shows the last confirmed backup.' : 'Signed out; your entries stay here when you sign in.'} Export or import your journal, inventory, and customizer settings.</p><div className={`${styles.backupActions}`}><Action type="button" onClick={() => { downloadBrowserBackup(); setFeedback({ kind: 'success', message: `Exported a backup with ${entries.length} journal entries.` }); }}>Export</Action><Action type="button" onClick={() => importRef.current?.click()}>Import</Action><FileField ref={importRef} accept="application/json,.json" className="visually-hidden" onChange={importAll} /></div></DisclosureRow>
+    <DisclosureRow variant="card" title="Backup & restore"><PrintedNote size="caption" className={styles.localNote}>Journal entries are saved on this device. {session ? 'Saved entries also back up to your profile automatically when online; Account & data shows the last confirmed backup.' : 'Signed out; your entries stay here when you sign in.'} Export or import your journal, inventory, and customizer settings.</PrintedNote><div className={`${styles.backupActions}`}><Action type="button" onClick={() => { downloadBrowserBackup(); setFeedback({ kind: 'success', message: `Exported a backup with ${entries.length} journal entries.` }); }}>Export</Action><Action type="button" onClick={() => importRef.current?.click()}>Import</Action><FileField ref={importRef} accept="application/json,.json" className="visually-hidden" onChange={importAll} /></div></DisclosureRow>
     </>} />
     <OverlayShell open={entryChoice} id="journal-entry-choice" variant="dialog" title="New entry" onClose={closeEntryChoice} closeInitialFocus>
       <div className={styles.entryChoices}>
         <TaskChoice title="Guided check-in" description="Explore body cues, feelings and needs." descriptionId="journal-guided-description" onClick={() => startEntry('check-in', rememberChoice)} />
         <TaskChoice title="Write directly in Journal" description="Start with a blank page." descriptionId="journal-writing-description" onClick={() => startEntry('writing', rememberChoice)} />
-        <label className={styles.rememberChoice}><CheckField checked={rememberChoice} onChange={(event) => setRememberChoice(event.target.checked)} />Remember my choice</label>
+        <label className={styles.rememberChoice}><CheckField checked={rememberChoice} onChange={(event) => setRememberChoice(event.target.checked)} /><PrintedNote as="span">Remember my choice</PrintedNote></label>
         {feedback?.kind === 'error' ? <Notice tone="error">{feedback.message}</Notice> : null}
       </div>
     </OverlayShell>

@@ -7,6 +7,23 @@
   box-shadow: var(--shadow-small);
 }
 /* Shared physical paint, independent of preset names. Feature styles own layout. */
+/* The persistent page shell owns the inherited surround. Explicit page
+ * materials below replace this face instead of retaining a second skin. */
+[data-ui-owner='PageShell'] {
+  outline:none; border:var(--sheet-border-wide) solid var(--outline);
+  border-radius:var(--radius-4xl); background:var(--quiet);
+  background-image:var(--paper-grain); box-shadow:var(--sheet-shadow);
+}
+[data-ui-owner='PageShell']:focus,[data-ui-owner='PageShell']:focus-visible {outline:none;}
+[data-ui-owner='PageShell'][data-page-shell-layout='history'] {background:var(--surface-raised);}
+@media(max-width:640px) {
+  [data-ui-owner='PageShell'] {border-width:var(--sheet-border-compact);border-radius:var(--radius-3xl);box-shadow:var(--shadow-tactile-hover);}
+  [data-ui-owner='PageShell']:is([data-page-shell-layout='edge'],[data-page-shell-layout='history']) {border:0;border-radius:0;background:var(--quiet);box-shadow:none;}
+  [data-ui-owner='PageShell'][data-page-shell-layout='history'] {color:var(--quiet-ink);}
+}
+html[data-theme-bevel='on'] :is([data-primary-navigation],[data-ui-owner='PageShell']) {box-shadow:var(--bevel-raised);}
+html[data-theme-bevel='on'] [data-primary-navigation] {background:var(--surface-raised);}
+
 /* Floating paper tools share a legacy panel fallback; physical compositions
  * use the same paper recipe below. The Customizer itself is a real consumer. */
 html[data-theme-surfaces='panels'] [data-ui-owner='Surface'][data-ui-role='paper'][role='dialog'] {
