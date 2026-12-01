@@ -91,64 +91,63 @@
     "note": "Comparison baseline used in prior session reports; scanner improvements can legitimately change totals. Counts are prioritization signals, not completion proofs."
   },
   "latestVerified": {
-    "commit": "7a5f02aa5c6018e94cea3270bd8b4c46aa1ea27a",
-    "runId": 46569096543,
-    "url": "https://github.com/natanai/allneeds/actions/runs/46569096543",
+    "commit": "33f53c8539a13f472ed91f87bd9461d0d3fc1722",
+    "runId": 46569576765,
+    "url": "https://github.com/natanai/allneeds/actions/runs/46569576765",
     "sourceInventory": {
       "files": 187,
       "sourceSites": 2252,
-      "cssRules": 1809,
-      "open": 153,
-      "localPaintRules": 90,
+      "cssRules": 1810,
+      "open": 151,
+      "localPaintRules": 88,
       "unownedControls": 0,
       "rawMaterialMarkers": 0,
       "approvedExceptions": 0,
       "staleExceptions": 0,
       "missingOwners": 0,
       "comparisonNote": "Last verified: 247→208→155→148→130→102→90 local paint review candidates. 63 other candidates. Unit/build green (441/441); no unowned controls, raw feature material markers, missing owners or approved exceptions. Remaining candidates are not a progress percentage.",
-      "commit": "7a5f02aa5c6018e94cea3270bd8b4c46aa1ea27a",
-      "runId": 46569096543,
-      "jobId": 142375429143
+      "commit": "33f53c8539a13f472ed91f87bd9461d0d3fc1722",
+      "runId": 46569576765,
+      "jobId": 142377061762,
+      "artifactId": 15450050564
     },
     "checks": {
       "unit": {
         "status": "verified",
-        "commit": "7a5f02aa5c6018e94cea3270bd8b4c46aa1ea27a",
-        "runId": 46569096543,
-        "jobId": 142375429143,
+        "commit": "33f53c8539a13f472ed91f87bd9461d0d3fc1722",
+        "runId": 46569576765,
+        "jobId": 142377061762,
         "passed": 441,
         "total": 441
       },
       "productionBuild": {
         "status": "verified",
-        "commit": "7a5f02aa5c6018e94cea3270bd8b4c46aa1ea27a",
-        "runId": 46569096543,
-        "jobId": 142375429143
+        "commit": "33f53c8539a13f472ed91f87bd9461d0d3fc1722",
+        "runId": 46569576765,
+        "jobId": 142377061762
       },
       "offline": {
-        "status": "verified_older_revision",
-        "commit": "4d126899de62bcab3bdf3cb2d0cdf6fc75750d15",
-        "runId": 46562423973,
-        "jobId": 142352978826
+        "status": "verified",
+        "commit": "33f53c8539a13f472ed91f87bd9461d0d3fc1722",
+        "runId": 46569576765,
+        "jobId": 142377061815
       },
       "browser": {
-        "status": "partially_verified_older_revision",
-        "commit": "4d126899de62bcab3bdf3cb2d0cdf6fc75750d15",
-        "runId": 46562423973,
-        "passed": 270,
-        "total": 272,
+        "status": "partial",
+        "commit": "33f53c8539a13f472ed91f87bd9461d0d3fc1722",
+        "runId": 46569576765,
+        "passed": 266,
+        "total": 268,
+        "failed": 2,
         "failures": [
-          "320px preset select width: fixed actual nested group grid",
-          "swatch drag: corrected test to ensure real visible hit target"
+          "Default home printed note contrast 1.80 on dark board at 390 and 1280; shared MagnetBoard palette reset incorrectly reached transparent home physics layer."
         ],
-        "targetedFix": {
-          "commit": "d7a6916c4f5752fb78e19bd28f9f5ddacf27cb99",
-          "runId": 46568262705,
-          "jobId": 142372628654,
-          "passed": 2,
-          "total": 2
-        },
-        "limitation": "Current batch needs consolidated browser regression."
+        "jobIds": [
+          142377061519,
+          142377061842,
+          142377061867,
+          142377061854
+        ]
       },
       "strictAudit": {
         "status": "blocked",
@@ -159,10 +158,11 @@
         "reason": "Skipped on this run."
       },
       "paintProvenance": {
-        "status": "verified_older_revision",
-        "commit": "4d126899de62bcab3bdf3cb2d0cdf6fc75750d15",
-        "runId": 46562423973,
-        "jobId": 142352979184
+        "status": "verified",
+        "commit": "33f53c8539a13f472ed91f87bd9461d0d3fc1722",
+        "runId": 46569576765,
+        "jobId": 142377062103,
+        "artifactId": 15450095830
       },
       "stateMatrix": {
         "status": "verified_older_revision",
@@ -474,18 +474,25 @@
         "limitation": "All four jobs green after file-backed attachments. Default entry state, one real record per detail template; not winning-declaration proof. Observation edits require renewed capture."
       },
       "materialSettings": {
-        "status": "verified_older_revision",
-        "commit": "4d126899de62bcab3bdf3cb2d0cdf6fc75750d15",
-        "runId": 46562423973,
-        "jobsPassed": 4,
+        "status": "in_progress",
+        "commit": "33f53c8539a13f472ed91f87bd9461d0d3fc1722",
+        "runId": 46569576765,
+        "jobsPassed": 2,
         "jobsTotal": 4,
-        "limitation": "All four material jobs green at corrected visible lens target; current overlay/boot and other changes need representative recheck."
+        "confirmedTests": 66,
+        "confirmedJobIds": [
+          142377061976,
+          142377062097
+        ]
       },
       "settingPropagation": {
-        "status": "partially_verified_older_revision",
-        "commit": "4d126899de62bcab3bdf3cb2d0cdf6fc75750d15",
-        "runId": 46562423973,
-        "details": "25/29 each engine; four caption tests per engine failed because new navigation caption created second visible owner. Scope overlay target to actual dialog and explicitly assert persistent caption's actual paint when enabled / hidden when disabled at d7a6916. Current rerun required."
+        "status": "in_progress",
+        "commit": "33f53c8539a13f472ed91f87bd9461d0d3fc1722",
+        "runId": 46569576765,
+        "jobIds": [
+          142377061984,
+          142377061937
+        ]
       }
     },
     "jobsAtHandoff": [
@@ -3723,6 +3730,17 @@
         ]
       },
       "next": "Current consolidated setting-propagation."
+    },
+    {
+      "id": "I27",
+      "status": "in_progress",
+      "description": "Home stationary PrintedNote uses --secondary; broad physical board palette reset replaced contextual enamel ink with reading-paper ink. Both Default contrast checks failed at 390/1280 on home text (1.80 ratio). Exclude transparent home physics layer from ordinary word board reset; home now inherits canonical enclosing material context. Re-run existing full refrigerator-theme suite across actual routes/presets, including both failing cases; do not change contrast threshold.",
+      "evidence": {
+        "commit": "33f53c8539a13f472ed91f87bd9461d0d3fc1722",
+        "runId": 46569576765,
+        "jobId": 142377061854
+      },
+      "next": "Focused contrast regression and source/build on narrow fix while prior consolidated jobs finish in a distinct concurrency group."
     }
   ],
   "mergeGate": {
@@ -4342,6 +4360,13 @@
       "lastImplementationCommit": "7a5f02aa5c6018e94cea3270bd8b4c46aa1ea27a",
       "summary": "130→102→90 local candidates; last source and build 441/441 green. 270/272 earlier browser, 4/4 material, offline/provenance pass; fixed narrow group and swatch test both focused green, scoped caption fixture and tested additional navigation consumer. Shared Lab/diagnostics/citation chrome, first paint uses theme derivation, floating paper consolidated. Source review recorded as dispositions, not approved exceptions. Main currently 1a07087 ancestor of branch (no divergence); PR REST mergeable true, draft. Current candidate consolidated checks requested; no backup/merge/publish yet.",
       "nextTask": "Confirm candidate checks; resolve any blocking functional or actual ownership issue and inspect current representative rendered evidence. If core architecture gate passes, verify main again, create rollback ref, merge and verify live site. No exhaustive matrix expansion before acceptance."
+    },
+    {
+      "date": "2026-11-30",
+      "kind": "release_candidate_review_and_rollback",
+      "baseCommit": "33f53c8539a13f472ed91f87bd9461d0d3fc1722",
+      "summary": "Verified main backup backup/pre-canonical-ui-2026-11-30-1a07087. Candidate 205 ahead, 0 behind. Retrieved and reviewed exact source inventory, 88 local and 63 non-local, and actual representative phone/desktop screenshots across seven presets. 441/441 unit/build, offline, provenance, 266/268 normal browser tests, 66/66 Chromium material. Two actual home contrast regressions, same root cause; narrow shared board selector repair. Remaining candidate WebKit and standard setting jobs still running; keep them alive by separating targeted run concurrency. No content/backend/persistence changes. PR comment 7299988645 records evidence.",
+      "nextTask": "Check base candidate run 46569576765 remaining jobs and narrow fix targeted regression; fix any failures with minimal delta. No need to rerun unchanged expensive matrices if verified scope isolates fix; preserve exact evidence and document. Then backup check, ready PR, merge/deploy if all required gates pass."
     }
   ],
   "stateManifest": "docs/canonical-ui-state-matrix.json",
@@ -4392,10 +4417,10 @@
     ],
     "delivery": "Live allneeds.app after core architecture and candidate safety gate; no local server or downloadable preview required.",
     "sourceReview": {
-      "reviewedRevision": "7a5f02aa5c6018e94cea3270bd8b4c46aa1ea27a",
-      "localCandidateCount": 90,
+      "reviewedRevision": "33f53c8539a13f472ed91f87bd9461d0d3fc1722",
+      "localCandidateCount": 88,
       "otherCandidateCount": 63,
-      "status": "reviewed_local_source_pending_candidate_verification",
+      "status": "reviewed_candidate_with_contrast_fix_pending_verification",
       "policy": "No approved exceptions were added, no scanner behavior changed. This is engineering disposition for acceptance, not strict P01–P06 certification or a baseline. Exact machine source inventory remains in the CI artifact. New/changed rules need review. Distinguish unique semantic/geometry from duplicate material paint; source inspection alone does not prove visual or functional outcome.",
       "localDispositions": [
         {
@@ -4646,7 +4671,7 @@
         }
       ],
       "nonLocalReview": {
-        "status": "reviewed_categories_pending_exact_occurrence_confirmation",
+        "status": "exact_occurrences_reviewed",
         "count": 63,
         "dispositions": [
           {
@@ -4685,12 +4710,53 @@
             "scope": "IntensitySlider glass highlight (3), magnet pickup shade, switch highlight, shortcut inset optics, initial token fallback, print plot ink",
             "reason": "Shared material optical endpoints and print contrast, not per-feature palette; retain strict evidence debt and verify actual effects."
           }
-        ]
+        ],
+        "evidence": {
+          "artifactId": 15450050564,
+          "runId": 46569576765,
+          "review": "Examined exact source JSON and JSX/imperative expressions, eight shared literal declaration blocks. Identified actual nav icon attributes, gesture coordinates, scroll locking, root theme dispatch, download anchors, frozen lab snapshots, plot coordinates, mask and optical/print endpoints. No blanket scanner exemption."
+        }
       },
       "remainingKnownReview": [
-        "Consolidated candidate normal browser/offline/setting/material results; visual review not yet independently inspected.",
-        "Exact non-local occurrence confirmation and permanent strict proof remain outstanding; no blanket exemptions. Review whether any newly surfaced issue is core architecture rather than deferred evidence."
+        "Current source and focused contrast regression on narrow fix; base candidate WebKit material and caption/setting jobs must complete.",
+        "Actual rendered sample review completed from regression artifacts 1, 2, 3. Not exhaustive every state or device.",
+        "Existing mobile immersive Check-in and modal covering behavior retained; underlying navigation remains mounted. No new covering approval. Narrow 320px enlarged-text help caption wraps mid-word; record for feedback.",
+        "Confirm exact main SHA and rollback ref before merge; no core architecture or functional regression permitted."
       ]
+    },
+    "rollback": {
+      "status": "verified",
+      "branch": "backup/pre-canonical-ui-2026-11-30-1a07087",
+      "sha": "1a07087e866e66f855cd1c10ff1f1b935f843bf3",
+      "verifiedAgainstMain": true,
+      "baseComparison": {
+        "ahead": 205,
+        "behind": 0
+      },
+      "note": "Created backup before final safety checks to preserve main while branch is still isolated. Verify current main immediately before merge and create a new backup if changed."
+    },
+    "renderedReview": {
+      "commit": "33f53c8539a13f472ed91f87bd9461d0d3fc1722",
+      "runId": 46569576765,
+      "status": "representative_samples_reviewed",
+      "artifactIds": [
+        15448379785,
+        15449457512,
+        15450351061
+      ],
+      "samples": [
+        "390/375 Check-in Body clues, Needs, review, thin word magnets and writing help",
+        "1280 Check-in steps and desktop persistent nav",
+        "320 enlarged text Check-in and help",
+        "all seven presets and equal-color selection sheet",
+        "Default and Refrigerator Observation guide, citation links and sources at 390/1280"
+      ],
+      "findings": [
+        "Distinct material recipes and selection checks visible across presets; typical phone/desktop layouts usable in samples.",
+        "Awkward word break in help title at 320 enlarged base text; visual refinement, not inaccessible in tested task.",
+        "Home contrast failure found by normal regression; fix below."
+      ],
+      "limitation": "Actual screenshot samples, not comprehensive manual real-device review. No claim every appearance value or state certified."
     }
   }
 }

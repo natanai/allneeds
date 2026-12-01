@@ -603,8 +603,10 @@
 
 
 /* Physical surfaces can set their own printed ink. An independently
- * pigmented magnet must not inherit board ink from its surroundings. */
-:global(html:not([data-theme-surfaces='panels'])) .board:not(.nav) {
+ * pigmented magnet must not inherit board ink from its surroundings.
+ * Home is a transparent physics layer with stationary printed content;
+ * its real enclosing material, not the palette reset, supplies that ink. */
+:global(html:not([data-theme-surfaces='panels'])) .board:not(.nav):not(.home) {
   --text: var(--palette-text);
   --secondary: var(--palette-secondary);
   --quiet-ink: var(--palette-quiet-ink);
