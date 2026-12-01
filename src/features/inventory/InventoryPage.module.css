@@ -36,7 +36,7 @@
 .cardMenu { position: relative; justify-self: end; }
 .cardMenu > summary { margin: -.5rem -.48rem -.25rem 0; }
 .cardMenuPanel { position: absolute; top: calc(100% - .2rem); right: 0; z-index: 30; width: max-content; min-width: 13.5rem; max-width: min(19rem, calc(100vw - 2rem)); padding: .3rem; display: grid; gap: var(--space-1);  }
-.cardMenuPanel .destructiveMenuItem:hover, .cardMenuPanel .destructiveMenuItem:focus-visible { background: color-mix(in srgb, var(--action) 38%, var(--surface-raised) 62%); }
+
 .savedCard form { display: grid; gap: var(--space-2); }
 .savedCard form label { display: grid; gap: var(--space-1); }
 .savedCard .editActions { display: flex; justify-content: flex-end; gap: var(--space-2); }

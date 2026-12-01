@@ -107,6 +107,7 @@
 :global(html[data-theme-surfaces='panels']) .action:is([aria-pressed='true'],[aria-selected='true'],[aria-checked='true']) {
   background:var(--selection); color:var(--selection-ink); outline:2px solid currentColor; outline-offset:-4px;
 }
+.command[data-ui-intent='attention']:is(:hover,:focus-visible) {background:var(--attention);color:var(--material-attention-ink);}
 .command[aria-expanded='true'] { outline:2px solid currentColor; outline-offset:-4px; }
 
 /* An inline action is a native button or link, not a second panel. */

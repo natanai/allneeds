@@ -6,7 +6,7 @@
 .boardWrapper { position: relative; }
 .notFound { display: grid; gap: var(--space-4); }
 
-.notFound a { text-decoration: underline; }
+
 @media (max-width: 640px) {
   .page { padding-inline: .8rem; }
 }

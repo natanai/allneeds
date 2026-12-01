@@ -106,7 +106,6 @@
   .sidebar { padding: .72rem; }
   .metaRow { grid-template-columns: minmax(4.4rem, .68fr) minmax(0, 1.72fr); }
   .pickerSheet { height: min(62dvh, 34rem); }
-  .book :is(textarea, input, select) { font-size: max(16px, 1em); }
 }
 
 /* Horizontal page turns are isolated from editing and native vertical scroll. */

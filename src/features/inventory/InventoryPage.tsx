@@ -505,7 +505,7 @@ export function InventoryPage() {
                               </>
                             ) : null}
                             <Action material="command" onClick={() => setEditDraft(editDraftForEntry(entry))}>Edit</Action>
-                            <Action material="command" className={styles.destructiveMenuItem} onClick={() => void removeEntry(entry)}>Remove</Action>
+                            <Action material="command" intent="attention" onClick={() => void removeEntry(entry)}>Remove</Action>
                           </DisclosurePanel>
                         </Disclosure>
                       </div>

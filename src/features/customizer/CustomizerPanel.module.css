@@ -184,8 +184,6 @@
 .deviceIcon {
   width: 1.9rem;
   height: 1.9rem;
-  border-radius: calc(var(--radius-md) * 0.75);
-  background: color-mix(in srgb, var(--positive) 70%, var(--surface-raised) 30%);
 }
 
 .deviceCopy {

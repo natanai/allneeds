@@ -15,7 +15,7 @@
   width: 2.2rem;
   height: 2.2rem;
   flex: 0 0 auto;
-  background: #000;
+  background: currentColor;
   mask: var(--need-icon) center / contain no-repeat;
   -webkit-mask: var(--need-icon) center / contain no-repeat;
 }
@@ -343,4 +343,3 @@
 }
 
 
-:global(html:not([data-theme-surfaces='panels'])) .titleIcon { background: currentColor; }

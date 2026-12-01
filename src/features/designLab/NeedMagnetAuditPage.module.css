@@ -53,16 +53,7 @@
   gap: var(--space-2);
 }
 
-.card h3,
 
-
-
-
-.card p {
-  color: var(--secondary);
-  font-size: var(--text-sm);
-  line-height: 1.45;
-}
 
 .heroStage {
   min-height: 7.2rem;
