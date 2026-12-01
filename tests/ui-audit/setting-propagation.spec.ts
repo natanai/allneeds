@@ -339,7 +339,7 @@ async function openCaption(page:Page,target:ContractTarget){
  if(target.state==='menu')await page.getByRole('button',{name:'Open menu',exact:true}).click();
  else if(target.state==='customizer')await editor(page);
  else if(target.state==='observation-help')await page.getByRole('button',{name:'Observation basics',exact:true}).click();
- const caption=page.locator('[data-ui-owner="'+target.owner+'"][data-ui-role="'+target.role+'"]:visible');
+ const caption=page.locator('[role="dialog"] [data-ui-owner="'+target.owner+'"][data-ui-role="'+target.role+'"]:visible');
  await expect(caption).toHaveCount(1);
  return caption;
 }
@@ -376,6 +376,17 @@ for(const width of captionContract.widths)for(const preset of captionContract.pr
      const paint=await captionPaint(caption,value!=='none');
      evidence.push({preset,width,index,value,target,paint});
      expect(paint.actual,target.state).toEqual(paint.expected);
+     // The persistent navigation caption is a second real consumer, not an
+     // overlay. It disappears when title bars are disabled.
+     const nav=page.locator('[data-primary-navigation] [data-ui-owner="WindowCaption"][data-caption-variant="navigation"]');
+     await expect(nav).toHaveCount(1);
+     if(value==='none')await expect(nav).toBeHidden();
+     else {
+       await expect(nav).toBeVisible();
+       const navPaint=await captionPaint(nav,true);
+       expect(navPaint.actual,'navigation caption').toEqual(navPaint.expected);
+       evidence.push({preset,width,index,value,target:{...target,state:'navigation'},paint:navPaint});
+     }
      if(index===0)initial.set(target.state!,paint.actual);
      if(index===captionContract.variants.length-1)expect(paint.actual,target.state).toEqual(initial.get(target.state!));
    }

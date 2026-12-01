@@ -2851,7 +2851,8 @@
         "Other presets and modal states",
         "Contrast of child controls and menu subviews",
         "Custom palette source changes and alert caption"
-      ]
+      ],
+      "additionalConsumer": "The same test asserts the persistent navigation WindowCaption on each route when title bars are enabled and hidden when disabled; overlay targets are scoped to the dialog."
     },
     {
       "id": "window-caption-mode",

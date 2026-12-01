@@ -42,9 +42,7 @@
   min-width: 0;
 }
 
-.settingsGroup,
-
-
+.settingsGroup, .deviceControls { min-width:0; }
 .settingsRow {
   min-height: 3.15rem;
   padding: 0.42rem 0.55rem;
@@ -89,7 +87,7 @@
   grid-template-columns: 1.85rem auto minmax(0, 1fr);
 }
 
-.compactSelect { max-width:100%; }
+.compactSelect { width:100%; min-width:0; max-width:100%; }
 
 .inlineRange {
   width: min(8.6rem, 34vw);
