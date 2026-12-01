@@ -87,9 +87,9 @@
     "note": "Comparison baseline used in prior session reports; scanner improvements can legitimately change totals. Counts are prioritization signals, not completion proofs."
   },
   "latestVerified": {
-    "commit": "48368799500a0673ff918f52f969daeb2db82a05",
-    "runId": 46502662958,
-    "url": "https://github.com/natanai/allneeds/actions/runs/46502662958",
+    "commit": "32c1ccd8f576fd0ddfe896872635cfb1147a71a0",
+    "runId": 46507233152,
+    "url": "https://github.com/natanai/allneeds/actions/runs/46507233152",
     "sourceInventory": {
       "files": 187,
       "sourceSites": 2217,
@@ -101,46 +101,46 @@
       "approvedExceptions": 0,
       "staleExceptions": 0,
       "missingOwners": 0,
-      "comparisonNote": "Audit inventory completed before unit tests at eca4ae2. 409/344 → 372/307 after Need evidence and deck migration → 365/300 after shared writing highlight migration. Need lens unit contract still expected removed classes at that revision; corrected at 9f1e2da, CI queued. No new exceptions, no proof of complete ownership.",
-      "commit": "eca4ae21a5e608afe5026f8b183446ee7ea0be3f",
-      "runId": 46506697009,
-      "jobId": 142158779766
+      "comparisonNote": "Reconfirmed scan 365/300 and 441/441 units at last all-green standard revision. Check-in and History source counts awaiting CI.",
+      "commit": "32c1ccd8f576fd0ddfe896872635cfb1147a71a0",
+      "runId": 46507233152,
+      "jobId": 142160655614
     },
     "checks": {
       "unit": {
         "status": "verified_older_revision",
-        "commit": "48368799500a0673ff918f52f969daeb2db82a05",
-        "runId": 46502662958,
-        "jobId": 142144528438,
+        "commit": "6161742d0155d824e5c9564633e7d6351479c560",
+        "runId": 46555511251,
+        "jobId": 142329431335,
         "passed": 441,
         "total": 441,
-        "limitation": "Intermediate Need migration and highlight migration source jobs failed obsolete class-name contract, corrected at 9f1e2da; latest full source not verified."
+        "limitation": "Source job green before subsequent Check-in/History implementation. Prior complete standard run 46507233152."
       },
       "productionBuild": {
         "status": "verified_older_revision",
-        "commit": "48368799500a0673ff918f52f969daeb2db82a05",
-        "runId": 46502662958,
-        "jobId": 142144528438
+        "commit": "6161742d0155d824e5c9564633e7d6351479c560",
+        "runId": 46555511251,
+        "jobId": 142329431335
       },
       "offline": {
         "status": "verified_older_revision",
-        "commit": "eae7559937041b2e1e1a22aa8e8a1a16ea659f8e",
-        "runId": 46506425279,
-        "jobId": 142157788408
+        "commit": "6161742d0155d824e5c9564633e7d6351479c560",
+        "runId": 46555511251,
+        "jobId": 142329431237
       },
       "browser": {
         "status": "verified_older_revision",
-        "commit": "48368799500a0673ff918f52f969daeb2db82a05",
-        "runId": 46502662958,
+        "commit": "32c1ccd8f576fd0ddfe896872635cfb1147a71a0",
+        "runId": 46507233152,
         "shardsPassed": 4,
         "shardsTotal": 4,
         "jobIds": [
-          142144528491,
-          142144528827,
-          142144528898,
-          142144529110
+          142160655565,
+          142160655584,
+          142160655645,
+          142160655829
         ],
-        "reason": "Observation migration fully verified. Need and highlight changes awaiting current tests."
+        "reason": "All ordinary browser regression groups green before current Check-in and History migrations."
       },
       "strictAudit": {
         "status": "blocked",
@@ -152,10 +152,10 @@
       },
       "paintProvenance": {
         "status": "verified_pilot",
-        "commit": "eae7559937041b2e1e1a22aa8e8a1a16ea659f8e",
-        "runId": 46506425279,
-        "jobId": 142157788747,
-        "limitation": "Existing provenance pilot green before named highlights migration. New active mark pixel perturbation in Default state audit pending."
+        "commit": "6161742d0155d824e5c9564633e7d6351479c560",
+        "runId": 46555511251,
+        "jobId": 142329430870,
+        "limitation": "General provenance pilot green. Active highlight counterfactual passed both Default Chromium Observation scenarios at 6161742; WebKit not yet verified after restoration callback correction."
       },
       "stateMatrix": {
         "status": "verified_implemented_subset",
@@ -336,27 +336,19 @@
       },
       "materialPaletteCombined": {
         "status": "verified_pilot",
-        "commit": "0f159d861202c7c641547ff88361b21c7ef799b6",
-        "runId": 46346599906,
-        "passed": 108,
-        "total": 108,
-        "chromium390": {
-          "passed": 27,
-          "total": 27
-        },
-        "chromium1280": {
-          "passed": 27,
-          "total": 27
-        },
-        "webkit390": {
-          "passed": 27,
-          "total": 27
-        },
-        "webkit1280": {
-          "passed": 27,
-          "total": 27
-        },
-        "limitation": "All four jobs green; earlier secondary-palette and click timeouts not reproduced. No claim that newer source or all states certified."
+        "commit": "0fefc786c2692d0cd50919a9008cd10711e279fb",
+        "runId": 46507052843,
+        "jobsPassed": 4,
+        "jobsTotal": 4,
+        "testsPassed": 132,
+        "testsTotal": 132,
+        "jobIds": [
+          142160007981,
+          142160008089,
+          142160008181,
+          142160008329
+        ],
+        "limitation": "Five paper controls with 10 additional real contexts verified. New reading typeface actual consumer coverage at 1e31ea3 awaits 46555894195."
       },
       "selectionMigration": {
         "status": "verified_pilot",
@@ -697,6 +689,54 @@
         "name": "Expanded shared paper propagation",
         "commit": "0fefc786c2692d0cd50919a9008cd10711e279fb",
         "runId": 46507052843,
+        "status": "queued"
+      },
+      {
+        "name": "Need and writing marks standard regression",
+        "commit": "32c1ccd8f576fd0ddfe896872635cfb1147a71a0",
+        "runId": 46507233152,
+        "status": "completed_success"
+      },
+      {
+        "name": "expanded paper material settings",
+        "commit": "0fefc786c2692d0cd50919a9008cd10711e279fb",
+        "runId": 46507052843,
+        "status": "completed_success_132_of_132"
+      },
+      {
+        "name": "first highlight counterfactual",
+        "commit": "eca4ae21a5e608afe5026f8b183446ee7ea0be3f",
+        "runId": 46506697009,
+        "status": "failure_4_default_observation_workflows_restore_callback"
+      },
+      {
+        "name": "highlight restoration and expanded Need states",
+        "commit": "6161742d0155d824e5c9564633e7d6351479c560",
+        "runId": 46555511251,
+        "status": "source_green_default_chromium_observation_green_strategy_fixture_failure"
+      },
+      {
+        "name": "Check-in printed and readout consolidation",
+        "commit": "4315ce96fd801844dfba0c1da406ae26ac4971f8",
+        "runId": 46555772155,
+        "status": "queued_or_in_progress"
+      },
+      {
+        "name": "actual reading typeface consumer propagation",
+        "commit": "1e31ea3c6a25850c1c1106849db770f4fec8028f",
+        "runId": 46555894195,
+        "status": "queued"
+      },
+      {
+        "name": "History printed sections and command copy consolidation",
+        "commit": "068808df231bae7d5f505cd111a8645d86c1640f",
+        "runId": 46556106336,
+        "status": "queued"
+      },
+      {
+        "name": "corrected Need evidence fixture and latest state coverage",
+        "commit": "105c11c2834353ba5cd2442d94e3b051272275d8",
+        "runId": 46556196030,
         "status": "queued"
       }
     ]
@@ -3098,6 +3138,39 @@
       "limitations": [
         "Earlier production revision before Need and highlight migrations."
       ]
+    },
+    {
+      "kind": "source_and_regressions",
+      "commit": "32c1ccd8f576fd0ddfe896872635cfb1147a71a0",
+      "runId": 46507233152,
+      "status": "verified",
+      "scope": {
+        "unitPassed": 441,
+        "browserShardsPassed": 4,
+        "offline": "success",
+        "settingPropagation": "both engines",
+        "localPaintRules": 300,
+        "open": 365
+      },
+      "limitations": [
+        "Earlier production revision before Check-in and History changes."
+      ]
+    },
+    {
+      "kind": "expanded_material_propagation",
+      "commit": "0fefc786c2692d0cd50919a9008cd10711e279fb",
+      "runId": 46507052843,
+      "status": "verified",
+      "scope": {
+        "jobsPassed": 4,
+        "jobsTotal": 4,
+        "testsPassed": 132,
+        "testsTotal": 132,
+        "expandedTargetContexts": 10
+      },
+      "limitations": [
+        "Pilot settings, not every consuming context."
+      ]
     }
   ],
   "proofs": [
@@ -3113,7 +3186,7 @@
       "evidence": [
         "latestVerified.sourceInventory"
       ],
-      "gap": "365 total review candidates, 300 local paint at eca4ae2; 44 fewer local rules this interval. Need detail and lens evidence now share paper and printed renderers; writing highlight paint and registration moved into real EditableText owner. Source inventory completed before stale unit contract failure; fix queued."
+      "gap": "365 total review candidates, 300 local paint, verified with green standard run at 32c1ccd. Check-in and History actual renderer migration committed; new counts pending. Specialized print-export presentation requires explicit role/non-effect review, not unreviewed exemptions."
     },
     {
       "id": "P02",
@@ -3124,7 +3197,7 @@
         "Verify appearance is supplied by allowed shared owner/material/setting derivation, not page-specific rescue CSS.",
         "Audit shared owner internals and shared CSS too; registry membership alone is not proof."
       ],
-      "gap": "All four 16-template pilot jobs green at 4a8911e. Named active writing highlight rule and registration now canonical; pixel change/restore check for Default added at eca4ae2, CI pending. Other marks, states, presets and true winner/indirect proof remain open."
+      "gap": "Default template provenance pilot green at 4a8911e. Active writing highlight pixel perturbation/restoration passed both Default Chromium Observation scenarios at 6161742 after correcting locator.evaluate callback; WebKit/latest-head checks pending. Remaining marks and overlap/indirect winner proof remain open."
     },
     {
       "id": "P03",
@@ -3135,7 +3208,7 @@
         "Perturb one real setting through actual UI and verify rendered change and persistence in every relevant role across routes and overlays.",
         "Reconstruct every preset from editable settings and verify equivalent output; test equal-pigment and high/low-contrast configurations."
       ],
-      "gap": "123/123 pilot mapped, zero complete. Five paper/material setting contracts now add real Need lens and conditional Observation ledger (10 extra target contexts), run 46507052843 pending. Other material, setting and preset contexts remain open."
+      "gap": "123/123 pilot mapped, zero complete. 132/132 material and palette tests green at 0fefc786 including 10 new paper consumers. Reading typeface targets actual PrintedNote on Observations, Need lens, Check-in stage 2 and Body Clues sheet at 1e31ea3; run 46555894195 pending."
     },
     {
       "id": "P04",
@@ -3146,7 +3219,7 @@
         "Capture all routes, detail templates/records and missing paths; menus, dialogs, all five Check-in stages and sheets, resumed drafts, Journal editing/reading/history, inventory and strategy management, observation and wheel interactions, selected/disabled/hover/focus/empty/error/loading states.",
         "Report uncovered reachable states, never equate a mounted route with all state coverage."
       ],
-      "gap": "14/14 state jobs, 560/560 workflow tests, 133 implemented scenario IDs at 27da833. New Default active-highlight pixel audit queued at eca4ae2; 15 broad families pending. Need evidence/lens expanded states not yet added."
+      "gap": "133 implemented scenario IDs and 14/14 state jobs green at 27da833. Intermediate eca4ae2 state jobs 12/14, 556/560 workflows; Default restoration audit failed. Callback fixed; 5 more Need states added (138 IDs), Support top-level evidence fixture corrected at 105c11c; latest full state run 46556196030 pending. 15 broad pending families remain."
     },
     {
       "id": "P05",
@@ -3157,7 +3230,7 @@
         "Enforce intended differences only when justified by functional context and shared recipe.",
         "Check selection, accessible focus, readable contrasts and mobile geometry; audit real rendered output."
       ],
-      "gap": "441/441 and standard browser regression 4/4 at 4836879. New Need CSS/reading and highlight moves awaiting current runs. Stale unit contract fixed at 9f1e2da. Visual review outstanding."
+      "gap": "441/441 and standard browser 4/4, offline and build green at 32c1ccd; source green at 6161742. New Check-in/History implementation requires regression and rendered visual inspection."
     },
     {
       "id": "P06",
@@ -3168,7 +3241,7 @@
         "Strict source and runtime proofs must block final integration; normal CI must enforce permanent gate after migration.",
         "Use Chromium and WebKit automated tests and user phone/desktop testing, with exact revision provenance."
       ],
-      "gap": "Strict source and runtime winner gates remain open. Active-highlight pixel counterfactual introduced; do not equate a changed screenshot with exhaustive declaration provenance."
+      "gap": "Strict source and runtime winner gates remain open; do not confuse named highlight pixel change, shared marker or source counts with exhaustive provenance."
     }
   ],
   "tasks": [
@@ -3190,7 +3263,8 @@
         "Add all-sixteen-template provenance job: Chromium matched declarations + both-engine portable causal probe and exact structural target identity, Default entry-state pilot; inspect results and scale cautiously to all states/presets, no claim of complete winners.",
         "Resolve Chromium template report serialization failure by file-backed attachments (4a8911e), retain complete declaration/causal inventories and assertions; verify exact rerun before expanding to winner proof.",
         "File-backed full template evidence verified four jobs at 4a8911e. Continue strict winning declaration audit, including CSS Custom Highlight and shared internals, and review artifact values, not just counts.",
-        "New real active CSS Custom Highlight counterfactual at eca4ae2 (Default both engines and widths): inspect registered ranges and rule source, perturb actual background to a sentinel, compare editor pixels then restore. Pending CI; expand other marks and actual palette controls."
+        "New real active CSS Custom Highlight counterfactual at eca4ae2 (Default both engines and widths): inspect registered ranges and rule source, perturb actual background to a sentinel, compare editor pixels then restore. Pending CI; expand other marks and actual palette controls.",
+        "Correct active highlight restoration callback argument at 6161742; both Default Chromium Observation scenarios passed. Continue WebKit and actual palette/overlap proof."
       ],
       "acceptance": "Audit identifies actual winning unauthorized paint and detects adversarial regressions; gaps and unsupported cases explicit."
     },
@@ -3216,7 +3290,8 @@
         "Map mount, silhouette, recessed art, key visibility, caption backing, press travel and duration, key protrusion using actual surfaces and pointer press; 111/123 implemented. Verify before mapping remaining 12.",
         "All 123/123 declared settings mapped and structurally validated. Prioritize actual two-engine rendered failures, expand all consuming contexts, explicitly handle inactive settings and native chrome limitations. No complete setting proof yet.",
         "Correct accent's existing multi-role semantics; preserve recipe values, test real actual nav and automatic instrument ink change and invariant housing. Verify explicit mark override and printed role ink separately.",
-        "At 0fefc786 expand paperTone, grain, doorshadow, doorthick and doorsoft targets with /needs/understanding lens and actual open Observation notes ledger; verify run 46507052843."
+        "At 0fefc786 expand paperTone, grain, doorshadow, doorthick and doorsoft targets with /needs/understanding lens and actual open Observation notes ledger; verify run 46507052843.",
+        "132/132 material/palette test success including expanded paper targets. 1e31ea3 adds actual reading font consumer measurements in Observation, Need lenses, Check-in stage and Body Clues sheet; verify 46555894195."
       ],
       "acceptance": "Every setting and recurring role has tested mappings with coverage and no unexamined failures."
     },
@@ -3232,7 +3307,8 @@
         "Include pop-out menu, Customizer advanced and local controls, observations research/editor and results, emotions wheel, body cues, Check-in stages 1–5 and all sheets, history and journal, inventory and strategy actions, feed/account, missing/error/loading states.",
         "Verify every required state is reached and recorded at each applicable recipe/material/viewport; do not count screenshots from startup overlay as settled.",
         "Add full occurrence-to-CDP declaration crosswalk for home/menu at two widths, recording structural source paths, inherited inline source, explicit omissions and computed mismatches. Scale to all route/state contexts only with rigorous performance and artifact handling; portable WebKit winner gap remains.",
-        "Add three actual Observation states at 27da833: ledger, caret-selected explanation, research reference navigation/focus. 133 implemented, 15 broader families pending; run 46502430583."
+        "Add three actual Observation states at 27da833: ledger, caret-selected explanation, research reference navigation/focus. 133 implemented, 15 broader families pending; run 46502430583.",
+        "138 implemented state IDs: add five main evidence, citation, lens and lens-disclosure states. Real fixture corrected to Support and Understanding at 105c11c. Run 46556196030."
       ],
       "acceptance": "Manifest-driven coverage report identifies every missing scenario; required states all covered."
     },
@@ -3260,7 +3336,8 @@
         "Shared printed rows/notes/status marks for Inventory/Check-in/Observation; shared chart points, bars, dash patterns and selected-day glyph/ink with History legend. 450/385 source inventory; retain local geometry, review all remaining style candidates.",
         "History day summary now uses CommandCopy and LineIcon; day range and method explanation use PrintedNote, day/selection headings use SectionHeading; remove duplicate local paint. Added ownership regression assertions at 839989b, CI pending.",
         "Observation annotation editor and page migrate shared DisclosurePanel, PrintedRow, PrintedNote, SectionHeading, FieldCaption, CloseAction, ExpandAction and CommandCopy. Preserve semantics, editing, domain text and native navigation. 344 remaining local paint at 7a54c07; no new settings or exceptions.",
-        "Need detail evidence and function lenses use shared paper, SectionHeading, PrintedNote, FieldCaption and ReferenceLink; deck uses shared list/stack/edit LineIcon. Remove local evidence/lens paint and obsolete action chrome. Named writing marks now use shared EditableText CSS and applyWritingHighlights registry with local classification/range geometry retained."
+        "Need detail evidence and function lenses use shared paper, SectionHeading, PrintedNote, FieldCaption and ReferenceLink; deck uses shared list/stack/edit LineIcon. Remove local evidence/lens paint and obsolete action chrome. Named writing marks now use shared EditableText CSS and applyWritingHighlights registry with local classification/range geometry retained.",
+        "4315ce9 unifies Check-in instructions, stage/status captions, selected Need rows, sheet copy/readout and section separators; removes local text overrides and dead entryAside styling. 068808d unifies History graph/day/export sections, entry command copy, note/checkbox copy, arrows and chart notes. Preserve actual workflow, draft/graph/page gestures and print output. Current source counts pending."
       ],
       "acceptance": "Strict audit passes with no unapproved exceptions; same-purpose renderers and settings proven by P02/P03/P05."
     },
@@ -3491,26 +3568,35 @@
       "id": "I21",
       "status": "in_progress",
       "description": "CSS Custom Highlight annotation rules are specialized visual paint. Existing general DOM/pseudo capture does not demonstrate their actual winning declarations and semantic differentiation.",
-      "next": "Verify registered actual range, mapped shared rule, pixel perturbation/restoration in both browsers and widths; expand every named highlight, palette change and overlapping range proof. No full certification.",
+      "next": "Default Chromium Observation 390/1280 passed corrected pixel restore audit; verify WebKit and latest-head. Expand each named mark, overlapping states, actual palette controls, and contrast.",
       "evidence": {
-        "commit": "eca4ae21a5e608afe5026f8b183446ee7ea0be3f",
-        "runId": 46506697009,
-        "jobIds": [
-          142158779662,
-          142158779676
-        ]
+        "commit": "6161742d0155d824e5c9564633e7d6351479c560",
+        "runId": 46555511251,
+        "jobId": 142329431557,
+        "priorFailureRun": 46506697009
       }
     },
     {
       "id": "I22",
-      "status": "in_progress",
+      "status": "verified",
       "description": "Need function lens unit contract expected evidenceStyles.sectionTitle and citationNumber after migration to SectionHeading and FieldCaption.",
       "evidence": {
-        "commit": "eae7559937041b2e1e1a22aa8e8a1a16ea659f8e",
-        "runId": 46506425279,
-        "jobId": 142157787899
+        "commit": "32c1ccd8f576fd0ddfe896872635cfb1147a71a0",
+        "runId": 46507233152,
+        "jobId": 142160655614
       },
-      "next": "Contract strengthened at 9f1e2da to require shared renderers and removal of retired styles. Verify 441/441 on run 46506799337 or subsequent latest source."
+      "next": "441/441 passed with new canonical renderer contract; retain regression."
+    },
+    {
+      "id": "I23",
+      "status": "in_progress",
+      "description": "New Need state audit used Understanding for both top-level narrative and lenses; actual editorial data deliberately has empty top-level narrative/sources for Understanding, but both lenses have research. Default Chromium strategy tests timed out on missing Details.",
+      "evidence": {
+        "commit": "6161742d0155d824e5c9564633e7d6351479c560",
+        "runId": 46555511251,
+        "jobId": 142329431557
+      },
+      "next": "Corrected to use Support for top-level evidence and Understanding for lens disclosures at 105c11c; run 46556196030 pending. Do not add filler evidence to content for a test."
     }
   ],
   "mergeGate": {
@@ -4081,6 +4167,14 @@
       "lastImplementationCommit": "0fefc786c2692d0cd50919a9008cd10711e279fb",
       "summary": "Previous Observation full validation green: 441/441 unit, all ordinary shards and 14/14 state jobs (133 scenarios). Four commits eae7559, eca4ae2, 9f1e2da, 0fefc786. Need evidence/lens and strategy actions use actual shared paper/printed/glyph renderers; observation highlight registry and paint consolidated in EditableText owner; source scans 372/307 then 365/300. Intermediate source failed obsolete Need lens class contract, corrected and queued. Active highlight real range/source/pixel counterfactual and five paper setting contracts with 10 added contexts await CI. No new preset skin or settings. No local execution or visual review. No merge/publish.",
       "nextTask": "Inspect 46506799337/46507052843 source and browser, 46506697009 state jobs incl Default counterfactual. Correct actual failures rather than bypassing assertions. Add actual Need evidence/lens expanded state coverage. Continue remaining Check-in, History, Journal, Customizer and Observation layout/paint review; complete all six gates."
+    },
+    {
+      "date": "2026-11-30",
+      "kind": "migration_and_verification",
+      "baseCommit": "32c1ccd8f576fd0ddfe896872635cfb1147a71a0",
+      "lastImplementationCommit": "105c11c2834353ba5cd2442d94e3b051272275d8",
+      "summary": "Confirmed prior Need/highlight normal CI green 441/441, browser 4/4, expanded material 132/132 and 365/300 source. Five commits 6161742, 4315ce9, 1e31ea3, 068808d, 105c11c. Corrected highlight restoration locator.evaluate callback (Default Chromium both widths passed). Add five real Need states, corrected fixture after default strategy failure to Support and Understanding. Check-in and History shared printed/command/section/readout roles consolidated. Four actual reading-font contexts added to existing settings contract. 138 scenarios, 15 pending families. Latest CI queued/in progress; no visual inspection/local execution/merge/publish.",
+      "nextTask": "Inspect 46555772155 Check-in source/browser, 46556106336 History source/browser, 46555894195 reading font material checks, 46556196030 state matrix. Review any failures and fix without reducing criteria. Reconcile local paint count and inspect remaining Check-in, History (including print export), Journal, Customizer, Observations, AppShell and legacy preset composition. No merge until all six proofs and explicit approval."
     }
   ],
   "stateManifest": "docs/canonical-ui-state-matrix.json"
