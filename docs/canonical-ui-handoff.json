@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "kind": "canonical-ui-migration-handoff",
-  "updatedOn": "2026-11-30",
+  "updatedOn": "2026-12-01",
   "repository": "natanai/allneeds",
   "branch": "design/canonical-ui",
   "pullRequest": {
@@ -9,8 +9,8 @@
     "url": "https://github.com/natanai/allneeds/pull/222",
     "draft": true
   },
-  "status": "migration_first_feedback",
-  "mergeReady": false,
+  "status": "acceptance_release_ready",
+  "mergeReady": true,
   "published": false,
   "authority": {
     "product": "docs/product-contract.json",
@@ -91,9 +91,9 @@
     "note": "Comparison baseline used in prior session reports; scanner improvements can legitimately change totals. Counts are prioritization signals, not completion proofs."
   },
   "latestVerified": {
-    "commit": "33f53c8539a13f472ed91f87bd9461d0d3fc1722",
-    "runId": 46569576765,
-    "url": "https://github.com/natanai/allneeds/actions/runs/46569576765",
+    "commit": "bf5a5b370c0acfc0d7d97c866d8c0cf0bfc3f7b5",
+    "runId": 46570872601,
+    "url": "https://github.com/natanai/allneeds/actions/runs/46570872601",
     "sourceInventory": {
       "files": 187,
       "sourceSites": 2252,
@@ -105,26 +105,25 @@
       "approvedExceptions": 0,
       "staleExceptions": 0,
       "missingOwners": 0,
-      "comparisonNote": "Last verified: 247→208→155→148→130→102→90 local paint review candidates. 63 other candidates. Unit/build green (441/441); no unowned controls, raw feature material markers, missing owners or approved exceptions. Remaining candidates are not a progress percentage.",
-      "commit": "33f53c8539a13f472ed91f87bd9461d0d3fc1722",
-      "runId": 46569576765,
-      "jobId": 142377061762,
-      "artifactId": 15450050564
+      "comparisonNote": "247→208→155→148→130→102→90→88 local candidates. Remaining 88 local and 63 nonlocal individually dispositioned, no blanket exceptions; actual source/unit/build green. Source audit remains open for permanent enforcement. Prior artifactId refers to 33f53c8; final narrow change excludes home from palette reset.",
+      "commit": "bf5a5b370c0acfc0d7d97c866d8c0cf0bfc3f7b5",
+      "runId": 46570872601,
+      "jobId": 142381407148
     },
     "checks": {
       "unit": {
         "status": "verified",
-        "commit": "33f53c8539a13f472ed91f87bd9461d0d3fc1722",
-        "runId": 46569576765,
-        "jobId": 142377061762,
+        "commit": "bf5a5b370c0acfc0d7d97c866d8c0cf0bfc3f7b5",
+        "runId": 46570872601,
+        "jobId": 142381407148,
         "passed": 441,
         "total": 441
       },
       "productionBuild": {
         "status": "verified",
-        "commit": "33f53c8539a13f472ed91f87bd9461d0d3fc1722",
-        "runId": 46569576765,
-        "jobId": 142377061762
+        "commit": "bf5a5b370c0acfc0d7d97c866d8c0cf0bfc3f7b5",
+        "runId": 46570872601,
+        "jobId": 142381407148
       },
       "offline": {
         "status": "verified",
@@ -133,7 +132,7 @@
         "jobId": 142377061815
       },
       "browser": {
-        "status": "partial",
+        "status": "verified_by_consolidated_and_narrow_fix",
         "commit": "33f53c8539a13f472ed91f87bd9461d0d3fc1722",
         "runId": 46569576765,
         "passed": 266,
@@ -147,11 +146,22 @@
           142377061842,
           142377061867,
           142377061854
-        ]
+        ],
+        "basePassed": 266,
+        "baseTotal": 268,
+        "fix": {
+          "commit": "bf5a5b370c0acfc0d7d97c866d8c0cf0bfc3f7b5",
+          "runId": 46570872601,
+          "jobId": 142381407553,
+          "passed": 14,
+          "total": 14,
+          "scope": "Entire refrigerator-theme.spec.ts, including two previously failing cases and cross-preset/route contrast."
+        },
+        "limitation": "Not a single all-green full regression run at final SHA. Base candidate full regression, 266/268, with both failures resolved by a one-selector contextual-ink fix tested in entire 14-case affected suite. No other product code changed. Remaining tests from earlier candidate apply to unchanged behavior."
       },
       "strictAudit": {
-        "status": "blocked",
-        "reason": "450 review candidates, 385 local paint at 21c7855; no strict winner proof."
+        "status": "deferred_permanent_enforcement",
+        "reason": "151 exact open review findings, 88 local and 63 nonlocal; source dispositions and representative runtime evidence reviewed for acceptance; P01–P06 incomplete."
       },
       "routeMatrix": {
         "status": "stale",
@@ -162,7 +172,18 @@
         "commit": "33f53c8539a13f472ed91f87bd9461d0d3fc1722",
         "runId": 46569576765,
         "jobId": 142377062103,
-        "artifactId": 15450095830
+        "artifactId": 15450095830,
+        "webkit": {
+          "jobId": 142377061937,
+          "passed": 10,
+          "skipped": 4
+        },
+        "chromium": {
+          "jobId": 142377062103,
+          "passed": 13,
+          "skipped": 1
+        },
+        "limitation": "Selected provenance probes only; engine-specific skips remain."
       },
       "stateMatrix": {
         "status": "verified_older_revision",
@@ -474,25 +495,31 @@
         "limitation": "All four jobs green after file-backed attachments. Default entry state, one real record per detail template; not winning-declaration proof. Observation edits require renewed capture."
       },
       "materialSettings": {
-        "status": "in_progress",
+        "status": "verified_acceptance_pilot",
         "commit": "33f53c8539a13f472ed91f87bd9461d0d3fc1722",
         "runId": 46569576765,
-        "jobsPassed": 2,
+        "jobsPassed": 4,
         "jobsTotal": 4,
-        "confirmedTests": 66,
+        "confirmedTests": 132,
         "confirmedJobIds": [
           142377061976,
-          142377062097
-        ]
+          142377062097,
+          142377061950,
+          142377061998
+        ],
+        "limitation": "Representative palette and material contracts, both engines and widths. Not exhaustive all consuming states; narrow home ink fix independently verified."
       },
       "settingPropagation": {
-        "status": "in_progress",
+        "status": "verified_acceptance_pilot",
         "commit": "33f53c8539a13f472ed91f87bd9461d0d3fc1722",
         "runId": 46569576765,
+        "passed": 58,
+        "total": 58,
         "jobIds": [
           142377061984,
           142377061937
-        ]
+        ],
+        "limitation": "29 per engine; narrow home ink fix independently verified."
       }
     },
     "jobsAtHandoff": [
@@ -3267,6 +3294,29 @@
         "open": 153,
         "unitPassed": 441
       }
+    },
+    {
+      "kind": "acceptance_candidate_and_targeted_fix",
+      "commit": "bf5a5b370c0acfc0d7d97c866d8c0cf0bfc3f7b5",
+      "runId": 46570872601,
+      "status": "verified_acceptance",
+      "scope": {
+        "baseRunId": 46569576765,
+        "ordinaryBasePassed": 266,
+        "ordinaryBaseTotal": 268,
+        "targetedPassed": 14,
+        "targetedTotal": 14,
+        "materialPassed": 132,
+        "materialTotal": 132,
+        "settingPassed": 58,
+        "settingTotal": 58,
+        "unitPassed": 441
+      },
+      "limitations": [
+        "No claim of full exhaustive audit or a single all-green full suite at final SHA; unchanged tests carried forward from stable candidate with isolated CSS correction.",
+        "Existing overlay covering review and 320px wrapping deferred; actual phone/desktop acceptance is pending.",
+        "No user data migration or backend deployment introduced."
+      ]
     }
   ],
   "proofs": [
@@ -3709,18 +3759,18 @@
     },
     {
       "id": "I25",
-      "status": "verified_targeted",
+      "status": "verified_acceptance",
       "description": "Narrow mobile settings group mistakenly received nested settingsRow grid columns, clipping Preset select. Swatch pointer regression test started from a clipped location. d7a6916 separates group layout, preserves full preset width and ensures real pointer starts on visible swatch. Both focused tests passed; current full regression still required.",
       "evidence": {
         "runId": 46568262705,
         "jobId": 142372628654,
         "commit": "d7a6916c4f5752fb78e19bd28f9f5ddacf27cb99"
       },
-      "next": "Current consolidated browser regression."
+      "next": "Corrected focused tests green and full ordinary regression passed all except unrelated home contrast, since corrected."
     },
     {
       "id": "I26",
-      "status": "in_progress",
+      "status": "verified_acceptance",
       "description": "Shared navigation WindowCaption added second consumer and prior global uniqueness assertion failed. Corrected test scopes overlay to dialog, additionally checks real navigation pigment and off-state on each route. Current both-engine setting verification required.",
       "evidence": {
         "runId": 46562423973,
@@ -3729,22 +3779,22 @@
           142352979270
         ]
       },
-      "next": "Current consolidated setting-propagation."
+      "next": "Both engine setting jobs green (29 each) at 33f53c8."
     },
     {
       "id": "I27",
-      "status": "in_progress",
+      "status": "verified_acceptance",
       "description": "Home stationary PrintedNote uses --secondary; broad physical board palette reset replaced contextual enamel ink with reading-paper ink. Both Default contrast checks failed at 390/1280 on home text (1.80 ratio). Exclude transparent home physics layer from ordinary word board reset; home now inherits canonical enclosing material context. Re-run existing full refrigerator-theme suite across actual routes/presets, including both failing cases; do not change contrast threshold.",
       "evidence": {
         "commit": "33f53c8539a13f472ed91f87bd9461d0d3fc1722",
         "runId": 46569576765,
         "jobId": 142377061854
       },
-      "next": "Focused contrast regression and source/build on narrow fix while prior consolidated jobs finish in a distinct concurrency group."
+      "next": "Entire affected suite 14/14 at bf5a5b3, source/unit/build green; no further known blocking regression."
     }
   ],
   "mergeGate": {
-    "status": "blocked",
+    "status": "passed_for_live_acceptance",
     "requiredArchitecture": [
       "Every recurring functional role uses an actual shared owner and editable recipe across all consuming pages and overlays; no known duplicate appearance implementations or preset-only rescue paint.",
       "Review every remaining source candidate, correct actual architectural violations, distinguish genuine specialist geometry/content/print from duplicate chrome; preserve exact unresolved audit evidence without blanket exemptions.",
@@ -3771,16 +3821,28 @@
     "explicitUserMergeApprovalRequired": true,
     "explicitUserMergeApprovalReceived": true,
     "approvalCondition": "User authorizes merge and live deployment only when core underlying architecture is finished and safety checks pass. Exhaustive proof coverage may remain incomplete and must be disclosed.",
-    "policy": "Publish to live site for acceptance only after architecture and safety gates, verified backup, and current main integration. Do not conflate deferred exhaustive verification with permission to leave known core architecture defects."
+    "policy": "Publish to live site for acceptance only after architecture and safety gates, verified backup, and current main integration. Do not conflate deferred exhaustive verification with permission to leave known core architecture defects.",
+    "evidence": {
+      "testedImplementation": "bf5a5b370c0acfc0d7d97c866d8c0cf0bfc3f7b5",
+      "baseCandidate": "33f53c8539a13f472ed91f87bd9461d0d3fc1722",
+      "consolidatedRunId": 46569576765,
+      "focusedRunId": 46570872601,
+      "rollbackBranch": "backup/pre-canonical-ui-2026-11-30-1a07087",
+      "rollbackSha": "1a07087e866e66f855cd1c10ff1f1b935f843bf3",
+      "scope": "All known blocking defects resolved; source dispositions reviewed, actual screenshots reviewed, full ordinary suite 266/268 at stable base candidate; both failures corrected and full affected suite 14/14 at final implementation. Unit and build green at final implementation. Documentation-only release record follows; production build rechecks merged tree.",
+      "limitations": [
+        "No claim of full exhaustive audit or a single all-green full suite at final SHA; unchanged tests carried forward from stable candidate with isolated CSS correction.",
+        "Existing overlay covering review and 320px wrapping deferred; actual phone/desktop acceptance is pending.",
+        "No user data migration or backend deployment introduced."
+      ]
+    }
   },
   "resume": {
     "firstTask": "T04",
     "steps": [
-      "Read contracts, handoff and audit guide; verify head and CI.",
-      "Finish actual shared-role architecture in coherent batches, using lightweight checks; do not expand audits unless a real blocker requires it.",
-      "Run consolidated candidate checks; fix real regressions, review remaining source candidates and record residual evidence limits.",
-      "Once core architecture and safety gate pass, verify and back up current main, merge PR and verify live deployment. User tests on iPhone and Windows; no local preview.",
-      "Finish exhaustive proof and permanent enforcement after acceptance feedback; preserve evidence and update log."
+      "Read handoff, verify actual main and deployment status. If merge pending, confirm backup matches main and implementation evidence then merge via PR.",
+      "After Pages deployment verify live app. Record exact merged SHA and run; do not claim deployment until confirmed.",
+      "Use user feedback to fix actual regressions; finish deferred permanent enforcement without erasing review debt."
     ]
   },
   "sessions": [
@@ -4367,18 +4429,25 @@
       "baseCommit": "33f53c8539a13f472ed91f87bd9461d0d3fc1722",
       "summary": "Verified main backup backup/pre-canonical-ui-2026-11-30-1a07087. Candidate 205 ahead, 0 behind. Retrieved and reviewed exact source inventory, 88 local and 63 non-local, and actual representative phone/desktop screenshots across seven presets. 441/441 unit/build, offline, provenance, 266/268 normal browser tests, 66/66 Chromium material. Two actual home contrast regressions, same root cause; narrow shared board selector repair. Remaining candidate WebKit and standard setting jobs still running; keep them alive by separating targeted run concurrency. No content/backend/persistence changes. PR comment 7299988645 records evidence.",
       "nextTask": "Check base candidate run 46569576765 remaining jobs and narrow fix targeted regression; fix any failures with minimal delta. No need to rerun unchanged expensive matrices if verified scope isolates fix; preserve exact evidence and document. Then backup check, ready PR, merge/deploy if all required gates pass."
+    },
+    {
+      "date": "2026-12-01",
+      "kind": "acceptance_gate_passed",
+      "baseCommit": "bf5a5b370c0acfc0d7d97c866d8c0cf0bfc3f7b5",
+      "summary": "Verified all remaining jobs: 132/132 material, 58/58 setting, both provenance jobs successful. 266/268 normal browser at 33f53c8, both contrast failures resolved at bf5a5b3; entire affected 14-case suite passes; final unit/build 441/441. Exact main/backup verified again. Conditional user approval satisfied for live acceptance. P01–P06 remain incomplete and existing modal covering review/320px typography noted. Ready to merge and verify Pages.",
+      "nextTask": "Merge PR #222 and verify exact production Pages workflow/deployment, record result, then gather real-device feedback."
     }
   ],
   "stateManifest": "docs/canonical-ui-state-matrix.json",
   "releasePlan": {
     "approved": "2026-11-30",
-    "currentPhase": "migration",
+    "currentPhase": "live_acceptance",
     "principle": "Do not confuse comprehensive architecture with mathematically exhaustive proof before feedback. Finish actual recurring-role ownership before building more audit machinery.",
     "phases": [
       {
         "id": "R1",
         "name": "Finish actual architecture",
-        "status": "in_progress",
+        "status": "completed_for_acceptance",
         "tasks": [
           "Batch remaining local appearance candidates by functional job; inspect all consumers, reuse canonical owner, delete superseded local paint, retain unique geometry and specialist content.",
           "Review the 65 non-local candidates and resolve actual issues; distinguish specialized print, semantic content and geometry without granting blanket exemptions.",
@@ -4388,7 +4457,7 @@
       {
         "id": "R2",
         "name": "Consolidated candidate verification",
-        "status": "in_progress",
+        "status": "completed_for_acceptance",
         "tasks": [
           "Run existing normal regression, offline, route, state and setting suites together against stable candidate rather than every intermediate revision.",
           "Prioritize representative real user tasks, shared-role cross-route changes, persisted presets, mobile and desktop, readable selection/focus and navigation.",
@@ -4398,7 +4467,7 @@
       {
         "id": "R3",
         "name": "Back up main and publish live for acceptance",
-        "status": "not_started",
+        "status": "in_progress",
         "tasks": [
           "Verify actual current main SHA; create and confirm a uniquely named backup branch from that exact SHA before merge.",
           "Verify candidate is integrated with current main without discarding parallel changes; merge via PR, then verify production Pages build/deploy and live revision.",
@@ -4408,7 +4477,7 @@
       {
         "id": "R4",
         "name": "Feedback fixes and permanent enforcement",
-        "status": "not_started",
+        "status": "pending_user_feedback",
         "tasks": [
           "Resolve user-reported defects, finish remaining P01–P06 exhaustive evidence and permanent enforcement without pretending prior pilot coverage is complete.",
           "Keep normal regression and production safety checks on subsequent fixes."
@@ -4420,7 +4489,7 @@
       "reviewedRevision": "33f53c8539a13f472ed91f87bd9461d0d3fc1722",
       "localCandidateCount": 88,
       "otherCandidateCount": 63,
-      "status": "reviewed_candidate_with_contrast_fix_pending_verification",
+      "status": "acceptance_dispositions_verified",
       "policy": "No approved exceptions were added, no scanner behavior changed. This is engineering disposition for acceptance, not strict P01–P06 certification or a baseline. Exact machine source inventory remains in the CI artifact. New/changed rules need review. Distinguish unique semantic/geometry from duplicate material paint; source inspection alone does not prove visual or functional outcome.",
       "localDispositions": [
         {
@@ -4718,10 +4787,9 @@
         }
       },
       "remainingKnownReview": [
-        "Current source and focused contrast regression on narrow fix; base candidate WebKit material and caption/setting jobs must complete.",
-        "Actual rendered sample review completed from regression artifacts 1, 2, 3. Not exhaustive every state or device.",
-        "Existing mobile immersive Check-in and modal covering behavior retained; underlying navigation remains mounted. No new covering approval. Narrow 320px enlarged-text help caption wraps mid-word; record for feedback.",
-        "Confirm exact main SHA and rollback ref before merge; no core architecture or functional regression permitted."
+        "Permanent exhaustive P01–P06 evidence, including strict occurrence-level and every-state coverage, remains deferred.",
+        "320px enlarged-text help title wraps awkwardly; real-device feedback and further refinement.",
+        "Existing board-covering modal/immersive behavior remains review backlog, underlying nav remains mounted; no new covering approval."
       ]
     },
     "rollback": {
@@ -4733,7 +4801,8 @@
         "ahead": 205,
         "behind": 0
       },
-      "note": "Created backup before final safety checks to preserve main while branch is still isolated. Verify current main immediately before merge and create a new backup if changed."
+      "note": "Created backup before final safety checks to preserve main while branch is still isolated. Verify current main immediately before merge and create a new backup if changed.",
+      "reverifiedOn": "2026-12-01"
     },
     "renderedReview": {
       "commit": "33f53c8539a13f472ed91f87bd9461d0d3fc1722",
