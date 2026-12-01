@@ -12,16 +12,13 @@
 .shortcutGrid { width: 100%; }
 .support {
   margin: 0;
-  font: 400 .72rem/1.35 var(--font-body);
-  text-transform: lowercase;
+  text-transform: var(--nav-magnet-case);
 }
 .support a {
   display: inline-flex;
   align-items: center;
   min-height: var(--control-min);
-  text-decoration: underline;
-  text-underline-offset: .14em;
 }
 @media (max-width: 640px) {
-  .prompt { max-width: 34ch; margin-inline: auto; font-size: var(--text-sm); }
+  .prompt { max-width: 34ch; margin-inline: auto;  }
 }

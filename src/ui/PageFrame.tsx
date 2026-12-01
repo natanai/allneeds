@@ -1,0 +1,48 @@
+import { createContext, createElement, useContext, useEffect, useState, type ComponentPropsWithRef, type CSSProperties, type ReactNode } from 'react';
+import { readTheme, surfaceColor, contrastForeground, THEME_CHANGED_EVENT, THEME_KEY, type ThemeState } from '../features/customizer/customizerSettings';
+import { housingKey, type PageKey, type PageMaterial } from '../features/customizer/pageAppearance';
+import { Action, LineIcon, type SurfaceRole } from './primitives';
+import roles from './roles.json';
+
+type PageContext = { page:PageKey; material:PageMaterial; pigment:string; housingInk:string; openCustomizer:()=>void };
+const Context=createContext<PageContext>({page:'pageNotFound',material:'inherit',pigment:'var(--shortcut-feelings)',housingInk:'var(--palette-text)',openCustomizer:()=>{}});
+export function usePageAppearanceTheme() {
+  const [theme,setTheme]=useState(readTheme);
+  useEffect(()=>{
+    const change=(event:Event)=>setTheme(event instanceof CustomEvent && event.detail?.options ? event.detail as ThemeState : readTheme());
+    const storage=(event:StorageEvent)=>{if(!event.key||event.key===THEME_KEY)setTheme(readTheme());};
+    window.addEventListener(THEME_CHANGED_EVENT,change);
+    window.addEventListener('storage',storage);
+    return ()=>{window.removeEventListener(THEME_CHANGED_EVENT,change);window.removeEventListener('storage',storage);};
+  },[]);
+  return theme;
+}
+export function PageAppearanceProvider({page,theme,openCustomizer,children}:{page:PageKey;theme:ThemeState;openCustomizer:()=>void;children:ReactNode}) {
+  const pigment=surfaceColor(housingKey(page),theme.options,theme.values);
+  return <Context.Provider value={{page,material:theme.options[page],pigment,housingInk:contrastForeground(pigment,theme.values.text),openCustomizer}}>{children}</Context.Provider>;
+}
+/** Same physical page face, wherever the route actually starts. The immersive
+ * check-in uses its actual fixed article instead of framing an invisible ancestor. */
+export function PageFrame<T extends 'div'|'article' = 'div'>({as,unframed=false,immersive=false,fallbackMaterial,style,...props}:Omit<ComponentPropsWithRef<T>,'as'> & {as?:T;unframed?:boolean;immersive?:boolean;fallbackMaterial?:SurfaceRole}) {
+  const {material,pigment,housingInk}=useContext(Context);
+  const face=unframed?'inherit':material;
+  return createElement(as??'div',{...props,style:{...style,'--page-housing-pigment':pigment,'--page-housing-ink':housingInk} as CSSProperties,
+    'data-page-material':face,'data-page-immersive':immersive?'true':undefined,'data-ui-owner':'PageFrame','data-ui-role':'pageFrame',
+    'data-material-role':face==='paper' ? roles.surface.paper : face==='inherit' && fallbackMaterial ? roles.surface[fallbackMaterial] : undefined});
+}
+/** The same popup remains reachable from an immersive phone screen. */
+export function PageCustomizerAction({className}: {className?:string}) {
+  const {openCustomizer}=useContext(Context);
+  return <Action material="key" size="icon" className={className} aria-label="Customize this page" aria-haspopup="dialog" data-page-customizer="" onClick={openCustomizer}><LineIcon name="add" /></Action>;
+}
+
+/** The controls belong to the physical frame, not the screen's content. */
+export function PageFrameBar<T extends 'header'|'footer'|'div' = 'div'>({as, ...props}:Omit<ComponentPropsWithRef<T>,'as'> & {as?:T}) {
+  return createElement(as??'div',{...props,'data-page-part':'controls','data-ui-owner':'PageFrameBar','data-ui-role':'pageControls'});
+}
+
+/** The route composition and selected face share one owner. */
+export function PageShell({surface,layout='standard',...props}:ComponentPropsWithRef<'main'> & {surface:'home'|'objects'|'cards'|'reading';layout?:'standard'|'edge'|'history'}) {
+  const {page,material}=useContext(Context);
+  return <main {...props} data-ui-owner="PageShell" data-ui-role="pageComposition" data-page-key={page} data-page-surface={surface} data-page-shell-layout={layout} data-page-frame-active={material!=='inherit'?'true':undefined} />;
+}

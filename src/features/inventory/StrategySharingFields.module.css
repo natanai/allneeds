@@ -8,63 +8,22 @@
   padding: .34rem .44rem;
   grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: 1.9rem minmax(0, 1fr) auto;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--space-2);
-  border: 1px solid color-mix(in srgb, var(--outline) 18%, transparent);
-  border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--surface-raised) 92%, var(--selection) 8%);
 }
 
-.icon {
-  width: 1.9rem;
-  height: 1.9rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: calc(var(--radius-md) * .78);
-  background: color-mix(in srgb, var(--selection) 48%, var(--surface-raised) 52%);
-  color: var(--text);
-}
 
-.icon svg {
-  width: 1.02rem;
-  height: 1.02rem;
-}
 
-.sharingCopy {
-  min-width: 0;
-  display: grid;
-  gap: .04rem;
-}
 
-.sharingCopy strong {
-  color: var(--text);
-  font: 760 var(--text-xs)/1.15 var(--font-body);
-}
 
-.sharingCopy small {
-  color: var(--secondary);
-  font: 520 var(--text-xs)/1.2 var(--font-body);
-}
 
-.profileSharing select,
-.exportVisibility select {
-  min-width: 6.8rem;
-  min-height: var(--control-min);
-  padding: .28rem 1.45rem .28rem .48rem;
-  border: 1px solid color-mix(in srgb, var(--outline) 28%, transparent);
-  border-radius: var(--radius-md);
-  background: var(--surface-raised);
-  color: var(--text);
-  font: 680 var(--text-xs)/1 var(--font-body);
-}
 
-.profileSharing select:focus-visible,
-.exportVisibility select:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--primary) 52%, transparent);
-  outline-offset: 2px;
-}
+
+
+.profileSharing select, .exportVisibility select { min-width:6.8rem; }
+
+
 
 .utilityRow {
   order: 90;
@@ -76,13 +35,10 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
-  border-top: 1px solid color-mix(in srgb, var(--outline) 12%, transparent);
 }
 
 .localStatus {
   min-width: 0;
-  color: var(--quiet-secondary);
-  font: 610 var(--text-xs)/1.25 var(--font-body);
 }
 
 .actionMenu {
@@ -91,32 +47,8 @@
   margin-left: auto;
 }
 
-.actionMenu > summary {
-  width: var(--control-min);
-  height: var(--control-min);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius-md);
-  color: var(--secondary);
-  font: 800 var(--text-sm)/1 var(--font-body);
-  letter-spacing: .08em;
-  cursor: pointer;
-  list-style: none;
-  user-select: none;
-}
 
-.actionMenu > summary::-webkit-details-marker {
-  display: none;
-}
 
-.actionMenu > summary:hover,
-.actionMenu > summary:focus-visible,
-.actionMenu[open] > summary {
-  background: color-mix(in srgb, var(--selection) 20%, transparent);
-  color: var(--text);
-  outline: none;
-}
 
 .actionMenuPanel {
   position: absolute;
@@ -129,36 +61,11 @@
   padding: .3rem;
   display: grid;
   gap: var(--space-1);
-  border: 1px solid color-mix(in srgb, var(--outline) 28%, transparent);
-  border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--surface-raised) 96%, var(--quiet) 4%);
-  box-shadow: 0 8px 20px color-mix(in srgb, var(--outline) 16%, transparent);
 }
 
-.actionMenuPanel button,
-.actionMenuPanel a {
-  width: 100%;
-  min-height: var(--control-min);
-  padding: .48rem .58rem;
-  display: flex;
-  align-items: center;
-  border: 0;
-  border-radius: var(--radius-md);
-  background: transparent;
-  color: var(--text);
-  font: 680 var(--text-xs)/1.25 var(--font-body);
-  text-align: left;
-  text-decoration: none;
-  cursor: pointer;
-}
 
-.actionMenuPanel button:hover,
-.actionMenuPanel button:focus-visible,
-.actionMenuPanel a:hover,
-.actionMenuPanel a:focus-visible {
-  background: color-mix(in srgb, var(--selection) 18%, transparent);
-  outline: none;
-}
+
+
 
 .exportVisibility {
   min-height: 46px;
@@ -167,24 +74,13 @@
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--space-2);
-  border-bottom: 1px solid color-mix(in srgb, var(--outline) 12%, transparent);
 }
 
-.exportVisibility > span {
-  min-width: 0;
-  display: grid;
-  gap: .03rem;
-}
 
-.exportVisibility strong {
-  color: var(--text);
-  font: 720 var(--text-xs)/1.2 var(--font-body);
-}
 
-.exportVisibility small {
-  color: var(--secondary);
-  font: 500 var(--text-xs)/1.2 var(--font-body);
-}
+
+
+
 
 .exportVisibility select {
   min-width: 5.7rem;
@@ -192,16 +88,12 @@
 
 @media (max-width: 640px) {
   .profileSharing {
-    grid-template-columns: 1.75rem minmax(0, 1fr) auto;
+    grid-template-columns: 32px minmax(0, 1fr) auto;
     gap: var(--space-1);
     padding-inline: .38rem;
   }
 
-  .icon {
-    width: 1.75rem;
-    height: 1.75rem;
-  }
-
+  
   .profileSharing select {
     min-width: 6.2rem;
   }
@@ -209,7 +101,7 @@
 
 @media (max-width: 360px) {
   .profileSharing {
-    grid-template-columns: 1.7rem minmax(0, 1fr);
+    grid-template-columns: 32px minmax(0, 1fr);
   }
 
   .profileSharing select {

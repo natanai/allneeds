@@ -20,9 +20,13 @@
   border-radius: var(--radius-board);
 }
 
-.playMode {
+ .playMode {
   background: var(--board-play-background);
 }
+
+/* A nested collection of magnets shares its host's physical edge. The board
+ * retains the same editable enamel pigment, magnet physics and toggle. */
+.board[data-board-mount='embedded'] { border:0; border-radius:0; box-shadow:none; }
 
 .board[data-dragging='true'] {
   touch-action: none;
@@ -98,8 +102,8 @@
 }
 
 .magnet:focus-visible {
-  outline: 2px solid var(--magnet-focus);
-  outline-offset: 3px;
+  outline: 2px var(--focus-line,solid) var(--magnet-focus);
+  outline-offset: var(--focus-offset,3px);
 }
 
 .playMode .magnet:not(.compound),
@@ -307,19 +311,6 @@
   text-transform: uppercase;
 }
 
-/* A reserved slot keeps toggling a choice from changing the magnet's geometry.
-   This is answer state, not the navigation active or pointer-pickup treatment. */
-.selectionCheck {
-  position: relative;
-  z-index: 1;
-  flex: 0 0 1em;
-  width: 1em;
-  color: var(--text);
-  font-weight: 800;
-  visibility: hidden;
-}
-
-.selectionCheck[data-selected='true'] { visibility: visible; }
 
 /* Compound magnets keep the shared shell and physics. Native controls are
    siblings of the drag handle, with their own touch and keyboard ownership. */
@@ -356,11 +347,10 @@
   text-align: left;
   cursor: pointer;
 }
-.compoundHandle:focus-visible { outline: 2px solid var(--magnet-focus); outline-offset: 2px; border-radius: var(--radius-md); }
+.compoundHandle:focus-visible { outline: 2px solid var(--magnet-focus); outline-offset: var(--focus-offset,2px); border-radius: var(--radius-md); }
 .compoundHandle > * { pointer-events: none; }
 .compoundHandle .label { min-width: 0; overflow-wrap: anywhere; }
 .compoundWithControls .compoundHandle { min-height: 24px; flex-wrap: wrap; gap: 0 .14rem; }
-.compoundWithControls .selectionCheck { flex-basis: .9em; width: .9em; font-size: var(--text-xs); }
 .compoundAnnotation { flex: 0 0 auto; min-width: 2ch; font-size: var(--text-xs); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .compoundActions { display: flex; }
 .compoundControls { min-width: 0; contain: inline-size; cursor: auto; }
@@ -530,7 +520,7 @@
   text-shadow: 0 1px 1px var(--stock-color), 0 -1px 1px var(--stock-color),
     1px 0 1px var(--stock-color), -1px 0 1px var(--stock-color);
 }
-:global([data-theme-stock='paper']) :is(.need, .feeling) :is(.detail, .selectionCheck) { color: inherit; }
+:global([data-theme-stock='paper']) :is(.need, .feeling) .detail { color: inherit; }
 
 :global([data-theme-backing='paper']) .label { color: var(--quiet-ink); text-shadow: none; }
 
@@ -547,6 +537,7 @@
   border: 0;
   border-radius: 0;
   background: transparent;
+  color: inherit;
   box-shadow: none;
   container-type: inline-size;
   --home-gap: min(var(--shortcut-gap), 3cqw);
@@ -570,7 +561,8 @@
   position: absolute;
   inset: 0 auto auto 0;
   z-index: 1;
-  width: min(var(--shortcut-width), calc((100cqw - 2 * var(--home-panel-inline, 0px) - 16px - 2 * var(--home-gap)) / 3));
+  --home-slot-max: calc((100cqw - 2 * var(--home-panel-inline, 0px) - 16px - 2 * var(--home-gap)) / 3);
+  width: min(var(--shortcut-width), var(--home-slot-max));
   min-width: 0;
   display: flex;
   align-items: center;
@@ -589,15 +581,13 @@
   transform-origin: center;
 }
 .homeObject > * { pointer-events: none; }
-.homeObject[data-home-part='caption'] { min-height: 32px; }
-.homeObject[data-home-part='caption'] > * {
-  width: 100%;
-  font-size: clamp(9px, 2.9vw, var(--shortcut-label-size));
-  overflow-wrap: normal;
+.homeObject[data-home-part='caption'] {
+  min-height: 32px;
+  /* A small desktop icon must not turn its independent word into a
+   * 40px-wide stacked label. The measured caption participates in packing. */
+  width: min(max(var(--shortcut-width), 6rem), var(--home-slot-max));
 }
-:global([data-theme-doorlabelback='on']) .homeObject[data-home-part='caption'] > * {
-  box-shadow: 0 1px 1px color-mix(in srgb, black 24%, transparent);
-}
+.homeObject[data-home-part='caption'] > * { width: 100%; }
 .homeObject[data-picked-up='true'] { z-index: 20; cursor: grabbing; }
 /* The shallow word magnets can be lifted across the surface, unlike the
    heavier instruments. Preserve their thin material even while held. */
@@ -613,8 +603,10 @@
 
 
 /* Physical surfaces can set their own printed ink. An independently
- * pigmented magnet must not inherit board ink from its surroundings. */
-:global(html:not([data-theme-surfaces='panels'])) .board:not(.nav) {
+ * pigmented magnet must not inherit board ink from its surroundings.
+ * Home is a transparent physics layer with stationary printed content;
+ * its real enclosing material, not the palette reset, supplies that ink. */
+:global(html:not([data-theme-surfaces='panels'])) .board:not(.nav):not(.home) {
   --text: var(--palette-text);
   --secondary: var(--palette-secondary);
   --quiet-ink: var(--palette-quiet-ink);
@@ -636,3 +628,10 @@
   :global(html:not([data-theme-surfaces='panels'])[data-theme-shape='strip']) .nav .magnet:not(.compound):not(.hasDetail):not(:has(> .badge)) { filter: none; }
   :global(html:not([data-theme-surfaces='panels'])[data-theme-shape='strip']) .nav .magnet:not(.active):not(.compound):not(.hasDetail):not(:has(> .badge)) { box-shadow: none; }
 }
+
+/* A pending activity retains its ordinary magnet face. No change of size,
+   material, or palette is required to communicate a suspended visit. */
+.nav .magnet[data-pending='true'] { outline: 1px dashed currentColor; outline-offset: -2px; }
+
+/* Material preview is the live board face without interactive geometry. */
+.board.sample { min-height:0; }

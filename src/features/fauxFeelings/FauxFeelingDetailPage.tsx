@@ -1,5 +1,6 @@
+import { PageHeading, SectionHeading, Surface, ActionLink } from '../../ui';
 import { useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { useParams } from 'react-router';
 
 import { MagnetBoard } from '../../components/magnets/MagnetBoard';
 import type { MagnetBoardItem } from '../../components/magnets/MagnetBoard';
@@ -20,7 +21,7 @@ function RelatedBoard({ title, items, storageKey }: RelatedBoardProps) {
   return (
     <section className={styles.related} aria-labelledby={`${storageKey}-title`}>
       <div className={styles.sectionHeader}>
-        <h2 id={`${storageKey}-title`}>{title}</h2>
+        <SectionHeading id={`${storageKey}-title`}>{title}</SectionHeading>
         <ShuffleButton onClick={() => setShuffleVersion((current) => current + 1)} />
       </div>
       <div className={styles.boardWrapper}>
@@ -51,12 +52,12 @@ export function FauxFeelingDetailPage() {
   })) ?? [], [fauxFeeling]);
 
   if (!fauxFeeling) {
-    return <section className={styles.notFound} data-material-role="paper"><h1>Faux feeling not found</h1><Link to="/faux-feelings">Return to faux feelings</Link></section>;
+    return <Surface as="section" className={styles.notFound} material="paper"><PageHeading>Faux feeling not found</PageHeading><ActionLink material="text" to="/faux-feelings">Return to faux feelings</ActionLink></Surface>;
   }
 
   return (
     <article className={styles.page}>
-      <h1 data-material-role="paper-heading">Faux feeling: {fauxFeeling.title}</h1>
+      <PageHeading stock="paper">Faux feeling: {fauxFeeling.title}</PageHeading>
       {feelingItems.length ? <RelatedBoard title="Feelings" items={feelingItems} storageKey={`/faux-feelings/${slug}:feelings`} /> : null}
       {needItems.length ? <RelatedBoard title="Needs" items={needItems} storageKey={`/faux-feelings/${slug}:needs`} /> : null}
     </article>

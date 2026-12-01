@@ -206,7 +206,7 @@ it('keeps shortcut geometry, surface, key and pigment independent, with complete
   expect(appearanceAttributes(normalized)).toMatchObject({ 'data-theme-doors': 'paper', 'data-theme-doorscreen': 'off', 'data-theme-doorkey': 'off' });
 });
 
-it('keeps every non-default preset in the preserved composition, independent of its name', () => {
+it('retains saved spaced and compact arrangement keys without preset-name branches', () => {
   for (const preset of themePresets) {
     expect(preset.options.doorcomposition).toBe(preset.name === 'Default' ? 'modular' : 'preserved');
     expect(appearanceAttributes(readAppearanceOptions(preset.options))['data-theme-doorcomposition']).toBe(preset.options.doorcomposition);
@@ -255,4 +255,15 @@ it('uses the same editable display pigment on the physical home, fields and hist
   const original = themeCssValues(classic);
   const edited = themeCssValues({ ...classic, options: { ...classic.options, doorinsert: '#20252B' } });
   expect(edited['--eink-surface']).toBe(original['--eink-surface']);
+});
+
+it('derives accessible categorical plot ink for all seven recipes and extreme equal palettes',()=>{
+  for(const preset of themePresets)for(const override of [null,'#101010','#EEEEEE','#787878'] as const){
+    const values=override?{...preset.values,positive:override,action:override,selection:override,attention:override,primary:override,quiet:override,text:override}:preset.values;
+    const css=themeCssValues({...preset,values});
+    for(const category of ['positive','selection','action','attention','mixed']){
+      expect(contrast(css['--plot-category-'+category]!,css['--plot-category-'+category+'-ink']!),preset.name+' '+category).toBeGreaterThanOrEqual(4.5);
+    }
+    expect(contrast(css['--plot-hub']!,css['--plot-hub-ink']!),preset.name).toBeGreaterThanOrEqual(4.5);
+  }
 });

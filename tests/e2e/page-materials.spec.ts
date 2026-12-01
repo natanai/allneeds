@@ -1,0 +1,85 @@
+import { test, expect } from './fixtures';
+import { pageMaterials } from '../../src/features/customizer/pageAppearance';
+test('contextual material editor and Advanced Pages edit the same saved recipe without affecting other routes',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/alexithymia-support');
+  const frame=page.locator('article[data-page-material]');
+  await expect(frame).toHaveAttribute('data-page-material','device');
+  await expect(frame).toHaveCSS('--page-housing-pigment','#D6382C');
+  const nav=page.getByLabel('Primary navigation magnets');
+  await nav.getByRole('button',{name:'Customizer',exact:true}).click();
+  const panel=page.getByRole('dialog',{name:'Customizer'});
+  const local=panel.getByRole('region',{name:'This page'});
+  await expect(local.getByRole('heading',{name:'This page · Check-in'})).toBeVisible();
+  const material=local.getByLabel('Check-in material');
+  await expect(material).toHaveValue('device');
+  await local.getByLabel('Check-in housing color source').selectOption('custom');
+  const hex=local.getByLabel('Check-in housing color hex');
+  await hex.fill('#2468AC');
+  await hex.press('Enter');
+  await expect(frame).toHaveCSS('--page-housing-pigment','#2468AC');
+  await material.selectOption('paper');
+  await expect(frame).toHaveAttribute('data-page-material','paper');
+  await expect(page.locator('main')).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+  await panel.locator('summary:text-is("Advanced")').click();
+  await panel.getByRole('radio',{name:'Pages',exact:true}).check();
+  const advanced=panel.getByRole('region',{name:'All page materials'});
+  await expect(advanced.getByLabel('Check-in material')).toHaveValue('paper');
+  await advanced.getByLabel('Page to customize').selectOption('pageObservations');
+  await advanced.getByLabel('Observations material').selectOption('board');
+  await expect(frame).toHaveAttribute('data-page-material','paper');
+  await panel.getByRole('button',{name:'Close customizer'}).click();
+  await page.goto('/observations');
+  await expect(page.locator('main [data-ui-owner="PageFrame"]').first()).toHaveAttribute('data-page-material','board');
+  await page.goto('/needs');
+  await expect(page.locator('main [data-ui-owner="PageFrame"]').first()).toHaveAttribute('data-page-material','inherit');
+  await page.goto('/alexithymia-support');
+  await expect(frame).toHaveAttribute('data-page-material','paper');
+  await page.getByRole('button',{name:'Start check-in',exact:true}).click();
+  await page.getByRole('textbox',{name:'What happened?',exact:true}).fill('A test observation');
+  await page.getByRole('button',{name:'Customize this page'}).click();
+  await expect(panel).toBeVisible();
+  await local.getByLabel('Check-in material').selectOption('device');
+  await expect(frame).toHaveAttribute('data-page-material','device');
+  await expect(frame).toHaveAttribute('data-page-immersive','true');
+  await expect(frame).toHaveCSS('border-bottom-width','0px');
+  await expect(frame).toHaveCSS('--page-housing-pigment','#2468AC');
+  await expect(frame.locator('header[data-page-part="controls"]')).toHaveCSS('background-color','rgb(36, 104, 172)');
+  await panel.getByRole('button',{name:'Close customizer'}).click();
+  await expect(page.getByRole('textbox',{name:'What happened?',exact:true})).toHaveValue('A test observation');
+  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+});
+
+for(const width of [320,390]) test('active Check-in retains input and stage across all materials at '+width+'px',async({page})=>{
+  await page.setViewportSize({width,height:844});
+  await page.goto('/alexithymia-support');
+  await page.getByRole('button',{name:'Start check-in',exact:true}).click();
+  const observation=page.getByRole('textbox',{name:'What happened?',exact:true});
+  await observation.fill('A sample observation for material verification.');
+  const panel=page.getByRole('dialog',{name:'Customizer'});
+  const frame=page.locator('article[data-page-immersive="true"]');
+  const swap=async(material:string)=>{
+    await page.getByRole('button',{name:'Customize this page'}).click();
+    await panel.getByRole('region',{name:'This page'}).getByLabel('Check-in material',{exact:true}).selectOption(material);
+    await panel.getByRole('button',{name:'Close customizer'}).click();
+    await expect(frame).toHaveAttribute('data-page-material',material);
+    const header=frame.locator('header[data-page-part="controls"]');
+    await expect(header).toBeVisible();
+    expect(await header.evaluate(el=>{const css=getComputedStyle(el);return css.backdropFilter||css.getPropertyValue('-webkit-backdrop-filter')||'none';})).toBe('none');
+    await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  };
+  for(const material of Object.keys(pageMaterials)){
+    await swap(material);
+    await expect(observation).toHaveValue('A sample observation for material verification.');
+    await expect(frame).toHaveAttribute('data-workflow-stage','1');
+  }
+  await page.getByRole('button',{name:'Continue',exact:true}).click();
+  for(const material of Object.keys(pageMaterials)){
+    await swap(material);
+    await expect(frame).toHaveAttribute('data-workflow-stage','2');
+    await expect(page.getByRole('button',{name:/Body clues/})).toBeVisible();
+    await expect(page.getByRole('button',{name:'Continue to words',exact:true})).toBeVisible();
+  }
+  await page.getByRole('button',{name:'Back',exact:true}).click();
+  await expect(observation).toHaveValue('A sample observation for material verification.');
+});

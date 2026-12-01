@@ -1,7 +1,7 @@
-import { StrategyCard } from '../../components/materials/StrategyCard';
+import { PrintedNote, FieldCaption, LineIcon, PageHeading, SectionHeading, StrategyDeck, StrategyCard, StrategyCardTitle, Action, ActionLink, Surface, Notice, DisclosureTrigger, ReferenceLink, Disclosure } from '../../ui';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { CSSProperties, FormEvent, KeyboardEvent, PointerEvent } from 'react';
-import { Link, useParams } from 'react-router';
+import type { CSSProperties, FormEvent } from 'react';
+import { useParams } from 'react-router';
 
 import {
   loadSharedFeedResources,
@@ -9,7 +9,6 @@ import {
 } from '../../app/appResources';
 import type { SharedFeedResources, SharedFeedStrategy } from '../../app/appResources';
 import { SaveControl } from '../../components/forms/SaveControl';
-import saveControlStyles from '../../components/forms/SaveControl.module.css';
 import { ShuffleButton } from '../../components/forms/ShuffleButton';
 import { assetPath, needsBySlug, strategiesBySlug } from '../../data/catalog';
 import type { Strategy } from '../../domain/models';
@@ -49,22 +48,6 @@ import { NeedFunctionLenses } from './NeedFunctionLenses';
 import styles from './NeedDetailPage.module.css';
 
 type Feedback = { kind: 'success' | 'warning' | 'error'; message: string } | null;
-type DeckGesture = {
-  pointerId: number;
-  startX: number;
-  startY: number;
-  lastX: number;
-  lastTime: number;
-  velocityX: number;
-  card: HTMLElement;
-  previousCard: HTMLElement | null;
-  nextCard: HTMLElement | null;
-};
-
-const DECK_EXIT_MS = 155;
-const DECK_SPRING_MS = 190;
-const DECK_FLICK_DISTANCE = 18;
-const DECK_FLICK_VELOCITY = 0.32;
 const EMPTY_SHARED_FEED: SharedFeedResources = { strategies: [], error: '' };
 
 function shuffled<T>(values: T[]) {
@@ -99,17 +82,6 @@ function emptyNeedStrategyDraft(needSlug: string): NeedStrategyDraft {
     firstName: '',
     location: '',
   };
-}
-
-function clearDeckCardMotion(gesture: DeckGesture) {
-  gesture.card.removeAttribute('data-dragging');
-  gesture.card.removeAttribute('data-settling');
-  gesture.card.style.removeProperty('transform');
-  gesture.card.style.removeProperty('transform-origin');
-  gesture.card.style.removeProperty('transition');
-  gesture.card.style.removeProperty('opacity');
-  gesture.previousCard?.style.removeProperty('z-index');
-  gesture.nextCard?.style.removeProperty('z-index');
 }
 
 function sameOrder(left: string[], right: string[]) {
@@ -163,9 +135,6 @@ export function NeedDetailPage() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [showAll, setShowAll] = useState(false);
   const shuffledRef = useRef(false);
-  const deckGestureRef = useRef<DeckGesture | null>(null);
-  const deckSettlingRef = useRef(false);
-  const deckTimerRef = useRef<number | null>(null);
   const [inventory, setInventory] = useState<InventoryStrategy[]>(readInventory);
   const [feedback, setFeedback] = useState<Feedback>(null);
   const [formFeedback, setFormFeedback] = useState<Feedback>(null);
@@ -221,16 +190,14 @@ export function NeedDetailPage() {
     setFormDraft(restored);
   }, [formDraftRef, slug]);
 
-  useEffect(() => () => {
-    if (deckTimerRef.current !== null) window.clearTimeout(deckTimerRef.current);
-  }, []);
+
 
   if (!need) {
     return (
       <section className={styles.notFound}>
-        <h1>Need not found</h1>
+        <PageHeading>Need not found</PageHeading>
         <p>That need is not in the current catalog.</p>
-        <Link to="/needs">Return to needs</Link>
+        <ActionLink material="text" to="/needs">Return to needs</ActionLink>
       </section>
     );
   }
@@ -384,230 +351,68 @@ export function NeedDetailPage() {
     setActiveIndex((current) => (current + offset + orderedStrategies.length) % orderedStrategies.length);
   };
 
-  const releaseDeckCapture = (event: PointerEvent<HTMLDivElement>, pointerId: number) => {
-    if (event.currentTarget.hasPointerCapture(pointerId)) {
-      event.currentTarget.releasePointerCapture(pointerId);
-    }
-  };
-
-  const springDeckCardBack = (event: PointerEvent<HTMLDivElement>) => {
-    const gesture = deckGestureRef.current;
-    if (!gesture || gesture.pointerId !== event.pointerId) return;
-
-    deckGestureRef.current = null;
-    deckSettlingRef.current = true;
-    releaseDeckCapture(event, gesture.pointerId);
-    gesture.previousCard?.style.removeProperty('z-index');
-    gesture.nextCard?.style.removeProperty('z-index');
-    gesture.card.removeAttribute('data-dragging');
-    gesture.card.setAttribute('data-settling', 'true');
-    gesture.card.style.transition = `transform ${DECK_SPRING_MS}ms cubic-bezier(.22,.78,.2,1), opacity ${DECK_SPRING_MS}ms ease`;
-    gesture.card.style.removeProperty('transform');
-    gesture.card.style.removeProperty('opacity');
-
-    deckTimerRef.current = window.setTimeout(() => {
-      clearDeckCardMotion(gesture);
-      deckSettlingRef.current = false;
-      deckTimerRef.current = null;
-    }, DECK_SPRING_MS + 24);
-  };
-
-  const handleDeckPointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    if (showAll || orderedStrategies.length < 2 || deckSettlingRef.current
-      || (event.pointerType === 'mouse' && event.button !== 0)) {
-      return;
-    }
-
-    const target = event.target instanceof Element ? event.target : null;
-    if (target?.closest('button, a, input, textarea, select, label')) return;
-
-    const activeCard = target?.closest<HTMLElement>('[data-position="active"]') ?? null;
-    if (!activeCard || !event.currentTarget.contains(activeCard)) return;
-
-    const stack = activeCard.parentElement;
-    const previousCard = stack?.querySelector<HTMLElement>('[data-position="prev"]') ?? null;
-    const nextCard = stack?.querySelector<HTMLElement>('[data-position="next"]') ?? null;
-    const now = event.timeStamp || performance.now();
-
-    deckGestureRef.current = {
-      pointerId: event.pointerId,
-      startX: event.clientX,
-      startY: event.clientY,
-      lastX: event.clientX,
-      lastTime: now,
-      velocityX: 0,
-      card: activeCard,
-      previousCard,
-      nextCard,
-    };
-
-    activeCard.setAttribute('data-dragging', 'true');
-    activeCard.style.transition = 'none';
-    activeCard.style.transformOrigin = '50% 82%';
-
-    try {
-      event.currentTarget.setPointerCapture(event.pointerId);
-    } catch {
-      // Direct manipulation still works while the pointer remains over the deck.
-    }
-
-    event.preventDefault();
-  };
-
-  const handleDeckPointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    const gesture = deckGestureRef.current;
-    if (!gesture || gesture.pointerId !== event.pointerId) return;
-
-    const dx = event.clientX - gesture.startX;
-    const dy = event.clientY - gesture.startY;
-    const now = event.timeStamp || performance.now();
-    const elapsed = Math.max(1, now - gesture.lastTime);
-    gesture.velocityX = (event.clientX - gesture.lastX) / elapsed;
-    gesture.lastX = event.clientX;
-    gesture.lastTime = now;
-
-    const width = Math.max(1, gesture.card.getBoundingClientRect().width);
-    const rotation = Math.max(-5, Math.min(5, (dx / width) * 7));
-    const verticalFollow = Math.max(-18, Math.min(18, dy * 0.16));
-    gesture.card.style.transform = `translate3d(${dx}px, ${verticalFollow}px, 0) rotate(${rotation}deg) scale(1)`;
-
-    if (dx >= 0) {
-      if (gesture.previousCard) gesture.previousCard.style.zIndex = '2';
-      if (gesture.nextCard) gesture.nextCard.style.zIndex = '1';
-    } else {
-      if (gesture.previousCard) gesture.previousCard.style.zIndex = '1';
-      if (gesture.nextCard) gesture.nextCard.style.zIndex = '2';
-    }
-
-    event.preventDefault();
-  };
-
-  const handleDeckPointerUp = (event: PointerEvent<HTMLDivElement>) => {
-    const gesture = deckGestureRef.current;
-    if (!gesture || gesture.pointerId !== event.pointerId) return;
-
-    const dx = event.clientX - gesture.startX;
-    const dy = event.clientY - gesture.startY;
-    const width = Math.max(1, gesture.card.getBoundingClientRect().width);
-    const distanceThreshold = Math.min(64, Math.max(46, width * 0.17));
-    const fastFlick = Math.abs(dx) >= DECK_FLICK_DISTANCE && Math.abs(gesture.velocityX) >= DECK_FLICK_VELOCITY;
-    const shouldAdvance = Math.abs(dx) >= distanceThreshold || fastFlick;
-
-    if (!shouldAdvance) {
-      springDeckCardBack(event);
-      return;
-    }
-
-    const offset = dx > 0 ? -1 : 1;
-    const exitDirection = dx > 0 ? 1 : -1;
-    const exitDistance = Math.max(event.currentTarget.clientWidth, width) * 1.12 * exitDirection;
-    const verticalFollow = Math.max(-22, Math.min(22, dy * 0.16));
-
-    deckGestureRef.current = null;
-    deckSettlingRef.current = true;
-    releaseDeckCapture(event, gesture.pointerId);
-    gesture.card.removeAttribute('data-dragging');
-    gesture.card.setAttribute('data-settling', 'true');
-    gesture.card.style.transition = `transform ${DECK_EXIT_MS}ms cubic-bezier(.2,.72,.22,1), opacity ${DECK_EXIT_MS}ms ease`;
-    gesture.card.style.transform = `translate3d(${exitDistance}px, ${verticalFollow}px, 0) rotate(${exitDirection * 5.5}deg) scale(.985)`;
-    gesture.card.style.opacity = '0.18';
-
-    deckTimerRef.current = window.setTimeout(() => {
-      move(offset);
-      window.requestAnimationFrame(() => {
-        clearDeckCardMotion(gesture);
-        deckSettlingRef.current = false;
-        deckTimerRef.current = null;
-      });
-    }, DECK_EXIT_MS);
-
-    event.preventDefault();
-  };
-
-  const handleDeckPointerCancel = (event: PointerEvent<HTMLDivElement>) => {
-    if (!deckGestureRef.current) return;
-    springDeckCardBack(event);
-  };
-
-  const handleDeckLostPointerCapture = (event: PointerEvent<HTMLDivElement>) => {
-    const gesture = deckGestureRef.current;
-    if (!gesture || gesture.pointerId !== event.pointerId || deckSettlingRef.current) return;
-    springDeckCardBack(event);
-  };
-
-  const handleDeckKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (showAll || orderedStrategies.length < 2) return;
-    if (event.key === 'ArrowLeft') {
-      event.preventDefault();
-      move(-1);
-    } else if (event.key === 'ArrowRight') {
-      event.preventDefault();
-      move(1);
-    }
-  };
-
   const iconStyle = {
     '--need-icon': `url("${assetPath(`icons/needs/${need.slug}.svg`)}")`,
   } as CSSProperties;
 
   return (
     <article className={styles.page} aria-labelledby="need-title">
-      <div data-material-role="paper" data-material-group="sheet">
+      <Surface material="paper" data-material-group="sheet">
       <header className={styles.pageHeader} data-material-part="heading">
-        <h1 id="need-title" className={styles.pageTitle}>
+        <PageHeading id="need-title" className={styles.pageTitle}>
           <span className={styles.titleIcon} style={iconStyle} aria-hidden="true" />
           <span>Need for {need.title}</span>
-        </h1>
+        </PageHeading>
       </header>
 
       {need.evidence && (need.evidence.claimSummary || need.evidence.narrative || need.evidence.sources.length) ? (
-        <section className={styles.evidence} data-material-part="body" aria-labelledby="need-evidence-heading">
-          <h2 id="need-evidence-heading" className={styles.sectionTitle}>Evidence</h2>
-          {need.evidence.claimSummary ? <p className={styles.claim}>{need.evidence.claimSummary}</p> : null}
+        <Surface as="section" material="paper" className={styles.evidence} data-material-part="body" aria-labelledby="need-evidence-heading">
+          <SectionHeading id="need-evidence-heading">Evidence</SectionHeading>
+          {need.evidence.claimSummary ? <PrintedNote size="body">{need.evidence.claimSummary}</PrintedNote> : null}
           {need.evidence.narrative ? (
-            <details className={styles.details}>
-              <summary className={styles.detailsToggle} data-material-role="word">Details<span className="visually-hidden"> about the evidence</span></summary>
-              <div className={styles.rewrite} data-material-role="printed-section">
+            <Disclosure className={styles.details}>
+              <DisclosureTrigger>Details<span className="visually-hidden"> about the evidence</span></DisclosureTrigger>
+              <Surface className={styles.rewrite} material="printedSection">
                 {need.evidence.narrative.split(/\n{2,}/).map((paragraph, index) => (
-                  <p key={`${need.slug}-evidence-${index}`}>{paragraph}</p>
+                  <PrintedNote size="body" key={`${need.slug}-evidence-${index}`}>{paragraph}</PrintedNote>
                 ))}
-              </div>
-            </details>
+              </Surface>
+            </Disclosure>
           ) : null}
           {need.evidence.sources.length ? (
             <div className={styles.sources}>
-              <h3>Supporting sources</h3>
+              <SectionHeading as="h3">Supporting sources</SectionHeading>
               <div className={styles.citationRow} aria-label="Supporting sources">
                 {need.evidence.sources.map((source, index) => (
-                  <span key={`${source.url}-${index}`}>[<a href={source.url} target="_blank" rel="noreferrer noopener" title={source.description}>{index + 1}</a>]</span>
+                  <span key={`${source.url}-${index}`}>[<ReferenceLink href={source.url} target="_blank" rel="noreferrer noopener" title={source.description}>{index + 1}</ReferenceLink>]</span>
                 ))}
               </div>
-              <details className={styles.details}>
-                <summary className={styles.detailsToggle} data-material-role="word">Citations</summary>
+              <Disclosure className={styles.details}>
+                <DisclosureTrigger>Citations</DisclosureTrigger>
                 <ol className={styles.citationList}>
                   {need.evidence.sources.map((source, index) => (
                     <li key={`${source.url}-full-${index}`}>
-                      <span className={styles.citationNumber}>{index + 1}</span>
+                      <FieldCaption>{index + 1}.</FieldCaption>
                       <div className={styles.citationBody}>
-                        {source.description ? <span>{source.description}</span> : null}
-                        <a href={source.url} target="_blank" rel="noreferrer noopener">{source.url}</a>
+                        {source.description ? <PrintedNote as="span">{source.description}</PrintedNote> : null}
+                        <ReferenceLink href={source.url} target="_blank" rel="noreferrer noopener">{source.url}</ReferenceLink>
                       </div>
                     </li>
                   ))}
                 </ol>
-              </details>
+              </Disclosure>
             </div>
           ) : null}
-        </section>
+        </Surface>
       ) : null}
 
-      </div>
+      </Surface>
 
       <NeedFunctionLenses lenses={need.evidence?.lenses ?? []} />
 
       <section className={styles.strategySection} aria-labelledby="strategy-heading">
         <div className={styles.strategySectionHeader}>
-          <h2 id="strategy-heading" className={styles.sectionTitle}>Strategies</h2>
+          <SectionHeading id="strategy-heading">Strategies</SectionHeading>
           {orderedStrategies.length ? (
             <div className={styles.deckHeader} aria-label="Strategy browsing controls">
               <ShuffleButton label="Shuffle strategy cards" onClick={() => {
@@ -615,28 +420,16 @@ export function NeedDetailPage() {
                 setStrategyOrder((current) => shuffled(current));
                 setActiveIndex(0);
               }} />
-              <button type="button" data-material-role="word" aria-pressed={showAll} onClick={() => setShowAll((current) => !current)}>
-                {showAll ? 'View one at a time' : 'View all'}
-              </button>
+              <Action type="button" aria-pressed={showAll} onClick={() => setShowAll((current) => !current)}>
+                <LineIcon name={showAll ? 'stack' : 'list'} />{showAll ? 'View one at a time' : 'View all'}
+              </Action>
             </div>
           ) : null}
         </div>
 
         {orderedStrategies.length ? (
           <>
-            <div
-              className={`${styles.deck} ${showAll ? styles.list : ''}`}
-              data-strategy-deck
-              tabIndex={0}
-              aria-label="Strategy card deck"
-              onKeyDown={handleDeckKeyDown}
-              onPointerDown={handleDeckPointerDown}
-              onPointerMove={handleDeckPointerMove}
-              onPointerUp={handleDeckPointerUp}
-              onPointerCancel={handleDeckPointerCancel}
-              onLostPointerCapture={handleDeckLostPointerCapture}
-            >
-              <div className={styles.stack}>
+            <StrategyDeck key={slug} list={showAll} count={orderedStrategies.length} activeIndex={activeIndex} onMove={move}>
                 {orderedStrategies.map((strategy, index) => {
                   const nextIndex = (activeIndex + 1) % orderedStrategies.length;
                   const previousIndex = (activeIndex - 1 + orderedStrategies.length) % orderedStrategies.length;
@@ -649,9 +442,6 @@ export function NeedDetailPage() {
                   const clientKey = shared ? sharedStrategyClientKey(shared) : '';
                   const saved = inventoryHasStrategy(inventory, shared ? String(shared.id) : strategy.slug)
                     || Boolean(isOwner && clientKey && inventory.some((entry) => entry.personal && entry.id === clientKey));
-                  const cardStyle: CSSProperties | undefined = position === 'active' && !showAll
-                    ? { touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none' }
-                    : undefined;
                   return (
                     <StrategyCard
                       key={strategy.slug}
@@ -660,21 +450,20 @@ export function NeedDetailPage() {
                       data-strategy-slug={strategy.slug}
                       aria-hidden={!showAll && position !== 'active' ? true : undefined}
                       inert={!showAll && position !== 'active' ? true : undefined}
-                      style={cardStyle}
                     >
-                      <h3>{strategy.title}</h3>
-                      <div className={styles.cardBody}>
-                        <p>{strategy.summary}</p>
+                      <StrategyCardTitle>{strategy.title}</StrategyCardTitle>
+                      <div className={styles.cardBody} data-deck-card-body>
+                        <PrintedNote size="body">{strategy.summary}</PrintedNote>
                       </div>
                       {strategy.provenance === 'user' && contributor ? (
                         <div className={styles.cardActions} aria-label="Strategy contributor">
-                          <span className={styles.meta}>{contributor}</span>
+                          <PrintedNote as="span" size="caption">{contributor}</PrintedNote>
                         </div>
                       ) : null}
                       {strategy.provenance === 'system' && strategy.evidence ? (
                         <div className={styles.cardActions} aria-label="Strategy citation">
-                          <span className={styles.meta}>
-                            <a
+                          <PrintedNote as="span" size="caption">
+                            <ReferenceLink
                               href={strategy.evidence.url}
                               target="_blank"
                               rel="noreferrer noopener"
@@ -684,17 +473,16 @@ export function NeedDetailPage() {
                                 : 'Supporting source'}
                             >
                               Supporting source ↗
-                            </a>
-                          </span>
+                            </ReferenceLink>
+                          </PrintedNote>
                         </div>
                       ) : null}
                       <div className={styles.cardActions}>
                         {isOwner && clientKey ? (
-                          <Link
-                            className={`${saveControlStyles.control} ${saveControlStyles.compact} ${styles.editAction}`}
+                          <ActionLink material="key"
                             to={`/inventory?edit=${encodeURIComponent(clientKey)}`}
                             aria-label={`Edit ${strategy.title}`}
-                          >Edit</Link>
+                          ><LineIcon name="edit" />Edit</ActionLink>
                         ) : null}
                         <SaveControl
                           type="button"
@@ -718,21 +506,15 @@ export function NeedDetailPage() {
                     </StrategyCard>
                   );
                 })}
-              </div>
-              <div className={styles.deckControls} data-material-controls="keys">
-                <button type="button" onClick={() => move(-1)} aria-label="Previous strategy">←</button>
-                <span data-strategy-counter data-material-role="readout">{activeIndex + 1} of {orderedStrategies.length}</span>
-                <button type="button" onClick={() => move(1)} aria-label="Next strategy">→</button>
-              </div>
-            </div>
+            </StrategyDeck>
           </>
-        ) : <p>No shared strategies have been added for this need yet.</p>}
+        ) : <PrintedNote>No shared strategies have been added for this need yet.</PrintedNote>}
 
-        {feedback ? <p className={`${styles.feedback} ${styles[feedback.kind]}`} role="status">{feedback.message}</p> : null}
+        {feedback ? <Notice tone={feedback.kind} role="status">{feedback.message}</Notice> : null}
       </section>
 
       <section className={styles.suggestion} aria-labelledby="suggestion-heading">
-        <h2 id="suggestion-heading" className={styles.sectionTitle}>Add a strategy</h2>
+        <SectionHeading id="suggestion-heading">Add a strategy</SectionHeading>
         <StrategyForm
           id="suggestion-form"
           needsLabelId="need-strategy-needs-label"
@@ -741,7 +523,7 @@ export function NeedDetailPage() {
           onDraftChange={setFormDraft}
           onSubmit={handlePersonalStrategy}
         />
-        {formFeedback ? <p className={`${styles.feedback} ${styles[formFeedback.kind]}`} role="status">{formFeedback.message}</p> : null}
+        {formFeedback ? <Notice tone={formFeedback.kind} role="status">{formFeedback.message}</Notice> : null}
       </section>
     </article>
   );

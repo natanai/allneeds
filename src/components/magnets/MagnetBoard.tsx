@@ -28,6 +28,7 @@ import {
   packHomeMagnets,
   scalePointerDelta,
   slideSolidMagnet,
+  homeLiftedPressureApplies,
 } from './magnetMath';
 import {
   magnetViewportForWidth,
@@ -38,6 +39,7 @@ import { assetPath } from '../../data/catalog';
 import styles from './MagnetBoard.module.css';
 import needArt from './NeedMagnetArt.module.css';
 import { PhysicsToggle } from './PhysicsToggle';
+import { SelectionMark } from '../../ui/primitives';
 
 export type MagnetTone = 'action' | 'positive' | 'attention' | 'selection' | 'quiet' | 'primary';
 export type MagnetKind = 'default' | 'feeling' | 'need' | 'nav';
@@ -48,6 +50,9 @@ export type MagnetBoardItem = {
   detail?: string;
   badge?: string;
   to?: string;
+  state?: unknown;
+  /** Pending activity is distinct from current route and answer selection. */
+  pending?: boolean;
   onActivate?: () => void;
   tone?: MagnetTone;
   kind?: MagnetKind;
@@ -71,13 +76,13 @@ export type MagnetBoardItem = {
     column: number;
     part: 'device' | 'caption';
     content: ReactNode;
-    pressed: boolean;
-    onPointerDown: (event: ReactPointerEvent<HTMLElement>) => void;
-    onPointerUp: (event: ReactPointerEvent<HTMLElement>) => void;
-    onPointerCancel: (event: ReactPointerEvent<HTMLElement>) => void;
-    onPointerLeave: (event: ReactPointerEvent<HTMLElement>) => void;
-    onDrag: () => void;
-    onClick: (event: ReactMouseEvent<HTMLElement>) => void;
+    pressed?: boolean;
+    onPointerDown?: (event: ReactPointerEvent<HTMLElement>) => void;
+    onPointerUp?: (event: ReactPointerEvent<HTMLElement>) => void;
+    onPointerCancel?: (event: ReactPointerEvent<HTMLElement>) => void;
+    onPointerLeave?: (event: ReactPointerEvent<HTMLElement>) => void;
+    onDrag?: () => void;
+    onClick?: (event: ReactMouseEvent<HTMLElement>) => void;
   };
 };
 
@@ -153,6 +158,8 @@ type MagnetBoardProps = {
   variant?: 'content' | 'nav' | 'home';
   shuffleVersion?: number;
   className?: string;
+  /** An embedded board shares its surrounding panel's edge rather than drawing a second frame. */
+  mount?: 'standalone' | 'embedded';
   /** Stationary printing below the transient home magnets. */
   homePrinting?: { top: ReactNode; bottom: ReactNode };
 };
@@ -255,6 +262,7 @@ export function MagnetBoard({
   variant = 'content',
   shuffleVersion = 0,
   className = '',
+  mount = 'standalone',
   homePrinting,
 }: MagnetBoardProps) {
   const boardRef = useRef<HTMLDivElement>(null);
@@ -461,6 +469,7 @@ export function MagnetBoard({
         top: (board.querySelector<HTMLElement>('[data-home-print="top"]')?.offsetHeight ?? 0) + 8,
         bottom: (board.querySelector<HTMLElement>('[data-home-print="bottom"]')?.offsetHeight ?? 0) + 32,
       },
+      document.documentElement.dataset.themeDoorcomposition === 'preserved' ? 'spaced' : 'compact',
     ) : packMagnets(measured, {
       boardWidth,
       ...packing,
@@ -586,13 +595,13 @@ export function MagnetBoard({
         });
       }
     });
-    // Spacing tokens can change without changing any measured object dimensions.
-    // Observe only the two home packing values, not unrelated theme edits.
+    // Initial placement and spacing can change without changing measured sizes.
+    // Observe only home packing channels, not unrelated theme edits.
     const homeSpacing = () => {
       const current = boardRef.current;
       if (!current) return '';
       const style = getComputedStyle(current);
-      return style.getPropertyValue('--shortcut-gap') + '/' + style.getPropertyValue('--shortcut-label-gap');
+      return style.getPropertyValue('--shortcut-gap') + '/' + style.getPropertyValue('--shortcut-label-gap') + '/' + document.documentElement.dataset.themeDoorcomposition;
     };
     let lastSpacing = homeSpacing();
     const themeObserver = variant === 'home' ? new MutationObserver(() => {
@@ -892,10 +901,12 @@ export function MagnetBoard({
                 const influence = (1 - scaledDistance) ** 1.15;
                 const normalX = clearX / clearDistance;
                 const normalY = clearY / clearDistance;
-                const approachSpeed = Math.max(
-                  lifted.vx * normalX + lifted.vy * normalY,
-                  0,
-                );
+                const relativeApproach = lifted.vx * normalX + lifted.vy * normalY;
+                // A separated, retreating home object must not move its
+                // neighbor merely because it is still within a pressure radius.
+                // Contact and deliberate approach remain part of the solver.
+                if (variant === 'home' && !homeLiftedPressureApplies(lifted, resting, relativeApproach)) continue;
+                const approachSpeed = Math.max(relativeApproach, 0);
                 const approachMultiplier = 1 + (
                   clamp(approachSpeed / MAX_POINTER_SPEED, 0, 1)
                   * LIFTED_PRESSURE_APPROACH_GAIN
@@ -1083,7 +1094,7 @@ export function MagnetBoard({
         motionDirtyRef.current = true;
       }
     }
-    if (cancelled) itemsRef.current.find(item => item.id === drag.id)?.home?.onDrag();
+    if (cancelled) itemsRef.current.find(item => item.id === drag.id)?.home?.onDrag?.();
     if (drag.moved) {
       suppressClickUntilRef.current.set(drag.id, performance.now() + CLICK_SUPPRESSION_MS);
     }
@@ -1154,6 +1165,31 @@ export function MagnetBoard({
     };
     surfaceGestureRef.current = null;
   }, []);
+
+  // An immediate browser Back may interrupt React Router's intermediate
+  // render, leaving the original Home board mounted. History traversal
+  // must restore its ephemeral packed state even in that case. Never do
+  // this for the persistent navigation or catalog boards.
+  useEffect(() => {
+    if (variant !== 'home') return;
+    const resetOnReturn = () => {
+      const drag = dragRef.current;
+      if (drag) completeDrag(drag.pointerId, true);
+      const gesture = surfaceGestureRef.current;
+      if (gesture) completeSurfaceGesture(gesture.pointerId);
+      for (const item of itemsRef.current) item.home?.onDrag?.();
+      layout(false, false);
+    };
+    const restoreCachedPage = (event: PageTransitionEvent) => {
+      if (event.persisted) resetOnReturn();
+    };
+    window.addEventListener('popstate', resetOnReturn);
+    window.addEventListener('pageshow', restoreCachedPage);
+    return () => {
+      window.removeEventListener('popstate', resetOnReturn);
+      window.removeEventListener('pageshow', restoreCachedPage);
+    };
+  }, [variant, layout, completeDrag, completeSurfaceGesture]);
 
   useEffect(() => {
     if (!playMode) return;
@@ -1275,7 +1311,7 @@ export function MagnetBoard({
         try { drag.captureTarget.setPointerCapture(event.pointerId); } catch { /* Window cleanup still owns release. */ }
       }
       drag.moved = true;
-      itemsRef.current.find(item => item.id === drag.id)?.home?.onDrag();
+      itemsRef.current.find(item => item.id === drag.id)?.home?.onDrag?.();
       drag.element.dataset.dragging = 'true';
       board.dataset.dragging = 'true';
     }
@@ -1448,6 +1484,9 @@ export function MagnetBoard({
     <div
       ref={boardRef}
       data-enamel-surface={variant === 'home' ? undefined : 'board'}
+      data-ui-owner="MagnetBoard"
+      data-ui-role={variant==='home'?'homeBoard':variant==='nav'?'navigationBoard':'magnetBoard'}
+      data-board-mount={mount}
       className={`${styles.board} ${styles[variant]} ${playMode ? styles.playMode : ''} ${className}`}
       style={{ visibility: layoutReady ? 'visible' : 'hidden' }}
       aria-label={ariaLabel}
@@ -1493,14 +1532,14 @@ export function MagnetBoard({
             {compound && item.annotation !== undefined ? <span className={styles.compoundAnnotation} aria-hidden="true">{item.annotation}</span> : null}
             {item.badge ? <span className={styles.badge}>{item.badge}</span> : null}
             {variant === 'content' && item.selected !== undefined ? (
-              <span className={styles.selectionCheck} aria-hidden="true" data-selected={item.selected}>✓</span>
+              <SelectionMark selected={item.selected} variant="magnet" compact={compound&&Boolean(item.controls)} stockInk={item.kind==='need'||item.kind==='feeling'} />
             ) : null}
           </>
         );
         if (compound) {
           return <div key={item.id}
             className={`${classes} ${styles.compound} ${item.controls ? styles.compoundWithControls : ''}`} style={customProperties}
-            data-magnet-id={item.id} data-need-slug={item.needSlug} data-compound="true" role="group" aria-label={`${item.label} controls`}
+            data-magnet-id={item.id} data-need-slug={item.needSlug} data-compound="true" data-ui-owner="MagnetBoard" data-ui-role="compoundMagnet" role="group" aria-label={`${item.label} controls`}
             ref={(element) => { if (element) elementsRef.current.set(item.id, element); else elementsRef.current.delete(item.id); }}
             onPointerDownCapture={(event) => {
               if (playMode && (event.target as Element).closest('[data-magnet-controls]')) controlPointerRef.current = { id: item.id, pointer: event.pointerId };
@@ -1535,6 +1574,9 @@ export function MagnetBoard({
           className: classes,
           style: customProperties,
           'data-magnet-id': item.id,
+          'data-ui-owner': 'MagnetBoard',
+          'data-ui-role': variant==='home'?'homeMagnet':variant==='nav'?'navigationMagnet':'wordMagnet',
+          'data-pending': item.pending ? 'true' : undefined,
           'data-need-slug': item.needSlug,
           'aria-label': item.ariaLabel,
           'aria-current': item.active ? ('page' as const) : undefined,
@@ -1558,21 +1600,21 @@ export function MagnetBoard({
 
         if (variant === 'home' && item.home && item.to) {
           const object = item.home;
-          return <Link key={item.id} to={item.to} {...shared}
+          return <Link key={item.id} to={item.to} state={item.state} {...shared}
             className={styles.homeObject}
             data-home-part={object.part}
             data-shortcut-link={object.part === 'device' ? '' : undefined}
-            data-pressed={object.pressed}
-            onPointerDown={event => { handlePointerDown(event, item.id); object.onPointerDown(event); }}
-            onPointerUp={event => { finishDrag(event); object.onPointerUp(event); }}
-            onPointerCancel={event => { finishDrag(event); object.onPointerCancel(event); }}
+            data-pressed={object.part==='device' ? Boolean(object.pressed) : undefined}
+            onPointerDown={event => { handlePointerDown(event, item.id); object.onPointerDown?.(event); }}
+            onPointerUp={event => { finishDrag(event); object.onPointerUp?.(event); }}
+            onPointerCancel={event => { finishDrag(event); object.onPointerCancel?.(event); }}
             onPointerLeave={object.onPointerLeave}
-            onClick={event => { handleClick(event, item.id); if (!event.defaultPrevented) object.onClick(event); }}>
+            onClick={event => { handleClick(event, item.id); if (!event.defaultPrevented) object.onClick?.(event); }}>
             {object.content}
           </Link>;
         }
         if (item.to) {
-          return <Link key={item.id} to={item.to} {...shared}>{content}</Link>;
+          return <Link key={item.id} to={item.to} state={item.state} {...shared}>{content}</Link>;
         }
         return (
           <button
@@ -1590,4 +1632,12 @@ export function MagnetBoard({
       })}
     </div>
   );
+}
+
+/** A passive stock sample draws exactly the live MagnetBoard face, without
+ * packing, drag handlers, navigation, persistence or a second physics board. */
+export function MagnetBoardSample({label,description,play=false,className,children}: {label:string;description?:string;play?:boolean;className?:string;children:ReactNode}) {
+  return <div data-ui-owner="MagnetBoardSample" data-ui-role="boardPreview" data-enamel-surface="board" data-ready="true"
+    className={[styles.board,styles.sample,play?styles.playMode:'',className].filter(Boolean).join(' ')}
+    role={description?'img':'group'} aria-label={label}>{children}</div>;
 }

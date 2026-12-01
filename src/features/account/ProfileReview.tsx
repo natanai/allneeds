@@ -1,7 +1,6 @@
-import controls from '../../components/forms/NativeControls.module.css';
+import { Action, Field, Notice, OverlayShell, FieldCaption, PrintedNote } from '../../ui';
 import { useEffect, useRef, useState } from 'react';
 
-import { OverlayShell } from '../../components/overlays/OverlayShell';
 import {
   dismissProfileReview,
   isInstalledHomeScreenApp,
@@ -98,50 +97,50 @@ export function ProfileReview() {
       closeLabel="Cancel"
       bodyClassName={styles.compactBody}
     >
-      <div className={`${styles.content} ${controls.scope}`}>
+      <div className={styles.content}>
         {review?.phase === 'handoff-return' ? <>
-          <p><strong>Bluesky sign-in finished in Safari.</strong></p>
-          <p>Return to the allneeds icon on your Home Screen. The app will finish signing in there without changing Safari’s data.</p>
+          <PrintedNote><strong>Bluesky sign-in finished in Safari.</strong></PrintedNote>
+          <PrintedNote>Return to the allneeds icon on your Home Screen. The app will finish signing in there without changing Safari’s data.</PrintedNote>
         </> : null}
 
-        {review?.phase === 'handoff-loading' ? <p role="status">Connecting the verified sign-in to this app. Your saved data is staying in place.</p> : null}
+        {review?.phase === 'handoff-loading' ? <PrintedNote role="status">Connecting the verified sign-in to this app. Your saved data is staying in place.</PrintedNote> : null}
 
         {review?.phase === 'handoff-waiting' ? <>
-          <p role="status">{review.message}</p>
+          <PrintedNote role="status">{review.message}</PrintedNote>
           <form className={styles.codeForm} onSubmit={(event) => {
             event.preventDefault();
             void run(() => resumeHomeScreenSignIn(handoffCode));
           }}>
-            <label htmlFor="home-screen-sign-in-code">Safari confirmation code</label>
-            <input id="home-screen-sign-in-code" value={handoffCode} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]{6,7}" placeholder="123 456" onChange={(event) => setHandoffCode(event.target.value.replace(/[^0-9 ]/gu, '').slice(0, 7))} />
-            <button type="submit" className={styles.primary} disabled={busy || handoffCode.replace(/\s+/gu, '').length !== 6}>{busy ? 'Finishing…' : 'Finish sign-in'}</button>
+            <FieldCaption as="label" htmlFor="home-screen-sign-in-code">Safari confirmation code</FieldCaption>
+            <Field id="home-screen-sign-in-code" value={handoffCode} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]{6,7}" placeholder="123 456" onChange={(event) => setHandoffCode(event.target.value.replace(/[^0-9 ]/gu, '').slice(0, 7))} />
+            <Action type="submit" intent="primary" disabled={busy || handoffCode.replace(/\s+/gu, '').length !== 6}>{busy ? 'Finishing…' : 'Finish sign-in'}</Action>
           </form>
         </> : null}
 
-        {review?.phase === 'loading' ? <p role="status">Checking the account copy. Nothing in this {deviceLabel} has changed yet.</p> : null}
+        {review?.phase === 'loading' ? <PrintedNote role="status">Checking the account copy. Nothing in this {deviceLabel} has changed yet.</PrintedNote> : null}
 
         {review?.phase === 'error' ? <>
-          <p role="alert">{review.message}</p>
+          <Notice tone="error">{review.message}</Notice>
           {review.did
-            ? <button type="button" className={styles.primary} disabled={busy} onClick={() => void run(loadProfileIntoCurrentBrowser)}>{busy ? 'Checking…' : 'Try again'}</button>
-            : <p>Close this warning and start sign-in again from Account &amp; data.</p>}
+            ? <Action type="button" intent="primary" disabled={busy} onClick={() => void run(loadProfileIntoCurrentBrowser)}>{busy ? 'Checking…' : 'Try again'}</Action>
+            : <PrintedNote>Close this warning and start sign-in again from Account &amp; data.</PrintedNote>}
         </> : null}
 
-        {review?.phase === 'ready' && busy ? <p role="status">{profileAction === 'merge' ? 'Merging local entries into your profile…' : 'Loading your saved profile…'}</p> : null}
+        {review?.phase === 'ready' && busy ? <PrintedNote role="status">{profileAction === 'merge' ? 'Merging local entries into your profile…' : 'Loading your saved profile…'}</PrintedNote> : null}
 
         {review?.phase === 'ready' && message ? <>
-          <button type="button" onClick={close}>Close</button>
+          <Action type="button" onClick={close}>Close</Action>
         </> : null}
 
         {review?.phase === 'save-error' ? <>
-          <p role="alert">{review.message}</p>
+          <Notice tone="error">{review.message}</Notice>
           <div className={styles.actions}>
-            <button type="button" className={styles.primary} disabled={busy} onClick={() => void run(retryMergedProfileSave)}>{busy ? 'Saving…' : 'Try saving again'}</button>
-            <button type="button" disabled={busy} onClick={close}>Close</button>
+            <Action type="button" intent="primary" disabled={busy} onClick={() => void run(retryMergedProfileSave)}>{busy ? 'Saving…' : 'Try saving again'}</Action>
+            <Action type="button" disabled={busy} onClick={close}>Close</Action>
           </div>
         </> : null}
 
-        {message ? <p role="alert">{message}</p> : null}
+        {message ? <Notice tone="error">{message}</Notice> : null}
       </div>
     </OverlayShell>
   );

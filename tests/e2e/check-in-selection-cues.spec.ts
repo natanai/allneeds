@@ -67,10 +67,12 @@ for (const scenario of scenarios) {
     const mixed = shape.getByRole('button', { name: 'Mixed feelings', exact: true });
     const unsure = shape.getByRole('button', { name: 'Not sure', exact: true }).first();
     await expect(check(mixed)).toBeHidden();
+    await expect(mixed.locator('[data-ui-owner="SelectionMark"]')).toHaveAttribute('data-selected','false');
     await expect(check(unsure)).toBeHidden();
     await mixed.focus();
     await mixed.press('Enter');
     await expect(check(mixed)).toBeVisible();
+    await expect(mixed.locator('[data-ui-owner="SelectionMark"]')).toHaveAttribute('data-selected','true');
     if (scenario.largeText) {
       const alternatives = shape.getByRole('group', { name: 'Instead of a point', exact: true });
       expect(await alternatives.evaluate((element) => {
@@ -81,7 +83,7 @@ for (const scenario of scenarios) {
         });
       })).toBe(true);
     }
-    await expect(shape.locator('output')).toHaveText('Mixed feelings selected');
+    await expect(shape.getByRole('region',{name:'General feeling',exact:true}).getByRole('status')).toHaveText('Mixed feelings selected');
     await unsure.click();
     await expect(check(mixed)).toBeHidden();
     await expect(check(unsure)).toBeVisible();
@@ -124,6 +126,7 @@ for (const scenario of scenarios) {
     await candidate.getByRole('button', { name: 'Close Anxiety', exact: true }).click();
     await expect(word.getByText('6', { exact: true })).toBeVisible();
     await expect(word.locator('[data-selected="true"]')).toBeVisible();
+    await expect(word.locator('[data-ui-owner="SelectionMark"][data-selection-variant="magnet"]')).toHaveAttribute('data-selected','true');
     await expect(word.getByRole('button', { name: /^Anxiety, Feeling.*% clue match/ })).toBeVisible();
     if (scenario.largeText) {
       await word.scrollIntoViewIfNeeded();
@@ -131,7 +134,7 @@ for (const scenario of scenarios) {
       await page.screenshot({ path: 'test-results/selection-large-text-word.png' });
     }
     await openOptions();
-    await expect(candidate.locator('output').first()).toHaveText('6/10');
+    await expect(candidate.getByRole('region',{name:'Rate Anxiety',exact:true}).locator('output[data-ui-owner="Surface"][data-ui-role="readout"][aria-label="Anxiety intensity reading"]')).toHaveText('6/10');
     await expect(candidate.getByRole('slider', { name: 'Anxiety intensity' })).toHaveValue('6');
     await candidate.getByRole('button', { name: 'Close Anxiety', exact: true }).click();
     await openOptions();
@@ -140,6 +143,7 @@ for (const scenario of scenarios) {
     await expect(word.locator('[data-selected="false"]')).toBeHidden();
     await openOptions();
     await expect(check(candidate.getByRole('button', { name: 'Maybe', exact: true }))).toBeVisible();
+    await expect(candidate.getByRole('button', { name: 'Maybe', exact: true }).locator('[data-ui-owner="SelectionMark"][data-selection-variant="decision"]')).toBeVisible();
     await candidate.getByRole('button', { name: 'Not this time', exact: true }).click();
     await expect(word).toHaveCount(0);
     await page.getByRole('radio', { name: 'All words', exact: true }).click();
@@ -159,11 +163,14 @@ for (const scenario of scenarios) {
     const safety = needs.getByRole('button', { name: /^Safety/ });
     expect(await safety.evaluate((element) => getComputedStyle(element, '::before').backgroundColor === getComputedStyle(element).color)).toBe(true);
     await expect(safety).toHaveAttribute('aria-pressed', 'false');
+    const sharedMark = safety.locator('[data-ui-owner="SelectionMark"][data-selection-variant="magnet"]');
+    await expect(sharedMark).toHaveAttribute('data-selected','false');
     await expect(check(safety)).toBeHidden();
     const before = await size(safety);
     const face = await safety.evaluate((element) => getComputedStyle(element).backgroundColor);
     await safety.click();
     await expect(safety).toHaveAttribute('aria-pressed', 'true');
+    await expect(sharedMark).toHaveAttribute('data-selected','true');
     await expect(check(safety)).toBeVisible();
     expect(await size(safety)).toEqual(before);
     if (scenario.theme.name.startsWith('Equal')) await expect(safety).toHaveCSS('background-color', face);

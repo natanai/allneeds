@@ -39,6 +39,19 @@ test.describe('need strategy deck', () => {
     await expect(activeTitle).not.toHaveText(secondTitle!);
   });
 
+  test('strategy deck mode and reading copy share actual UI renderers', async ({page}) => {
+    const deck = page.locator('[data-strategy-deck]');
+    const active = deck.locator('article[data-position="active"]');
+    await expect(active.locator('[data-deck-card-body] [data-ui-owner="PrintedNote"]')).toBeVisible();
+    const list = page.getByRole('button',{name:'View all',exact:true});
+    await expect(list.locator('[data-ui-owner="LineIcon"][data-glyph="list"]')).toBeVisible();
+    await list.click();
+    const stack = page.getByRole('button',{name:'View one at a time',exact:true});
+    await expect(stack.locator('[data-ui-owner="LineIcon"][data-glyph="stack"]')).toBeVisible();
+    await stack.click();
+    await expect(list).toHaveAttribute('aria-pressed','false');
+  });
+
   test('uses a tall stable card surface on a mobile viewport', async ({ page }) => {
     const activeCard = page.locator('[data-strategy-deck] article[data-position="active"]');
     await expect(activeCard).toBeVisible();

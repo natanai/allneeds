@@ -53,6 +53,10 @@ for (const viewport of [
     await picker.getByRole('button', { name: 'Understanding', exact: true }).click();
     await picker.getByRole('button', { name: 'Done', exact: true }).click();
     await expect(page.getByText('2 selected', { exact: true })).toBeVisible();
+    await expect(page.getByText('Choose any Needs that fit. You can add others or skip this step.')).toHaveAttribute('data-ui-owner','PrintedNote');
+    const chosen = page.getByRole('region',{name:'Your Needs',exact:true});
+    await expect(chosen.locator('[data-ui-owner="PrintedRow"]')).toHaveCount(2);
+    await expect(chosen.getByText('2 selected',{exact:true})).toHaveAttribute('data-ui-role','readout');
     await expect(page.getByRole('button', { name: 'Continue to your words', exact: true })).toBeInViewport();
     for (const name of ['Skip', 'Continue to your words']) {
       const bounds = await page.getByRole('button', { name, exact: true }).boundingBox();

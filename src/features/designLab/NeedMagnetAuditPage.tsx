@@ -1,3 +1,4 @@
+import { Surface, PageHeading, SectionHeading, FieldCaption, PrintedNote } from '../../ui';
 import { appearanceAttributes } from '../customizer/appearanceOptions';
 import type { CSSProperties } from 'react';
 
@@ -52,33 +53,33 @@ function AuditMagnet({ candidate }: { candidate: NeedMagnetAuditCandidate }) {
 
 function CandidateCard({ candidate }: { candidate: NeedMagnetAuditCandidate }) {
   return (
-    <article className={styles.card}>
+    <Surface as="article" material="paper" className={styles.card}>
       <div className={styles.heroStage}>
         <span className={styles.heroScale}>
           <AuditMagnet candidate={candidate} />
         </span>
       </div>
 
-      <div className={styles.actualRow}>
-        <span className={styles.actualLabel}>actual size</span>
+      <Surface material="printedSection" className={styles.actualRow}>
+        <FieldCaption className={styles.actualLabel}>actual size</FieldCaption>
         <AuditMagnet candidate={candidate} />
-      </div>
+      </Surface>
 
-      <div className={styles.presetArea}>
-        <span className={styles.presetLabel}>presets</span>
+      <Surface material="printedSection" className={styles.presetArea}>
+        <FieldCaption className={styles.presetLabel}>presets</FieldCaption>
         <div className={styles.presetGrid}>
           {themePresets.map((preset) => (
             <div key={preset.name} className={styles.presetItem} style={themeStyle(preset)} {...appearanceAttributes(preset.options)}>
               <AuditMagnet candidate={candidate} />
-              <span>{preset.name}</span>
+              <PrintedNote as="span" size="caption">{preset.name}</PrintedNote>
             </div>
           ))}
         </div>
-      </div>
+      </Surface>
 
-      <h3>{candidate.title}</h3>
-      <p>{candidate.description}</p>
-    </article>
+      <SectionHeading as="h3">{candidate.title}</SectionHeading>
+      <PrintedNote>{candidate.description}</PrintedNote>
+    </Surface>
   );
 }
 
@@ -90,26 +91,26 @@ export function NeedMagnetAuditPage() {
   return (
     <section className={styles.page} aria-labelledby="need-magnet-audit-title">
       <header className={styles.header}>
-        <p className={styles.eyebrow}>Design Lab</p>
-        <h1 id="need-magnet-audit-title">Need magnet audit</h1>
-        <p>
+        <FieldCaption>Design Lab</FieldCaption>
+        <PageHeading id="need-magnet-audit-title">Need magnet audit</PageHeading>
+        <PrintedNote size="body">
           Active candidates inherit the real site Customizer directly. Open the Customizer to test
           palette roles and corner roundness; preset rows remain fixed comparisons. Approved designs
           are promoted out of this lab instead of remaining as review clutter.
-        </p>
+        </PrintedNote>
       </header>
 
       {groups.map(([slug, title]) => {
         const candidates = needMagnetAuditCandidates.filter((candidate) => candidate.needSlug === slug);
         return (
-          <section key={slug} className={styles.group} aria-labelledby={`audit-${slug}`}>
-            <h2 id={`audit-${slug}`}>{title}</h2>
+          <Surface as="section" material="printedSection" key={slug} className={styles.group} aria-labelledby={`audit-${slug}`}>
+            <SectionHeading id={`audit-${slug}`}>{title}</SectionHeading>
             <div className={styles.grid}>
               {candidates.map((candidate) => (
                 <CandidateCard key={candidate.id} candidate={candidate} />
               ))}
             </div>
-          </section>
+          </Surface>
         );
       })}
     </section>

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
+import { Surface } from '../../ui/primitives';
 import styles from './EInkDisplay.module.css';
 
 export function EInkDisplay({children,className}: {children: ReactNode; className?:string}) {
-  return <div className={`${styles.frame} ${className ?? ''}`} data-material="e-ink" data-material-role="instrument"><div className={styles.screen} data-material-role="readout">{children}</div></div>;
+  return <Surface material="instrument" className={`${styles.frame} ${className ?? ''}`} data-material="e-ink"><Surface material="readout" className={styles.screen}>{children}</Surface></Surface>;
 }

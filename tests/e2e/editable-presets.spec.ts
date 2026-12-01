@@ -2,6 +2,7 @@ import type { Locator } from '@playwright/test';
 import { appearanceChoices, appearanceColors, appearanceRanges, controlGroups, isColor, isRange, letteringTargets, shortcutTargets, type AppearanceKey, type AppearanceOptions } from '../../src/features/customizer/appearanceOptions';
 import { themeRoleMetadata, type ThemeValues } from '../../src/features/customizer/customizerSettings';
 import { themePresets } from '../../src/features/customizer/themePresets';
+import { pageKeys, housingKey } from '../../src/features/customizer/pageAppearance';
 import { expect, test } from './fixtures';
 
 test('navigation stays below presets and a hand-built preset survives reload before React mounts', async ({ page }) => {
@@ -11,8 +12,11 @@ test('navigation stays below presets and a hand-built preset survives reload bef
   await nav.getByRole('button', { name: 'Customizer' }).click();
   const panel = page.getByRole('dialog', { name: 'Customizer' });
   const preset = panel.getByLabel('Preset', { exact: true });
+  await expect(preset).toHaveAttribute('data-ui-owner', 'SelectField');
+  await expect(panel.getByRole('textbox', { name: 'Primary emphasis', exact: true })).toHaveAttribute('data-ui-owner', 'Field');
   expect(await preset.evaluate(el => el.closest('section')?.nextElementSibling?.getAttribute('aria-labelledby'))).toBe('navigation-title');
   const journal = panel.getByRole('switch', { name: 'Journal', exact: true });
+  await expect(journal).toHaveAttribute('data-ui-owner', 'SwitchControl');
   await journal.locator('..').click();
   await expect(journal).toBeChecked();
   await preset.selectOption('Classic');
@@ -22,6 +26,7 @@ test('navigation stays below presets and a hand-built preset survives reload bef
   await panel.locator('summary:text-is("Advanced")').click();
   await panel.getByRole('slider', { name: 'Board sheen' }).press('End');
   const gloss = panel.getByLabel('Enamel gloss', { exact: true });
+  await expect(gloss).toHaveAttribute('data-ui-owner', 'IntensitySlider');
   await gloss.fill('0');
   const sample = panel.getByRole('img', { name: 'Board finish preview' });
   await expect(sample).toHaveCSS('--enamel-opacity', '0');
@@ -119,7 +124,7 @@ async function setControl(panel: Locator, key: AppearanceKey, settings: Appearan
 }
 
 test('every built-in preset can be reconstructed through the same visible controls', async ({ page }) => {
-  test.setTimeout(300_000);
+  test.setTimeout(420_000);
   await page.goto('/');
   await page.getByLabel('Primary navigation magnets').getByRole('button', { name: 'Customizer' }).click();
   const panel = page.getByRole('dialog', { name: 'Customizer' });
@@ -138,7 +143,14 @@ test('every built-in preset can be reconstructed through the same visible contro
     await setControl(panel, 'surfaces', target.options);
     for (const [section, keys] of Object.entries(controlGroups)) {
       await panel.getByRole('radio', { name: section, exact: true }).check();
-      if (section === 'Lettering') {
+      if (section === 'Pages') {
+        const pages = panel.getByRole('region', { name: 'All page materials' });
+        for (const pageKey of pageKeys) {
+          await pages.getByLabel('Page to customize', { exact: true }).selectOption(pageKey);
+          await setControl(pages, pageKey, target.options);
+          await setControl(pages, housingKey(pageKey), target.options);
+        }
+      } else if (section === 'Lettering') {
         for (const [name, letters] of Object.entries(letteringTargets)) {
           await panel.getByRole('radio', { name, exact: true }).check();
           for (const key of letters) await setControl(panel, key, target.options);
@@ -213,6 +225,7 @@ test('desktop shortcuts, Start and the editable taskbar use the existing pages a
   await expect(menu.getByRole('button', { name: 'Close menu' })).toBeFocused();
   await page.keyboard.press('ArrowDown');
   await expect(menu.getByRole('link', { name: 'Home', exact: true })).toBeFocused();
+  await expect(menu.getByRole('link', { name: 'Home', exact: true })).toHaveAttribute('data-ui-role', 'command');
   await page.keyboard.press('ArrowDown');
   await expect(menu.getByRole('link', { name: 'Observations', exact: true })).toBeFocused();
   await page.keyboard.press('End');

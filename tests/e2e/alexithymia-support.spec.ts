@@ -26,7 +26,7 @@ async function addFeelingShape(page: Page) {
   const box = await plane.boundingBox();
   if (!box) throw new Error('Overall feeling map is not visible');
   await page.mouse.click(box.x + box.width * 0.2, box.y + box.height * 0.2);
-  await expect(sheet.locator('output')).toHaveText('Valence −3 · Arousal +3');
+  await expect(sheet.getByRole('region',{name:'General feeling',exact:true}).getByRole('status')).toHaveText('Valence −3 · Arousal +3');
   await sheet.locator('input[name="alex-shape-power"][value="0.25"]').check();
   await sheet.getByRole('button', { name: 'Done', exact: true }).click();
 }
@@ -261,4 +261,27 @@ test('Feeling-page support stays descriptive and routes to the present-moment ch
   await expect(page.getByRole('heading', { name: 'Body cues' })).toBeVisible();
   await expect(page.getByText('Try now')).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Start a present-moment check-in' })).toHaveAttribute('href', '/alexithymia-support');
+});
+
+test('standalone and contextual body cues share the actual instrument and rating control', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/feelings/body-cues');
+  const name = 'Tight or constricted intensity';
+  const standalone = page.getByRole('slider', { name, exact: true });
+  await expect(standalone).toHaveAttribute('data-ui-owner', 'IntensitySlider');
+  const instrument = standalone.locator('xpath=ancestor::*[@data-cue-rating]');
+  await expect(instrument).toHaveAttribute('data-material-role', 'printed-section');
+  const standaloneClass = await instrument.getAttribute('class');
+  await standalone.fill('6');
+  await expect(instrument.locator('output[data-material-role="readout"]')).toHaveText('6/10');
+  await startCheckIn(page);
+  await skipObservation(page);
+  await page.getByRole('button', { name: /^Body clues/ }).click();
+  const contextual = page.getByRole('dialog', { name: 'Body clues' }).getByRole('slider', { name, exact: true });
+  await expect(contextual).toHaveAttribute('data-ui-owner', 'IntensitySlider');
+  const contextualInstrument = contextual.locator('xpath=ancestor::*[@data-cue-rating]');
+  await expect(contextualInstrument).toHaveAttribute('class', standaloneClass!);
+  await contextual.fill('6');
+  await expect(contextualInstrument.locator('output[data-material-role="readout"]')).toHaveText('6/10');
+  await expect(contextualInstrument).toHaveAttribute('data-active','true');
 });

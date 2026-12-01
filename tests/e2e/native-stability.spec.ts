@@ -655,6 +655,9 @@ test.describe('mobile native-shell contracts', () => {
     const swatch = customizer.getByLabel('Adjust Primary emphasis color. Drag to change it, or tap to open the color picker.', { exact: true });
     const hexField = customizer.getByRole('textbox', { name: 'Primary emphasis', exact: true });
     const startingHex = await hexField.inputValue();
+    await swatch.scrollIntoViewIfNeeded();
+    await expect(swatch).toBeVisible();
+    expect(await swatch.evaluate(el=>{const r=el.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===el;})).toBe(true);
     const box = await swatch.boundingBox();
     expect(box).not.toBeNull();
 

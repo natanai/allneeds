@@ -14,48 +14,18 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
 }
 
-.pageTitle {
-  margin: 0;
-  max-width: 100%;
-  font-family: var(--font-display);
-  font-size: clamp(1.25rem, calc(var(--text-xs) + 3.6vw), 2.5rem);
-  letter-spacing: 0.06em;
-  text-transform: var(--heading-case);
-  text-wrap: balance;
-}
+
 
 .actions {
   display: flex;
   gap: var(--space-2);
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
 }
 
-.action {
-  min-height: var(--control-min);
-  padding: 0.55rem 1rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid color-mix(in srgb, var(--outline) 22%, transparent);
-  border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--surface-raised) 95%, var(--selection) 5%);
-  color: color-mix(in srgb, var(--outline) 75%, var(--secondary) 25%);
-  font-family: var(--font-display);
-  font-size: var(--text-sm);
-  font-weight: 600;
-}
-
-.actionGhost {
-  background: color-mix(in srgb, var(--btn-bg) 12%, var(--surface-raised) 88%);
-}
-
-.action:hover,
-.action:focus-visible {
-  transform: translateY(-2px);
-}
+.action { white-space: nowrap; }
 
 .magnetSection {
   display: grid;
@@ -72,100 +42,33 @@
   flex-wrap: wrap;
 }
 
-.sectionTitle {
-  margin: 0;
-  font-size: var(--text-lg);
-  letter-spacing: 0.06em;
-  text-transform: var(--heading-case);
-}
+.sectionTitle { margin: 0; }
 
-.wheelLink {
-  width: 2.5rem;
-  height: 2.5rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 2px solid color-mix(in srgb, var(--outline) 40%, transparent);
-  border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--quiet) 22%, var(--surface-raised));
-  box-shadow: var(--shadow-small);
-}
-
-.wheelLink:hover,
-.wheelLink:focus-visible {
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-small);
-}
+.wheelLink { max-width:100%; }
 
 .wheelIcon {
   width: 1.9rem;
   height: 1.9rem;
 }
 
-.altLink {
-  min-width: 0;
-  max-width: 100%;
-  margin-left: auto;
-  padding: 0.38rem 0.58rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-1);
-  border: 2px solid var(--outline);
-  border-radius: var(--radius-lg);
-  color: var(--outline);
-  font-size: 0.77rem;
-  font-weight: 500;
-  white-space: nowrap;
-}
-
-.altLink:hover,
-.altLink:focus-visible {
-  transform: translateY(-1px);
-  background: color-mix(in srgb, var(--surface-raised) 88%, var(--secondary) 12%);
-}
+.altLink { margin-left:auto; white-space:nowrap; }
 
 .boardWrapper {
   position: relative;
 }
 
-.empty {
-  margin: 0;
-  padding: 1rem;
-  border: 2px dashed var(--outline);
-  border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--surface-raised) 70%, transparent);
-}
 
 @media (max-width: 640px) {
   .topline {
     gap: var(--space-2);
   }
 
-  .action {
-    padding: 0.34rem 0.52rem;
-    font-size: var(--text-xs);
-  }
 
-  .sectionTitle {
-    font-size: clamp(var(--text-base), 4.2vw, var(--text-lg));
-  }
-
-  .altLink {
-    margin-left: 0;
-    padding: 0.32rem 0.5rem;
-    font-size: var(--text-xs);
-  }
+  .altLink { margin-left:0; }
 
 }
 
-.wheelLink { width: auto; height: auto; min-height: var(--control-min); padding-inline: .35rem; gap: .4rem; color: inherit; }
 :global([data-theme-layout='ruled']) .topline { flex-wrap: wrap; }
-:global([data-theme-layout='ruled']) .sectionHeader { border-block: 1px solid var(--rule); padding-block: .15rem; }
-:global([data-theme-layout='ruled']) .wheelLink,
-:global([data-theme-layout='ruled']) .altLink {
-  min-height: var(--control-min); border: 0; box-shadow: none; background: transparent;
-  color: var(--quiet-ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em;
-}
+:global([data-theme-layout='ruled']) .sectionHeader { padding-block: .15rem; }
 :global([data-theme-layout='ruled']) .wheelIcon { width: 1.4rem; height: 1.4rem; }
 :global([data-theme-layout='ruled']) .altLink { margin-left: auto; }

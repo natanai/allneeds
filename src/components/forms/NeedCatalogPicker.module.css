@@ -3,29 +3,8 @@
   min-width: 0;
 }
 
-.trigger {
-  width: 100%;
-  min-height: var(--control-min);
-  padding: .38rem .7rem;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--space-3);
-  border: 0;
-  border-radius: inherit;
-  background: transparent;
-  box-shadow: none;
-  color: var(--text);
-  font: 500 var(--text-sm)/1.25 var(--font-body);
-  text-align: left;
-  cursor: pointer;
-}
+.trigger { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:var(--space-2); text-align:left; }
 
-.trigger:hover,
-.trigger:focus-visible {
-  transform: none;
-  box-shadow: none;
-}
 
 .value,
 .placeholder {
@@ -39,20 +18,7 @@
   color: var(--secondary);
 }
 
-.chevron {
-  width: .55rem;
-  height: .55rem;
-  margin: -.18rem .15rem 0 0;
-  border-right: 1.5px solid currentColor;
-  border-bottom: 1.5px solid currentColor;
-  transform: rotate(45deg);
-  transition: transform var(--motion-fast);
-}
 
-.trigger[aria-expanded='true'] .chevron {
-  margin-top: .18rem;
-  transform: rotate(225deg);
-}
 
 .popover {
   position: absolute;
@@ -64,10 +30,6 @@
   display: grid;
   grid-template-rows: auto auto minmax(0, 1fr) auto;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--outline) 30%, transparent);
-  border-radius: var(--radius-lg);
-  background: var(--surface-raised);
-  box-shadow: 0 14px 30px color-mix(in srgb, var(--outline) 20%, transparent);
 }
 
 .instructions {
@@ -91,25 +53,10 @@
 
 .toolbar {
   padding: .5rem;
-  border-bottom: 1px solid color-mix(in srgb, var(--outline) 16%, transparent);
+  border-bottom: var(--material-sheet-edge) solid var(--rule);
 }
 
-.toolbar input {
-  width: 100%;
-  min-height: var(--control-min);
-  padding: .45rem .62rem;
-  border: 1px solid color-mix(in srgb, var(--outline) 30%, transparent);
-  border-radius: var(--radius-md);
-  outline: 0;
-  background: color-mix(in srgb, var(--surface-raised) 92%, var(--quiet) 8%);
-  color: var(--text);
-  font: inherit;
-}
 
-.toolbar input:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--primary) 55%, transparent);
-  outline-offset: 1px;
-}
 
 .options {
   min-height: 0;
@@ -117,82 +64,22 @@
   padding: .25rem;
 }
 
-.option {
-  width: 100%;
-  min-height: var(--control-min);
-  padding: .48rem .58rem;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--space-2);
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  box-shadow: none;
-  color: var(--text);
-  font: 600 var(--text-sm)/1.2 var(--font-body);
-  text-align: left;
-  cursor: pointer;
-}
+.option { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:var(--space-2); }
 
-.option:hover,
-.option:focus-visible {
-  background: color-mix(in srgb, var(--selection) 20%, var(--surface-raised) 80%);
-  transform: none;
-  box-shadow: none;
-}
 
-.option[aria-selected='true'] {
-  background: color-mix(in srgb, var(--positive) 48%, var(--surface-raised) 52%);
-}
 
-.check {
-  width: 1.25rem;
-  height: 1.25rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid color-mix(in srgb, var(--outline) 38%, transparent);
-  border-radius: var(--radius-sm);
-  font-size: var(--text-xs);
-}
 
-.option[aria-selected='true'] .check {
-  border-color: var(--outline);
-  background: var(--positive);
-}
-
-.empty {
-  margin: 0;
-  padding: .8rem;
-  color: var(--secondary);
-  font-size: var(--text-sm);
-}
 
 .footer {
   padding: .45rem .5rem;
   display: flex;
   justify-content: space-between;
   gap: var(--space-2);
-  border-top: 1px solid color-mix(in srgb, var(--outline) 16%, transparent);
+  border-top: var(--material-sheet-edge) solid var(--rule);
 }
 
 .sheetContent .footer { padding-inline: 0; padding-bottom: 0; }
 
 .sheetContent .footer button { flex: 1; }
 
-.footer button {
-  min-height: var(--control-min);
-  padding: .4rem .7rem;
-  border: 1px solid color-mix(in srgb, var(--outline) 30%, transparent);
-  border-radius: var(--radius-md);
-  background: var(--surface-raised);
-  box-shadow: none;
-  color: var(--text);
-  font: 700 var(--text-sm)/1 var(--font-body);
-  cursor: pointer;
-}
 
-.footer button:last-child {
-  background: color-mix(in srgb, var(--positive) 58%, var(--surface-raised));
-}
