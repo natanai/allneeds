@@ -79,7 +79,7 @@ for(const preset of selected)for(const viewport of manifest.viewports)for(const 
    // Every workflow starts from an independent browser context and selects
    // its preset using the actual editor; do not seed a second theme model.
    if(group.id==='customizer'){
-     await capture('customizer.context',panel.getByRole('region',{name:'This page'}));
+     await capture('customizer.context',panel.getByRole('region',{name:'Home settings',exact:true}));
      await panel.getByText('Advanced',{exact:true}).click();
      await capture('customizer.advanced',panel.getByRole('group',{name:'Edit appearance',exact:true}));
    }
@@ -134,14 +134,9 @@ for(const preset of selected)for(const viewport of manifest.viewports)for(const 
            await capture('customizer-targets.board-preview',preview);
          }
          if(section==='Materials'){
-           const preview=panel.getByRole('group',{name:'Shared material preview',exact:true});
-           if(recipe.options.surfaces==='panels'){
-             await expect(preview).toHaveCount(0);
-             await expect(panel.getByText('Shared page materials are available in Layout. Home instrument settings remain editable here.',{exact:true})).toBeVisible();
-           }else{
-             await expect(preview).toHaveAttribute('data-ui-owner','MagnetBoardSample');
-             await expect(preview.locator('[data-material-role="readout"]')).toBeVisible();
-           }
+           const preview=panel.getByRole('button',{name:'Preview Feelings shortcut press',exact:true});
+           await expect(preview).toHaveAttribute('data-ui-owner','ShortcutSample');
+           await expect(preview.locator('[data-ui-owner="DeviceFace"]')).toBeVisible();
          }
          await capture('customizer-targets.'+section.toLowerCase(),target);
        }
@@ -164,13 +159,12 @@ for(const preset of selected)for(const viewport of manifest.viewports)for(const 
        }
      }
      if(group.id==='customizer-pages'){
-       await choose('Pages');
-       const pages=panel.getByRole('region',{name:'All page materials'});
-       const selector=pages.getByLabel('Page to customize',{exact:true});
+       const selector=panel.getByLabel('Page to customize',{exact:true});
        for(const key of pageKeys){
          await selector.selectOption(key);
-         await expect(pages.getByLabel(pageAppearance[key].label+' material',{exact:true})).toHaveValue(recipe.options[key]);
-         await capture('customizer-pages.'+key,await verifyControl(housingKey(key),pages));
+         const local=panel.getByRole('region',{name:pageAppearance[key].label+' settings',exact:true});
+         await expect(local.getByLabel(pageAppearance[key].label+' material',{exact:true})).toHaveValue(recipe.options[key]);
+         await capture('customizer-pages.'+key,await verifyControl(housingKey(key),local));
        }
      }
      if(group.id==='customizer-presets'){
@@ -501,7 +495,7 @@ for(const preset of selected)for(const viewport of manifest.viewports)for(const 
      const launcher=viewport.width<=640?frame.getByRole('button',{name:'Customize this page',exact:true}):nav.getByRole('button',{name:'Customizer',exact:true});
      const swap=async(value:string,n:number)=>{
        await launcher.click();
-       await panel.getByRole('region',{name:'This page'}).getByLabel('Check-in material',{exact:true}).selectOption(value);
+       await panel.getByRole('region',{name:'Check-in settings'}).getByLabel('Check-in material',{exact:true}).selectOption(value);
        await panel.getByRole('button',{name:'Close customizer'}).click();
        await expect(frame).toHaveAttribute('data-page-material',value);
        await expect(frame).toHaveAttribute('data-workflow-stage',String(n));

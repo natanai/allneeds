@@ -41,3 +41,26 @@ export type PageDisplay = keyof typeof pageDisplays;
 export function displayKey(page:PageKey):PageDisplayKey { return `${page}Display`; }
 export const pageDisplayChoices = Object.fromEntries<readonly [string,typeof pageDisplays]>(pageKeys.map(key=>[displayKey(key),[pageAppearance[key].label+' display',pageDisplays]])) as Record<PageDisplayKey,readonly [string,typeof pageDisplays]>;
 export const pageDisplayDefaults = Object.fromEntries(pageKeys.map(key=>[displayKey(key),'recess'])) as Record<PageDisplayKey,PageDisplay>;
+
+export const pageTuning={
+ pageHome:{setting:'doorwidth',label:'Doorway size'},
+ pageObservations:{setting:'paperTone',label:'Writing paper tint'},
+ pageCheckIn:{setting:'doorscreenrelief',label:'Screen recess depth'},
+ pageFeelings:{setting:'feelingInk',label:'Feeling artwork strength'},
+ pageFeelingDetail:{setting:'paperTone',label:'Reading paper tint'},
+ pageBodyCues:{setting:'doorrelief',label:'Instrument relief'},
+ pageEmotionsWheel:{setting:'paperTone',label:'Wheel and paper tint'},
+ pageNeeds:{setting:'needInk',label:'Need artwork strength'},
+ pageNeedDetail:{setting:'paperTone',label:'Evidence paper tint'},
+ pageFauxFeelings:{setting:'weight',label:'Word weight'},
+ pageFauxFeelingDetail:{setting:'paperTone',label:'Reading paper tint'},
+ pageInventory:{setting:'doorthick',label:'Card thickness'},
+ pageHistory:{setting:'doorscreenrelief',label:'Display recess depth'},
+ pageFeed:{setting:'doorshadow',label:'Card shadow strength'},
+ pageDesignLab:{setting:'weight',label:'Preview word weight'},
+ pageNotFound:{setting:'paperTone',label:'Reading paper tint'},
+} as const satisfies Record<PageKey,{setting:string;label:string}>;
+export type PageTuningKey=`${PageKey}Tuning`;
+export function tuningKey(page:PageKey):PageTuningKey {return `${page}Tuning`;}
+export const pageTuningRanges=Object.fromEntries<readonly [string,number,number,string,number]>(pageKeys.map(page=>[tuningKey(page),[pageAppearance[page].label+' '+pageTuning[page].label.toLowerCase(),-1,100,'%',1]])) as Record<PageTuningKey,readonly [string,number,number,string,number]>;
+export const pageTuningDefaults=Object.fromEntries(pageKeys.map(page=>[tuningKey(page),-1])) as Record<PageTuningKey,number>;

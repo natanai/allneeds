@@ -13,6 +13,7 @@ import {
   themeRoleMetadata,
   surfaceColor,
   contrastForeground,
+  pageTuningStyle,
   writeTheme,
   writeNavSettings,
   type NavItemId,
@@ -300,25 +301,28 @@ export function CustomizerPanel({ onClose, page }: CustomizerPanelProps) {
   const pigment=surfaceColor(housingKey(target),options,values);
   const globalPigment=surfaceColor('doorobservation',options,values);
   const housingStyle=(color:string)=>({'--page-housing-pigment':color,'--page-housing-ink':contrastForeground(color,values.text)} as CSSProperties);
+  const localHousingStyle={...housingStyle(pigment),...pageTuningStyle(target,{values,options,roundness,preset:matchedPreset})} as CSSProperties;
   const cycle=(offset:number)=>setTarget(current=>pageKeys[(pageKeys.indexOf(current)+offset+pageKeys.length)%pageKeys.length]!);
 
   return (
     <section ref={panelRef} className={styles.panel} role="dialog" aria-modal="false" aria-labelledby="customizer-title" tabIndex={-1}>
+      <div className={styles.deviceCap} data-molded-housing="customizer" style={localHousingStyle}>
+        <WindowCaption className={styles.header}>
+          <SectionHeading purpose="dialog" id="customizer-title">Customizer</SectionHeading>
+          <CloseAction className={styles.close} onClick={onClose} aria-label="Close customizer" data-dialog-initial-focus />
+        </WindowCaption>
+      </div>
       <div className={styles.scrollBody} data-customizer-scroll-body>
         <section className={styles.pageDevice} data-molded-housing="customizer" data-customizer-page={target}
-          data-customizer-layout={profile.layout} data-device-display-kind={options[displayKey(target)]} style={housingStyle(pigment)}
+          data-customizer-layout={profile.layout} data-device-display-kind={options[displayKey(target)]} style={localHousingStyle}
           aria-label={pageAppearance[target].label+' settings'}>
-          <WindowCaption className={styles.header}>
-            <SectionHeading purpose="dialog" id="customizer-title">Customizer</SectionHeading>
-            <CloseAction className={styles.close} onClick={onClose} aria-label="Close customizer" data-dialog-initial-focus />
-          </WindowCaption>
           <div className={styles.targetSelector}>
             <Action material="key" size="icon" aria-label="Previous page settings" onClick={()=>cycle(-1)}><LineIcon name="back"/></Action>
-            <Readout aria-live="polite"><LineIcon name={profile.icon}/>{pageAppearance[target].label}</Readout>
+            <div className={styles.targetDisplay}><LineIcon name={profile.icon}/><SelectField aria-label="Page to customize" value={target} onChange={event=>setTarget(event.target.value as PageKey)}>{pageKeys.map(key=><option value={key} key={key}>{pageAppearance[key].label}</option>)}</SelectField></div>
             <Action material="key" size="icon" aria-label="Next page settings" onClick={()=>cycle(1)}><LineIcon name="forward"/></Action>
           </div>
           <PageFrameDisplay className={styles.localDisplay}>
-            <PageCustomizerSpecimen key={target} page={target} options={options} values={values}/>
+            <PageCustomizerSpecimen key={target} page={target} options={options} values={values} roundness={roundness}/>
             <div className={styles.localControls}>
               <PageAppearanceFields page={target} options={options} values={values} onChange={updateOption} />
             </div>
@@ -383,7 +387,7 @@ export function CustomizerPanel({ onClose, page }: CustomizerPanelProps) {
           </div>
         </section>
 
-        <AdvancedAppearance currentPage={target} values={values} savedNames={savedPresets.map(item => item.name)} options={options} onChange={updateOption} onSave={savePreset} />
+        <AdvancedAppearance values={values} savedNames={savedPresets.map(item => item.name)} options={options} onChange={updateOption} onSave={savePreset} />
 
         <section className={styles.compactSection} aria-labelledby="device-title">
           <div className={styles.sectionHeader}>

@@ -44,6 +44,34 @@ jobs:
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm exec playwright test tests/e2e/page-materials.spec.ts tests/e2e/editable-presets.spec.ts tests/e2e/refrigerator-theme.spec.ts tests/e2e/material-system.spec.ts tests/e2e/native-stability.spec.ts --workers=2
+  contextual-review:
+    if: contains(github.event.head_commit.message, '[contextual-review]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    env:
+      ALLNEEDS_UI_AUDIT: '1'
+      ALLNEEDS_UI_AUDIT_BROWSER: ${{ matrix.browser }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm compile:alexithymia
+      - run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+      - run: pnpm build
+      - run: pnpm exec playwright test --config=playwright.ui-audit.config.ts --workers=2 contextual-customizer.spec.ts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: contextual-review-${{ matrix.browser }}
+          path: test-results/
+          if-no-files-found: ignore
   browser:
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[review-candidate]') || contains(github.event.head_commit.message, '[full-audit]')
     runs-on: ubuntu-latest

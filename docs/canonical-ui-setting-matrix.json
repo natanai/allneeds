@@ -532,7 +532,23 @@
         "appearance:pageHistoryDisplay",
         "appearance:pageFeedDisplay",
         "appearance:pageDesignLabDisplay",
-        "appearance:pageNotFoundDisplay"
+        "appearance:pageNotFoundDisplay",
+        "appearance:pageHomeTuning",
+        "appearance:pageObservationsTuning",
+        "appearance:pageCheckInTuning",
+        "appearance:pageFeelingsTuning",
+        "appearance:pageFeelingDetailTuning",
+        "appearance:pageBodyCuesTuning",
+        "appearance:pageEmotionsWheelTuning",
+        "appearance:pageNeedsTuning",
+        "appearance:pageNeedDetailTuning",
+        "appearance:pageFauxFeelingsTuning",
+        "appearance:pageFauxFeelingDetailTuning",
+        "appearance:pageInventoryTuning",
+        "appearance:pageHistoryTuning",
+        "appearance:pageFeedTuning",
+        "appearance:pageDesignLabTuning",
+        "appearance:pageNotFoundTuning"
       ],
       "status": "pilot_implemented",
       "testFile": "tests/ui-audit/page-housing.spec.ts",
@@ -608,7 +624,23 @@
         "page:display:pageHistory",
         "page:display:pageFeed",
         "page:display:pageDesignLab",
-        "page:display:pageNotFound"
+        "page:display:pageNotFound",
+        "page:tuning:pageHome",
+        "page:tuning:pageObservations",
+        "page:tuning:pageCheckIn",
+        "page:tuning:pageFeelings",
+        "page:tuning:pageFeelingDetail",
+        "page:tuning:pageBodyCues",
+        "page:tuning:pageEmotionsWheel",
+        "page:tuning:pageNeeds",
+        "page:tuning:pageNeedDetail",
+        "page:tuning:pageFauxFeelings",
+        "page:tuning:pageFauxFeelingDetail",
+        "page:tuning:pageInventory",
+        "page:tuning:pageHistory",
+        "page:tuning:pageFeed",
+        "page:tuning:pageDesignLab",
+        "page:tuning:pageNotFound"
       ],
       "targets": [
         {
@@ -747,7 +779,8 @@
         "Active Check-in stage-specific controls and immersion",
         "All material state interactions, visual screenshot inspection, contrast",
         "Per-page screen choices across all routes and all presets; initial actual editor test covers Check-in LCD persistence and isolation.",
-        "New page-local display variants are mapped and have focused browser verification; exhaustive per-template screen checks still pending."
+        "New page-local display variants are mapped and have focused browser verification; exhaustive per-template screen checks still pending.",
+        "Scoped local material tuning uses the same global derivation; verify every selected role's computed paint and sibling non-effects. Focused Need artwork test is a pilot, not exhaustive proof."
       ]
     },
     {

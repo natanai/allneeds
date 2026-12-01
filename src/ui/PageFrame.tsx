@@ -1,11 +1,11 @@
-import { createContext, createElement, useContext, useEffect, useState, type ComponentPropsWithRef, type CSSProperties, type ReactNode } from 'react';
-import { readTheme, surfaceColor, contrastForeground, THEME_CHANGED_EVENT, THEME_KEY, type ThemeState } from '../features/customizer/customizerSettings';
+import { createContext, createElement, useContext, useEffect, useState, useMemo, type ComponentPropsWithRef, type CSSProperties, type ReactNode } from 'react';
+import { readTheme, surfaceColor, contrastForeground, pageTuningStyle, THEME_CHANGED_EVENT, THEME_KEY, type ThemeState } from '../features/customizer/customizerSettings';
 import { housingKey, displayKey, type PageDisplay, type PageKey, type PageMaterial } from '../features/customizer/pageAppearance';
 import { Action, LineIcon, type SurfaceRole } from './primitives';
 import roles from './roles.json';
 
-type PageContext = { page:PageKey; material:PageMaterial; display:PageDisplay; pigment:string; housingInk:string; openCustomizer:()=>void };
-const Context=createContext<PageContext>({page:'pageNotFound',material:'inherit',display:'recess',pigment:'var(--shortcut-feelings)',housingInk:'var(--palette-text)',openCustomizer:()=>{}});
+type PageContext = { page:PageKey; material:PageMaterial; display:PageDisplay; tuning:Record<string,string>; pigment:string; housingInk:string; openCustomizer:()=>void };
+const Context=createContext<PageContext>({page:'pageNotFound',material:'inherit',display:'recess',tuning:{},pigment:'var(--shortcut-feelings)',housingInk:'var(--palette-text)',openCustomizer:()=>{}});
 export function usePageAppearanceTheme() {
   const [theme,setTheme]=useState(readTheme);
   useEffect(()=>{
@@ -19,14 +19,15 @@ export function usePageAppearanceTheme() {
 }
 export function PageAppearanceProvider({page,theme,openCustomizer,children}:{page:PageKey;theme:ThemeState;openCustomizer:()=>void;children:ReactNode}) {
   const pigment=surfaceColor(housingKey(page),theme.options,theme.values);
-  return <Context.Provider value={{page,material:theme.options[page],display:theme.options[displayKey(page)],pigment,housingInk:contrastForeground(pigment,theme.values.text),openCustomizer}}>{children}</Context.Provider>;
+  const tuning=useMemo(()=>pageTuningStyle(page,theme),[page,theme]);
+  return <Context.Provider value={{page,material:theme.options[page],display:theme.options[displayKey(page)],tuning,pigment,housingInk:contrastForeground(pigment,theme.values.text),openCustomizer}}>{children}</Context.Provider>;
 }
 /** Same physical page face, wherever the route actually starts. The immersive
  * check-in uses its actual fixed article instead of framing an invisible ancestor. */
 export function PageFrame<T extends 'div'|'article' = 'div'>({as,unframed=false,immersive=false,fallbackMaterial,style,...props}:Omit<ComponentPropsWithRef<T>,'as'> & {as?:T;unframed?:boolean;immersive?:boolean;fallbackMaterial?:SurfaceRole}) {
-  const {material,display,pigment,housingInk}=useContext(Context);
+  const {material,display,tuning,pigment,housingInk}=useContext(Context);
   const face=unframed?'inherit':material;
-  return createElement(as??'div',{...props,style:{...style,'--page-housing-pigment':pigment,'--page-housing-ink':housingInk} as CSSProperties,
+  return createElement(as??'div',{...props,style:{...tuning,...style,'--page-housing-pigment':pigment,'--page-housing-ink':housingInk} as CSSProperties,
     'data-page-material':face,'data-device-display-kind':face==='device'?display:undefined,'data-molded-housing':face==='device'?'workspace':undefined,'data-page-immersive':immersive?'true':undefined,'data-ui-owner':'PageFrame','data-ui-role':'pageFrame',
     'data-material-role':face==='paper' ? roles.surface.paper : face==='inherit' && fallbackMaterial ? roles.surface[fallbackMaterial] : undefined});
 }
@@ -42,9 +43,9 @@ export function PageFrameBar<T extends 'header'|'footer'|'div' = 'div'>({as, ...
 }
 
 /** The route composition and selected face share one owner. */
-export function PageShell({surface,layout='standard',...props}:ComponentPropsWithRef<'main'> & {surface:'home'|'objects'|'cards'|'reading';layout?:'standard'|'edge'|'history'}) {
-  const {page,material}=useContext(Context);
-  return <main {...props} data-ui-owner="PageShell" data-ui-role="pageComposition" data-page-key={page} data-page-surface={surface} data-page-shell-layout={layout} data-page-frame-active={material!=='inherit'?'true':undefined} />;
+export function PageShell({surface,layout='standard',style,...props}:ComponentPropsWithRef<'main'> & {surface:'home'|'objects'|'cards'|'reading';layout?:'standard'|'edge'|'history'}) {
+  const {page,material,tuning}=useContext(Context);
+  return <main {...props} style={{...tuning,...style} as CSSProperties} data-ui-owner="PageShell" data-ui-role="pageComposition" data-page-key={page} data-page-surface={surface} data-page-shell-layout={layout} data-page-frame-active={material!=='inherit'?'true':undefined} />;
 }
 
 /** A distinct recessed content region inside a full-size molded instrument. */

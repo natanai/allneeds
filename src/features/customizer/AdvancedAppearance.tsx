@@ -4,15 +4,12 @@ import { Action, Field, IntensitySlider, SelectField, Surface, RadioChoice, Read
 
 import { appearanceChoices, appearanceRanges, controlGroups, isColor, isRange, letteringTargets, shortcutTargets, type AppearanceKey, type AppearanceOptions, type RangeKey } from './appearanceOptions';
 import { AppearanceColorField } from './AppearanceColorField';
-import { PageAppearancePicker } from './PageAppearanceFields';
-import type { PageKey } from './pageAppearance';
 import { shortcutDestinations } from '../../components/materials/ShortcutVisual';
 import { ShortcutSample } from '../../ui/InstrumentChoice';
 import { type ThemeValues } from './customizerSettings';
 import styles from './CustomizerPanel.module.css';
 
 type Props = {
-  currentPage: PageKey;
   options: AppearanceOptions;
   values: ThemeValues;
   savedNames: string[];
@@ -43,13 +40,12 @@ function SmallChoicePicker({ label, options, value, onChange }: { label: string;
     <div>{Object.entries(options).map(([key, text]) => <RadioChoice key={key} label={text} name={name} value={key} checked={value === key} onChange={() => onChange(key)} />)}</div>
   </fieldset>;
 }
-type Section = keyof typeof controlGroups;
+type Section = Exclude<keyof typeof controlGroups,'Pages'>;
 type TextTarget = keyof typeof letteringTargets;
-const sections = Object.keys(controlGroups) as Section[];
+const sections = Object.keys(controlGroups).filter(key=>key!=='Pages') as Section[];
 const textTargets = Object.keys(letteringTargets) as TextTarget[];
 
-export function AdvancedAppearance({ currentPage, options, values, savedNames, onChange, onSave }: Props) {
-  const [page, setPage] = useState(currentPage);
+export function AdvancedAppearance({ options, values, savedNames, onChange, onSave }: Props) {
   const [section, setSection] = useState<Section>('Board');
   const [textTarget, setTextTarget] = useState<TextTarget>('Words');
   const [shortcutTarget, setShortcutTarget] = useState<keyof typeof shortcutTargets>('Housing');
@@ -91,15 +87,17 @@ export function AdvancedAppearance({ currentPage, options, values, savedNames, o
       <TargetPicker label="Edit appearance" targets={sections} value={section} onChange={setSection} />
       {section === 'Board' && <MagnetBoardSample label="Board finish preview" description="Enamel and word stock" play className={styles.materialSample}><MagnetSpecimen item={{id:'board-preview',label:'belonging',tone:'selection',kind:'need',needSlug:'belonging'}}/></MagnetBoardSample>}
       {section === 'Materials' && options.surfaces === 'panels' && <PrintedNote size="caption">Shared page materials are available in Layout. Home instrument settings remain editable here.</PrintedNote>}
+      {section === 'Paper' && <Surface material="paper" className={styles.specimen}><PrintedNote size="body">Reading paper</PrintedNote></Surface>}
       {section === 'Materials' && <div className={styles.shortcutSample} data-home-mount-preview=""><ShortcutSample destination={shortcutDestinations[1]}/></div>}
-      {section === 'Pages' ? <PageAppearancePicker page={page} onPageChange={setPage} options={options} values={values} onChange={onChange} /> : section === 'Doorways' ? <>
+      {section === 'Doorways' ? <>
         <div className={styles.shortcutSample} data-home-mount-preview="">
-          {(shortcutTarget==='Housing'?shortcutDestinations:[shortcutDestinations[1]]).map(destination => <ShortcutSample key={destination.to} destination={destination} />)}
+          {shortcutDestinations.map(destination => <ShortcutSample key={destination.to} destination={destination} />)}
         </div>
         <TargetPicker label="Edit shortcut" targets={Object.keys(shortcutTargets) as (keyof typeof shortcutTargets)[]} value={shortcutTarget} onChange={setShortcutTarget} />
         {shortcutTargets[shortcutTarget].map(control)}
       </> : section === 'Lettering' ? <>
         <TargetPicker label="Lettering for" targets={textTargets} value={textTarget} onChange={setTextTarget} />
+        {textTarget==='Words'&&<MagnetBoardSample label="Word lettering preview" className={styles.materialSample}><MagnetSpecimen item={{id:'lettering-preview',label:'belonging',tone:'selection',kind:'need',needSlug:'belonging'}}/></MagnetBoardSample>}
         {letteringTargets[textTarget].map(control)}
       </> : section === 'Magnets' ? <>
         <MagnetBoardSample label="Magnet preview" className={styles.materialSample}><MagnetSpecimen item={artTarget==='Needs'?{id:'need-preview',label:'belonging',tone:'selection',kind:'need',needSlug:'belonging'}:{id:'feeling-preview',label:'hopeful',tone:'selection',kind:'feeling',iconUrl:assetPath('icons/feelings/hopeful.svg')}}/></MagnetBoardSample>

@@ -1,5 +1,5 @@
 import { normalizeHex } from './colorDrag';
-import { pageAppearance, pageKeys, pageMaterialChoices, pageMaterialDefaults, pageHousingDefaults, pageDisplayChoices, pageDisplayDefaults, displayKey, housingKey, type PageHousingKey } from './pageAppearance';
+import { pageAppearance, pageKeys, pageMaterialChoices, pageMaterialDefaults, pageHousingDefaults, pageDisplayChoices, pageDisplayDefaults, pageTuningRanges, pageTuningDefaults, tuningKey, displayKey, housingKey, type PageHousingKey } from './pageAppearance';
 
 const choices = {
   ...pageMaterialChoices,
@@ -32,6 +32,7 @@ const choices = {
 
 // Label, minimum, maximum, displayed unit and native range step.
 const ranges = {
+  ...pageTuningRanges,
   sheen: ['Board sheen', -14, 14, '%', 1],
   relief: ['Enamel gloss', 0, 100, '%', 1],
   tint: ['Board tint', 0, 30, '%', .5],
@@ -117,7 +118,7 @@ export function isRange(key: AppearanceKey): key is RangeKey { return key in ran
 export function isColor(key: AppearanceKey): key is ColorKey { return key in colors; }
 
 export const controlGroups = {
-  Pages: pageKeys.flatMap(key=>[key,housingKey(key),displayKey(key)]),
+  Pages: pageKeys.flatMap(key=>[key,housingKey(key),displayKey(key),tuningKey(key)]),
   Board: ['board', 'sheen', 'relief', 'tint', 'switch'],
   Paper: ['canvas', 'desktop', 'paperTone', 'grain', 'edges', 'depth'],
   Materials: ['doorgap', 'doorrelief', 'doorsheen', 'doorthick', 'doorshadow', 'doorsoft', 'doorscreenrelief', 'doorinsert', 'doorbutton', 'doorbuttonink', 'doorkeydepth', 'doorpress', 'doormotion'],
@@ -177,7 +178,7 @@ export const moldedShortcutOptions = {
 } as const satisfies ShortcutSettings;
 
 export const classicOptions: AppearanceOptions = {
-  ...pageMaterialDefaults, ...pageHousingDefaults, ...pageDisplayDefaults,
+  ...pageMaterialDefaults, ...pageHousingDefaults, ...pageDisplayDefaults, ...pageTuningDefaults,
   ...framedShortcutOptions,
   desktop: 'auto', caption: 'none', field: 'auto', bevel: 0, focus: 'default', dock: 'off', bodytype: 'reading',
   canvas: 'wash', board: 'paper', sheen: 0, relief: 0, tint: 7, mount: 'sheet',

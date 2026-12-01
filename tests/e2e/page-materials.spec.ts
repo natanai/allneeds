@@ -1,6 +1,6 @@
 import { test, expect } from './fixtures';
 import { pageMaterials } from '../../src/features/customizer/pageAppearance';
-test('contextual material editor and Advanced Pages edit the same saved recipe without affecting other routes',async({page})=>{
+test('contextual devices edit one saved recipe without affecting other routes',async({page})=>{
   await page.setViewportSize({width:390,height:844});
   await page.goto('/alexithymia-support');
   const frame=page.locator('article[data-page-material]');
@@ -10,7 +10,7 @@ test('contextual material editor and Advanced Pages edit the same saved recipe w
   await nav.getByRole('button',{name:'Customizer',exact:true}).click();
   const panel=page.getByRole('dialog',{name:'Customizer'});
   const local=panel.getByRole('region',{name:'Check-in settings'});
-  await expect(local.getByRole('status').filter({hasText:'Check-in'})).toBeVisible();
+  await expect(local.getByLabel('Page to customize')).toHaveValue('pageCheckIn');
   const material=local.getByLabel('Check-in material');
   await expect(material).toHaveValue('device');
   await local.getByLabel('Check-in housing color source').selectOption('custom');
@@ -21,12 +21,9 @@ test('contextual material editor and Advanced Pages edit the same saved recipe w
   await material.selectOption('paper');
   await expect(frame).toHaveAttribute('data-page-material','paper');
   await expect(page.locator('main')).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
-  await panel.locator('summary:text-is("Advanced")').click();
-  await panel.getByRole('radio',{name:'Pages',exact:true}).check();
-  const advanced=panel.getByRole('region',{name:'All page materials'});
-  await expect(advanced.getByLabel('Check-in material')).toHaveValue('paper');
-  await advanced.getByLabel('Page to customize').selectOption('pageObservations');
-  await advanced.getByLabel('Observations material').selectOption('board');
+  await local.getByLabel('Page to customize').selectOption('pageObservations');
+  const observations=panel.getByRole('region',{name:'Observations settings'});
+  await observations.getByLabel('Observations material').selectOption('board');
   await expect(frame).toHaveAttribute('data-page-material','paper');
   await panel.getByRole('button',{name:'Close customizer'}).click();
   await page.goto('/observations');
@@ -106,4 +103,27 @@ for(const width of [320,390]) test('active Check-in retains input and stage acro
   await expect(page.locator('main article[data-page-material="device"]')).toHaveAttribute('data-device-display-kind','lcd');
   await page.goto('/observations');
   await expect(page.locator('main [data-ui-owner="PageFrame"]').first()).toHaveAttribute('data-page-material','board');
+ });
+
+ test('page-local Need artwork control changes only the Need page and can follow the site again',async({page})=>{
+  await page.goto('/needs');
+  const main=page.locator('main');
+  const root=page.locator('html');
+  await expect(root).toHaveCSS('--need-art-strength','0.68');
+  await page.getByLabel('Primary navigation magnets').getByRole('button',{name:'Customizer',exact:true}).click();
+  const panel=page.getByRole('dialog',{name:'Customizer'});
+  const local=panel.getByRole('region',{name:'Needs settings',exact:true});
+  const slider=local.getByRole('slider',{name:'Needs need artwork strength',exact:true});
+  await slider.fill('15');
+  await expect(main).toHaveCSS('--need-art-strength','0.15');
+  await expect(root).toHaveCSS('--need-art-strength','0.68');
+  await expect(local.locator('[data-magnet-specimen]')).toHaveCSS('--need-art-strength','0.15');
+  await panel.getByRole('button',{name:'Close customizer'}).click();
+  await page.goto('/feelings');
+  await expect(page.locator('main')).toHaveCSS('--need-art-strength','0.68');
+  await page.goto('/needs');
+  await expect(page.locator('main')).toHaveCSS('--need-art-strength','0.15');
+  await page.getByLabel('Primary navigation magnets').getByRole('button',{name:'Customizer',exact:true}).click();
+  await local.getByRole('button',{name:'Follow site',exact:true}).click();
+  await expect(page.locator('main')).toHaveCSS('--need-art-strength','0.68');
  });
