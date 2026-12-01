@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { Action, ActionSample, Field, IntensitySlider, SelectField, Surface, RadioChoice, Readout, Notice, DisclosureTrigger, Disclosure, MagnetBoardSample, WordLabel, PrintedNote, FieldCaption } from '../../ui';
+import { Action, Field, IntensitySlider, SelectField, Surface, RadioChoice, Readout, Notice, DisclosureTrigger, Disclosure, MagnetBoardSample, WordLabel, PrintedNote, FieldCaption } from '../../ui';
 
 import { appearanceChoices, appearanceRanges, controlGroups, isColor, isRange, letteringTargets, shortcutTargets, type AppearanceKey, type AppearanceOptions, type RangeKey } from './appearanceOptions';
 import { AppearanceColorField } from './AppearanceColorField';
@@ -90,14 +90,10 @@ export function AdvancedAppearance({ currentPage, options, values, savedNames, o
       <TargetPicker label="Edit appearance" targets={sections} value={section} onChange={setSection} />
       {section === 'Board' && <MagnetBoardSample label="Board finish preview" description="Enamel and word stock" play className={styles.materialSample}><WordLabel aria-hidden="true">needs</WordLabel></MagnetBoardSample>}
       {section === 'Materials' && options.surfaces === 'panels' && <PrintedNote size="caption">Shared page materials are available in Layout. Home instrument settings remain editable here.</PrintedNote>}
-      {section === 'Materials' && options.surfaces !== 'panels' && <MagnetBoardSample label="Shared material preview" play className={`${styles.materialSample} ${styles.materialOverview}`}>
-        <Surface material="paper">Reading paper <ActionSample aria-hidden="true">details</ActionSample></Surface>
-        <Surface material="cardstock">Strategy card</Surface>
-        <Surface material="instrument"><Readout>1 of 7</Readout><ActionSample material="key" aria-hidden="true">START</ActionSample></Surface>
-      </MagnetBoardSample>}
+      {section === 'Materials' && <div className={styles.shortcutSample} data-home-mount-preview=""><ShortcutSample destination={shortcutDestinations[1]}/></div>}
       {section === 'Pages' ? <PageAppearancePicker page={page} onPageChange={setPage} options={options} values={values} onChange={onChange} /> : section === 'Doorways' ? <>
         <div className={styles.shortcutSample} data-home-mount-preview="">
-          {shortcutDestinations.map(destination => <ShortcutSample key={destination.to} destination={destination} />)}
+          {(shortcutTarget==='Housing'?shortcutDestinations:[shortcutDestinations[1]]).map(destination => <ShortcutSample key={destination.to} destination={destination} />)}
         </div>
         <TargetPicker label="Edit shortcut" targets={Object.keys(shortcutTargets) as (keyof typeof shortcutTargets)[]} value={shortcutTarget} onChange={setShortcutTarget} />
         {shortcutTargets[shortcutTarget].map(control)}

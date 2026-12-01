@@ -8,6 +8,7 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  outline:none;
 }
 
 .header {
@@ -28,7 +29,7 @@
 .scrollBody {
   min-height: 0;
   flex: 1 1 auto;
-  padding: 0.6rem 0.7rem 0.75rem;
+  padding: .15rem .3rem .75rem;
   display: grid;
   grid-auto-rows: max-content;
   align-content: start;
@@ -352,3 +353,27 @@
 .materialOverview [data-material-role='readout'] { padding:.35rem; }
 
 .controlAction { min-width:var(--control-min); }
+
+/* Only arrangement belongs here. Both objects use the shared molded housing
+ * and display stock. The local tool is visibly in front of the global one. */
+.pageDevice,.globalDevice {display:grid;gap:.4rem;min-width:0;}
+.pageDevice {position:relative;z-index:1;}
+.globalDevice {margin-inline:.4rem; margin-top:-.45rem;padding-top:.8rem;}
+.targetSelector {display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.35rem;align-items:stretch;}
+.targetSelector output {min-width:0;display:flex;align-items:center;justify-content:center;gap:.35rem;overflow-wrap:anywhere;}
+.targetSelector output svg {width:1.25rem;height:1.25rem;flex:none;}
+.localDisplay {display:grid;gap:.35rem;min-width:0;align-items:start;}
+.localControls,.globalDisplay {display:grid;gap:var(--space-2);min-width:0;}
+.specimen {min-width:0;display:grid;gap:.3rem;padding:.35rem;overflow:hidden;}
+.specimen svg {max-width:100%;}
+.specimen .previewWords {display:flex;align-items:center;justify-content:center;gap:.35rem;flex-wrap:wrap;}
+.specimen .previewChart {height:3.2rem;width:100%;}
+.specimen .previewDevice {display:flex;justify-content:center;}
+.specimen .previewDevice > * {max-width:min(100%,7rem);}
+.pageDevice[data-customizer-layout='words'] .localDisplay {grid-template-columns:minmax(0,1fr);}
+.pageDevice[data-customizer-layout='card'] .localDisplay {grid-template-columns:minmax(0,1fr);}
+@media(min-width:431px) {
+  .pageDevice:is([data-customizer-layout='words'],[data-customizer-layout='card'],[data-customizer-layout='writing']) .localDisplay {grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);}
+  .pageDevice .localDisplay .optionRow {grid-template-columns:minmax(0,1fr);}
+}
+@media(max-width:430px) {.globalDevice {margin-inline:.2rem;} .scrollBody {padding-inline:.15rem;} }

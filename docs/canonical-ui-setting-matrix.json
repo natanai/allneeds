@@ -516,7 +516,23 @@
         "appearance:pageDesignLab",
         "appearance:pageDesignLabHousing",
         "appearance:pageNotFound",
-        "appearance:pageNotFoundHousing"
+        "appearance:pageNotFoundHousing",
+        "appearance:pageHomeDisplay",
+        "appearance:pageObservationsDisplay",
+        "appearance:pageCheckInDisplay",
+        "appearance:pageFeelingsDisplay",
+        "appearance:pageFeelingDetailDisplay",
+        "appearance:pageBodyCuesDisplay",
+        "appearance:pageEmotionsWheelDisplay",
+        "appearance:pageNeedsDisplay",
+        "appearance:pageNeedDetailDisplay",
+        "appearance:pageFauxFeelingsDisplay",
+        "appearance:pageFauxFeelingDetailDisplay",
+        "appearance:pageInventoryDisplay",
+        "appearance:pageHistoryDisplay",
+        "appearance:pageFeedDisplay",
+        "appearance:pageDesignLabDisplay",
+        "appearance:pageNotFoundDisplay"
       ],
       "status": "pilot_implemented",
       "testFile": "tests/ui-audit/page-housing.spec.ts",
@@ -539,7 +555,10 @@
         "canvas",
         "device",
         "#142C44",
-        "#FBEBCD"
+        "#FBEBCD",
+        "recess",
+        "eink",
+        "lcd"
       ],
       "derivedChannels": [
         "page:material:pageHome",
@@ -573,7 +592,23 @@
         "page:material:pageDesignLab",
         "page:housing:pageDesignLab",
         "page:material:pageNotFound",
-        "page:housing:pageNotFound"
+        "page:housing:pageNotFound",
+        "page:display:pageHome",
+        "page:display:pageObservations",
+        "page:display:pageCheckIn",
+        "page:display:pageFeelings",
+        "page:display:pageFeelingDetail",
+        "page:display:pageBodyCues",
+        "page:display:pageEmotionsWheel",
+        "page:display:pageNeeds",
+        "page:display:pageNeedDetail",
+        "page:display:pageFauxFeelings",
+        "page:display:pageFauxFeelingDetail",
+        "page:display:pageInventory",
+        "page:display:pageHistory",
+        "page:display:pageFeed",
+        "page:display:pageDesignLab",
+        "page:display:pageNotFound"
       ],
       "targets": [
         {
@@ -695,7 +730,8 @@
         "color",
         "border-bottom-width",
         "data-page-material",
-        "--page-housing-pigment"
+        "--page-housing-pigment",
+        "data-device-display-kind"
       ],
       "nonEffects": [
         {
@@ -709,7 +745,8 @@
         "Other six presets, alternative housing palette sources",
         "All catalog records and missing detail records",
         "Active Check-in stage-specific controls and immersion",
-        "All material state interactions, visual screenshot inspection, contrast"
+        "All material state interactions, visual screenshot inspection, contrast",
+        "Per-page screen choices across all routes and all presets; initial actual editor test covers Check-in LCD persistence and isolation."
       ]
     },
     {

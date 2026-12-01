@@ -3,7 +3,7 @@ import { mkdirSync,readFileSync,readdirSync,writeFileSync } from 'node:fs';
 import { appearanceKeys,appearanceChoices,appearanceColors,appearanceRanges,controlGroups,isColor,isRange,appearanceAttributes,type AppearanceKey,type AppearanceOptions } from './appearanceOptions';
 import { themePresets,type ThemePreset,type ThemeValues } from './themePresets';
 import { themeCssValues,themeRoleMetadata,surfaceColor,contrastForeground } from './customizerSettings';
-import { pageKeys,housingKey } from './pageAppearance';
+import { pageKeys,housingKey,displayKey } from './pageAppearance';
 
 type Output=Record<string,string>;
 type SettingContract={id:string;settings:string[];status:'pilot_implemented';testFile:string;testTitlePrefix:string;presets:string[];widths:number[];engines:string[];variants:unknown[];derivedChannels:string[];targets:{route:string;owner:string;role:string}[];properties:string[];nonEffects:unknown[];pendingContexts:string[]};
@@ -14,6 +14,7 @@ function outputs(theme:ThemePreset):Output {
  for(const page of pageKeys){
    const pigment=surfaceColor(housingKey(page),theme.options,theme.values);
    result['page:material:'+page]=theme.options[page];
+   result['page:display:'+page]=theme.options[displayKey(page)];
    result['page:housing:'+page]=pigment;
    result['page:ink:'+page]=contrastForeground(pigment,theme.values.text);
  }

@@ -1,8 +1,9 @@
 import { normalizeHex } from './colorDrag';
-import { pageAppearance, pageKeys, pageMaterialChoices, pageMaterialDefaults, pageHousingDefaults, housingKey, type PageHousingKey } from './pageAppearance';
+import { pageAppearance, pageKeys, pageMaterialChoices, pageMaterialDefaults, pageHousingDefaults, pageDisplayChoices, pageDisplayDefaults, displayKey, housingKey, type PageHousingKey } from './pageAppearance';
 
 const choices = {
   ...pageMaterialChoices,
+  ...pageDisplayChoices,
   canvas: ['Page background', { solid: 'Solid canvas', wash: 'Color wash', enamel: 'Dark enamel' }],
   mount: ['Home panel', { board: 'Magnet board', sheet: 'Reading sheet', canvas: 'Open desktop' }],
   doorcomposition: ['Shortcut composition', { preserved: 'Spaced columns', modular: 'Compact group' }],
@@ -116,7 +117,7 @@ export function isRange(key: AppearanceKey): key is RangeKey { return key in ran
 export function isColor(key: AppearanceKey): key is ColorKey { return key in colors; }
 
 export const controlGroups = {
-  Pages: pageKeys.flatMap(key=>[key,housingKey(key)]),
+  Pages: pageKeys.flatMap(key=>[key,housingKey(key),displayKey(key)]),
   Board: ['board', 'sheen', 'relief', 'tint', 'switch'],
   Paper: ['canvas', 'desktop', 'paperTone', 'grain', 'edges', 'depth'],
   Materials: ['doorgap', 'doorrelief', 'doorsheen', 'doorthick', 'doorshadow', 'doorsoft', 'doorscreenrelief', 'doorinsert', 'doorbutton', 'doorbuttonink', 'doorkeydepth', 'doorpress', 'doormotion'],
@@ -176,7 +177,7 @@ export const moldedShortcutOptions = {
 } as const satisfies ShortcutSettings;
 
 export const classicOptions: AppearanceOptions = {
-  ...pageMaterialDefaults, ...pageHousingDefaults,
+  ...pageMaterialDefaults, ...pageHousingDefaults, ...pageDisplayDefaults,
   ...framedShortcutOptions,
   desktop: 'auto', caption: 'none', field: 'auto', bevel: 0, focus: 'default', dock: 'off', bodytype: 'reading',
   canvas: 'wash', board: 'paper', sheen: 0, relief: 0, tint: 7, mount: 'sheet',
@@ -192,7 +193,7 @@ export const oldPaperOptions: AppearanceOptions = {
   titles: 'natural', track: 0, weight: 400, navweight: 400, chrome: 'quiet', feelingInk: 100, needInk: 68, accent: 20, blur: 0,
 };
 export const previousMoldedOptions: AppearanceOptions = { ...oldPaperOptions, ...moldedShortcutOptions };
-export const paperOptions: AppearanceOptions = { ...previousMoldedOptions, surfaces: 'adaptive', pageCheckIn: 'device', depth: previousMoldedOptions.doorshadow };
+export const paperOptions: AppearanceOptions = { ...previousMoldedOptions, surfaces: 'adaptive', pageCheckIn: 'device', pageCheckInDisplay:'eink', depth: previousMoldedOptions.doorshadow };
 export const refrigeratorOptions: AppearanceOptions = {
   ...classicOptions, canvas: 'enamel', board: 'primary', sheen: -8, relief: 68, tint: 2.5, paperTone: 100, grain: 42,
   edges: 1, depth: 45, switch: 'enamel', saturation: 0, backing: 92, type: 'mono', navtype: 'mono',
@@ -262,6 +263,7 @@ export function readAppearanceOptions(raw: unknown, defaults: AppearanceOptions 
   }
   // The physical activity recipe gains its matching device when loading a pre-page-settings theme.
   if (!Object.hasOwn(data,'pageCheckIn') && data.surfaces === 'adaptive') result.pageCheckIn = 'device';
+  if (!Object.hasOwn(data,'pageCheckInDisplay') && data.surfaces === 'adaptive') result.pageCheckInDisplay = 'eink';
   // Original panels keep their independent historic shadow settings. A
   // physical recipe has just one shadow strength; canonicalize the obsolete
   // panel amount so presets can still be reproduced exactly from visible controls.

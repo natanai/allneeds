@@ -11,9 +11,7 @@
   container-type: inline-size;
   isolation: isolate;
   border-radius: var(--shortcut-radius);
-  background-color: var(--shortcut-pigment);
-  background-image: var(--material-molded-gloss);
-  box-shadow: var(--material-housing-shadow);
+  --device-housing-pigment:var(--shortcut-pigment);
   transition: transform var(--shortcut-motion) cubic-bezier(.2, .7, .3, 1);
 }
 /* Silhouette alone changes. Every other material/property remains independent. */

@@ -9,8 +9,8 @@ test('contextual material editor and Advanced Pages edit the same saved recipe w
   const nav=page.getByLabel('Primary navigation magnets');
   await nav.getByRole('button',{name:'Customizer',exact:true}).click();
   const panel=page.getByRole('dialog',{name:'Customizer'});
-  const local=panel.getByRole('region',{name:'This page'});
-  await expect(local.getByRole('heading',{name:'This page · Check-in'})).toBeVisible();
+  const local=panel.getByRole('region',{name:'Check-in settings'});
+  await expect(local.getByRole('status').filter({hasText:'Check-in'})).toBeVisible();
   const material=local.getByLabel('Check-in material');
   await expect(material).toHaveValue('device');
   await local.getByLabel('Check-in housing color source').selectOption('custom');
@@ -60,7 +60,7 @@ for(const width of [320,390]) test('active Check-in retains input and stage acro
   const frame=page.locator('article[data-page-immersive="true"]');
   const swap=async(material:string)=>{
     await page.getByRole('button',{name:'Customize this page'}).click();
-    await panel.getByRole('region',{name:'This page'}).getByLabel('Check-in material',{exact:true}).selectOption(material);
+    await panel.getByRole('region',{name:'Check-in settings'}).getByLabel('Check-in material',{exact:true}).selectOption(material);
     await panel.getByRole('button',{name:'Close customizer'}).click();
     await expect(frame).toHaveAttribute('data-page-material',material);
     const header=frame.locator('header[data-page-part="controls"]');
@@ -83,3 +83,27 @@ for(const width of [320,390]) test('active Check-in retains input and stage acro
   await page.getByRole('button',{name:'Back',exact:true}).click();
   await expect(observation).toHaveValue('A sample observation for material verification.');
 });
+
+ test('page instruments cycle independently and site-wide settings stay below',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/alexithymia-support');
+  await page.getByLabel('Primary navigation magnets').getByRole('button',{name:'Customizer',exact:true}).click();
+  const panel=page.getByRole('dialog',{name:'Customizer'});
+  const local=panel.getByRole('region',{name:'Check-in settings',exact:true});
+  await expect(local).toHaveAttribute('data-customizer-layout','measure');
+  await expect(panel.getByRole('region',{name:'Site-wide settings'})).toBeVisible();
+  await local.getByLabel('Check-in display',{exact:true}).selectOption('lcd');
+  await expect(page.locator('main article[data-page-material="device"]')).toHaveAttribute('data-device-display-kind','lcd');
+  await expect(local).toHaveAttribute('data-device-display-kind','lcd');
+  await local.getByRole('button',{name:'Previous page settings'}).click();
+  const observations=panel.getByRole('region',{name:'Observations settings',exact:true});
+  await expect(observations).toHaveAttribute('data-customizer-layout','writing');
+  await observations.getByLabel('Observations material').selectOption('board');
+  await observations.getByRole('button',{name:'Next page settings'}).click();
+  await expect(local.getByLabel('Check-in display')).toHaveValue('lcd');
+  await panel.getByRole('button',{name:'Close customizer'}).click();
+  await page.reload();
+  await expect(page.locator('main article[data-page-material="device"]')).toHaveAttribute('data-device-display-kind','lcd');
+  await page.goto('/observations');
+  await expect(page.locator('main [data-ui-owner="PageFrame"]').first()).toHaveAttribute('data-page-material','board');
+ });

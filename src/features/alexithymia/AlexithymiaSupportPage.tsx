@@ -600,8 +600,9 @@ export function AlexithymiaSupportPage() {
   if (entryVisible) {
     const hasDraft = draft.stage > 0;
     return (
-      <PageFrame as="article" className={styles.entry} aria-labelledby="alexithymia-title">
+      <PageFrame as="article" data-device-structured="true" className={styles.entry} aria-labelledby="alexithymia-title">
         <div className={styles.entryMain}>
+          <div className={styles.entryDisplay} data-page-part="display">
           <header>
             <FieldCaption>{ALEXITHYMIA_SUPPORT_LABEL}</FieldCaption>
             <PageHeading purpose="intro" id="alexithymia-title">Find words for right now</PageHeading>
@@ -611,7 +612,8 @@ export function AlexithymiaSupportPage() {
           {hasDraft ? (
             <PrintedNote className={styles.savedCheckInNote}>A previous check-in is saved on this device{draft.updatedAt ? ` · ${new Date(draft.updatedAt).toLocaleString()}` : ''}. Continue at {stageSteps[Math.max(0, draft.stage - 1)]?.label ?? 'your last step'}, or begin fresh.</PrintedNote>
           ) : null}
-          <div className={styles.entryActions}>
+          </div>
+          <PageFrameBar className={styles.entryActions}>
             <Action type="button" intent="primary" className={styles.primaryButton} onClick={() => {
               if (hasDraft) resetCheckIn(true);
               else goToStage(1);
@@ -624,7 +626,7 @@ export function AlexithymiaSupportPage() {
               </Action>
             ) : null}
             <Action type="button" material="key" size="icon" className={styles.iconButton} aria-label="About this feeling check-in" onClick={() => setSheet('info')}><LineIcon name="info" /></Action>
-          </div>
+          </PageFrameBar>
         </div>
         <SupportSheet open={sheet === 'info'} title="About this check-in" titleId="alex-info-sheet-title" onClose={() => setSheet(null)}>
           <PrintedNote>Alexithymia means having difficulty identifying or describing feelings. You do not need that label or a diagnosis to use this page.</PrintedNote>
@@ -648,7 +650,7 @@ export function AlexithymiaSupportPage() {
   ) : null;
 
   return (
-    <PageFrame as="article" immersive fallbackMaterial="paper" data-workflow-stage={draft.stage} ref={pageRef} className={mobileWords ? `${styles.page} ${styles.wordsPage}` : styles.page} aria-label={`${ALEXITHYMIA_SUPPORT_LABEL}: ${stageTitle}`}>
+    <PageFrame as="article" immersive data-device-structured="true" fallbackMaterial="paper" data-workflow-stage={draft.stage} ref={pageRef} className={mobileWords ? `${styles.page} ${styles.wordsPage}` : styles.page} aria-label={`${ALEXITHYMIA_SUPPORT_LABEL}: ${stageTitle}`}>
       <PageFrameBar as="header" className={styles.appBar}>
         <Action type="button" material="key" size="icon" className={styles.iconButton} aria-label="Back" onClick={() => {
           if (draft.stage <= 1) void navigate('/alexithymia-support', { state: null });
@@ -675,7 +677,7 @@ export function AlexithymiaSupportPage() {
       <MatchingSheet open={sheet === 'matching'} onClose={() => setSheet(null)} />
 
       {draft.stage === 1 ? (
-        <section className={`${styles.stage} ${styles.stageOne}`} aria-labelledby="alex-stage-one">
+        <section className={`${styles.stage} ${styles.stageOne}`} data-page-part="display" aria-labelledby="alex-stage-one">
           <header className={styles.stageHeader}>
             <FieldCaption className={styles.stageCaption}>1 of 5 · What happened?</FieldCaption>
             <PageHeading purpose="step" tabIndex={-1} id="alex-stage-one">What are you trying to put into words?</PageHeading>
@@ -723,7 +725,7 @@ export function AlexithymiaSupportPage() {
       ) : null}
 
       {draft.stage === 2 ? (
-        <section className={`${styles.stage} ${styles.stageClues}`} aria-labelledby="alex-stage-two">
+        <section className={`${styles.stage} ${styles.stageClues}`} data-page-part="display" aria-labelledby="alex-stage-two">
           <header className={styles.stageHeader}>
             <FieldCaption className={styles.stageCaption}>2 of 5 · Clues</FieldCaption>
             <PageHeading purpose="step" tabIndex={-1} id="alex-stage-two">What can you notice right now?</PageHeading>
@@ -787,7 +789,7 @@ export function AlexithymiaSupportPage() {
       ) : null}
 
       {draft.stage === 3 ? (
-        <section ref={wordsRef} className={`${styles.stage} ${styles.stageWords}`} aria-labelledby="alex-stage-three">
+        <section ref={wordsRef} className={`${styles.stage} ${styles.stageWords}`} data-page-part="display" aria-labelledby="alex-stage-three">
           {storageNotice}
           <header className={styles.stageHeader}>
             <FieldCaption className={styles.stageCaption}>3 of 5 · Words</FieldCaption>
@@ -885,7 +887,7 @@ export function AlexithymiaSupportPage() {
       {mobileWords ? wordActions : null}
 
       {draft.stage === 4 ? (
-        <section className={`${styles.stage} ${styles.stageNeeds}`} aria-labelledby="alex-stage-four">
+        <section className={`${styles.stage} ${styles.stageNeeds}`} data-page-part="display" aria-labelledby="alex-stage-four">
           <header className={styles.stageHeader}>
             <FieldCaption className={styles.stageCaption}>4 of 5 · Needs</FieldCaption>
             <PageHeading purpose="step" tabIndex={-1} id="alex-stage-four">What matters to you here?</PageHeading>
@@ -931,7 +933,7 @@ export function AlexithymiaSupportPage() {
       ) : null}
 
       {draft.stage === 5 ? (
-        <section className={`${styles.stage} ${styles.stageReview}`} aria-labelledby="alex-stage-five">
+        <section className={`${styles.stage} ${styles.stageReview}`} data-page-part="display" aria-labelledby="alex-stage-five">
           <header className={styles.stageHeader}>
             <FieldCaption className={styles.stageCaption}>5 of 5 · Your words</FieldCaption>
             <PageHeading purpose="step" tabIndex={-1} id="alex-stage-five">Your check-in</PageHeading>

@@ -27,7 +27,9 @@
   gap: var(--space-4);
 }
 
-.entryMain > header {
+.entryDisplay { display:grid; min-width:0; gap:var(--space-4); }
+:global([data-page-material='device']) .entryDisplay {padding:clamp(.7rem,3vw,1.5rem);}
+.entryDisplay > header {
   max-width: 39rem;
   display: grid;
   gap: var(--space-2);
@@ -35,7 +37,7 @@
 
 
 
-.entryMain > header > p:last-child {
+.entryDisplay > header > p:last-child {
   max-width: 33rem;
 }
 
@@ -493,7 +495,7 @@
   }
 
   .entryMain { gap: var(--space-3); }
-  .entryMain > header { gap: var(--space-1); }
+  .entryDisplay > header { gap: var(--space-1); }
 
   
 
@@ -642,3 +644,5 @@
 }
 
 @media(max-width:370px) { .appBar:has([data-page-customizer]) .appBarCenter { min-width:0; } }
+
+:global([data-page-material='device']) .entryActions {padding:.35rem;}
