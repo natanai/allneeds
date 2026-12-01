@@ -914,6 +914,36 @@
       "route": "/observations",
       "description": "Reference navigation opens the actual source and moves keyboard focus",
       "implementation": "scenario"
+    },
+    {
+      "id": "strategy.evidence-details",
+      "route": "/needs/understanding",
+      "description": "Expanded Need evidence narrative on shared printed paper",
+      "implementation": "scenario"
+    },
+    {
+      "id": "strategy.evidence-citations",
+      "route": "/needs/understanding",
+      "description": "Expanded Need evidence citation list with shared reference links",
+      "implementation": "scenario"
+    },
+    {
+      "id": "strategy.function-lenses",
+      "route": "/needs/understanding",
+      "description": "Visible Need function lens using shared paper and headings",
+      "implementation": "scenario"
+    },
+    {
+      "id": "strategy.lens-details",
+      "route": "/needs/understanding",
+      "description": "Expanded function lens narrative",
+      "implementation": "scenario"
+    },
+    {
+      "id": "strategy.lens-citations",
+      "route": "/needs/understanding",
+      "description": "Expanded function lens citation list",
+      "implementation": "scenario"
     }
   ]
 }

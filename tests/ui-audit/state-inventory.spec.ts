@@ -348,7 +348,7 @@ for(const preset of selected)for(const viewport of manifest.viewports)for(const 
        expect(changed.equals(before)).toBe(false);
        await info.attach('active-highlight-counterfactual',{body:changed,contentType:'image/png'});
      }finally{
-       await editor.evaluate(({original,selector})=>{
+       await editor.evaluate((_element,{original,selector})=>{
          const walk=(rules:CSSRuleList):boolean=>{
            for(const rule of Array.from(rules)){
              if(rule instanceof CSSStyleRule&&rule.selectorText===selector){rule.style.cssText=original;return true;}
@@ -703,6 +703,24 @@ for(const preset of selected)for(const viewport of manifest.viewports)for(const 
      await expect(page.getByRole('button',{name:'View one at a time',exact:true})).toHaveAttribute('aria-pressed','true');
      await capture('strategy.list',deck.locator('article').first());
      await capture('strategy.add-form',page.getByRole('heading',{name:'Add a strategy',exact:true}));
+     await visit(page,'/needs/understanding');
+     const evidence=page.getByRole('region',{name:'Evidence',exact:true});
+     await expect(evidence).toHaveAttribute('data-ui-owner','Surface');
+     await evidence.locator('summary').filter({hasText:'Details'}).click();
+     await capture('strategy.evidence-details',evidence.locator('[data-ui-role="printedSection"]').first());
+     await evidence.getByText('Citations',{exact:true}).click();
+     const citations=evidence.locator('ol');
+     await expect(citations.locator('[data-ui-owner="ReferenceLink"]').first()).toBeVisible();
+     await capture('strategy.evidence-citations',citations);
+     const lenses=page.getByRole('region',{name:'This need can involve',exact:true});
+     const lens=lenses.locator('article[data-ui-owner="Surface"]').first();
+     await expect(lens).toHaveAttribute('data-ui-role','paper');
+     await expect(lens.locator('[data-ui-owner="SectionHeading"]').first()).toBeVisible();
+     await capture('strategy.function-lenses',lens);
+     await lens.locator('summary').filter({hasText:'Details'}).click();
+     await capture('strategy.lens-details',lens.locator('[data-ui-role="printedSection"]').first());
+     await lens.getByText('Citations',{exact:true}).click();
+     await capture('strategy.lens-citations',lens.locator('ol'));
    }
    if(group.id==='missing'){
    await visit(page,'/__ui-audit-not-found__');
