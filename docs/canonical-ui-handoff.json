@@ -24,7 +24,7 @@
   },
   "approvedDirection": {
     "approvalDate": "2026-11-30",
-    "approvalScope": "User approved migration-first batching, consolidated verification, isolated material feedback preview, then permanent enforcement. Not approval to replace production or merge main.",
+    "approvalScope": "2026-11-30: user explicitly conditionally authorizes backup of current main, merge to main and production deployment when core architecture and release safety checks pass; real-device acceptance testing on live allneeds.app. No local preview requested.",
     "goals": [
       {
         "id": "G01",
@@ -3607,7 +3607,22 @@
   ],
   "mergeGate": {
     "status": "blocked",
-    "requiredProofs": [
+    "requiredArchitecture": [
+      "Every recurring functional role uses an actual shared owner and editable recipe across all consuming pages and overlays; no known duplicate appearance implementations or preset-only rescue paint.",
+      "Review every remaining source candidate, correct actual architectural violations, distinguish genuine specialist geometry/content/print from duplicate chrome; preserve exact unresolved audit evidence without blanket exemptions.",
+      "Verify representative cross-route propagation including Default and dramatically different recipes, persistent navigation, Check-in, Observations, wheel, Journal/History, menu and Customizer."
+    ],
+    "requiredChecks": [
+      "source inventory and recorded disposition of remaining actual architecture gaps",
+      "unit tests",
+      "production build",
+      "normal full browser regression",
+      "offline reconnect",
+      "representative cross-route Customizer propagation and rendered review",
+      "no known blocking functional, data-preservation or core architecture regression",
+      "verified backup of current main SHA before merge"
+    ],
+    "deferredEnforcementProofs": [
       "P01",
       "P02",
       "P03",
@@ -3615,31 +3630,19 @@
       "P05",
       "P06"
     ],
-    "requiredChecks": [
-      "strict source audit",
-      "runtime provenance contract",
-      "Customizer propagation and consistency tests",
-      "complete required state manifest",
-      "unit tests",
-      "production build",
-      "full browser regression",
-      "offline reconnect",
-      "current full route matrix",
-      "rendered visual review"
-    ],
     "explicitUserMergeApprovalRequired": true,
-    "explicitUserMergeApprovalReceived": false,
-    "policy": "Production merge/publish remains blocked until exact-revision required production checks, complete permanent proof gates and explicit user approval. Isolated feedback builds are a separate earlier milestone, may have documented incomplete proofs, and must not deploy to the live site.",
-    "previewGate": "releasePlan.previewGate"
+    "explicitUserMergeApprovalReceived": true,
+    "approvalCondition": "User authorizes merge and live deployment only when core underlying architecture is finished and safety checks pass. Exhaustive proof coverage may remain incomplete and must be disclosed.",
+    "policy": "Publish to live site for acceptance only after architecture and safety gates, verified backup, and current main integration. Do not conflate deferred exhaustive verification with permission to leave known core architecture defects."
   },
   "resume": {
     "firstTask": "T04",
     "steps": [
-      "Read AGENTS.md, design/product contracts, this log and audit guide; verify head and CI.",
-      "Follow releasePlan order: actual cross-role migration first. Use coherent batches and existing lightweight source/unit/build checks; hold full matrices for review candidates.",
-      "Prepare a real runnable interim preview as soon as the build is green. Record limitations and collect user feedback; never overwrite live Pages.",
-      "Only expand audit infrastructure if needed to resolve real blockers; preserve all P01–P06 proof requirements for final enforcement.",
-      "Update evidence and session history at handoff. No merge to main or live publish without explicit approval and production gates."
+      "Read contracts, handoff and audit guide; verify head and CI.",
+      "Finish actual shared-role architecture in coherent batches, using lightweight checks; do not expand audits unless a real blocker requires it.",
+      "Run consolidated candidate checks; fix real regressions, review remaining source candidates and record residual evidence limits.",
+      "Once core architecture and safety gate pass, verify and back up current main, merge PR and verify live deployment. User tests on iPhone and Windows; no local preview.",
+      "Finish exhaustive proof and permanent enforcement after acceptance feedback; preserve evidence and update log."
     ]
   },
   "sessions": [
@@ -4196,6 +4199,13 @@
       "baseCommit": "ce4be70156dbdba0fcb003d9f923b602edc9e690",
       "summary": "Customizer/menu/Journal actual shared material and typography adoption; no new settings, no preset-name skins. Retained native controls, material edit persistence, signed-out/account actions, page turn and rating semantics. Source, unit/build and user visual review pending.",
       "nextTask": "Deliver preview artifact and check source/build. Continue remaining shared role candidates, then consolidated candidate verification."
+    },
+    {
+      "date": "2026-11-30",
+      "kind": "user_approved_live_acceptance_plan",
+      "baseCommit": "5717fcf0312c4af3ac2e181e3edff7ae8fe5020c",
+      "summary": "User rejected local preview; explicitly wants completed core architecture, verified backup of current main, merge and live Pages deployment for iPhone/Windows acceptance. Removed local preview requirement and deferred exhaustive audit infrastructure until after acceptance. Core architecture and regression/data safety remain release gates.",
+      "nextTask": "Continue remaining migration, consolidated candidate checks, backup main and merge/publish when ready."
     }
   ],
   "stateManifest": "docs/canonical-ui-state-matrix.json",
@@ -4226,33 +4236,24 @@
       },
       {
         "id": "R3",
-        "name": "Isolated material feedback",
-        "status": "in_progress",
+        "name": "Back up main and publish live for acceptance",
+        "status": "not_started",
         "tasks": [
-          "Provide a runnable, versioned isolated build as soon as normal unit/build gates pass; label interim build explicitly as unfinished. Keep production and main unchanged.",
-          "Prefer isolated hosted HTTPS preview if available; otherwise provide compiled static artifact with local server. Use disposable synthetic records; do not sign in, share, or import real private data in preview.",
-          "Collect user phone and desktop observations before further cosmetic decisions; continue migration and rerun candidate checks as needed."
+          "Verify actual current main SHA; create and confirm a uniquely named backup branch from that exact SHA before merge.",
+          "Verify candidate is integrated with current main without discarding parallel changes; merge via PR, then verify production Pages build/deploy and live revision.",
+          "User tests the actual site on iPhone Safari and Windows desktop; retain all saved data and settings, document rollback branch and remaining evidence gaps."
         ]
       },
       {
         "id": "R4",
-        "name": "Permanent enforcement and production release",
+        "name": "Feedback fixes and permanent enforcement",
         "status": "not_started",
         "tasks": [
-          "Finish P01–P06, integrate strict source and runtime gates into normal CI, complete remaining setting/state/preset evidence and address feedback.",
-          "Keep explicit production merge approval and exact-revision checks; no false claims of exhaustive coverage."
+          "Resolve user-reported defects, finish remaining P01–P06 exhaustive evidence and permanent enforcement without pretending prior pilot coverage is complete.",
+          "Keep normal regression and production safety checks on subsequent fixes."
         ]
       }
     ],
-    "previewGate": {
-      "status": "in_progress",
-      "requirements": [
-        "A named commit with green pnpm check (including build/unit).",
-        "Versioned downloadable build, isolated origin, explicit incomplete status, known gaps and test instructions.",
-        "For a review-ready candidate, normal browser and offline regression green plus representative cross-route role/Customizer checks. Interim feedback artifacts may precede full candidate regression; disclose this clearly.",
-        "No deploy to the live Pages workflow, no production user data or account operations."
-      ],
-      "delivery": "GitHub Actions build artifact with local Node HTTP server; isolated HTTPS host not configured in available connector."
-    }
+    "delivery": "Live allneeds.app after core architecture and candidate safety gate; no local server or downloadable preview required."
   }
 }

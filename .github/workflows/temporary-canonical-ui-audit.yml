@@ -23,21 +23,6 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm audit:ui
       - run: pnpm check
-      - name: Prepare isolated feedback package
-        if: contains(github.event.head_commit.message, '[preview]') || contains(github.event.head_commit.message, '[review-candidate]') || github.event_name == 'workflow_dispatch'
-        run: |
-          mkdir -p feedback-preview
-          cp -r dist feedback-preview/site
-          cp scripts/feedback-preview.mjs feedback-preview/preview.mjs
-          cp scripts/feedback-preview.txt feedback-preview/README.txt
-          printf '%s\n' "$GITHUB_SHA" > feedback-preview/REVISION.txt
-      - uses: actions/upload-artifact@v4
-        if: contains(github.event.head_commit.message, '[preview]') || contains(github.event.head_commit.message, '[review-candidate]') || github.event_name == 'workflow_dispatch'
-        with:
-          name: allneeds-feedback-preview-${{ github.sha }}
-          path: feedback-preview/
-          if-no-files-found: error
-          retention-days: 14
       - uses: actions/upload-artifact@v4
         if: always()
         with:
