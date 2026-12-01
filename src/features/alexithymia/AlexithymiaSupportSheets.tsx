@@ -82,7 +82,7 @@ export function BodyClueSheet({
   const displayedRegions = areaFilter === 'all' ? regions : regions.filter((region) => region.id === areaFilter);
   return (
     <SupportSheet open={open} title="Body clues" titleId="alex-body-sheet-title" onClose={close} wide>
-      <p className={styles.sheetIntro}>Move the slider for any sensation you notice. Leave the others at zero. All areas are optional.</p>
+      <PrintedNote size="caption" className={styles.sheetIntro}>Move the slider for any sensation you notice. Leave the others at zero. All areas are optional.</PrintedNote>
       <label className={styles.areaChooser}>
         <FieldCaption>Show body sensations in</FieldCaption>
         <SelectField material="recess" aria-label="Body area" value={areaFilter} onChange={(event) => {
@@ -100,7 +100,7 @@ export function BodyClueSheet({
       <div className={styles.bodySheetLayout}>
         <Surface className={styles.bodyAreaContent} material="instrument">
           {displayedRegions.map((area) => <section key={area.id} className={styles.bodyRegionSheet} aria-labelledby={`alex-region-${area.id}`}>
-            <Surface as="header" material="printedSection"><SectionHeading as="h3" id={`alex-region-${area.id}`}>{area.label}</SectionHeading><p>{area.prompt}</p></Surface>
+            <Surface as="header" material="printedSection"><SectionHeading as="h3" id={`alex-region-${area.id}`}>{area.label}</SectionHeading><PrintedNote>{area.prompt}</PrintedNote></Surface>
             <div className={styles.bodyOptions}>{area.options.map((option) => {
               return <CueRating key={option.id} title={option.title} note={option.note} value={(selected[option.id] ?? 0) / 10} onChange={(rating) => { const next = { ...selected }; if (rating <= 0) delete next[option.id]; else next[option.id] = Math.round(rating * 10); onSelectedChange(next); }} />;
             })}</div>
@@ -112,8 +112,8 @@ export function BodyClueSheet({
           : <Action type="button" className={styles.textButton} onClick={() => { setAreaFilter('all'); onNothingClear(); }}>Nothing clear in my body</Action>}
         <Action type="button" intent="primary" className={styles.primaryButton} onClick={close}>Done</Action>
       </div>
-      <Disclosure className={styles.separateTool}><DisclosureTrigger variant="row">Separate Body Cues tool</DisclosureTrigger>
-        <p>The full tool also compares possible emotion words. Your selections remain part of this check-in.</p>
+      <Disclosure edge="start" className={styles.separateTool}><DisclosureTrigger variant="row">Separate Body Cues tool</DisclosureTrigger>
+        <PrintedNote>The full tool also compares possible emotion words. Your selections remain part of this check-in.</PrintedNote>
         <Action type="button" className={styles.helpButton} onClick={onOpenFull}>Open Body Cues</Action>
       </Disclosure>
     </SupportSheet>
@@ -165,7 +165,7 @@ export function FeelingShapeSheet({
   return (
     <SupportSheet open={open} title="Overall feeling" titleId="alex-shape-sheet-title" onClose={onClose} wide
       footer={<div className={styles.pickerActions}><Action type="button" intent="primary" className={styles.primaryButton} onClick={onClose}>Done</Action></div>}>
-      <p className={styles.sheetIntro}>Place a point for pleasantness and energy, or choose another mood option. Skip anything unclear.</p>
+      <PrintedNote size="caption" className={styles.sheetIntro}>Place a point for pleasantness and energy, or choose another mood option. Skip anything unclear.</PrintedNote>
       <div className={styles.shapeGroups}>
         <Surface as="section" material="printedSection" className={styles.shapeGroup} aria-labelledby="alex-shape-core-title">
           <header>
@@ -269,20 +269,20 @@ export function CandidateSheet({
             <WordLabel>{term.roleLabel}</WordLabel>
             {match !== null ? <Readout>{match}% {matchLabel}</Readout> : null}
           </div>
-          {observationSource ? <p className={styles.scoreDisclosure}>{observationSource}</p> : null}
+          {observationSource ? <PrintedNote size="caption">{observationSource}</PrintedNote> : null}
 
           {term.role === 'faux-feeling' ? <Notice tone="warning" role="note" className={styles.fauxNotice}>{term.definition}</Notice> : (
-            <p className={styles.termDefinition}>{term.definition}</p>
+            <PrintedNote>{term.definition}</PrintedNote>
           )}
-          {term.role === 'working' ? <p className={styles.scoreDisclosure}>{term.candidate ? 'This is an emotion word you can use here, but it is not one of the site’s linked Feeling pages.' : 'This is a word you entered for this check-in.'}</p> : null}
+          {term.role === 'working' ? <PrintedNote size="caption">{term.candidate ? 'This is an emotion word you can use here, but it is not one of the site’s linked Feeling pages.' : 'This is a word you entered for this check-in.'}</PrintedNote> : null}
 
           {!previewOnly && term.role === 'feeling' ? (
-            <section className={styles.feelingIntensity} aria-label={`Rate ${term.label}`}>
+            <Surface as="section" material="printedSection" className={styles.feelingIntensity} aria-label={`Rate ${term.label}`}>
               <div className={styles.feelingIntensityHeading}>
-                <strong>How intense is this feeling?</strong>
+                <FieldCaption>How intense is this feeling?</FieldCaption>
               </div>
               <div className={styles.feelingIntensityValue}>
-                <span>Intensity</span>
+                <FieldCaption>Intensity</FieldCaption>
                 <Readout aria-label={`${term.label} intensity reading`} active={intensity !== undefined}>{intensity === undefined ? 'Not rated' : formatIntensityRating(intensity)}</Readout>
               </div>
               <IntensitySlider
@@ -291,7 +291,7 @@ export function CandidateSheet({
                 valueText={intensity === undefined ? (decision === 'maybe' ? 'Maybe; intensity not rated' : 'Not selected') : `${intensity} out of 10, Fits`}
                 onChange={(value) => { if (value === 0) onClear(); else onDecision('fits', value); }}
               />
-            </section>
+            </Surface>
           ) : null}
           {!previewOnly ? <div className={styles.decisionButtons} role="group" aria-label={`Does ${term.label} fit?`}>
             {term.role !== 'feeling' ? <Action selectionTone="positive" aria-pressed={decision === 'fits'} onClick={() => decideAndClose('fits')}><SelectionMark selected={decision === 'fits'} />Fits</Action> : null}
@@ -309,16 +309,16 @@ export function CandidateSheet({
                   {score.complete && score.usedChannels.length > 1 ? <><dt>Combined result</dt><dd>{percentLine(score.clueMatch)}. The app gives body clues and overall-feeling ratings equal weight.</dd></> : null}
                   {score.missingChannels.length ? <><dt>Some clues unavailable</dt><dd>The app cannot compare every clue you chose for this word.</dd></> : null}
                 </dl>
-              ) : <p>Choose body clues or at least two overall-feeling ratings to compare this word.</p>}
+              ) : <PrintedNote>Choose body clues or at least two overall-feeling ratings to compare this word.</PrintedNote>}
             </Disclosure>
           ) : null}
 
           {!previewOnly && (term.role === 'faux-feeling' ? (
-            <p className={styles.scoreDisclosure}>Faux Feelings are not compared with clues. You can keep this word if it helps describe your experience.</p>
+            <PrintedNote size="caption">Faux Feelings are not compared with clues. You can keep this word if it helps describe your experience.</PrintedNote>
           ) : hasReviewedScore ? (
-            <p className={styles.scoreDisclosure}>This percentage shows how closely the word matches the clues you chose. It cannot tell you what you feel; you decide what fits.</p>
+            <PrintedNote size="caption">This percentage shows how closely the word matches the clues you chose. It cannot tell you what you feel; you decide what fits.</PrintedNote>
           ) : (
-            <p className={styles.scoreDisclosure}>{term.candidate ? 'No comparison is available from these clues.' : 'This word is not compared with clues.'} You can still decide whether it fits.</p>
+            <PrintedNote size="caption">{term.candidate ? 'No comparison is available from these clues.' : 'This word is not compared with clues.'} You can still decide whether it fits.</PrintedNote>
           ))}
 
           {term.route || term.definitionSource?.startsWith('https://') ? (
@@ -326,7 +326,7 @@ export function CandidateSheet({
               {term.route ? <><TextRouteLink to={term.route} onClick={(event) => {
                 if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
                 event.preventDefault(); onOpenReference(term.route!);
-              }}>Open full {term.roleLabel} page</TextRouteLink><small>Return using the Check-in magnet.</small></> : null}
+              }}>Open full {term.roleLabel} page</TextRouteLink><PrintedNote as="small" size="caption">Return using the Check-in magnet.</PrintedNote></> : null}
               {term.definitionSource?.startsWith('https://') ? (
                 <ReferenceLink href={term.definitionSource} target="_blank" rel="noopener noreferrer">Where this definition comes from</ReferenceLink>
               ) : null}
@@ -394,7 +394,7 @@ export function NeedCatalogSheet({
         />}>
       <div ref={resultsRef}>
         <DisclosureRow title="About Needs" className={styles.needHelp}>
-          <p>A Need is something that matters, such as safety, connection, rest, or understanding. A Feeling can be a clue, but it cannot prove which Need fits.</p>
+          <PrintedNote>A Need is something that matters, such as safety, connection, rest, or understanding. A Feeling can be a clue, but it cannot prove which Need fits.</PrintedNote>
         </DisclosureRow>
         {items.length ? (
           <MagnetBoard

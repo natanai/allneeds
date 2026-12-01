@@ -3,7 +3,6 @@
   width: min(100%, 74rem);
   min-width: 0;
   margin-inline: auto;
-  color: var(--text);
 }
 
 .entry p,
@@ -38,9 +37,6 @@
 
 .entryMain > header > p:last-child {
   max-width: 33rem;
-  color: var(--secondary);
-  font-size: clamp(var(--text-sm), 2vw, 1.08rem);
-  line-height: 1.48;
 }
 
 .entryActions {
@@ -53,37 +49,15 @@
 .savedCheckInNote {
   max-width: 38rem;
   margin: 0;
-  color: var(--secondary);
-  font-size: var(--text-sm);
-  line-height: 1.4;
 }
 
-.entryAside {
-  padding: .9rem 1rem;
-  display: grid;
-  grid-template-columns: 2.2rem minmax(0, 1fr);
-  align-items: start;
-  gap: var(--space-3);
-  border-left: 3px solid var(--primary);
-  border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
-  background: color-mix(in srgb, var(--surface-raised) 82%, var(--selection) 18%);
-}
 
-.entryAside strong { font: 800 var(--text-sm) / 1.15 var(--font-display); }
-.entryAside p { margin: .3rem 0 .6rem; color: var(--secondary); font-size: var(--text-xs); line-height: 1.4; }
 
-.entryAsideIcon {
-  width: 2.2rem;
-  height: 2.2rem;
-  padding: .46rem;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--surface-raised);
-  color: var(--primary);
-}
 
-.entryAsideIcon svg,
+
+
+
+
 .iconButton svg,
 .composerActions svg {
   width: 100%;
@@ -129,7 +103,7 @@
   text-align: center;
 }
 
-.appBarTitle small { color: var(--secondary); font-size: var(--text-xs); white-space: nowrap; }
+.appBarTitle small { white-space: nowrap; }
 
 .stage {
   min-width: 0;
@@ -156,9 +130,6 @@
 
 .stageHeader > p:last-child {
   max-width: 39rem;
-  color: var(--secondary);
-  font-size: var(--text-sm);
-  line-height: 1.42;
 }
 
 .sectionLabel { margin: 0; }
@@ -189,7 +160,7 @@
 
 
 .chosenNeedList { margin: 0; padding: 0; display: grid; list-style: none; }
-.chosenNeedList li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); border-bottom: 1px solid color-mix(in srgb, var(--outline) 15%, transparent); }
+.chosenNeedList li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
 .chosenNeedList .iconButton { flex: 0 0 auto; }
 
 .guideRail {
@@ -218,9 +189,6 @@
 .clueTray > p,
 .partialWords header p {
   margin: .28rem 0 0;
-  color: var(--secondary);
-  font-size: var(--text-xs);
-  line-height: 1.35;
 }
 
 .detectedTerms > div,
@@ -251,20 +219,15 @@
 }
 
 
-.detectedTerms small,
-.wordTray small {
-  color: var(--secondary);
-  font-size: var(--text-xs);
-  text-transform: var(--heading-case);
-}
 
-.helperLink { margin: 0; font-size: var(--text-xs); }
+
+.helperLink { margin: 0; }
 
 .observationHelp { display: grid; gap: var(--space-3); }
-.observationHelp p { margin: 0; font-size: var(--text-sm); line-height: 1.4; }
-.observationReference { padding-top: var(--space-2); display: grid; gap: var(--space-1); border-top: 1px solid color-mix(in srgb, var(--outline) 13%, transparent); }
+
+.observationReference { padding-top: var(--space-2); display: grid; gap: var(--space-1); }
 .observationReference a { min-height: var(--control-min); max-width: 100%; display: inline-flex; align-items: center; justify-self: start; }
-.observationReference small { color: var(--secondary); font-size: var(--text-xs); }
+
 
 .stickyActions {
   position: fixed;
@@ -335,7 +298,7 @@
 .dismissedWords li > span { min-width: 0; display: grid; overflow-wrap: anywhere; }
 
 .needHelp { margin-bottom: .5rem; }
-.needHelp p { margin: 0; color: var(--secondary); font-size: var(--text-xs); line-height: 1.4; }
+
 .pickerActions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-2); }
 .needPickerActions { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto var(--control-min); align-items: center; column-gap: var(--space-2); }
 .needPickerActions .selectedCount { margin: 0; }
@@ -378,9 +341,6 @@
 .selectionSection header p,
 .composer header p {
   margin-top: .2rem;
-  color: var(--secondary);
-  font-size: var(--text-xs);
-  line-height: 1.35;
 }
 
 .smallAction { flex:0 0 auto; }
@@ -395,11 +355,9 @@
   align-items: center;
   gap: var(--space-1);
   overflow-x: auto;
-
-  font-size: var(--text-xs);
 }
 
-.wordsAlreadyUsed > strong { flex: 0 0 auto; }
+.wordsAlreadyUsed > [data-ui-owner="FieldCaption"] { flex: 0 0 auto; }
 
 .wordsAlreadyUsed button { flex:0 0 auto; }
 
@@ -428,7 +386,7 @@
 .composerActions svg { width: 1.2rem; height: 1.2rem; }
 
 
-.sheetIntro { margin: 0 0 .72rem; color: var(--secondary); font-size: var(--text-xs); line-height: 1.38; }
+.sheetIntro { margin: 0 0 .72rem; }
 
 .sheetFooterSplit {
   margin-top: .72rem;
@@ -451,7 +409,7 @@
 
 .bodyRegionSheet > header p { margin: 0; }
 .bodyRegionSheet > header h3 { margin-top: .24rem; }
-.bodyRegionSheet > header p { margin-top: .25rem; color: var(--secondary); font-size: var(--text-xs); line-height: 1.35; }
+.bodyRegionSheet > header p { margin-top: .25rem; }
 
 .bodyOptions,
 .shapeScales { margin-top: .62rem; display: grid; gap: var(--space-2); }
@@ -465,15 +423,13 @@
 .shapeMap { min-width: 0; margin-top: var(--space-3); }
 
 .termHeading { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
-.termDefinition,
-.fauxNotice,
-.scoreDisclosure { line-height: 1.42; }
+
 .fauxNotice { padding:.65rem; }
 .matchDetails { padding:.62rem; }
 .matchDetails dl { margin: .55rem 0 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .35rem .58rem; font-size: var(--text-xs); }
 .matchDetails dt { font-weight: 800; }
 .matchDetails dd { margin: 0; color: var(--secondary); }
-.scoreDisclosure { color: var(--secondary); font-size: var(--text-xs); }
+
 
 .decisionButtons { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(7rem, 100%), 1fr)); gap: var(--space-1); }
 .decisionButtons button { flex-wrap:wrap; }
@@ -482,16 +438,15 @@
 .feelingIntensity {
   margin-top: var(--space-2);
   padding: .75rem 0 .18rem;
-  border-top: 1px solid color-mix(in srgb, var(--outline) 30%, transparent);
   display: grid;
   gap: var(--space-2);
 }
 
 .feelingIntensityHeading { display: grid; gap: .12rem; }
-.feelingIntensityHeading strong { font-size: var(--text-sm); }
 
-.feelingIntensityValue { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); font-size: var(--text-sm); }
-.feelingIntensityValue output { font-weight: 750; font-variant-numeric: tabular-nums; }
+
+.feelingIntensityValue { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); }
+
 
 @media (min-width: 720px) {
   .entry { grid-template-columns: minmax(0, 1.35fr) minmax(15rem, .65fr); }
@@ -541,13 +496,13 @@
   .entryMain { gap: var(--space-3); }
   .entryMain > header { gap: var(--space-1); }
 
-  .entryMain > header > p:last-child { font-size: var(--text-sm); line-height: 1.4; }
+  
 
 
 
 
-  .entryAside { padding: .68rem; grid-template-columns: 1.8rem minmax(0, 1fr); gap: var(--space-2); }
-  .entryAsideIcon { width: 1.8rem; height: 1.8rem; padding: .34rem; }
+  
+  
 
   .page {
     position: fixed;
@@ -578,7 +533,7 @@
 
   .appBarCenter { gap: var(--space-1); }
   .appBarTitle { display: flex; }
-  .appBarTitle small { font-size: var(--text-xs); }
+  
 
   .stage {
     min-height: calc(100dvh - 3.7rem);
@@ -589,7 +544,7 @@
   .stageHeader { gap: var(--space-1); }
   .stageHeader > .stageCaption { display: none; }
 
-  .stageHeader > p:last-child { font-size: var(--text-xs); line-height: 1.35; }
+  
 
   .observationWorkspace,
   .clueWorkspace,
@@ -606,7 +561,7 @@
   .reviewOutcome,
   .clueSummary { gap: var(--space-2); }
 
-  .observationField textarea { min-height: 7.2rem; padding: .72rem; font-size: var(--text-base); }
+  .observationField textarea { min-height: 7.2rem; padding: .72rem; }
 
   .stageOne:has(.observationField textarea:focus) .stageHeader { display: none; }
   .stageOne:has(.observationField textarea:focus) .observationWorkspace { padding-top: 3.45rem; }
@@ -673,7 +628,7 @@
 .bodyViewActions { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin-block: var(--space-2); }
 .bodyAreaContent { min-width: 0; display: grid; gap: var(--space-4); }
 .helpButton { justify-self:start; text-align:start; }
-.separateTool { margin-top: var(--space-3); border-top: 1px solid color-mix(in srgb, var(--outline) 18%, transparent); font-size: var(--text-xs); color: var(--secondary); }
+.separateTool { margin-top: var(--space-3); }
 
 
 :global([data-theme-layout='ruled']) .entry { min-height: 0; grid-template-columns: minmax(0, 1fr); max-width: 42rem; }
