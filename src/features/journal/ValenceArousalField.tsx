@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
-import { Action, CoordinatePlane, CoordinatePoint, Readout, SelectionMark } from '../../ui';
-import type { CSSProperties, KeyboardEvent, PointerEvent } from 'react';
+import { Action, CoordinatePlane, CoordinatePoint, Readout, SelectionMark, PrintedNote, FieldCaption } from '../../ui';
+import type { KeyboardEvent, PointerEvent } from 'react';
 import type { JournalMood } from './journalRepository';
 import styles from './ValenceArousalField.module.css';
 
@@ -12,13 +12,6 @@ type Props = {
 const clamp = (value: number) => Math.min(5, Math.max(-5, Math.round(value)));
 const signed = (value: number) => value < 0 ? `−${Math.abs(value)}` : `${value > 0 ? '+' : ''}${value}`;
 
-function pointColor(valence: number, arousal: number) {
-  const pleasant = (valence + 5) * 10;
-  const activated = (arousal + 5) * 10;
-  const low = `color-mix(in srgb, var(--quiet) ${100 - pleasant}%, var(--selection) ${pleasant}%)`;
-  const high = `color-mix(in srgb, var(--action) ${100 - pleasant}%, var(--positive) ${pleasant}%)`;
-  return `color-mix(in srgb, ${low} ${100 - activated}%, ${high} ${activated}%)`;
-}
 
 export function ValenceArousalField({ mood, onChange }: Props) {
   const planeRef = useRef<HTMLDivElement>(null);
@@ -31,19 +24,6 @@ export function ValenceArousalField({ mood, onChange }: Props) {
   const hasPoint = rated?.arousal !== undefined;
   const visualValence = preview?.valence ?? valence;
   const visualArousal = preview?.arousal ?? arousal;
-  const liveColor = pointColor(visualValence, visualArousal);
-  const left = (visualValence + 5) * 10;
-  const top = (5 - visualArousal) * 10;
-  const pointStyle: CSSProperties = {
-    left: `${left}%`,
-    top: `${top}%`,
-    background: hasPoint || preview ? liveColor : 'var(--surface-raised)',
-  };
-  // The whole map responds to the chosen coordinates, rather than leaving
-  // four static swatches beneath a moving point.
-  const planeStyle: CSSProperties = {
-    background: hasPoint || preview ? liveColor : 'var(--surface-raised)',
-  };
 
   const setPoint = (nextValence: number, nextArousal: number) => {
     const next = { kind: 'rated' as const, value: clamp(nextValence), arousal: clamp(nextArousal) };
@@ -86,7 +66,7 @@ export function ValenceArousalField({ mood, onChange }: Props) {
     <CoordinatePlane
       ref={planeRef}
       labels={{high:"High activation",low:"Low activation",left:"Unpleasant",right:"Pleasant"}}
-      style={planeStyle}
+      coordinates={hasPoint || preview ? {valence:visualValence,arousal:visualArousal} : undefined}
       data-testid="valence-arousal-field"
       aria-label="Valence and arousal emotional map"
       onPointerDown={(event) => {
@@ -109,7 +89,7 @@ export function ValenceArousalField({ mood, onChange }: Props) {
       onPointerCancel={() => { dragging.current = false; setPreview(null); setMoving(false); }}
     >
       <CoordinatePoint placed={hasPoint}
-        style={pointStyle}
+        coordinates={{valence:visualValence,arousal:visualArousal}} previewing={Boolean(preview)}
         aria-label={hasPoint
           ? `Emotional point. Valence ${signed(valence)} from minus 5 to plus 5. Arousal ${signed(arousal)} from minus 5 to plus 5. Use arrow keys to move.`
           : 'Place emotional point. Use arrow keys to start at neutral, or tap the map.'}
@@ -120,14 +100,14 @@ export function ValenceArousalField({ mood, onChange }: Props) {
     </CoordinatePlane>
     <div className={styles.choiceSummary}>
       <div>
-        {hasPoint ? <small className={styles.selectionLabel}>Point selected</small> : null}
+        {hasPoint ? <FieldCaption className={styles.selectionLabel}>Point selected</FieldCaption> : null}
         <Readout className={styles.values} active={moving || hasPoint} aria-live="polite">{valueText}</Readout>
       </div>
       <Action material="text" className={styles.clear} disabled={!mood} onClick={() => onChange(undefined)}>Clear</Action>
     </div>
-    <small className={styles.help}>Drag or tap the point. Left/right changes valence (pleasantness); up/down changes arousal (activation or energy).</small>
+    <PrintedNote size="caption" className={styles.help}>Drag or tap the point. Left/right changes valence (pleasantness); up/down changes arousal (activation or energy).</PrintedNote>
     <fieldset className={styles.alternatives}>
-      <legend>Instead of a point</legend>
+      <legend><FieldCaption>Instead of a point</FieldCaption></legend>
       <div className={styles.states}>
         <Action aria-pressed={mood?.kind === 'mixed'} onClick={() => onChange({ kind: 'mixed' })}><SelectionMark selected={mood?.kind === 'mixed'} />Mixed feelings</Action>
         <Action aria-pressed={mood?.kind === 'unsure'} onClick={() => onChange({ kind: 'unsure' })}><SelectionMark selected={mood?.kind === 'unsure'} />Not sure</Action>

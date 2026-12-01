@@ -172,7 +172,7 @@ export function JournalBook({ entries, initialEntryId, signedIn, onSave, onRemov
               <DisclosureRow title="Date & reflection prompts">
                 <label className={styles.dateField}><FieldCaption>When was this moment?</FieldCaption><Field type="datetime-local" value={draft.experiencedAt ?? ''} onChange={(event) => patch({ experiencedAt: event.target.value })} /></label>
                 <PrintedNote as="small" size="caption">Leave blank to use {editing && entry ? 'the original entry date' : 'the time you save'}. The original save time is kept separately.</PrintedNote>
-                <ul className={styles.prompts}><li>What did you notice in your body, thoughts, or emotions?</li><li>What was happening when you noticed it?</li><li>What would be useful to understand, request, or do next?</li></ul>
+                <ul className={styles.prompts}><li><PrintedNote size="caption">What did you notice in your body, thoughts, or emotions?</PrintedNote></li><li><PrintedNote size="caption">What was happening when you noticed it?</PrintedNote></li><li><PrintedNote size="caption">What would be useful to understand, request, or do next?</PrintedNote></li></ul>
               </DisclosureRow>
               {editing ? <Action type="button" onClick={() => turn(pageId)}>Back to saved page</Action> : null}
               <div className={styles.actions}><Action type="button" onClick={clear}>Clear</Action><Action type="submit" intent="primary">Save</Action></div>

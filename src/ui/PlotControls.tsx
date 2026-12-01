@@ -27,8 +27,16 @@ export function RangeHandle({className,...props}:ComponentPropsWithRef<'button'>
 }
 /** A two-dimensional coordinate input has a shared physical plane and handle.
  * Domain code specifies the coordinates and the meaning of each axis. */
-export function CoordinatePlane({className,children,labels,...props}:ComponentPropsWithRef<'div'> & {labels:{high:string;low:string;left:string;right:string}}) {
-  return <div {...props} className={[styles.plane,className].filter(Boolean).join(' ')} data-ui-owner="CoordinatePlane" data-ui-role="coordinatePlane">
+type Coordinates={valence:number;arousal:number};
+function pointColor(valence: number, arousal: number) {
+  const pleasant = (valence + 5) * 10;
+  const activated = (arousal + 5) * 10;
+  const low = `color-mix(in srgb, var(--quiet) ${100 - pleasant}%, var(--selection) ${pleasant}%)`;
+  const high = `color-mix(in srgb, var(--action) ${100 - pleasant}%, var(--positive) ${pleasant}%)`;
+  return `color-mix(in srgb, ${low} ${100 - activated}%, ${high} ${activated}%)`;
+}
+export function CoordinatePlane({className,children,labels,coordinates,style,...props}:ComponentPropsWithRef<'div'> & {labels:{high:string;low:string;left:string;right:string};coordinates?:Coordinates}) {
+  return <div {...props} style={{...style,background:coordinates?pointColor(coordinates.valence,coordinates.arousal):undefined}} className={[styles.plane,className].filter(Boolean).join(' ')} data-ui-owner="CoordinatePlane" data-ui-role="coordinatePlane">
     <span className={styles.horizontalAxis} aria-hidden="true" /><span className={styles.verticalAxis} aria-hidden="true" />
     <span className={`${styles.axisLabel} ${styles.highLabel}`} aria-hidden="true">{labels.high}</span>
     <span className={`${styles.axisLabel} ${styles.lowLabel}`} aria-hidden="true">{labels.low}</span>
@@ -37,8 +45,8 @@ export function CoordinatePlane({className,children,labels,...props}:ComponentPr
     {children}
   </div>;
 }
-export function CoordinatePoint({placed,className,...props}:ComponentPropsWithRef<'button'> & {placed:boolean}) {
-  return <button {...props} type="button" className={[styles.point,className].filter(Boolean).join(' ')} data-placed={placed?'true':'false'} data-ui-owner="CoordinatePoint" data-ui-role="coordinatePoint" />;
+export function CoordinatePoint({placed,className,coordinates,previewing=false,style,...props}:ComponentPropsWithRef<'button'> & {placed:boolean;coordinates?:Coordinates;previewing?:boolean}) {
+  return <button {...props} style={{...style,...(coordinates?{left:`${(coordinates.valence+5)*10}%`,top:`${(5-coordinates.arousal)*10}%`,background:placed||previewing?pointColor(coordinates.valence,coordinates.arousal):'var(--surface-raised)'}:{})}} type="button" className={[styles.point,className].filter(Boolean).join(' ')} data-placed={placed?'true':'false'} data-ui-owner="CoordinatePoint" data-ui-role="coordinatePoint" />;
 }
 
 /** Graph pigment and marks are part of the display material, not the data. */

@@ -76,7 +76,7 @@
 .pickerActions, .actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
 .pickerActions { padding-top: .35rem; }
 .dateField { display:grid; gap:.4rem; }
-.prompts { margin-bottom: 0; padding-left: 1.1rem; color: var(--secondary); font-size: var(--text-xs); line-height: 1.45; }
+.prompts { margin-bottom: 0; padding-left: 1.1rem; }
 .savedSheet { display: grid; align-content: start; gap: var(--space-2); }
 .savedReflection { min-height:min(61vh,38rem); padding:.85rem; }
 .savedReflection > p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; }

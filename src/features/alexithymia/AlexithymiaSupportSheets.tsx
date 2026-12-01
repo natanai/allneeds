@@ -304,10 +304,10 @@ export function CandidateSheet({
               <DisclosureTrigger variant="row">How this was compared</DisclosureTrigger>
               {score?.usedChannels.length ? (
                 <dl>
-                  {score.body ? <><dt>Body clues</dt><dd>{percentLine(score.body.match)} from {score.body.cueCount} {score.body.cueCount === 1 ? 'cue' : 'cues'}{cueLabels.length ? `: ${cueLabels.join(', ')}` : ''}</dd></> : null}
-                  {score.shape ? <><dt>Overall feeling</dt><dd>{percentLine(score.shape.match)} from {score.shape.dimensions.map(plainShapeDimension).join(', ')}</dd></> : null}
-                  {score.complete && score.usedChannels.length > 1 ? <><dt>Combined result</dt><dd>{percentLine(score.clueMatch)}. The app gives body clues and overall-feeling ratings equal weight.</dd></> : null}
-                  {score.missingChannels.length ? <><dt>Some clues unavailable</dt><dd>The app cannot compare every clue you chose for this word.</dd></> : null}
+                  {score.body ? <><dt><FieldCaption>Body clues</FieldCaption></dt><dd><PrintedNote size="caption">{percentLine(score.body.match)} from {score.body.cueCount} {score.body.cueCount === 1 ? 'cue' : 'cues'}{cueLabels.length ? `: ${cueLabels.join(', ')}` : ''}</PrintedNote></dd></> : null}
+                  {score.shape ? <><dt><FieldCaption>Overall feeling</FieldCaption></dt><dd><PrintedNote size="caption">{percentLine(score.shape.match)} from {score.shape.dimensions.map(plainShapeDimension).join(', ')}</PrintedNote></dd></> : null}
+                  {score.complete && score.usedChannels.length > 1 ? <><dt><FieldCaption>Combined result</FieldCaption></dt><dd><PrintedNote size="caption">{percentLine(score.clueMatch)}. The app gives body clues and overall-feeling ratings equal weight.</PrintedNote></dd></> : null}
+                  {score.missingChannels.length ? <><dt><FieldCaption>Some clues unavailable</FieldCaption></dt><dd><PrintedNote size="caption">The app cannot compare every clue you chose for this word.</PrintedNote></dd></> : null}
                 </dl>
               ) : <PrintedNote>Choose body clues or at least two overall-feeling ratings to compare this word.</PrintedNote>}
             </Disclosure>

@@ -170,9 +170,7 @@
 
 .navOption { position:relative; min-width:0; padding:.35rem .42rem; }
 
-.deviceControls {
-  background: color-mix(in srgb, var(--surface-raised) 88%, transparent);
-}
+
 
 .deviceControl {
   min-height: 3.35rem;
@@ -304,7 +302,7 @@
 .advanced { min-width: 0; }
 
 .targetPicker { min-width: 0; margin: 0 0 .5rem; padding: .4rem .35rem; border: 0; }
-.targetPicker legend { padding: 0; font-size: var(--text-sm); font-weight: 700; }
+.targetPicker legend { padding: 0; }
 .targetPicker > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; }
 .materialSample { display:flex; align-items:center; padding-inline:.85rem; height:3.4rem; margin:.4rem .35rem .65rem; }
 .colorSource { display: grid; grid-template-columns: var(--control-min) minmax(0,1fr); align-items: center; gap: .25rem; }

@@ -30,7 +30,7 @@ function TargetPicker<T extends string>({ label, targets, value, onChange }: {
 }) {
   const name = useId();
   return <fieldset className={styles.targetPicker}>
-    <legend>{label}</legend>
+    <legend><FieldCaption variant="section">{label}</FieldCaption></legend>
     <div>{targets.map(target => <RadioChoice key={target} label={target} name={name} value={target} checked={value === target} onChange={() => onChange(target)} />)}</div>
   </fieldset>;
 }
@@ -38,7 +38,7 @@ function TargetPicker<T extends string>({ label, targets, value, onChange }: {
 function SmallChoicePicker({ label, options, value, onChange }: { label: string; options: Record<string, string>; value: string; onChange: (value: string) => void }) {
   const name = useId();
   return <fieldset className={styles.targetPicker}>
-    <legend>{label}</legend>
+    <legend><FieldCaption variant="section">{label}</FieldCaption></legend>
     <div>{Object.entries(options).map(([key, text]) => <RadioChoice key={key} label={text} name={name} value={key} checked={value === key} onChange={() => onChange(key)} />)}</div>
   </fieldset>;
 }
