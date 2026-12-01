@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 
-import { PageHeading, SectionHeading, CatalogToolbar, MagnetBoard, EmptyState, ActionLink, WheelMark } from '../../ui';
+import { PageHeading, SectionHeading, CatalogToolbar, MagnetBoard, EmptyState, ActionLink, WheelMark, Surface } from '../../ui';
 import type { MagnetBoardItem } from '../../components/magnets/MagnetBoard';
 import { assetPath, feelings } from '../../data/catalog';
 import { readBrowseQuery, writeBrowseQuery } from '../../persistence/browseState';
@@ -43,7 +43,7 @@ export function FeelingsPage() {
       </header>
 
       <section className={styles.magnetSection} aria-labelledby="feelings-list">
-        <div className={styles.sectionHeader}>
+        <Surface material="printedSection" as="header" className={styles.sectionHeader}>
           <SectionHeading id="feelings-list" className={styles.sectionTitle}>
             <ActionLink
               className={styles.wheelLink}
@@ -59,7 +59,7 @@ export function FeelingsPage() {
           <ActionLink className={styles.altLink} to="/feelings/body-cues" aria-label="Open body cues page">
             Body cues
           </ActionLink>
-        </div>
+        </Surface>
 
         <CatalogToolbar
           searchLabel="Search feelings"

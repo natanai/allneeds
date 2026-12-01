@@ -75,6 +75,9 @@ html:not([data-theme-surfaces='panels']) [data-material-role='collection'] {
 html:not([data-theme-surfaces='panels']) [data-material-role='printed-section'] {
   background: transparent; border: 0; border-block-start: var(--material-sheet-edge) solid var(--material-edge-ink); border-radius: 0; box-shadow: none;
 }
+/* The ruled composition is an editable shared paper treatment, not a
+ * special rule just for the Feelings list. */
+html[data-theme-layout='ruled'] [data-material-role='printed-section'] {border-block-start:var(--material-sheet-edge) solid var(--rule);}
 html:not([data-theme-surfaces='panels']) [data-material-role='cardstock'] {
   --text: var(--material-card-ink); --secondary: var(--material-card-secondary);
   --rule: color-mix(in srgb, var(--material-card-ink) 25%, transparent);

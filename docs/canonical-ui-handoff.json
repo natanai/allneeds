@@ -91,52 +91,64 @@
     "note": "Comparison baseline used in prior session reports; scanner improvements can legitimately change totals. Counts are prioritization signals, not completion proofs."
   },
   "latestVerified": {
-    "commit": "a72d586c4854ec70c091f9f6bb6cd1300dde7317",
-    "runId": 46562197794,
-    "url": "https://github.com/natanai/allneeds/actions/runs/46562197794",
+    "commit": "7a5f02aa5c6018e94cea3270bd8b4c46aa1ea27a",
+    "runId": 46569096543,
+    "url": "https://github.com/natanai/allneeds/actions/runs/46569096543",
     "sourceInventory": {
       "files": 187,
-      "sourceSites": 2238,
-      "cssRules": 1822,
-      "open": 193,
-      "localPaintRules": 130,
+      "sourceSites": 2252,
+      "cssRules": 1809,
+      "open": 153,
+      "localPaintRules": 90,
       "unownedControls": 0,
       "rawMaterialMarkers": 0,
       "approvedExceptions": 0,
       "staleExceptions": 0,
       "missingOwners": 0,
-      "comparisonNote": "Verified source review queue: 247 before the revised plan, 208 after Customizer/menu/Journal, 155 after Feeling/Body Cues/Observation/feed/sharing batch, 148 after emotional map, 130 after page shell. 63 other candidates. Counts are prioritization signals, not completion percentages or approval.",
-      "commit": "a72d586c4854ec70c091f9f6bb6cd1300dde7317",
-      "runId": 46562197794,
-      "jobId": 142352207917
+      "comparisonNote": "Last verified: 247→208→155→148→130→102→90 local paint review candidates. 63 other candidates. Unit/build green (441/441); no unowned controls, raw feature material markers, missing owners or approved exceptions. Remaining candidates are not a progress percentage.",
+      "commit": "7a5f02aa5c6018e94cea3270bd8b4c46aa1ea27a",
+      "runId": 46569096543,
+      "jobId": 142375429143
     },
     "checks": {
       "unit": {
         "status": "verified",
-        "commit": "a72d586c4854ec70c091f9f6bb6cd1300dde7317",
-        "runId": 46562197794,
-        "jobId": 142352207917,
+        "commit": "7a5f02aa5c6018e94cea3270bd8b4c46aa1ea27a",
+        "runId": 46569096543,
+        "jobId": 142375429143,
         "passed": 441,
         "total": 441
       },
       "productionBuild": {
         "status": "verified",
-        "commit": "a72d586c4854ec70c091f9f6bb6cd1300dde7317",
-        "runId": 46562197794,
-        "jobId": 142352207917
+        "commit": "7a5f02aa5c6018e94cea3270bd8b4c46aa1ea27a",
+        "runId": 46569096543,
+        "jobId": 142375429143
       },
       "offline": {
         "status": "verified_older_revision",
-        "commit": "105c11c2834353ba5cd2442d94e3b051272275d8",
-        "runId": 46556196030
+        "commit": "4d126899de62bcab3bdf3cb2d0cdf6fc75750d15",
+        "runId": 46562423973,
+        "jobId": 142352978826
       },
       "browser": {
-        "status": "verified_older_revision",
-        "commit": "105c11c2834353ba5cd2442d94e3b051272275d8",
-        "runId": 46556196030,
-        "shardsPassed": 4,
-        "shardsTotal": 4,
-        "limitation": "Green before Customizer/menu/Journal, further shared reading/instrument and shell migrations."
+        "status": "partially_verified_older_revision",
+        "commit": "4d126899de62bcab3bdf3cb2d0cdf6fc75750d15",
+        "runId": 46562423973,
+        "passed": 270,
+        "total": 272,
+        "failures": [
+          "320px preset select width: fixed actual nested group grid",
+          "swatch drag: corrected test to ensure real visible hit target"
+        ],
+        "targetedFix": {
+          "commit": "d7a6916c4f5752fb78e19bd28f9f5ddacf27cb99",
+          "runId": 46568262705,
+          "jobId": 142372628654,
+          "passed": 2,
+          "total": 2
+        },
+        "limitation": "Current batch needs consolidated browser regression."
       },
       "strictAudit": {
         "status": "blocked",
@@ -147,11 +159,10 @@
         "reason": "Skipped on this run."
       },
       "paintProvenance": {
-        "status": "verified_pilot",
-        "commit": "6161742d0155d824e5c9564633e7d6351479c560",
-        "runId": 46555511251,
-        "jobId": 142329430870,
-        "limitation": "General provenance pilot green. Active highlight counterfactual passed both Default Chromium Observation scenarios at 6161742; WebKit not yet verified after restoration callback correction."
+        "status": "verified_older_revision",
+        "commit": "4d126899de62bcab3bdf3cb2d0cdf6fc75750d15",
+        "runId": 46562423973,
+        "jobId": 142352979184
       },
       "stateMatrix": {
         "status": "verified_older_revision",
@@ -461,6 +472,20 @@
         "jobsPassed": 4,
         "jobsTotal": 4,
         "limitation": "All four jobs green after file-backed attachments. Default entry state, one real record per detail template; not winning-declaration proof. Observation edits require renewed capture."
+      },
+      "materialSettings": {
+        "status": "verified_older_revision",
+        "commit": "4d126899de62bcab3bdf3cb2d0cdf6fc75750d15",
+        "runId": 46562423973,
+        "jobsPassed": 4,
+        "jobsTotal": 4,
+        "limitation": "All four material jobs green at corrected visible lens target; current overlay/boot and other changes need representative recheck."
+      },
+      "settingPropagation": {
+        "status": "partially_verified_older_revision",
+        "commit": "4d126899de62bcab3bdf3cb2d0cdf6fc75750d15",
+        "runId": 46562423973,
+        "details": "25/29 each engine; four caption tests per engine failed because new navigation caption created second visible owner. Scope overlay target to actual dialog and explicitly assert persistent caption's actual paint when enabled / hidden when disabled at d7a6916. Current rerun required."
       }
     },
     "jobsAtHandoff": [
@@ -3194,6 +3219,47 @@
       "limitations": [
         "Browser and visual review not yet current."
       ]
+    },
+    {
+      "kind": "consolidated_candidate_regression",
+      "commit": "4d126899de62bcab3bdf3cb2d0cdf6fc75750d15",
+      "runId": 46562423973,
+      "status": "partial",
+      "scope": {
+        "browserPassed": 270,
+        "browserTotal": 272,
+        "materialJobsPassed": 4,
+        "materialJobsTotal": 4,
+        "offline": "passed",
+        "paintProvenance": "passed",
+        "settingJobsPassed": 0,
+        "settingJobsTotal": 2
+      },
+      "limitations": [
+        "Two actual mobile regressions; 8 test failures across both engines caused by new shared caption consumer. Corrected at d7a6916; no assertions weakened."
+      ]
+    },
+    {
+      "kind": "targeted_regression",
+      "commit": "d7a6916c4f5752fb78e19bd28f9f5ddacf27cb99",
+      "runId": 46568262705,
+      "jobId": 142372628654,
+      "status": "verified",
+      "scope": {
+        "passed": 2,
+        "total": 2
+      }
+    },
+    {
+      "kind": "latest_source_build_unit",
+      "commit": "7a5f02aa5c6018e94cea3270bd8b4c46aa1ea27a",
+      "runId": 46569096543,
+      "status": "verified",
+      "scope": {
+        "localPaintRules": 90,
+        "open": 153,
+        "unitPassed": 441
+      }
     }
   ],
   "proofs": [
@@ -3209,7 +3275,7 @@
       "evidence": [
         "latestVerified.sourceInventory"
       ],
-      "gap": "Latest source 193 open, 130 local, 63 other; 441/441 unit/build green at a72d586. Candidate dispositions and core architecture review still in progress."
+      "gap": "153 open (90 local, 63 other), no unowned/raw/missing owners, last verified 7a5f02a. Exact local disposition review recorded; no strict exceptions and no claim of complete exhaustive proof."
     },
     {
       "id": "P02",
@@ -3231,7 +3297,7 @@
         "Perturb one real setting through actual UI and verify rendered change and persistence in every relevant role across routes and overlays.",
         "Reconstruct every preset from editable settings and verify equivalent output; test equal-pigment and high/low-contrast configurations."
       ],
-      "gap": "123 settings mapped; actual 132/132 prior material checks, new bodytype pilot 3/4 jobs green with hidden lens target failure. Corrected target to direct visible body summary; rerun current batch."
+      "gap": "4/4 material jobs green on 4d12689; newer current candidate needs representative verification. Two standard setting jobs had caption fixture failures; corrected and expanded to actual nav consumer. Full permanent proof deferred."
     },
     {
       "id": "P04",
@@ -3363,7 +3429,8 @@
         "4315ce9 unifies Check-in instructions, stage/status captions, selected Need rows, sheet copy/readout and section separators; removes local text overrides and dead entryAside styling. 068808d unifies History graph/day/export sections, entry command copy, note/checkbox copy, arrows and chart notes. Preserve actual workflow, draft/graph/page gestures and print output. Current source counts pending.",
         "User explicitly approved migration-first plan; prioritize remaining 247 local paint and 65 other candidates in coherent role batches before extending audits.",
         "Batch: Customizer panel now consumes real paper stock (legacy dialog fallback shared with menu), groups/rows/readouts and advanced editor labels use shared printed roles. Menu groups/account notes and Journal metadata/measurement selection/page navigation use shared sections/notes/rows/marks/icons. Removed local duplicate paint. Preview at exact candidate after source check; normal regression pending.",
-        "Batch bcb4d32: actual shared PrintedNote, SectionHeading, FieldCaption, CommandCopy and printed sections on Feeling inference/detail, Body Cues, Observations, Feed, sharing. Source queue 155; old guide test assumed bare paragraphs, fixed at 2621cea; 441/441 unit and build green, queue 148. 2621cea moves emotional coordinate palette interpolation into shared PlotControls; feature supplies coordinates. a72d586 moves shell face to canonical PageShell material, removes special wheel surround, shares navigation WindowCaption, Journal preferences, Faux Feelings, missing-page and profile copy. Latest 130 local, 193 total, green source build. Review remaining exact rules rather than move specialist content wholesale."
+        "Batch bcb4d32: actual shared PrintedNote, SectionHeading, FieldCaption, CommandCopy and printed sections on Feeling inference/detail, Body Cues, Observations, Feed, sharing. Source queue 155; old guide test assumed bare paragraphs, fixed at 2621cea; 441/441 unit and build green, queue 148. 2621cea moves emotional coordinate palette interpolation into shared PlotControls; feature supplies coordinates. a72d586 moves shell face to canonical PageShell material, removes special wheel surround, shares navigation WindowCaption, Journal preferences, Faux Feelings, missing-page and profile copy. Latest 130 local, 193 total, green source build. Review remaining exact rules rather than move specialist content wholesale.",
+        "This session: repaired actual nested Customizer grid; both focused mobile regressions green. Lab/diagnostics and reference rows shared. Boot now consumes canonical prepaint channels, no legacy palette. Need heading uses contextual ink; Inventory remove uses shared attention command. All floating paper tools use Surface/data-floating-paper shared material; no separate overlay palette; sheet position and gesture remain local. Last verified 90 local / 153 total; detailed source-review dispositions recorded. Final candidate removes ruled Feelings-only border and remaining paragraph overrides, routes ruled grouping through shared material; restores Home support case to editable word case. Run consolidated checks, not exhaustive matrix."
       ],
       "acceptance": "Strict audit passes with no unapproved exceptions; same-purpose renderers and settings proven by P02/P03/P05."
     },
@@ -3625,13 +3692,37 @@
     },
     {
       "id": "I24",
-      "status": "in_progress",
+      "status": "verified",
       "description": "Reading font actual consumer pilot at 1e31ea3 had one failed WebKit/width material job on a hidden first lens note; other three material jobs passed. Scope target to always-rendered body summary on each lens, not collapsed details. Preserve actual rendered font comparison.",
       "evidence": {
         "runId": 46555894195,
         "jobId": 142330719695
       },
-      "next": "Re-run consolidated material propagation with corrected target and other current UI changes."
+      "next": "Corrected lens target: all four material jobs passed at 4d12689, run 46562423973. Current candidate rerun required after further role changes."
+    },
+    {
+      "id": "I25",
+      "status": "verified_targeted",
+      "description": "Narrow mobile settings group mistakenly received nested settingsRow grid columns, clipping Preset select. Swatch pointer regression test started from a clipped location. d7a6916 separates group layout, preserves full preset width and ensures real pointer starts on visible swatch. Both focused tests passed; current full regression still required.",
+      "evidence": {
+        "runId": 46568262705,
+        "jobId": 142372628654,
+        "commit": "d7a6916c4f5752fb78e19bd28f9f5ddacf27cb99"
+      },
+      "next": "Current consolidated browser regression."
+    },
+    {
+      "id": "I26",
+      "status": "in_progress",
+      "description": "Shared navigation WindowCaption added second consumer and prior global uniqueness assertion failed. Corrected test scopes overlay to dialog, additionally checks real navigation pigment and off-state on each route. Current both-engine setting verification required.",
+      "evidence": {
+        "runId": 46562423973,
+        "jobIds": [
+          142352979179,
+          142352979270
+        ]
+      },
+      "next": "Current consolidated setting-propagation."
     }
   ],
   "mergeGate": {
@@ -4243,6 +4334,14 @@
       "lastImplementationCommit": "a72d586c4854ec70c091f9f6bb6cd1300dde7317",
       "summary": "247→208→155→148→130 local appearance review candidates; latest 193 total; 441/441 and build green. Actual shared-role consolidation across Feeling detail/inference, Body Cues, Observations, Feed, sharing, emotional map, app shell, window caption, Journal preferences, profile and Faux Feelings/missing page. Corrected stale guide example assertion without relaxing content test. Removed wheel-specific outer surround (design decision: wheel uses regular route frame, preserves chart and nav). Prior corrected state matrix 23 jobs green including 14 state jobs; earlier reading font test hidden lens selector corrected to visible direct body summary. Consolidated standard + material check requested on this batch, not full exhaustive matrices. No main changes, no publish.",
       "nextTask": "Verify current review-candidate run; classify remaining 130 local candidates (especially boot prepaint, design lab, diagnostics, specialist print and artwork vs genuine role duplication), and 63 other candidates. Remove actual local appearance violations, verify representative real mobile and desktop customizer effects, then backup current main and merge/deploy only after conditional gate."
+    },
+    {
+      "date": "2026-11-30",
+      "kind": "migration_first_review",
+      "baseCommit": "4d126899de62bcab3bdf3cb2d0cdf6fc75750d15",
+      "lastImplementationCommit": "7a5f02aa5c6018e94cea3270bd8b4c46aa1ea27a",
+      "summary": "130→102→90 local candidates; last source and build 441/441 green. 270/272 earlier browser, 4/4 material, offline/provenance pass; fixed narrow group and swatch test both focused green, scoped caption fixture and tested additional navigation consumer. Shared Lab/diagnostics/citation chrome, first paint uses theme derivation, floating paper consolidated. Source review recorded as dispositions, not approved exceptions. Main currently 1a07087 ancestor of branch (no divergence); PR REST mergeable true, draft. Current candidate consolidated checks requested; no backup/merge/publish yet.",
+      "nextTask": "Confirm candidate checks; resolve any blocking functional or actual ownership issue and inspect current representative rendered evidence. If core architecture gate passes, verify main again, create rollback ref, merge and verify live site. No exhaustive matrix expansion before acceptance."
     }
   ],
   "stateManifest": "docs/canonical-ui-state-matrix.json",
@@ -4291,6 +4390,307 @@
         ]
       }
     ],
-    "delivery": "Live allneeds.app after core architecture and candidate safety gate; no local server or downloadable preview required."
+    "delivery": "Live allneeds.app after core architecture and candidate safety gate; no local server or downloadable preview required.",
+    "sourceReview": {
+      "reviewedRevision": "7a5f02aa5c6018e94cea3270bd8b4c46aa1ea27a",
+      "localCandidateCount": 90,
+      "otherCandidateCount": 63,
+      "status": "reviewed_local_source_pending_candidate_verification",
+      "policy": "No approved exceptions were added, no scanner behavior changed. This is engineering disposition for acceptance, not strict P01–P06 certification or a baseline. Exact machine source inventory remains in the CI artifact. New/changed rules need review. Distinguish unique semantic/geometry from duplicate material paint; source inspection alone does not prove visual or functional outcome.",
+      "localDispositions": [
+        {
+          "file": "src/app/AppShell.module.css",
+          "count": 6,
+          "selectors": [
+            ".main (desktop/mobile layout custom properties)",
+            ".pageStage",
+            ".checkInStage",
+            "@keyframes page-enter from/to"
+          ],
+          "disposition": "geometry_and_transition",
+          "reason": "Insets, route enter timing and suppression of entry motion in immersive Check-in; shared materialSurfaces owns shell paint."
+        },
+        {
+          "file": "src/features/account/ProfileReview.module.css",
+          "count": 1,
+          "selectors": [
+            ".codeForm input"
+          ],
+          "disposition": "specialized_fixed_format",
+          "reason": "Confirmation code readability and spacing; shared Field owns stock and native behavior."
+        },
+        {
+          "file": "src/features/alexithymia/AlexithymiaSupportPage.module.css",
+          "count": 4,
+          "selectors": [
+            ".appBarTitle",
+            ".appBarTitle small",
+            ".primaryButton, .textButton, .clueCards > button (reduced motion)",
+            ".helpButton"
+          ],
+          "disposition": "layout_and_accessibility",
+          "reason": "Alignment, wrap and reduced-motion behavior, not independent control paint."
+        },
+        {
+          "file": "src/features/bodyCues/BodyCuesPage.module.css",
+          "count": 1,
+          "selectors": [
+            ".match, .cue (reduced motion)"
+          ],
+          "disposition": "accessibility",
+          "reason": "Reduced motion only."
+        },
+        {
+          "file": "src/features/customizer/CustomizerPanel.module.css",
+          "count": 4,
+          "selectors": [
+            ".colorField",
+            ".colorLabel",
+            ".nativePicker",
+            ".targetPicker"
+          ],
+          "disposition": "geometry_and_native_semantics",
+          "reason": "Monospace ch width matches HexField; nowrap/hidden native picker geometry and fieldset reset. No own background, color or action face."
+        },
+        {
+          "file": "src/features/designLab/NeedMagnetAuditPage.module.css",
+          "count": 6,
+          "selectors": [
+            ".presetItem > span:last-child",
+            ".previewMagnet",
+            ".previewMagnet:hover, .previewMagnet:focus-visible",
+            ".previewMagnet::before",
+            ".secondaryIcon",
+            ".art"
+          ],
+          "disposition": "protected_experimental_identity_and_snapshot",
+          "reason": "Preset comparison needs deliberate separate candidate artwork and frozen physics; shell inherits actual magnet styles and active Customizer. No promotion or change to protected candidate art."
+        },
+        {
+          "file": "src/features/feed/FeedPage.module.css",
+          "count": 2,
+          "selectors": [
+            ".body p",
+            ".authorMeta"
+          ],
+          "disposition": "layout",
+          "reason": "Preserve user-entered line breaks and alignment."
+        },
+        {
+          "file": "src/features/feelings/FeelingDetailPage.module.css",
+          "count": 1,
+          "selectors": [
+            ".poem blockquote"
+          ],
+          "disposition": "specialized_editorial_quote",
+          "reason": "Poetry line breaks and italic typographic differentiation; underlying paper is shared."
+        },
+        {
+          "file": "src/features/feelings/FeelingInference.module.css",
+          "count": 1,
+          "selectors": [
+            ".toggle"
+          ],
+          "disposition": "layout",
+          "reason": "Text alignment."
+        },
+        {
+          "file": "src/features/feelings/FeelingsPage.module.css",
+          "count": 3,
+          "selectors": [
+            ".action",
+            ".altLink",
+            "[data-theme-layout='ruled'] .sectionHeader"
+          ],
+          "disposition": "migrate_one_then_geometry",
+          "reason": "Two nowrap rules are layout; actual separate ruled border removed in this candidate and shared printed-section rule now owns treatment."
+        },
+        {
+          "file": "src/features/home/HomePage.module.css",
+          "count": 1,
+          "selectors": [
+            ".page"
+          ],
+          "disposition": "layout",
+          "reason": "Centered home copy; candidate restores approved support lowercase through editable nav-magnet case."
+        },
+        {
+          "file": "src/features/inventory/InventoryPage.module.css",
+          "count": 5,
+          "selectors": [
+            ".addAction (4 responsive occurrences)",
+            ".countStatus"
+          ],
+          "disposition": "layout",
+          "reason": "Wrapping and alignment only."
+        },
+        {
+          "file": "src/features/inventory/NeedStrategyPopover.module.css",
+          "count": 1,
+          "selectors": [
+            ".strategyShortcuts button"
+          ],
+          "disposition": "layout",
+          "reason": "Text alignment."
+        },
+        {
+          "file": "src/features/journal/HistoryWorkspace.module.css",
+          "count": 16,
+          "selectors": [
+            ".dayNavigation > span",
+            ".comparison table (desktop and compact)",
+            ".comparison caption",
+            ".comparison :is(th, td)",
+            ".workspace .entryButton",
+            ".notePreview",
+            ".printReflection",
+            ".workspace .dayPreviewAction",
+            "@media print html/body backgrounds, overlay removal, printReport ink/point size, ancestor cleanup, quiet inks"
+          ],
+          "disposition": "specialized_table_print_and_layout",
+          "reason": "History period-comparison table is a distinct native data display; printed report must remain ink-on-paper and suppress unrelated UI. Print-only forced black/white is deliberate export semantics, not a preset rescue skin. In-app e-ink display and control stock are shared."
+        },
+        {
+          "file": "src/features/journal/JournalBook.module.css",
+          "count": 10,
+          "selectors": [
+            ".paperContent animation and reduced motion",
+            ".mood",
+            ".metaRow > div > input",
+            ".metaRow > div > div > button",
+            ".catalogControl > button",
+            ".catalogControl > button span",
+            ".savedReflection > p",
+            "@keyframes arrive from/to"
+          ],
+          "disposition": "specialized_page_turn_and_writing_geometry",
+          "reason": "Journal animation, native fieldset reset, alignment and reflection text preservation; shared journalPaper, Field, WritingField and Action own stock."
+        },
+        {
+          "file": "src/features/journal/JournalPage.module.css",
+          "count": 2,
+          "selectors": [
+            ".entryChoices p",
+            ".rememberChoice"
+          ],
+          "disposition": "migrate_one_then_geometry",
+          "reason": "Remove extra paragraph line-height in this candidate; pointer cursor on actual checkbox label."
+        },
+        {
+          "file": "src/features/journal/ValenceArousalField.module.css",
+          "count": 3,
+          "selectors": [
+            ".selectionLabel",
+            ".help",
+            ".alternatives"
+          ],
+          "disposition": "layout_and_native_reset",
+          "reason": "Alignment and fieldset reset; map pigment now comes from shared CoordinatePlane/CoordinatePoint."
+        },
+        {
+          "file": "src/features/menu/AppMenu.module.css",
+          "count": 3,
+          "selectors": [
+            ".sheet",
+            ".brand",
+            "[data-theme-menu='desktop'] .menuRail"
+          ],
+          "disposition": "specialized_navigation_composition",
+          "reason": "Outline suppression on programmatic dialog focus, protected allneeds.app brand case, editable desktop menu rail using secondary pigment and body type. Ordinary commands, caption and paper use shared roles."
+        },
+        {
+          "file": "src/features/needs/NeedDetailPage.module.css",
+          "count": 2,
+          "selectors": [
+            ".titleIcon",
+            ".details"
+          ],
+          "disposition": "protected_identity_and_native_reset",
+          "reason": "Need glyph mask now uses currentColor in all recipes; details has native border reset."
+        },
+        {
+          "file": "src/features/observations/AnnotatedObservationEditor.module.css",
+          "count": 1,
+          "selectors": [
+            ".ledgerPhrase"
+          ],
+          "disposition": "layout",
+          "reason": "Text alignment only; highlighted text uses shared editor mark paint."
+        },
+        {
+          "file": "src/features/observations/ObservationsPage.module.css",
+          "count": 3,
+          "selectors": [
+            ".handoffDialog blockquote",
+            ".guidePanel > p",
+            ".guideTabs button"
+          ],
+          "disposition": "migrate_one_then_specialized_quote_and_layout",
+          "reason": "Preserve quoted saved observation identity and tab alignment; remove independent paragraph line-height in candidate."
+        },
+        {
+          "file": "index.html",
+          "count": 14,
+          "selectors": [
+            "#root loading visibility",
+            ".app-boot loading and ready visibility/motion",
+            ".app-boot__card",
+            ".app-boot strong",
+            ".app-boot__track",
+            ".app-boot__bar",
+            ".app-boot__label",
+            "panels/card, caption/strong, bevel/card+track, reduced-motion boot+bar"
+          ],
+          "disposition": "specialized_pre_react_loading",
+          "reason": "React cannot render before JS loads; boot uses real prepaint material, palette, type and display channels with system-color fallback, not separate historical palette. Preserve lifecycle, loading visibility and reduced motion."
+        }
+      ],
+      "nonLocalReview": {
+        "status": "reviewed_categories_pending_exact_occurrence_confirmation",
+        "count": 63,
+        "dispositions": [
+          {
+            "kind": "presentation-attribute-review",
+            "count": 10,
+            "scope": "JournalMark in AppShell and InventoryMark artwork",
+            "reason": "Protected feature icon geometry uses palette/ink; not ordinary duplicate control chrome."
+          },
+          {
+            "kind": "imperative-paint-review",
+            "count": 33,
+            "scope": "useDialogFocus overflow, MagnetBoard coordinates/height, OverlayShell sheet drag, customizerSettings root variables/attributes, StrategyDeck gesture transforms/transitions",
+            "reason": "Native focus/scroll locking, physics and gestures, actual shared theme dispatch; not independent palettes. Confirm exact expressions."
+          },
+          {
+            "kind": "spread-prop-review",
+            "count": 3,
+            "scope": "ShapeScale, PageAppearanceFields, Design Lab fixed preset snapshot",
+            "reason": "Props carry actual input state/appearance recipe, not parallel renderer; verify no unreviewed paint injection."
+          },
+          {
+            "kind": "inline-style-review",
+            "count": 6,
+            "scope": "Design Lab candidate/snapshot, HistoryOverview range markers/selection/handles, Need title asset mask",
+            "reason": "Intentional specialist geometry and approved art."
+          },
+          {
+            "kind": "imperative-dom-review",
+            "count": 3,
+            "scope": "personal strategies export, history CSV export, browser backup",
+            "reason": "Download anchors, no persistent app chrome."
+          },
+          {
+            "kind": "shared-literal-review",
+            "count": 8,
+            "scope": "IntensitySlider glass highlight (3), magnet pickup shade, switch highlight, shortcut inset optics, initial token fallback, print plot ink",
+            "reason": "Shared material optical endpoints and print contrast, not per-feature palette; retain strict evidence debt and verify actual effects."
+          }
+        ]
+      },
+      "remainingKnownReview": [
+        "Consolidated candidate normal browser/offline/setting/material results; visual review not yet independently inspected.",
+        "Exact non-local occurrence confirmation and permanent strict proof remain outstanding; no blanket exemptions. Review whether any newly surfaced issue is core architecture rather than deferred evidence."
+      ]
+    }
   }
 }

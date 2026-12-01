@@ -12,6 +12,7 @@
 .shortcutGrid { width: 100%; }
 .support {
   margin: 0;
+  text-transform: var(--nav-magnet-case);
 }
 .support a {
   display: inline-flex;

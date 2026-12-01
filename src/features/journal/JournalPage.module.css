@@ -4,7 +4,7 @@
 .modalBody { min-height: 0; padding: 0; overflow: hidden; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
 .entryChoices { min-width: 0; display: grid; gap: var(--space-2); }
 .entryActions { display: flex; align-items:center; gap:.15rem; }
-.entryChoices p { margin: 0; line-height: 1.5; }
+.entryChoices p { margin: 0; }
 .rememberChoice { min-height: var(--control-min); display: flex; align-items: center; gap: .55rem; cursor: pointer; }
 .entryPreference { display: grid; gap: .5rem; max-width: 28rem; }
 
