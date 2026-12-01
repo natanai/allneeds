@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { HexField, SelectField } from '../../ui/primitives';
+import { HexField, SelectField, FieldCaption } from '../../ui/primitives';
 import { appearanceColors, type AppearanceOptions, type ColorKey } from './appearanceOptions';
 import { surfaceColor, type ThemeValues } from './customizerSettings';
 import { ColorSwatch } from '../../ui/ColorSwatch';
@@ -11,7 +11,7 @@ export function AppearanceColorField({ setting, options, values, onChange }: { s
   const hex=surfaceColor(setting,options,values);
   const source=options[setting];
   return <div className={styles.optionRow}>
-    <label htmlFor={id}>{label}</label>
+    <FieldCaption as="label" htmlFor={id}>{label}</FieldCaption>
     <span className={styles.colorSource}>
       <ColorSwatch label={`${label} picker`} value={hex} onChange={value=>onChange(setting,value)} onCancel={()=>onChange(setting,source)} />
       <SelectField id={id} aria-label={`${label} source`} value={source.startsWith('#')?'custom':source}

@@ -7,6 +7,14 @@
   box-shadow: var(--shadow-small);
 }
 /* Shared physical paint, independent of preset names. Feature styles own layout. */
+/* Floating paper tools share a legacy panel fallback; physical compositions
+ * use the same paper recipe below. The Customizer itself is a real consumer. */
+html[data-theme-surfaces='panels'] [data-ui-owner='Surface'][data-ui-role='paper'][role='dialog'] {
+  color:var(--text); background:var(--surface-raised); background-image:var(--paper-grain);
+  border:var(--border-strong) solid var(--outline); border-radius:var(--radius-3xl); box-shadow:var(--overlay-shadow);
+}
+html[data-theme-surfaces='panels'] [data-material-role='journal-paper'] { background:var(--surface-raised); }
+
 html:is([data-theme-surfaces='mounted'],[data-theme-surfaces='lifted'],[data-theme-surfaces='adaptive']) {
   --material-edge-ink: color-mix(in srgb, var(--outline) 24%, transparent);
 }

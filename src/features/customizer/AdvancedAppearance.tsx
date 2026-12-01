@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { Action, ActionSample, Field, IntensitySlider, SelectField, Surface, RadioChoice, Readout, Notice, DisclosureTrigger, Disclosure, MagnetBoardSample, WordLabel } from '../../ui';
+import { Action, ActionSample, Field, IntensitySlider, SelectField, Surface, RadioChoice, Readout, Notice, DisclosureTrigger, Disclosure, MagnetBoardSample, WordLabel, PrintedNote, FieldCaption } from '../../ui';
 
 import { appearanceChoices, appearanceRanges, controlGroups, isColor, isRange, letteringTargets, shortcutTargets, type AppearanceKey, type AppearanceOptions, type RangeKey } from './appearanceOptions';
 import { AppearanceColorField } from './AppearanceColorField';
@@ -63,13 +63,13 @@ export function AdvancedAppearance({ currentPage, options, values, savedNames, o
       const [label, min, max, , step] = appearanceRanges[key];
       const value = rangeText(key, options[key]);
       return <div key={key} className={styles.optionRow}>
-        <span>{label} {key === 'relief' && <small className={styles.experimental}>(experimental)</small>}<Readout>{value}</Readout></span>
+        <span><FieldCaption>{label}</FieldCaption> {key === 'relief' && <PrintedNote as="small" size="caption">(experimental)</PrintedNote>}<Readout>{value}</Readout></span>
         <div className={styles.rangeControl}>
           <IntensitySlider label={label} valueText={value} min={min} max={max} step={step} value={options[key]}
             displayValue={`${options[key]}${appearanceRanges[key][3]}`} onChange={next => onChange(key, next)} />
-          {(key === 'sheen' || key === 'grain') && <small aria-hidden="true">
+          {(key === 'sheen' || key === 'grain') && <PrintedNote as="small" size="caption" aria-hidden="true">
             <span>{key === 'sheen' ? 'brushed' : 'grid'}</span><span>{key === 'sheen' ? 'matte' : 'smooth'}</span><span>{key === 'sheen' ? 'satin' : 'grain'}</span>
-          </small>}
+          </PrintedNote>}
         </div>
       </div>;
     }
@@ -77,7 +77,7 @@ export function AdvancedAppearance({ currentPage, options, values, savedNames, o
     const [label, choices] = appearanceChoices[key];
     if (Object.keys(choices).length < 4) return <SmallChoicePicker key={key} label={label} options={choices} value={options[key]} onChange={value => onChange(key, value)} />;
     return <label key={key} className={styles.optionRow}>
-      <span>{label}</span>
+      <FieldCaption>{label}</FieldCaption>
       <SelectField aria-label={label} value={options[key]} onChange={event => onChange(key, event.target.value)}>
         {Object.entries(choices).map(([value, text]) => <option key={value} value={value}>{text}</option>)}
       </SelectField>
@@ -85,11 +85,11 @@ export function AdvancedAppearance({ currentPage, options, values, savedNames, o
   }
 
   return (
-    <Disclosure className={styles.advanced}>
+    <Disclosure edge="start" className={styles.advanced}>
       <DisclosureTrigger variant="row">Advanced</DisclosureTrigger>
       <TargetPicker label="Edit appearance" targets={sections} value={section} onChange={setSection} />
       {section === 'Board' && <MagnetBoardSample label="Board finish preview" description="Enamel and word stock" play className={styles.materialSample}><WordLabel aria-hidden="true">needs</WordLabel></MagnetBoardSample>}
-      {section === 'Materials' && options.surfaces === 'panels' && <p className={styles.optionRow}>Shared page materials are available in Layout. Home instrument settings remain editable here.</p>}
+      {section === 'Materials' && options.surfaces === 'panels' && <PrintedNote size="caption">Shared page materials are available in Layout. Home instrument settings remain editable here.</PrintedNote>}
       {section === 'Materials' && options.surfaces !== 'panels' && <MagnetBoardSample label="Shared material preview" play className={`${styles.materialSample} ${styles.materialOverview}`}>
         <Surface material="paper">Reading paper <ActionSample aria-hidden="true">details</ActionSample></Surface>
         <Surface material="cardstock">Strategy card</Surface>
@@ -110,7 +110,7 @@ export function AdvancedAppearance({ currentPage, options, values, savedNames, o
         {artTarget === 'Feelings' ? <>{control('artwork')}{control('feelingInk')}</> : control('needInk')}
         {control('accent')}
       </> : controlGroups[section].map(control)}
-      <form className={styles.savePreset} onSubmit={event => {
+      <Surface as="form" material="printedSection" className={styles.savePreset} onSubmit={event => {
         event.preventDefault();
         const trimmed = name.trim();
         if (!trimmed) return;
@@ -118,10 +118,10 @@ export function AdvancedAppearance({ currentPage, options, values, savedNames, o
         setMessage(error || `Saved “${trimmed}”.`);
         if (!error) setName('');
       }}>
-        <label>Preset name<Field type="text" value={name} maxLength={64} onChange={event => { setName(event.target.value); setMessage(''); }} /></label>
+        <label><FieldCaption>Preset name</FieldCaption><Field type="text" value={name} maxLength={64} onChange={event => { setName(event.target.value); setMessage(''); }} /></label>
         <Action type="submit" intent="primary" disabled={!name.trim()}>{existing ? 'Update preset' : 'Save preset'}</Action>
         {message && <Notice>{message}</Notice>}
-      </form>
+      </Surface>
     </Disclosure>
   );
 }

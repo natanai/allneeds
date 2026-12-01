@@ -3342,7 +3342,8 @@
         "Observation annotation editor and page migrate shared DisclosurePanel, PrintedRow, PrintedNote, SectionHeading, FieldCaption, CloseAction, ExpandAction and CommandCopy. Preserve semantics, editing, domain text and native navigation. 344 remaining local paint at 7a54c07; no new settings or exceptions.",
         "Need detail evidence and function lenses use shared paper, SectionHeading, PrintedNote, FieldCaption and ReferenceLink; deck uses shared list/stack/edit LineIcon. Remove local evidence/lens paint and obsolete action chrome. Named writing marks now use shared EditableText CSS and applyWritingHighlights registry with local classification/range geometry retained.",
         "4315ce9 unifies Check-in instructions, stage/status captions, selected Need rows, sheet copy/readout and section separators; removes local text overrides and dead entryAside styling. 068808d unifies History graph/day/export sections, entry command copy, note/checkbox copy, arrows and chart notes. Preserve actual workflow, draft/graph/page gestures and print output. Current source counts pending.",
-        "User explicitly approved migration-first plan; prioritize remaining 247 local paint and 65 other candidates in coherent role batches before extending audits."
+        "User explicitly approved migration-first plan; prioritize remaining 247 local paint and 65 other candidates in coherent role batches before extending audits.",
+        "Batch: Customizer panel now consumes real paper stock (legacy dialog fallback shared with menu), groups/rows/readouts and advanced editor labels use shared printed roles. Menu groups/account notes and Journal metadata/measurement selection/page navigation use shared sections/notes/rows/marks/icons. Removed local duplicate paint. Preview at exact candidate after source check; normal regression pending."
       ],
       "acceptance": "Strict audit passes with no unapproved exceptions; same-purpose renderers and settings proven by P02/P03/P05."
     },
@@ -4188,6 +4189,13 @@
       "baseCommit": "7d018630aa845b49d94169239213681da18144fb",
       "summary": "User approved architecture-first batching, consolidated verification, early isolated testable build and deferred permanent enforcement; clarified connection between Customizer, home, belonging, self-expression and self-exploration. P01–P06 preserved for final production enforcement. Latest verified source 312/247; interim preview allowed with green build, clear limitations and no live deployment.",
       "nextTask": "Batch remaining shared roles, deliver built isolated preview artifact; consolidate verification at review candidate."
+    },
+    {
+      "date": "2026-11-30",
+      "kind": "migration_first_batch",
+      "baseCommit": "ce4be70156dbdba0fcb003d9f923b602edc9e690",
+      "summary": "Customizer/menu/Journal actual shared material and typography adoption; no new settings, no preset-name skins. Retained native controls, material edit persistence, signed-out/account actions, page turn and rating semantics. Source, unit/build and user visual review pending.",
+      "nextTask": "Deliver preview artifact and check source/build. Continue remaining shared role candidates, then consolidated candidate verification."
     }
   ],
   "stateManifest": "docs/canonical-ui-state-matrix.json",

@@ -1,4 +1,4 @@
-import { SelectField } from '../../ui/primitives';
+import { SelectField, FieldCaption } from '../../ui/primitives';
 import { AppearanceColorField } from './AppearanceColorField';
 import { pageAppearance, pageKeys, pageMaterials, housingKey, type PageKey } from './pageAppearance';
 import type { AppearanceKey, AppearanceOptions } from './appearanceOptions';
@@ -10,7 +10,7 @@ type Props={page:PageKey; showAll?:boolean; options:AppearanceOptions; values:Th
 export function PageAppearanceFields({page,options,values,onChange,showAll=false}:Props) {
   return <>
     <label className={styles.optionRow}>
-      <span>Material</span>
+      <FieldCaption>Material</FieldCaption>
       <SelectField aria-label={pageAppearance[page].label+' material'} value={options[page]} onChange={event=>onChange(page,event.target.value)}>
         {Object.entries(pageMaterials).map(([value,label])=><option key={value} value={value}>{label}</option>)}
       </SelectField>
@@ -20,7 +20,7 @@ export function PageAppearanceFields({page,options,values,onChange,showAll=false
 }
 export function PageAppearancePicker({page,onPageChange,...props}:Props & {onPageChange:(page:PageKey)=>void}) {
   return <section aria-label="All page materials">
-    <label className={styles.optionRow}><span>Page</span><SelectField aria-label="Page to customize" value={page} onChange={event=>onPageChange(event.target.value as PageKey)}>
+    <label className={styles.optionRow}><FieldCaption>Page</FieldCaption><SelectField aria-label="Page to customize" value={page} onChange={event=>onPageChange(event.target.value as PageKey)}>
       {pageKeys.map(key=><option key={key} value={key}>{pageAppearance[key].label}</option>)}
     </SelectField></label>
     <PageAppearanceFields page={page} {...props} showAll />

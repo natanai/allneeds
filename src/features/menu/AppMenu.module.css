@@ -31,20 +31,7 @@
   padding: 0.2rem 0.35rem 0.72rem;
 }
 
-.header p,
-.accountHeading p,
-.personalCard p,
-.systemCard p,
 
-
-
-.eyebrow {
-  font-size: var(--text-xs);
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--secondary);
-}
 
 .back { width: fit-content; }
 
@@ -52,7 +39,6 @@
 .section,
 .systemSection {
   padding: 0.58rem 0.08rem 0.48rem;
-  border-top: 1px solid color-mix(in srgb, var(--outline) 15%, transparent);
 }
 
 .section > h3, .systemSection > h3 { margin:0 0 .2rem .46rem; }
@@ -75,17 +61,6 @@
 
 }
 
-.personalCard {
-}
-
-.personalCard p,
-.systemCard p,
-.systemCard small {
-  font-size: var(--text-xs);
-  line-height: 1.4;
-  color: var(--secondary);
-}
-
 .personalCard a { width:fit-content; max-width:100%; }
 
 .subheader {
@@ -100,9 +75,6 @@
 .accountHeading > p:last-child {
   margin-top: 0.26rem;
   max-width: 38ch;
-  font-size: var(--text-xs);
-  line-height: 1.4;
-  color: var(--secondary);
 }
 
 .systemSection {
@@ -152,8 +124,6 @@
   padding: .55rem .75rem;
   align-items: center;
 }
-:global([data-theme-menu='print']) .header .brand { font-family: var(--heading-font); }
-:global([data-theme-menu='print']) .header .eyebrow { color: inherit; }
 
 
 

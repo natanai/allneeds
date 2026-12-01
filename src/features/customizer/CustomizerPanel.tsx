@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { LineIcon, SectionHeading, Action, HexField, IntensitySlider, SelectField, Surface, SwitchControl, Readout, ColorSwatch, CloseAction, WindowCaption } from '../../ui';
+import { LineIcon, SectionHeading, Action, HexField, IntensitySlider, SelectField, Surface, SwitchControl, Readout, ColorSwatch, CloseAction, WindowCaption, PrintedNote, FieldCaption, PrintedRow } from '../../ui';
 
 import { useDialogFocus } from '../../app/useDialogFocus';
 import {
@@ -303,10 +303,10 @@ export function CustomizerPanel({ onClose, page }: CustomizerPanelProps) {
           <div className={styles.sectionHeader}><SectionHeading purpose="group">This page · {pageAppearance[page].label}</SectionHeading></div>
           <PageAppearanceFields page={page} options={options} values={values} onChange={updateOption} />
         </section>
-        <section className={styles.settingsGroup} aria-label="Appearance">
+        <Surface as="section" className={styles.settingsGroup} material="printedSection" aria-label="Appearance">
           <label className={styles.settingsRow}>
             <span className={styles.rowIcon}><LineIcon name="preset" /></span>
-            <span className={styles.rowCopy}><span>Preset</span></span>
+            <FieldCaption>Preset</FieldCaption>
             <SelectField className={styles.compactSelect} value={matchedPreset} aria-label="Preset" onChange={(event) => choosePreset(event.target.value)}>
               <option value="" disabled>Custom settings</option>
               {themePresets.map((themePreset) => <option key={themePreset.name} value={themePreset.name}>{themePreset.name}</option>)}
@@ -316,13 +316,13 @@ export function CustomizerPanel({ onClose, page }: CustomizerPanelProps) {
             </SelectField>
           </label>
 
-        </section>
+        </Surface>
 
         <section className={styles.compactSection} aria-labelledby="navigation-title">
           <div className={styles.sectionHeader}>
             <span className={styles.sectionIcon}><LineIcon name="navigation" /></span>
             <SectionHeading purpose="group" id="navigation-title">Navigation</SectionHeading>
-            <small>Menu always on</small>
+            <PrintedNote as="small" size="caption">Menu always on</PrintedNote>
           </div>
           <div className={styles.navGrid}>
             {navLabels.map(([key, label]) => (
@@ -332,29 +332,29 @@ export function CustomizerPanel({ onClose, page }: CustomizerPanelProps) {
           </div>
         </section>
 
-        <section className={styles.settingsGroup} aria-label="Corners">
+        <Surface as="section" className={styles.settingsGroup} material="printedSection" aria-label="Corners">
           <div className={styles.settingsRow}>
             <span className={styles.rowIcon}><LineIcon name="corners" /></span>
-            <span className={styles.rowCopy}><span>Corners</span><Readout>{roundness}%</Readout></span>
+            <span className={styles.rowCopy}><FieldCaption>Corners</FieldCaption><Readout>{roundness}%</Readout></span>
             <IntensitySlider className={styles.inlineRange} min={0} max={200} value={roundness} label={`Corner roundness ${roundness}%`}
               valueText={`${roundness}%`} displayValue={`${roundness}%`} onChange={(value) => { setRoundness(value); setPreset(''); }} />
           </div>
-        </section>
+        </Surface>
 
         <section className={styles.compactSection} aria-labelledby="colors-title">
           <div className={styles.sectionHeader}>
             <span className={styles.sectionIcon}><LineIcon name="palette" /></span>
             <SectionHeading purpose="group" id="colors-title">Colors</SectionHeading>
-            <small>Drag swatch · tap for picker</small>
+            <PrintedNote as="small" size="caption">Drag swatch · tap for picker</PrintedNote>
           </div>
           <div className={styles.colors}>
             {(Object.keys(values) as Array<keyof ThemeValues>).map((key) => (
-              <div key={key} className={styles.colorField}>
-                <span className={styles.colorLabel}>{themeRoleMetadata[key].label}</span>
+              <Surface key={key} material="printedSection" className={styles.colorField}>
+                <PrintedNote as="span" size="caption" className={styles.colorLabel}>{themeRoleMetadata[key].label}</PrintedNote>
                 <ColorSwatch compact value={values[key]} label={`Adjust ${themeRoleMetadata[key].ariaLabel} color. Drag to change it, or tap to open the color picker.`}
                   onChange={hex => updateHex(key, hex)} />
                 <HexField key={values[key]} defaultValue={values[key]} aria-label={themeRoleMetadata[key].ariaLabel} maxLength={7} pattern="^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$" title="Use a hex color like #A1B2C3" onCommit={value=>updateHex(key,value)} />
-              </div>
+              </Surface>
             ))}
           </div>
         </section>
@@ -366,20 +366,20 @@ export function CustomizerPanel({ onClose, page }: CustomizerPanelProps) {
             <span className={styles.sectionIcon}><LineIcon name="device" /></span>
             <SectionHeading purpose="group" id="device-title">Device</SectionHeading>
           </div>
-          <div className={styles.deviceControls}>
-            <div className={styles.deviceControl} data-state={tiltPermission.pending ? 'pending' : tiltPermission.state}>
+          <Surface material="printedSection" className={styles.deviceControls}>
+            <PrintedRow className={styles.deviceControl} data-state={tiltPermission.pending ? 'pending' : tiltPermission.state}>
               <span className={styles.deviceIcon}><LineIcon name="tilt" /></span>
-              <div className={styles.deviceCopy}><SectionHeading as="h3" purpose="group" id="tilt-title">Device tilt</SectionHeading><p id="tilt-description" role="status">{tilt.status}</p></div>
+              <div className={styles.deviceCopy}><SectionHeading as="h3" purpose="group" id="tilt-title">Device tilt</SectionHeading><PrintedNote size="caption" id="tilt-description" role="status">{tilt.status}</PrintedNote></div>
               <Action material="key" className={styles.controlAction} role="switch" aria-label="Device tilt access" aria-checked={tiltPermission.state === 'granted'} aria-describedby="tilt-description" disabled={tilt.disabled} onClick={requestTilt}>{tilt.label}</Action>
-            </div>
+            </PrintedRow>
             {orientationLock.mobile ? (
-              <div className={styles.deviceControl} data-state={orientationLock.error ? 'error' : orientationLock.pending ? 'pending' : orientationLock.locked ? 'granted' : 'unknown'}>
+              <PrintedRow className={styles.deviceControl} data-state={orientationLock.error ? 'error' : orientationLock.pending ? 'pending' : orientationLock.locked ? 'granted' : 'unknown'}>
                 <span className={styles.deviceIcon}><LineIcon name="orientation" /></span>
-                <div className={styles.deviceCopy}><SectionHeading as="h3" purpose="group" id="orientation-lock-title">Orientation lock</SectionHeading><p id="orientation-lock-description" role="status">{orientation.status}</p></div>
+                <div className={styles.deviceCopy}><SectionHeading as="h3" purpose="group" id="orientation-lock-title">Orientation lock</SectionHeading><PrintedNote size="caption" id="orientation-lock-description" role="status">{orientation.status}</PrintedNote></div>
                 <Action material="key" className={styles.controlAction} role="switch" aria-label="Lock screen orientation" aria-checked={orientationLock.locked} aria-describedby="orientation-lock-description" disabled={orientation.disabled} onClick={toggleOrientationLock}>{orientation.label}</Action>
-              </div>
+              </PrintedRow>
             ) : null}
-          </div>
+          </Surface>
         </section>
 
         <footer className={styles.footer}>
