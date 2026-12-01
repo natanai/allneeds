@@ -301,7 +301,7 @@ export function CustomizerPanel({ onClose, page }: CustomizerPanelProps) {
   const pigment=surfaceColor(housingKey(target),options,values);
   const globalPigment=surfaceColor('doorobservation',options,values);
   const housingStyle=(color:string)=>({'--page-housing-pigment':color,'--page-housing-ink':contrastForeground(color,values.text)} as CSSProperties);
-  const localHousingStyle={...housingStyle(pigment),...pageTuningStyle(target,{values,options,roundness,preset:matchedPreset})} as CSSProperties;
+  const localHousingStyle={...housingStyle(pigment),...pageTuningStyle(target,{values,options,roundness})} as CSSProperties;
   const cycle=(offset:number)=>setTarget(current=>pageKeys[(pageKeys.indexOf(current)+offset+pageKeys.length)%pageKeys.length]!);
 
   return (

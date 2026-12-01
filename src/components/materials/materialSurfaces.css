@@ -448,3 +448,10 @@ html [data-page-material='device'][data-device-structured='true'] > [data-page-p
   html [data-page-material='device'][data-device-structured='true'][data-page-immersive='true'] {border-radius:0;}
   html [data-page-material='device'][data-device-structured='true'] > [data-page-part='display'] {margin-inline:.3rem;}
 }
+
+/* The picked-up device's cap belongs to its housing, not the enamel desk.
+ * Explicit site-wide title-bar colors remain authoritative. */
+html[data-theme-caption='off'] [data-molded-housing='customizer'] [data-window-caption] {
+ background:transparent;color:var(--page-housing-ink);border:0;
+}
+html[data-theme-caption='off'] [data-molded-housing='customizer'] [data-window-caption] h2 {color:inherit;}

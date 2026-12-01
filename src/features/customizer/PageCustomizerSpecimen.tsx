@@ -33,7 +33,7 @@ export function PageCustomizerSpecimen({page,options,values,roundness}:{page:Pag
  const profile:Profile=pageCustomizerProfiles[page];
  const theme={options,values,roundness,preset:'',updatedAt:0,savedPresets:[]};
  const destination=shortcutDestinations.find(item=>pageAppearance[page].doorway===('door'+(item.tone==='feelings'?'feeling':item.tone==='needs'?'need':'observation')))??shortcutDestinations[0];
- return <div aria-label={pageAppearance[page].label+' material preview'} className={styles.specimen}>
+ return <div aria-label={'Preview of '+pageAppearance[page].label} data-customizer-specimen className={styles.specimen}>
   <PageAppearanceProvider page={page} theme={theme} openCustomizer={()=>{}}>
    <PageFrame className={styles.specimen} fallbackMaterial={profile.layout==='words'?'collection':'paper'}>
     {profile.layout==='home'?<div className={styles.previewDevice}><ShortcutFace destination={destination}/></div>

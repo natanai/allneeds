@@ -2,7 +2,7 @@ import type { Locator } from '@playwright/test';
 import { appearanceChoices, appearanceColors, appearanceRanges, controlGroups, isColor, isRange, letteringTargets, shortcutTargets, type AppearanceKey, type AppearanceOptions } from '../../src/features/customizer/appearanceOptions';
 import { themeRoleMetadata, type ThemeValues } from '../../src/features/customizer/customizerSettings';
 import { themePresets } from '../../src/features/customizer/themePresets';
-import { pageKeys, housingKey } from '../../src/features/customizer/pageAppearance';
+import { pageKeys, housingKey, displayKey, tuningKey, pageAppearance, pageTuning } from '../../src/features/customizer/pageAppearance';
 import { expect, test } from './fixtures';
 
 test('navigation stays below presets and a hand-built preset survives reload before React mounts', async ({ page }) => {
@@ -142,15 +142,25 @@ test('every built-in preset can be reconstructed through the same visible contro
     await panel.getByRole('radio', { name: 'Layout', exact: true }).check();
     await setControl(panel, 'surfaces', target.options);
     for (const [section, keys] of Object.entries(controlGroups)) {
-      await panel.getByRole('radio', { name: section, exact: true }).check();
       if (section === 'Pages') {
-        const pages = panel.getByRole('region', { name: 'All page materials' });
         for (const pageKey of pageKeys) {
-          await pages.getByLabel('Page to customize', { exact: true }).selectOption(pageKey);
-          await setControl(pages, pageKey, target.options);
-          await setControl(pages, housingKey(pageKey), target.options);
+          await panel.getByLabel('Page to customize', { exact: true }).selectOption(pageKey);
+          const local = panel.getByRole('region', { name: pageAppearance[pageKey].label + ' settings', exact: true });
+          await setControl(local, pageKey, target.options);
+          await setControl(local, housingKey(pageKey), target.options);
+          await setControl(local, displayKey(pageKey), target.options);
+          const inherit = local.getByRole('button', {name:'Follow site',exact:true});
+          if(target.options[tuningKey(pageKey)]<0) {
+            if(await inherit.isEnabled())await inherit.click();
+            await expect(inherit).toBeDisabled();
+          }else{
+            await local.getByRole('slider',{name:pageAppearance[pageKey].label+' '+pageTuning[pageKey].label.toLowerCase(),exact:true}).fill(String(target.options[tuningKey(pageKey)]));
+          }
         }
-      } else if (section === 'Lettering') {
+        continue;
+      }
+      await panel.getByRole('radio', { name: section, exact: true }).check();
+      if (section === 'Lettering') {
         for (const [name, letters] of Object.entries(letteringTargets)) {
           await panel.getByRole('radio', { name, exact: true }).check();
           for (const key of letters) await setControl(panel, key, target.options);

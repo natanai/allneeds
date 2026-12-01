@@ -393,3 +393,12 @@
 .pageDevice[data-customizer-layout='history'] .localDisplay {grid-template-columns:minmax(0,1fr);}
 .pageDevice[data-customizer-layout='home'] .localDisplay {grid-template-columns:minmax(0,1fr);}
 .pageDevice[data-customizer-layout='words'] .specimen {align-content:center;}
+
+@media(max-width:430px){
+ .settingsRow:has(>.compactSelect){grid-template-columns:auto minmax(0,1fr);gap:.25rem;padding-inline:.15rem;}
+ .settingsRow:has(>.compactSelect)>.compactSelect{grid-column:1/-1;grid-row:2;}
+ .pageDevice .optionRow{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:.25rem;padding:.15rem 0;}
+ .pageDevice .optionRow:has(.colorSource){grid-template-columns:minmax(0,1fr);}
+ .pageDevice .optionRow .colorSource{min-width:0;}
+ .localControls{gap:.25rem;}
+}
