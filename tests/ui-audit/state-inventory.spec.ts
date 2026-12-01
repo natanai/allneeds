@@ -703,7 +703,8 @@ for(const preset of selected)for(const viewport of manifest.viewports)for(const 
      await expect(page.getByRole('button',{name:'View one at a time',exact:true})).toHaveAttribute('aria-pressed','true');
      await capture('strategy.list',deck.locator('article').first());
      await capture('strategy.add-form',page.getByRole('heading',{name:'Add a strategy',exact:true}));
-     await visit(page,'/needs/understanding');
+     // Support has an actual top-level narrative and sources. Understanding
+     // deliberately keeps the detailed research inside its two lenses.
      const evidence=page.getByRole('region',{name:'Evidence',exact:true});
      await expect(evidence).toHaveAttribute('data-ui-owner','Surface');
      await evidence.locator('summary').filter({hasText:'Details'}).click();
@@ -712,6 +713,7 @@ for(const preset of selected)for(const viewport of manifest.viewports)for(const 
      const citations=evidence.locator('ol');
      await expect(citations.locator('[data-ui-owner="ReferenceLink"]').first()).toBeVisible();
      await capture('strategy.evidence-citations',citations);
+     await visit(page,'/needs/understanding');
      const lenses=page.getByRole('region',{name:'This need can involve',exact:true});
      const lens=lenses.locator('article[data-ui-owner="Surface"]').first();
      await expect(lens).toHaveAttribute('data-ui-role','paper');

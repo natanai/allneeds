@@ -917,13 +917,13 @@
     },
     {
       "id": "strategy.evidence-details",
-      "route": "/needs/understanding",
+      "route": "/needs/support",
       "description": "Expanded Need evidence narrative on shared printed paper",
       "implementation": "scenario"
     },
     {
       "id": "strategy.evidence-citations",
-      "route": "/needs/understanding",
+      "route": "/needs/support",
       "description": "Expanded Need evidence citation list with shared reference links",
       "implementation": "scenario"
     },
