@@ -1,4 +1,4 @@
-import { PageHeading, StrategyCard, StrategyCardTitle, Action, SelectField, Surface, Notice, ActionLink, DisclosureTrigger, Disclosure, LineIcon, VisibilityMark, DisclosurePanel } from '../../ui';
+import { PageHeading, StrategyCard, StrategyCardTitle, Action, SelectField, Surface, Notice, ActionLink, DisclosureTrigger, Disclosure, LineIcon, VisibilityMark, DisclosurePanel, PrintedNote, FieldCaption } from '../../ui';
 import { useEffect, useMemo, useState } from 'react';
 
 import { SaveControl } from '../../components/forms/SaveControl';
@@ -208,7 +208,7 @@ export function FeedPage() {
       <Surface as="header" className={styles.header} material="paperHeading">
         <div>
           <PageHeading>Shared strategies</PageHeading>
-          <p>{reviewHidden ? 'Hidden community strategies' : 'Strategies shared by the community'}</p>
+          <PrintedNote size="caption">{reviewHidden ? 'Hidden community strategies' : 'Strategies shared by the community'}</PrintedNote>
         </div>
       </Surface>
 
@@ -216,14 +216,14 @@ export function FeedPage() {
         {!reviewHidden ? (
           <div className={styles.controlRow}>
             <label>
-              <span>Show</span>
+              <FieldCaption>Show</FieldCaption>
               <SelectField value={scope} onChange={(event) => setScope(event.target.value)}>
                 <option value="follows" disabled={!session}>From people you follow</option>
                 <option value="public">Everyone</option>
               </SelectField>
             </label>
             <label>
-              <span>Sort by</span>
+              <FieldCaption>Sort by</FieldCaption>
               <SelectField value={sort} onChange={(event) => setSort(event.target.value)}>
                 <option value="recent">Recent</option>
                 <option value="popular">Most saved</option>
@@ -240,7 +240,7 @@ export function FeedPage() {
               <LineIcon name="refresh" spinning={loading} />
             </Action>
           </div>
-        ) : <p className={styles.adminReviewLabel}>Admin review · hidden from community</p>}
+        ) : <FieldCaption className={styles.adminReviewLabel}>Admin review · hidden from community</FieldCaption>}
         {session?.admin ? (
           <Action className={styles.adminReviewButton} type="button" onClick={() => setReviewHidden((current) => !current)}>
             {reviewHidden ? 'Back to community feed' : 'Review hidden strategies'}
@@ -249,11 +249,11 @@ export function FeedPage() {
         <div className={styles.controlMeta}>
           {status ? <Notice>{status}</Notice> : null}
           {!reviewHidden ? (
-            <p className={styles.authHint}>
+            <PrintedNote size="caption" className={styles.authHint}>
               {session
                 ? 'Following is available while you are signed in.'
                 : 'Following requires Bluesky sign-in in Menu → Account & data.'}
-            </p>
+            </PrintedNote>
           ) : null}
         </div>
       </Surface>
@@ -287,7 +287,7 @@ export function FeedPage() {
             >
               <div className={styles.content}>
                 <StrategyCardTitle>{strategyTitle}</StrategyCardTitle>
-                <div className={styles.body}><p>{strategy.body || ''}</p></div>
+                <div className={styles.body}><PrintedNote>{strategy.body || ''}</PrintedNote></div>
               </div>
 
               <footer className={styles.cardFooter}>
@@ -296,7 +296,7 @@ export function FeedPage() {
                   {strategyNeeds.length ? (
                     <Disclosure className={styles.needsMenu}>
                       <DisclosureTrigger aria-label={`Needs supported by ${strategyTitle}`}>Needs</DisclosureTrigger>
-                      <DisclosurePanel className={styles.needsPanel}><ul>{strategyNeeds.map((need) => <li key={need}>{need}</li>)}</ul></DisclosurePanel>
+                      <DisclosurePanel className={styles.needsPanel}><ul>{strategyNeeds.map((need) => <li key={need}><PrintedNote as="span" size="caption">{need}</PrintedNote></li>)}</ul></DisclosurePanel>
                     </Disclosure>
                   ) : null}
                   {isOwner ? (
@@ -334,11 +334,11 @@ export function FeedPage() {
                   ) : null}
                 </div>
                 {contributorLabel || timestamp ? (
-                  <p className={styles.authorMeta}>
+                  <PrintedNote size="caption" className={styles.authorMeta}>
                     {contributorLabel}
                     {contributorLabel && timestamp ? ' · ' : ''}
                     {timestamp}
-                  </p>
+                  </PrintedNote>
                 ) : null}
               </footer>
             </StrategyCard>

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { LineIcon, PageHeading, SectionHeading, Action, Surface, CueRating, Notice, Readout, MatchResult } from '../../ui';
+import { LineIcon, PageHeading, SectionHeading, Action, Surface, CueRating, Notice, Readout, MatchResult, PrintedNote } from '../../ui';
 
 import bodyRegionsRaw from '../../data/body-regions.json';
 import { alexithymiaCandidateByKey, alexithymiaCandidates } from '../alexithymia/alexithymiaData';
@@ -101,7 +101,7 @@ export function BodyCuesPage() {
       {storageError ? <Notice tone="error">{storageError}</Notice> : null}
       <header className={styles.pageHeader}>
         <PageHeading>Body cues</PageHeading>
-        <p>Notice what stands out, then compare possible Feeling words.</p>
+        <PrintedNote>Notice what stands out, then compare possible Feeling words.</PrintedNote>
       </header>
       <div className={styles.explorer}>
         <Surface as="section" material="paper" className={styles.resultsPanel}
@@ -111,18 +111,18 @@ export function BodyCuesPage() {
           <Surface material="sheetBody" className={styles.resultsContent}>
             <header className={styles.resultsHeader}>
               <SectionHeading id="possible-words-heading">Possible words</SectionHeading>
-              <p aria-live="polite">
+              <PrintedNote size="caption" aria-live="polite">
                 {matches.length
                   ? `${shownCount} strongest clue ${shownCount === 1 ? 'match' : 'matches'} shown`
                   : 'Adjust a cue below to compare possible words.'}
-              </p>
+              </PrintedNote>
             </header>
 
             <div className={styles.matchShelf} data-empty={visibleMatches.length ? 'false' : 'true'} aria-live="polite">
               {!visibleMatches.length ? (
-                <p className={styles.empty}>
+                <PrintedNote size="caption" className={styles.empty}>
                   Start with one cue below. As you adjust its intensity, the strongest word matches will appear here.
-                </p>
+                </PrintedNote>
               ) : null}
               {visibleMatches.map((match, index) => {
                 const candidate = alexithymiaCandidateByKey.get(match.key);
@@ -155,18 +155,18 @@ export function BodyCuesPage() {
         </Surface>
 
         <Surface as="section" className={styles.sliderPanel} material="instrument" aria-labelledby="body-cues-heading">
-          <header className={styles.sliderHeader}>
+          <Surface as="header" material="printedSection" className={styles.sliderHeader}>
             <SectionHeading id="body-cues-heading">Cue intensity</SectionHeading>
-            <p className={styles.instructions}>Move a slider above zero when you notice a sensation. Leave other sensations at zero.</p>
+            <PrintedNote size="caption" className={styles.instructions}>Move a slider above zero when you notice a sensation. Leave other sensations at zero.</PrintedNote>
             <Readout className={styles.activeCount} active={activeCount>0}>{activeCount} {activeCount === 1 ? 'cue' : 'cues'} selected</Readout>
-          </header>
+          </Surface>
 
           <section className={styles.regions} aria-label="Body cue sliders">
             {bodyRegions.map((region) => (
               <Surface as="section" material="paper" className={styles.region} key={region.id}>
                 <Surface as="header" material="printedSection" className={styles.regionHeader}>
                   <SectionHeading as="h3">{region.label}</SectionHeading>
-                  <p>{region.prompt}</p>
+                  <PrintedNote size="caption">{region.prompt}</PrintedNote>
                 </Surface>
                 <div className={styles.options}>
                   {region.options.map((option) => {

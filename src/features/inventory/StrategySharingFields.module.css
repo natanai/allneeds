@@ -11,28 +11,15 @@
   grid-template-columns: 32px minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--space-2);
-  border: 1px solid color-mix(in srgb, var(--outline) 18%, transparent);
-  border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--surface-raised) 92%, var(--selection) 8%);
 }
 
 
 
-.sharingCopy {
-  min-width: 0;
-  display: grid;
-  gap: .04rem;
-}
 
-.sharingCopy strong {
-  color: var(--text);
-  font: 760 var(--text-xs)/1.15 var(--font-body);
-}
 
-.sharingCopy small {
-  color: var(--secondary);
-  font: 520 var(--text-xs)/1.2 var(--font-body);
-}
+
+
+
 
 .profileSharing select, .exportVisibility select { min-width:6.8rem; }
 
@@ -48,13 +35,10 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
-  border-top: 1px solid color-mix(in srgb, var(--outline) 12%, transparent);
 }
 
 .localStatus {
   min-width: 0;
-  color: var(--quiet-secondary);
-  font: 610 var(--text-xs)/1.25 var(--font-body);
 }
 
 .actionMenu {
@@ -90,24 +74,13 @@
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--space-2);
-  border-bottom: 1px solid color-mix(in srgb, var(--outline) 12%, transparent);
 }
 
-.exportVisibility > span {
-  min-width: 0;
-  display: grid;
-  gap: .03rem;
-}
 
-.exportVisibility strong {
-  color: var(--text);
-  font: 720 var(--text-xs)/1.2 var(--font-body);
-}
 
-.exportVisibility small {
-  color: var(--secondary);
-  font: 500 var(--text-xs)/1.2 var(--font-body);
-}
+
+
+
 
 .exportVisibility select {
   min-width: 5.7rem;

@@ -1,4 +1,4 @@
-import { PageHeading, SectionHeading, Surface, ActionLink, ReferenceLink } from '../../ui';
+import { PageHeading, SectionHeading, Surface, ActionLink, ReferenceLink, PrintedNote } from '../../ui';
 import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router';
 
@@ -40,7 +40,7 @@ export function FeelingDetailPage() {
     return (
       <Surface as="section" material="paper" className={styles.notFound}>
         <PageHeading>Feeling not found</PageHeading>
-        <p>This feeling is not in the current production catalog.</p>
+        <PrintedNote>This feeling is not in the current production catalog.</PrintedNote>
         <ActionLink material="text" to="/feelings">Return to feelings</ActionLink>
       </Surface>
     );
@@ -50,7 +50,7 @@ export function FeelingDetailPage() {
     <article className={styles.page}>
       <Surface as="header" className={styles.header} material="paperHeading">
         <PageHeading>Feeling: {feeling.title}</PageHeading>
-        <p>{feeling.summary}</p>
+        <PrintedNote size="body">{feeling.summary}</PrintedNote>
       </Surface>
 
       {needs.length ? (

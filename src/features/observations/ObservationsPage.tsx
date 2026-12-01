@@ -68,19 +68,19 @@ export function GuideText({ text, onReference }: { text: string; onReference?:(i
 
 export function GuideContent({ blocks, onReference }: { blocks: GuideBlock[]; onReference?:(id:string)=>void }) {
   return blocks.map((block, blockIndex) => {
-    if (block.type === 'paragraph') return <p key={blockIndex}><GuideText text={block.text} onReference={onReference} /></p>;
-    return <div key={blockIndex} className={styles.guideExamples}>{block.items.map((item, itemIndex) => <Surface as="article" material="printedSection" key={itemIndex}><p><strong>Starting wording:</strong> {item.evaluation}</p><p><strong>Added event detail:</strong> {item.observation}</p></Surface>)}</div>;
+    if (block.type === 'paragraph') return <PrintedNote size="body" key={blockIndex}><GuideText text={block.text} onReference={onReference} /></PrintedNote>;
+    return <div key={blockIndex} className={styles.guideExamples}>{block.items.map((item, itemIndex) => <Surface as="article" material="printedSection" key={itemIndex}><PrintedNote><strong>Starting wording:</strong> {item.evaluation}</PrintedNote><PrintedNote><strong>Added event detail:</strong> {item.observation}</PrintedNote></Surface>)}</div>;
   });
 }
 
 export function ObservationHelpContent({ topic }: { topic: string }) {
-  if (topic === 'slots') return <p>Quick Check shows which details the app noticed in your writing. “Found” means a pattern was detected, not that your account is correct or complete. You can keep your feelings and interpretations alongside the concrete details.</p>;
-  if (topic === 'time') return <><p>Add a day, date, or general time so the moment is easier to place.</p><p><strong>For example:</strong> Yesterday at 3 p.m. · On Monday around noon.</p></>;
-  if (topic === 'context') return <><p>Name the place or people if that helps someone picture the moment.</p><p><strong>For example:</strong> In the conference room with Alex · With my kids in the kitchen.</p></>;
-  if (topic === 'sensory') return <><p>Describe a visible action or the words you heard. Your own feelings can stay in the text too.</p><p><strong>For example:</strong> They closed the laptop. · I heard “Please wrap this up.”</p></>;
-  if (topic === 'measure') return <><p>A number, duration, or exact quote can make the moment easier to revisit. This detail is optional.</p><p><strong>For example:</strong> They called three times. · She said “I’ll handle it tomorrow.”</p></>;
-  if (topic === 'matching') return <><p>This page searches a fixed local vocabulary built from the site's Feelings, Needs, Faux Feelings, and authored Observation relationships. Your text is not sent anywhere.</p><p>Words you name directly and specific event matches rank highest. Broader keyword relationships can also bring possible Needs into view, and the selected Needs are used to find Feeling words for the Met or Unmet view.</p><p>If the wording does not strongly match the index, the page still offers broader catalog starting points. These are words to consider, not conclusions about what you feel or need.</p></>;
-  return <><p>An observation is a description of what happened: what someone could see, hear, quote, or count.</p><p>You can write in your own words. Quick Check only suggests details that may help another person picture the same moment. It does not decide whether your interpretation is true.</p></>;
+  if (topic === 'slots') return <PrintedNote>Quick Check shows which details the app noticed in your writing. “Found” means a pattern was detected, not that your account is correct or complete. You can keep your feelings and interpretations alongside the concrete details.</PrintedNote>;
+  if (topic === 'time') return <><PrintedNote>Add a day, date, or general time so the moment is easier to place.</PrintedNote><PrintedNote><strong>For example:</strong> Yesterday at 3 p.m. · On Monday around noon.</PrintedNote></>;
+  if (topic === 'context') return <><PrintedNote>Name the place or people if that helps someone picture the moment.</PrintedNote><PrintedNote><strong>For example:</strong> In the conference room with Alex · With my kids in the kitchen.</PrintedNote></>;
+  if (topic === 'sensory') return <><PrintedNote>Describe a visible action or the words you heard. Your own feelings can stay in the text too.</PrintedNote><PrintedNote><strong>For example:</strong> They closed the laptop. · I heard “Please wrap this up.”</PrintedNote></>;
+  if (topic === 'measure') return <><PrintedNote>A number, duration, or exact quote can make the moment easier to revisit. This detail is optional.</PrintedNote><PrintedNote><strong>For example:</strong> They called three times. · She said “I’ll handle it tomorrow.”</PrintedNote></>;
+  if (topic === 'matching') return <><PrintedNote>This page searches a fixed local vocabulary built from the site's Feelings, Needs, Faux Feelings, and authored Observation relationships. Your text is not sent anywhere.</PrintedNote><PrintedNote>Words you name directly and specific event matches rank highest. Broader keyword relationships can also bring possible Needs into view, and the selected Needs are used to find Feeling words for the Met or Unmet view.</PrintedNote><PrintedNote>If the wording does not strongly match the index, the page still offers broader catalog starting points. These are words to consider, not conclusions about what you feel or need.</PrintedNote></>;
+  return <><PrintedNote>An observation is a description of what happened: what someone could see, hear, quote, or count.</PrintedNote><PrintedNote>You can write in your own words. Quick Check only suggests details that may help another person picture the same moment. It does not decide whether your interpretation is true.</PrintedNote></>;
 }
 
 function entityRoute(entityType: 'feeling' | 'need' | 'fauxFeeling', slug: string) {
@@ -323,11 +323,11 @@ export function ObservationsPage() {
                         </header>
 
                         <div className={styles.resultPanels}>
-                          <section className={styles.resultPanel} data-testid="observation-needs">
+                          <Surface as="section" material="printedSection" className={styles.resultPanel} data-testid="observation-needs">
                             <SectionHeading as="h3">Needs that may be alive in you</SectionHeading>
                             {analysis.suggestions.needs.length ? <div className={styles.chips}>{analysis.suggestions.needs.map((need) => <ActionLink key={need.slug} to={`/needs/${need.slug}`}>{need.title}</ActionLink>)}</div> : <PrintedNote className={styles.emptySuggestion}>No specific Need suggestions from this wording yet.</PrintedNote>}
-                          </section>
-                          <section className={styles.resultPanel} data-testid="observation-feelings">
+                          </Surface>
+                          <Surface as="section" material="printedSection" className={styles.resultPanel} data-testid="observation-feelings">
                             <SectionHeading as="h3">Possible Feelings</SectionHeading>
                             {analysis.suggestions.feelings.length ? <div className={styles.chips}>{analysis.suggestions.feelings.map((feeling) => <ActionLink key={feeling.slug} to={`/feelings/${feeling.slug}`}>{feeling.title}</ActionLink>)}</div> : <PrintedNote className={styles.emptySuggestion}>No specific Feeling suggestions from this wording yet.</PrintedNote>}
                             <Surface material="printedSection" className={styles.modeControl}>
@@ -338,7 +338,7 @@ export function ObservationsPage() {
                               </div>
                               <PrintedNote size="caption" className={styles.modeHelp}>Changes Feeling possibilities only.</PrintedNote>
                             </Surface>
-                          </section>
+                          </Surface>
                         </div>
                         <DisclosureRow title="Why these?" description="How these were chosen" bodyClassName={styles.basis}>
                             <div><PrintedNote>{suggestionBasisSummary(analysis.suggestions)}</PrintedNote><InfoAction onClick={() => setHelpTopic('matching')} aria-label="How matching works" /></div>
@@ -360,7 +360,7 @@ export function ObservationsPage() {
 
               {detectedEntities.length ? (
                 <DisclosureRow title="Recognized words" description={`${detectedEntities.length} ${detectedEntities.length === 1 ? 'word' : 'words'}`}>
-                    <div className={styles.detectedLinks}>{detectedEntities.map((entity) => <ActionLink key={`${entity.entityType}:${entity.slug}`} to={entityRoute(entity.entityType, entity.slug)}><span>{entity.text}</span><small>{entityTypeLabel(entity.entityType)} · {entity.title}</small></ActionLink>)}</div>
+                    <div className={styles.detectedLinks}>{detectedEntities.map((entity) => <ActionLink key={`${entity.entityType}:${entity.slug}`} to={entityRoute(entity.entityType, entity.slug)}><CommandCopy title={entity.text} description={entityTypeLabel(entity.entityType)+' · '+entity.title} /></ActionLink>)}</div>
                     {detectedEntities.some((entity) => entity.entityType === 'fauxFeeling') ? <PrintedNote className={styles.termHelp}>A Faux Feeling may combine an emotion with an interpretation of what happened. The label does not mean the event was unreal.</PrintedNote> : null}
                 </DisclosureRow>
               ) : null}
@@ -382,10 +382,10 @@ export function ObservationsPage() {
                 </div>
               </Surface>
 
-              <div className={styles.example}>
+              <Surface material="printedSection" className={styles.example}>
                 <ExpandAction material="command" onClick={() => setShowExample((current) => !current)} aria-expanded={showExample}><CommandCopy purpose="disclosure" title={showExample ? 'Hide example sentence' : 'Show an example sentence'} description="Writing example" /></ExpandAction>
                 {showExample ? <div><PrintedNote>“{EXAMPLE}”</PrintedNote><Action type="button" onClick={() => updateText(EXAMPLE)}>Insert this example</Action></div> : null}
-              </div>
+              </Surface>
 
             </aside>
           </div>
@@ -435,7 +435,7 @@ export function ObservationsPage() {
             <GuideContent blocks={activeGuideSection.content} onReference={openGuideSource} />
             {activeGuideSection.id === 'references' ? <ol className={styles.guideSources}>
               {guide.sources.map((source, index) => <li key={source.id} id={`observation-guide-source-${source.id}`} tabIndex={-1}>
-                <p>[{index + 1}] {source.citation}</p>
+                <PrintedNote>[{index + 1}] {source.citation}</PrintedNote>
                 <ReferenceLink href={source.url} target="_blank" rel="noopener noreferrer">{source.url}</ReferenceLink>
               </li>)}
             </ol> : null}
@@ -446,10 +446,10 @@ export function ObservationsPage() {
       <OverlayShell open={Boolean(handoffConflict)} variant="dialog" title={handoffConflict === 'journal' ? 'Unfinished Journal entry' : 'Unfinished check-in'} onClose={() => setHandoffConflict(null)} closeInitialFocus>
         <div className={styles.handoffDialog}>
           {handoffConflict === 'journal' ? <>
-            <p>Journal already has an unfinished entry. Your observation stays on this page while you save or clear that entry.</p>
+            <PrintedNote>Journal already has an unfinished entry. Your observation stays on this page while you save or clear that entry.</PrintedNote>
             <Action type="button" onClick={() => void navigate('/inventory/journal?compose=new')}>Open unfinished Journal</Action>
           </> : handoffConflict ? <>
-            <p>A previous check-in is saved{handoffConflict.checkIn.updatedAt ? ` from ${new Date(handoffConflict.checkIn.updatedAt).toLocaleString()}` : ''}. Continue it, or replace its unfinished work with a new check-in using this observation.</p>
+            <PrintedNote>A previous check-in is saved{handoffConflict.checkIn.updatedAt ? ` from ${new Date(handoffConflict.checkIn.updatedAt).toLocaleString()}` : ''}. Continue it, or replace its unfinished work with a new check-in using this observation.</PrintedNote>
             {handoffConflict.checkIn.observation ? <blockquote>{handoffConflict.checkIn.observation}</blockquote> : null}
             <Action type="button" onClick={() => {
               const current = readAlexithymiaDraft();

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Action, ActionAnchor, SelectField, DisclosureTrigger, Disclosure, HiddenField, VisibilityMark, DisclosurePanel } from '../../ui';
+import { Action, ActionAnchor, SelectField, DisclosureTrigger, Disclosure, HiddenField, VisibilityMark, DisclosurePanel, Surface, CommandCopy, PrintedNote } from '../../ui';
 
 import type { InventoryVisibility } from './inventoryRepository';
 import { readInventory } from './inventoryRepository';
@@ -82,10 +82,7 @@ export function StrategySharingFields({
       {signedIn || !showUtilityActions ? (
         <label className={styles.profileSharing}>
           <VisibilityMark visibility={visibility} />
-          <span className={styles.sharingCopy}>
-            <strong>{signedIn ? 'Bluesky sharing' : 'Sharing audience'}</strong>
-            <small>{signedIn ? 'Audience after profile sync' : 'Export visibility'}</small>
-          </span>
+          <CommandCopy title={signedIn ? 'Bluesky sharing' : 'Sharing audience'} description={signedIn ? 'Audience after profile sync' : 'Export visibility'} />
           <SelectField
             value={visibility}
             aria-label={signedIn ? 'Bluesky sharing audience' : 'Strategy sharing audience'}
@@ -101,8 +98,8 @@ export function StrategySharingFields({
         </label>
       ) : null}
 
-      {showUtilityActions ? <div className={styles.utilityRow}>
-        <span className={styles.localStatus}>{localStatus}</span>
+      {showUtilityActions ? <Surface material="printedSection" className={styles.utilityRow}>
+        <PrintedNote as="span" size="caption" className={styles.localStatus}>{localStatus}</PrintedNote>
         <Disclosure className={styles.actionMenu}>
           <DisclosureTrigger variant="icon" aria-label="More strategy actions" title="More strategy actions">
             <span aria-hidden="true">•••</span>
@@ -110,10 +107,7 @@ export function StrategySharingFields({
           <DisclosurePanel className={styles.actionMenuPanel}>
             {!signedIn ? (
               <label className={styles.exportVisibility}>
-                <span>
-                  <strong>Export visibility</strong>
-                  <small>Advanced sharing setting</small>
-                </span>
+                <CommandCopy title="Export visibility" description="Advanced sharing setting" />
                 <SelectField
                   value={visibility === 'public' ? 'public' : 'private'}
                   aria-label="Strategy export visibility"
@@ -128,7 +122,7 @@ export function StrategySharingFields({
             {emailReady ? <ActionAnchor material="command" href={personalStrategiesEmailHref()}>Start email to Nat</ActionAnchor> : null}
           </DisclosurePanel>
         </Disclosure>
-      </div> : null}
+      </Surface> : null}
     </div>
   );
 }

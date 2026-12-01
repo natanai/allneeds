@@ -114,7 +114,6 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0;
-  border-block: 1px solid color-mix(in srgb, var(--outline) 16%, transparent);
 }
 
 .resultPanel {
@@ -124,7 +123,6 @@
 
 .resultPanel + .resultPanel {
   padding-inline: .8rem 0;
-  border-inline-start: 1px solid color-mix(in srgb, var(--outline) 14%, transparent);
 }
 
 
@@ -152,7 +150,6 @@
 .noResultNote { max-width:62ch; margin-top:.35rem; }
 
 .example {
-  border-top: 1px solid color-mix(in srgb, var(--outline) 13%, transparent);
 }
 
 .example > button { width:100%; }
@@ -192,14 +189,9 @@
 
 .detectedLinks a { display:grid; align-content:center; }
 
-.detectedLinks a > span {
-  font-weight: 700;
-}
 
-.detectedLinks small {
-  color: var(--secondary);
-  font-size: var(--text-xs);
-}
+
+
 
 .termHelp {
   margin-top: .55rem;
@@ -389,9 +381,6 @@
 .guideSources li > p {
   max-width: 82ch;
   margin: .3rem 0 .25rem;
-  color: var(--text);
-  font-size: var(--text-sm);
-  line-height: 1.45;
 }
 
 .guideSources li:target,
@@ -497,8 +486,6 @@
 
   .resultPanel + .resultPanel {
     padding: .65rem 0;
-    border-inline-start: 0;
-    border-top: 1px solid color-mix(in srgb, var(--outline) 12%, transparent);
   }
 
   .chips {

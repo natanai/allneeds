@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Action, ActionLink, Surface, ReferenceLink, RangeReading, WordLabel, ExpandAction } from '../../ui';
+import { Action, ActionLink, Surface, ReferenceLink, RangeReading, WordLabel, ExpandAction, SectionHeading, PrintedNote, FieldCaption, CommandCopy } from '../../ui';
 
 import { OverlayShell } from '../../components/overlays/OverlayShell';
 import { ALEXITHYMIA_SUPPORT_LABEL } from '../../data/productLanguage';
@@ -86,8 +86,8 @@ export function FeelingInference({
         onClick={togglePanel}
       >
         <span className={styles.toggleCopy}>
-          <small>{ALEXITHYMIA_SUPPORT_LABEL}</small>
-          <span className={styles.toggleLabel}>How this feeling may show up</span>
+          <PrintedNote as="small" size="caption">{ALEXITHYMIA_SUPPORT_LABEL}</PrintedNote>
+          <CommandCopy purpose="disclosure" title="How this feeling may show up" />
         </span>
       </ExpandAction>
 
@@ -96,7 +96,7 @@ export function FeelingInference({
           <Surface as="section" ref={panelRef} className={styles.inference} material="sheetBody" tabIndex={-1}>
             {entry.zones?.length ? (
               <Surface as="section" material="printedSection" className={styles.section}>
-                <h3 className={styles.subheading}>Typical pattern</h3>
+                <SectionHeading as="h3" className={styles.subheading}>Typical pattern</SectionHeading>
                 <div className={styles.zones}>
                   {entry.zones.map((zone, index) => (
                     <WordLabel
@@ -112,16 +112,16 @@ export function FeelingInference({
             ) : null}
 
             <Surface as="section" material="printedSection" className={styles.section}>
-              <h3 className={styles.subheading}>Body cues</h3>
-              <p className={styles.disclaimer}>Possible cues, not a checklist or diagnosis.</p>
+              <SectionHeading as="h3" className={styles.subheading}>Body cues</SectionHeading>
+              <PrintedNote size="caption" className={styles.disclaimer}>Possible cues, not a checklist or diagnosis.</PrintedNote>
               <div className={styles.bodyGroups}>
                 {groups.map((group) => (
                   <Surface as="article" key={group.id} className={styles.bodyRegion} material="printedSection" data-region-id={group.id}>
-                    <h4 className={styles.regionTitle}>{group.label}</h4>
+                    <SectionHeading as="h4" purpose="group" className={styles.regionTitle}>{group.label}</SectionHeading>
                     {group.cues.map((cue) => (
                       <Surface material="printedSection" key={cue.optionId} className={styles.cue} data-option-id={cue.optionId}>
-                        <h5 className={styles.cueTitle}>{cue.title}</h5>
-                        {cue.note ? <p className={styles.cueNote}>{cue.note}</p> : null}
+                        <FieldCaption className={styles.cueTitle}>{cue.title}</FieldCaption>
+                        {cue.note ? <PrintedNote size="caption" className={styles.cueNote}>{cue.note}</PrintedNote> : null}
                         <IntensityDisplay cue={cue} />
                       </Surface>
                     ))}
@@ -130,10 +130,10 @@ export function FeelingInference({
               </div>
             </Surface>
 
-            <div className={styles.actions}>
+            <Surface material="printedSection" className={styles.actions}>
               <Action onClick={() => setEvidenceOpen(true)}>Why these?</Action>
               <ActionLink intent="primary" to="/alexithymia-support">Start a present-moment check-in</ActionLink>
-            </div>
+            </Surface>
           </Surface>
         </div>
       ) : null}
@@ -150,15 +150,15 @@ export function FeelingInference({
               <ul className={styles.evidenceList}>
                 {evidence.supports.map((support) => (
                   <li key={`${support.label}|${support.ref ?? ''}|${support.href ?? ''}`}>
-                    <strong>{support.label}</strong>
+                    <FieldCaption>{support.label}</FieldCaption>
                     {support.ref ? support.href ? (
                       <ReferenceLink href={support.href} target="_blank" rel="noopener noreferrer">{support.ref}</ReferenceLink>
-                    ) : <span>{support.ref}</span> : null}
+                    ) : <PrintedNote as="span" size="caption">{support.ref}</PrintedNote> : null}
                   </li>
                 ))}
               </ul>
-              <h4>Limitations</h4>
-              <ul className={styles.limitations}>{evidence.limitations.map((limitation) => <li key={limitation}>{limitation}</li>)}</ul>
+              <SectionHeading as="h4" purpose="group">Limitations</SectionHeading>
+              <ul className={styles.limitations}>{evidence.limitations.map((limitation) => <li key={limitation}><PrintedNote>{limitation}</PrintedNote></li>)}</ul>
         </div>
       </OverlayShell>
     </section>

@@ -17,12 +17,7 @@
 
 
 
-.header p {
-  margin: 0;
-  color: var(--secondary);
-  font-size: var(--text-xs);
-  line-height: 1.25;
-}
+
 
 .controls { margin-inline:.72rem; padding:.42rem; display:grid; gap:var(--space-1); }
 
@@ -41,12 +36,6 @@
 
 .controlRow label span {
   padding-inline: .08rem;
-  color: var(--secondary);
-  font-size: .55rem;
-  font-weight: 820;
-  letter-spacing: .055em;
-  line-height: 1.1;
-  text-transform: var(--heading-case);
 }
 
 
@@ -74,24 +63,15 @@
 
 .authHint {
   margin: 0;
-  color: var(--secondary);
-  font-size: var(--text-xs);
-  line-height: 1.25;
 }
 
 
 
 .authHint {
-  opacity: .84;
 }
 
 .adminReviewLabel {
   margin: .12rem;
-  color: var(--secondary);
-  font-size: var(--text-xs);
-  font-weight: 800;
-  letter-spacing: .045em;
-  text-transform: var(--heading-case);
 }
 
 .adminReviewButton { width:fit-content; }
@@ -120,9 +100,6 @@
 
 
 .body {
-  color: var(--secondary);
-  font-size: var(--text-sm);
-  line-height: 1.43;
 }
 
 .body p {
@@ -154,7 +131,7 @@
 
 
 .needsPanel { position:absolute; z-index:5; left:0; top:calc(100% + .2rem); min-width:10rem; padding:.5rem .55rem .5rem 1.35rem; }
-.needsPanel ul { margin:0; padding:0; font-size:var(--text-xs); line-height:1.35; }
+.needsPanel ul { margin:0; padding:0; }
 
 
 
@@ -174,9 +151,6 @@
   max-width: 100%;
   margin: 0;
   justify-self: end;
-  color: color-mix(in srgb, var(--secondary) 80%, transparent);
-  font-size: var(--text-xs);
-  line-height: 1.28;
   text-align: right;
   overflow-wrap: anywhere;
 }
@@ -213,8 +187,6 @@
 
 
   .body {
-    font-size: .79rem;
-    line-height: 1.4;
   }
 
   .postActions {
