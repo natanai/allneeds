@@ -292,7 +292,7 @@ export function CustomizerPanel({ onClose, page }: CustomizerPanelProps) {
   const orientation = orientationLockPresentation(orientationLock);
 
   return (
-    <Surface as="section" ref={panelRef} className={styles.panel} material="paper" role="dialog" aria-modal="false" aria-labelledby="customizer-title" tabIndex={-1}>
+    <Surface as="section" ref={panelRef} className={styles.panel} material="paper" data-floating-paper="customizer" role="dialog" aria-modal="false" aria-labelledby="customizer-title" tabIndex={-1}>
       <WindowCaption className={styles.header}>
         <SectionHeading purpose="dialog" id="customizer-title">Customizer</SectionHeading>
         <CloseAction className={styles.close} onClick={onClose} aria-label="Close customizer" data-dialog-initial-focus />

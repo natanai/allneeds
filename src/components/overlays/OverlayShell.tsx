@@ -1,4 +1,4 @@
-import { CloseAction, SectionHeading, WindowCaption } from '../../ui/primitives';
+import { CloseAction, SectionHeading, WindowCaption, Surface } from '../../ui/primitives';
 import { ModalBackdrop } from '../../ui/ModalBackdrop';
 import { useId, useRef } from 'react';
 import type { ReactNode } from 'react';
@@ -56,10 +56,11 @@ export function OverlayShell({
 
   return createPortal(
     <ModalBackdrop variant={variant} onDismiss={onClose}>
-      <section
+      <Surface as="section"
         ref={dialogRef}
         id={id}
-        data-material-role={variant === 'fullscreen' ? undefined : 'paper'}
+        material={variant === 'fullscreen' ? 'journalPaper' : 'paper'}
+        data-floating-paper={variant}
         className={`${styles.panel} ${styles[variant]} ${wide ? styles.wide : ''} ${fillHeight ? styles.fillHeight : ''} ${toolbar ? styles.withToolbar : ''}`}
         role={dialogRole}
         aria-modal="true"
@@ -103,8 +104,8 @@ export function OverlayShell({
         </div>
         {toolbar ? <div className={styles.toolbar}>{toolbar}</div> : null}
         <div className={`${styles.body} ${bodyClassName}`.trim()} data-overlay-body>{children}</div>
-        {footer ? <footer className={styles.footer}>{footer}</footer> : null}
-      </section>
+        {footer ? <Surface as="footer" material="printedSection" className={styles.footer}>{footer}</Surface> : null}
+      </Surface>
     </ModalBackdrop>,
     document.body,
   );

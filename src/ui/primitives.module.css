@@ -401,6 +401,7 @@
 .windowCaption[data-caption-variant='navigation'] {font:700 var(--text-sm)/1.15 var(--heading-font);border-block-end:0;}
 .windowCaption[data-caption-variant='navigation'] img {image-rendering:pixelated;background:var(--surface-raised);}
 :global([data-theme-menu='print']) .windowCaption { background:var(--board-background); color:var(--board-foreground); border-block-end-color:var(--board-outline); }
+:global([data-theme-menu='print']) .windowCaption .closeAction {color:inherit;background:transparent;border-color:currentColor;}
 
 .fieldCaption { color:var(--secondary); font-family:var(--heading-font); font-size:var(--text-xs); font-weight:700; line-height:1.2; text-transform:var(--heading-case); overflow-wrap:anywhere; }
 .fieldCaption[data-ui-role='sectionCaption'] { font-size:var(--text-sm); }

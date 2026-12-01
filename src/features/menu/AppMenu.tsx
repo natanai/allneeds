@@ -285,6 +285,7 @@ export function AppMenu({
         id="app-menu"
         className={styles.sheet}
         material="paper"
+        data-floating-paper="menu"
         role="dialog"
         aria-modal="true"
         aria-label={`${PRODUCT_NAME} menu`}
