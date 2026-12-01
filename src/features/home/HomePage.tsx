@@ -1,4 +1,4 @@
-import { TextRouteLink } from '../../ui';
+import { TextRouteLink, PrintedNote } from '../../ui';
 import { useNavigate } from 'react-router';
 import { ShortcutFace, ShortcutCaption, shortcutDestinations, type ShortcutDestination } from '../../components/materials/ShortcutVisual';
 import { useShortcutPress } from '../../components/materials/useShortcutPress';
@@ -37,8 +37,8 @@ export function HomePage() {
         onPlayModeChange={() => {}} storageKey="home-ephemeral" variant="home"
         ariaLabel="Home shortcuts" className={styles.shortcutGrid}
         homePrinting={{
-          top: <p className={styles.prompt}><span>Collect strategies for all your needs.</span>{' '}<span>Start anywhere.</span></p>,
-          bottom: <p className={styles.support}><TextRouteLink to="/alexithymia-support">{ALEXITHYMIA_SUPPORT_LABEL}</TextRouteLink></p>,
+          top: <PrintedNote className={styles.prompt}><span>Collect strategies for all your needs.</span>{' '}<span>Start anywhere.</span></PrintedNote>,
+          bottom: <PrintedNote size="caption" className={styles.support}><TextRouteLink to="/alexithymia-support">{ALEXITHYMIA_SUPPORT_LABEL}</TextRouteLink></PrintedNote>,
         }} />
     </section>
   );

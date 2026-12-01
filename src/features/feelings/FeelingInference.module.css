@@ -37,7 +37,7 @@
 .evidenceList li, .limitations li { margin-block: .45rem; }
 .evidenceList strong, 
 
-.evidenceList a, .evidenceList span { color: color-mix(in srgb, var(--text) 70%, transparent); font-size: var(--text-sm); }
+
 
 
 @media (min-width: 48em) {

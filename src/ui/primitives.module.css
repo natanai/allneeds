@@ -177,6 +177,7 @@
 
 .referenceLink { color:inherit; text-decoration:underline; text-underline-offset:.15em; overflow-wrap:anywhere; }
 .referenceLink:focus-visible { outline:2px var(--focus-line,solid) currentColor; outline-offset:var(--focus-offset,2px); }
+.referenceLink[data-reference-numbered='true'] {display:inline-flex;align-items:center;justify-content:center;min-width:var(--control-min);min-height:var(--control-min);font-size:var(--text-sm);font-weight:750;}
 .disclosure { list-style:none; cursor:pointer; }
 .disclosure::-webkit-details-marker { display:none; }
 .disclosure:focus-visible { outline:2px var(--focus-line,solid) currentColor; outline-offset:var(--focus-offset,2px); }
@@ -313,6 +314,8 @@
  * Coverage is always indicated by a check and descriptive text, not pigment alone. */
 .printedRow { min-width:0; border-block-end:var(--material-sheet-edge) solid var(--rule); }
 .printedRow:last-child { border-block-end:0; }
+.printedRow[data-row-targetable='true']:is(:target,:focus) {background:color-mix(in srgb,var(--selection) 12%,transparent);}
+.printedRow[data-row-targetable='true']:focus-visible {outline:2px var(--focus-line,solid) currentColor;outline-offset:var(--focus-offset,2px);}
 .printedRow[data-row-tone='missing'] { background:color-mix(in srgb,var(--action) 8%,var(--surface-raised)); }
 .printedRow[data-row-tone='covered'] { background:color-mix(in srgb,var(--positive) 13%,var(--surface-raised)); }
 @media(max-width:640px){

@@ -16,69 +16,28 @@
 
 .header > p:last-child {
   max-width: 72ch;
-  color: var(--secondary);
-  line-height: 1.5;
 }
 
-.eyebrow {
-  color: var(--primary);
-  font-size: var(--text-xs);
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
 
-.controls,
-.group {
-  min-width: 0;
-  padding: 1rem;
-  border: 2px solid color-mix(in srgb, var(--outline) 16%, transparent);
-  border-radius: var(--radius-xl);
-  background: color-mix(in srgb, var(--surface-raised) 92%, var(--quiet) 8%);
-}
 
-.controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.85rem 1.25rem;
-  align-items: end;
-}
 
-.controls label {
-  display: grid;
-  gap: var(--space-1);
-  color: var(--secondary);
-  font-size: var(--text-sm);
-  font-weight: 700;
-}
 
-.controls select {
-  min-height: var(--control-min);
-  padding: 0.45rem 0.65rem;
-  border: 2px solid var(--outline);
-  border-radius: var(--radius-md);
-  background: var(--surface-raised);
-  color: var(--text);
-  font: inherit;
-}
 
-.roundnessControl {
-  min-width: min(18rem, 100%);
-}
 
-.roundnessControl input {
-  width: 100%;
-}
+
+
+
+
+
+
+
 
 .group {
   display: grid;
   gap: var(--space-3);
 }
 
-.group h2 {
-  margin: 0;
-  font-size: 1.35rem;
-}
+
 
 .grid {
   min-width: 0;
@@ -92,19 +51,12 @@
   padding: 0.85rem;
   display: grid;
   gap: var(--space-2);
-  border: 1px solid color-mix(in srgb, var(--outline) 14%, transparent);
-  border-radius: var(--radius-lg);
-  background: var(--surface-raised);
 }
 
 .card h3,
-.card p {
-  margin: 0;
-}
 
-.card h3 {
-  font-size: var(--text-base);
-}
+
+
 
 .card p {
   color: var(--secondary);
@@ -129,7 +81,6 @@
 .presetArea {
   min-width: 0;
   padding-top: 0.65rem;
-  border-top: 1px dashed color-mix(in srgb, var(--outline) 18%, transparent);
 }
 
 .actualRow {
@@ -139,11 +90,7 @@
   flex-wrap: wrap;
 }
 
-.actualLabel,
-.presetLabel {
-  color: var(--secondary);
-  font-size: var(--text-xs);
-}
+
 
 .actualLabel {
   width: 3.8rem;
@@ -173,8 +120,6 @@
 .presetItem > span:last-child {
   min-width: 0;
   overflow: hidden;
-  color: var(--secondary);
-  font-size: var(--text-xs);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -242,13 +187,9 @@
 }
 
 @media (max-width: 560px) {
-  .controls {
-    display: grid;
-  }
 
-  .roundnessControl {
-    min-width: 0;
-  }
+
+
 
   .heroScale {
     transform: scale(1.7);

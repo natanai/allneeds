@@ -157,8 +157,8 @@ export function StepProgress({ labels, step, label }: { labels:readonly string[]
 }
 
 /** Citation and prose links retain their inline text geometry. */
-export function ReferenceLink({ className, ...props }: ComponentPropsWithRef<'a'>) {
-  return <a {...props} className={[styles.referenceLink,className].filter(Boolean).join(' ')} data-ui-owner="ReferenceLink" data-ui-role="reference" />;
+export function ReferenceLink({ className, numbered=false, ...props }: ComponentPropsWithRef<'a'> & {numbered?:boolean}) {
+  return <a {...props} className={[styles.referenceLink,className].filter(Boolean).join(' ')} data-ui-owner="ReferenceLink" data-ui-role="reference" data-reference-numbered={numbered?'true':undefined} />;
 }
 /** Native summary keeps browser disclosure behavior. */
 export function DisclosureTrigger({ variant = 'word', className, children, ...props }: ComponentPropsWithRef<'summary'> & { variant?: 'word'|'row'|'icon' }) {
@@ -227,8 +227,8 @@ export function ExpandAction({children,...props}:ActionProps & {'aria-expanded':
 
 /** A printed ledger row has no independent housing; it uses the stock and
  * rule of its surrounding sheet. Coverage tones describe data, not selection. */
-export function PrintedRow<T extends 'article'|'li' = 'article'>({as, tone='neutral',className,...props}:Omit<ComponentPropsWithRef<T>,'as'> & {as?:T;tone?:'neutral'|'covered'|'missing'}){
-  return createElement(as??'article',{...props,className:[styles.printedRow,className].filter(Boolean).join(' '),'data-ui-owner':'PrintedRow','data-ui-role':'printedRow','data-row-tone':tone});
+export function PrintedRow<T extends 'article'|'li' = 'article'>({as, tone='neutral',targetable=false,className,...props}:Omit<ComponentPropsWithRef<T>,'as'> & {as?:T;tone?:'neutral'|'covered'|'missing';targetable?:boolean}){
+  return createElement(as??'article',{...props,className:[styles.printedRow,className].filter(Boolean).join(' '),'data-ui-owner':'PrintedRow','data-ui-role':'printedRow','data-row-tone':tone,'data-row-targetable':targetable?'true':undefined});
 }
 
 /** Printed annotations and status copy have one type/ink recipe. Unlike

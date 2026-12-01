@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { PrintedNote, CommandCopy, PageHeading, SectionHeading, Action, ActionLink, InfoAction, SelectField, Surface, Notice, ReferenceLink, DisclosureTrigger, Disclosure, CheckStatusRow, ExpandAction, FieldCaption } from '../../ui';
+import { PrintedNote, CommandCopy, PageHeading, SectionHeading, Action, ActionLink, InfoAction, SelectField, Surface, Notice, ReferenceLink, DisclosureTrigger, Disclosure, CheckStatusRow, ExpandAction, FieldCaption, PrintedRow } from '../../ui';
 
 import { DisclosureRow } from '../../components/disclosure/DisclosureRow';
 import { OverlayShell } from '../../components/overlays/OverlayShell';
@@ -61,7 +61,7 @@ export function GuideText({ text, onReference }: { text: string; onReference?:(i
     return <span key={index} className={styles.guideCitations}>{numbers.split(',').map((number) => {
       const source = guide.sources[Number(number) - 1];
       if (!source) throw new Error(`Unknown Observation guide reference: ${number}`);
-      return <ReferenceLink key={number} href={`#observation-guide-source-${source.id}`} onClick={onReference ? event=>{if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();onReference(`observation-guide-source-${source.id}`);} : undefined} aria-label={`Reference ${number}: ${source.authors}`}>[{number}]</ReferenceLink>;
+      return <ReferenceLink numbered key={number} href={`#observation-guide-source-${source.id}`} onClick={onReference ? event=>{if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();onReference(`observation-guide-source-${source.id}`);} : undefined} aria-label={`Reference ${number}: ${source.authors}`}>[{number}]</ReferenceLink>;
     })}</span>;
   });
 }
@@ -347,10 +347,10 @@ export function ObservationsPage() {
                         </DisclosureRow>
                       </>
                     ) : (
-                      <section className={styles.noResults} data-testid="observation-no-suggestions">
+                      <Surface as="section" material="printedSection" className={styles.noResults} data-testid="observation-no-suggestions">
                         {hasConcreteObservation ? <><SectionHeading>No specific Feeling or Need matches yet</SectionHeading><PrintedNote className={styles.noResultNote}>Your observation already includes useful concrete details. I couldn't connect its wording with specific Feeling or Need possibilities yet.</PrintedNote></> : <><SectionHeading>Not enough information yet</SectionHeading><PrintedNote className={styles.noResultNote}>I couldn't connect this wording with specific Feelings or Needs yet. Add a little more about what happened, who was involved, or what was said.</PrintedNote></>}
                         <div className={styles.noResultActions}><Action type="button"  onClick={reviseObservation}>Add more detail</Action><Action type="button" material="text" onClick={clear} aria-label="Clear observation">Clear</Action></div>
-                      </section>
+                      </Surface>
                     )}
 
                     <p className={styles.browse}><ActionLink material="text" to="/feelings">Browse Feelings</ActionLink><span aria-hidden="true">•</span><ActionLink material="text" to="/needs">Browse Needs</ActionLink></p>
@@ -434,10 +434,10 @@ export function ObservationsPage() {
             </div>
             <GuideContent blocks={activeGuideSection.content} onReference={openGuideSource} />
             {activeGuideSection.id === 'references' ? <ol className={styles.guideSources}>
-              {guide.sources.map((source, index) => <li key={source.id} id={`observation-guide-source-${source.id}`} tabIndex={-1}>
+              {guide.sources.map((source, index) => <PrintedRow as="li" targetable key={source.id} id={`observation-guide-source-${source.id}`} tabIndex={-1}>
                 <PrintedNote>[{index + 1}] {source.citation}</PrintedNote>
                 <ReferenceLink href={source.url} target="_blank" rel="noopener noreferrer">{source.url}</ReferenceLink>
-              </li>)}
+              </PrintedRow>)}
             </ol> : null}
           </Surface> : null}
         </div> : null}

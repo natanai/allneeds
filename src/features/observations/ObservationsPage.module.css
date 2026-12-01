@@ -142,7 +142,6 @@
 
 .noResults {
   padding: .8rem 0 .8rem .9rem;
-  border-inline-start: 4px solid var(--attention);
 }
 
 
@@ -332,22 +331,9 @@
   margin-top: .5rem;
 }
 
-.guideCitations a {
-  min-width: var(--control-min);
-  min-height: var(--control-min);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--text);
-  font-size: var(--text-sm);
-  font-weight: 750;
-  text-underline-offset: .14rem;
-}
 
-.guideCitations a:focus-visible {
-  outline: 2px solid var(--outline);
-  outline-offset: 2px;
-}
+
+
 
 .guideExamples {
   display: grid;
@@ -372,7 +358,6 @@
 
 .guideSources li {
   padding: .45rem 0 .55rem;
-  border-bottom: 1px solid color-mix(in srgb, var(--outline) 10%, transparent);
   scroll-margin: 7rem;
 }
 
@@ -383,15 +368,9 @@
   margin: .3rem 0 .25rem;
 }
 
-.guideSources li:target,
-.guideSources li:focus {
-  background: color-mix(in srgb, var(--selection) 12%, transparent);
-}
 
-.guideSources li:focus-visible {
-  outline: 2px solid var(--outline);
-  outline-offset: 2px;
-}
+
+
 
 @media (min-width: 760px) {
   .guideNavigation > label,
@@ -422,7 +401,7 @@
 
   .supportRail {
     padding-inline-start: clamp(1rem, 2vw, 1.6rem);
-    border-inline-start: 1px solid color-mix(in srgb, var(--outline) 13%, transparent);
+    
   }
 }
 

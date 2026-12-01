@@ -12,8 +12,6 @@
 .shortcutGrid { width: 100%; }
 .support {
   margin: 0;
-  font: 400 .72rem/1.35 var(--font-body);
-  text-transform: lowercase;
 }
 .support a {
   display: inline-flex;
@@ -21,5 +19,5 @@
   min-height: var(--control-min);
 }
 @media (max-width: 640px) {
-  .prompt { max-width: 34ch; margin-inline: auto; font-size: var(--text-sm); }
+  .prompt { max-width: 34ch; margin-inline: auto;  }
 }
