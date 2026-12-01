@@ -3,6 +3,9 @@ on:
   push:
     branches: [design/canonical-ui]
   workflow_dispatch:
+concurrency:
+  group: canonical-ui-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 env:
@@ -20,6 +23,21 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm audit:ui
       - run: pnpm check
+      - name: Prepare isolated feedback package
+        if: contains(github.event.head_commit.message, '[preview]') || contains(github.event.head_commit.message, '[review-candidate]') || github.event_name == 'workflow_dispatch'
+        run: |
+          mkdir -p feedback-preview
+          cp -r dist feedback-preview/site
+          cp scripts/feedback-preview.mjs feedback-preview/preview.mjs
+          cp scripts/feedback-preview.txt feedback-preview/README.txt
+          printf '%s\n' "$GITHUB_SHA" > feedback-preview/REVISION.txt
+      - uses: actions/upload-artifact@v4
+        if: contains(github.event.head_commit.message, '[preview]') || contains(github.event.head_commit.message, '[review-candidate]') || github.event_name == 'workflow_dispatch'
+        with:
+          name: allneeds-feedback-preview-${{ github.sha }}
+          path: feedback-preview/
+          if-no-files-found: error
+          retention-days: 14
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -27,6 +45,7 @@ jobs:
           path: test-results/ui-audit/
           if-no-files-found: error
   browser:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[review-candidate]') || contains(github.event.head_commit.message, '[full-audit]')
     runs-on: ubuntu-latest
     timeout-minutes: 35
     strategy:
@@ -51,6 +70,7 @@ jobs:
           path: test-results/
           if-no-files-found: ignore
   offline:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[review-candidate]') || contains(github.event.head_commit.message, '[full-audit]')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -66,7 +86,7 @@ jobs:
       - run: pnpm test:e2e:outage
 
   route-matrix:
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[route-audit]')
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[route-audit]') || contains(github.event.head_commit.message, '[full-audit]')
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
@@ -94,6 +114,7 @@ jobs:
           if-no-files-found: error
 
   paint-provenance:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[review-candidate]') || contains(github.event.head_commit.message, '[full-audit]')
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -114,6 +135,7 @@ jobs:
           if-no-files-found: ignore
 
   setting-propagation:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[review-candidate]') || contains(github.event.head_commit.message, '[full-audit]')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
@@ -144,7 +166,7 @@ jobs:
           if-no-files-found: ignore
 
   page-setting-propagation:
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[page-audit]')
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[page-audit]') || contains(github.event.head_commit.message, '[full-audit]')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -175,7 +197,7 @@ jobs:
           if-no-files-found: ignore
 
   board-setting-propagation:
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[board-audit]')
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[board-audit]') || contains(github.event.head_commit.message, '[full-audit]')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -206,7 +228,7 @@ jobs:
           if-no-files-found: ignore
 
   material-setting-propagation:
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[material-audit]')
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[material-audit]') || contains(github.event.head_commit.message, '[full-audit]')
     runs-on: ubuntu-latest
     timeout-minutes: 35
     strategy:
@@ -237,7 +259,7 @@ jobs:
           if-no-files-found: ignore
 
   shortcut-setting-propagation:
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[shortcut-audit]')
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[shortcut-audit]') || contains(github.event.head_commit.message, '[full-audit]')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -268,7 +290,7 @@ jobs:
           if-no-files-found: ignore
 
   state-matrix:
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[state-audit]')
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[state-audit]') || contains(github.event.head_commit.message, '[full-audit]')
     runs-on: ubuntu-latest
     timeout-minutes: 35
     strategy:
@@ -297,7 +319,7 @@ jobs:
           if-no-files-found: error
 
   template-provenance:
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[template-audit]')
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[template-audit]') || contains(github.event.head_commit.message, '[full-audit]')
     runs-on: ubuntu-latest
     timeout-minutes: 50
     strategy:

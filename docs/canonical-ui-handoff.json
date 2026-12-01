@@ -9,7 +9,7 @@
     "url": "https://github.com/natanai/allneeds/pull/222",
     "draft": true
   },
-  "status": "in_progress",
+  "status": "migration_first_feedback",
   "mergeReady": false,
   "published": false,
   "authority": {
@@ -23,8 +23,8 @@
     "note": "This file tracks work, approved direction and evidence. It does not supersede the product/design contracts, grant exceptions, or certify implementation by itself. Explicit later user decisions supersede earlier decisions; reconcile any conflict in the authoritative contract."
   },
   "approvedDirection": {
-    "approvalDate": "2026-11-29",
-    "approvalScope": "Design direction and continued branch work; not approval to merge or publish.",
+    "approvalDate": "2026-11-30",
+    "approvalScope": "User approved migration-first batching, consolidated verification, isolated material feedback preview, then permanent enforcement. Not approval to replace production or merge main.",
     "goals": [
       {
         "id": "G01",
@@ -57,6 +57,10 @@
       {
         "id": "G08",
         "requirement": "Exact lowercase allneeds.app branding. Preserve domain content, existing data, saved personal settings and functional behavior unless a separate approved change requires otherwise."
+      },
+      {
+        "id": "G09",
+        "requirement": "The app supports self-exploration through both its content and the experience of making it one's own. The Customizer promotes a sense of home, belonging, self-expression and autonomy. Improvements to a functional role must be visible across every consumer, rather than isolated to the page where they were first designed. Preserve user data, preferences, meaningful choice and reversible exploration."
       }
     ]
   },
@@ -92,19 +96,19 @@
     "url": "https://github.com/natanai/allneeds/actions/runs/46507233152",
     "sourceInventory": {
       "files": 187,
-      "sourceSites": 2217,
-      "cssRules": 1890,
-      "open": 365,
-      "localPaintRules": 300,
+      "sourceSites": 2222,
+      "cssRules": 1860,
+      "open": 312,
+      "localPaintRules": 247,
       "unownedControls": 0,
       "rawMaterialMarkers": 0,
       "approvedExceptions": 0,
       "staleExceptions": 0,
       "missingOwners": 0,
-      "comparisonNote": "Reconfirmed scan 365/300 and 441/441 units at last all-green standard revision. Check-in and History source counts awaiting CI.",
-      "commit": "32c1ccd8f576fd0ddfe896872635cfb1147a71a0",
-      "runId": 46507233152,
-      "jobId": 142160655614
+      "comparisonNote": "Latest verified scan 312 total and 247 local paint candidates; after Check-in 334/269. Both source jobs green, 441/441 units. This count is a review queue, not a progress percentage.",
+      "commit": "068808df231bae7d5f505cd111a8645d86c1640f",
+      "runId": 46556106336,
+      "jobId": 142331443621
     },
     "checks": {
       "unit": {
@@ -3337,7 +3341,8 @@
         "History day summary now uses CommandCopy and LineIcon; day range and method explanation use PrintedNote, day/selection headings use SectionHeading; remove duplicate local paint. Added ownership regression assertions at 839989b, CI pending.",
         "Observation annotation editor and page migrate shared DisclosurePanel, PrintedRow, PrintedNote, SectionHeading, FieldCaption, CloseAction, ExpandAction and CommandCopy. Preserve semantics, editing, domain text and native navigation. 344 remaining local paint at 7a54c07; no new settings or exceptions.",
         "Need detail evidence and function lenses use shared paper, SectionHeading, PrintedNote, FieldCaption and ReferenceLink; deck uses shared list/stack/edit LineIcon. Remove local evidence/lens paint and obsolete action chrome. Named writing marks now use shared EditableText CSS and applyWritingHighlights registry with local classification/range geometry retained.",
-        "4315ce9 unifies Check-in instructions, stage/status captions, selected Need rows, sheet copy/readout and section separators; removes local text overrides and dead entryAside styling. 068808d unifies History graph/day/export sections, entry command copy, note/checkbox copy, arrows and chart notes. Preserve actual workflow, draft/graph/page gestures and print output. Current source counts pending."
+        "4315ce9 unifies Check-in instructions, stage/status captions, selected Need rows, sheet copy/readout and section separators; removes local text overrides and dead entryAside styling. 068808d unifies History graph/day/export sections, entry command copy, note/checkbox copy, arrows and chart notes. Preserve actual workflow, draft/graph/page gestures and print output. Current source counts pending.",
+        "User explicitly approved migration-first plan; prioritize remaining 247 local paint and 65 other candidates in coherent role batches before extending audits."
       ],
       "acceptance": "Strict audit passes with no unapproved exceptions; same-purpose renderers and settings proven by P02/P03/P05."
     },
@@ -3623,16 +3628,17 @@
     ],
     "explicitUserMergeApprovalRequired": true,
     "explicitUserMergeApprovalReceived": false,
-    "policy": "No merge or publish until all premerge gates are satisfied and explicit user approval to publish test candidate. Real-device user testing follows authorized test deployment; any device-only limitation must be disclosed."
+    "policy": "Production merge/publish remains blocked until exact-revision required production checks, complete permanent proof gates and explicit user approval. Isolated feedback builds are a separate earlier milestone, may have documented incomplete proofs, and must not deploy to the live site.",
+    "previewGate": "releasePlan.previewGate"
   },
   "resume": {
-    "firstTask": "T01",
+    "firstTask": "T04",
     "steps": [
-      "Read AGENTS.md, authoritative contracts, this log and audit guide. Check current branch HEAD, draft PR and newest CI before edits.",
-      "Reconcile stale evidence against actual commits. Do not assume prior conversations are accessible.",
-      "Work on verification machinery first; use meaningful small atomic commits, preserve existing behavior and tests.",
-      "Update tasks, proof statuses, evidence, known issues and append a session record before handoff. Never set mergeReady while any required gate is unresolved.",
-      "Report progress at natural session boundaries, approximately 20 minutes when tools permit; do not promise asynchronous work or a fixed runtime."
+      "Read AGENTS.md, design/product contracts, this log and audit guide; verify head and CI.",
+      "Follow releasePlan order: actual cross-role migration first. Use coherent batches and existing lightweight source/unit/build checks; hold full matrices for review candidates.",
+      "Prepare a real runnable interim preview as soon as the build is green. Record limitations and collect user feedback; never overwrite live Pages.",
+      "Only expand audit infrastructure if needed to resolve real blockers; preserve all P01–P06 proof requirements for final enforcement.",
+      "Update evidence and session history at handoff. No merge to main or live publish without explicit approval and production gates."
     ]
   },
   "sessions": [
@@ -4175,7 +4181,70 @@
       "lastImplementationCommit": "105c11c2834353ba5cd2442d94e3b051272275d8",
       "summary": "Confirmed prior Need/highlight normal CI green 441/441, browser 4/4, expanded material 132/132 and 365/300 source. Five commits 6161742, 4315ce9, 1e31ea3, 068808d, 105c11c. Corrected highlight restoration locator.evaluate callback (Default Chromium both widths passed). Add five real Need states, corrected fixture after default strategy failure to Support and Understanding. Check-in and History shared printed/command/section/readout roles consolidated. Four actual reading-font contexts added to existing settings contract. 138 scenarios, 15 pending families. Latest CI queued/in progress; no visual inspection/local execution/merge/publish.",
       "nextTask": "Inspect 46555772155 Check-in source/browser, 46556106336 History source/browser, 46555894195 reading font material checks, 46556196030 state matrix. Review any failures and fix without reducing criteria. Reconcile local paint count and inspect remaining Check-in, History (including print export), Journal, Customizer, Observations, AppShell and legacy preset composition. No merge until all six proofs and explicit approval."
+    },
+    {
+      "date": "2026-11-30",
+      "kind": "user_approved_plan_change",
+      "baseCommit": "7d018630aa845b49d94169239213681da18144fb",
+      "summary": "User approved architecture-first batching, consolidated verification, early isolated testable build and deferred permanent enforcement; clarified connection between Customizer, home, belonging, self-expression and self-exploration. P01–P06 preserved for final production enforcement. Latest verified source 312/247; interim preview allowed with green build, clear limitations and no live deployment.",
+      "nextTask": "Batch remaining shared roles, deliver built isolated preview artifact; consolidate verification at review candidate."
     }
   ],
-  "stateManifest": "docs/canonical-ui-state-matrix.json"
+  "stateManifest": "docs/canonical-ui-state-matrix.json",
+  "releasePlan": {
+    "approved": "2026-11-30",
+    "currentPhase": "migration",
+    "principle": "Do not confuse comprehensive architecture with mathematically exhaustive proof before feedback. Finish actual recurring-role ownership before building more audit machinery.",
+    "phases": [
+      {
+        "id": "R1",
+        "name": "Finish actual architecture",
+        "status": "in_progress",
+        "tasks": [
+          "Batch remaining local appearance candidates by functional job; inspect all consumers, reuse canonical owner, delete superseded local paint, retain unique geometry and specialist content.",
+          "Review the 65 non-local candidates and resolve actual issues; distinguish specialized print, semantic content and geometry without granting blanket exemptions.",
+          "Use lightweight source/build/unit checks during batches; no expansion of verification framework unless a genuine regression blocks work."
+        ]
+      },
+      {
+        "id": "R2",
+        "name": "Consolidated candidate verification",
+        "status": "not_started",
+        "tasks": [
+          "Run existing normal regression, offline, route, state and setting suites together against stable candidate rather than every intermediate revision.",
+          "Prioritize representative real user tasks, shared-role cross-route changes, persisted presets, mobile and desktop, readable selection/focus and navigation.",
+          "Fix actual regressions and invalid test fixtures without weakening assertions; record exact residual gaps."
+        ]
+      },
+      {
+        "id": "R3",
+        "name": "Isolated material feedback",
+        "status": "in_progress",
+        "tasks": [
+          "Provide a runnable, versioned isolated build as soon as normal unit/build gates pass; label interim build explicitly as unfinished. Keep production and main unchanged.",
+          "Prefer isolated hosted HTTPS preview if available; otherwise provide compiled static artifact with local server. Use disposable synthetic records; do not sign in, share, or import real private data in preview.",
+          "Collect user phone and desktop observations before further cosmetic decisions; continue migration and rerun candidate checks as needed."
+        ]
+      },
+      {
+        "id": "R4",
+        "name": "Permanent enforcement and production release",
+        "status": "not_started",
+        "tasks": [
+          "Finish P01–P06, integrate strict source and runtime gates into normal CI, complete remaining setting/state/preset evidence and address feedback.",
+          "Keep explicit production merge approval and exact-revision checks; no false claims of exhaustive coverage."
+        ]
+      }
+    ],
+    "previewGate": {
+      "status": "in_progress",
+      "requirements": [
+        "A named commit with green pnpm check (including build/unit).",
+        "Versioned downloadable build, isolated origin, explicit incomplete status, known gaps and test instructions.",
+        "For a review-ready candidate, normal browser and offline regression green plus representative cross-route role/Customizer checks. Interim feedback artifacts may precede full candidate regression; disclose this clearly.",
+        "No deploy to the live Pages workflow, no production user data or account operations."
+      ],
+      "delivery": "GitHub Actions build artifact with local Node HTTP server; isolated HTTPS host not configured in available connector."
+    }
+  }
 }
