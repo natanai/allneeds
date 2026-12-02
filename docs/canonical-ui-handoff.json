@@ -4468,6 +4468,13 @@
       "baseCommit": "89ca61be25b82fa324c0e8305f4543e4aa0af3ac",
       "summary": "Initial run 46808584467 passed source (444 unit tests and production build), offline and Chromium contextual review (13 cases). Old per-page housing audit assumed gradient paint; updated assertions to verify the actual computed pigment for structured housings and still verify color changes, persistence and unrelated-route isolation. Added actual Home click-through paint equality checks for all three primary tools. Runtime code unchanged from initial candidate.",
       "nextTask": "Verify exact new revision, including all three actual click-throughs, core browser and offline gates, and the four page-housing audit jobs. Inspect rendered screenshots and fix failures before merging."
+    },
+    {
+      "date": "2026-12-01",
+      "kind": "single_instrument_regression_repair",
+      "baseCommit": "8ed9a7c52ff61baec14007514545d83e98d9abed",
+      "summary": "Run 46808918102: 12/15 required jobs succeeded; Chromium browser shards 1, 2 and 4 failed. Shard 1: 8 failures (empty Your words sidebar, unequal clue-choice heights, lost accessible selection counts, desktop next rail out of viewport and narrow mobile hit targets blocked). Shard 2: body clue count accessible name after swipe. Shard 4: three Customizer hits intercepted by the focused writing footer; profile reconciliation retry browser context closed, cause unconfirmed. Repair uses measured grid rows for all compact stages, including focused observation; shared task choice accepts accessible status; visible empty word summary; equal-size clue peers; sticky desktop rail. Preserve one frame, one display, shared material paint, saved drafts and existing tests. Added direct focused rail geometry assertion.",
+      "nextTask": "Re-run all 15 required gates on the exact repair SHA; examine browser failures including profile reconciliation independently. Verify backup and expected main before merge; no live publication until verified."
     }
   ],
   "stateManifest": "docs/canonical-ui-state-matrix.json",

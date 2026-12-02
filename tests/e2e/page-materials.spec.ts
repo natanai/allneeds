@@ -53,6 +53,14 @@ for(const width of [320,390]) test('active Check-in retains input and stage acro
   await page.getByRole('button',{name:'Start check-in',exact:true}).click();
   const observation=page.getByRole('textbox',{name:'What happened?',exact:true});
   await observation.fill('A sample observation for material verification.');
+  // Focused writing moves the keys, but the header remains independently hittable.
+  const header = page.locator('article[data-page-immersive="true"] > header[data-page-part="controls"]');
+  const keys = page.locator('article[data-page-immersive="true"] > footer[data-page-part="controls"]');
+  const display = page.locator('article[data-page-immersive="true"] > [data-page-part="display"]');
+  await expect.poll(async()=>{
+    const [h,k,d]=await Promise.all([header.boundingBox(),keys.boundingBox(),display.boundingBox()]);
+    return !!(h&&k&&d&&h.y+h.height<=k.y+1&&k.y+k.height<=d.y+1);
+  }).toBe(true);
   const panel=page.getByRole('dialog',{name:'Customizer'});
   const frame=page.locator('article[data-page-immersive="true"]');
   const swap=async(material:string)=>{

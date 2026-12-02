@@ -90,7 +90,7 @@ export function CheckField({ className, ...props }: Omit<ComponentPropsWithRef<'
 
 /** A described choice between tasks uses the same navigation word stock. */
 export function TaskChoice({ title, description, descriptionId, className, material='word', ...props }: Omit<ActionProps,'title'|'children'|'size'> & { title:string; description:string; descriptionId:string }) {
-  return <Action {...props} material={material} className={[styles.taskChoice,className].filter(Boolean).join(' ')} aria-label={title} aria-describedby={descriptionId}>
+  return <Action {...props} material={material} className={[styles.taskChoice,className].filter(Boolean).join(' ')} aria-label={props['aria-label'] ?? title} aria-describedby={descriptionId}>
     <CommandCopy purpose="task" title={title} description={description} descriptionId={descriptionId} />
     <LineIcon name="forward" className={styles.choiceArrow} />
   </Action>;

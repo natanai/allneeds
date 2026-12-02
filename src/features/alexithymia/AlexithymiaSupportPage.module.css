@@ -100,7 +100,8 @@
   text-align: start;
 }
 
-.appBarTitle small { white-space: nowrap; }
+.appBarTitle { min-width: 0; overflow-wrap: anywhere; }
+.appBarTitle small { min-width: 0; }
 
 .stage {
   min-width: 0;
@@ -227,9 +228,13 @@
 
 
 .workflowKeys {
+  position: sticky;
+  bottom: 0;
+  z-index: 24;
   display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-1);
   min-width:0; padding:.55rem max(.65rem,env(safe-area-inset-right)) max(.55rem,env(safe-area-inset-bottom)) max(.65rem,env(safe-area-inset-left));
 }
+.workflowKeys > button { min-width:0; padding-inline:.5rem; }
 .forwardKey {margin-inline-start:auto; max-width:100%; min-width:0;}
 .forwardKey > svg {width:1.2rem;height:1.2rem;flex:none;}
 .forwardKey > span {min-width:0;overflow-wrap:anywhere;}
@@ -239,9 +244,11 @@
 .clueCards {
   display:grid;
   grid-template-columns: minmax(0,1fr);
+  grid-auto-rows: 1fr;
   gap:var(--material-object-gap);
-  align-items:start;
+  align-items:stretch;
 }
+.clueCards > button { min-width:0; min-height:60px; overflow-wrap:anywhere; }
 
 
 
@@ -272,8 +279,9 @@
 
 .otherWords { min-width: 0; }
 .otherWords > .wordBoard { margin-block-start: var(--space-1); }
-.selectedCount { flex:1 1 4rem; }
+.selectedCount { flex:1 1 4rem; min-width:0; overflow-wrap:anywhere; }
 .wordUndo { flex:0 0 100%; }
+.wordUndo > span { flex:1 1 0; min-width:0; overflow-wrap:anywhere; }
 .dismissedWords { padding: 0; display: grid; list-style: none; }
 .dismissedWords li { min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding-block: var(--space-2); }
 .dismissedWords li > span { min-width: 0; display: grid; overflow-wrap: anywhere; }
@@ -476,21 +484,16 @@
     width: 100%;
     height: 100dvh;
     margin: 0;
-    overflow-x: hidden;
-    overflow-y: auto;
-    scroll-padding-block: calc(3.7rem + env(safe-area-inset-top)) calc(5.4rem + env(safe-area-inset-bottom));
-    overscroll-behavior: contain;
-
-
-    -webkit-overflow-scrolling: touch;
-  }
-
-  .page.wordsPage {
+    /* One instrument: the control rails occupy real tracks, never the display. */
+    grid-template-areas: 'header' 'display' 'keys';
     grid-template-rows: auto minmax(0, 1fr) auto;
     overflow: clip;
+    overscroll-behavior: contain;
   }
 
   .appBar {
+    grid-area: header;
+    position: static;
     padding: max(.3rem, env(safe-area-inset-top)) .4rem .3rem;
     gap: var(--space-1);
     grid-template-columns: minmax(0, 1fr) 44px 44px;
@@ -500,9 +503,15 @@
   
 
   .stage {
+    grid-area: display;
     min-height: 0;
-    padding: .72rem .72rem calc(5.4rem + env(safe-area-inset-bottom));
+    grid-auto-rows: max-content;
+    padding: .72rem;
     gap: var(--space-3);
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scroll-padding-block: .72rem;
+    -webkit-overflow-scrolling: touch;
   }
 
   /* Spend the recess's side margin and border from the existing content inset,
@@ -534,22 +543,17 @@
   .observationField textarea { min-height: 7.2rem; padding: .72rem; }
 
   .stageOne:has(.observationField textarea:focus) .stageHeader { display: none; }
-  .stageOne:has(.observationField textarea:focus) .observationWorkspace { padding-top: 3.45rem; }
-  .page:has(.observationField textarea:focus) .workflowKeys { top: calc(max(.3rem, env(safe-area-inset-top)) + 3.25rem); bottom:auto; }
+  /* The writing keys move above the display while typing, but retain their own
+   * measured row rather than overlaying the header or editor. */
+  .page:has(.observationField textarea:focus) {
+    grid-template-areas: 'header' 'keys' 'display';
+    grid-template-rows: auto auto minmax(0, 1fr);
+  }
 
   .clueTray,
   .wordTray { padding: .6rem; }
 
-  .stageWords {
-    min-height: 0;
-    padding-bottom: .72rem;
-    overflow-y: auto;
-    overscroll-behavior-y: contain;
-    scroll-padding-block: .72rem;
-  }
-
-  .workflowKeys {position:fixed;z-index:24;inset:auto 0 0; width:100%;}
-  .wordsPage > .workflowKeys {position:static;}
+  .workflowKeys { grid-area: keys; position: static; width:100%; }
 
   .wordToolbar {
     padding: .35rem 0;
