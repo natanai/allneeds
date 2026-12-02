@@ -35,3 +35,63 @@ for(const width of [390,1280])for(const route of ['/','/alexithymia-support','/n
   await page.screenshot({path:info.outputPath('check-in-stage.png')});
  }
 });
+for(const width of [390,1280])test('one Check-in instrument owns its keys and display / '+width,async({page},info)=>{
+ await page.setViewportSize({width,height:844});
+ await page.goto('/');
+ const home=page.getByRole('main').getByRole('link',{name:'Feelings',exact:true}).locator('[data-molded-housing]');
+ await expect(home).toBeVisible();
+ const relief=await home.evaluate(el=>getComputedStyle(el).boxShadow);
+ const key=await home.locator('[data-shortcut-key]').evaluate(el=>{const c=getComputedStyle(el);return {bg:c.backgroundColor,ink:c.color,shadow:c.boxShadow,font:c.fontFamily};});
+ await page.goto('/alexithymia-support');
+ const frame=page.locator('main article[data-page-material="device"]');
+ await expect(frame).toHaveCSS('--page-housing-pigment','#D6382C');
+ expect(await frame.evaluate(el=>getComputedStyle(el).boxShadow)).toBe(relief);
+ await page.getByRole('button',{name:'Start check-in',exact:true}).click();
+ const footer=frame.locator(':scope > footer[data-page-part="controls"]');
+ const forward=footer.getByRole('button',{name:'Continue',exact:true});
+ await expect(forward).toHaveAttribute('data-material-role','key');
+ expect(await forward.evaluate(el=>{const c=getComputedStyle(el);return {bg:c.backgroundColor,ink:c.color,shadow:c.boxShadow,font:c.fontFamily};})).toEqual(key);
+ await expect(footer.getByRole('button',{name:'Back',exact:true})).toHaveAttribute('data-material-role','key');
+ await expect(frame.locator('[data-page-part="display"] [data-page-part="controls"]')).toHaveCount(0);
+ await page.screenshot({path:info.outputPath('single-instrument-stage-1.png')});
+ await forward.click();
+ await expect(frame.locator('[data-page-part="display"] [data-molded-housing]')).toHaveCount(0);
+ await expect(page.getByRole('button',{name:'Body clues',exact:true})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Overall feeling',exact:true})).toBeVisible();
+ await page.screenshot({path:info.outputPath('single-instrument-stage-2.png')});
+ await footer.getByRole('button',{name:'Back',exact:true}).click();
+ await expect(page.getByRole('textbox',{name:'What happened?',exact:true})).toBeVisible();
+});
+test('one swatch changes the home face and both Feelings workspaces',async({page})=>{
+ await page.setViewportSize({width:1280,height:844});
+ await page.goto('/alexithymia-support');
+ await page.getByRole('button',{name:'Customizer',exact:true}).first().click();
+ const editor=page.getByRole('dialog',{name:'Customizer'});
+ const local=editor.getByRole('region',{name:'Check-in settings',exact:true});
+ await local.getByLabel('Feelings housing source',{exact:true}).selectOption('custom');
+ const hex=local.getByLabel('Feelings housing hex',{exact:true});
+ await hex.fill('#2468AC');await hex.press('Enter');
+ await editor.getByRole('button',{name:'Close customizer'}).click();
+ await expect(page.locator('main article[data-page-material="device"]')).toHaveCSS('--page-housing-pigment','#2468AC');
+ await page.goto('/');
+ await expect(page.getByRole('main').getByRole('link',{name:'Feelings',exact:true}).locator('[data-molded-housing]')).toHaveCSS('background-color','rgb(36, 104, 172)');
+ await page.goto('/feelings');
+ await expect(page.locator('main [data-ui-owner="PageFrame"]').first()).toHaveCSS('--page-housing-pigment','#2468AC');
+});
+
+for(const tool of [{label:'Observations',route:'/observations'},{label:'Feelings',route:'/feelings'},{label:'Needs',route:'/needs'}])test('homepage tool opens the same molded housing / '+tool.label,async({page},info)=>{
+ await page.setViewportSize({width:1280,height:844});
+ await page.goto('/');
+ const home=page.getByRole('main').getByRole('link',{name:tool.label,exact:true});
+ const face=home.locator('[data-molded-housing]');
+ const read=async(el:import('@playwright/test').Locator)=>el.evaluate(node=>{const c=getComputedStyle(node);return {pigment:c.backgroundColor,gloss:c.backgroundImage,relief:c.boxShadow,radius:c.borderTopLeftRadius};});
+ await expect(face).toBeVisible();
+ const molded=await read(face);
+ await home.click();
+ await expect(page).toHaveURL(new RegExp(tool.route+'$'));
+ const opened=page.locator('main [data-ui-owner="PageFrame"][data-molded-housing="workspace"]').first();
+ await expect(opened).toBeVisible();
+ expect(await read(opened)).toEqual(molded);
+ await expect(opened.locator(':scope > [data-page-part="display"]')).toBeVisible();
+ await page.screenshot({path:info.outputPath('opened-tool.png')});
+});

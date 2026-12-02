@@ -1,4 +1,4 @@
-import { appearanceAttributes, appearanceRanges, classicOptions, paperOptions, oldPaperOptions, previousMoldedOptions, sameAppearance, readAppearanceOptions, previousPaperOptions, previousRefrigeratorOptions, type AppearanceOptions, type ColorKey } from './appearanceOptions';
+import { appearanceAttributes, appearanceRanges, classicOptions, paperOptions, previousContextualOptions, oldPaperOptions, previousMoldedOptions, sameAppearance, readAppearanceOptions, previousPaperOptions, previousRefrigeratorOptions, type AppearanceOptions, type ColorKey } from './appearanceOptions';
 import { bevelProperties, boardLayers, shadowProperties, shortcutMaterialProperties, sharedMaterialProperties } from './material';
 import { builtInPresetNames, classicTheme, defaultTheme, paperPreset, refreshedPreset, type SavedThemePreset, type ThemeValues } from './themePresets';
 export { builtInPresetNames, classicTheme, defaultTheme, paperPreset, type SavedThemePreset, type ThemeValues } from './themePresets';
@@ -204,7 +204,10 @@ export function readTheme(
     && sameAppearance(options, previousMoldedOptions) && Object.keys(defaultTheme).every(key =>
       values[key as keyof ThemeValues] === defaultTheme[key as keyof ThemeValues])
     && !legacy && !Object.hasOwn(parsed.options as object, 'surfaces');
-  const refreshed = untouchedFormerDefault || untouchedMoldedDefault ? paperPreset : oldFormat ? refreshedPreset(preset, values, roundness, options) : undefined;
+  const untouchedContextualDefault = preset === 'Default' && roundness === paperPreset.roundness
+    && sameAppearance(options, previousContextualOptions) && Object.keys(defaultTheme).every(key =>
+      values[key as keyof ThemeValues] === defaultTheme[key as keyof ThemeValues]);
+  const refreshed = untouchedFormerDefault || untouchedMoldedDefault || untouchedContextualDefault ? paperPreset : oldFormat ? refreshedPreset(preset, values, roundness, options) : undefined;
   return {
     values: refreshed ? { ...refreshed.values } : values, roundness, preset,
     updatedAt: updatedAt(parsed),

@@ -2,7 +2,7 @@ import type { Locator } from '@playwright/test';
 import { appearanceChoices, appearanceColors, appearanceRanges, controlGroups, isColor, isRange, letteringTargets, shortcutTargets, type AppearanceKey, type AppearanceOptions } from '../../src/features/customizer/appearanceOptions';
 import { themeRoleMetadata, type ThemeValues } from '../../src/features/customizer/customizerSettings';
 import { themePresets } from '../../src/features/customizer/themePresets';
-import { pageKeys, housingKey, displayKey, tuningKey, pageAppearance, pageTuning } from '../../src/features/customizer/pageAppearance';
+import { pageKeys, housingKey, displayKey, tuningKey, pageAppearance, pageTuning, isSharedToolPage } from '../../src/features/customizer/pageAppearance';
 import { expect, test } from './fixtures';
 
 test('navigation stays below presets and a hand-built preset survives reload before React mounts', async ({ page }) => {
@@ -147,7 +147,7 @@ test('every built-in preset can be reconstructed through the same visible contro
           await panel.getByLabel('Page to customize', { exact: true }).selectOption(pageKey);
           const local = panel.getByRole('region', { name: pageAppearance[pageKey].label + ' settings', exact: true });
           await setControl(local, pageKey, target.options);
-          await setControl(local, housingKey(pageKey), target.options);
+          if(!isSharedToolPage(pageKey)) await setControl(local, housingKey(pageKey), target.options);
           await setControl(local, displayKey(pageKey), target.options);
           const inherit = local.getByRole('button', {name:'Follow site',exact:true});
           if(target.options[tuningKey(pageKey)]<0) {

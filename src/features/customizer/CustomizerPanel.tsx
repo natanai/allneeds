@@ -322,7 +322,7 @@ export function CustomizerPanel({ onClose, page }: CustomizerPanelProps) {
             <Action material="key" size="icon" aria-label="Next page settings" onClick={()=>cycle(1)}><LineIcon name="forward"/></Action>
           </div>
           <PageFrameDisplay className={styles.localDisplay}>
-            <PageCustomizerSpecimen key={target} page={target} options={options} values={values} roundness={roundness}/>
+            <div data-current-page-preview={target===page?'true':undefined} className={styles.specimenSlot}><PageCustomizerSpecimen key={target} page={target}/></div>
             <div className={styles.localControls}>
               <PageAppearanceFields page={target} options={options} values={values} onChange={updateOption} />
             </div>

@@ -1,5 +1,5 @@
 import { normalizeHex } from './colorDrag';
-import { pageAppearance, pageKeys, pageMaterialChoices, pageMaterialDefaults, pageHousingDefaults, pageDisplayChoices, pageDisplayDefaults, pageTuningRanges, pageTuningDefaults, tuningKey, displayKey, housingKey, type PageHousingKey } from './pageAppearance';
+import { pageAppearance, pageKeys, pageMaterialChoices, pageMaterialDefaults, pageHousingDefaults, pageDisplayChoices, pageDisplayDefaults, pageTuningRanges, pageTuningDefaults, tuningKey, displayKey, housingKey, independentHousingPages, sharedToolHousing, isSharedToolPage, type PageHousingKey, type SharedToolPage } from './pageAppearance';
 
 const choices = {
   ...pageMaterialChoices,
@@ -82,7 +82,7 @@ const paletteSources = {
   action: 'Action', positive: 'Strategies', attention: 'Attention', selection: 'Selection', outline: 'Outline',
 } as const;
 const pageHousingSources = { doorway: 'Matching doorway', ...paletteSources } as const;
-const pageHousingChoices = Object.fromEntries<readonly [string, typeof pageHousingSources]>(pageKeys.map(key=>[housingKey(key),[pageAppearance[key].label+' housing color',pageHousingSources]])) as Record<PageHousingKey, readonly [string, typeof pageHousingSources]>;
+const pageHousingChoices = Object.fromEntries<readonly [string, typeof pageHousingSources]>(independentHousingPages.map(key=>[`${key}Housing`,[pageAppearance[key].label+' housing color',pageHousingSources]])) as Record<PageHousingKey, readonly [string, typeof pageHousingSources]>;
 const colors = {
   ...pageHousingChoices,
   desktop: ['Canvas color', { auto: 'Page background color', ...paletteSources }],
@@ -118,7 +118,7 @@ export function isRange(key: AppearanceKey): key is RangeKey { return key in ran
 export function isColor(key: AppearanceKey): key is ColorKey { return key in colors; }
 
 export const controlGroups = {
-  Pages: pageKeys.flatMap(key=>[key,housingKey(key),displayKey(key),tuningKey(key)]),
+  Pages: pageKeys.flatMap(key=>[key,...(!isSharedToolPage(key)?[housingKey(key)]:[]),displayKey(key),tuningKey(key)]),
   Board: ['board', 'sheen', 'relief', 'tint', 'switch'],
   Paper: ['canvas', 'desktop', 'paperTone', 'grain', 'edges', 'depth'],
   Materials: ['doorgap', 'doorrelief', 'doorsheen', 'doorthick', 'doorshadow', 'doorsoft', 'doorscreenrelief', 'doorinsert', 'doorbutton', 'doorbuttonink', 'doorkeydepth', 'doorpress', 'doormotion'],
@@ -194,7 +194,8 @@ export const oldPaperOptions: AppearanceOptions = {
   titles: 'natural', track: 0, weight: 400, navweight: 400, chrome: 'quiet', feelingInk: 100, needInk: 68, accent: 20, blur: 0,
 };
 export const previousMoldedOptions: AppearanceOptions = { ...oldPaperOptions, ...moldedShortcutOptions };
-export const paperOptions: AppearanceOptions = { ...previousMoldedOptions, surfaces: 'adaptive', pageCheckIn: 'device', pageCheckInDisplay:'eink', depth: previousMoldedOptions.doorshadow };
+export const previousContextualOptions: AppearanceOptions = { ...previousMoldedOptions, surfaces: 'adaptive', pageCheckIn: 'device', pageCheckInDisplay:'eink', depth: previousMoldedOptions.doorshadow };
+export const paperOptions: AppearanceOptions = { ...previousContextualOptions, pageObservations:'device', pageFeelings:'device', pageNeeds:'device' };
 export const refrigeratorOptions: AppearanceOptions = {
   ...classicOptions, canvas: 'enamel', board: 'primary', sheen: -8, relief: 68, tint: 2.5, paperTone: 100, grain: 42,
   edges: 1, depth: 45, switch: 'enamel', saturation: 0, backing: 92, type: 'mono', navtype: 'mono',
@@ -246,6 +247,17 @@ export function readAppearanceOptions(raw: unknown, defaults: AppearanceOptions 
     const hex = normalizeHex(value);
     if (hex) result[key] = hex as SurfaceColor;
     else if (Object.hasOwn(colors[key][1], value)) result[key] = value as SurfaceColor;
+  }
+  // Retire the separate destination swatches at the persisted-data boundary.
+  // Prefer an explicit old destination over its miniature; when Feelings and
+  // Check-in disagree, the direct homepage destination is authoritative.
+  const migratedTools=new Set<string>();
+  for (const page of ['pageObservations','pageFeelings','pageNeeds','pageCheckIn'] as SharedToolPage[]) {
+    const key=sharedToolHousing[page], old=data[page+'Housing'];
+    if(migratedTools.has(key)||typeof old!=='string'||old==='doorway')continue;
+    const hex=normalizeHex(old);
+    if(hex){result[key]=hex as SurfaceColor;migratedTools.add(key);}
+    else if(Object.hasOwn(paletteSources,old)){result[key]=old as SurfaceColor;migratedTools.add(key);}
   }
   for (const key of rangeKeys) {
     let value = data[key];

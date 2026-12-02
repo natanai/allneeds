@@ -589,3 +589,11 @@ History is the opening readout of the chronological Journal, not a drawing of a 
 The contextual Customizer is a picked-up molded instrument whose housing, display, functional sample and layout reflect its route template. A consistent site-wide instrument sits beneath it. Scope page edits locally; local functional tuning inherits the site setting until overridden and can return to inheritance. Use the real shared component as a minimal live specimen only when the change is not apparent on the instrument itself. Reuse the existing material derivation and actual components; no independent preview theme or gallery. The Check-in workspace has a distinct recessed display and integrated controls on the same molded housing vocabulary.
 
 Page targets identify the active route template, with direct selection and previous/next controls. Page and site-wide controls are visibly separate. A page-specific sample uses the same appearance channels and actual component renderer as its live page. Global edits remain global; local edits do not mutate other pages.
+
+## Instrument continuity (approved 2026-12-01)
+
+A homepage device is the tool itself. Its opened workspace shares the same housing pigment, molding optics and key stock. The three home housing swatches are the canonical controls; Check-in belongs to the Feelings instrument. Former separate explicit page housing colors migrate to the shared swatch, preferring the direct destination if older overrides disagree.
+
+The Check-in uses one coherent shell and one stage display. Back and forward are actual physical keys on the housing; Body clues and Overall feeling are display-level task choices, not nested miniature devices. The display changes with the stage without painting extra control rails inside it. On desktop it fits the content instead of reserving a blank screen. Preserve the accessible action names, skip behavior, saved drafts and mobile scroll reachability.
+
+The contextual editor uses the current desktop page as its live preview. Keep page controls first and site-wide controls beneath, without overlapping housings or redundant device replicas. Show a compact specimen on phones or when editing a different page.

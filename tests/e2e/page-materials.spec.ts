@@ -13,8 +13,8 @@ test('contextual devices edit one saved recipe without affecting other routes',a
   await expect(local.getByLabel('Page to customize')).toHaveValue('pageCheckIn');
   const material=local.getByLabel('Check-in material');
   await expect(material).toHaveValue('device');
-  await local.getByLabel('Check-in housing color source').selectOption('custom');
-  const hex=local.getByLabel('Check-in housing color hex');
+  await local.getByLabel('Feelings housing source').selectOption('custom');
+  const hex=local.getByLabel('Feelings housing hex');
   await hex.fill('#2468AC');
   await hex.press('Enter');
   await expect(frame).toHaveCSS('--page-housing-pigment','#2468AC');
@@ -29,7 +29,7 @@ test('contextual devices edit one saved recipe without affecting other routes',a
   await page.goto('/observations');
   await expect(page.locator('main [data-ui-owner="PageFrame"]').first()).toHaveAttribute('data-page-material','board');
   await page.goto('/needs');
-  await expect(page.locator('main [data-ui-owner="PageFrame"]').first()).toHaveAttribute('data-page-material','inherit');
+  await expect(page.locator('main [data-ui-owner="PageFrame"]').first()).toHaveAttribute('data-page-material','device');
   await page.goto('/alexithymia-support');
   await expect(frame).toHaveAttribute('data-page-material','paper');
   await page.getByRole('button',{name:'Start check-in',exact:true}).click();
@@ -53,6 +53,14 @@ for(const width of [320,390]) test('active Check-in retains input and stage acro
   await page.getByRole('button',{name:'Start check-in',exact:true}).click();
   const observation=page.getByRole('textbox',{name:'What happened?',exact:true});
   await observation.fill('A sample observation for material verification.');
+  // Focused writing moves the keys, but the header remains independently hittable.
+  const header = page.locator('article[data-page-immersive="true"] > header[data-page-part="controls"]');
+  const keys = page.locator('article[data-page-immersive="true"] > footer[data-page-part="controls"]');
+  const display = page.locator('article[data-page-immersive="true"] > [data-page-part="display"]');
+  await expect.poll(async()=>{
+    const [h,k,d]=await Promise.all([header.boundingBox(),keys.boundingBox(),display.boundingBox()]);
+    return !!(h&&k&&d&&h.y+h.height<=k.y+1&&k.y+k.height<=d.y+1);
+  }).toBe(true);
   const panel=page.getByRole('dialog',{name:'Customizer'});
   const frame=page.locator('article[data-page-immersive="true"]');
   const swap=async(material:string)=>{

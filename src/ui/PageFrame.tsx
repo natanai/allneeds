@@ -1,6 +1,6 @@
 import { createContext, createElement, useContext, useEffect, useState, useMemo, type ComponentPropsWithRef, type CSSProperties, type ReactNode } from 'react';
 import { readTheme, surfaceColor, contrastForeground, pageTuningStyle, THEME_CHANGED_EVENT, THEME_KEY, type ThemeState } from '../features/customizer/customizerSettings';
-import { housingKey, displayKey, type PageDisplay, type PageKey, type PageMaterial } from '../features/customizer/pageAppearance';
+import { housingKey, displayKey, isSharedToolPage, type PageDisplay, type PageKey, type PageMaterial } from '../features/customizer/pageAppearance';
 import { Action, LineIcon, type SurfaceRole } from './primitives';
 import roles from './roles.json';
 
@@ -25,11 +25,13 @@ export function PageAppearanceProvider({page,theme,openCustomizer,children}:{pag
 /** Same physical page face, wherever the route actually starts. The immersive
  * check-in uses its actual fixed article instead of framing an invisible ancestor. */
 export function PageFrame<T extends 'div'|'article' = 'div'>({as,unframed=false,immersive=false,fallbackMaterial,style,...props}:Omit<ComponentPropsWithRef<T>,'as'> & {as?:T;unframed?:boolean;immersive?:boolean;fallbackMaterial?:SurfaceRole}) {
-  const {material,display,tuning,pigment,housingInk}=useContext(Context);
+  const {page,material,display,tuning,pigment,housingInk}=useContext(Context);
   const face=unframed?'inherit':material;
-  return createElement(as??'div',{...props,style:{...tuning,...style,'--page-housing-pigment':pigment,'--page-housing-ink':housingInk} as CSSProperties,
-    'data-page-material':face,'data-device-display-kind':face==='device'?display:undefined,'data-molded-housing':face==='device'?'workspace':undefined,'data-page-immersive':immersive?'true':undefined,'data-ui-owner':'PageFrame','data-ui-role':'pageFrame',
-    'data-material-role':face==='paper' ? roles.surface.paper : face==='inherit' && fallbackMaterial ? roles.surface[fallbackMaterial] : undefined});
+  const structured = face==='device' && (as??'div')==='div' && isSharedToolPage(page) && page!=='pageCheckIn';
+  const {children,...elementProps}=props;
+  return createElement(as??'div',{...elementProps,style:{...tuning,...style,'--page-housing-pigment':pigment,'--page-housing-ink':housingInk} as CSSProperties,
+    'data-page-material':face,'data-device-structured':structured?'true':(props as Record<string,unknown>)['data-device-structured'],'data-device-display-kind':face==='device'?display:undefined,'data-molded-housing':face==='device'?'workspace':undefined,'data-page-immersive':immersive?'true':undefined,'data-ui-owner':'PageFrame','data-ui-role':'pageFrame',
+    'data-material-role':face==='paper' ? roles.surface.paper : face==='inherit' && fallbackMaterial ? roles.surface[fallbackMaterial] : undefined},structured?<PageFrameDisplay>{children}</PageFrameDisplay>:children);
 }
 /** The same popup remains reachable from an immersive phone screen. */
 export function PageCustomizerAction({className}: {className?:string}) {

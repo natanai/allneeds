@@ -15,7 +15,7 @@ describe('page material recipe',()=>{
     expect(pageKeyForPath('/needs/connection')).toBe('pageNeedDetail');
     expect(pageKeyForPath('/missing/path')).toBe('pageNotFound');
   });
-  it('uses independent material settings and the matching doorway by default',()=>{
+  it('uses independent material settings and the same canonical tool housing',()=>{
     expect(paperOptions.pageCheckIn).toBe('device');
     expect(classicOptions.pageCheckIn).toBe('inherit');
     expect(surfaceColor(housingKey('pageCheckIn'),paperOptions,defaultTheme)).toBe(paperOptions.doorfeeling);
@@ -23,14 +23,14 @@ describe('page material recipe',()=>{
     expect(changed.pageCheckIn).toBe('paper');
     expect(changed.pageFeelings).toBe(paperOptions.pageFeelings);
     expect(surfaceColor(housingKey('pageObservations'),changed,defaultTheme)).toBe('#123456');
-    expect(changed.doorobservation).toBe(paperOptions.doorobservation);
+    expect(changed.doorobservation).toBe('#123456');
     expect(sameAppearance(changed,paperOptions)).toBe(false);
     expect(resolveThemePresetName({...themePresets[0]!,options:changed,preset:'Default'})).toBe('');
   });
   it('normalizes persisted invalid values and retains page settings in personal presets',()=>{
     const options=readAppearanceOptions({...paperOptions,pageCheckIn:'unknown',pageCheckInHousing:'#aBc'});
     expect(options.pageCheckIn).toBe('inherit');
-    expect(options.pageCheckInHousing).toBe('#AABBCC');
+    expect(options.doorfeeling).toBe('#AABBCC');
     const edited=readAppearanceOptions({...paperOptions,pageCheckIn:'paper',pageNeedDetail:'board',pageCheckInHousing:'#123456'});
     const payload={values:defaultTheme,roundness:10,preset:'My pages',options:edited,savedPresets:[{name:'My pages',values:defaultTheme,roundness:10,options:edited}],updatedAt:123};
     const storage={getItem:(key:string)=>key===THEME_KEY?JSON.stringify(payload):null,setItem:()=>{},removeItem:()=>{}};
@@ -52,4 +52,21 @@ it('inherits global material tuning until a page explicitly overrides its real s
  expect(edited.options.needInk).toBe(paperOptions.needInk);
  expect(edited.options.pageCheckInDisplay).toBe('lcd');
  expect(edited.options.pageFeelingsDisplay).toBe('recess');
+});
+
+it('maps Home and the opened Check-in to canonical tool swatches',()=>{
+ expect(housingKey('pageCheckIn')).toBe(housingKey('pageFeelings'));
+ expect(housingKey('pageObservations')).toBe('doorobservation');
+ expect(housingKey('pageNeeds')).toBe('doorneed');
+ const edited=readAppearanceOptions({...paperOptions,doorfeeling:'#2468AC'});
+ expect(surfaceColor(housingKey('pageCheckIn'),edited,defaultTheme)).toBe('#2468AC');
+ expect(surfaceColor(housingKey('pageFeelings'),edited,defaultTheme)).toBe('#2468AC');
+ expect(Object.hasOwn(edited,'pageCheckInHousing')).toBe(false);
+});
+
+it('migrates conflicting old Feelings/Check-in swatches deterministically without storing duplicates',()=>{
+ const edited=readAppearanceOptions({...paperOptions,pageFeelingsHousing:'#112233',pageCheckInHousing:'#445566'});
+ expect(edited.doorfeeling).toBe('#112233');
+ expect(Object.hasOwn(edited,'pageFeelingsHousing')).toBe(false);
+ expect(Object.hasOwn(edited,'pageCheckInHousing')).toBe(false);
 });
