@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
   "kind": "canonical-ui-migration-handoff",
-  "updatedOn": "2026-12-01",
+  "updatedOn": "2026-12-02",
   "repository": "natanai/allneeds",
-  "branch": "design/canonical-ui",
+  "branch": "migration/canonical-ui",
   "pullRequest": {
     "number": 222,
     "url": "https://github.com/natanai/allneeds/pull/222",
     "draft": true
   },
-  "status": "acceptance_release_ready",
-  "mergeReady": true,
+  "status": "paused_for_offline_migration_development",
+  "mergeReady": false,
   "published": false,
   "authority": {
     "product": "docs/product-contract.json",
@@ -24,7 +24,7 @@
   },
   "approvedDirection": {
     "approvalDate": "2026-11-30",
-    "approvalScope": "2026-11-30: user explicitly conditionally authorizes backup of current main, merge to main and production deployment when core architecture and release safety checks pass; real-device acceptance testing on live allneeds.app. No local preview requested.",
+    "approvalScope": "2026-12-02: user requests rollback of production to pre-#222 tree and continuation of canonical UI work on dedicated migration branch. Do not publish migration work again until user authorizes release after review.",
     "goals": [
       {
         "id": "G01",
@@ -40,7 +40,7 @@
       },
       {
         "id": "G04",
-        "requirement": "Contextual + menu shows the current page's simple material settings first; Advanced accesses the same settings and same storage. Page starting material can be inherit, paper, device, board or canvas. Check-in defaults to red molded device with housing derived from home Feelings doorway; paper alternative must preserve workflow and draft."
+        "requirement": "Contextual + menu shows current page controls first, site-wide controls beneath. One settings store. Page material remains configurable. The three Home tools and their opened workspaces share a canonical housing swatch; Check-in belongs to Feelings. Preserve workflow and draft."
       },
       {
         "id": "G05",
@@ -61,6 +61,10 @@
       {
         "id": "G09",
         "requirement": "The app supports self-exploration through both its content and the experience of making it one's own. The Customizer promotes a sense of home, belonging, self-expression and autonomy. Improvements to a functional role must be visible across every consumer, rather than isolated to the page where they were first designed. Preserve user data, preferences, meaningful choice and reversible exploration."
+      },
+      {
+        "id": "G10",
+        "requirement": "Home and opened tool share one molding and housing swatch; one housing owns stage display and physical left/right workflow keys; no full devices nested inside display; compact contextual Customizer uses actual desktop page as preview when possible."
       }
     ]
   },
@@ -3794,7 +3798,7 @@
     }
   ],
   "mergeGate": {
-    "status": "passed_for_live_acceptance",
+    "status": "blocked_pending_repair_and_user_review",
     "requiredArchitecture": [
       "Every recurring functional role uses an actual shared owner and editable recipe across all consuming pages and overlays; no known duplicate appearance implementations or preset-only rescue paint.",
       "Review every remaining source candidate, correct actual architectural violations, distinguish genuine specialist geometry/content/print from duplicate chrome; preserve exact unresolved audit evidence without blanket exemptions.",
@@ -3819,8 +3823,8 @@
       "P06"
     ],
     "explicitUserMergeApprovalRequired": true,
-    "explicitUserMergeApprovalReceived": true,
-    "approvalCondition": "User authorizes merge and live deployment only when core underlying architecture is finished and safety checks pass. Exhaustive proof coverage may remain incomplete and must be disclosed.",
+    "explicitUserMergeApprovalReceived": false,
+    "approvalCondition": "Obtain fresh user authorization after architecture, functional and visual acceptance evidence; prior conditional publication authority is superseded by rollback.",
     "policy": "Publish to live site for acceptance only after architecture and safety gates, verified backup, and current main integration. Do not conflate deferred exhaustive verification with permission to leave known core architecture defects.",
     "evidence": {
       "testedImplementation": "bf5a5b370c0acfc0d7d97c866d8c0cf0bfc3f7b5",
@@ -3838,11 +3842,12 @@
     }
   },
   "resume": {
-    "firstTask": "T04",
+    "firstTask": "Read this handoff and inspect branch heads; continue on migration/canonical-ui, not main.",
     "steps": [
-      "Read handoff, verify actual main and deployment status. If merge pending, confirm backup matches main and implementation evidence then merge via PR.",
-      "After Pages deployment verify live app. Record exact merged SHA and run; do not claim deployment until confirmed.",
-      "Use user feedback to fix actual regressions; finish deferred permanent enforcement without erasing review debt."
+      "Read AGENTS.md, product-contract.json, design-system.json and canonical-ui-audit.md. Review prior PR #224 separately; do not assume its failed candidate is safe.",
+      "Repair actual shared-role architecture and functional regressions, using pre-migration production as visual and behavioral reference. Preserve all user data and presets.",
+      "Use actual rendered desktop/mobile screenshots and interaction tests; demonstrate shared computed paint and same owner across every recurring role. Keep P01–P06 evidence debt explicit.",
+      "Do not merge or deploy migration work without fresh user approval."
     ]
   },
   "sessions": [
@@ -4450,12 +4455,40 @@
       "baseCommit": "eb043aec8293e4c0af0ad5eac0d20775a539319c",
       "summary": "Run 46773180467: source/build, contextual review Chromium/WebKit, offline and paint provenance passed; browser shards 2–4 passed, shard 1 79/81 (320px enlarged inline Anxiety wrap; recap drag horizontal geometry), setting propagation both engines 23/29 (six caption cases each). Removed contextual caption paint override to preserve shared WindowCaption authority; restored mobile Check-in content width by budgeting the new recess margin and edge from existing stage padding. Existing assertions unchanged. New candidate verification pending.",
       "nextTask": "Check new candidate source, browser, offline, contextual review and both setting-propagation jobs. If any fail, diagnose rather than relax assertions. Reconfirm main and rollback ref before merging PR 223, then verify Pages. No full P01–P06 claim."
+    },
+    {
+      "date": "2026-12-01",
+      "kind": "single_instrument_user_feedback",
+      "baseCommit": "eddb68352743d3f1b1dc2f4d046bbb6baf60e324",
+      "summary": "User desktop screenshots of deployed PR223 showed word-style keys, nested clue devices, disconnected rails, blank display and unsatisfactory Customizer. New candidate moves all stage controls to one real housing footer, replaces nested clues with shared task choices, shares canonical Home swatches for direct destinations and Check-in, removes duplicate contextual preview on current desktop page. Prior release is live; new candidate not verified.",
+      "nextTask": "Run source, contextual review both engines, all browser shards, offline and setting propagation; repair actual regressions before publishing. Review screenshots and shared swatch propagation. Verify Home and opened surface identity and refine Customizer after live feedback."
+    },
+    {
+      "date": "2026-12-01",
+      "kind": "single_instrument_audit_followup",
+      "baseCommit": "89ca61be25b82fa324c0e8305f4543e4aa0af3ac",
+      "summary": "Initial run 46808584467 passed source (444 unit tests and production build), offline and Chromium contextual review (13 cases). Old per-page housing audit assumed gradient paint; updated assertions to verify the actual computed pigment for structured housings and still verify color changes, persistence and unrelated-route isolation. Added actual Home click-through paint equality checks for all three primary tools. Runtime code unchanged from initial candidate.",
+      "nextTask": "Verify exact new revision, including all three actual click-throughs, core browser and offline gates, and the four page-housing audit jobs. Inspect rendered screenshots and fix failures before merging."
+    },
+    {
+      "date": "2026-12-01",
+      "kind": "single_instrument_regression_repair",
+      "baseCommit": "8ed9a7c52ff61baec14007514545d83e98d9abed",
+      "summary": "Run 46808918102: 12/15 required jobs succeeded; Chromium browser shards 1, 2 and 4 failed. Shard 1: 8 failures (empty Your words sidebar, unequal clue-choice heights, lost accessible selection counts, desktop next rail out of viewport and narrow mobile hit targets blocked). Shard 2: body clue count accessible name after swipe. Shard 4: three Customizer hits intercepted by the focused writing footer; profile reconciliation retry browser context closed, cause unconfirmed. Repair uses measured grid rows for all compact stages, including focused observation; shared task choice accepts accessible status; visible empty word summary; equal-size clue peers; sticky desktop rail. Preserve one frame, one display, shared material paint, saved drafts and existing tests. Added direct focused rail geometry assertion.",
+      "nextTask": "Re-run all 15 required gates on the exact repair SHA; examine browser failures including profile reconciliation independently. Verify backup and expected main before merge; no live publication until verified."
+    },
+    {
+      "date": "2026-12-02",
+      "kind": "user_directed_production_rollback",
+      "baseCommit": "eddb68352743d3f1b1dc2f4d046bbb6baf60e324",
+      "summary": "User requested preserve current main on migration/canonical-ui and restore exact pre-#222 tree 1a07087e866e66f855cd1c10ff1f1b935f843bf3. PR #224 candidate 41451052d45e2415668dead76e73696cadbfde4c remains separate, failed run 46812839737: 12/15 jobs passed; browser shard 1 failed All words hit target at 320px doubled text; desktop WebKit page settings failed Feelings housing pigment (#142C44 expected, #D6382C actual); WebKit setting propagation cancelled after Search needs missing and port 4191 conflict. Prior release watch must not merge. User intends later GPU work-agent review.",
+      "nextTask": "Continue isolated migration development; no publication without fresh authorization."
     }
   ],
   "stateManifest": "docs/canonical-ui-state-matrix.json",
   "releasePlan": {
     "approved": "2026-11-30",
-    "currentPhase": "live_acceptance",
+    "currentPhase": "isolated_development_after_rollback",
     "principle": "Do not confuse comprehensive architecture with mathematically exhaustive proof before feedback. Finish actual recurring-role ownership before building more audit machinery.",
     "phases": [
       {
@@ -4498,7 +4531,7 @@
         ]
       }
     ],
-    "delivery": "Live allneeds.app after core architecture and candidate safety gate; no local server or downloadable preview required.",
+    "delivery": "Migration branch only until fresh approval; production restored separately.",
     "sourceReview": {
       "reviewedRevision": "33f53c8539a13f472ed91f87bd9461d0d3fc1722",
       "localCandidateCount": 88,
@@ -4841,5 +4874,19 @@
       ],
       "limitation": "Actual screenshot samples, not comprehensive manual real-device review. No claim every appearance value or state certified."
     }
+  },
+  "rollbackHandoff": {
+    "productionTarget": "1a07087e866e66f855cd1c10ff1f1b935f843bf3",
+    "preservedPublishedMigration": "eddb68352743d3f1b1dc2f4d046bbb6baf60e324",
+    "unmergedRepair": "41451052d45e2415668dead76e73696cadbfde4c",
+    "unmergedBranch": "design/single-instrument-continuity",
+    "priorCanonicalBranch": "design/canonical-ui",
+    "goals": [
+      "One coherent physical language, not independent page redesigns: thin word magnets for words/navigation/actions, paper for reading/writing, cardstock for strategies, molded instruments for measurement, physical keys/switches/sliders for operation, e-ink for records, enamel for support.",
+      "Home doorway and opened tool share exact molding swatch and renderer. One instrument, not devices nested inside devices; physical left/right arrow keys; desktop and mobile controls never overlap display or each other.",
+      "Distinct contextual Customizer for each page, with site-wide generic device behind/below; show minimal actual live affected element only when otherwise hidden. Presets built from same meaningful user-visible controls, not private CSS.",
+      "Every recurring role across every page and overlay uses actual shared owner and paint; tokens alone insufficient. Audit real DOM, computed paint, propagation, behavior, persistence, accessibility, all presets and representative screenshots; retain P01–P06 permanent enforcement goals.",
+      "Minimize clicks, preserve saved data and navigation/physics, lowercase allneeds.app branding; visual acceptance requires user review."
+    ]
   }
 }
