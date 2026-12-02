@@ -1,7 +1,7 @@
 import { SelectField, FieldCaption, Action, Readout } from '../../ui/primitives';
 import { IntensitySlider } from '../../ui';
 import { AppearanceColorField } from './AppearanceColorField';
-import { pageAppearance, pageMaterials, pageDisplays, pageTuning, tuningKey, displayKey, housingKey, type PageKey } from './pageAppearance';
+import { pageAppearance, pageMaterials, pageDisplays, pageTuning, tuningKey, displayKey, housingKey, isSharedToolPage, type PageKey } from './pageAppearance';
 import type { AppearanceKey, AppearanceOptions } from './appearanceOptions';
 import { pageTuningPercent, type ThemeValues } from './customizerSettings';
 import styles from './CustomizerPanel.module.css';
@@ -25,6 +25,7 @@ export function PageAppearanceFields({page,options,values,onChange}:Props) {
       <Action material="key" disabled={options[local]<0} onClick={()=>onChange(local,-1)}>Follow site</Action>
     </div>
     {<>
+      {isSharedToolPage(page) && <FieldCaption>Same housing on Home and in use</FieldCaption>}
       <AppearanceColorField setting={housingKey(page)} options={options} values={values} onChange={onChange} />
       <label className={styles.optionRow}><FieldCaption>Display</FieldCaption>
         <SelectField aria-label={pageAppearance[page].label+' display'} value={options[displayKey(page)]} onChange={event=>onChange(displayKey(page),event.target.value)}>

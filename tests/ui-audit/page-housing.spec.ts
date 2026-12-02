@@ -2,13 +2,14 @@ import {readFileSync} from 'node:fs';
 import type {Locator,Page} from '@playwright/test';
 import {expect,test} from '../e2e/fixtures';
 import {pageAppearance,pageKeys,pageMaterials,pageKeyForPath,housingKey,displayKey,tuningKey,type PageKey} from '../../src/features/customizer/pageAppearance';
+import {appearanceColors} from '../../src/features/customizer/appearanceOptions';
 import {themePresets} from '../../src/features/customizer/themePresets';
 type Target={route:string;pageKey:PageKey;label:string;owner:string;role:string};
 type Contract={id:string;settings:string[];presets:string[];widths:number[];variants:string[];targets:Target[]};
 const contract=(JSON.parse(readFileSync('docs/canonical-ui-setting-matrix.json','utf8')) as {contracts:Contract[]}).contracts.find(c=>c.id==='per-page-material-and-housing')!;
 if(!contract)throw new Error('Page housing contract missing');
 if(JSON.stringify(contract.targets.map(t=>t.pageKey).sort())!==JSON.stringify([...pageKeys].sort()))throw new Error('Page registry and material contract differ');
-if(JSON.stringify(contract.settings.sort())!==JSON.stringify(pageKeys.flatMap(key=>['appearance:'+key,'appearance:'+housingKey(key),'appearance:'+displayKey(key),'appearance:'+tuningKey(key)]).sort()))throw new Error('Page setting IDs differ from registry');
+if(JSON.stringify(contract.settings.sort())!==JSON.stringify([...new Set(pageKeys.flatMap(key=>['appearance:'+key,'appearance:'+housingKey(key),'appearance:'+displayKey(key),'appearance:'+tuningKey(key)]))].sort()))throw new Error('Page setting IDs differ from registry');
 for(const target of contract.targets)if(target.route!==pageAppearance[target.pageKey].path||target.label!==pageAppearance[target.pageKey].label)throw new Error('Stale page material target '+target.pageKey);
 const materialChoices=contract.variants.filter(v=>v in pageMaterials);
 const colors=contract.variants.filter(v=>/^#[0-9a-f]{6}$/i.test(v));
@@ -92,8 +93,8 @@ for(const preset of contract.presets)for(const width of widths)for(const target 
    await editor(page);
    const local=panel.getByRole('region',{name:target.label+' settings'});
    await local.getByLabel(target.label+' material',{exact:true}).selectOption('device');
-   await local.getByLabel(target.label+' housing color source',{exact:true}).selectOption('custom');
-   const hexField=local.getByLabel(target.label+' housing color hex',{exact:true});
+   await local.getByLabel(appearanceColors[housingKey(target.pageKey)][0]+' source',{exact:true}).selectOption('custom');
+   const hexField=local.getByLabel(appearanceColors[housingKey(target.pageKey)][0]+' hex',{exact:true});
    await hexField.fill(hex);await hexField.press('Enter');
    // Verify the accepted edit is rendered and committed before reload.
    await expect(frame(page)).toHaveCSS('--page-housing-pigment',hex);

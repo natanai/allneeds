@@ -488,11 +488,10 @@
         "appearance:pageHome",
         "appearance:pageHomeHousing",
         "appearance:pageObservations",
-        "appearance:pageObservationsHousing",
+        "appearance:doorobservation",
         "appearance:pageCheckIn",
-        "appearance:pageCheckInHousing",
+        "appearance:doorfeeling",
         "appearance:pageFeelings",
-        "appearance:pageFeelingsHousing",
         "appearance:pageFeelingDetail",
         "appearance:pageFeelingDetailHousing",
         "appearance:pageBodyCues",
@@ -500,7 +499,7 @@
         "appearance:pageEmotionsWheel",
         "appearance:pageEmotionsWheelHousing",
         "appearance:pageNeeds",
-        "appearance:pageNeedsHousing",
+        "appearance:doorneed",
         "appearance:pageNeedDetail",
         "appearance:pageNeedDetailHousing",
         "appearance:pageFauxFeelings",
@@ -769,8 +768,8 @@
         {
           "context": "Other routes",
           "property": "per-page material and housing",
-          "expected": "Another route retains its original material and housing after editing the target",
-          "reason": "Page settings belong to a route template, not the global recipe."
+          "expected": "Unrelated tool families retain their material and housing; the homepage tool and its opened destination intentionally share one swatch.",
+          "reason": "The three home device families share one canonical swatch; independent page material and other local settings remain scoped."
         }
       ],
       "pendingContexts": [

@@ -19,13 +19,18 @@ export const pageAppearance = {
   pageNotFound: { composition:'reading', label:'Not found', path:'*', doorway:'doorobservation' },
 } as const;
 export type PageKey = keyof typeof pageAppearance;
-export type PageHousingKey = `${PageKey}Housing`;
+export const sharedToolHousing = { pageObservations:'doorobservation', pageFeelings:'doorfeeling', pageNeeds:'doorneed', pageCheckIn:'doorfeeling' } as const;
+export type SharedToolPage = keyof typeof sharedToolHousing;
+export type ToolHousingKey = typeof sharedToolHousing[SharedToolPage];
+export type PageHousingKey = `${Exclude<PageKey,SharedToolPage>}Housing`;
 export type PageDisplayKey = `${PageKey}Display`;
 export const pageKeys = Object.keys(pageAppearance) as PageKey[];
 export const pageMaterials = { inherit:'Follow site', paper:'Reading paper', device:'Molded device', board:'Enamel board', canvas:'Open canvas' } as const;
 export type PageMaterial = keyof typeof pageMaterials;
-export function housingKey(page:PageKey):PageHousingKey { return `${page}Housing`; }
-export function pageForHousingKey(key:string):PageKey|undefined { return pageKeys.find(page=>housingKey(page)===key); }
+export function isSharedToolPage(page:PageKey):page is SharedToolPage { return Object.hasOwn(sharedToolHousing,page); }
+export function housingKey(page:PageKey):PageHousingKey|ToolHousingKey { return isSharedToolPage(page)?sharedToolHousing[page]:`${page}Housing`; }
+export const independentHousingPages=pageKeys.filter((page):page is Exclude<PageKey,SharedToolPage>=>!isSharedToolPage(page));
+export function pageForHousingKey(key:string):PageKey|undefined { return independentHousingPages.find(page=>`${page}Housing`===key); }
 export function pageKeyForPath(pathname:string):PageKey {
   const path='/'+pathname.split('/').filter(Boolean).join('/');
   return pageKeys.find(key=>pageAppearance[key].path===path)
@@ -34,7 +39,7 @@ export function pageKeyForPath(pathname:string):PageKey {
 }
 export const pageMaterialChoices = Object.fromEntries<readonly [string, typeof pageMaterials]>(pageKeys.map(key=>[key,[pageAppearance[key].label+' material',pageMaterials]])) as Record<PageKey, readonly [string, typeof pageMaterials]>;
 export const pageMaterialDefaults = Object.fromEntries(pageKeys.map(key=>[key,'inherit'])) as Record<PageKey, PageMaterial>;
-export const pageHousingDefaults = Object.fromEntries(pageKeys.map(key=>[housingKey(key),'doorway'])) as Record<PageHousingKey,'doorway'>;
+export const pageHousingDefaults = Object.fromEntries(independentHousingPages.map(key=>[`${key}Housing`,'doorway'])) as Record<PageHousingKey,'doorway'>;
 
 export const pageDisplays = { recess:'Matching inset', eink:'E-ink', lcd:'LCD', paper:'Paper' } as const;
 export type PageDisplay = keyof typeof pageDisplays;

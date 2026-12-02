@@ -13,8 +13,8 @@ test('contextual devices edit one saved recipe without affecting other routes',a
   await expect(local.getByLabel('Page to customize')).toHaveValue('pageCheckIn');
   const material=local.getByLabel('Check-in material');
   await expect(material).toHaveValue('device');
-  await local.getByLabel('Check-in housing color source').selectOption('custom');
-  const hex=local.getByLabel('Check-in housing color hex');
+  await local.getByLabel('Feelings housing source').selectOption('custom');
+  const hex=local.getByLabel('Feelings housing hex');
   await hex.fill('#2468AC');
   await hex.press('Enter');
   await expect(frame).toHaveCSS('--page-housing-pigment','#2468AC');
@@ -29,7 +29,7 @@ test('contextual devices edit one saved recipe without affecting other routes',a
   await page.goto('/observations');
   await expect(page.locator('main [data-ui-owner="PageFrame"]').first()).toHaveAttribute('data-page-material','board');
   await page.goto('/needs');
-  await expect(page.locator('main [data-ui-owner="PageFrame"]').first()).toHaveAttribute('data-page-material','inherit');
+  await expect(page.locator('main [data-ui-owner="PageFrame"]').first()).toHaveAttribute('data-page-material','device');
   await page.goto('/alexithymia-support');
   await expect(frame).toHaveAttribute('data-page-material','paper');
   await page.getByRole('button',{name:'Start check-in',exact:true}).click();
