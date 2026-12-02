@@ -542,6 +542,12 @@
     gap: var(--space-3);
   }
 
+  /* Spend the recess's side margin and border from the existing content inset,
+     rather than shrinking the magnet boards inside the phone workflow. */
+  :global([data-page-material='device'][data-device-structured='true']) > .stage {
+    padding-inline: max(0px, calc(.72rem - 3px - var(--material-sheet-edge)));
+  }
+
   .stageHeader { gap: var(--space-1); }
   .stageHeader > .stageCaption { display: none; }
 
