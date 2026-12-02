@@ -1,4 +1,4 @@
-import { PrintedRow, PrintedNote, LineIcon, PageHeading, SectionHeading, Action, TextRouteLink, SearchField, StepProgress, Notice, Surface, DisclosureTrigger, ReferenceLink, WritingField, InstrumentChoice, PageFrame, PageFrameBar, PageFrameDisplay, PageCustomizerAction, WordLabel, UndoNotice, Disclosure, Readout, NumberedGuide, FieldCaption } from '../../ui';
+import { PrintedRow, PrintedNote, LineIcon, PageHeading, SectionHeading, Action, TextRouteLink, SearchField, StepProgress, Notice, Surface, DisclosureTrigger, ReferenceLink, WritingField, TaskChoice, PageFrame, PageFrameBar, PageFrameDisplay, PageCustomizerAction, WordLabel, UndoNotice, Disclosure, Readout, NumberedGuide, FieldCaption } from '../../ui';
 import { type MouseEvent, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 
@@ -614,14 +614,14 @@ export function AlexithymiaSupportPage() {
           ) : null}
           </PageFrameDisplay>
           <PageFrameBar className={styles.entryActions}>
-            <Action type="button" intent="primary" className={styles.primaryButton} onClick={() => {
+            <Action type="button" material="key" intent="primary" className={styles.primaryButton} onClick={() => {
               if (hasDraft) resetCheckIn(true);
               else goToStage(1);
             }}>
-              {hasDraft ? 'Start new check-in' : 'Start check-in'}
+              {hasDraft ? 'Start new check-in' : 'Start check-in'}<LineIcon name="forward" />
             </Action>
             {hasDraft ? (
-              <Action type="button" className={styles.textButton} onClick={() => goToStage(draft.stage, true)}>
+              <Action type="button" material="key" className={styles.textButton} onClick={() => goToStage(draft.stage, true)}>
                 Continue previous check-in
               </Action>
             ) : null}
@@ -641,26 +641,28 @@ export function AlexithymiaSupportPage() {
 
   const mobileWords = draft.stage === 3 && compactViewport;
   const storageNotice = storageError ? <Notice tone="error">{storageError}</Notice> : null;
-  const wordActions = draft.stage === 3 ? (
-    <PageFrameBar as="footer" className={mobileWords ? styles.wordActions : `${styles.stickyActions} ${styles.wordActions}`}>
-      {undo ? <UndoNotice className={styles.wordUndo} onUndo={undoChange}>{undo.message}</UndoNotice> : null}
-      <Readout variant="compact" className={styles.selectedCount} aria-live="polite" active={selectedTerms.length>0}>{selectedTerms.length} {selectedTerms.length === 1 ? 'word' : 'words'} selected</Readout>
-      <Action type="button" intent="primary" className={styles.primaryButton} onClick={continueToNeeds}>{selectedTerms.length ? 'Continue' : 'Continue without a word'}</Action>
-    </PageFrameBar>
-  ) : null;
+  const advanceLabel = draft.stage === 2 ? 'Continue to words' : draft.stage === 3 && !selectedTerms.length ? 'Continue without a word' : draft.stage === 4 ? 'Continue to your words' : draft.stage === 5 ? 'Continue in Journal' : 'Continue';
+  const advanceDisabled = draft.stage === 5 && !draft.statement.trim() && !draft.observation.trim() && !selectedTerms.length && !draft.selectedNeeds.length && !bodySelections.length && !draft.bodyClear && !draft.noWordYet && !draft.overallMood && !shapeDimensionList.length;
+  const back = () => {
+    if (draft.stage <= 1) void navigate('/alexithymia-support', { state: null });
+    else if (routeState?.previousStage === draft.stage - 1) void navigate(-1);
+    else goToStage(draft.stage - 1);
+  };
+  const advance = () => {
+    if (draft.stage === 2) {
+      setWordFilter(canCompare || observationTerms.length ? 'matches' : 'all');
+      goToStage(3);
+    } else if (draft.stage === 3) continueToNeeds();
+    else if (draft.stage === 5) addToJournal();
+    else goToStage(draft.stage + 1);
+  };
+  const progress = <StepProgress labels={stageSteps.map(step => step.label)} step={draft.stage} label={`${draft.stage} of ${CHECK_IN_STAGE_COUNT}, ${stageTitle}`} />;
+
 
   return (
     <PageFrame as="article" immersive data-device-structured="true" fallbackMaterial="paper" data-workflow-stage={draft.stage} ref={pageRef} className={mobileWords ? `${styles.page} ${styles.wordsPage}` : styles.page} aria-label={`${ALEXITHYMIA_SUPPORT_LABEL}: ${stageTitle}`}>
       <PageFrameBar as="header" className={styles.appBar}>
-        <Action type="button" material="key" size="icon" className={styles.iconButton} aria-label="Back" onClick={() => {
-          if (draft.stage <= 1) void navigate('/alexithymia-support', { state: null });
-          else if (routeState?.previousStage === draft.stage - 1) void navigate(-1);
-          else goToStage(draft.stage - 1);
-        }}><LineIcon name="back" /></Action>
-        <div className={styles.appBarCenter}>
-          <span className={styles.appBarTitle}><FieldCaption>{stageTitle}</FieldCaption><PrintedNote as="small" size="caption">{draft.stage} of {CHECK_IN_STAGE_COUNT}</PrintedNote></span>
-          <StepProgress labels={stageSteps.map(step => step.label)} step={draft.stage} label={`${draft.stage} of ${CHECK_IN_STAGE_COUNT}, ${stageTitle}`} />
-        </div>
+        <span className={styles.appBarTitle}><FieldCaption>allneeds.app</FieldCaption><PrintedNote as="small" size="caption">Check-in · {draft.stage} of {CHECK_IN_STAGE_COUNT}</PrintedNote></span>
         <Action type="button" material="key" size="icon" className={styles.iconButton} aria-label="About this check-in" onClick={() => setSheet('info')}><LineIcon name="info" /></Action>
         {compactViewport && <PageCustomizerAction className={styles.iconButton} />}
         <Action type="button" material="key" size="icon" className={styles.iconButton} aria-label="Close check-in" onClick={() => openReference('/feelings')}><LineIcon name="close" /></Action>
@@ -679,6 +681,7 @@ export function AlexithymiaSupportPage() {
       {draft.stage === 1 ? (
         <PageFrameDisplay as="section" className={`${styles.stage} ${styles.stageOne}`} aria-labelledby="alex-stage-one">
           <header className={styles.stageHeader}>
+            {progress}
             <FieldCaption className={styles.stageCaption}>1 of 5 · What happened?</FieldCaption>
             <PageHeading purpose="step" tabIndex={-1} id="alex-stage-one">What are you trying to put into words?</PageHeading>
             <PrintedNote>If it helps, write one or two details someone could have seen or heard, such as what happened or the exact words used.</PrintedNote>
@@ -713,12 +716,6 @@ export function AlexithymiaSupportPage() {
             </Surface>
             <aside className={styles.guideRail}>
               <Action type="button" className={styles.helpButton} onMouseDown={keepTextareaFocus} onClick={() => setSheet('observation')}>Get help describing what happened</Action>
-              <PageFrameBar className={styles.stickyActions}>
-                <Action type="button" className={styles.textButton} onClick={() => {
-                  goToStage(2);
-                }} onMouseDown={keepTextareaFocus}>Skip</Action>
-                <Action type="button" intent="primary" className={styles.primaryButton} onMouseDown={keepTextareaFocus} onClick={() => goToStage(2)}>Continue</Action>
-              </PageFrameBar>
             </aside>
           </div>
         </PageFrameDisplay>
@@ -727,6 +724,7 @@ export function AlexithymiaSupportPage() {
       {draft.stage === 2 ? (
         <PageFrameDisplay as="section" className={`${styles.stage} ${styles.stageClues}`} aria-labelledby="alex-stage-two">
           <header className={styles.stageHeader}>
+            {progress}
             <FieldCaption className={styles.stageCaption}>2 of 5 · Clues</FieldCaption>
             <PageHeading purpose="step" tabIndex={-1} id="alex-stage-two">What can you notice right now?</PageHeading>
             <PrintedNote>Use any clue that is available. You can skip the rest.</PrintedNote>
@@ -734,11 +732,11 @@ export function AlexithymiaSupportPage() {
           <div className={styles.clueWorkspace}>
             <div className={styles.clueSourceArea}>
               <div className={styles.clueCards}>
-                <InstrumentChoice tone="observations" label="Body clues" symbol={<LineIcon name="body" />} description={draft.bodyClear ? 'Nothing clear right now.' : bodySelections.length ? `${bodySelections.length} ${bodySelections.length === 1 ? 'cue' : 'cues'} selected.` : 'Choose sensations that stand out.'} onActivate={() => {
+                <TaskChoice title="Body clues" descriptionId="check-in-body-description" description={draft.bodyClear ? 'Nothing clear right now.' : bodySelections.length ? `${bodySelections.length} ${bodySelections.length === 1 ? 'cue' : 'cues'} selected.` : 'Choose sensations that stand out.'} onClick={() => {
                   if (!draft.openRegion) updateDraft((current) => ({ ...current, openRegion: bodyRegions[0]?.id ?? null }));
                   setSheet('body');
                 }} />
-                <InstrumentChoice tone="feelings" label="Overall feeling" symbol={<LineIcon name="shape" />} description={draft.overallMood ? (draft.overallMood === 'mixed' ? 'Mixed feelings selected.' : 'Not sure selected.') : shapeDimensionList.length ? `${shapeDimensionList.length} of 4 ratings chosen.` : 'Rate pleasantness and energy.'} onActivate={() => setSheet('shape')} />
+                <TaskChoice title="Overall feeling" descriptionId="check-in-shape-description" description={draft.overallMood ? (draft.overallMood === 'mixed' ? 'Mixed feelings selected.' : 'Not sure selected.') : shapeDimensionList.length ? `${shapeDimensionList.length} of 4 ratings chosen.` : 'Rate pleasantness and energy.'} onClick={() => setSheet('shape')} />
               </div>
             </div>
             <aside className={styles.clueSummary}>
@@ -746,12 +744,6 @@ export function AlexithymiaSupportPage() {
                 <SectionHeading purpose="group" id="your-clues-title">Your clues</SectionHeading>
                 {clueTray.length ? <div>{clueTray.map((clue) => <WordLabel key={clue.id}>{clue.label}</WordLabel>)}</div> : <PrintedNote size="caption">No clues selected yet.</PrintedNote>}
               </Surface>
-              <PageFrameBar className={styles.stickyActions}>
-                <Action type="button" intent="primary" className={styles.primaryButton} onClick={() => {
-                  setWordFilter(canCompare || observationTerms.length ? 'matches' : 'all');
-                  goToStage(3);
-                }}>Continue to words</Action>
-              </PageFrameBar>
             </aside>
           </div>
 
@@ -792,6 +784,7 @@ export function AlexithymiaSupportPage() {
         <PageFrameDisplay as="section" ref={wordsRef} className={`${styles.stage} ${styles.stageWords}`} aria-labelledby="alex-stage-three">
           {storageNotice}
           <header className={styles.stageHeader}>
+            {progress}
             <FieldCaption className={styles.stageCaption}>3 of 5 · Words</FieldCaption>
             <PageHeading purpose="step" tabIndex={-1} id="alex-stage-three">Possible words</PageHeading>
             <PrintedNote>Slide to choose intensity; zero clears.</PrintedNote>
@@ -879,16 +872,15 @@ export function AlexithymiaSupportPage() {
                 termOrder: [], feelingIntensities: {}, noWordYet: false,
               }), 'Selected words cleared.')}>Clear selected words</Action> : null}
               <PrintedNote size="caption" role="status">{status}</PrintedNote>
-              {mobileWords ? null : wordActions}
             </aside>
           </div>
         </PageFrameDisplay>
       ) : null}
-      {mobileWords ? wordActions : null}
 
       {draft.stage === 4 ? (
         <PageFrameDisplay as="section" className={`${styles.stage} ${styles.stageNeeds}`} aria-labelledby="alex-stage-four">
           <header className={styles.stageHeader}>
+            {progress}
             <FieldCaption className={styles.stageCaption}>4 of 5 · Needs</FieldCaption>
             <PageHeading purpose="step" tabIndex={-1} id="alex-stage-four">What matters to you here?</PageHeading>
             <PrintedNote>Choose any Needs that fit. You can add others or skip this step.</PrintedNote>
@@ -923,10 +915,6 @@ export function AlexithymiaSupportPage() {
                   <Action type="button" className={styles.textButton} onClick={() => clearWithUndo((current) => ({ ...current, selectedNeeds: [] }), 'Selected Needs cleared.')}>Clear selected Needs</Action>
                 </> : <PrintedNote size="caption">No Needs selected.</PrintedNote>}
               </Surface>
-              <PageFrameBar className={styles.stickyActions}>
-                <Action type="button" className={styles.textButton} onClick={() => goToStage(5)}>Skip</Action>
-                <Action type="button" intent="primary" className={styles.primaryButton} aria-label="Continue to your words" onClick={() => goToStage(5)}>Continue</Action>
-              </PageFrameBar>
             </aside>
           </div>
         </PageFrameDisplay>
@@ -935,6 +923,7 @@ export function AlexithymiaSupportPage() {
       {draft.stage === 5 ? (
         <PageFrameDisplay as="section" className={`${styles.stage} ${styles.stageReview}`} aria-labelledby="alex-stage-five">
           <header className={styles.stageHeader}>
+            {progress}
             <FieldCaption className={styles.stageCaption}>5 of 5 · Your words</FieldCaption>
             <PageHeading purpose="step" tabIndex={-1} id="alex-stage-five">Your check-in</PageHeading>
             <PrintedNote>Review your choices, then put them into your words.</PrintedNote>
@@ -994,10 +983,7 @@ export function AlexithymiaSupportPage() {
                 <PrintedNote size="caption" className={styles.helperLink}>Journal opens a draft for you to review and save.</PrintedNote>
                 {journalConflict ? <Action type="button" intent="primary" className={styles.primaryButton} onClick={() => openReference('/inventory/journal?compose=new')}>Open unfinished Journal</Action> : null}
                 <PrintedNote size="caption" role="status">{status}</PrintedNote>
-                <PageFrameBar className={styles.stickyActions}>
-                  <Action type="button" intent="primary" className={styles.primaryButton} onClick={addToJournal} disabled={!draft.statement.trim() && !draft.observation.trim() && !selectedTerms.length && !draft.selectedNeeds.length && !bodySelections.length && !draft.bodyClear && !draft.noWordYet && !draft.overallMood && !shapeDimensionList.length}>Continue in Journal</Action>
-                </PageFrameBar>
-              </Surface>
+                </Surface>
               <Notice tone="success">These are the words that fit for this moment. You can change them whenever more becomes clear.</Notice>
             </div>
           </div>
@@ -1005,6 +991,13 @@ export function AlexithymiaSupportPage() {
 
         </PageFrameDisplay>
       ) : null}
+      <PageFrameBar as="footer" className={styles.workflowKeys}>
+        {draft.stage === 3 && undo ? <UndoNotice className={styles.wordUndo} onUndo={undoChange}>{undo.message}</UndoNotice> : null}
+        <Action type="button" material="key" size="icon" aria-label="Back" onClick={back}><LineIcon name="back" /></Action>
+        {(draft.stage === 1 || draft.stage === 4) && <Action type="button" material="key" onMouseDown={draft.stage === 1 ? keepTextareaFocus : undefined} onClick={advance}>Skip</Action>}
+        {draft.stage === 3 && <Readout variant="compact" className={styles.selectedCount} aria-live="polite" active={selectedTerms.length>0}>{selectedTerms.length} {selectedTerms.length === 1 ? 'word' : 'words'} selected</Readout>}
+        <Action type="button" material="key" intent="primary" className={styles.forwardKey} aria-label={advanceLabel} disabled={advanceDisabled} onMouseDown={draft.stage === 1 ? keepTextareaFocus : undefined} onClick={advance}><span>{advanceLabel}</span><LineIcon name="forward" /></Action>
+      </PageFrameBar>
           <CandidateSheet
             previewOnly={draft.stage !== 3}
             onOpenReference={openReference}

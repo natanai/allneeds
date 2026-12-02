@@ -14,8 +14,8 @@
 }
 
 .entry {
-  min-height: min(38rem, 72dvh);
-  padding: clamp(1rem, 4vw, 2.5rem);
+  min-height: 0;
+  padding: clamp(.75rem, 2vw, 1.25rem);
   display: grid;
   align-items: center;
   gap: clamp(1rem, 3vw, 2.4rem);
@@ -84,33 +84,28 @@
   min-width: 0;
   padding: .42rem .55rem;
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) 44px 44px;
+  grid-template-columns: minmax(0, 1fr) 44px 44px;
   align-items: center;
   gap: var(--space-1);
 
 }
 
-.appBarCenter {
-  min-width: 0;
-  display: grid;
-  gap: var(--space-1);
-}
 
 .appBarTitle {
-  display: none;
+  display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  justify-content: center;
+  justify-content: flex-start;
   gap: var(--space-2);
-  text-align: center;
+  text-align: start;
 }
 
 .appBarTitle small { white-space: nowrap; }
 
 .stage {
   min-width: 0;
-  min-height: min(43rem, 76dvh);
-  padding: clamp(.9rem, 2.7vw, 1.8rem) clamp(.78rem, 2.8vw, 2rem) calc(5.8rem + env(safe-area-inset-bottom));
+  min-height: 0;
+  padding: clamp(.9rem, 2.7vw, 1.8rem) clamp(.78rem, 2.8vw, 2rem) clamp(.9rem, 2.7vw, 1.8rem);
   display: grid;
   align-content: start;
   gap: clamp(.85rem, 2vw, 1.25rem);
@@ -231,34 +226,19 @@
 .observationReference a { min-height: var(--control-min); max-width: 100%; display: inline-flex; align-items: center; justify-self: start; }
 
 
-.stickyActions {
-  position: fixed;
-  z-index: 24;
-  right: max(.55rem, env(safe-area-inset-right));
-  bottom: max(.5rem, env(safe-area-inset-bottom));
-  left: max(.55rem, env(safe-area-inset-left));
-  width: min(calc(100% - 1.1rem), 40rem);
-  margin-inline: auto;
-  padding: .42rem;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: var(--space-1);
-
-
-
-
+.workflowKeys {
+  display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-1);
+  min-width:0; padding:.55rem max(.65rem,env(safe-area-inset-right)) max(.55rem,env(safe-area-inset-bottom)) max(.65rem,env(safe-area-inset-left));
 }
+.forwardKey {margin-inline-start:auto; max-width:100%; min-width:0;}
+.forwardKey > svg {width:1.2rem;height:1.2rem;flex:none;}
+.forwardKey > span {min-width:0;overflow-wrap:anywhere;}
+.entryActions > button > svg {width:1.1rem;height:1.1rem;flex:none;}
 
-.stickyActions .textButton {
-  margin-right: auto;
-}
-
-.stickyActions > button { min-width: 0; padding-inline: .5rem; }
 
 .clueCards {
   display:grid;
-  grid-template-columns: repeat(2,minmax(0,1fr));
+  grid-template-columns: minmax(0,1fr);
   gap:var(--material-object-gap);
   align-items:start;
 }
@@ -292,8 +272,7 @@
 
 .otherWords { min-width: 0; }
 .otherWords > .wordBoard { margin-block-start: var(--space-1); }
-.wordActions { flex-wrap: wrap; }
-.wordActions > .selectedCount { flex: 1 1 6rem; }
+.selectedCount { flex:1 1 4rem; }
 .wordUndo { flex:0 0 100%; }
 .dismissedWords { padding: 0; display: grid; list-style: none; }
 .dismissedWords li { min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding-block: var(--space-2); }
@@ -450,22 +429,7 @@
 
 
 @media (min-width: 720px) {
-  .entry { grid-template-columns: minmax(0, 1.35fr) minmax(15rem, .65fr); }
-
-  .stickyActions {
-    position: static;
-    right: auto;
-    bottom: auto;
-    left: auto;
-    width: 100%;
-    margin-top: .4rem;
-    padding: .5rem 0 0;
-
-
-
-
-
-  }
+  .entry { grid-template-columns: minmax(0,1fr); }
 
   .stage { padding-bottom: 1.6rem; }
   .observationWorkspace { grid-template-columns: minmax(0, 1.45fr) minmax(15rem, .55fr); align-items: start; }
@@ -529,15 +493,14 @@
   .appBar {
     padding: max(.3rem, env(safe-area-inset-top)) .4rem .3rem;
     gap: var(--space-1);
-    grid-template-columns: 44px minmax(0, 1fr) 44px 44px;
+    grid-template-columns: minmax(0, 1fr) 44px 44px;
   }
 
-  .appBarCenter { gap: var(--space-1); }
   .appBarTitle { display: flex; }
   
 
   .stage {
-    min-height: calc(100dvh - 3.7rem);
+    min-height: 0;
     padding: .72rem .72rem calc(5.4rem + env(safe-area-inset-bottom));
     gap: var(--space-3);
   }
@@ -572,10 +535,7 @@
 
   .stageOne:has(.observationField textarea:focus) .stageHeader { display: none; }
   .stageOne:has(.observationField textarea:focus) .observationWorkspace { padding-top: 3.45rem; }
-  .stageOne:has(.observationField textarea:focus) .stickyActions {
-    top: calc(max(.3rem, env(safe-area-inset-top)) + 3.25rem);
-    bottom: auto;
-  }
+  .page:has(.observationField textarea:focus) .workflowKeys { top: calc(max(.3rem, env(safe-area-inset-top)) + 3.25rem); bottom:auto; }
 
   .clueTray,
   .wordTray { padding: .6rem; }
@@ -588,15 +548,8 @@
     scroll-padding-block: .72rem;
   }
 
-  .wordActions {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: var(--space-1);
-    padding: .42rem max(.72rem, env(safe-area-inset-right)) max(.42rem, env(safe-area-inset-bottom)) max(.72rem, env(safe-area-inset-left));
-
-  }
-  .wordActions > button { min-width: 0; padding-inline: .5rem; }
+  .workflowKeys {position:fixed;z-index:24;inset:auto 0 0; width:100%;}
+  .wordsPage > .workflowKeys {position:static;}
 
   .wordToolbar {
     padding: .35rem 0;
@@ -611,8 +564,6 @@
 }
 
 @media (max-width: 430px) {
-  .stickyActions { right: .38rem; left: .38rem; width: calc(100% - .76rem); }
-  .stickyActions .textButton { max-width: 58%; }
   .selectionSection > header { align-items: stretch; flex-direction: column; }
   .smallAction { align-self: flex-end; }
   .sheetFooterSplit { align-items: stretch; flex-direction: column; }
@@ -621,7 +572,7 @@
 }
 
 @media (max-width: 370px) {
-  .appBar { grid-template-columns: 40px minmax(0, 1fr) 40px 40px; }
+  .appBar { grid-template-columns: minmax(0,1fr) 40px 40px; }
   .appBar .iconButton { width: var(--control-min); height: var(--control-min); }
 }
 
@@ -642,13 +593,12 @@
 
 /* Only the immersive header needs another launcher for the same + popup. */
 @media (max-width:640px) {
-  .appBar:has([data-page-customizer]) { grid-template-columns:44px minmax(0,1fr) repeat(3,44px); }
+  .appBar:has([data-page-customizer]) { grid-template-columns:minmax(0,1fr) repeat(3,44px); }
 }
 @media (max-width:370px) {
-  .appBar:has([data-page-customizer]) { grid-template-columns:40px minmax(0,1fr) repeat(3,40px); }
+  .appBar:has([data-page-customizer]) { grid-template-columns:minmax(0,1fr) repeat(3,40px); }
   .appBar:has([data-page-customizer]) .appBarTitle { flex-wrap:wrap; }
 }
 
-@media(max-width:370px) { .appBar:has([data-page-customizer]) .appBarCenter { min-width:0; } }
 
 :global([data-page-material='device']) .entryActions {padding:.35rem;}

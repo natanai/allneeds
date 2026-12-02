@@ -45,7 +45,7 @@
   min-width:0; padding:clamp(.4rem,2vw,.75rem);
   color:var(--page-housing-ink);
   --text:var(--page-housing-ink);--secondary:var(--page-housing-ink);
-  border-radius:clamp(0px,var(--shortcut-radius),1rem);
+  border-radius:var(--material-housing-radius);
 }
 [data-molded-housing='customizer'] > [data-page-part='display'],
 [data-page-material='device'] [data-page-part='display'] {
@@ -55,7 +55,7 @@
   --text:var(--device-display-ink);--secondary:var(--device-display-secondary);
   --rule:color-mix(in srgb,var(--device-display-ink) 25%,transparent);
   border:var(--material-sheet-edge) solid color-mix(in srgb,var(--page-housing-pigment) 45%,var(--outline));
-  border-radius:var(--material-sheet-radius);
+  border-radius:var(--material-display-radius);
   box-shadow:var(--material-recess-shadow);
   font-family:var(--device-display-font);
 }
@@ -197,10 +197,11 @@ html:not([data-theme-surfaces='panels']) [data-material-role='status'][data-stat
 html [data-shortcut-key],
 html:not([data-theme-surfaces='panels']) :is([data-material-role='key'],[data-material-controls='keys'] > button) {
   background:var(--shortcut-key); color:var(--shortcut-key-foreground); box-shadow:var(--material-key-shadow);
+  border-radius:var(--shortcut-key-radius); font-family:var(--font-system); font-weight:500; letter-spacing:.045em; text-transform:none;
   transition:transform var(--shortcut-motion) ease-out, box-shadow var(--shortcut-motion) linear;
 }
 html:not([data-theme-surfaces='panels']) :is([data-material-role='key'],[data-material-controls='keys'] > button) {
-  min-height:var(--control-min); border:var(--material-sheet-edge) solid var(--material-edge-ink); border-radius:var(--material-key-radius); transform:none;
+  min-height:var(--control-min); border:var(--material-sheet-edge) solid var(--material-edge-ink); transform:none;
 }
 html [data-shortcut-link][data-pressed='true'] [data-shortcut-key],
 html:not([data-theme-surfaces='panels']) :is([data-material-role='key'],[data-material-controls='keys'] > button):active:not(:disabled) { transform:translateY(var(--shortcut-travel)); box-shadow:var(--material-recess-shadow); }
@@ -260,7 +261,7 @@ html [data-page-material='device'] {
   --rule:color-mix(in srgb,var(--device-display-ink) 25%,transparent);
   color:var(--device-display-ink);
   border:clamp(4px,1.2vw,12px) solid transparent;
-  border-radius:var(--material-card-radius);
+  border-radius:var(--material-housing-radius);
   background:linear-gradient(var(--device-display-bg),var(--device-display-bg)) padding-box,
     var(--material-molded-gloss) border-box,
     linear-gradient(var(--page-housing-pigment),var(--page-housing-pigment)) border-box;
@@ -290,21 +291,16 @@ html [data-page-immersive='true'][data-page-material='device'] {
 
 /* The molded frame's control rail uses the same pigment as its housing.
  * Readable ink is computed once from that pigment, including custom colors. */
-html [data-page-material='device'] [data-page-part='controls'] {
+html [data-page-material='device'] > [data-page-part='controls'],
+html [data-page-material='device'] > :not([data-page-part='display']) > [data-page-part='controls'] {
   --text:var(--page-housing-ink); --secondary:var(--page-housing-ink);
   color:var(--page-housing-ink);
   background-color:var(--page-housing-pigment);
-  background-image:var(--material-molded-gloss);
-  border-color:color-mix(in srgb,var(--page-housing-ink) 20%,transparent);
-  box-shadow:var(--material-molded-relief);
+  background-image:none;
+  border-color:transparent;
+  box-shadow:none;
   backdrop-filter:none;
 }
-html [data-page-material='device'] [data-page-part='controls'] :is([data-ui-owner='Action'],[data-ui-owner='ActionLink'])[data-ui-role='word'] {
-  background:var(--shortcut-key); color:var(--shortcut-key-foreground);
-  border:var(--material-sheet-edge) solid var(--material-edge-ink,var(--outline));
-  border-radius:var(--material-key-radius); box-shadow:var(--material-key-shadow);
-}
-html [data-page-material='device'] [data-page-part='controls'] [data-ui-intent='primary'][data-ui-role='word'] { background:var(--action); color:var(--material-action-ink); font-weight:700; }
 
 /* Inherited page composition remains the normal site recipe. Explicit page
  * material replaces the surround instead of nesting a second sheet or board. */
@@ -441,9 +437,10 @@ html [data-page-material='device'][data-device-structured='true'] {
   background:var(--material-molded-gloss),linear-gradient(var(--page-housing-pigment),var(--page-housing-pigment));
   box-shadow:var(--material-housing-shadow);
   border-color:transparent;
-  border-radius:clamp(0px,var(--shortcut-radius),1.5rem);
+  border-radius:var(--material-housing-radius);
 }
 html [data-page-material='device'][data-device-structured='true'] > [data-page-part='display'] {margin:0 clamp(.3rem,1.5vw,.9rem);}
+@media(min-width:641px){html [data-page-material='device'][data-device-structured='true'][data-page-immersive='true'] {border-width:clamp(6px,1vw,12px);}}
 @media(max-width:640px) {
   html [data-page-material='device'][data-device-structured='true'][data-page-immersive='true'] {border-radius:0;}
   html [data-page-material='device'][data-device-structured='true'] > [data-page-part='display'] {margin-inline:3px;}

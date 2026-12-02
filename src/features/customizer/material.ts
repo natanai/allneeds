@@ -78,6 +78,8 @@ export function shortcutMaterialProperties(s: AppearanceOptions): Record<string,
   return {
     '--shortcut-width': `${s.doorwidth}px`, '--shortcut-aspect': `100 / ${s.doorheight}`,
     '--shortcut-gap': `${s.doorgap}px`, '--shortcut-radius': `${s.doorround}%`,
+    '--material-housing-radius': `${s.doorwidth * s.doorround / 100}px`,
+    '--material-display-radius': `${s.doorwidth * s.doorscreenwidth * s.doorscreenround / 10000}px`,
     '--shortcut-edge': `${s.doorrelief * .06}px`, '--shortcut-edge-light': `${s.doorrelief * .44}%`,
     '--shortcut-edge-dark': `${s.doorrelief * .48}%`, '--shortcut-sheen': `${s.doorsheen * .25}%`,
     '--shortcut-thickness': `${s.doorthick}px`, '--shortcut-contact': `${s.doorshadow * .65}%`,
