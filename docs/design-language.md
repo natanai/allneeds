@@ -588,4 +588,8 @@ History is the opening readout of the chronological Journal, not a drawing of a 
 
 The contextual Customizer is a picked-up molded instrument whose housing, display, functional sample and layout reflect its route template. A consistent site-wide instrument sits beneath it. Scope page edits locally; local functional tuning inherits the site setting until overridden and can return to inheritance. Use the real shared component as a minimal live specimen only when the change is not apparent on the instrument itself. Reuse the existing material derivation and actual components; no independent preview theme or gallery. The Check-in workspace has a distinct recessed display and integrated controls on the same molded housing vocabulary.
 
-Page targets identify the active route template, with direct selection and previous/next controls. Page and site-wide controls are visibly separate. A page-specific sample uses the same appearance channels and actual component renderer as its live page. Global edits remain global; local edits do not mutate other pages.
+
+
+The Home device and opened workspace are the same tool, not separate designs with similar colors. Both use the same editable housing source and shared molding/inset/key recipe. Check-in belongs to Feelings; its display changes with the task while integrated physical left/right keys operate the instrument. Body clues and Overall feeling are display-level functions, not complete nested devices.
+
+Use the actual visible page as the preview whenever the effect can be seen there. Show a minimal real affected component only where the effect would otherwise be hidden. Distinct page Customizers remain above or in front of the site-wide one; avoid cramped labels, truncated values, redundant previews and arbitrary extra painted panels.

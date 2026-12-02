@@ -2,16 +2,52 @@
 
 **Live handoff:** `docs/canonical-ui-handoff.json` records approved goals, proof gates, tasks, current/historical evidence, blockers and session history. Read and update it when resuming or handing off; the executable verification remains authoritative.
 
-This branch stays isolated until the core architecture and candidate safety checks pass. The user has conditionally approved backing up current main, merging and publishing to allneeds.app for real-device acceptance. No local preview is required. Use existing lightweight checks during coherent batches, then consolidated candidate verification. Preserve exhaustive proof and strict enforcement as post-acceptance work; never publish known architecture defects or blocking regressions. The runtime source is `src/ui/roles.json` and `src/ui/primitives.tsx`; the public entry point is `src/ui/index.ts`. It uses the existing material engine and actual specialized component implementations, not another palette or a cloned component library. The present adapters are a first migration, not proof of visual ownership: local feature paint is still open debt.
+**Current scope (2026-12-02):** Work on `migration/canonical-ui` only. Production was restored to the pre-migration tree at user request. Earlier conditional release authorization is revoked; no merge, deployment or release automation without fresh explicit user approval. The machine-readable `auditWorkOrder` in the handoff is the mandatory audit procedure and scope boundary. Historical evidence below is not current readiness evidence. The runtime source is `src/ui/roles.json` and `src/ui/primitives.tsx`; the public entry point is `src/ui/index.ts`. It uses the existing material engine and actual specialized component implementations, not another palette or a cloned component library. The present adapters are a first migration, not proof of visual ownership: local feature paint is still open debt.
 
-## How to work
+## Work agent audit procedure (current)
+
+### A01 — Discover complete inventory
+
+Build exact migration revision; derive route templates and actual catalog/detail links from code and runtime. Reconcile static JSX/CSS/boot/portal/SVG/imperative producers against DOM occurrence inventory. Use existing audit:ui, audit:ui:routes and audit:ui:browser, state manifest and focused browser tests. Inventory hidden conditional branches and source-only candidates. Expand uncovered reachable states; classify impossible combinations with evidence.
+
+Evidence: Versioned source and rendered occurrence inventories; route/state/preset/viewport/engine coverage ledger with expected, reached, inspected, blocked and missing entries.
+
+### A02 — Prove actual authority
+
+For every recurring role and appearance-bearing occurrence, identify actual producer/export and expected owner; trace winning CSS declarations including ancestor specificity, stylesheet order, shorthands, inheritance, variables, inline/presentation attributes, pseudo-elements, media/container queries and interactive state. Inspect shared code as well as local CSS. Use matched-rule evidence where supported and reversible causal probes plus computed/pixel evidence in both engines; flag unsupported attribution, not a pass. Catch shadowed and same-value duplicate declarations separately from currently effective overrides.
+
+Evidence: Occurrence-level producer, owner, expected recipe, computed property, winning selector/file/line or explicitly unknown, custom-property chain, candidate overrides and disposition.
+
+### A03 — Prove real setting propagation
+
+Enumerate every actual editable setting, legitimate target and non-effect from registry and UI. Through actual Customizer controls perturb one at a time, record before/after computed paint and geometry, visible screenshot where helpful, restore and verify persistence/reload, preset reconstruction and cross-route equality in equivalent contexts. Confirm Home/opened/preview identity. Test inactive material controls and hidden effects in the states where applicable. Verify defaults and dramatically different presets, then all applicable recipes for permanent proof.
+
+Evidence: Setting x target x state matrix; record tested values, expected/actual effect, persistence, isolation and any unsupported or missing cases.
+
+### A04 — Review composition and actual tasks
+
+Inspect actual screenshots at desktop and phone; walk each meaningful interaction (not merely navigate). Check material/role appropriateness, nesting, readable hierarchy, real key semantics, integrated controls, clipping/overlap, empty space, contrast, focus, touch/keyboard accessibility, minimum clicks and draft continuity. Compare equivalent surfaces. Inspect Customizer in use on every page type and overlays, not just its isolated specimen. Explicitly evaluate whether changed design serves approved product purpose; do not award a pass just because shared renderer is used.
+
+Evidence: Annotated screenshots and reproducible interaction evidence per inspected state; documented subjective questions for user review.
+
+### A05 — Repair and verify
+
+Group proven violations by functional job, change canonical owner once, migrate consumers and delete superseded paint. Keep local layout, domain logic and specialist geometry where justified; use narrow scope. Rerun affected source, browser, propagation, behavior, offline and persistence tests plus consolidated regression at stable candidate. Add negative regression fixtures for silent overrides, wrong role and incorrect nesting. Keep missing proof explicit; no merge without fresh approval.
+
+Evidence: Traceable findings-to-commit-to-test ledger, exact before/after evidence, remaining gaps, readiness recommendation separate from visual acceptance.
+
+**Scope boundary:** Audit every reachable UI surface, not external websites or real personal content. Only repair demonstrated violations of approved rules. Do not redesign individual pages, invent new features/settings, delete legitimate specialist geometry, or replace ordinary semantic HTML solely to reduce scanner counts. Escalate ambiguous design choices and preserve user data/behavior. Use the handoff's finding schema and coverage axes; unknown, skipped and cancelled contexts are not passes. No deployment from this task.
+
+**Known failure classes:** I28 silent cascade/variable overrides; I29 wrong functional role and nested instruments; I30 split Home/opened housing source; I31 unusable contextual editor; I32 failed unmerged repair. These are regression targets across the entire site, not Check-in-only work. The older chronology below records prior attempts, not exemptions or instructions to reproduce superseded designs.
+
+## Historical implementation guide and evidence
 
 - Run `pnpm audit:ui`. The JSON inventory includes each JSX opening element (including conditional and repeated render sites), its file and line, import/owner, material, native semantic role, attributes and class/style expressions. It also lists every CSS leaf rule and its paint, geometry, variables and declarations. Raw controls, raw material markers, inline styles and local paint are flagged. A marked ancestor does not certify its children. Ordinary semantic text and layout markup need not become fake components.
 - Resolve open entries by functional job across the app, not page by page. Use the existing specialized owner where appropriate; otherwise extend the canonical primitive. Remove replaced local paint rather than add overrides. Every use of the same functional role must respond to the same editable material recipe. Geometry, actual content, SVG paths, data and feature state may remain local when genuinely unique.
 - `pnpm check:ui` is deliberately strict and initially fails. It is the permanent enforcement target, not a passing test fabricated by accepting the current debt. For the acceptance release, all actual architectural violations must be resolved; evidence-only gaps remain documented. Exact reviewed exceptions require an owner, reason, approval and occurrence count; stale exceptions fail. Do not automatically baseline or whitelist entire feature files. Once the migration is complete, integrate strict mode into normal CI. During migration use the report to prioritize and measure actual reductions.
 - `pnpm audit:ui:browser` exercises the existing browser scenarios with opt-in DOM snapshots: each mounted element is classified by tag, explicit owner/material, class, semantic state, visibility and computed paint. Reports aggregate identical elements by count. Inspect actual task states, not just route landing screenshots. Source inventory includes unvisited conditional branches; runtime snapshots only describe states actually reached, and cannot establish coverage of all conceivable data combinations. No typed input or journal text is captured.
 - Audit all routes including unknown/missing details, representative data variants, every check-in stage and sheet, suspended/resumed flows, Journal history and composition, strategy edit/save/share, account and menu states, customizer controls and previews, keyboard and gesture states, all presets and low-contrast recipes, desktop and phone. Add explicit runtime scenarios for any gap; do not assume current E2E coverage is exhaustive.
-- Use a single final merge after core architecture completion, normal full behavioral tests, representative rendered and Customizer review, and verified backup of current main. The user conditionally authorized live acceptance on 2026-11-30. Document deferred exhaustive evidence without changing the strict scanner or approving blanket exceptions.
+- A later merge requires fresh user authorization, core architecture completion, normal full behavioral tests, actual rendered and Customizer review, and verified backup of current main. Document deferred exhaustive evidence without changing the strict scanner or approving blanket exceptions.
 
 No broad visual or structural exception has been preapproved. Existing preserved layouts and specialist internals need explicit review at their true scope. Existing design contract remains a record of intent; the executable renderer and audit enforce its implementation.
 

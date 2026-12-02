@@ -3795,6 +3795,70 @@
         "jobId": 142377061854
       },
       "next": "Entire affected suite 14/14 at bf5a5b3, source/unit/build green; no further known blocking regression."
+    },
+    {
+      "id": "I28",
+      "status": "in_progress",
+      "category": "cascade_and_derivation",
+      "description": "A shared component or token can be silently defeated by local feature CSS, higher-specificity ancestor rules, inherited custom-property resets, responsive/state rules or shared stylesheet overrides. Examples: mobile .clueCards gap in I13; History e-ink --rule in I04; contextual caption override in PR223 caused six propagation failures per engine. Do not assume all Check-in local CSS is paint or that these historical fixes cover current occurrences.",
+      "evidence": {
+        "priorIssues": [
+          "I04",
+          "I13",
+          "I27"
+        ],
+        "commit": "eb043aec8293e4c0af0ad5eac0d20775a539319c",
+        "runId": 46773180467,
+        "repair": "57dc658c8e5454778b197f2155da83f29b776219"
+      },
+      "next": "Inspect actual cascade winner and full custom-property dependency chain for each relevant occurrence/state. Record dormant or same-value overrides, then change one real setting and prove the rendered effect."
+    },
+    {
+      "id": "I29",
+      "status": "in_progress",
+      "category": "semantic_role_and_composition",
+      "description": "User desktop screenshots after PR223: Check-in had word-magnet Skip/Continue instead of physical keys, two complete clue devices inside its display, disconnected red control strips, thin/inconsistent casing, truncated progress labels and excess blank screen area. Shared paint and passing behavior tests did not establish coherent composition.",
+      "evidence": {
+        "revision": "eddb68352743d3f1b1dc2f4d046bbb6baf60e324",
+        "pullRequest": 223,
+        "source": "user desktop feedback, 2026-12-01; Check-in entry, What happened and Clues"
+      },
+      "next": "Audit semantic jobs and parent/child physical roles on every surface. Enforce one instrument/display with integrated left/right keys, display-level clue choices, readable progress and reachable controls. Inspect real rendered screenshots and task flow; PR224 is an unmerged repair reference, not verified code."
+    },
+    {
+      "id": "I30",
+      "status": "in_progress",
+      "category": "split_source_of_truth",
+      "description": "Home device and opened workspace could use different housing swatches and different geometry. The user explicitly clarified they are one conceptual tool. A shared pigment alone does not prove the same molding, inset, key or press recipe; merely matching the default visually is not enough.",
+      "evidence": {
+        "revision": "eddb68352743d3f1b1dc2f4d046bbb6baf60e324",
+        "repairReference": "41451052d45e2415668dead76e73696cadbfde4c",
+        "pullRequest": 224
+      },
+      "next": "Trace each actual Home destination and related opened tool to one editable housing source and shared molding/key recipe. Test real click-through, custom edits from either entry point, persistence, preset changes and unrelated tool non-effects. Check-in belongs to Feelings. Preserve intentional material alternatives."
+    },
+    {
+      "id": "I31",
+      "status": "in_progress",
+      "category": "customizer_usability",
+      "description": "User's desktop Feelings screenshot showed cramped label/value columns, truncated housing source, a redundant framed specimen, a detached dark title cap and stacked settings panels that read as generic forms rather than distinct instruments. User explicitly rejected the Customizer experience. Page/material changes must remain meaningful, not just alter an editor sample.",
+      "evidence": {
+        "revision": "eddb68352743d3f1b1dc2f4d046bbb6baf60e324",
+        "source": "user desktop Customizer screenshot and feedback, 2026-12-01"
+      },
+      "next": "Audit all contextual targets and site-wide editor with real use tasks. Current visible effects need no duplicate specimen; hidden effects need a minimal actual affected component. Preserve site-wide controls below/behind route-specific instrument, readable labels/values, keyboard/touch access and actual setting propagation. Record visual design questions rather than invent new settings."
+    },
+    {
+      "id": "I32",
+      "status": "failed",
+      "category": "repair_regression",
+      "description": "PR224 remains unmerged. Latest candidate 4145105 failed expanded validation: 12/15 required jobs passed. At 320px doubled text All words hit target failed; desktop WebKit page audit expected Feelings housing #142C44 but got #D6382C; WebKit setting propagation cancelled following Search needs missing and port 4191 conflict. Do not assume cause of cancellation or apply candidate wholesale.",
+      "evidence": {
+        "commit": "41451052d45e2415668dead76e73696cadbfde4c",
+        "runId": 46812839737,
+        "pullRequest": 224
+      },
+      "next": "Reproduce and isolate failures if borrowing repair code. Treat blocked/cancelled jobs as unverified, preserve original behavioral assertions and inspect new composition at phone/desktop widths."
     }
   ],
   "mergeGate": {
@@ -3833,7 +3897,7 @@
       "focusedRunId": 46570872601,
       "rollbackBranch": "backup/pre-canonical-ui-2026-11-30-1a07087",
       "rollbackSha": "1a07087e866e66f855cd1c10ff1f1b935f843bf3",
-      "scope": "All known blocking defects resolved; source dispositions reviewed, actual screenshots reviewed, full ordinary suite 266/268 at stable base candidate; both failures corrected and full affected suite 14/14 at final implementation. Unit and build green at final implementation. Documentation-only release record follows; production build rechecks merged tree.",
+      "scope": "Historical acceptance evidence only; superseded for readiness by user-directed production rollback and later reported defects.",
       "limitations": [
         "No claim of full exhaustive audit or a single all-green full suite at final SHA; unchanged tests carried forward from stable candidate with isolated CSS correction.",
         "Existing overlay covering review and 320px wrapping deferred; actual phone/desktop acceptance is pending.",
@@ -3842,12 +3906,12 @@
     }
   },
   "resume": {
-    "firstTask": "Read this handoff and inspect branch heads; continue on migration/canonical-ui, not main.",
+    "firstTask": "Execute auditWorkOrder on migration/canonical-ui; refresh branch refs and reconcile existing P01–P06 coverage before editing.",
     "steps": [
-      "Read AGENTS.md, product-contract.json, design-system.json and canonical-ui-audit.md. Review prior PR #224 separately; do not assume its failed candidate is safe.",
-      "Repair actual shared-role architecture and functional regressions, using pre-migration production as visual and behavioral reference. Preserve all user data and presets.",
-      "Use actual rendered desktop/mobile screenshots and interaction tests; demonstrate shared computed paint and same owner across every recurring role. Keep P01–P06 evidence debt explicit.",
-      "Do not merge or deploy migration work without fresh user approval."
+      "Read mandatory contracts and auditWorkOrder. Verify restored main and isolated migration branch; PR224 is failed/unmerged reference only.",
+      "Run discovery, ownership/cascade, propagation and composition passes; maintain occurrence-level evidence and coverage ledger.",
+      "Repair confirmed approved-rule violations in coherent batches; preserve specialist geometry, behavior and data; ask before new design/product decisions.",
+      "Verify exact candidate, review screenshots, report uncovered states and regressions. Do not merge/deploy or reactivate old release watch without fresh explicit user approval."
     ]
   },
   "sessions": [
@@ -4483,6 +4547,13 @@
       "baseCommit": "eddb68352743d3f1b1dc2f4d046bbb6baf60e324",
       "summary": "User requested preserve current main on migration/canonical-ui and restore exact pre-#222 tree 1a07087e866e66f855cd1c10ff1f1b935f843bf3. PR #224 candidate 41451052d45e2415668dead76e73696cadbfde4c remains separate, failed run 46812839737: 12/15 jobs passed; browser shard 1 failed All words hit target at 320px doubled text; desktop WebKit page settings failed Feelings housing pigment (#142C44 expected, #D6382C actual); WebKit setting propagation cancelled after Search needs missing and port 4191 conflict. Prior release watch must not merge. User intends later GPU work-agent review.",
       "nextTask": "Continue isolated migration development; no publication without fresh authorization."
+    },
+    {
+      "date": "2026-12-02",
+      "kind": "full_site_work_agent_audit_scope",
+      "baseCommit": "164063fc8c8cd1b2c9fddbfe190618d60de1fb27",
+      "summary": "Documented I28–I32 from actual prior failure runs and user screenshots. Added bounded executable audit work order covering source/DOM/cascade, setting propagation, physical composition, real tasks, evidence ledger and repair limits. Corrected obsolete publication authority in product/design documentation. No runtime edits or production action.",
+      "nextTask": "Work agent resumes A01–A05 on migration/canonical-ui. Preserve all gaps and known defects; fresh approval required before any merge or deployment."
     }
   ],
   "stateManifest": "docs/canonical-ui-state-matrix.json",
@@ -4514,7 +4585,7 @@
       {
         "id": "R3",
         "name": "Back up main and publish live for acceptance",
-        "status": "in_progress",
+        "status": "blocked_fresh_approval_required",
         "tasks": [
           "Verify actual current main SHA; create and confirm a uniquely named backup branch from that exact SHA before merge.",
           "Verify candidate is integrated with current main without discarding parallel changes; merge via PR, then verify production Pages build/deploy and live revision.",
@@ -4524,7 +4595,7 @@
       {
         "id": "R4",
         "name": "Feedback fixes and permanent enforcement",
-        "status": "pending_user_feedback",
+        "status": "in_progress",
         "tasks": [
           "Resolve user-reported defects, finish remaining P01–P06 exhaustive evidence and permanent enforcement without pretending prior pilot coverage is complete.",
           "Keep normal regression and production safety checks on subsequent fixes."
@@ -4536,7 +4607,7 @@
       "reviewedRevision": "33f53c8539a13f472ed91f87bd9461d0d3fc1722",
       "localCandidateCount": 88,
       "otherCandidateCount": 63,
-      "status": "acceptance_dispositions_verified",
+      "status": "historical_acceptance_dispositions_not_current_proof",
       "policy": "No approved exceptions were added, no scanner behavior changed. This is engineering disposition for acceptance, not strict P01–P06 certification or a baseline. Exact machine source inventory remains in the CI artifact. New/changed rules need review. Distinguish unique semantic/geometry from duplicate material paint; source inspection alone does not prove visual or functional outcome.",
       "localDispositions": [
         {
@@ -4888,5 +4959,132 @@
       "Every recurring role across every page and overlay uses actual shared owner and paint; tokens alone insufficient. Audit real DOM, computed paint, propagation, behavior, persistence, accessibility, all presets and representative screenshots; retain P01–P06 permanent enforcement goals.",
       "Minimize clicks, preserve saved data and navigation/physics, lowercase allneeds.app branding; visual acceptance requires user review."
     ]
+  },
+  "auditWorkOrder": {
+    "version": 1,
+    "scope": "Full-site canonical UI audit and narrowly scoped architecture repairs on migration/canonical-ui only. Production rollback is authoritative; audit findings are not deployment approval.",
+    "baseline": {
+      "migrationHead": "164063fc8c8cd1b2c9fddbfe190618d60de1fb27",
+      "restoredMain": "467a6d8a3a408eab407b7a7041072f5b40cd92d2",
+      "productionReferenceTree": "1a07087e866e66f855cd1c10ff1f1b935f843bf3",
+      "unmergedRepair": "41451052d45e2415668dead76e73696cadbfde4c",
+      "policy": "Refresh actual refs first. Compare against pre-migration production for preserved behavior/visual references, approved later design rules for deliberate changes. Do not infer that current live site contains migration code."
+    },
+    "requiredReading": [
+      "AGENTS.md",
+      "docs/product-contract.json",
+      "docs/design-system.json",
+      "docs/design-language.md",
+      "docs/magnet-behavior.md",
+      "docs/canonical-ui-audit.md",
+      "docs/canonical-ui-handoff.json",
+      "docs/canonical-ui-setting-matrix.json",
+      "docs/canonical-ui-state-matrix.json",
+      "src/ui/roles.json"
+    ],
+    "passes": [
+      {
+        "id": "A01",
+        "name": "Discover complete inventory",
+        "method": "Build exact migration revision; derive route templates and actual catalog/detail links from code and runtime. Reconcile static JSX/CSS/boot/portal/SVG/imperative producers against DOM occurrence inventory. Use existing audit:ui, audit:ui:routes and audit:ui:browser, state manifest and focused browser tests. Inventory hidden conditional branches and source-only candidates. Expand uncovered reachable states; classify impossible combinations with evidence.",
+        "deliverable": "Versioned source and rendered occurrence inventories; route/state/preset/viewport/engine coverage ledger with expected, reached, inspected, blocked and missing entries."
+      },
+      {
+        "id": "A02",
+        "name": "Prove actual authority",
+        "method": "For every recurring role and appearance-bearing occurrence, identify actual producer/export and expected owner; trace winning CSS declarations including ancestor specificity, stylesheet order, shorthands, inheritance, variables, inline/presentation attributes, pseudo-elements, media/container queries and interactive state. Inspect shared code as well as local CSS. Use matched-rule evidence where supported and reversible causal probes plus computed/pixel evidence in both engines; flag unsupported attribution, not a pass. Catch shadowed and same-value duplicate declarations separately from currently effective overrides.",
+        "deliverable": "Occurrence-level producer, owner, expected recipe, computed property, winning selector/file/line or explicitly unknown, custom-property chain, candidate overrides and disposition."
+      },
+      {
+        "id": "A03",
+        "name": "Prove real setting propagation",
+        "method": "Enumerate every actual editable setting, legitimate target and non-effect from registry and UI. Through actual Customizer controls perturb one at a time, record before/after computed paint and geometry, visible screenshot where helpful, restore and verify persistence/reload, preset reconstruction and cross-route equality in equivalent contexts. Confirm Home/opened/preview identity. Test inactive material controls and hidden effects in the states where applicable. Verify defaults and dramatically different presets, then all applicable recipes for permanent proof.",
+        "deliverable": "Setting x target x state matrix; record tested values, expected/actual effect, persistence, isolation and any unsupported or missing cases."
+      },
+      {
+        "id": "A04",
+        "name": "Review composition and actual tasks",
+        "method": "Inspect actual screenshots at desktop and phone; walk each meaningful interaction (not merely navigate). Check material/role appropriateness, nesting, readable hierarchy, real key semantics, integrated controls, clipping/overlap, empty space, contrast, focus, touch/keyboard accessibility, minimum clicks and draft continuity. Compare equivalent surfaces. Inspect Customizer in use on every page type and overlays, not just its isolated specimen. Explicitly evaluate whether changed design serves approved product purpose; do not award a pass just because shared renderer is used.",
+        "deliverable": "Annotated screenshots and reproducible interaction evidence per inspected state; documented subjective questions for user review."
+      },
+      {
+        "id": "A05",
+        "name": "Repair and verify",
+        "method": "Group proven violations by functional job, change canonical owner once, migrate consumers and delete superseded paint. Keep local layout, domain logic and specialist geometry where justified; use narrow scope. Rerun affected source, browser, propagation, behavior, offline and persistence tests plus consolidated regression at stable candidate. Add negative regression fixtures for silent overrides, wrong role and incorrect nesting. Keep missing proof explicit; no merge without fresh approval.",
+        "deliverable": "Traceable findings-to-commit-to-test ledger, exact before/after evidence, remaining gaps, readiness recommendation separate from visual acceptance."
+      }
+    ],
+    "coverage": {
+      "routes": "All declared routes and actual catalog/detail instances, missing paths, overlays/portals, boot/prepaint and error states. Use template-wide equivalence only with evidence; enumerate distinct data-driven variants.",
+      "states": "All five Check-in stages plus clue/word/need sheets and resume/back, Observation editor and research, emotion wheel, Body cues, Journal writing/history/graph, Inventory/strategies, menu, account/sign-in synthetic states, Customizer each target/settings section and previews; empty/sparse/populated, active/hover/focus/selected/disabled, loading/error/offline, keyboard/touch/drag/resize, reduced motion.",
+      "viewports": [
+        320,
+        390,
+        430,
+        768,
+        1280
+      ],
+      "engines": [
+        "Chromium",
+        "WebKit"
+      ],
+      "additional": "Desktop and mobile portrait, short landscape, enlarged text (including doubled text at 320px), all built-in presets and custom low/equal-pigment contrast; actual iPhone Safari/Windows evidence distinct from emulation. Avoid unbounded Cartesian product: each axis needs explicit applicability and coverage, use representative combinations where justified; defer untested combinations explicitly rather than claim exhaustive verification."
+    },
+    "scopeBoundaries": {
+      "mayRepair": [
+        "Proven violations of accepted UI-role/material/cascade ownership, shared settings propagation, interaction regressions and responsive/accessibility defects; narrowly related tests and documentation.",
+        "Extend existing shared owner or audit harness only to address demonstrated functional or verification gaps."
+      ],
+      "mustEscalate": [
+        "New visual language, new functionality, additional settings/presets, intentional behavior or information architecture changes, materially changed protected identity art, ambiguous specialist exceptions or unapproved modal covering.",
+        "User data/storage/backend/auth behavior changes, psychological/editorial changes, publication or merge."
+      ],
+      "mustPreserve": [
+        "Existing content, approved design identities, personal settings/presets, drafts, navigation geometry/preferences, physics and genuine specialist geometry/print/accessibility behavior.",
+        "Ordinary semantic HTML; no forced wrapping of every element in a custom component, no deletion based solely on scanner count, no blanket CSS bans, no duplicate renderer to make a page look right."
+      ],
+      "privacy": "Use isolated local/preview origin and synthetic data. No scraping user accounts or real journal/input content, no external site crawling, no production writes, no live sharing or account actions."
+    },
+    "findingSchema": {
+      "requiredFields": [
+        "id",
+        "status",
+        "severity",
+        "functionalRole",
+        "expectedOwnerAndRule",
+        "actualProducer",
+        "routeAndState",
+        "presetAndViewportAndEngine",
+        "propertyAndComputedValue",
+        "winnerSourceOrUnknown",
+        "variableChain",
+        "reproduction",
+        "evidenceRefs",
+        "classification",
+        "proposedMinimalRepair",
+        "affectedConsumers",
+        "verification",
+        "testedCommit"
+      ],
+      "classifications": [
+        "confirmed violation",
+        "intentional local geometry/content",
+        "approved narrow exception",
+        "duplicate/shadowed source candidate",
+        "unverified attribution",
+        "visual decision required",
+        "test/fixture failure"
+      ],
+      "statuses": [
+        "open",
+        "confirmed",
+        "fixed_unverified",
+        "verified",
+        "blocked",
+        "not_applicable_with_evidence"
+      ],
+      "policy": "Unknown is not pass. Mark affected evidence stale after code changes. Preserve exact old issue and regression evidence; do not relabel unresolved defects as harmless."
+    },
+    "completion": "Every discovered occurrence and applicable context has a disposition or explicit gap; all confirmed core violations repaired and retested; no known blocking functional/data/accessibility regressions; actual screenshot review recorded; P01–P06 remain separate evidence gates. Report counts and denominators, missing contexts, exact revisions, next tasks and design decisions. User decides visual acceptance and later publication."
   }
 }
