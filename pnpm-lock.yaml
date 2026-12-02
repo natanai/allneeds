@@ -36,9 +36,6 @@ importers:
       esbuild:
         specifier: 0.25.12
         version: 0.25.12
-      postcss:
-        specifier: 8.5.26
-        version: 8.5.26
       typescript:
         specifier: 5.9.3
         version: 5.9.3

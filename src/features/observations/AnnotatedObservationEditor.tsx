@@ -8,7 +8,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { Action, ActionLink, Surface, WritingArea, EditableText, WritingPlaceholder, DisclosurePanel, PrintedRow, PrintedNote, SectionHeading, CloseAction, ExpandAction, writingHighlightNames, applyWritingHighlights, type WritingHighlightName } from '../../ui';
+import { Link } from 'react-router';
 
 import { annotationDescriptions } from '../../domain/observationInference';
 import type {
@@ -27,6 +27,25 @@ type AnnotatedObservationEditorProps = {
   placeholder?: ReactNode;
 };
 
+type HighlightName =
+  | 'observation-formula'
+  | 'observation-feeling'
+  | 'observation-need'
+  | 'observation-faux-feeling'
+  | 'observation-guidance'
+  | 'observation-cue'
+  | 'observation-active';
+
+const HIGHLIGHT_NAMES: HighlightName[] = [
+  'observation-formula',
+  'observation-feeling',
+  'observation-need',
+  'observation-faux-feeling',
+  'observation-guidance',
+  'observation-cue',
+  'observation-active',
+];
+
 const CARET_SENTINEL = '\u200B';
 
 function routeForEvidence(evidence: ObservationEvidence) {
@@ -36,8 +55,8 @@ function routeForEvidence(evidence: ObservationEvidence) {
   return `/faux-feelings/${evidence.slug}`;
 }
 
-function highlightNames(annotation: ObservationAnnotation): WritingHighlightName[] {
-  const names = new Set<WritingHighlightName>();
+function highlightNames(annotation: ObservationAnnotation): HighlightName[] {
+  const names = new Set<HighlightName>();
   annotation.evidence.forEach((evidence) => {
     if (evidence.kind === 'formula') names.add('observation-formula');
     else if (evidence.kind === 'guidance') names.add('observation-guidance');
@@ -229,14 +248,19 @@ export function AnnotatedObservationEditor({
   useLayoutEffect(() => {
     const editor = editorRef.current;
     if (!editor || typeof CSS === 'undefined' || !CSS.highlights || typeof Highlight === 'undefined') return undefined;
-    const buckets = new Map<WritingHighlightName, Range[]>();
-    writingHighlightNames.forEach((name) => buckets.set(name, []));
+    const buckets = new Map<HighlightName, Range[]>();
+    HIGHLIGHT_NAMES.forEach((name) => buckets.set(name, []));
     analysis.annotations.forEach((annotation) => {
       const range = rangeForOffsets(editor, annotation.start, annotation.end);
       highlightNames(annotation).forEach((name) => buckets.get(name)?.push(range));
       if (annotation.id === activeAnnotationId) buckets.get('observation-active')?.push(range);
     });
-    return applyWritingHighlights(buckets);
+    HIGHLIGHT_NAMES.forEach((name) => {
+      const ranges = buckets.get(name) ?? [];
+      if (ranges.length) CSS.highlights.set(name, new Highlight(...ranges));
+      else CSS.highlights.delete(name);
+    });
+    return () => HIGHLIGHT_NAMES.forEach((name) => CSS.highlights.delete(name));
   }, [activeAnnotationId, analysis]);
 
   const inspectCaret = () => {
@@ -317,58 +341,64 @@ export function AnnotatedObservationEditor({
   };
 
   return (
-    <Surface className={styles.shell} data-observation-editor="single-surface" material="writingSurface">
+    <div className={styles.shell} data-observation-editor="single-surface" data-material-role="writing-surface">
       {inspectableAnnotations.length ? (
         <div className={styles.annotationTools}>
-          <ExpandAction
+          <button
             type="button"
+            className={styles.ledgerToggle}
             aria-expanded={ledgerOpen}
             aria-controls={ledgerId}
             onClick={() => setLedgerOpen((open) => !open)}
           >
-            Notes ({inspectableAnnotations.length})
-          </ExpandAction>
+            <span>Notes</span>
+            <span className={styles.ledgerCount}>{inspectableAnnotations.length}</span>
+            <span aria-hidden="true">{ledgerOpen ? '▴' : '▾'}</span>
+          </button>
           {ledgerOpen ? (
-            <DisclosurePanel as="aside" id={ledgerId} className={styles.annotationLedger} aria-label="Observation text notes">
+            <aside id={ledgerId} className={styles.annotationLedger} aria-label="Observation text notes">
               <div className={styles.ledgerHeader}>
                 <div>
-                  <SectionHeading as="h3">Text notes</SectionHeading>
-                  <PrintedNote size="caption">Explanations for the marked text</PrintedNote>
+                  <strong>Text notes</strong>
+                  <span>Explanations for the marked text</span>
                 </div>
-                <CloseAction onClick={() => setLedgerOpen(false)} aria-label="Close text notes" />
+                <button type="button" onClick={() => setLedgerOpen(false)} aria-label="Close text notes">×</button>
               </div>
               <div className={styles.ledgerEntries}>
                 {inspectableAnnotations.map(({ annotation, descriptions }) => (
-                  <PrintedRow key={annotation.id} className={styles.ledgerEntry}>
-                    <Action material="text" className={styles.ledgerPhrase} onClick={() => setActiveAnnotationId(annotation.id)}>
+                  <section key={annotation.id} className={styles.ledgerEntry}>
+                    <button type="button" className={styles.ledgerPhrase} onClick={() => setActiveAnnotationId(annotation.id)}>
                       “{annotation.text}”
-                    </Action>
+                    </button>
                     <div>
                       {descriptions.map(({ evidence, description }, index) => {
                         const route = routeForEvidence(evidence);
                         return (
-                          <PrintedNote size="caption" key={`${evidence.kind}-${index}`}>
+                          <p key={`${evidence.kind}-${index}`}>
                             <span>{description}</span>
-                            {route && evidence.kind === 'entity' ? <ActionLink material="text" to={route}>Open {evidence.title}</ActionLink> : null}
-                          </PrintedNote>
+                            {route && evidence.kind === 'entity' ? <Link to={route}>Open {evidence.title}</Link> : null}
+                          </p>
                         );
                       })}
                     </div>
-                  </PrintedRow>
+                  </section>
                 ))}
               </div>
-            </DisclosurePanel>
+            </aside>
           ) : null}
         </div>
       ) : null}
 
-      <WritingArea className={styles.root} data-empty={!value}>
-        {placeholder && !value ? <WritingPlaceholder className={styles.placeholder}>{placeholder}</WritingPlaceholder> : null}
-        <EditableText
+      <div className={styles.root} data-material-role="writing-field" data-empty={!value}>
+        {placeholder && !value ? <div className={styles.placeholder} aria-hidden="true">{placeholder}</div> : null}
+        <div
           ref={editorRef}
           id={id}
           className={styles.surface}
+          role="textbox"
+          aria-multiline="true"
           aria-labelledby={labelledBy}
+          contentEditable
           data-annotation-count={analysis.annotations.length}
           suppressContentEditableWarning
           spellCheck
@@ -387,24 +417,24 @@ export function AnnotatedObservationEditor({
           onKeyDown={handleKeyDown}
           onKeyUp={handleKeyUp}
         />
-      </WritingArea>
+      </div>
 
       {activeAnnotation ? (
-        <DisclosurePanel as="aside" className={styles.annotationAction} aria-label={`About “${activeAnnotation.text}”`}>
+        <aside className={styles.annotationAction} aria-label={`About “${activeAnnotation.text}”`}>
           <div>
             {annotationDescriptions(activeAnnotation).map(({ evidence, description }, index) => {
               const route = routeForEvidence(evidence);
               return (
-                <PrintedNote key={`${evidence.kind}-${index}`}>
+                <p key={`${evidence.kind}-${index}`}>
                   <span>{description}</span>
-                  {route && evidence.kind === 'entity' ? <ActionLink material="text" to={route}>Open {evidence.title}</ActionLink> : null}
-                </PrintedNote>
+                  {route && evidence.kind === 'entity' ? <Link to={route}>Open {evidence.title}</Link> : null}
+                </p>
               );
             })}
           </div>
-          <CloseAction onClick={() => setActiveAnnotationId(null)} aria-label="Close text explanation" />
-        </DisclosurePanel>
+          <button type="button" onClick={() => setActiveAnnotationId(null)} aria-label="Close text explanation">×</button>
+        </aside>
       ) : null}
-    </Surface>
+    </div>
   );
 }

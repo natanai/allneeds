@@ -1,4 +1,3 @@
-import { Field, WritingField, Surface, FieldCaption } from '../../ui';
 import type { FormEventHandler } from 'react';
 
 import { NeedCatalogPicker } from '../../components/forms/NeedCatalogPicker';
@@ -31,29 +30,33 @@ export function StrategyForm({
   };
 
   return (
-    <Surface as="form" id={id} className={styles.form} material="cardstock" onSubmit={onSubmit}>
+    <form id={id} className={styles.form} data-material-role="cardstock" onSubmit={onSubmit}>
       <label className={styles.formField}>
-        <FieldCaption>Strategy name</FieldCaption>
-        <Field material="writing" id={titleInputId} name="title" type="text" value={draft.title} onChange={(event) => update('title', event.target.value)} required />
+        <span>Strategy name</span>
+        <span className={styles.inputCard} data-material-role="writing-line">
+          <input id={titleInputId} name="title" type="text" value={draft.title} onChange={(event) => update('title', event.target.value)} required />
+        </span>
       </label>
       <label className={styles.formField}>
-        <FieldCaption>How do you put it into practice?</FieldCaption>
-        <WritingField name="description" rows={4} value={draft.description} onChange={(event) => update('description', event.target.value)} required />
+        <span>How do you put it into practice?</span>
+        <span className={styles.inputCard} data-material-role="writing-line">
+          <textarea name="description" rows={4} value={draft.description} onChange={(event) => update('description', event.target.value)} required />
+        </span>
       </label>
       <div className={`${styles.formField} ${styles.needsFormField}`}>
-        <FieldCaption id={needsLabelId}>Needs</FieldCaption>
-        <span className={styles.inputCard}>
+        <span id={needsLabelId}>Needs</span>
+        <span className={styles.inputCard} data-material-role="writing-line">
           <NeedCatalogPicker labelId={needsLabelId} selectedNeeds={draft.selectedNeeds} onChange={(value) => update('selectedNeeds', value)} />
         </span>
       </div>
       <div className={styles.formRow}>
         <label className={styles.formField}>
-          <FieldCaption>First name (optional)</FieldCaption>
-          <Field material="writing" name="name" type="text" value={draft.firstName} onChange={(event) => update('firstName', event.target.value)} />
+          <span>First name (optional)</span>
+          <span className={styles.inputCard} data-material-role="writing-line"><input name="name" type="text" value={draft.firstName} onChange={(event) => update('firstName', event.target.value)} /></span>
         </label>
         <label className={styles.formField}>
-          <FieldCaption>Location (optional)</FieldCaption>
-          <Field material="writing" name="location" type="text" value={draft.location} onChange={(event) => update('location', event.target.value)} />
+          <span>Location (optional)</span>
+          <span className={styles.inputCard} data-material-role="writing-line"><input name="location" type="text" value={draft.location} onChange={(event) => update('location', event.target.value)} /></span>
         </label>
       </div>
       <StrategySharingFields signedIn={signedIn} />
@@ -61,6 +64,6 @@ export function StrategyForm({
         <SaveControl type="submit" name="save-target" value="device" target="device" />
         <SaveControl type="submit" name="save-target" value="profile" target="profile" disabled={!signedIn} />
       </div>
-    </Surface>
+    </form>
   );
 }

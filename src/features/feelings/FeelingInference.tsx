@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Action, ActionLink, Surface, ReferenceLink, RangeReading, WordLabel, ExpandAction, SectionHeading, PrintedNote, FieldCaption, CommandCopy } from '../../ui';
+import { Link } from 'react-router';
 
 import { OverlayShell } from '../../components/overlays/OverlayShell';
 import { ALEXITHYMIA_SUPPORT_LABEL } from '../../data/productLanguage';
@@ -41,7 +41,20 @@ function IntensityDisplay({ cue }: { cue: FeelingBodyCue }) {
   const energyLabel = cue.arousal ? arousalLabels[cue.arousal] : '';
   const rangeLabel = band ? `${band[0]}–${band[1]} / 10` : '';
   const label = [energyLabel, rangeLabel].filter(Boolean).join(' · ') || 'Intensity varies';
-  return <RangeReading label={label} range={band ?? undefined} aria-label={band ? `Typical intensity ${band[0]} to ${band[1]} on a 0 to 10 scale.` : undefined} />;
+  const start = band ? Math.max(0, Math.min(100, band[0] * 10)) : 0;
+  const end = band ? Math.max(start, Math.min(100, band[1] * 10)) : 0;
+  const width = band ? Math.min(100 - start, Math.max(4, end - start)) : 0;
+
+  return (
+    <div className={styles.intensity}>
+      <div className={styles.intensityLabel}>{label}</div>
+      {band ? (
+        <div className={styles.intensityMeter} role="img" aria-label={`Typical intensity ${band[0]} to ${band[1]} on a 0 to 10 scale.`}>
+          <span className={styles.intensityFill} style={{ left: `${start}%`, width: `${width}%` }} />
+        </div>
+      ) : null}
+    </div>
+  );
 }
 
 export function FeelingInference({
@@ -79,62 +92,64 @@ export function FeelingInference({
 
   return (
     <section className={styles.wrapper} aria-label={`${ALEXITHYMIA_SUPPORT_LABEL} for ${feelingTitle}`}>
-      <ExpandAction
+      <button
+        type="button"
         className={styles.toggle}
+        data-material-role="word"
         aria-expanded={expanded}
         aria-controls={panelId}
         onClick={togglePanel}
       >
         <span className={styles.toggleCopy}>
-          <PrintedNote as="small" size="caption">{ALEXITHYMIA_SUPPORT_LABEL}</PrintedNote>
-          <CommandCopy purpose="disclosure" title="How this feeling may show up" />
+          <span className={styles.badge}>{ALEXITHYMIA_SUPPORT_LABEL}</span>
+          <span className={styles.toggleLabel}>How this feeling may show up</span>
         </span>
-      </ExpandAction>
+      </button>
 
       {expanded ? (
         <div id={panelId} className={styles.panel}>
-          <Surface as="section" ref={panelRef} className={styles.inference} material="sheetBody" tabIndex={-1}>
+          <section ref={panelRef} className={styles.inference} data-material-role="paper" tabIndex={-1}>
             {entry.zones?.length ? (
-              <Surface as="section" material="printedSection" className={styles.section}>
-                <SectionHeading as="h3" className={styles.subheading}>Typical pattern</SectionHeading>
+              <section className={styles.section}>
+                <h3 className={styles.subheading}>Typical pattern</h3>
                 <div className={styles.zones}>
                   {entry.zones.map((zone, index) => (
-                    <WordLabel
+                    <span
                       key={zone}
-                      emphasis={index === 0 ? 'primary' : 'ordinary'}
+                      className={`${styles.zoneChip} ${index === 0 ? styles.primaryZone : ''}`}
                       aria-label={index === 0 ? `${formatZoneLabel(zone, zoneSuggestions)} (primary)` : undefined}
                     >
                       {formatZoneLabel(zone, zoneSuggestions)}
-                    </WordLabel>
+                    </span>
                   ))}
                 </div>
-              </Surface>
+              </section>
             ) : null}
 
-            <Surface as="section" material="printedSection" className={styles.section}>
-              <SectionHeading as="h3" className={styles.subheading}>Body cues</SectionHeading>
-              <PrintedNote size="caption" className={styles.disclaimer}>Possible cues, not a checklist or diagnosis.</PrintedNote>
+            <section className={styles.section}>
+              <h3 className={styles.subheading}>Body cues</h3>
+              <p className={styles.disclaimer}>Possible cues, not a checklist or diagnosis.</p>
               <div className={styles.bodyGroups}>
                 {groups.map((group) => (
-                  <Surface as="article" key={group.id} className={styles.bodyRegion} material="printedSection" data-region-id={group.id}>
-                    <SectionHeading as="h4" purpose="group" className={styles.regionTitle}>{group.label}</SectionHeading>
+                  <article key={group.id} className={styles.bodyRegion} data-material-role="printed-section" data-region-id={group.id}>
+                    <h4 className={styles.regionTitle}>{group.label}</h4>
                     {group.cues.map((cue) => (
-                      <Surface material="printedSection" key={cue.optionId} className={styles.cue} data-option-id={cue.optionId}>
-                        <FieldCaption className={styles.cueTitle}>{cue.title}</FieldCaption>
-                        {cue.note ? <PrintedNote size="caption" className={styles.cueNote}>{cue.note}</PrintedNote> : null}
+                      <div key={cue.optionId} className={styles.cue} data-option-id={cue.optionId}>
+                        <h5 className={styles.cueTitle}>{cue.title}</h5>
+                        {cue.note ? <p className={styles.cueNote}>{cue.note}</p> : null}
                         <IntensityDisplay cue={cue} />
-                      </Surface>
+                      </div>
                     ))}
-                  </Surface>
+                  </article>
                 ))}
               </div>
-            </Surface>
+            </section>
 
-            <Surface material="printedSection" className={styles.actions}>
-              <Action onClick={() => setEvidenceOpen(true)}>Why these?</Action>
-              <ActionLink intent="primary" to="/alexithymia-support">Start a present-moment check-in</ActionLink>
-            </Surface>
-          </Surface>
+            <div className={styles.actions} data-material-controls="words">
+              <button type="button" onClick={() => setEvidenceOpen(true)}>Why these?</button>
+              <Link to="/alexithymia-support">Start a present-moment check-in</Link>
+            </div>
+          </section>
         </div>
       ) : null}
 
@@ -150,15 +165,15 @@ export function FeelingInference({
               <ul className={styles.evidenceList}>
                 {evidence.supports.map((support) => (
                   <li key={`${support.label}|${support.ref ?? ''}|${support.href ?? ''}`}>
-                    <FieldCaption>{support.label}</FieldCaption>
+                    <strong>{support.label}</strong>
                     {support.ref ? support.href ? (
-                      <ReferenceLink href={support.href} target="_blank" rel="noopener noreferrer">{support.ref}</ReferenceLink>
-                    ) : <PrintedNote as="span" size="caption">{support.ref}</PrintedNote> : null}
+                      <a href={support.href} target="_blank" rel="noopener noreferrer">{support.ref}</a>
+                    ) : <span>{support.ref}</span> : null}
                   </li>
                 ))}
               </ul>
-              <SectionHeading as="h4" purpose="group">Limitations</SectionHeading>
-              <ul className={styles.limitations}>{evidence.limitations.map((limitation) => <li key={limitation}><PrintedNote>{limitation}</PrintedNote></li>)}</ul>
+              <h4>Limitations</h4>
+              <ul className={styles.limitations}>{evidence.limitations.map((limitation) => <li key={limitation}>{limitation}</li>)}</ul>
         </div>
       </OverlayShell>
     </section>

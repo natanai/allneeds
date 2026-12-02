@@ -1,4 +1,3 @@
-import { Surface, DisclosureTrigger, ReferenceLink, Disclosure, SectionHeading, FieldCaption, PrintedNote } from '../../ui';
 import type { NeedEvidenceLens } from '../../domain/models';
 import evidenceStyles from './NeedDetailPage.module.css';
 import styles from './NeedFunctionLenses.module.css';
@@ -12,58 +11,58 @@ export function NeedFunctionLenses({ lenses }: NeedFunctionLensesProps) {
 
   return (
     <section className={styles.section} aria-labelledby="need-function-lenses-heading">
-      <SectionHeading id="need-function-lenses-heading">This need can involve</SectionHeading>
+      <h2 id="need-function-lenses-heading" className={evidenceStyles.sectionTitle}>This need can involve</h2>
       <div className={styles.grid}>
         {lenses.map((lens) => (
-          <Surface as="article" className={styles.card} material="paper" key={lens.id}>
+          <article className={styles.card} data-material-role="paper" key={lens.id}>
             <header className={styles.cardHeader}>
-              <SectionHeading as="h3">{lens.title}</SectionHeading>
-              {lens.recognitionCue ? <PrintedNote><em>{lens.recognitionCue}</em></PrintedNote> : null}
+              <h3 className={styles.title}>{lens.title}</h3>
+              {lens.recognitionCue ? <p className={styles.cue}>{lens.recognitionCue}</p> : null}
             </header>
-            <PrintedNote size="body">{lens.summary}</PrintedNote>
+            <p className={styles.summary}>{lens.summary}</p>
 
             {lens.narrative ? (
-              <Disclosure className={evidenceStyles.details}>
-                <DisclosureTrigger>
+              <details className={evidenceStyles.details}>
+                <summary className={evidenceStyles.detailsToggle} data-material-role="word">
                   Details<span className="visually-hidden"> about {lens.title}</span>
-                </DisclosureTrigger>
-                <Surface className={evidenceStyles.rewrite} material="printedSection">
+                </summary>
+                <div className={evidenceStyles.rewrite} data-material-role="printed-section">
                   {lens.narrative.split(/\n{2,}/).map((paragraph, index) => (
-                    <PrintedNote size="body" key={`${lens.id}-paragraph-${index}`}>{paragraph}</PrintedNote>
+                    <p key={`${lens.id}-paragraph-${index}`}>{paragraph}</p>
                   ))}
-                </Surface>
-              </Disclosure>
+                </div>
+              </details>
             ) : null}
 
             {lens.sources.length ? (
               <div className={`${styles.sourceGroup} ${evidenceStyles.sources}`}>
                 <div className={styles.sourceSummary}>
-                  <SectionHeading as="h4" purpose="group">Supporting sources</SectionHeading>
+                  <h4 className={styles.sourceLabel}>Supporting sources</h4>
                   <div className={evidenceStyles.citationRow} aria-label={`Supporting sources for ${lens.title}`}>
                     {lens.sources.map((source, index) => (
                       <span key={`${lens.id}-${source.url}-${index}`}>
-                        [<ReferenceLink href={source.url} target="_blank" rel="noreferrer noopener" title={source.description}>{index + 1}</ReferenceLink>]
+                        [<a href={source.url} target="_blank" rel="noreferrer noopener" title={source.description}>{index + 1}</a>]
                       </span>
                     ))}
                   </div>
                 </div>
-                <Disclosure className={evidenceStyles.details}>
-                  <DisclosureTrigger>Citations</DisclosureTrigger>
+                <details className={evidenceStyles.details}>
+                  <summary className={evidenceStyles.detailsToggle} data-material-role="word">Citations</summary>
                   <ol className={evidenceStyles.citationList}>
                     {lens.sources.map((source, index) => (
                       <li key={`${lens.id}-${source.url}-full-${index}`}>
-                        <FieldCaption>{index + 1}.</FieldCaption>
+                        <span className={evidenceStyles.citationNumber}>{index + 1}</span>
                         <div className={evidenceStyles.citationBody}>
-                          {source.description ? <PrintedNote as="span">{source.description}</PrintedNote> : null}
-                          <ReferenceLink href={source.url} target="_blank" rel="noreferrer noopener">{source.url}</ReferenceLink>
+                          {source.description ? <span>{source.description}</span> : null}
+                          <a href={source.url} target="_blank" rel="noreferrer noopener">{source.url}</a>
                         </div>
                       </li>
                     ))}
                   </ol>
-                </Disclosure>
+                </details>
               </div>
             ) : null}
-          </Surface>
+          </article>
         ))}
       </div>
     </section>

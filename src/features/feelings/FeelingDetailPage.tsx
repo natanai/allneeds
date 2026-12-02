@@ -1,6 +1,5 @@
-import { PageHeading, SectionHeading, Surface, ActionLink, ReferenceLink, PrintedNote } from '../../ui';
 import { useEffect, useMemo, useState } from 'react';
-import { useParams } from 'react-router';
+import { Link, useParams } from 'react-router';
 
 import { MagnetBoard } from '../../components/magnets/MagnetBoard';
 import type { MagnetBoardItem } from '../../components/magnets/MagnetBoard';
@@ -38,25 +37,25 @@ export function FeelingDetailPage() {
 
   if (!feeling) {
     return (
-      <Surface as="section" material="paper" className={styles.notFound}>
-        <PageHeading>Feeling not found</PageHeading>
-        <PrintedNote>This feeling is not in the current production catalog.</PrintedNote>
-        <ActionLink material="text" to="/feelings">Return to feelings</ActionLink>
-      </Surface>
+      <section className={styles.notFound}>
+        <h1>Feeling not found</h1>
+        <p>This feeling is not in the current production catalog.</p>
+        <Link to="/feelings">Return to feelings</Link>
+      </section>
     );
   }
 
   return (
     <article className={styles.page}>
-      <Surface as="header" className={styles.header} material="paperHeading">
-        <PageHeading>Feeling: {feeling.title}</PageHeading>
-        <PrintedNote size="body">{feeling.summary}</PrintedNote>
-      </Surface>
+      <header className={styles.header} data-material-role="paper">
+        <h1>Feeling: {feeling.title}</h1>
+        <p>{feeling.summary}</p>
+      </header>
 
       {needs.length ? (
         <section className={styles.magnetSection} aria-labelledby="related-needs-heading">
           <div className={styles.sectionHeader}>
-            <SectionHeading id="related-needs-heading">Related needs</SectionHeading>
+            <h2 id="related-needs-heading" className={styles.sectionTitle}>Related needs</h2>
             <ShuffleButton onClick={() => setShuffleVersion((current) => current + 1)} />
           </div>
           <div className={styles.boardWrapper}>
@@ -73,17 +72,17 @@ export function FeelingDetailPage() {
       ) : null}
 
       {feeling.poem ? (
-        <Surface as="section" className={styles.poem} material="paper" aria-labelledby={`poem-${feeling.slug}`}>
-          <SectionHeading id={`poem-${feeling.slug}`}>Poem reflection</SectionHeading>
+        <section className={styles.poem} data-material-role="paper" aria-labelledby={`poem-${feeling.slug}`}>
+          <h2 id={`poem-${feeling.slug}`} className={styles.sectionTitle}>Poem reflection</h2>
           <figure>
             <blockquote>{feeling.poem.quotation}</blockquote>
             {feeling.poem.url ? (
               <figcaption>
-                <ReferenceLink href={feeling.poem.url} target="_blank" rel="noopener noreferrer">Continue reading the poem</ReferenceLink>
+                <a href={feeling.poem.url} target="_blank" rel="noopener noreferrer">Continue reading the poem</a>
               </figcaption>
             ) : null}
           </figure>
-        </Surface>
+        </section>
       ) : null}
 
       {inference ? (

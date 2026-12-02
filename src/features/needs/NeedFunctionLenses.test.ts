@@ -29,34 +29,19 @@ describe('Need function lens rendering contract', () => {
 
     expect(lensComponent).toContain("import evidenceStyles from './NeedDetailPage.module.css'");
     for (const className of [
+      'sectionTitle',
       'details',
+      'detailsToggle',
       'rewrite',
       'sources',
       'citationRow',
       'citationList',
+      'citationNumber',
       'citationBody',
     ]) {
       expect(lensComponent).toContain(`evidenceStyles.${className}`);
     }
 
-    const detailPage = readFileSync(resolve('src/features/needs/NeedDetailPage.tsx'), 'utf8');
-    // The old page-local heading and citation badge are deliberately gone.
-    // Both evidence consumers must use the actual canonical UI renderers.
-    expect(lensComponent).toContain('from \'../../ui\'');
-    expect(detailPage).toContain('from \'../../ui\'');
-    for (const source of [lensComponent, detailPage]) {
-      expect(source).toContain('<SectionHeading');
-      expect(source).toContain('<FieldCaption>{index + 1}.</FieldCaption>');
-      expect(source).toContain('<PrintedNote size="body"');
-      expect(source).toContain('<ReferenceLink');
-      expect(source).not.toMatch(/(?:evidenceStyles|styles)\.(?:sectionTitle|citationNumber)\b/);
-    }
-    const detailStyles = readFileSync(resolve('src/features/needs/NeedDetailPage.module.css'), 'utf8');
-    expect(detailStyles).not.toMatch(/\.citationNumber\s*\{/);
-    expect(lensComponent).toContain('<DisclosureTrigger>');
-    expect(detailPage).toContain('<DisclosureTrigger>');
-    expect(lensComponent).not.toMatch(/<summary\b/);
-    expect(detailPage).not.toMatch(/<summary\b/);
     expect(lensStyles).not.toMatch(/\.toggle\s*\{/);
     expect(lensStyles).not.toMatch(/\.citationRow\s*\{/);
     expect(lensStyles).not.toMatch(/\.citationNumber\s*\{/);

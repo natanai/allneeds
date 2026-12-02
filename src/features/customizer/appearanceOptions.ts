@@ -1,12 +1,9 @@
 import { normalizeHex } from './colorDrag';
-import { pageAppearance, pageKeys, pageMaterialChoices, pageMaterialDefaults, pageHousingDefaults, pageDisplayChoices, pageDisplayDefaults, pageTuningRanges, pageTuningDefaults, tuningKey, displayKey, housingKey, type PageHousingKey } from './pageAppearance';
 
 const choices = {
-  ...pageMaterialChoices,
-  ...pageDisplayChoices,
   canvas: ['Page background', { solid: 'Solid canvas', wash: 'Color wash', enamel: 'Dark enamel' }],
   mount: ['Home panel', { board: 'Magnet board', sheet: 'Reading sheet', canvas: 'Open desktop' }],
-  doorcomposition: ['Shortcut composition', { preserved: 'Spaced columns', modular: 'Compact group' }],
+  doorcomposition: ['Shortcut composition', { preserved: 'Original layout', modular: 'Customizable instruments' }],
   doors: ['Shortcut silhouette', { rect: 'Rectangle', paper: 'Doorway arch', framed: 'Soft arch', icons: 'Folded corner', capsule: 'Capsule', oval: 'Oval' }],
   doorscreen: ['Recessed artwork', { on: 'Show', off: 'Hide' }],
   doorkey: ['Physical START key', { on: 'Show', off: 'Hide' }],
@@ -32,7 +29,6 @@ const choices = {
 
 // Label, minimum, maximum, displayed unit and native range step.
 const ranges = {
-  ...pageTuningRanges,
   sheen: ['Board sheen', -14, 14, '%', 1],
   relief: ['Enamel gloss', 0, 100, '%', 1],
   tint: ['Board tint', 0, 30, '%', .5],
@@ -48,7 +44,7 @@ const ranges = {
   track: ['Navigation letter spacing', 0, 12, '%', .5],
   feelingInk: ['Feeling artwork strength', 0, 100, '%', 1],
   needInk: ['Need artwork strength', 0, 100, '%', 1],
-  accent: ['Artwork accent', 0, 100, '%', 1],
+  accent: ['Door icon accent mix', 0, 100, '%', 1],
   blur: ['Overlay backdrop blur', 0, 8, 'px', .5],
   doorwidth: ['Housing width', 40, 180, 'px', 1],
   doorheight: ['Housing height relative to width', 95, 180, '%', 1],
@@ -81,10 +77,7 @@ const paletteSources = {
   primary: 'Primary', quiet: 'Quiet', text: 'Text', secondary: 'Secondary',
   action: 'Action', positive: 'Strategies', attention: 'Attention', selection: 'Selection', outline: 'Outline',
 } as const;
-const pageHousingSources = { doorway: 'Matching doorway', ...paletteSources } as const;
-const pageHousingChoices = Object.fromEntries<readonly [string, typeof pageHousingSources]>(pageKeys.map(key=>[housingKey(key),[pageAppearance[key].label+' housing color',pageHousingSources]])) as Record<PageHousingKey, readonly [string, typeof pageHousingSources]>;
 const colors = {
-  ...pageHousingChoices,
   desktop: ['Canvas color', { auto: 'Page background color', ...paletteSources }],
   caption: ['Title bar color', { none: 'No title bars', ...paletteSources }],
   field: ['Field color', { auto: 'Original field color', paper: 'Reading paper', white: 'White', ...paletteSources }],
@@ -106,7 +99,7 @@ export type ChoiceKey = keyof typeof choices;
 export type RangeKey = keyof typeof ranges;
 export type ColorKey = keyof typeof colors;
 export type AppearanceKey = ChoiceKey | RangeKey | ColorKey;
-export type SurfaceColor = keyof typeof paletteSources | 'paper' | 'palette' | 'white' | 'auto' | 'none' | 'doorway' | `#${string}`;
+export type SurfaceColor = keyof typeof paletteSources | 'paper' | 'palette' | 'white' | 'auto' | 'none' | `#${string}`;
 export type AppearanceOptions = { [K in ChoiceKey]: keyof (typeof choices)[K][1] }
   & Record<RangeKey, number> & Record<ColorKey, SurfaceColor>;
 export const choiceKeys = Object.keys(choices) as ChoiceKey[];
@@ -118,15 +111,14 @@ export function isRange(key: AppearanceKey): key is RangeKey { return key in ran
 export function isColor(key: AppearanceKey): key is ColorKey { return key in colors; }
 
 export const controlGroups = {
-  Pages: pageKeys.flatMap(key=>[key,housingKey(key),displayKey(key),tuningKey(key)]),
   Board: ['board', 'sheen', 'relief', 'tint', 'switch'],
   Paper: ['canvas', 'desktop', 'paperTone', 'grain', 'edges', 'depth'],
   Materials: ['doorgap', 'doorrelief', 'doorsheen', 'doorthick', 'doorshadow', 'doorsoft', 'doorscreenrelief', 'doorinsert', 'doorbutton', 'doorbuttonink', 'doorkeydepth', 'doorpress', 'doormotion'],
   Doorways: ['mount', 'doorcomposition', 'doors', 'doorwidth', 'doorheight', 'doorround', 
     'doorobservation', 'doorfeeling', 'doorneed', 'doorscreen', 'doorscreenwidth', 'doorscreenheight', 'doorscreenround', 
-    'doormark', 'dooricon', 'dooriconpos', 'doorkey', 'doorkeywidth', 'doorkeyheight', 'doorkeyround', 'doorkeyfont',
+    'doormark', 'dooricon', 'dooriconpos', 'accent', 'doorkey', 'doorkeywidth', 'doorkeyheight', 'doorkeyround', 'doorkeyfont',
     'doorlabelback', 'doorlabel', 'doorlabelink', 'doorlabelgap', 'doorlabelsize', 'doorlabelpad', ],
-  Magnets: ['shape', 'stock', 'artwork', 'saturation', 'backing', 'feelingInk', 'needInk', 'accent'],
+  Magnets: ['shape', 'stock', 'artwork', 'saturation', 'backing', 'feelingInk', 'needInk'],
   Lettering: ['bodytype', 'type', 'wordcase', 'weight', 'navtype', 'navcase', 'navweight', 'track', 'headings', 'titles'],
   Layout: ['surfaces', 'layout', 'trail', 'steps', 'menu'],
   Windows: ['caption', 'field', 'bevel', 'focus', 'dock', 'blur', 'chrome'],
@@ -141,7 +133,7 @@ export const letteringTargets = {
 
 export const shortcutTargets = {
   Housing: ['mount', 'doorcomposition', 'doors', 'doorwidth', 'doorheight', 'doorround', 'doorobservation', 'doorfeeling', 'doorneed'],
-  Artwork: ['doorscreen', 'doorscreenwidth', 'doorscreenheight', 'doorscreenround', 'doormark', 'dooricon', 'dooriconpos'],
+  Artwork: ['doorscreen', 'doorscreenwidth', 'doorscreenheight', 'doorscreenround', 'doormark', 'dooricon', 'dooriconpos', 'accent'],
   Key: ['doorkey', 'doorkeywidth', 'doorkeyheight', 'doorkeyround', 'doorkeyfont'],
   Caption: ['doorlabelback', 'doorlabel', 'doorlabelink', 'doorlabelgap', 'doorlabelsize', 'doorlabelpad'],
 } as const satisfies Record<string, readonly AppearanceKey[]>;
@@ -178,7 +170,6 @@ export const moldedShortcutOptions = {
 } as const satisfies ShortcutSettings;
 
 export const classicOptions: AppearanceOptions = {
-  ...pageMaterialDefaults, ...pageHousingDefaults, ...pageDisplayDefaults, ...pageTuningDefaults,
   ...framedShortcutOptions,
   desktop: 'auto', caption: 'none', field: 'auto', bevel: 0, focus: 'default', dock: 'off', bodytype: 'reading',
   canvas: 'wash', board: 'paper', sheen: 0, relief: 0, tint: 7, mount: 'sheet',
@@ -194,7 +185,7 @@ export const oldPaperOptions: AppearanceOptions = {
   titles: 'natural', track: 0, weight: 400, navweight: 400, chrome: 'quiet', feelingInk: 100, needInk: 68, accent: 20, blur: 0,
 };
 export const previousMoldedOptions: AppearanceOptions = { ...oldPaperOptions, ...moldedShortcutOptions };
-export const paperOptions: AppearanceOptions = { ...previousMoldedOptions, surfaces: 'adaptive', pageCheckIn: 'device', pageCheckInDisplay:'eink', depth: previousMoldedOptions.doorshadow };
+export const paperOptions: AppearanceOptions = { ...previousMoldedOptions, surfaces: 'adaptive', depth: previousMoldedOptions.doorshadow };
 export const refrigeratorOptions: AppearanceOptions = {
   ...classicOptions, canvas: 'enamel', board: 'primary', sheen: -8, relief: 68, tint: 2.5, paperTone: 100, grain: 42,
   edges: 1, depth: 45, switch: 'enamel', saturation: 0, backing: 92, type: 'mono', navtype: 'mono',
@@ -224,9 +215,9 @@ export function readAppearanceOptions(raw: unknown, defaults: AppearanceOptions 
     else if (data.doors === 'framed') Object.assign(result, framedShortcutOptions);
     else if (data.doors === 'icons') Object.assign(result, iconShortcutOptions);
   }
-  // Preserve the saved composition identity. Both historic values now select
-  // initial column placement on the same interactive magnetic surface.
-  // Exact older recipes keep spaced columns; edited recipes keep compact placement.
+  // The short-lived composable release did not yet distinguish the preserved
+  // layout. Exact older recipes keep their original presentation; edited
+  // instrument recipes keep the composable renderer, even with an arch.
   if (!Object.hasOwn(data, 'doorcomposition') && Object.hasOwn(data, 'doorrelief')) {
     const prior = [framedShortcutOptions, paperShortcutOptions, iconShortcutOptions];
     const isPreserved = prior.some(recipe => Object.entries(recipe).every(([key, value]) =>
@@ -262,9 +253,6 @@ export function readAppearanceOptions(raw: unknown, defaults: AppearanceOptions 
     const [, min, max, , step] = ranges[key];
     result[key] = Math.max(min, Math.min(max, Math.round(value / step) * step));
   }
-  // The physical activity recipe gains its matching device when loading a pre-page-settings theme.
-  if (!Object.hasOwn(data,'pageCheckIn') && data.surfaces === 'adaptive') result.pageCheckIn = 'device';
-  if (!Object.hasOwn(data,'pageCheckInDisplay') && data.surfaces === 'adaptive') result.pageCheckInDisplay = 'eink';
   // Original panels keep their independent historic shadow settings. A
   // physical recipe has just one shadow strength; canonicalize the obsolete
   // panel amount so presets can still be reproduced exactly from visible controls.

@@ -1,8 +1,6 @@
-import { PRODUCT_NAME } from '../../data/productLanguage';
 import { useEffect, useRef, useState } from 'react';
-import type { MouseEvent } from 'react';
-import { useNavigate } from 'react-router';
-import { SectionHeading, Action, ActionLink, ActionAnchor, Field, Notice, Surface, FileField, CloseAction, ModalBackdrop, CommandGroup, Readout, WindowCaption, FieldCaption, LineIcon, CommandCopy, PrintedNote } from '../../ui';
+import type { KeyboardEvent, MouseEvent } from 'react';
+import { Link, useNavigate } from 'react-router';
 
 import { useDialogFocus } from '../../app/useDialogFocus';
 import { ALEXITHYMIA_SUPPORT_LABEL } from '../../data/productLanguage';
@@ -59,24 +57,47 @@ function isCurrentPath(pathname: string, to: string) {
   return pathname === to || pathname.startsWith(`${to}/`);
 }
 
+function moveCommandFocus(event: KeyboardEvent<HTMLElement>) {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+      !['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+  const commands = Array.from(event.currentTarget.querySelectorAll<HTMLElement>(`nav .${styles.row}:not(:disabled)`));
+  if (!commands.length) return;
+  const active = commands.findIndex(command => command === event.currentTarget.ownerDocument.activeElement);
+  const last = commands.length - 1;
+  let next = 0;
+  if (event.key === 'End') next = last;
+  if (event.key === 'ArrowDown') next = (active + 1) % commands.length;
+  if (event.key === 'ArrowUp') next = active <= 0 ? last : active - 1;
+  event.preventDefault();
+  commands[next]?.focus();
+}
+
 function MenuLink({ to, label, note, count, pathname, onClose }: MenuLinkProps) {
   return (
-    <ActionLink
-      material="command"
+    <Link
+      className={`${styles.row} ${isCurrentPath(pathname, to) ? styles.current : ''}`}
       to={to}
       aria-current={isCurrentPath(pathname, to) ? 'page' : undefined}
       onClick={onClose}
     >
-      <CommandCopy title={label} description={note} />
-      {typeof count === 'number' && count > 0 ? <Readout>{count}</Readout> : null}
-    </ActionLink>
+      <span className={styles.rowCopy}>
+        <span className={styles.rowTitle}>{label}</span>
+        {note ? <span className={styles.rowNote}>{note}</span> : null}
+      </span>
+      {typeof count === 'number' && count > 0 ? <span className={styles.badge}>{count}</span> : null}
+    </Link>
   );
 }
 
 function StatusNotice({ status, target }: { status: MenuStatus | null; target: MenuStatusTarget }) {
   if (!status || status.target !== target) return null;
   return (
-    <Notice tone={status.tone ?? 'neutral'}>{status.message}</Notice>
+    <p
+      className={`${styles.status} ${status.tone === 'error' ? styles.statusError : ''}`}
+      role={status.tone === 'error' ? 'alert' : 'status'}
+    >
+      {status.message}
+    </p>
   );
 }
 
@@ -278,30 +299,30 @@ export function AppMenu({
   };
 
   return (
-    <ModalBackdrop variant="menu" onDismiss={onClose}>
-      <Surface
-        as="section"
+    <div className={styles.backdrop} role="presentation" onMouseDown={(event) => {
+      if (event.target === event.currentTarget) onClose();
+    }}>
+      <section
         ref={dialogRef}
         id="app-menu"
         className={styles.sheet}
-        material="paper"
-        data-floating-paper="menu"
+        data-material-role="paper"
         role="dialog"
         aria-modal="true"
-        aria-label={`${PRODUCT_NAME} menu`}
+        aria-label="allneeds.app menu"
         tabIndex={-1}
       >
         {view === 'root' ? (
-          <CommandGroup className={styles.view} data-menu-root>
-            <span className={styles.menuRail} aria-hidden="true" translate="no">{PRODUCT_NAME}</span>
-            <WindowCaption className={styles.header}>
-              <div><PrintedNote size="caption" className={styles.brand} translate="no">{PRODUCT_NAME}</PrintedNote><SectionHeading purpose="dialog">Menu</SectionHeading></div>
-              <CloseAction className={styles.close} onClick={onClose} aria-label="Close menu" data-dialog-initial-focus />
-            </WindowCaption>
+          <div className={styles.view} data-menu-root onKeyDown={moveCommandFocus}>
+            <span className={styles.menuRail} aria-hidden="true" translate="no">allneeds.app</span>
+            <header className={styles.header} data-window-caption>
+              <div><p className={`${styles.eyebrow} ${styles.brand}`} translate="no">allneeds.app</p><h2>Menu</h2></div>
+              <button type="button" className={styles.close} data-material-role="key" onClick={onClose} aria-label="Close menu" data-dialog-initial-focus>×</button>
+            </header>
 
-            <nav aria-label={`${PRODUCT_NAME} menu`}>
-              <Surface as="section" material="printedSection" className={styles.section} aria-labelledby="menu-explore">
-                <SectionHeading as="h3" purpose="group" id="menu-explore">Explore</SectionHeading>
+            <nav aria-label="allneeds.app menu">
+              <section className={styles.section} aria-labelledby="menu-explore">
+                <h3 id="menu-explore">Explore</h3>
                 <MenuLink to="/" label="Home" pathname={pathname} onClose={onClose} />
                 <MenuLink to="/observations" label="Observations" pathname={pathname} onClose={onClose} />
                 <MenuLink to="/feelings" label="Feelings" pathname={pathname} onClose={onClose} />
@@ -309,107 +330,107 @@ export function AppMenu({
                 <MenuLink to="/feelings/body-cues" label="Body cues" pathname={pathname} onClose={onClose} />
                 <MenuLink to="/faux-feelings" label="Faux feelings" pathname={pathname} onClose={onClose} />
                 <MenuLink to="/alexithymia-support" label={ALEXITHYMIA_SUPPORT_LABEL} note="Start with what you can notice" pathname={pathname} onClose={onClose} />
-              </Surface>
+              </section>
 
-              <Surface as="section" material="printedSection" className={styles.section} aria-labelledby="menu-practice">
-                <SectionHeading as="h3" purpose="group" id="menu-practice">Your practice</SectionHeading>
+              <section className={styles.section} aria-labelledby="menu-practice">
+                <h3 id="menu-practice">Your practice</h3>
                 <MenuLink to="/inventory" label="Strategy inventory" note="Your personal library of what helps" count={inventoryCount} pathname={pathname} onClose={onClose} />
-                <Action material="command" onClick={openJournal}>
-                  <CommandCopy title="New journal entry" description="Check in with what is present now" />
-                </Action>
+                <button type="button" className={styles.row} onClick={openJournal}>
+                  <span className={styles.rowCopy}><span className={styles.rowTitle}>New journal entry</span><span className={styles.rowNote}>Check in with what is present now</span></span>
+                </button>
                 <MenuLink to="/inventory/journal" label="History" pathname={pathname} onClose={onClose} />
-              </Surface>
+              </section>
 
-              <Surface as="section" material="printedSection" className={styles.section} aria-labelledby="menu-discover">
-                <SectionHeading as="h3" purpose="group" id="menu-discover">Discover</SectionHeading>
+              <section className={styles.section} aria-labelledby="menu-discover">
+                <h3 id="menu-discover">Discover</h3>
                 <MenuLink to="/feed" label="Shared strategies" note="Ideas other people have chosen to share" pathname={pathname} onClose={onClose} />
-              </Surface>
+              </section>
 
-              <Surface as="section" material="printedSection" className={styles.section} aria-labelledby="menu-settings">
-                <SectionHeading as="h3" purpose="group" id="menu-settings">Settings</SectionHeading>
-                <Action material="command" onClick={() => setView('account-data')}>
-                  <CommandCopy title="Account & data" description={session ? 'Signed in · journal auto backup enabled' : 'Signed out · data stored on this device'} />
-                  <LineIcon name="forward" />
-                </Action>
-                <Action material="command" onClick={openCustomizer}>
-                  <CommandCopy title="Customize…" description="Appearance and navigation magnets" />
-                </Action>
-              </Surface>
+              <section className={styles.section} aria-labelledby="menu-settings">
+                <h3 id="menu-settings">Settings</h3>
+                <button type="button" className={styles.row} onClick={() => setView('account-data')}>
+                  <span className={styles.rowCopy}><span className={styles.rowTitle}>Account &amp; data</span><span className={styles.rowNote}>{session ? 'Signed in · journal auto backup enabled' : 'Signed out · data stored on this device'}</span></span>
+                  <span className={styles.disclosure} aria-hidden="true">›</span>
+                </button>
+                <button type="button" className={styles.row} onClick={openCustomizer}>
+                  <span className={styles.rowCopy}><span className={styles.rowTitle}>Customize…</span><span className={styles.rowNote}>Appearance and navigation magnets</span></span>
+                </button>
+              </section>
 
-              <Surface as="section" material="printedSection" className={`${styles.section} ${styles.personal}`} aria-labelledby="menu-from-nat">
-                <SectionHeading as="h3" purpose="group" id="menu-from-nat">From Nat</SectionHeading>
-                <Surface className={styles.personalCard} material="printedSection">
-                  <PrintedNote size="caption">If something you saved feels worth sharing, I’d genuinely love to see it.</PrintedNote>
-                  <ActionAnchor href="/inventory" onClick={shareStrategiesWithNat}>Share your strategies with Nat…</ActionAnchor>
+              <section className={`${styles.section} ${styles.personal}`} aria-labelledby="menu-from-nat">
+                <h3 id="menu-from-nat">From Nat</h3>
+                <div className={styles.personalCard} data-material-role="printed-section" data-material-actions="words">
+                  <p>If something you saved feels worth sharing, I’d genuinely love to see it.</p>
+                  <a href="/inventory" onClick={shareStrategiesWithNat}>Share your strategies with Nat…</a>
                   <StatusNotice status={status} target="share" />
-                  {shareEmailReady ? <ActionAnchor href={personalStrategiesEmailHref()}>Start an email for me</ActionAnchor> : null}
-                </Surface>
-              </Surface>
+                  {shareEmailReady ? <a href={personalStrategiesEmailHref()}>Start an email for me</a> : null}
+                </div>
+              </section>
             </nav>
-          </CommandGroup>
+          </div>
         ) : (
           <div className={styles.view}>
-            <WindowCaption className={`${styles.header} ${styles.subheader}`}>
-              <Action className={styles.back} onClick={() => { setView('root'); setStatus(null); setShareEmailReady(false); }} aria-label="Back to Menu"><LineIcon name="back" /> Menu</Action>
-              <CloseAction className={styles.close} onClick={onClose} aria-label="Close menu" />
-            </WindowCaption>
+            <header className={`${styles.header} ${styles.subheader}`} data-window-caption>
+              <button type="button" className={styles.back} data-material-role="word" onClick={() => { setView('root'); setStatus(null); setShareEmailReady(false); }} aria-label="Back to Menu"><span aria-hidden="true">‹</span> Menu</button>
+              <button type="button" className={styles.close} data-material-role="key" onClick={onClose} aria-label="Close menu">×</button>
+            </header>
 
             <div className={styles.accountHeading}>
-              <FieldCaption>Settings</FieldCaption>
-              <SectionHeading purpose="dialog">Account &amp; data</SectionHeading>
-              <PrintedNote size="caption">Your data is saved on this device. {session ? 'Saved journal entries also back up automatically when online.' : 'Sign in to back it up to your profile.'}</PrintedNote>
+              <p className={styles.eyebrow}>Settings</p>
+              <h2>Account &amp; data</h2>
+              <p>Your data is saved on this device. {session ? 'Saved journal entries also back up automatically when online.' : 'Sign in to back it up to your profile.'}</p>
             </div>
 
-            <Surface as="section" material="printedSection" className={styles.systemSection} aria-labelledby="menu-account">
-              <SectionHeading as="h3" purpose="group" id="menu-account">Account</SectionHeading>
-              <Surface className={styles.systemCard} material="printedSection">
-                <SectionHeading as="h4">Bluesky</SectionHeading>
-                <PrintedNote size="caption">Sign in to back up or load saved data across browsers and devices.</PrintedNote>
-                {session ? <PrintedNote size="caption"><strong>{session.handle ? `Signed in as @${session.handle.replace(/^@/, '')}` : 'Signed in with Bluesky'}</strong></PrintedNote> : <label><FieldCaption>Bluesky username</FieldCaption><Field type="text" value={handle} placeholder="yourname.bsky.social" autoCapitalize="none" autoCorrect="off" spellCheck="false" onChange={(event) => { setHandle(event.target.value); setStatus(null); }} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); void toggleBluesky(); } }} /></label>}
-                <Action disabled={accountBusy || (!session && !handle.trim())} onClick={() => void toggleBluesky()}>{accountBusy ? (session ? 'Please wait…' : 'Checking username…') : session ? 'Sign out' : 'Sign in'}</Action>
+            <section className={styles.systemSection} aria-labelledby="menu-account">
+              <h3 id="menu-account">Account</h3>
+              <div className={styles.systemCard} data-material-role="printed-section" data-material-actions="words">
+                <h4>Bluesky</h4>
+                <p>Sign in to back up or load saved data across browsers and devices.</p>
+                {session ? <p><strong>{session.handle ? `Signed in as @${session.handle.replace(/^@/, '')}` : 'Signed in with Bluesky'}</strong></p> : <label>Bluesky username<input data-material-role="field" type="text" value={handle} placeholder="yourname.bsky.social" autoCapitalize="none" autoCorrect="off" spellCheck="false" onChange={(event) => { setHandle(event.target.value); setStatus(null); }} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); void toggleBluesky(); } }} /></label>}
+                <button type="button" disabled={accountBusy || (!session && !handle.trim())} onClick={() => void toggleBluesky()}>{accountBusy ? (session ? 'Please wait…' : 'Checking username…') : session ? 'Sign out' : 'Sign in'}</button>
                 <StatusNotice status={status} target="account" />
-                <PrintedNote as="small" size="caption">Signing in warns you before replacing local data and offers to merge local entries when needed.</PrintedNote>
-              </Surface>
-              <Surface className={styles.systemCard} material="printedSection">
-                <SectionHeading as="h4">Profile backup</SectionHeading>
-                <PrintedNote size="caption">Back up journal entries, personal strategies, and settings to your account. Saved journal entries back up automatically when you're signed in and online.</PrintedNote>
-                <div className={styles.actionPair}><Action disabled={!session || accountBusy} onClick={() => void saveProfile()}>Back up profile</Action><Action disabled={!session || accountBusy} onClick={() => void loadProfile()}>Load saved profile</Action></div>
+                <small>Signing in warns you before replacing local data and offers to merge local entries when needed.</small>
+              </div>
+              <div className={styles.systemCard} data-material-role="printed-section" data-material-actions="words">
+                <h4>Profile backup</h4>
+                <p>Back up journal entries, personal strategies, and settings to your account. Saved journal entries back up automatically when you're signed in and online.</p>
+                <div className={styles.actionPair}><button type="button" disabled={!session || accountBusy} onClick={() => void saveProfile()}>Back up profile</button><button type="button" disabled={!session || accountBusy} onClick={() => void loadProfile()}>Load saved profile</button></div>
                 <StatusNotice status={status} target="profile" />
                 {session ? backupView?.receipt ? <>
-                  <PrintedNote size="caption" role="status"><strong>Last backed up: {localDateTime(backupView.receipt.savedAt)}</strong></PrintedNote>
-                  <PrintedNote as="small" size="caption">Latest backup: {backupView.receipt.summary}. Includes {backupView.receipt.journalCount} journal {backupView.receipt.journalCount === 1 ? 'entry' : 'entries'}, {backupView.receipt.strategyCount} personal {backupView.receipt.strategyCount === 1 ? 'strategy' : 'strategies'}, and profile settings.</PrintedNote>
-                  {Object.values(backupView.pending).some(Boolean) ? <PrintedNote as="small" size="caption" role="status">Not yet backed up from this device: {[
+                  <p role="status"><strong>Last backed up: {localDateTime(backupView.receipt.savedAt)}</strong></p>
+                  <small>Latest backup: {backupView.receipt.summary}. Includes {backupView.receipt.journalCount} journal {backupView.receipt.journalCount === 1 ? 'entry' : 'entries'}, {backupView.receipt.strategyCount} personal {backupView.receipt.strategyCount === 1 ? 'strategy' : 'strategies'}, and profile settings.</small>
+                  {Object.values(backupView.pending).some(Boolean) ? <small role="status">Not yet backed up from this device: {[
                     backupView.pending.journal ? 'journal changes' : '',
                     backupView.pending.inventory ? 'strategy changes' : '',
                     backupView.pending.settings ? 'settings changes' : '',
-                  ].filter(Boolean).join(', ')}. Use Back up profile to save everything now.</PrintedNote> : <PrintedNote as="small" size="caption">This device has no newer changes in the tracked profile data.</PrintedNote>}
-                </> : <PrintedNote as="small" size="caption" role="status">No confirmed backup recorded from this device yet. Choose Back up profile to save your data.</PrintedNote>
-                  : <PrintedNote as="small" size="caption">Sign in with Bluesky to enable profile backups.</PrintedNote>}
-              </Surface>
-            </Surface>
+                  ].filter(Boolean).join(', ')}. Use Back up profile to save everything now.</small> : <small>This device has no newer changes in the tracked profile data.</small>}
+                </> : <small role="status">No confirmed backup recorded from this device yet. Choose Back up profile to save your data.</small>
+                  : <small>Sign in with Bluesky to enable profile backups.</small>}
+              </div>
+            </section>
 
-            <Surface as="section" material="printedSection" className={styles.systemSection} aria-labelledby="menu-device">
-              <SectionHeading as="h3" purpose="group" id="menu-device">This device</SectionHeading>
-              <Surface className={styles.systemCard} material="printedSection">
-                <SectionHeading as="h4">Backup &amp; restore</SectionHeading>
-                <PrintedNote size="caption">Download a backup file, or restore one to this browser.</PrintedNote>
+            <section className={styles.systemSection} aria-labelledby="menu-device">
+              <h3 id="menu-device">This device</h3>
+              <div className={styles.systemCard} data-material-role="printed-section" data-material-actions="words">
+                <h4>Backup &amp; restore</h4>
+                <p>Download a backup file, or restore one to this browser.</p>
                 <div className={styles.actionPair}>
-                  <Action intent="primary" onClick={exportAll}>Download backup</Action>
-                  <Action onClick={() => importRef.current?.click()}>Restore backup</Action>
-                  <FileField ref={importRef} accept="application/json,.json" className="visually-hidden" onChange={importAll} />
+                  <button type="button" className={styles.primaryAction} onClick={exportAll}>Download backup</button>
+                  <button type="button" onClick={() => importRef.current?.click()}>Restore backup</button>
+                  <input ref={importRef} type="file" accept="application/json,.json" className="visually-hidden" onChange={importAll} />
                 </div>
-                <PrintedNote as="small" size="caption">Restoring replaces this browser’s current allneeds data.</PrintedNote>
+                <small>Restoring replaces this browser’s current allneeds data.</small>
                 <StatusNotice status={status} target="device" />
-              </Surface>
-              {recovery ? <Surface className={styles.systemCard} material="printedSection">
-                <SectionHeading as="h4">Before the last combine</SectionHeading>
-                <PrintedNote size="caption">Download either original as a backup if you need to recover something.</PrintedNote>
-                <div className={styles.actionPair}><Action onClick={() => downloadBrowserBackup(recovery.device, 'allneeds-device-before-combining')}>Original device data</Action><Action onClick={() => downloadBrowserBackup(recovery.profile, 'allneeds-saved-profile-before-combining')}>Original profile data</Action></div>
-              </Surface> : null}
-            </Surface>
+              </div>
+              {recovery ? <div className={styles.systemCard} data-material-role="printed-section" data-material-actions="words">
+                <h4>Before the last combine</h4>
+                <p>Download either original as a backup if you need to recover something.</p>
+                <div className={styles.actionPair}><button type="button" onClick={() => downloadBrowserBackup(recovery.device, 'allneeds-device-before-combining')}>Original device data</button><button type="button" onClick={() => downloadBrowserBackup(recovery.profile, 'allneeds-saved-profile-before-combining')}>Original profile data</button></div>
+              </div> : null}
+            </section>
           </div>
         )}
-      </Surface>
-    </ModalBackdrop>
+      </section>
+    </div>
   );
 }

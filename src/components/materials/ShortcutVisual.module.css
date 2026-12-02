@@ -11,7 +11,12 @@
   container-type: inline-size;
   isolation: isolate;
   border-radius: var(--shortcut-radius);
-  --device-housing-pigment:var(--shortcut-pigment);
+  background-color: var(--shortcut-pigment);
+  background-image: linear-gradient(165deg, color-mix(in srgb, white var(--shortcut-sheen), transparent), transparent 24% 100%);
+  box-shadow:
+    inset 0 var(--shortcut-edge) var(--shortcut-edge) calc(var(--shortcut-edge) * -0.4) color-mix(in srgb, white var(--shortcut-edge-light), transparent),
+    inset 0 calc(var(--shortcut-edge) * -1) var(--shortcut-edge) calc(var(--shortcut-edge) * -0.4) color-mix(in srgb, black var(--shortcut-edge-dark), transparent),
+    0 var(--shortcut-thickness) var(--shortcut-softness) color-mix(in srgb, black var(--shortcut-contact), transparent);
   transition: transform var(--shortcut-motion) cubic-bezier(.2, .7, .3, 1);
 }
 /* Silhouette alone changes. Every other material/property remains independent. */
@@ -20,12 +25,6 @@
 :global([data-theme-doors='capsule']) .housing { border-radius: 999px; }
 :global([data-theme-doors='oval']) .housing { border-radius: 50%; }
 :global([data-theme-doors='icons']) .housing { border-radius: 0; clip-path: polygon(0 0, 78% 0, 100% 19%, 100% 100%, 0 100%); }
-:global([data-theme-doors='icons']) .housing::before {
-  content: ''; position: absolute; top: 0; right: 0; width: 22%; height: 19%;
-  clip-path: polygon(0 0, 100% 100%, 0 100%);
-  background: color-mix(in srgb, var(--shortcut-pigment) 65%, var(--shortcut-mark));
-  pointer-events: none;
-}
 .inset {
   position: absolute;
   left: 50%;
@@ -42,19 +41,14 @@
     inset 0 var(--shortcut-inset-edge) var(--shortcut-inset-edge) color-mix(in srgb, black var(--shortcut-inset-shade), transparent),
     0 1px 0 color-mix(in srgb, white var(--shortcut-inset-shade), transparent);
 }
-.featureMark {
-  display:block;
-  background:var(--feature-mark-ink);
-  mask:var(--feature-mark-url) center / contain no-repeat;
-  -webkit-mask:var(--feature-mark-url) center / contain no-repeat;
-}
-.featureMark[data-feature-mark='device'] {
-  --feature-mark-ink:var(--shortcut-mark);
-  width:var(--shortcut-icon-size); aspect-ratio:1; max-width:100%; max-height:100%;
-}
-.featureMark[data-feature-mark='navigation'] {
-  --feature-mark-ink:color-mix(in srgb,var(--action) var(--feature-role-share),var(--outline));
-  width:100%; height:100%;
+.icon {
+  width: var(--shortcut-icon-size);
+  aspect-ratio: 1;
+  max-width: 100%;
+  max-height: 100%;
+  background: var(--shortcut-mark);
+  mask: var(--shortcut-icon) center / contain no-repeat;
+  -webkit-mask: var(--shortcut-icon) center / contain no-repeat;
 }
 :global([data-theme-doorscreen='off']) .inset {
   width: 100%;
@@ -85,9 +79,16 @@
   place-items: center;
   transform: translateY(0);
   border-radius: var(--shortcut-key-radius);
+  background: var(--shortcut-key);
+  color: var(--shortcut-key-foreground);
+  box-shadow:
+    0 var(--shortcut-key-depth) calc(var(--shortcut-key-depth) * .7) color-mix(in srgb, black 24%, transparent),
+    inset 0 1px 1px transparent;
   font: 500 var(--shortcut-key-font)/1 var(--font-system);
   letter-spacing: .045em;
   white-space: nowrap;
+  transition: transform var(--shortcut-motion) cubic-bezier(.2, .7, .3, 1),
+    box-shadow var(--shortcut-motion) linear;
 }
 :global([data-theme-doorkey='off']) .key { display: none; }
 :global([data-theme-doors='oval']) .key { --key-width: min(45%, var(--shortcut-key-width)); --key-position: 79%; }
@@ -97,7 +98,6 @@
   padding: var(--shortcut-label-padding) .22em;
   color: var(--shortcut-caption-foreground);
   background: var(--shortcut-caption);
-  box-shadow: var(--material-word-shadow);
   font-family: var(--font-nav-magnet);
   font-size: clamp(10px, 3.2vw, var(--shortcut-label-size));
   font-weight: var(--nav-magnet-weight);
@@ -107,14 +107,17 @@
   text-align: center;
   overflow-wrap: anywhere;
 }
-:global([data-theme-doorlabelback='off']) .caption { background: transparent; box-shadow:none; }
+:global([data-theme-doorlabelback='off']) .caption { background: transparent; }
+:global([data-shortcut-link][data-pressed='true']) .key {
+  transform: translateY(var(--shortcut-travel));
+  /* Keep the same two shadow layers so the browser can interpolate them. */
+  box-shadow: 0 0 0 transparent, inset 0 1px 1px color-mix(in srgb, black 15%, transparent);
+}
 :global([data-theme-doorkey='off']) :global([data-shortcut-link][data-pressed='true']) .housing {
   transform: translateY(var(--shortcut-travel));
 }
 @media (prefers-reduced-motion: reduce) {
-  .housing { transition: none; }
+  .housing, .key { transition: none; }
+  :global([data-shortcut-link][data-pressed='true']) .key { transform: none; }
   :global([data-theme-doorkey='off']) :global([data-shortcut-link][data-pressed='true']) .housing { transform: none; }
 }
-
-.symbol { width: var(--shortcut-icon-size); aspect-ratio: 1; max-width:100%; max-height:100%; color:var(--shortcut-mark); display:grid; place-items:center; }
-.symbol > svg { width:100%; height:100%; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }

@@ -19,9 +19,6 @@ type Props = {
   highLabel?: string;
   disabled?: boolean;
   appearance?: 'standard' | 'line';
-  /** Non-rating settings provide their own short unit-bearing value. */
-  displayValue?: string;
-  className?: string;
 };
 
 /**
@@ -30,7 +27,7 @@ type Props = {
  */
 export function IntensitySlider({
   value, onChange, label, min = 0, max = 10, step = 1, id, valueText,
-  lowLabel, middleLabel, highLabel, disabled = false, appearance = 'standard', displayValue, className,
+  lowLabel, middleLabel, highLabel, disabled = false, appearance = 'standard',
 }: Props) {
   const generatedId = useId();
   const [dragging, setDragging] = useState(false);
@@ -44,13 +41,11 @@ export function IntensitySlider({
     '--slider-bubble-offset': `${(0.5 - fraction) * 24}px`,
   } as CSSProperties;
 
-  return <div className={[styles.root, line ? styles.line : '', className].filter(Boolean).join(' ')} style={positionStyle} data-ui-owner="IntensitySlider" data-ui-role="range" data-dragging={!line && dragging ? 'true' : undefined}>
+  return <div className={line ? `${styles.root} ${styles.line}` : styles.root} style={positionStyle} data-dragging={!line && dragging ? 'true' : undefined}>
     <div className={styles.trackArea}>
       <input
         id={id ?? generatedId}
         type="range"
-        data-ui-owner="IntensitySlider"
-        data-ui-role="range"
         min={min}
         max={max}
         step={step}
@@ -69,7 +64,7 @@ export function IntensitySlider({
       />
       {/* Overlay lives above the native range thumb. The native input still owns every gesture,
           keyboard action, and screen-reader announcement; this layer never receives pointers. */}
-      {!line ? <output className={styles.glassThumb} aria-hidden="true">{displayValue ?? formatIntensityRating(value, max)}</output> : null}
+      {!line ? <output className={styles.glassThumb} aria-hidden="true">{formatIntensityRating(value, max)}</output> : null}
     </div>
     {(lowLabel || middleLabel || highLabel) && (
       <div className={styles.scale} data-middle={middleLabel ? "true" : "false"} aria-hidden="true">

@@ -1,5 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
-import { LineIcon, SectionHeading, Action, HexField, IntensitySlider, SelectField, Surface, SwitchControl, Readout, ColorSwatch, CloseAction, WindowCaption, PrintedNote, FieldCaption, PrintedRow } from '../../ui';
+import { useEffect, useRef, useState } from 'react';
 
 import { useDialogFocus } from '../../app/useDialogFocus';
 import {
@@ -11,9 +10,6 @@ import {
   readNavSettings,
   readTheme,
   themeRoleMetadata,
-  surfaceColor,
-  contrastForeground,
-  pageTuningStyle,
   writeTheme,
   writeNavSettings,
   type NavItemId,
@@ -21,11 +17,8 @@ import {
 } from './customizerSettings';
 import { AdvancedAppearance } from './AdvancedAppearance';
 import { readAppearanceOptions, type AppearanceKey } from './appearanceOptions';
-import { pageAppearance, pageKeys, displayKey, housingKey, type PageKey } from './pageAppearance';
-import { PageAppearanceFields } from './PageAppearanceFields';
-import { PageFrameDisplay } from '../../ui';
-import { PageCustomizerSpecimen, pageCustomizerProfiles } from './PageCustomizerSpecimen';
 import { normalizeHex } from './colorDrag';
+import { ColorSwatch } from './ColorSwatch';
 import { resolveThemePresetName, themePresets } from './themePresets';
 import styles from './CustomizerPanel.module.css';
 
@@ -36,7 +29,7 @@ const navLabels: Array<[NavItemId, string]> = [
   ['bodyCues', 'Body cues'], ['journalDashboard', 'History'],
 ];
 
-type CustomizerPanelProps = { onClose: () => void; page: PageKey };
+type CustomizerPanelProps = { onClose: () => void };
 
 type TiltPermissionState = {
   available: boolean;
@@ -140,26 +133,90 @@ function orientationLockPresentation(lock: OrientationLockState) {
   };
 }
 
+function PresetIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="m12 3 1.1 3.2L16 7.5l-2.9 1.3L12 12l-1.1-3.2L8 7.5l2.9-1.3L12 3Z" />
+      <path d="m18 13 .8 2.2L21 16l-2.2.8L18 19l-.8-2.2L15 16l2.2-.8L18 13Z" />
+      <path d="m6 13 .7 1.8 1.8.7-1.8.7L6 18l-.7-1.8-1.8-.7 1.8-.7L6 13Z" />
+    </svg>
+  );
+}
 
+function CornersIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4 10V8a4 4 0 0 1 4-4h2" />
+      <path d="M14 4h2a4 4 0 0 1 4 4v2" />
+      <path d="M20 14v2a4 4 0 0 1-4 4h-2" />
+      <path d="M10 20H8a4 4 0 0 1-4-4v-2" />
+    </svg>
+  );
+}
 
+function PaletteIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="8" cy="8" r="2" />
+      <circle cx="16" cy="8" r="2" />
+      <circle cx="8" cy="16" r="2" />
+      <circle cx="16" cy="16" r="2" />
+    </svg>
+  );
+}
 
+function NavigationIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="4" y="5" width="16" height="4" rx="2" />
+      <rect x="4" y="11" width="7" height="4" rx="2" />
+      <rect x="13" y="11" width="7" height="4" rx="2" />
+      <rect x="4" y="17" width="16" height="2" rx="1" />
+    </svg>
+  );
+}
 
+function DeviceSectionIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="7" y="3" width="10" height="18" rx="2.2" />
+      <path d="M10 17.5h4" />
+    </svg>
+  );
+}
 
+function TiltIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="7" y="3" width="10" height="18" rx="2.2" />
+      <path d="M10 17.5h4" />
+      <path d="M4.5 8.5 3 10l1.5 1.5M19.5 8.5 21 10l-1.5 1.5" />
+    </svg>
+  );
+}
 
+function OrientationIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M7.5 9.5a5 5 0 0 1 8.8-2.7L18 8.5" />
+      <path d="M18 5v3.5h-3.5" />
+      <rect x="8.2" y="11" width="7.6" height="7" rx="1.5" />
+      <path d="M10 11V9.8a2 2 0 0 1 4 0V11" />
+    </svg>
+  );
+}
 
+function ResetIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4 7v5h5" />
+      <path d="M5.2 16.5a8 8 0 1 0 .5-9.5L4 9" />
+    </svg>
+  );
+}
 
-
-
-
-
-
-
-
-
-export function CustomizerPanel({ onClose, page }: CustomizerPanelProps) {
+export function CustomizerPanel({ onClose }: CustomizerPanelProps) {
   const [initial] = useState(readTheme);
-  const [target, setTarget] = useState(page);
-  useEffect(()=>setTarget(page),[page]);
   const [values, setValues] = useState<ThemeValues>(initial.values);
   const [roundness, setRoundness] = useState(initial.roundness);
   const [preset, setPreset] = useState(initial.preset);
@@ -173,9 +230,7 @@ export function CustomizerPanel({ onClose, page }: CustomizerPanelProps) {
 
   const lastTheme = useRef({ values, roundness, preset: matchedPreset, options, savedPresets });
   const lastNavigation = useRef(navSettings);
-  // Persist and apply the accepted edit before a close/navigation can
-  // remove the editor or expose a stale material face.
-  useLayoutEffect(() => {
+  useEffect(() => {
     const previous = lastTheme.current;
     if (values === previous.values && roundness === previous.roundness && matchedPreset === previous.preset
       && options === previous.options && savedPresets === previous.savedPresets) return;
@@ -297,92 +352,69 @@ export function CustomizerPanel({ onClose, page }: CustomizerPanelProps) {
 
   const tilt = tiltPresentation(tiltPermission);
   const orientation = orientationLockPresentation(orientationLock);
-  const profile=pageCustomizerProfiles[target];
-  const pigment=surfaceColor(housingKey(target),options,values);
-  const globalPigment=surfaceColor('doorobservation',options,values);
-  const housingStyle=(color:string)=>({'--page-housing-pigment':color,'--page-housing-ink':contrastForeground(color,values.text)} as CSSProperties);
-  const localHousingStyle={...housingStyle(pigment),...pageTuningStyle(target,{values,options,roundness})} as CSSProperties;
-  const cycle=(offset:number)=>setTarget(current=>pageKeys[(pageKeys.indexOf(current)+offset+pageKeys.length)%pageKeys.length]!);
 
   return (
-    <section ref={panelRef} className={styles.panel} role="dialog" aria-modal="false" aria-labelledby="customizer-title" tabIndex={-1}>
-      <div className={styles.deviceCap} data-molded-housing="customizer" style={localHousingStyle}>
-        <WindowCaption className={styles.header}>
-          <SectionHeading purpose="dialog" id="customizer-title">Customizer</SectionHeading>
-          <CloseAction className={styles.close} onClick={onClose} aria-label="Close customizer" data-dialog-initial-focus />
-        </WindowCaption>
-      </div>
+    <section ref={panelRef} className={styles.panel} data-material-role="paper" role="dialog" aria-modal="false" aria-labelledby="customizer-title" tabIndex={-1}>
+      <header className={styles.header} data-window-caption>
+        <p id="customizer-title" className={styles.title}>Customizer</p>
+        <button type="button" className={styles.close} onClick={onClose} aria-label="Close customizer" data-dialog-initial-focus>×</button>
+      </header>
+
       <div className={styles.scrollBody} data-customizer-scroll-body>
-        <section className={styles.pageDevice} data-molded-housing="customizer" data-customizer-page={target}
-          data-customizer-layout={profile.layout} data-device-display-kind={options[displayKey(target)]} style={localHousingStyle}
-          aria-label={pageAppearance[target].label+' settings'}>
-          <div className={styles.targetSelector}>
-            <Action material="key" size="icon" aria-label="Previous page settings" onClick={()=>cycle(-1)}><LineIcon name="back"/></Action>
-            <div className={styles.targetDisplay}><LineIcon name={profile.icon}/><SelectField aria-label="Page to customize" value={target} onChange={event=>setTarget(event.target.value as PageKey)}>{pageKeys.map(key=><option value={key} key={key}>{pageAppearance[key].label}</option>)}</SelectField></div>
-            <Action material="key" size="icon" aria-label="Next page settings" onClick={()=>cycle(1)}><LineIcon name="forward"/></Action>
-          </div>
-          <PageFrameDisplay className={styles.localDisplay}>
-            <PageCustomizerSpecimen key={target} page={target} options={options} values={values} roundness={roundness}/>
-            <div className={styles.localControls}>
-              <PageAppearanceFields page={target} options={options} values={values} onChange={updateOption} />
-            </div>
-          </PageFrameDisplay>
-        </section>
-        <section className={styles.globalDevice} data-molded-housing="customizer" data-customizer-global="" data-device-display-kind="recess" style={housingStyle(globalPigment)} aria-label="Site-wide settings">
-          <div className={styles.header}><SectionHeading purpose="group">allneeds.app · site-wide settings</SectionHeading></div>
-          <PageFrameDisplay className={styles.globalDisplay}>
-        <Surface as="section" className={styles.settingsGroup} material="printedSection" aria-label="Appearance">
+        <section className={styles.settingsGroup} aria-label="Appearance">
           <label className={styles.settingsRow}>
-            <span className={styles.rowIcon}><LineIcon name="preset" /></span>
-            <FieldCaption>Preset</FieldCaption>
-            <SelectField className={styles.compactSelect} value={matchedPreset} aria-label="Preset" onChange={(event) => choosePreset(event.target.value)}>
+            <span className={styles.rowIcon}><PresetIcon /></span>
+            <span className={styles.rowCopy}><span>Preset</span></span>
+            <select className={styles.compactSelect} value={matchedPreset} aria-label="Preset" onChange={(event) => choosePreset(event.target.value)}>
               <option value="" disabled>Custom settings</option>
               {themePresets.map((themePreset) => <option key={themePreset.name} value={themePreset.name}>{themePreset.name}</option>)}
               {savedPresets.length > 0 && <optgroup label="Your presets">
                 {savedPresets.map(item => <option key={item.name} value={item.name}>{item.name}</option>)}
               </optgroup>}
-            </SelectField>
+            </select>
           </label>
 
-        </Surface>
+        </section>
 
         <section className={styles.compactSection} aria-labelledby="navigation-title">
           <div className={styles.sectionHeader}>
-            <span className={styles.sectionIcon}><LineIcon name="navigation" /></span>
-            <SectionHeading purpose="group" id="navigation-title">Navigation</SectionHeading>
-            <PrintedNote as="small" size="caption">Menu always on</PrintedNote>
+            <span className={styles.sectionIcon}><NavigationIcon /></span>
+            <h2 id="navigation-title">Navigation</h2>
+            <small>Menu always on</small>
           </div>
           <div className={styles.navGrid}>
             {navLabels.map(([key, label]) => (
-              <SwitchControl key={key} className={styles.navOption} label={label} visibleLabel={label}
-                checked={navSettings[key]} onChange={(checked) => setNavSettings((current) => ({ ...current, [key]: checked }))} />
+              <label key={key} className={styles.navOption}>
+                <span>{label}</span>
+                <input type="checkbox" role="switch" checked={navSettings[key]} onChange={(event) => setNavSettings((current) => ({ ...current, [key]: event.target.checked }))} />
+                <span className={styles.toggleTrack} aria-hidden="true" />
+              </label>
             ))}
           </div>
         </section>
 
-        <Surface as="section" className={styles.settingsGroup} material="printedSection" aria-label="Corners">
-          <div className={styles.settingsRow}>
-            <span className={styles.rowIcon}><LineIcon name="corners" /></span>
-            <span className={styles.rowCopy}><FieldCaption>Corners</FieldCaption><Readout>{roundness}%</Readout></span>
-            <IntensitySlider className={styles.inlineRange} min={0} max={200} value={roundness} label={`Corner roundness ${roundness}%`}
-              valueText={`${roundness}%`} displayValue={`${roundness}%`} onChange={(value) => { setRoundness(value); setPreset(''); }} />
-          </div>
-        </Surface>
+        <section className={styles.settingsGroup} aria-label="Corners">
+          <label className={styles.settingsRow}>
+            <span className={styles.rowIcon}><CornersIcon /></span>
+            <span className={styles.rowCopy}><span>Corners</span><output>{roundness}%</output></span>
+            <input className={styles.inlineRange} type="range" min="0" max="200" value={roundness} aria-label={`Corner roundness ${roundness}%`} onChange={(event) => { setRoundness(Number(event.target.value)); setPreset(''); }} />
+          </label>
+        </section>
 
         <section className={styles.compactSection} aria-labelledby="colors-title">
           <div className={styles.sectionHeader}>
-            <span className={styles.sectionIcon}><LineIcon name="palette" /></span>
-            <SectionHeading purpose="group" id="colors-title">Colors</SectionHeading>
-            <PrintedNote as="small" size="caption">Drag swatch · tap for picker</PrintedNote>
+            <span className={styles.sectionIcon}><PaletteIcon /></span>
+            <h2 id="colors-title">Colors</h2>
+            <small>Drag swatch · tap for picker</small>
           </div>
           <div className={styles.colors}>
             {(Object.keys(values) as Array<keyof ThemeValues>).map((key) => (
-              <Surface key={key} material="printedSection" className={styles.colorField}>
-                <PrintedNote as="span" size="caption" className={styles.colorLabel}>{themeRoleMetadata[key].label}</PrintedNote>
-                <ColorSwatch compact value={values[key]} label={`Adjust ${themeRoleMetadata[key].ariaLabel} color. Drag to change it, or tap to open the color picker.`}
+              <div key={key} className={styles.colorField}>
+                <span className={styles.colorLabel}>{themeRoleMetadata[key].label}</span>
+                <ColorSwatch value={values[key]} label={`Adjust ${themeRoleMetadata[key].ariaLabel} color. Drag to change it, or tap to open the color picker.`}
                   onChange={hex => updateHex(key, hex)} />
-                <HexField key={values[key]} defaultValue={values[key]} aria-label={themeRoleMetadata[key].ariaLabel} maxLength={7} pattern="^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$" title="Use a hex color like #A1B2C3" onCommit={value=>updateHex(key,value)} />
-              </Surface>
+                <input className={styles.hexInput} key={values[key]} type="text" defaultValue={values[key]} aria-label={themeRoleMetadata[key].ariaLabel} maxLength={7} pattern="^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$" title="Use a hex color like #A1B2C3" onBlur={(event) => updateHex(key, event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') event.currentTarget.blur(); }} />
+              </div>
             ))}
           </div>
         </section>
@@ -391,31 +423,29 @@ export function CustomizerPanel({ onClose, page }: CustomizerPanelProps) {
 
         <section className={styles.compactSection} aria-labelledby="device-title">
           <div className={styles.sectionHeader}>
-            <span className={styles.sectionIcon}><LineIcon name="device" /></span>
-            <SectionHeading purpose="group" id="device-title">Device</SectionHeading>
+            <span className={styles.sectionIcon}><DeviceSectionIcon /></span>
+            <h2 id="device-title">Device</h2>
           </div>
-          <Surface material="printedSection" className={styles.deviceControls}>
-            <PrintedRow className={styles.deviceControl} data-state={tiltPermission.pending ? 'pending' : tiltPermission.state}>
-              <span className={styles.deviceIcon}><LineIcon name="tilt" /></span>
-              <div className={styles.deviceCopy}><SectionHeading as="h3" purpose="group" id="tilt-title">Device tilt</SectionHeading><PrintedNote size="caption" id="tilt-description" role="status">{tilt.status}</PrintedNote></div>
-              <Action material="key" className={styles.controlAction} role="switch" aria-label="Device tilt access" aria-checked={tiltPermission.state === 'granted'} aria-describedby="tilt-description" disabled={tilt.disabled} onClick={requestTilt}>{tilt.label}</Action>
-            </PrintedRow>
+          <div className={styles.deviceControls}>
+            <div className={styles.deviceControl} data-state={tiltPermission.pending ? 'pending' : tiltPermission.state}>
+              <span className={styles.deviceIcon}><TiltIcon /></span>
+              <div className={styles.deviceCopy}><h3 id="tilt-title">Device tilt</h3><p id="tilt-description" role="status">{tilt.status}</p></div>
+              <button type="button" className={styles.controlAction} role="switch" aria-label="Device tilt access" aria-checked={tiltPermission.state === 'granted'} aria-describedby="tilt-description" disabled={tilt.disabled} onClick={requestTilt}>{tilt.label}</button>
+            </div>
             {orientationLock.mobile ? (
-              <PrintedRow className={styles.deviceControl} data-state={orientationLock.error ? 'error' : orientationLock.pending ? 'pending' : orientationLock.locked ? 'granted' : 'unknown'}>
-                <span className={styles.deviceIcon}><LineIcon name="orientation" /></span>
-                <div className={styles.deviceCopy}><SectionHeading as="h3" purpose="group" id="orientation-lock-title">Orientation lock</SectionHeading><PrintedNote size="caption" id="orientation-lock-description" role="status">{orientation.status}</PrintedNote></div>
-                <Action material="key" className={styles.controlAction} role="switch" aria-label="Lock screen orientation" aria-checked={orientationLock.locked} aria-describedby="orientation-lock-description" disabled={orientation.disabled} onClick={toggleOrientationLock}>{orientation.label}</Action>
-              </PrintedRow>
+              <div className={styles.deviceControl} data-state={orientationLock.error ? 'error' : orientationLock.pending ? 'pending' : orientationLock.locked ? 'granted' : 'unknown'}>
+                <span className={styles.deviceIcon}><OrientationIcon /></span>
+                <div className={styles.deviceCopy}><h3 id="orientation-lock-title">Orientation lock</h3><p id="orientation-lock-description" role="status">{orientation.status}</p></div>
+                <button type="button" className={styles.controlAction} role="switch" aria-label="Lock screen orientation" aria-checked={orientationLock.locked} aria-describedby="orientation-lock-description" disabled={orientation.disabled} onClick={toggleOrientationLock}>{orientation.label}</button>
+              </div>
             ) : null}
-          </Surface>
+          </div>
         </section>
 
         <footer className={styles.footer}>
-          <Action className={styles.resetAction} onClick={reset}><LineIcon name="reset" /><span>Reset</span></Action>
-          <Action material="text" onClick={deleteLocalData}>Delete local storage</Action>
+          <button type="button" className={styles.resetAction} onClick={reset}><ResetIcon /><span>Reset</span></button>
+          <button type="button" className={styles.delete} onClick={deleteLocalData}>Delete local storage</button>
         </footer>
-          </PageFrameDisplay>
-        </section>
       </div>
     </section>
   );

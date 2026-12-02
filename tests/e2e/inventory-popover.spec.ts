@@ -58,31 +58,17 @@ test('need rows open a compact floating strategy popover without stretching the 
 
   const freedomButton = page.getByRole('button', { name: /^Freedom, 2 saved strategies/ });
   const freedomRow = freedomButton.locator('xpath=..');
-  await expect(freedomRow).toHaveAttribute('data-ui-owner','PrintedRow');
-  await expect(freedomRow).toHaveAttribute('data-row-tone','covered');
-  const mark=freedomButton.locator('[data-ui-owner="StatusMark"]');
-  await expect(mark).toHaveAttribute('data-complete','true');
-  await expect(mark).toHaveText('✓');
-  const missing=page.getByRole('button',{name:/^Rest, no saved strategies/});
-  await expect(missing.locator('xpath=..')).toHaveAttribute('data-row-tone','missing');
-  await expect(missing.locator('[data-ui-owner="StatusMark"]')).toHaveAttribute('data-complete','false');
-  await expect(missing.locator('[data-ui-owner="StatusMark"]')).toBeEmpty();
   const before = await freedomRow.boundingBox();
   expect(before).not.toBeNull();
 
   await freedomButton.click();
   const popover = page.getByRole('region', { name: 'Freedom strategies' });
   await expect(popover).toBeVisible();
-  await expect(popover).toHaveAttribute('data-material-role','paper');
-  await expect(popover.getByRole('button',{name:'Close Freedom strategies'}).locator('[data-ui-owner="LineIcon"]')).toHaveAttribute('data-glyph','close');
-  await expect(freedomButton.locator('[data-ui-owner="CommandCopy"]')).toBeVisible();
-  await expect(freedomButton.locator('[data-ui-owner="LineIcon"]')).toHaveAttribute('data-glyph','down');
   await expect(popover.getByRole('link', { name: /Freedom/ })).toHaveAttribute('href', '/needs/freedom');
   await expect(popover.getByText('Open a strategy to see its full description and controls.', { exact: true })).toBeHidden();
 
   const viewAll = popover.getByRole('button', { name: 'View all 2 in Strategies' });
   await expect(viewAll).toBeVisible();
-  await expect(viewAll).toHaveAttribute('data-ui-role','text');
   await expect(viewAll).toHaveCSS('border-top-style', 'none');
   expect(await popover.evaluate((element) => getComputedStyle(element, '::before').content)).toBe('none');
 
@@ -103,8 +89,6 @@ test('need rows open a compact floating strategy popover without stretching the 
   await expect(strategyCard).toBeVisible();
   await expect(strategyCard).toBeFocused();
   await expect(strategyCard.getByRole('heading', { level: 3, name: 'Play a video game' })).toBeVisible();
-  await expect(strategyCard.getByRole('link',{name:'Freedom',exact:true})).toHaveAttribute('data-material-role','word');
-  await expect(page.locator('#inventory-form-shell')).toHaveAttribute('data-ui-owner','Disclosure');
 });
 
 test('direct Edit links prefill the exact strategy search and use the strategy palette cleanly', async ({ page }) => {
@@ -137,7 +121,6 @@ test('direct Edit links prefill the exact strategy search and use the strategy p
 
   await expect(page.getByRole('tab', { name: /Strategies/ })).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByRole('searchbox', { name: 'Search saved strategies' })).toHaveValue('Call a parent');
-  await expect(page.getByRole('searchbox', { name: 'Search saved strategies' })).toHaveAttribute('data-ui-owner','Field');
   await expect(page.locator('#strategies-list > article')).toHaveCount(1);
 
   const card = page.locator('#inventory-strategy-call-parent');
@@ -152,17 +135,13 @@ test('direct Edit links prefill the exact strategy search and use the strategy p
       bottomGap: Math.round(wrapperRect.bottom - textareaRect.bottom),
       cardBackground: getComputedStyle(cardElement).backgroundColor,
       strategyColor: getComputedStyle(document.documentElement).getPropertyValue('--positive').trim(),
-      textareaOwner: element.getAttribute('data-ui-owner'),
-      textareaEdges: [getComputedStyle(element).borderTopWidth, getComputedStyle(element).borderRightWidth, getComputedStyle(element).borderLeftWidth],
-      textareaRule: getComputedStyle(element).borderBottomWidth,
+      textareaBorder: getComputedStyle(element).borderWidth,
       textareaDisplay: getComputedStyle(element).display,
     };
   });
   expect(styles.bottomGap).toBeLessThanOrEqual(1);
   const expectedRGB = styles.strategyColor.slice(1).match(/../g)!.map((channel) => parseInt(channel, 16));
   expect(styles.cardBackground).toBe(`rgb(${expectedRGB.join(', ')})`);
-  expect(styles.textareaOwner).toBe('WritingField');
-  expect(styles.textareaEdges).toEqual(['0px', '0px', '0px']);
-  expect(parseFloat(styles.textareaRule)).toBeGreaterThan(0);
+  expect(styles.textareaBorder).toBe('0px');
   expect(styles.textareaDisplay).toBe('block');
 });

@@ -17,22 +17,16 @@ html[data-theme-bevel='on'] button:not([data-magnet-id], [role='switch']):is(:ac
 html[data-theme-bevel='on'] :is(textarea, input:is(:not([type]), [type='text'], [type='search'], [type='url'], [type='email'], [type='number'], [type='date'])) {
   box-shadow: var(--bevel-inset);
 }
-/* Window field pigment applies to recessed controls, and to writing only
- * in the panel recipe. Physical paper retains its stock and contextual ink. */
-html[data-theme-field='custom'] :is(textarea, select, input:is(:not([type]), [type='text'], [type='search'], [type='url'], [type='email'], [type='number'], [type='date']), [data-ui-owner='SearchField']):not([data-material-role='writing-field']),
-html[data-theme-surfaces='panels'][data-theme-field='custom'] textarea[data-material-role='writing-field'] {
-  color: var(--field-ink);
-}
-html[data-theme-field='custom'] :is(textarea, select, input:is(:not([type]), [type='text'], [type='search'], [type='url'], [type='email'], [type='number'], [type='date'])):not([data-material-role='writing-field']),
-html[data-theme-surfaces='panels'][data-theme-field='custom'] textarea[data-material-role='writing-field'] {
+html[data-theme-field='custom'] :is(textarea, select, input:is(:not([type]), [type='text'], [type='search'], [type='url'], [type='email'], [type='number'], [type='date'])) {
   background-color: var(--field-color);
+  color: var(--field-ink);
 }
 html:is([data-theme-focus='dot'], [data-theme-focus='solid']) :is(a, button, input, select, textarea, summary, [tabindex='0']):focus-visible {
   outline: 2px var(--focus-line) currentColor;
   outline-offset: -3px;
 }
-[data-theme-focus='dot'] { --focus-line: dotted; --focus-offset: -3px; }
-[data-theme-focus='solid'] { --focus-line: solid; --focus-offset: -3px; }
+[data-theme-focus='dot'] { --focus-line: dotted; }
+[data-theme-focus='solid'] { --focus-line: solid; }
 
 html[data-theme-dock='top'] { scroll-padding-top: calc(var(--control-min) + .6rem + env(safe-area-inset-top)); }
 html[data-theme-dock='bottom'] { scroll-padding-bottom: calc(var(--control-min) + .6rem + env(safe-area-inset-bottom)); }

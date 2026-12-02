@@ -9,7 +9,15 @@
   gap: var(--space-3);
 }
 
-
+.pageTitle {
+  margin: 0;
+  max-width: 100%;
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, calc(var(--text-xs) + 3.6vw), 2.5rem);
+  letter-spacing: 0.06em;
+  text-transform: var(--heading-case);
+  text-wrap: balance;
+}
 
 .magnetSection {
   display: grid;
@@ -20,6 +28,13 @@
   position: relative;
 }
 
+.empty {
+  margin: 0;
+  padding: 1rem;
+  border: 2px dashed var(--outline);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--surface-raised) 70%, transparent);
+}
 
 @media (max-width: 640px) {
   .page {
@@ -31,10 +46,19 @@
     gap: var(--space-1);
   }
 
-
+  .pageTitle {
+    font-size: clamp(var(--text-lg), 6vw, 1.45rem);
+    letter-spacing: .045em;
+    line-height: 1.08;
+  }
 
   .magnetSection {
     gap: var(--space-2);
   }
 
+  .empty {
+    padding: .72rem;
+    border-width: 1.5px;
+    font-size: var(--text-sm);
+  }
 }

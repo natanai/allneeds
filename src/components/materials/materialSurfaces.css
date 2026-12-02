@@ -7,89 +7,6 @@
   box-shadow: var(--shadow-small);
 }
 /* Shared physical paint, independent of preset names. Feature styles own layout. */
-/* The homepage face, full-size tools and both Customizers share plastic
- * optics. Their geometry differs according to the job, never the material. */
-[data-molded-housing] {
-  background-color:var(--device-housing-pigment);
-  background-image:var(--material-molded-gloss);
-  box-shadow:var(--material-housing-shadow);
-}
-[data-molded-housing='workspace'],[data-molded-housing='customizer'] {
-  --device-housing-pigment:var(--page-housing-pigment);
-  --device-display-bg:var(--shortcut-insert);
-  --device-display-ink:var(--material-field-ink);
-  --device-display-secondary:var(--material-field-ink);
-  --device-display-texture:none;
-  --device-display-font:var(--font-body);
-}
-[data-device-display-kind='eink'] {
-  --device-display-bg:var(--eink-surface);
-  --device-display-ink:var(--eink-foreground);
-  --device-display-secondary:var(--eink-secondary);
-  --device-display-font:var(--font-magnet,var(--font-body));
-}
-[data-device-display-kind='lcd'] {
-  --device-display-bg:var(--shortcut-insert);
-  --device-display-ink:var(--material-field-ink);
-  --device-display-secondary:var(--material-field-ink);
-  --device-display-texture:repeating-linear-gradient(0deg,transparent 0 3px,color-mix(in srgb,var(--device-display-ink) 5%,transparent) 3px 4px);
-  --device-display-font:var(--font-system);
-}
-[data-device-display-kind='paper'] {
-  --device-display-bg:var(--surface-raised);
-  --device-display-ink:var(--material-paper-ink);
-  --device-display-secondary:var(--material-paper-secondary);
-  --device-display-texture:var(--paper-grain);
-}
-[data-molded-housing='customizer'] {
-  min-width:0; padding:clamp(.4rem,2vw,.75rem);
-  color:var(--page-housing-ink);
-  --text:var(--page-housing-ink);--secondary:var(--page-housing-ink);
-  border-radius:clamp(0px,var(--shortcut-radius),1rem);
-}
-[data-molded-housing='customizer'] > [data-page-part='display'],
-[data-page-material='device'] [data-page-part='display'] {
-  min-width:0; background-color:var(--device-display-bg);
-  background-image:var(--device-display-texture);
-  color:var(--device-display-ink);
-  --text:var(--device-display-ink);--secondary:var(--device-display-secondary);
-  --rule:color-mix(in srgb,var(--device-display-ink) 25%,transparent);
-  border:var(--material-sheet-edge) solid color-mix(in srgb,var(--page-housing-pigment) 45%,var(--outline));
-  border-radius:var(--material-sheet-radius);
-  box-shadow:var(--material-recess-shadow);
-  font-family:var(--device-display-font);
-}
-[data-molded-housing='customizer'] > [data-page-part='display'] {padding:clamp(.45rem,2vw,.8rem);}
-[data-page-material='device'][data-device-structured='true'] {
-  background:var(--material-molded-gloss),linear-gradient(var(--page-housing-pigment),var(--page-housing-pigment));
-  box-shadow:var(--material-housing-shadow);
-}
-
-/* The persistent page shell owns the inherited surround. Explicit page
- * materials below replace this face instead of retaining a second skin. */
-[data-ui-owner='PageShell'] {
-  outline:none; border:var(--sheet-border-wide) solid var(--outline);
-  border-radius:var(--radius-4xl); background:var(--quiet);
-  background-image:var(--paper-grain); box-shadow:var(--sheet-shadow);
-}
-[data-ui-owner='PageShell']:focus,[data-ui-owner='PageShell']:focus-visible {outline:none;}
-[data-ui-owner='PageShell'][data-page-shell-layout='history'] {background:var(--surface-raised);}
-@media(max-width:640px) {
-  [data-ui-owner='PageShell'] {border-width:var(--sheet-border-compact);border-radius:var(--radius-3xl);box-shadow:var(--shadow-tactile-hover);}
-  [data-ui-owner='PageShell']:is([data-page-shell-layout='edge'],[data-page-shell-layout='history']) {border:0;border-radius:0;background:var(--quiet);box-shadow:none;}
-  [data-ui-owner='PageShell'][data-page-shell-layout='history'] {color:var(--quiet-ink);}
-}
-html[data-theme-bevel='on'] :is([data-primary-navigation],[data-ui-owner='PageShell']) {box-shadow:var(--bevel-raised);}
-html[data-theme-bevel='on'] [data-primary-navigation] {background:var(--surface-raised);}
-
-/* Floating paper tools share a legacy panel fallback; physical compositions
- * use the same paper recipe below. The Customizer itself is a real consumer. */
-html[data-theme-surfaces='panels'] [data-ui-owner='Surface'][data-floating-paper] {
-  color:var(--text); background:var(--surface-raised); background-image:var(--paper-grain);
-  border:var(--border-strong) solid var(--outline); border-radius:var(--radius-3xl); box-shadow:var(--overlay-shadow);
-}
-html[data-theme-surfaces='panels'] [data-material-role='journal-paper'] { background:var(--surface-raised); }
-
 html:is([data-theme-surfaces='mounted'],[data-theme-surfaces='lifted'],[data-theme-surfaces='adaptive']) {
   --material-edge-ink: color-mix(in srgb, var(--outline) 24%, transparent);
 }
@@ -133,24 +50,13 @@ html:not([data-theme-surfaces='panels']) [data-material-role='collection'] {
 html:not([data-theme-surfaces='panels']) [data-material-role='printed-section'] {
   background: transparent; border: 0; border-block-start: var(--material-sheet-edge) solid var(--material-edge-ink); border-radius: 0; box-shadow: none;
 }
-/* The ruled composition is an editable shared paper treatment, not a
- * special rule just for the Feelings list. */
-html[data-theme-layout='ruled'] [data-material-role='printed-section'] {border-block-start:var(--material-sheet-edge) solid var(--rule);}
 html:not([data-theme-surfaces='panels']) [data-material-role='cardstock'] {
   --text: var(--material-card-ink); --secondary: var(--material-card-secondary);
   --rule: color-mix(in srgb, var(--material-card-ink) 25%, transparent);
   color: var(--material-card-ink); background: var(--positive); background-image: var(--paper-grain);
   border: var(--material-sheet-edge) solid var(--material-edge-ink); border-radius: var(--material-card-radius); box-shadow: var(--material-card-shadow);
 }
-[data-ui-owner='StrategyCardTitle'] {
-  margin:0; min-width:0; max-width:100%; overflow-wrap:anywhere;
-  color:var(--text); font-family:var(--heading-font); font-size:clamp(var(--text-base),2.4vw,1.12rem);
-  font-weight:800; line-height:1.2; letter-spacing:normal; text-transform:none;
-}
-html:not([data-theme-surfaces='panels']) [data-material-role='cardstock'] [data-ui-owner='StrategyCardTitle'] {
-  border-block-end:var(--material-sheet-edge) solid var(--material-edge-ink); padding-block-end:.35rem;
-}
-@media(max-width:640px) { [data-ui-owner='StrategyCardTitle'] { font-size:var(--text-base); } }
+html:not([data-theme-surfaces='panels']) [data-material-role='cardstock'] h3 { border-block-end: var(--material-sheet-edge) solid var(--material-edge-ink); padding-block-end: .35rem; }
 html:not([data-theme-surfaces='panels']) [data-material-role='writing-line']:not(:has(select,button)) {
   background: transparent; border: 0; border-block-end: var(--material-sheet-edge) solid var(--material-edge-ink); border-radius: 0; box-shadow: none;
 }
@@ -166,10 +72,6 @@ html:not([data-theme-surfaces='panels']) :is([data-material-role='word'],[data-m
   --material-control-ink: var(--selection-ink);
   background: var(--selection); color: var(--material-control-ink);
   outline: 1px solid currentColor; outline-offset: -3px;
-}
-/* Intent is functional; primary actions use the shared editable Action pigment. */
-html:not([data-theme-surfaces='panels']) [data-material-role='word'][data-ui-intent='primary']:not([aria-pressed='true'],[aria-selected='true'],[aria-checked='true']) {
-  --material-control-ink: var(--material-action-ink); background: var(--action); color: var(--material-control-ink);
 }
 /* Semantic save destinations and selected states are not decorative colors. */
 html:not([data-theme-surfaces='panels']) [data-save-target='device']:not([aria-pressed='true']) {
@@ -191,34 +93,22 @@ html:not([data-theme-surfaces='panels']) [data-material-role='status'] {
 html:not([data-theme-surfaces='panels']) [data-material-role='status'][data-status='success'] { --material-control-ink: var(--material-card-ink); background: var(--positive); color: var(--material-control-ink); }
 html:not([data-theme-surfaces='panels']) [data-material-role='status'][data-status='warning'] { background: var(--attention); color: var(--material-attention-ink); }
 html:not([data-theme-surfaces='panels']) [data-material-role='status'][data-status='error'] { --material-control-ink: var(--material-action-ink); background: var(--action); color: var(--material-control-ink); }
-/* The miniature START marking and a native physical key have the same
- * stock, contact/recess shadow and press motion. Only their geometry and
- * accessible activation target differ. */
-html [data-shortcut-key],
 html:not([data-theme-surfaces='panels']) :is([data-material-role='key'],[data-material-controls='keys'] > button) {
-  background:var(--shortcut-key); color:var(--shortcut-key-foreground); box-shadow:var(--material-key-shadow);
-  transition:transform var(--shortcut-motion) ease-out, box-shadow var(--shortcut-motion) linear;
+  min-height: var(--control-min); border: var(--material-sheet-edge) solid var(--material-edge-ink); border-radius: var(--material-key-radius);
+  background: var(--shortcut-key); color: var(--shortcut-key-foreground); box-shadow: var(--material-key-shadow); transform: none;
+  transition: transform var(--shortcut-motion) ease-out, box-shadow var(--shortcut-motion) linear;
 }
-html:not([data-theme-surfaces='panels']) :is([data-material-role='key'],[data-material-controls='keys'] > button) {
-  min-height:var(--control-min); border:var(--material-sheet-edge) solid var(--material-edge-ink); border-radius:var(--material-key-radius); transform:none;
-}
-html [data-shortcut-link][data-pressed='true'] [data-shortcut-key],
-html:not([data-theme-surfaces='panels']) :is([data-material-role='key'],[data-material-controls='keys'] > button):active:not(:disabled) { transform:translateY(var(--shortcut-travel)); box-shadow:var(--material-recess-shadow); }
+html:not([data-theme-surfaces='panels']) :is([data-material-role='key'],[data-material-controls='keys'] > button):active:not(:disabled) { transform: translateY(var(--shortcut-travel)); box-shadow: var(--material-recess-shadow); }
 html:not([data-theme-surfaces='panels']) [data-material-role='instrument'] {
   border: var(--material-sheet-edge) solid var(--material-edge-ink); border-radius: var(--material-card-radius); background: var(--shortcut-observations);
-  background-image: var(--material-molded-gloss);
+  background-image: linear-gradient(165deg, color-mix(in srgb, white var(--shortcut-sheen), transparent), transparent 24%);
   --text: var(--material-instrument-ink); --secondary: var(--material-instrument-secondary);
   color: var(--material-instrument-ink);
-  box-shadow: var(--material-instrument-shadow);
-}
-/* The search glyph and input share the exact same ink declaration. The
- * wrapper owns only icon geometry; the input still owns its field stock. */
-html:not([data-theme-surfaces='panels']) :is([data-material-role='field'],[data-ui-owner='SearchField']) {
-  color: var(--material-field-ink);
+  box-shadow: inset 0 var(--shortcut-edge) var(--shortcut-edge) color-mix(in srgb, white var(--shortcut-edge-light), transparent), inset 0 calc(var(--shortcut-edge) * -1) var(--shortcut-edge) color-mix(in srgb, black var(--shortcut-edge-dark), transparent), var(--material-card-shadow);
 }
 html:not([data-theme-surfaces='panels']) [data-material-role='field'] {
   --text: var(--material-field-ink); --secondary: var(--material-field-ink);
-  background: var(--shortcut-insert); border: var(--material-sheet-edge) solid var(--material-edge-ink); border-radius: var(--material-sheet-radius); box-shadow: var(--material-recess-shadow);
+  background: var(--shortcut-insert); color: var(--material-field-ink); border: var(--material-sheet-edge) solid var(--material-edge-ink); border-radius: var(--material-sheet-radius); box-shadow: var(--material-recess-shadow);
 }
 html:not([data-theme-surfaces='panels']) [data-material-role='field']::placeholder,
 html:not([data-theme-surfaces='panels']) [data-material-role='field'] input::placeholder { color: var(--material-field-ink); opacity: 1; }
@@ -226,227 +116,12 @@ html:not([data-theme-surfaces='panels']) [data-material-role='readout'] {
   --text: var(--eink-foreground); --secondary: var(--eink-secondary); color: var(--eink-foreground); background: var(--eink-surface);
   border: var(--material-sheet-edge) solid var(--material-edge-ink); border-radius: var(--material-sheet-radius); box-shadow: var(--material-recess-shadow);
 }
-html:not([data-theme-surfaces='panels']) [data-material-role]:focus-visible,html:not([data-theme-surfaces='panels']) [data-material-controls] > :is(button,a):focus-visible { outline: 2px var(--focus-line,solid) currentColor; outline-offset: var(--focus-offset,2px); }
+html:not([data-theme-surfaces='panels']) [data-material-role]:focus-visible,html:not([data-theme-surfaces='panels']) [data-material-controls] > :is(button,a):focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
-  html [data-shortcut-link][data-pressed='true'] [data-shortcut-key],
-  html:not([data-theme-surfaces='panels']) :is([data-material-role='key'],[data-material-controls='keys'] > button):active { transform:none; }
-  html [data-shortcut-key], html:not([data-theme-surfaces='panels']) :is([data-material-role='key'],[data-material-controls='keys'] > button) { transition:none; }
+  html:not([data-theme-surfaces='panels']) :is([data-material-role='key'],[data-material-controls='keys'] > button):active { transform: none; }
 }
 
 /* Native disclosure and disabled cues are independent of palette selection. */
 html:not([data-theme-surfaces='panels']) [data-material-role='word'][aria-expanded='true'] { outline: 1px solid currentColor; outline-offset: -3px; }
 html:not([data-theme-surfaces='panels']) :is([data-material-role='word'],[data-material-role='key'],[data-material-controls='words'] > :is(button,a),[data-material-actions='words'] :is(button,a)):disabled { opacity: .5; cursor: default; }
-html:not([data-theme-surfaces='panels']) [data-material-actions='words'] :is(button,a):focus-visible { outline: 2px var(--focus-line,solid) currentColor; outline-offset: var(--focus-offset,2px); }
-
-/* Semantic emphasis comes from the same editable palette in physical and panel layouts. */
-html:not([data-theme-surfaces='panels']) [data-material-role='word'][data-ui-intent='attention']:not([aria-pressed='true'],[aria-selected='true'],[aria-checked='true']) { --material-control-ink:var(--material-attention-ink); background:var(--attention); color:var(--material-control-ink); }
-html:not([data-theme-surfaces='panels']) [data-material-role='word'][data-ui-selection-tone='action']:is([aria-pressed='true'],[aria-selected='true'],[aria-checked='true']) { --material-control-ink:var(--material-action-ink); background:var(--action); color:var(--material-control-ink); }
-html:not([data-theme-surfaces='panels']) [data-material-role='word'][data-ui-selection-tone='positive']:is([aria-pressed='true'],[aria-selected='true'],[aria-checked='true']) { --material-control-ink:var(--material-card-ink); background:var(--positive); color:var(--material-control-ink); }
-
-/* PageFrame is a composition choice, not a page-specific skin. Every route
- * consumes the same physical stock, optics and typography as other objects. */
-html [data-ui-owner='PageShell'][data-page-frame-active='true'] {
-  background:transparent; border-color:transparent; box-shadow:none;
-}
-html [data-page-material='paper'] {
-  background:var(--surface-raised); background-image:var(--paper-grain);
-  color:var(--material-paper-ink); --text:var(--material-paper-ink); --secondary:var(--material-paper-secondary);
-  --rule:color-mix(in srgb,var(--material-paper-ink) 25%,transparent);
-  border:var(--material-sheet-edge) solid var(--outline);
-  border-radius:var(--material-sheet-radius); box-shadow:var(--material-sheet-shadow);
-}
-html [data-page-material='device'] {
-  --text:var(--device-display-ink); --secondary:var(--device-display-secondary);
-  --rule:color-mix(in srgb,var(--device-display-ink) 25%,transparent);
-  color:var(--device-display-ink);
-  border:clamp(4px,1.2vw,12px) solid transparent;
-  border-radius:var(--material-card-radius);
-  background:linear-gradient(var(--device-display-bg),var(--device-display-bg)) padding-box,
-    var(--material-molded-gloss) border-box,
-    linear-gradient(var(--page-housing-pigment),var(--page-housing-pigment)) border-box;
-  box-shadow:var(--material-frame-shadow);
-}
-html [data-page-material='board'] {
-  --text:var(--board-foreground); --secondary:var(--board-foreground);
-  background:var(--board-background); color:var(--board-foreground);
-  border:var(--board-border-width) solid var(--board-outline); border-radius:var(--material-card-radius); box-shadow:var(--board-edge);
-}
-html [data-page-material='canvas'] {
-  background:transparent; border-color:transparent; box-shadow:none; color:var(--text);
-}
-/* Non-immersive page-stage wrappers need breathing room; article workflows
- * already provide their own content geometry. */
-html div[data-page-material]:is([data-page-material='paper'],[data-page-material='device'],[data-page-material='board']) { padding:var(--material-object-gap); }
-/* An active workflow must not lose usable width or height to its casing. */
-html [data-page-immersive='true'][data-page-material='device'] {
-  border-width:var(--material-sheet-edge); border-color:var(--page-housing-pigment);
-}
-@media (max-width:640px) {
-  html [data-page-immersive='true'][data-page-material]:not([data-page-material='inherit']) {
-    border:0; border-radius:0; box-shadow:none;
-  }
-  html [data-page-immersive='true'][data-page-material='canvas'] { background:var(--canvas-color); color:var(--canvas-ink); --text:var(--canvas-ink); --secondary:var(--canvas-ink); }
-}
-
-/* The molded frame's control rail uses the same pigment as its housing.
- * Readable ink is computed once from that pigment, including custom colors. */
-html [data-page-material='device'] [data-page-part='controls'] {
-  --text:var(--page-housing-ink); --secondary:var(--page-housing-ink);
-  color:var(--page-housing-ink);
-  background-color:var(--page-housing-pigment);
-  background-image:var(--material-molded-gloss);
-  border-color:color-mix(in srgb,var(--page-housing-ink) 20%,transparent);
-  box-shadow:var(--material-molded-relief);
-  backdrop-filter:none;
-}
-html [data-page-material='device'] [data-page-part='controls'] :is([data-ui-owner='Action'],[data-ui-owner='ActionLink'])[data-ui-role='word'] {
-  background:var(--shortcut-key); color:var(--shortcut-key-foreground);
-  border:var(--material-sheet-edge) solid var(--material-edge-ink,var(--outline));
-  border-radius:var(--material-key-radius); box-shadow:var(--material-key-shadow);
-}
-html [data-page-material='device'] [data-page-part='controls'] [data-ui-intent='primary'][data-ui-role='word'] { background:var(--action); color:var(--material-action-ink); font-weight:700; }
-
-/* Inherited page composition remains the normal site recipe. Explicit page
- * material replaces the surround instead of nesting a second sheet or board. */
-html[data-theme-surfaces='mounted'] [data-ui-owner='PageShell']:not([data-page-frame-active='true']):not([data-page-surface='home']),
-html[data-theme-surfaces='adaptive'] [data-ui-owner='PageShell']:not([data-page-frame-active='true']):is([data-page-surface='objects'],[data-page-surface='cards']) {
-  background: var(--board-background);
-  color: var(--board-foreground);
-  border: var(--board-border-width) solid var(--board-outline);
-  box-shadow: var(--board-edge);
-  --text: var(--board-foreground);
-  --secondary: var(--board-foreground);
-  --rule: color-mix(in srgb, var(--board-foreground) 25%, transparent);
-}
-html[data-theme-surfaces='lifted'] [data-ui-owner='PageShell']:not([data-page-frame-active='true']):not([data-page-surface='home']),
-html[data-theme-surfaces='adaptive'] [data-ui-owner='PageShell']:not([data-page-frame-active='true'])[data-page-surface='reading'] {
-  background: var(--surface-raised);
-  background-image: var(--paper-grain);
-  color: var(--material-paper-ink);
-  border: var(--material-sheet-edge) solid var(--material-edge-ink);
-  border-radius: var(--material-sheet-radius);
-  box-shadow: var(--material-sheet-shadow);
-  --text: var(--material-paper-ink);
-  --secondary: var(--material-paper-secondary);
-}
-/* Related and catalog magnets share the surrounding surface. The magnet
-   engine still owns measurement, packing and all physical interaction. */
-html[data-theme-surfaces='mounted'] [data-ui-owner='PageShell']:not([data-page-frame-active='true'])[data-page-surface='objects'] [data-enamel-surface='board'],
-html[data-theme-surfaces='adaptive'] [data-ui-owner='PageShell']:not([data-page-frame-active='true'])[data-page-surface='objects'] [data-enamel-surface='board'] {
-  background: transparent;
-  border-color: transparent;
-  box-shadow: none;
-}
-
-html[data-theme-surfaces='mounted'] [data-ui-owner='PageShell']:not([data-page-frame-active='true'])[data-page-surface='objects'] [data-enamel-surface='board']::before,
-html[data-theme-surfaces='adaptive'] [data-ui-owner='PageShell']:not([data-page-frame-active='true'])[data-page-surface='objects'] [data-enamel-surface='board']::before { content: none; }
-
-/* An attached reading sheet is different from an already lifted page: the
-   former still has a visible enamel surround. Both keep navigation above. */
-html[data-theme-surfaces='mounted'] [data-ui-owner='PageShell']:not([data-page-frame-active='true'])[data-page-surface='reading'] > [data-ui-owner='PageFrame'] {
-  padding: clamp(.75rem, 3vw, 1.5rem);
-  background: var(--surface-raised);
-  background-image: var(--paper-grain);
-  color: var(--material-paper-ink);
-  border: var(--material-sheet-edge) solid var(--material-edge-ink);
-  border-radius: var(--material-sheet-radius);
-  box-shadow: var(--material-sheet-shadow);
-  --text: var(--material-paper-ink);
-  --secondary: var(--material-paper-secondary);
-  --rule: color-mix(in srgb, var(--material-paper-ink) 25%, transparent);
-}
-html[data-theme-surfaces='mounted'] [data-ui-owner='PageShell']:not([data-page-frame-active='true'])[data-page-surface='reading'] { padding: var(--material-object-gap); }
-
-html [data-page-material='board'] [data-enamel-surface='board'] { background:transparent; border-color:transparent; box-shadow:none; }
-html [data-page-material='board'] [data-enamel-surface='board']::before { content:none; }
-
-/* Ordinary material stock in the retained panel recipe as well as physical
- * recipes. Feature layouts may choose a surface, but not supply its pigment. */
-html[data-theme-surfaces='panels'] [data-ui-owner='Surface']:is([data-ui-role='paper'],[data-ui-role='instrument']) {
-  background:var(--surface-raised);
-  border:var(--material-sheet-edge) solid var(--outline);
-  border-radius:var(--material-sheet-radius);
-  box-shadow:var(--material-sheet-shadow);
-}
-
-/* Frame and control rails own their material even in the inherited panel recipe.
- * The workflow supplies position and spacing, never another translucent skin. */
-html[data-theme-surfaces='panels'] [data-page-immersive='true'][data-page-material='inherit'] { background:var(--surface-raised); border:var(--material-sheet-edge) solid var(--outline); border-radius:var(--material-sheet-radius); box-shadow:var(--material-sheet-shadow); }
-html [data-page-part='controls'] { background:var(--surface-raised); border-block-start:var(--material-sheet-edge) solid var(--rule); color:var(--text); }
-html header[data-page-part='controls'] { border-block-start:0; border-block-end:var(--material-sheet-edge) solid var(--rule); }
-@media(max-width:640px){ html [data-page-immersive='true'][data-page-material='inherit'] { border:0; border-radius:0; box-shadow:none; } }
-
-/* One mount recipe for the homepage and the actual editor preview.
- * The kinetic board is a transparent interaction layer, not an enamel face
- * when the user has selected paper or the open desktop. */
-html[data-theme-mount='board'] :is([data-page-surface='home'],[data-home-mount-preview]) {
-  --text:var(--board-foreground); --secondary:var(--board-foreground);
-  color:var(--board-foreground);
-  background:var(--board-background);
-  --enamel-position:min(0px,100%);
-  border:var(--board-border-width) solid var(--board-outline);
-  box-shadow:var(--board-edge);
-}
-html[data-theme-mount='sheet'] :is([data-page-surface='home'],[data-home-mount-preview]) {
-  --text:var(--material-paper-ink); --secondary:var(--material-paper-secondary);
-  color:var(--material-paper-ink);
-  background:var(--surface-raised);
-  background-image:var(--paper-grain);
-  border:var(--material-sheet-edge) solid var(--material-edge-ink);
-  border-radius:var(--material-sheet-radius);
-  box-shadow:var(--material-sheet-shadow);
-}
-html[data-theme-mount='canvas'] :is([data-page-surface='home'],[data-home-mount-preview]) {
-  --text:var(--canvas-ink); --secondary:var(--canvas-ink);
-  color:var(--canvas-ink);
-  background:var(--canvas-color);
-  border:0;
-  box-shadow:none;
-}
-html[data-theme-mount='canvas'] [data-page-surface='home'] { background:transparent; }
-
-/* Native selects keep their semantics and OS picker, but not a browser-
- * specific painted outer shell. WebKit can suppress inset shadows on its
- * default menulist face. The same editable field stock now owns the arrow. */
-html:not([data-theme-surfaces='panels']) select[data-ui-owner='SelectField'][data-material-role='field'] {
-  appearance:none; -webkit-appearance:none;
-  padding-inline-end:2em;
-  background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);
-  background-position:calc(100% - .95em) 50%,calc(100% - .65em) 50%;
-  background-size:.3em .3em,.3em .3em;
-  background-repeat:no-repeat;
-}
-@media(forced-colors:active) {
-  html:not([data-theme-surfaces='panels']) select[data-ui-owner='SelectField'][data-material-role='field'] {
-    appearance:auto; -webkit-appearance:auto; background-image:none; padding-inline-end:.6rem;
-  }
-}
-
-/* Floating paper shape follows placement, not the feature that opens it.
- * Menu, Customizer and task dialogs use the same stock and editable optics.
- * Full-screen journal paper deliberately has no edge. */
-html [data-ui-owner='Surface'][data-floating-paper] {outline:none;}
-html[data-theme-surfaces='panels'] [data-floating-paper='dialog'] {border-radius:var(--radius-2xl);}
-html[data-theme-surfaces='panels'] [data-floating-paper='alert'] {border-radius:var(--radius-lg);}
-html [data-floating-paper='sheet'] {border-block-end:0;border-end-start-radius:0;border-end-end-radius:0;}
-@media(min-width:720px) {
-  html [data-floating-paper='sheet'] {border-block-end:var(--material-sheet-edge) solid var(--outline);border-radius:var(--material-sheet-radius);}
-  html[data-theme-surfaces='panels'] [data-floating-paper='sheet'] {border-radius:var(--radius-2xl);}
-}
-html [data-floating-paper='fullscreen'] {border:0;border-radius:0;box-shadow:none;}
-html[data-theme-surfaces='panels'] [data-floating-paper] > [data-material-role='printed-section'] {border-block-start:var(--material-sheet-edge) solid var(--rule);}
-html[data-theme-bevel='on'] [data-floating-paper]:not([data-floating-paper='fullscreen']) {box-shadow:var(--bevel-raised);}
-
-html [data-page-material='device'][data-device-structured='true'] {
-  background:var(--material-molded-gloss),linear-gradient(var(--page-housing-pigment),var(--page-housing-pigment));
-  box-shadow:var(--material-housing-shadow);
-  border-color:transparent;
-  border-radius:clamp(0px,var(--shortcut-radius),1.5rem);
-}
-html [data-page-material='device'][data-device-structured='true'] > [data-page-part='display'] {margin:0 clamp(.3rem,1.5vw,.9rem);}
-@media(max-width:640px) {
-  html [data-page-material='device'][data-device-structured='true'][data-page-immersive='true'] {border-radius:0;}
-  html [data-page-material='device'][data-device-structured='true'] > [data-page-part='display'] {margin-inline:3px;}
-}
-
-/* WindowCaption retains its shared site-wide caption paint inside the molded cap. */
+html:not([data-theme-surfaces='panels']) [data-material-actions='words'] :is(button,a):focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }

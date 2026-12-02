@@ -1,5 +1,3 @@
-import { CloseAction, SectionHeading, WindowCaption, Surface } from '../../ui/primitives';
-import { ModalBackdrop } from '../../ui/ModalBackdrop';
 import { useId, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
@@ -55,12 +53,13 @@ export function OverlayShell({
   if (!open) return null;
 
   return createPortal(
-    <ModalBackdrop variant={variant} onDismiss={onClose}>
-      <Surface as="section"
+    <div className={`${styles.backdrop} ${styles[`${variant}Backdrop`]}`} role="presentation" onMouseDown={(event) => {
+      if (event.target === event.currentTarget) onClose();
+    }}>
+      <section
         ref={dialogRef}
         id={id}
-        material={variant === 'fullscreen' ? 'journalPaper' : 'paper'}
-        data-floating-paper={variant}
+        data-material-role={variant === 'fullscreen' ? undefined : 'paper'}
         className={`${styles.panel} ${styles[variant]} ${wide ? styles.wide : ''} ${fillHeight ? styles.fillHeight : ''} ${toolbar ? styles.withToolbar : ''}`}
         role={dialogRole}
         aria-modal="true"
@@ -97,16 +96,16 @@ export function OverlayShell({
           onLostPointerCapture={resetDrag}
         >
           {variant === 'sheet' ? <div className={styles.handle} aria-hidden="true" /> : null}
-          <WindowCaption className={styles.header} variant={variant==='alert'?'alert':'ordinary'}>
-            <SectionHeading purpose={variant==='alert'?'alert':'dialog'} id={headingId}>{title}</SectionHeading>
-            <CloseAction className={styles.close} onClick={onClose} aria-label={closeLabel} {...(closeInitialFocus ? { 'data-dialog-initial-focus': true } : {})} />
-          </WindowCaption>
+          <header className={styles.header} data-window-caption>
+            <h2 id={headingId}>{title}</h2>
+            <button type="button" className={styles.close} onClick={onClose} aria-label={closeLabel} {...(closeInitialFocus ? { 'data-dialog-initial-focus': true } : {})}>×</button>
+          </header>
         </div>
         {toolbar ? <div className={styles.toolbar}>{toolbar}</div> : null}
         <div className={`${styles.body} ${bodyClassName}`.trim()} data-overlay-body>{children}</div>
-        {footer ? <Surface as="footer" material="printedSection" className={styles.footer}>{footer}</Surface> : null}
-      </Surface>
-    </ModalBackdrop>,
+        {footer ? <footer className={styles.footer}>{footer}</footer> : null}
+      </section>
+    </div>,
     document.body,
   );
 }

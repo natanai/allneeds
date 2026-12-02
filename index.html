@@ -62,8 +62,18 @@
           max(1.5rem, env(safe-area-inset-bottom))
           max(1.25rem, env(safe-area-inset-left));
         overflow: hidden;
-        background: var(--canvas-color, Canvas);
-        color: var(--text, CanvasText);
+        background:
+          radial-gradient(
+            circle at 50% 28%,
+            color-mix(in srgb, var(--surface-raised, #ffffff) 42%, transparent) 0,
+            transparent 42%
+          ),
+          linear-gradient(
+            155deg,
+            color-mix(in srgb, var(--quiet, #ede4ff) 88%, #ffffff 12%) 0%,
+            color-mix(in srgb, var(--primary, #74569b) 46%, var(--quiet, #ede4ff) 54%) 100%
+          );
+        color: var(--text, #12081f);
         opacity: 1;
         visibility: visible;
         transition: opacity 180ms ease, visibility 0s linear 180ms;
@@ -77,41 +87,48 @@
         box-sizing: border-box;
         width: min(25rem, calc(100vw - 2.5rem));
         padding: 1.55rem 1.45rem 1.4rem;
-        border: var(--material-sheet-edge, 1px) solid var(--outline, CanvasText);
-        border-radius: var(--material-sheet-radius, 0);
-        background: var(--surface-raised, Canvas);
-        background-image: var(--paper-grain, none);
-        color: var(--material-paper-ink, CanvasText);
-        box-shadow: var(--material-sheet-shadow, none);
+        border: 3px solid var(--outline, #12081f);
+        border-radius: calc(1.65rem * var(--corner-scale, 1));
+        background: color-mix(in srgb, var(--quiet, #ede4ff) 18%, var(--surface-raised, #ffffff) 82%);
+        box-shadow: 0 12px 0 color-mix(in srgb, var(--outline, #12081f) 25%, transparent);
         text-align: center;
       }
       .app-boot strong {
         display: block;
         margin-bottom: 1rem;
-        font: 750 1.25rem/1.15 var(--heading-font, system-ui, sans-serif);
+        font: 750 1.25rem/1.15 Manrope, 'Segoe UI', sans-serif;
+        letter-spacing: 0.09em;
       }
       .app-boot__track {
         height: 0.78rem;
         overflow: hidden;
-        border: var(--material-sheet-edge, 1px) solid var(--outline, CanvasText);
-        border-radius: var(--material-key-radius, 0);
-        background: var(--eink-surface, Canvas);
-        box-shadow: var(--material-recess-shadow, none);
+        border: 2px solid var(--outline, #12081f);
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--quiet, #ece4ff) 76%, #ffffff 24%);
       }
       .app-boot__bar {
         width: 38%;
         height: 100%;
         border-radius: inherit;
-        background: var(--primary, CanvasText);
+        background: color-mix(in srgb, var(--primary, #74569b) 78%, var(--surface-raised, #ffffff) 22%);
         animation: app-boot-progress 1.05s ease-in-out infinite alternate;
       }
       .app-boot__label {
         display: block;
         margin-top: 0.9rem;
-        color: var(--material-paper-secondary, CanvasText);
-        font: 400 var(--text-sm, .875rem)/1.4 var(--font-body, system-ui, sans-serif);
+        color: var(--secondary, #51445f);
+        font: 600 0.9rem/1.35 'Atkinson Hyperlegible', 'Segoe UI', sans-serif;
       }
-      html[data-theme-surfaces='panels'] .app-boot__card { border-width:var(--border-strong, 1px); box-shadow:var(--sheet-shadow, none); }
+      html:is([data-theme-canvas='solid'], [data-theme-canvas='enamel']) .app-boot { background: var(--canvas-color); }
+      html[data-theme-preapplied] .app-boot__card {
+        background: var(--surface-raised); color: var(--sheet-ink);
+        border-width: var(--border-strong); box-shadow: var(--sheet-shadow);
+      }
+      html[data-theme-preapplied] .app-boot__track { border-width: var(--border-strong); border-radius: calc(var(--corner-scale) * .6rem); }
+      html[data-theme-bodytype='system'] .app-boot__label, html[data-theme-headings='system'] .app-boot strong {
+        font-family: 'MS Sans Serif', 'Microsoft Sans Serif', Tahoma, Arial, sans-serif; letter-spacing: normal;
+      }
+      html[data-theme-headings='print'] .app-boot strong { font-family: 'Courier New', Courier, monospace; letter-spacing: normal; }
       html[data-theme-caption='on'] .app-boot strong { padding: .2rem .4rem; background: var(--caption-color); color: var(--caption-ink); text-align: start; }
       html[data-theme-bevel='on'] .app-boot__card { box-shadow: var(--bevel-raised); }
       html[data-theme-bevel='on'] .app-boot__track { box-shadow: var(--bevel-inset); }

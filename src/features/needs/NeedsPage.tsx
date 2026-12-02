@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 
-import { PageHeading, CatalogToolbar, MagnetBoard, EmptyState } from '../../ui';
+import { CatalogToolbar } from '../../components/forms/CatalogToolbar';
+import { MagnetBoard } from '../../components/magnets/MagnetBoard';
 import type { MagnetBoardItem } from '../../components/magnets/MagnetBoard';
 import { needs } from '../../data/catalog';
 import { readBrowseQuery, writeBrowseQuery } from '../../persistence/browseState';
@@ -31,7 +32,7 @@ export function NeedsPage() {
   return (
     <section className={styles.page} aria-labelledby="needs-title">
       <header className={styles.pageHeader}>
-        <PageHeading id="needs-title">Needs</PageHeading>
+        <h1 id="needs-title" className={styles.pageTitle}>Needs</h1>
       </header>
 
       <section className={styles.magnetSection} aria-label="Needs magnets">
@@ -54,7 +55,7 @@ export function NeedsPage() {
             />
           </div>
         ) : (
-          <EmptyState>No needs match “{query}”.</EmptyState>
+          <p className={styles.empty} data-material-role="paper" role="status">No needs match “{query}”.</p>
         )}
         <p className="visually-hidden" aria-live="polite">
           Showing {items.length} of {needs.length} needs.

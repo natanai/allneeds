@@ -1,18 +1,18 @@
-import { PageHeading, SectionHeading, Surface, ActionLink, PlotSurface, PlotLink, PlotSector, PlotCategoryLabel, PlotHub, PlotLabel, radialSectorPath, type PlotCategoryTone } from '../../ui';
+import { Link } from 'react-router';
 
 import { DisclosureRow } from '../../components/disclosure/DisclosureRow';
 import styles from './EmotionsWheelPage.module.css';
 
 type WheelEntry = { label: string; to: string };
 type WheelGroup = WheelEntry & {
-  tone: PlotCategoryTone;
+  color: string;
   ring2: WheelEntry[];
   ring3: WheelEntry[];
 };
 
 const groups: WheelGroup[] = [
   {
-    label: 'Joyful', to: '/feelings/joyful', tone: 'positive',
+    label: 'Joyful', to: '/feelings/joyful', color: 'var(--positive)',
     ring2: [
       { label: 'Excited', to: '/feelings/excited' }, { label: 'Inspired', to: '/feelings/inspired' },
       { label: 'Calm', to: '/feelings/calm' }, { label: 'Hopeful', to: '/feelings/hopeful' },
@@ -25,7 +25,7 @@ const groups: WheelGroup[] = [
     ],
   },
   {
-    label: 'Sad', to: '/feelings/sad', tone: 'selection',
+    label: 'Sad', to: '/feelings/sad', color: 'var(--selection)',
     ring2: [
       { label: 'Hurt', to: '/feelings/hurt' }, { label: 'Lonely', to: '/feelings/lonely' },
       { label: 'Powerless', to: '/feelings/powerless' }, { label: 'Disappointment', to: '/feelings/disappointment' },
@@ -38,7 +38,7 @@ const groups: WheelGroup[] = [
     ],
   },
   {
-    label: 'Angry', to: '/feelings/angry', tone: 'action',
+    label: 'Angry', to: '/feelings/angry', color: 'var(--action)',
     ring2: [
       { label: 'Frustrated', to: '/feelings/frustrated' }, { label: 'Upset', to: '/feelings/upset' },
       { label: 'Irritated', to: '/feelings/irritated' }, { label: 'Enraged', to: '/feelings/enraged' },
@@ -51,7 +51,7 @@ const groups: WheelGroup[] = [
     ],
   },
   {
-    label: 'Scared', to: '/feelings/scared', tone: 'attention',
+    label: 'Scared', to: '/feelings/scared', color: 'var(--attention)',
     ring2: [
       { label: 'Fear', to: '/feelings/fear' }, { label: 'Anxious', to: '/feelings/anxious' },
       { label: 'Frightened', to: '/feelings/frightened' }, { label: 'Terrified', to: '/feelings/terrified' },
@@ -64,7 +64,7 @@ const groups: WheelGroup[] = [
     ],
   },
   {
-    label: 'Confused', to: '/feelings/confused', tone: 'mixed',
+    label: 'Confused', to: '/feelings/confused', color: 'color-mix(in srgb, var(--primary) 28%, var(--quiet) 72%)',
     ring2: [
       { label: 'Bewildered', to: '/feelings/bewildered' }, { label: 'Embarrassed', to: '/feelings/embarrassed' },
       { label: 'Shocked', to: '/faux-feelings/threatened' }, { label: 'Misunderstood', to: '/faux-feelings/misunderstood' },
@@ -86,6 +86,15 @@ function point(radius: number, angle: number) {
   return { x: center + radius * Math.cos(angle), y: center + radius * Math.sin(angle) };
 }
 
+function ringPath(innerRadius: number, outerRadius: number, start: number, end: number) {
+  const largeArc = end - start > Math.PI ? 1 : 0;
+  const p1 = point(outerRadius, start);
+  const p2 = point(outerRadius, end);
+  const p3 = point(innerRadius, end);
+  const p4 = point(innerRadius, start);
+  return `M ${p1.x} ${p1.y} A ${outerRadius} ${outerRadius} 0 ${largeArc} 1 ${p2.x} ${p2.y} L ${p3.x} ${p3.y} A ${innerRadius} ${innerRadius} 0 ${largeArc} 0 ${p4.x} ${p4.y} Z`;
+}
+
 function textTransform(radius: number, start: number, end: number) {
   const middle = (start + end) / 2;
   const p = point(radius, middle);
@@ -94,19 +103,19 @@ function textTransform(radius: number, start: number, end: number) {
   return `translate(${p.x} ${p.y}) rotate(${spin})`;
 }
 
-function Slice({ entry, tone, start, end, inner, outer }: {
+function Slice({ entry, color, start, end, inner, outer }: {
   entry: WheelEntry;
-  tone: PlotCategoryTone;
+  color: string;
   start: number;
   end: number;
   inner: number;
   outer: number;
 }) {
   return (
-    <PlotLink to={entry.to} aria-label={entry.label}>
-      <PlotSector tone={tone} d={radialSectorPath(center,inner,outer,start,end)} />
-      <PlotCategoryLabel tone={tone} transform={textTransform((inner + outer) / 2, start, end)}>{entry.label}</PlotCategoryLabel>
-    </PlotLink>
+    <Link className={styles.sliceLink} to={entry.to} aria-label={entry.label}>
+      <path className={styles.slicePath} d={ringPath(inner, outer, start, end)} fill={color} />
+      <text className={styles.label} transform={textTransform((inner + outer) / 2, start, end)}>{entry.label}</text>
+    </Link>
   );
 }
 
@@ -115,44 +124,46 @@ export function EmotionsWheelPage() {
   return (
     <div className={styles.page}>
       <header className={styles.header}>
-        <PageHeading>Emotions wheel</PageHeading>
+        <h1>Interactive<br />{' '}emotions wheel</h1>
+        <p>Each wheel segment is clickable and opens an existing feelings or faux feelings page.</p>
       </header>
 
-      <Surface as="section" className={styles.shell} material="paper" aria-label="Emotion and feeling wheel">
+      <section className={styles.shell} data-material-role="paper" aria-label="Emotion and feeling wheel">
         <div className={styles.wheel}>
-          <PlotSurface viewBox={`0 0 ${size} ${size}`} role="img" aria-label="Interactive emotion and feeling wheel">
+          <svg viewBox={`0 0 ${size} ${size}`} role="img" aria-label="Interactive emotion and feeling wheel">
             {groups.map((group, groupIndex) => {
               const groupStart = -Math.PI / 2 + groupIndex * groupAngle;
               const groupEnd = groupStart + groupAngle;
               return (
                 <g key={group.label}>
-                  <Slice entry={group} tone={group.tone} start={groupStart} end={groupEnd} inner={radii.innerStart} outer={radii.ring1End} />
+                  <Slice entry={group} color={group.color} start={groupStart} end={groupEnd} inner={radii.innerStart} outer={radii.ring1End} />
                   {group.ring2.map((entry, index) => {
                     const slice = groupAngle / group.ring2.length;
                     const start = groupStart + slice * index;
-                    return <Slice key={entry.label} entry={entry} tone={group.tone} start={start} end={start + slice} inner={radii.ring1End} outer={radii.ring2End} />;
+                    return <Slice key={entry.label} entry={entry} color={group.color} start={start} end={start + slice} inner={radii.ring1End} outer={radii.ring2End} />;
                   })}
                   {group.ring3.map((entry, index) => {
                     const slice = groupAngle / group.ring3.length;
                     const start = groupStart + slice * index;
-                    return <Slice key={entry.label} entry={entry} tone={group.tone} start={start} end={start + slice} inner={radii.ring2End} outer={radii.ring3End} />;
+                    return <Slice key={entry.label} entry={entry} color={group.color} start={start} end={start + slice} inner={radii.ring2End} outer={radii.ring3End} />;
                   })}
                 </g>
               );
             })}
-            <PlotHub cx={center} cy={center} r={radii.innerStart - 1} />
-            <PlotLabel kind="wheelTitle" x={center} y={center + 5}>Feelings</PlotLabel>
-          </PlotSurface>
+            <circle className={styles.center} cx={center} cy={center} r={radii.innerStart - 1} />
+            <text className={styles.centerText} x={center} y={center + 5}>Feelings</text>
+          </svg>
         </div>
-      </Surface>
+        <p className={styles.help}>Tip: the outer ring includes a few synonyms that route to existing supported pages.</p>
+      </section>
 
       <DisclosureRow variant="card" title="Browse as a list" description="The same words in a readable layout" defaultOpen>
         <div className={styles.listGrid}>
           {groups.map((group) => (
-            <Surface as="section" material="printedSection" key={group.label} className={styles.listGroup}>
-              <SectionHeading purpose="group"><ActionLink to={group.to}>{group.label}</ActionLink></SectionHeading>
-              <div>{[...group.ring2, ...group.ring3].map((entry) => <ActionLink key={`${entry.label}:${entry.to}`} to={entry.to}>{entry.label}</ActionLink>)}</div>
-            </Surface>
+            <section key={group.label} className={styles.listGroup} style={{ '--group-color': group.color } as React.CSSProperties}>
+              <h2><Link to={group.to}>{group.label}</Link></h2>
+              <div>{[...group.ring2, ...group.ring3].map((entry) => <Link key={`${entry.label}:${entry.to}`} to={entry.to}>{entry.label}</Link>)}</div>
+            </section>
           ))}
         </div>
       </DisclosureRow>

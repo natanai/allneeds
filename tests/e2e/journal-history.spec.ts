@@ -67,25 +67,10 @@ for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 
       const needSheet = page.getByRole('dialog', { name: 'Needs', exact: true });
       await expect(needSheet).toBeVisible();
       await expect(needSheet.getByLabel('Search needs')).not.toBeFocused();
-      await needSheet.getByLabel('Search needs').fill('Safety');
-      const option = needSheet.getByRole('option',{name:'Safety',exact:true});
-      const mark = option.locator('[data-ui-owner="SelectionMark"][data-selection-variant="option"]');
-      await expect(option).toHaveAttribute('aria-selected','false');
-      await expect(mark).toBeVisible();
-      await expect(mark).toHaveText('');
-      const markSize = await mark.evaluate(el=>({width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height}));
-      await option.click();
-      await expect(option).toHaveAttribute('aria-selected','true');
-      await expect(mark).toHaveText('✓');
-      expect(await mark.evaluate(el=>({width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height}))).toEqual(markSize);
-      await option.click();
-      await expect(option).toHaveAttribute('aria-selected','false');
-      await expect(mark).toHaveText('');
       await needSheet.getByRole('button', { name: 'Done', exact: true }).click();
       await reflection.fill('My unfinished new page');
       await journal.locator('summary').filter({ hasText: 'Emotional coordinates' }).click();
       await journal.getByRole('button', { name: 'Mixed feelings', exact: true }).click();
-      await expect(journal.getByRole('button', { name: 'Mixed feelings', exact: true }).locator('[data-ui-owner="SelectionMark"]')).toHaveAttribute('data-selected','true');
       await journal.getByRole('button', { name: 'Turn to older journal page' }).click();
       await expect(journal.getByText('Today’s private reflection', { exact: true })).toBeVisible();
       await expect(journal.getByLabel('Reflection', { exact: true })).toHaveCount(0);
@@ -125,11 +110,6 @@ for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 
       const lines = chart.getByTestId('history-series-line');
       await expect(lines).toHaveCount(2);
       await expect(lines.first()).toHaveAttribute('d', /L/);
-      await expect(lines.first()).toHaveAttribute('data-ui-owner','PlotStroke');
-      await expect(lines.first()).toHaveCSS('stroke-dasharray','none');
-      await expect(lines.nth(1)).toHaveCSS('stroke-dasharray','6px, 4px');
-      await expect(chart.locator('[data-ui-owner="PlotPoint"][data-series-shape="circle"]').first()).toBeVisible();
-      await expect(chart.locator('[data-ui-owner="PlotPoint"][data-series-shape="square"]').first()).toBeVisible();
       await chart.getByRole('button', { name: /^Arousal: \+4,/ }).click();
       const journal = page.getByRole('dialog', { name: 'Journal', exact: true });
       await expect(journal.getByText('Today’s private reflection', { exact: true })).toBeVisible();
@@ -187,10 +167,6 @@ test('daily means omit unexplained whiskers but day detail spells out genuine ra
   await expect(chart.getByRole('button', { name: /Pleasantness: -1, .*Reported range -3 to [+]1 across 2 ratings/ })).toHaveCount(1);
   await chart.getByRole('button', { name: `2 journal entries on ${day}. View day` }).click();
   const ranges = page.getByLabel('Recorded rating ranges');
-  await expect(ranges.locator('[data-ui-owner="PrintedNote"]')).toHaveCount(2);
-  await expect(page.getByLabel('Entries on selected day').locator('header [data-ui-owner="SectionHeading"]')).toBeVisible();
-  await expect(page.getByLabel('Entries on selected day')).toHaveAttribute('data-ui-owner','Surface');
-  await expect(page.getByLabel('Entries on selected day').getByRole('button',{name:/Open journal page/}).first().locator('[data-ui-owner="CommandCopy"]')).toBeVisible();
   await expect(ranges).toContainText('Pleasantness: -3 to +1 across 2 recorded ratings');
   await expect(ranges).toContainText('Arousal: -1 to +4 across 2 recorded ratings');
   await expect(page.getByLabel('Entries on selected day').getByRole('button', { name: /Open journal page/ })).toHaveCount(2);
@@ -487,17 +463,6 @@ test('History focuses recent records and keeps the full timeline and tools acces
   await expect(page.getByTestId('history-overview-entry')).toHaveCount(6);
   await expect(page.getByTestId('history-chart').getByRole('button', { name: /^Pleasantness: 0,/ })).toHaveCount(0);
   await expect(page.getByLabel('Selected day summary')).toBeVisible();
-  await expect(page.getByLabel('Selected day summary').locator('[data-ui-owner="CommandCopy"]')).toBeVisible();
-  await expect(page.getByLabel('Selected day summary').locator('[data-ui-owner="LineIcon"][data-glyph="forward"]')).toBeVisible();
-  const readings=page.getByLabel('Selected day summary').locator('[data-ui-owner="PlotReading"]');
-  await expect(readings).toHaveCount(2);
-  for(const [index,shape] of [[0,'●'],[1,'■']] as const){
-    const reading=readings.locator(`xpath=self::*[@data-series="${index}"]`);
-    const legend=page.getByTestId('history-chart').locator(`[data-ui-owner="PlotSeriesGlyph"][data-series="${index}"]`);
-    const glyph=reading.locator('[data-ui-owner="PlotSeriesGlyph"]');
-    await expect(glyph).toHaveText(shape);
-    expect(await legend.evaluate(el=>getComputedStyle(el).color)).toBe(await glyph.evaluate(el=>getComputedStyle(el).color));
-  }
   await expect(page.getByLabel('Period summary')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Print / export' })).toHaveCount(0);
   await page.getByRole('button', { name: 'History settings' }).click();
@@ -608,12 +573,9 @@ test('History and Journal settings share ordinary native control paint', async (
   };
   const print=sheet.getByRole('button',{name:'Print / export',exact:true});
   const backup=sheet.getByRole('button',{name:'Export',exact:true});
-  await expect(print).toHaveAttribute('data-ui-owner','Action');
-  await expect(backup).toHaveAttribute('data-ui-owner','Action');
   expect(await print.evaluate(appearance)).toEqual(await backup.evaluate(appearance));
   await sheet.getByText('New entry preference',{exact:true}).click();
   const preference=sheet.getByLabel('Start new entries with');
-  await expect(preference).toHaveAttribute('data-ui-owner','SelectField');
   expect(await preference.evaluate(el=>parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(16);
 });
 

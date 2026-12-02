@@ -1,7 +1,7 @@
-import { SectionHeading, Action, ActionLink, Field, Surface, WritingField, SearchField, Readout, WordLabel, Notice, MetricReading, PageTurnSurface, FieldCaption, LineIcon, PrintedNote, PrintedRow, SelectionMark } from '../../ui';
-import { orderedJournalPages } from './journalPageTurn';
+import { usePageTurn, orderedJournalPages } from './journalPageTurn';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
+import { Link } from 'react-router';
 import { NeedCatalogPicker } from '../../components/forms/NeedCatalogPicker';
 import { DisclosureRow } from '../../components/disclosure/DisclosureRow';
 import { OverlayShell } from '../../components/overlays/OverlayShell';
@@ -79,6 +79,7 @@ export function JournalBook({ entries, initialEntryId, signedIn, onSave, onRemov
   };
   const older = () => { if (pages[pageId ? pageIndex + 1 : 0]) turn(pages[pageId ? pageIndex + 1 : 0]!.id); };
   const newer = () => { if (!pageId) return; if (pageIndex === 0 && onReturnHistory) { flush(); onReturnHistory(); return; } turn(pageIndex > 0 ? pages[pageIndex - 1]!.id : null); };
+  const pageTurn = usePageTurn(older, newer, Boolean(pageId) && !editing && !picker);
   const startEdit = () => {
     if (!entry) return;
     setDraft(readJournalDraft(undefined, entry.id) ?? {
@@ -118,34 +119,38 @@ export function JournalBook({ entries, initialEntryId, signedIn, onSave, onRemov
   const canTurnOlder = Boolean(pages[pageId ? pageIndex + 1 : 0]);
   const canTurnNewer = Boolean(pageId);
 
-  return <PageTurnSurface className={styles.book} older={older} newer={newer} enabled={Boolean(pageId) && !editing && !picker} keyboard>
-    <Surface as="section" ref={paperRef} className={styles.paper} material="journalPaper" aria-label={isForm ? 'Journal writing page' : 'Saved journal page'}>
+  return <div className={styles.book} {...pageTurn} onKeyDown={(event) => {
+    if (!event.altKey || (event.target as HTMLElement).closest('input, textarea, select, [contenteditable]')) return;
+    if (event.key === 'ArrowLeft') { event.preventDefault(); older(); }
+    if (event.key === 'ArrowRight') { event.preventDefault(); newer(); }
+  }}>
+    <section ref={paperRef} className={styles.paper} data-material-role="journal-paper" aria-label={isForm ? 'Journal writing page' : 'Saved journal page'}>
       <div className={styles.paperContent} key={`${pageId ?? 'new'}-${editing}`}>
-        <header className={styles.paperHeader}><SectionHeading as="h3">{isForm ? editing ? 'Edit entry' : 'New entry' : entry ? formatJournalDate(journalDate(entry)) : 'Page unavailable'}</SectionHeading></header>
+        <header className={styles.paperHeader}><h3>{isForm ? editing ? 'Edit entry' : 'New entry' : entry ? formatJournalDate(journalDate(entry)) : 'Page unavailable'}</h3></header>
         {isForm ? <form onSubmit={save} className={styles.form}>
           <div className={styles.formPages}>
             <section className={styles.reflectionSheet}>
-              <label><FieldCaption variant="section">Reflection</FieldCaption><WritingField aria-label="Reflection" data-dialog-initial-focus value={draft.notes} onChange={(event) => patch({ notes: event.target.value })} /></label>
+              <label><span>Reflection</span><textarea aria-label="Reflection" data-dialog-initial-focus value={draft.notes} onChange={(event) => patch({ notes: event.target.value })} /></label>
             </section>
-            <Surface as="aside" material="sheetBody" className={styles.sidebar}>
-              {error ? <Notice tone="error">{error}</Notice> : null}
+            <aside className={styles.sidebar}>
+              {error ? <p role="alert" className={styles.error}>{error}</p> : null}
               <DisclosureRow title="Emotional coordinates" description="Optional · valence and arousal">
                 <fieldset className={styles.mood}><legend className="visually-hidden">Emotional coordinates</legend><ValenceArousalField mood={draft.mood} onChange={(mood) => patch({ mood })} /></fieldset>
               </DisclosureRow>
-              <Surface material="printedSection" className={styles.metadata}>
-                <PrintedRow className={styles.metaRow}><FieldCaption>Feeling</FieldCaption><div className={styles.catalogControl}>
-                  <Action material="command" aria-label="Feeling" aria-expanded={picker} onClick={() => setPicker(!picker)}><span>{draft.feelings?.length ? draft.feelings.map((item) => item.feeling).join(', ') : 'Choose feelings'}</span><LineIcon name={picker?'up':'down'} /></Action>
+              <div className={styles.metadata}>
+                <div className={styles.metaRow}><label>Feeling</label><div className={styles.catalogControl}>
+                  <button type="button" aria-label="Feeling" aria-expanded={picker} onClick={() => setPicker(!picker)}><span>{draft.feelings?.length ? draft.feelings.map((item) => item.feeling).join(', ') : 'Choose feelings'}</span><i aria-hidden="true" /></button>
                   <OverlayShell open={picker} variant="sheet" title="Feelings" onClose={() => setPicker(false)} bodyClassName={styles.pickerSheetBody}>
                     <div className={styles.pickerSheet}>
-                    <PrintedNote size="caption">Move a slider above zero to include a feeling and record its intensity.</PrintedNote>
-                    <SearchField label="Search feelings" placeholder="Search feelings" value={feelingSearch} onChange={(event) => setFeelingSearch(event.target.value)} autoComplete="off" />
+                    <p className={styles.pickerInstructions}>Move a slider above zero to include a feeling and record its intensity.</p>
+                    <input className={styles.pickerSearch} type="search" aria-label="Search feelings" placeholder="Search feelings" value={feelingSearch} onChange={(event) => setFeelingSearch(event.target.value)} autoComplete="off" />
                     <div className={styles.feelingOptions}>
                       {catalog.filter((item) => item.title.toLowerCase().includes(feelingSearch.toLowerCase().trim())).map((item) => {
                         const rating = draft.feelings?.find((selected) => selected.feeling.toLowerCase() === item.title.toLowerCase());
-                        return <Surface material="printedSection" key={item.slug} className={styles.feelingRating} data-selected={Boolean(rating)}>
+                        return <div key={item.slug} className={styles.feelingRating} data-selected={Boolean(rating)}>
                           <div className={styles.feelingRatingHeader}>
-                            <FieldCaption>{item.title}</FieldCaption><SelectionMark selected={Boolean(rating)} compact />
-                            <Readout active={Boolean(rating)}>{rating?.ratingSource === 'unknown' ? 'Not rated' : formatIntensityRating(rating?.intensity ?? 0)}</Readout>
+                            <strong>{item.title}</strong>
+                            <output>{rating?.ratingSource === 'unknown' ? 'Not rated' : formatIntensityRating(rating?.intensity ?? 0)}</output>
                           </div>
                           <IntensitySlider
                             label={`${item.title} intensity; zero means not selected`}
@@ -159,53 +164,53 @@ export function JournalBook({ entries, initialEntryId, signedIn, onSave, onRemov
                               ].sort((a, b) => a.feeling.localeCompare(b.feeling)) });
                             }}
                           />
-                          {rating?.ratingSource === 'unknown' ? <PrintedNote size="caption" className={styles.unknownRating}>This intensity was not recorded. Move the slider to rate it.</PrintedNote> : null}
-                        </Surface>;
+                          {rating?.ratingSource === 'unknown' ? <small className={styles.unknownRating}>This intensity was not recorded. Move the slider to rate it.</small> : null}
+                        </div>;
                       })}
-                    </div><div className={styles.pickerActions}><Action type="button" onClick={() => patch({ feelings: [] })}>Clear</Action><Action type="button" intent="primary" onClick={() => setPicker(false)}>Done</Action></div>
+                    </div><div className={styles.pickerActions}><button type="button" onClick={() => patch({ feelings: [] })}>Clear</button><button type="button" onClick={() => setPicker(false)}>Done</button></div>
                     </div>
                   </OverlayShell>
-                </div></PrintedRow>
-                <PrintedRow className={styles.metaRow}><FieldCaption id="journal-needs">Needs</FieldCaption><div><NeedCatalogPicker onOpen={()=>setPicker(false)} labelId="journal-needs" selectedNeeds={draft.selectedNeeds} onChange={(selectedNeeds) => patch({ selectedNeeds })} presentation="sheet" /></div></PrintedRow>
-                <PrintedRow className={styles.metaRow}><FieldCaption as="label" htmlFor="journal-tags">Tags</FieldCaption><div><Field id="journal-tags" list="journal-tag-suggestions" value={draft.tags} onChange={(event) => patch({ tags: event.target.value })} placeholder="Add tags" aria-description="Separate tags with commas" /></div><datalist id="journal-tag-suggestions">{tags.map((tag) => <option key={tag} value={tag} />)}</datalist></PrintedRow>
-              </Surface>
+                </div></div>
+                <div className={styles.metaRow}><label id="journal-needs">Needs</label><div onPointerDown={() => setPicker(false)}><NeedCatalogPicker labelId="journal-needs" selectedNeeds={draft.selectedNeeds} onChange={(selectedNeeds) => patch({ selectedNeeds })} presentation="sheet" /></div></div>
+                <div className={styles.metaRow}><label htmlFor="journal-tags">Tags</label><div><input id="journal-tags" list="journal-tag-suggestions" value={draft.tags} onChange={(event) => patch({ tags: event.target.value })} placeholder="Add tags" aria-description="Separate tags with commas" /></div><datalist id="journal-tag-suggestions">{tags.map((tag) => <option key={tag} value={tag} />)}</datalist></div>
+              </div>
               <DisclosureRow title="Date & reflection prompts">
-                <label className={styles.dateField}><FieldCaption>When was this moment?</FieldCaption><Field type="datetime-local" value={draft.experiencedAt ?? ''} onChange={(event) => patch({ experiencedAt: event.target.value })} /></label>
-                <PrintedNote as="small" size="caption">Leave blank to use {editing && entry ? 'the original entry date' : 'the time you save'}. The original save time is kept separately.</PrintedNote>
-                <ul className={styles.prompts}><li><PrintedNote size="caption">What did you notice in your body, thoughts, or emotions?</PrintedNote></li><li><PrintedNote size="caption">What was happening when you noticed it?</PrintedNote></li><li><PrintedNote size="caption">What would be useful to understand, request, or do next?</PrintedNote></li></ul>
+                <label className={styles.dateField}>When was this moment?<input type="datetime-local" value={draft.experiencedAt ?? ''} onChange={(event) => patch({ experiencedAt: event.target.value })} /></label>
+                <small>Leave blank to use {editing && entry ? 'the original entry date' : 'the time you save'}. The original save time is kept separately.</small>
+                <ul className={styles.prompts}><li>What did you notice in your body, thoughts, or emotions?</li><li>What was happening when you noticed it?</li><li>What would be useful to understand, request, or do next?</li></ul>
               </DisclosureRow>
-              {editing ? <Action type="button" onClick={() => turn(pageId)}>Back to saved page</Action> : null}
-              <div className={styles.actions}><Action type="button" onClick={clear}>Clear</Action><Action type="submit" intent="primary">Save</Action></div>
-              <PrintedNote as="small" size="caption">Save keeps this entry on this device. {signedIn ? 'When online, saved entries are also backed up to your profile automatically. Check Account & data for the confirmed time.' : 'Signed out; export a backup or sign in to back up to your profile.'}</PrintedNote>
+              {editing ? <button type="button" onClick={() => turn(pageId)}>Back to saved page</button> : null}
+              <div className={styles.actions} data-material-controls="words"><button type="button" onClick={clear}>Clear</button><button type="submit">Save</button></div>
+              <small>Save keeps this entry on this device. {signedIn ? 'When online, saved entries are also backed up to your profile automatically. Check Account & data for the confirmed time.' : 'Signed out; export a backup or sign in to back up to your profile.'}</small>
               <p className="visually-hidden" role="status">{draftStatus}</p>
-            </Surface>
+            </aside>
           </div>
         </form> : entry ? <div className={styles.readerPages}>
-          <section className={`${styles.reflectionSheet} ${styles.savedSheet}`}><FieldCaption variant="section">Reflection</FieldCaption><Surface material="writingSurface" className={styles.savedReflection}><p>{entry.notes || 'No written reflection on this page.'}</p>
+          <section className={`${styles.reflectionSheet} ${styles.savedSheet}`}><span className={styles.reflectionLabel}>Reflection</span><div className={styles.savedReflection}><p>{entry.notes || 'No written reflection on this page.'}</p>
             {entry.guidedSupport ? <DisclosureRow title="Check-in context">
-              {entry.guidedSupport.observation && !entry.notes.includes(entry.guidedSupport.observation) ? <PrintedNote>Situation: {entry.guidedSupport.observation}</PrintedNote> : null}
-              {entry.guidedSupport.terms.length ? <PrintedNote>Chosen words: {entry.guidedSupport.terms.map((term) => `${term.label} (${term.decision === 'maybe' ? 'Maybe · ' : term.decision === 'fits' ? 'Fits · ' : ''}${term.role})`).join(' · ')}</PrintedNote> : null}
-              {entry.guidedSupport.noWordYet ? <PrintedNote>No emotion word felt clear yet.</PrintedNote> : null}
-              {entry.guidedSupport.bodyClues?.length ? <PrintedNote>Body clues: {entry.guidedSupport.bodyClues.map((clue) => `${clue.label} (${Number((clue.intensity / 10).toFixed(1))}/10)`).join(' · ')}</PrintedNote> : entry.guidedSupport.bodyClear ? <PrintedNote>No clear body clues were reported.</PrintedNote> : null}
-              {entry.guidedSupport.overallRatings && Object.keys(entry.guidedSupport.overallRatings).length ? <PrintedNote>Overall-feeling clues: {Object.entries(entry.guidedSupport.overallRatings).map(([dimension, value]) => `${dimension === 'power' ? 'Ability to influence' : dimension === 'expectedness' ? 'Familiar or surprising' : dimension === 'pleasantness' ? 'Pleasantness' : 'Energy'} ${Math.round(value * 4) + 1}/5`).join(' · ')}</PrintedNote> : null}
-              {entry.guidedSupport.statement && entry.guidedSupport.statement !== entry.notes ? <PrintedNote>Original check-in statement: {entry.guidedSupport.statement}</PrintedNote> : null}
+              {entry.guidedSupport.observation && !entry.notes.includes(entry.guidedSupport.observation) ? <p>Situation: {entry.guidedSupport.observation}</p> : null}
+              {entry.guidedSupport.terms.length ? <p>Chosen words: {entry.guidedSupport.terms.map((term) => `${term.label} (${term.decision === 'maybe' ? 'Maybe · ' : term.decision === 'fits' ? 'Fits · ' : ''}${term.role})`).join(' · ')}</p> : null}
+              {entry.guidedSupport.noWordYet ? <p>No emotion word felt clear yet.</p> : null}
+              {entry.guidedSupport.bodyClues?.length ? <p>Body clues: {entry.guidedSupport.bodyClues.map((clue) => `${clue.label} (${Number((clue.intensity / 10).toFixed(1))}/10)`).join(' · ')}</p> : entry.guidedSupport.bodyClear ? <p>No clear body clues were reported.</p> : null}
+              {entry.guidedSupport.overallRatings && Object.keys(entry.guidedSupport.overallRatings).length ? <p>Overall-feeling clues: {Object.entries(entry.guidedSupport.overallRatings).map(([dimension, value]) => `${dimension === 'power' ? 'Ability to influence' : dimension === 'expectedness' ? 'Familiar or surprising' : dimension === 'pleasantness' ? 'Pleasantness' : 'Energy'} ${Math.round(value * 4) + 1}/5`).join(' · ')}</p> : null}
+              {entry.guidedSupport.statement && entry.guidedSupport.statement !== entry.notes ? <p>Original check-in statement: {entry.guidedSupport.statement}</p> : null}
             </DisclosureRow> : null}
-          </Surface></section>
-          <Surface as="aside" material="sheetBody" className={styles.sidebar}>
-            {entry.mood ? <MetricReading label="Emotional coordinates" value={entry.mood.kind === 'rated' ? `Valence ${entry.mood.value > 0 ? '+' : ''}${entry.mood.value}${entry.mood.arousal === undefined ? ' · Arousal not recorded' : ` · Arousal ${entry.mood.arousal > 0 ? '+' : ''}${entry.mood.arousal}`}` : entry.mood.kind === 'mixed' ? 'Mixed feelings' : 'Not sure'} /> : <PrintedNote as="small" size="caption">Emotional coordinates were not recorded.</PrintedNote>}
-            <div className={styles.chips}>{entry.feelings.map((item) => <WordLabel key={item.feeling}>{item.feeling} · {item.ratingSource === 'unknown' ? 'intensity not recorded' : `${item.intensity}/10`}</WordLabel>)}</div>
-            <div className={styles.chips}>{entry.needs.map((slug) => <ActionLink key={slug} to={`/needs/${slug}`}>{needsBySlug.get(slug)?.title ?? slug}</ActionLink>)}{entry.tags.map((tag) => <WordLabel key={tag}>#{tag}</WordLabel>)}</div>
-            {entry.sensations.length ? <PrintedNote>Body sensations: {entry.sensations.join(', ')}</PrintedNote> : null}
-            {entry.strategies.length ? <PrintedNote>Strategies: {entry.strategies.join(', ')}</PrintedNote> : null}
-            <PrintedNote as="small" size="caption">Originally saved {formatJournalDate(entry.createdAtISO ?? entry.dateISO)}</PrintedNote>
-            <div className={styles.actions}><Action type="button" onClick={startEdit}>Edit entry</Action><Action type="button" onClick={() => { if (onRemove(entry)) turn(null); }}>Delete entry</Action></div>
-          </Surface>
-        </div> : <PrintedNote>This entry is no longer on this device. Your draft remains on the blank newest page.</PrintedNote>}
+          </div></section>
+          <aside className={styles.sidebar}>
+            {entry.mood ? <div className={styles.savedMood}><small>Emotional coordinates</small><strong>{entry.mood.kind === 'rated' ? `Valence ${entry.mood.value > 0 ? '+' : ''}${entry.mood.value}${entry.mood.arousal === undefined ? ' · Arousal not recorded' : ` · Arousal ${entry.mood.arousal > 0 ? '+' : ''}${entry.mood.arousal}`}` : entry.mood.kind === 'mixed' ? 'Mixed feelings' : 'Not sure'}</strong></div> : <small>Emotional coordinates were not recorded.</small>}
+            <div className={styles.chips}>{entry.feelings.map((item) => <span key={item.feeling}>{item.feeling} · {item.ratingSource === 'unknown' ? 'intensity not recorded' : `${item.intensity}/10`}</span>)}</div>
+            <div className={styles.chips}>{entry.needs.map((slug) => <Link key={slug} to={`/needs/${slug}`}>{needsBySlug.get(slug)?.title ?? slug}</Link>)}{entry.tags.map((tag) => <span key={tag}>#{tag}</span>)}</div>
+            {entry.sensations.length ? <p>Body sensations: {entry.sensations.join(', ')}</p> : null}
+            {entry.strategies.length ? <p>Strategies: {entry.strategies.join(', ')}</p> : null}
+            <small>Originally saved {formatJournalDate(entry.createdAtISO ?? entry.dateISO)}</small>
+            <div className={styles.actions}><button type="button" onClick={startEdit}>Edit entry</button><button type="button" onClick={() => { if (onRemove(entry)) turn(null); }}>Delete entry</button></div>
+          </aside>
+        </div> : <p>This entry is no longer on this device. Your draft remains on the blank newest page.</p>}
       </div>
-    </Surface>
-    {canTurnOlder || canTurnNewer ? <Surface as="footer" material="printedSection" className={styles.pageFooter}><nav className={styles.pageNav} aria-label="Journal pages">
-      {canTurnOlder ? <Action type="button" material="quiet" size="icon" className={styles.olderTurn} onClick={older} aria-label="Turn to older journal page"><LineIcon name="back" /></Action> : <span />}
-      {canTurnNewer ? <Action type="button" material="quiet" size="icon" className={styles.newerTurn} onClick={newer} aria-label={pageIndex > 0 ? 'Turn to newer journal page' : onReturnHistory ? 'Return to History' : 'Turn to blank new journal page'}><LineIcon name="forward" /></Action> : null}
-    </nav></Surface> : null}
-  </PageTurnSurface>;
+    </section>
+    {canTurnOlder || canTurnNewer ? <footer className={styles.pageFooter}><nav className={styles.pageNav} aria-label="Journal pages">
+      {canTurnOlder ? <button type="button" className={styles.olderTurn} onClick={older} aria-label="Turn to older journal page">←</button> : <span />}
+      {canTurnNewer ? <button type="button" className={styles.newerTurn} onClick={newer} aria-label={pageIndex > 0 ? 'Turn to newer journal page' : onReturnHistory ? 'Return to History' : 'Turn to blank new journal page'}>→</button> : null}
+    </nav></footer> : null}
+  </div>;
 }

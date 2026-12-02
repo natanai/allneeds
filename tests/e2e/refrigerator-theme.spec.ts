@@ -57,15 +57,6 @@ async function lowContrastText(page: Page) {
       for (const parent of chain.reverse()) bg = over(rgba(getComputedStyle(parent).backgroundColor), bg);
       const textColor = placeholder ? getComputedStyle(element, '::placeholder').color
         : element.tagName.toLowerCase() === 'text' ? style.fill : style.color;
-      if(element.matches('text[data-ui-owner="PlotCategoryLabel"]')){
-        const sector=element.parentElement?.querySelector('path[data-ui-owner="PlotSector"]');
-        if(!sector)throw Error('Categorical label missing its painted sector');
-        bg=over(rgba(getComputedStyle(sector).fill),bg);
-      }else if(element.matches('text[data-plot-kind="wheelTitle"]')){
-        const hub=element.parentElement?.querySelector('circle[data-ui-owner="PlotHub"]');
-        if(!hub)throw Error('Wheel title missing its painted hub');
-        bg=over(rgba(getComputedStyle(hub).fill),bg);
-      }
       const fg = over(rgba(textColor), bg);
       const [light, dark] = [luminance(fg), luminance(bg)].sort((a, b) => b - a);
       const ratio = (light! + .05) / (dark! + .05);

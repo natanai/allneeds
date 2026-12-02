@@ -14,8 +14,6 @@ test('Bluesky username field avoids iOS Safari focus zoom', async ({ page }) => 
 
   const username = page.getByRole('textbox', { name: 'Bluesky username' });
   await expect(username).toBeVisible();
-  await expect(username).toHaveAttribute('data-ui-owner', 'Field');
-  await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toHaveAttribute('data-ui-owner', 'Action');
   await expect.poll(() => page.evaluate(() => matchMedia('(any-pointer: coarse)').matches)).toBe(true);
   await username.focus();
 

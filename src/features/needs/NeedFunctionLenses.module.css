@@ -15,7 +15,10 @@
   gap: var(--space-3);
   min-width: 0;
   padding: 0.95rem;
-
+  border: 2px solid var(--outline);
+  border-radius: var(--radius-2xl);
+  background: color-mix(in srgb, var(--quiet) 78%, var(--surface-raised) 22%);
+  box-shadow: var(--shadow-small);
 }
 
 .cardHeader {
@@ -23,13 +26,29 @@
   gap: var(--space-1);
 }
 
+.title,
+.cue,
+.summary,
+.sourceLabel {
+  margin: 0;
+}
 
+.title {
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+  line-height: 1.25;
+}
 
+.cue {
+  font-size: var(--text-sm);
+  font-style: italic;
+  color: color-mix(in srgb, var(--text) 76%, var(--secondary));
+}
 
-
-
-
-
+.summary {
+  font-size: var(--text-sm);
+  line-height: 1.52;
+}
 
 .sourceGroup {
   display: grid;
@@ -44,7 +63,12 @@
   gap: var(--space-2);
 }
 
-
+.sourceLabel {
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  letter-spacing: 0.12em;
+  text-transform: var(--heading-case);
+}
 
 @media (max-width: 640px) {
   .section {
@@ -57,5 +81,6 @@
 
   .card {
     padding: 0.8rem;
+    box-shadow: var(--shadow-small);
   }
 }

@@ -1,4 +1,3 @@
-import { PrintedRow, PrintedNote, LineIcon, PageHeading, SectionHeading, Action, TextRouteLink, SearchField, StepProgress, Notice, Surface, DisclosureTrigger, ReferenceLink, WritingField, InstrumentChoice, PageFrame, PageFrameBar, PageFrameDisplay, PageCustomizerAction, WordLabel, UndoNotice, Disclosure, Readout, NumberedGuide, FieldCaption } from '../../ui';
 import { type MouseEvent, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 
@@ -22,10 +21,16 @@ import type { AlexithymiaDraft } from '../../persistence/workflowDrafts';
 import { readMagnetPlayPreference } from '../../persistence/magnetLayoutStore';
 import { useWorkflowDraftPersistence } from '../../persistence/useWorkflowDraftPersistence';
 import {
+  BackIcon,
   BodyClueSheet,
+  BodyIcon,
   CandidateSheet,
+  CloseIcon,
   FeelingShapeSheet,
+  InfoIcon,
   NeedCatalogSheet,
+  SearchIcon,
+  ShapeIcon,
   SupportSheet,
   type BodyRegion,
 } from './AlexithymiaSupportSheets';
@@ -86,13 +91,21 @@ function wordDecisionLabel(decision?: AlexithymiaDraft['decisions'][string]) {
   return decision === 'fits' ? 'Fits' : decision === 'maybe' ? 'Maybe' : decision === 'not-this-time' ? 'Not this time' : undefined;
 }
 
+function CopyIcon() {
+  return <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2" /><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" /></svg>;
+}
 
+function SpeakIcon() {
+  return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10H4Z" /><path d="M16 9c1.3 1.6 1.3 4.4 0 6M19 6c3.3 3.3 3.3 8.7 0 12" /></svg>;
+}
 
+function StopIcon() {
+  return <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1" /></svg>;
+}
 
-
-
-
-
+function ResetIcon() {
+  return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M5.5 16a8 8 0 1 0 .5-9l-2 3" /></svg>;
+}
 
 function keepTextareaFocus(event: MouseEvent<HTMLButtonElement>) {
   if (document.activeElement instanceof HTMLTextAreaElement) event.preventDefault();
@@ -101,19 +114,19 @@ function keepTextareaFocus(event: MouseEvent<HTMLButtonElement>) {
 function MatchingSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   return (
     <SupportSheet open={open} title="How matching works" titleId="alex-matching-sheet-title" onClose={onClose}>
-      <PrintedNote><strong>Short version:</strong> the app compares only the clues you choose with fixed descriptions of emotion words. It suggests possibilities; it does not decide what you feel.</PrintedNote>
-      <NumberedGuide aria-label="How matching works" items={[
-        {label:'You choose clues',note:'Use body sensations, broad overall-feeling ratings, both, or browse without matching.'},
-        {label:'The app compares fixed profiles',note:'Only the clues you chose are compared with reviewed descriptions for each word.'},
-        {label:'You decide what fits',note:'More than one word can fit, or none yet. Fits and Maybe are your choices.'}
-      ]} />
-      <Surface as="section" material="printedSection" className={styles.detectedTerms} aria-label="What a match percentage means">
-        <SectionHeading purpose="group">A percentage is similarity, not certainty</SectionHeading>
-        <PrintedNote><strong>86% match</strong> means that word’s fixed profile is similar to the clues you chose. It does not mean there is an 86% chance that this is what you feel.</PrintedNote>
-      </Surface>
-      <PrintedNote>Clue-match percentages do not use your observation text. Possibilities brought from Observations are labeled separately; you choose which words and Needs to keep.</PrintedNote>
-      <PrintedNote>The app does not diagnose anything or send the check-in to a language model.</PrintedNote>
-      <PrintedNote size="caption" className={styles.helperLink}><ReferenceLink href={assetPath('docs/alexithymia-support-methods.md')} target="_blank" rel="noreferrer">Full technical methods &amp; sources ↗</ReferenceLink></PrintedNote>
+      <p><strong>Short version:</strong> the app compares only the clues you choose with fixed descriptions of emotion words. It suggests possibilities; it does not decide what you feel.</p>
+      <ol className={styles.entryJourney} aria-label="How matching works">
+        <li><span aria-hidden="true">1</span><div><strong>You choose clues</strong><small>Use body sensations, broad overall-feeling ratings, both, or browse without matching.</small></div></li>
+        <li><span aria-hidden="true">2</span><div><strong>The app compares fixed profiles</strong><small>Only the clues you chose are compared with reviewed descriptions for each word.</small></div></li>
+        <li><span aria-hidden="true">3</span><div><strong>You decide what fits</strong><small>More than one word can fit, or none yet. Fits and Maybe are your choices.</small></div></li>
+      </ol>
+      <section className={styles.detectedTerms} aria-label="What a match percentage means">
+        <h2>A percentage is similarity, not certainty</h2>
+        <p><strong>86% match</strong> means that word’s fixed profile is similar to the clues you chose. It does not mean there is an 86% chance that this is what you feel.</p>
+      </section>
+      <p>Clue-match percentages do not use your observation text. Possibilities brought from Observations are labeled separately; you choose which words and Needs to keep.</p>
+      <p>The app does not diagnose anything or send the check-in to a language model.</p>
+      <p className={styles.helperLink}><a href={assetPath('docs/alexithymia-support-methods.md')} target="_blank" rel="noreferrer">Full technical methods &amp; sources ↗</a></p>
     </SupportSheet>
   );
 }
@@ -208,11 +221,6 @@ export function AlexithymiaSupportPage() {
     const frame = requestAnimationFrame(() => {
       const page = pageRef.current;
       if (!page) return;
-      // A delayed stage-entry announcement must never steal focus or scroll
-      // away from a field the user has already begun to operate. Safari can
-      // focus a textarea between the route commit and this animation frame.
-      const active = document.activeElement;
-      if (active && page.contains(active) && active.matches('textarea,input,select,[contenteditable="true"]')) return;
       const scroller = getComputedStyle(page).position === 'fixed' ? wordsRef.current ?? page : window;
       scroller.scrollTo({ top, behavior: 'instant' });
       page.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true });
@@ -331,10 +339,10 @@ export function AlexithymiaSupportPage() {
       ariaPressed: isFeeling ? undefined : kept,
       onActivate: isFeeling ? openOptions : () => kept ? clearTerm(term) : decideTerm(term, 'fits'),
       actions: <>
-        <Action type="button" material="quiet" size="icon" aria-label={`Options for ${term.label}`} aria-haspopup="dialog" onClick={openOptions}>
-          <LineIcon name="search" detail />
-        </Action>
-        <Action type="button" material="quiet" size="icon" aria-label={`Not this time: ${term.label}`} onClick={() => dismissTerm(term)}><LineIcon name="close" /></Action>
+        <button type="button" className={`${styles.wordMagnetAction} ${styles.wordDetailsAction}`} aria-label={`Options for ${term.label}`} aria-haspopup="dialog" onClick={openOptions}>
+          <SearchIcon />
+        </button>
+        <button type="button" className={styles.wordMagnetAction} aria-label={`Not this time: ${term.label}`} onClick={() => dismissTerm(term)}><CloseIcon /></button>
       </>,
       controls: isFeeling ? <IntensitySlider
         appearance="line" label={`${term.label} intensity`} value={intensity ?? 0} min={0} max={10} step={1}
@@ -600,158 +608,178 @@ export function AlexithymiaSupportPage() {
   if (entryVisible) {
     const hasDraft = draft.stage > 0;
     return (
-      <PageFrame as="article" data-device-structured="true" className={styles.entry} aria-labelledby="alexithymia-title">
+      <article className={styles.entry} aria-labelledby="alexithymia-title">
         <div className={styles.entryMain}>
-          <PageFrameDisplay className={styles.entryDisplay}>
           <header>
-            <FieldCaption>{ALEXITHYMIA_SUPPORT_LABEL}</FieldCaption>
-            <PageHeading purpose="intro" id="alexithymia-title">Find words for right now</PageHeading>
-            <PrintedNote>Use any clues you can notice. The app can compare possible words, but you decide what fits.</PrintedNote>
+            <p className={styles.eyebrow}>{ALEXITHYMIA_SUPPORT_LABEL}</p>
+            <h1 id="alexithymia-title">Find words for right now</h1>
+            <p>Use any clues you can notice. The app can compare possible words, but you decide what fits.</p>
           </header>
-          <NumberedGuide aria-label="Five check-in steps" items={stageSteps} />
+          <ol className={styles.entryJourney} aria-label="Five check-in steps">
+            {stageSteps.map((step, index) => (
+              <li key={step.label}>
+                <span aria-hidden="true">{index + 1}</span>
+                <div><strong>{step.label}</strong><small>{step.note}</small></div>
+              </li>
+            ))}
+          </ol>
           {hasDraft ? (
-            <PrintedNote className={styles.savedCheckInNote}>A previous check-in is saved on this device{draft.updatedAt ? ` · ${new Date(draft.updatedAt).toLocaleString()}` : ''}. Continue at {stageSteps[Math.max(0, draft.stage - 1)]?.label ?? 'your last step'}, or begin fresh.</PrintedNote>
+            <p className={styles.savedCheckInNote}>A previous check-in is saved on this device{draft.updatedAt ? ` · ${new Date(draft.updatedAt).toLocaleString()}` : ''}. Continue at {stageSteps[Math.max(0, draft.stage - 1)]?.label ?? 'your last step'}, or begin fresh.</p>
           ) : null}
-          </PageFrameDisplay>
-          <PageFrameBar className={styles.entryActions}>
-            <Action type="button" intent="primary" className={styles.primaryButton} onClick={() => {
+          <div className={styles.entryActions}>
+            <button type="button" className={styles.primaryButton} onClick={() => {
               if (hasDraft) resetCheckIn(true);
               else goToStage(1);
             }}>
               {hasDraft ? 'Start new check-in' : 'Start check-in'}
-            </Action>
+            </button>
             {hasDraft ? (
-              <Action type="button" className={styles.textButton} onClick={() => goToStage(draft.stage, true)}>
+              <button type="button" className={styles.textButton} onClick={() => goToStage(draft.stage, true)}>
                 Continue previous check-in
-              </Action>
+              </button>
             ) : null}
-            <Action type="button" material="key" size="icon" className={styles.iconButton} aria-label="About this feeling check-in" onClick={() => setSheet('info')}><LineIcon name="info" /></Action>
-          </PageFrameBar>
+            <button type="button" className={styles.iconButton} aria-label="About this feeling check-in" onClick={() => setSheet('info')}><InfoIcon /></button>
+          </div>
         </div>
         <SupportSheet open={sheet === 'info'} title="About this check-in" titleId="alex-info-sheet-title" onClose={() => setSheet(null)}>
-          <PrintedNote>Alexithymia means having difficulty identifying or describing feelings. You do not need that label or a diagnosis to use this page.</PrintedNote>
-          <PrintedNote>This is a support tool, not a test, diagnosis, or therapy. It cannot determine what you feel.</PrintedNote>
-          <PrintedNote>You can use any clues that are available, keep more than one possible word, or choose no word yet.</PrintedNote>
-          <PrintedNote size="caption" className={styles.helperLink}><ReferenceLink href="#matching-explanation" aria-haspopup="dialog" onClick={(event) => { event.preventDefault(); setSheet('matching'); }}>How matching works</ReferenceLink></PrintedNote>
+          <p>Alexithymia means having difficulty identifying or describing feelings. You do not need that label or a diagnosis to use this page.</p>
+          <p>This is a support tool, not a test, diagnosis, or therapy. It cannot determine what you feel.</p>
+          <p>You can use any clues that are available, keep more than one possible word, or choose no word yet.</p>
+          <p className={styles.helperLink}><a href="#matching-explanation" aria-haspopup="dialog" onClick={(event) => { event.preventDefault(); setSheet('matching'); }}>How matching works</a></p>
         </SupportSheet>
         <MatchingSheet open={sheet === 'matching'} onClose={() => setSheet(null)} />
-      </PageFrame>
+      </article>
     );
   }
 
   const mobileWords = draft.stage === 3 && compactViewport;
-  const storageNotice = storageError ? <Notice tone="error">{storageError}</Notice> : null;
+  const storageNotice = storageError ? <p className={styles.notice} role="alert">{storageError}</p> : null;
   const wordActions = draft.stage === 3 ? (
-    <PageFrameBar as="footer" className={mobileWords ? styles.wordActions : `${styles.stickyActions} ${styles.wordActions}`}>
-      {undo ? <UndoNotice className={styles.wordUndo} onUndo={undoChange}>{undo.message}</UndoNotice> : null}
-      <Readout variant="compact" className={styles.selectedCount} aria-live="polite" active={selectedTerms.length>0}>{selectedTerms.length} {selectedTerms.length === 1 ? 'word' : 'words'} selected</Readout>
-      <Action type="button" intent="primary" className={styles.primaryButton} onClick={continueToNeeds}>{selectedTerms.length ? 'Continue' : 'Continue without a word'}</Action>
-    </PageFrameBar>
+    <footer className={mobileWords ? styles.wordActions : `${styles.stickyActions} ${styles.wordActions}`}>
+      {undo ? <div className={styles.wordUndo} role="status"><span>{undo.message}</span><button type="button" onClick={undoChange}>Undo</button></div> : null}
+      <span className={styles.selectedCount} aria-live="polite">{selectedTerms.length} {selectedTerms.length === 1 ? 'word' : 'words'} selected</span>
+      <button type="button" className={styles.primaryButton} onClick={continueToNeeds}>{selectedTerms.length ? 'Continue' : 'Continue without a word'}</button>
+    </footer>
   ) : null;
 
   return (
-    <PageFrame as="article" immersive data-device-structured="true" fallbackMaterial="paper" data-workflow-stage={draft.stage} ref={pageRef} className={mobileWords ? `${styles.page} ${styles.wordsPage}` : styles.page} aria-label={`${ALEXITHYMIA_SUPPORT_LABEL}: ${stageTitle}`}>
-      <PageFrameBar as="header" className={styles.appBar}>
-        <Action type="button" material="key" size="icon" className={styles.iconButton} aria-label="Back" onClick={() => {
+    <article ref={pageRef} className={mobileWords ? `${styles.page} ${styles.wordsPage}` : styles.page} aria-label={`${ALEXITHYMIA_SUPPORT_LABEL}: ${stageTitle}`}>
+      <header className={styles.appBar}>
+        <button type="button" className={styles.iconButton} aria-label="Back" onClick={() => {
           if (draft.stage <= 1) void navigate('/alexithymia-support', { state: null });
           else if (routeState?.previousStage === draft.stage - 1) void navigate(-1);
           else goToStage(draft.stage - 1);
-        }}><LineIcon name="back" /></Action>
+        }}><BackIcon /></button>
         <div className={styles.appBarCenter}>
-          <span className={styles.appBarTitle}><FieldCaption>{stageTitle}</FieldCaption><PrintedNote as="small" size="caption">{draft.stage} of {CHECK_IN_STAGE_COUNT}</PrintedNote></span>
-          <StepProgress labels={stageSteps.map(step => step.label)} step={draft.stage} label={`${draft.stage} of ${CHECK_IN_STAGE_COUNT}, ${stageTitle}`} />
+          <span className={styles.appBarTitle}><strong>{stageTitle}</strong><small>{draft.stage} of {CHECK_IN_STAGE_COUNT}</small></span>
+          <div className={styles.progress} role="progressbar" aria-label={`${draft.stage} of ${CHECK_IN_STAGE_COUNT}, ${stageTitle}`} aria-valuemin={1} aria-valuemax={CHECK_IN_STAGE_COUNT} aria-valuenow={draft.stage}>
+            {stageSteps.map((step, index) => (
+              <span key={step.label} data-active={index + 1 <= draft.stage ? 'true' : undefined} data-current={index + 1 === draft.stage ? 'true' : undefined}>
+                <i aria-hidden="true">{index + 1}</i><small>{step.label}</small>
+              </span>
+            ))}
+          </div>
         </div>
-        <Action type="button" material="key" size="icon" className={styles.iconButton} aria-label="About this check-in" onClick={() => setSheet('info')}><LineIcon name="info" /></Action>
-        {compactViewport && <PageCustomizerAction className={styles.iconButton} />}
-        <Action type="button" material="key" size="icon" className={styles.iconButton} aria-label="Close check-in" onClick={() => openReference('/feelings')}><LineIcon name="close" /></Action>
-      </PageFrameBar>
+        <button type="button" className={styles.iconButton} aria-label="About this check-in" onClick={() => setSheet('info')}><InfoIcon /></button>
+        <button type="button" className={styles.iconButton} aria-label="Close check-in" onClick={() => openReference('/feelings')}><CloseIcon /></button>
+      </header>
 
       {draft.stage !== 3 ? storageNotice : null}
-      {undo && draft.stage !== 3 ? <UndoNotice onUndo={undoChange}>{undo.message}</UndoNotice> : null}
+      {undo && draft.stage !== 3 ? <div className={styles.notice} role="status"><span>{undo.message}</span><button type="button" onClick={undoChange}>Undo</button></div> : null}
       <SupportSheet open={sheet === 'info'} title="About this check-in" titleId="alex-info-sheet-title" onClose={() => setSheet(null)}>
-        <PrintedNote>Alexithymia means having difficulty identifying or describing feelings. You do not need that label or a diagnosis to use this page.</PrintedNote>
-        <PrintedNote>This is a support tool, not a test, diagnosis, or therapy. It cannot determine what you feel.</PrintedNote>
-        <PrintedNote>The app compares the clues you choose with general descriptions of emotion words. It cannot know what you feel; you decide what fits.</PrintedNote>
-        <PrintedNote size="caption" className={styles.helperLink}><ReferenceLink href="#matching-explanation" aria-haspopup="dialog" onClick={(event) => { event.preventDefault(); setSheet('matching'); }}>How matching works</ReferenceLink></PrintedNote>
+        <p>Alexithymia means having difficulty identifying or describing feelings. You do not need that label or a diagnosis to use this page.</p>
+        <p>This is a support tool, not a test, diagnosis, or therapy. It cannot determine what you feel.</p>
+        <p>The app compares the clues you choose with general descriptions of emotion words. It cannot know what you feel; you decide what fits.</p>
+        <p className={styles.helperLink}><a href="#matching-explanation" aria-haspopup="dialog" onClick={(event) => { event.preventDefault(); setSheet('matching'); }}>How matching works</a></p>
       </SupportSheet>
       <MatchingSheet open={sheet === 'matching'} onClose={() => setSheet(null)} />
 
       {draft.stage === 1 ? (
-        <PageFrameDisplay as="section" className={`${styles.stage} ${styles.stageOne}`} aria-labelledby="alex-stage-one">
+        <section className={`${styles.stage} ${styles.stageOne}`} aria-labelledby="alex-stage-one">
           <header className={styles.stageHeader}>
-            <FieldCaption className={styles.stageCaption}>1 of 5 · What happened?</FieldCaption>
-            <PageHeading purpose="step" tabIndex={-1} id="alex-stage-one">What are you trying to put into words?</PageHeading>
-            <PrintedNote>If it helps, write one or two details someone could have seen or heard, such as what happened or the exact words used.</PrintedNote>
+            <p>1 of 5 · What happened?</p>
+            <h1 tabIndex={-1} id="alex-stage-one">What are you trying to put into words?</h1>
+            <p>If it helps, write one or two details someone could have seen or heard, such as what happened or the exact words used.</p>
           </header>
           <div className={styles.observationWorkspace}>
-            <Surface className={styles.observationPrimary} material="paper">
+            <div className={styles.observationPrimary} data-material-role="paper">
               <label className={styles.observationField}>
                 <span className="visually-hidden">What happened?</span>
-                <WritingField
+                <textarea
                   rows={7}
                   value={draft.observation}
                   placeholder={'For example: “When we stopped talking after…”'}
-                  onChange={(event) => { const observation=event.currentTarget.value; updateDraft((current) => ({ ...current, observation })); }}
+                  onChange={(event) => updateDraft((current) => ({ ...current, observation: event.target.value }))}
                 />
               </label>
-              {draft.observation.trim() ? <Action type="button" className={styles.textButton} onMouseDown={keepTextareaFocus} onClick={() => clearWithUndo(
+              {draft.observation.trim() ? <button type="button" className={styles.textButton} onMouseDown={keepTextareaFocus} onClick={() => clearWithUndo(
                 (current) => ({ ...current, observation: '' }), 'Observation cleared.',
-              )}>Clear observation</Action> : null}
+              )}>Clear observation</button> : null}
               {(observationMatches.feelings.length || observationMatches.needs.length || observationMatches.fauxFeelings.length) ? (
-                <Surface as="section" material="printedSection" className={styles.detectedTerms} aria-label="Words found in what you wrote">
-                  <SectionHeading purpose="group">Words in what you wrote</SectionHeading>
-                  <PrintedNote size="caption">Open a recognized word to learn more. The app has not chosen it for you.</PrintedNote>
+                <section className={styles.detectedTerms} aria-label="Words found in what you wrote">
+                  <h2>Words in what you wrote</h2>
+                  <p>Open a recognized word to learn more. The app has not chosen it for you.</p>
                   <div>
-                    {observationMatches.feelings.map((item) => <Action type="button" key={`feeling-${item.slug}`} onMouseDown={keepTextareaFocus} onClick={() => previewWord(`/feelings/${item.slug}`)}>{item.title}<FieldCaption>Feeling</FieldCaption></Action>)}
-                    {observationMatches.needs.map((item) => <Action type="button" key={`need-${item.slug}`} onMouseDown={keepTextareaFocus} onClick={() => { setPreviewNeed(item.slug); setSheet('need-preview'); }}>{item.title}<FieldCaption>Need</FieldCaption></Action>)}
-                    {observationMatches.fauxFeelings.map((item) => <Action type="button" key={`faux-${item.slug}`} onMouseDown={keepTextareaFocus} onClick={() => previewWord(`/faux-feelings/${item.slug}`)}>{item.title}<FieldCaption>Faux Feeling</FieldCaption></Action>)}
+                    {observationMatches.feelings.map((item) => <button type="button" key={`feeling-${item.slug}`} onMouseDown={keepTextareaFocus} onClick={() => previewWord(`/feelings/${item.slug}`)}>{item.title}<small>Feeling</small></button>)}
+                    {observationMatches.needs.map((item) => <button type="button" key={`need-${item.slug}`} onMouseDown={keepTextareaFocus} onClick={() => { setPreviewNeed(item.slug); setSheet('need-preview'); }}>{item.title}<small>Need</small></button>)}
+                    {observationMatches.fauxFeelings.map((item) => <button type="button" key={`faux-${item.slug}`} onMouseDown={keepTextareaFocus} onClick={() => previewWord(`/faux-feelings/${item.slug}`)}>{item.title}<small>Faux Feeling</small></button>)}
                   </div>
-                  {observationMatches.needs.length ? <PrintedNote size="caption">A Need means something that matters, such as rest, safety, connection, or understanding.</PrintedNote> : null}
-                  {observationMatches.fauxFeelings.length ? <PrintedNote size="caption">A Faux Feeling may combine an emotion with an interpretation of what happened. The label does not mean the event was unreal.</PrintedNote> : null}
-                </Surface>
+                  {observationMatches.needs.length ? <p>A Need means something that matters, such as rest, safety, connection, or understanding.</p> : null}
+                  {observationMatches.fauxFeelings.length ? <p>A Faux Feeling may combine an emotion with an interpretation of what happened. The label does not mean the event was unreal.</p> : null}
+                </section>
               ) : null}
-            </Surface>
+            </div>
             <aside className={styles.guideRail}>
-              <Action type="button" className={styles.helpButton} onMouseDown={keepTextareaFocus} onClick={() => setSheet('observation')}>Get help describing what happened</Action>
-              <PageFrameBar className={styles.stickyActions}>
-                <Action type="button" className={styles.textButton} onClick={() => {
+              <button type="button" className={styles.helpButton} onMouseDown={keepTextareaFocus} onClick={() => setSheet('observation')}>Get help describing what happened</button>
+              <div className={styles.stickyActions}>
+                <button type="button" className={styles.textButton} onClick={() => {
                   goToStage(2);
-                }} onMouseDown={keepTextareaFocus}>Skip</Action>
-                <Action type="button" intent="primary" className={styles.primaryButton} onMouseDown={keepTextareaFocus} onClick={() => goToStage(2)}>Continue</Action>
-              </PageFrameBar>
+                }} onMouseDown={keepTextareaFocus}>Skip</button>
+                <button type="button" className={styles.primaryButton} onMouseDown={keepTextareaFocus} onClick={() => goToStage(2)}>Continue</button>
+              </div>
             </aside>
           </div>
-        </PageFrameDisplay>
+        </section>
       ) : null}
 
       {draft.stage === 2 ? (
-        <PageFrameDisplay as="section" className={`${styles.stage} ${styles.stageClues}`} aria-labelledby="alex-stage-two">
+        <section className={`${styles.stage} ${styles.stageClues}`} aria-labelledby="alex-stage-two">
           <header className={styles.stageHeader}>
-            <FieldCaption className={styles.stageCaption}>2 of 5 · Clues</FieldCaption>
-            <PageHeading purpose="step" tabIndex={-1} id="alex-stage-two">What can you notice right now?</PageHeading>
-            <PrintedNote>Use any clue that is available. You can skip the rest.</PrintedNote>
+            <p>2 of 5 · Clues</p>
+            <h1 tabIndex={-1} id="alex-stage-two">What can you notice right now?</h1>
+            <p>Use any clue that is available. You can skip the rest.</p>
           </header>
           <div className={styles.clueWorkspace}>
             <div className={styles.clueSourceArea}>
+              <p className={styles.sectionLabel}>Choose a clue source</p>
               <div className={styles.clueCards}>
-                <InstrumentChoice tone="observations" label="Body clues" symbol={<LineIcon name="body" />} description={draft.bodyClear ? 'Nothing clear right now.' : bodySelections.length ? `${bodySelections.length} ${bodySelections.length === 1 ? 'cue' : 'cues'} selected.` : 'Choose sensations that stand out.'} onActivate={() => {
+                <button type="button" onClick={() => {
                   if (!draft.openRegion) updateDraft((current) => ({ ...current, openRegion: bodyRegions[0]?.id ?? null }));
                   setSheet('body');
-                }} />
-                <InstrumentChoice tone="feelings" label="Overall feeling" symbol={<LineIcon name="shape" />} description={draft.overallMood ? (draft.overallMood === 'mixed' ? 'Mixed feelings selected.' : 'Not sure selected.') : shapeDimensionList.length ? `${shapeDimensionList.length} of 4 ratings chosen.` : 'Rate pleasantness and energy.'} onActivate={() => setSheet('shape')} />
+                }}>
+                  <span className={styles.clueIcon}><BodyIcon /></span>
+                  <span><strong>Body clues</strong><small>{draft.bodyClear ? 'Nothing clear right now.' : bodySelections.length ? `${bodySelections.length} ${bodySelections.length === 1 ? 'cue' : 'cues'} selected.` : 'Choose sensations that stand out.'}</small></span>
+                  <span className={styles.cardArrow} aria-hidden="true">›</span>
+                </button>
+                <button type="button" onClick={() => setSheet('shape')}>
+                  <span className={styles.clueIcon}><ShapeIcon /></span>
+                  <span><strong>Overall feeling</strong><small>{draft.overallMood ? (draft.overallMood === 'mixed' ? 'Mixed feelings selected.' : 'Not sure selected.') : shapeDimensionList.length ? `${shapeDimensionList.length} of 4 ratings chosen.` : 'Rate pleasantness and energy.'}</small></span>
+                  <span className={styles.cardArrow} aria-hidden="true">›</span>
+                </button>
               </div>
+              {!canCompare ? <p className={styles.noClueMessage}>You can continue without clear clues or a feeling word.</p> : null}
             </div>
             <aside className={styles.clueSummary}>
-              <Surface as="section" className={styles.clueTray} material="paper" aria-labelledby="your-clues-title">
-                <SectionHeading purpose="group" id="your-clues-title">Your clues</SectionHeading>
-                {clueTray.length ? <div>{clueTray.map((clue) => <WordLabel key={clue.id}>{clue.label}</WordLabel>)}</div> : <PrintedNote size="caption">No clues selected yet.</PrintedNote>}
-              </Surface>
-              <PageFrameBar className={styles.stickyActions}>
-                <Action type="button" intent="primary" className={styles.primaryButton} onClick={() => {
+              <section className={styles.clueTray} data-material-role="paper" aria-labelledby="your-clues-title">
+                <h2 id="your-clues-title">Your clues</h2>
+                {clueTray.length ? <div>{clueTray.map((clue) => <span key={clue.id}>{clue.label}</span>)}</div> : <p>No clues selected yet. Start with either source.</p>}
+              </section>
+              <div className={styles.stickyActions}>
+                <button type="button" className={styles.primaryButton} onClick={() => {
                   setWordFilter(canCompare || observationTerms.length ? 'matches' : 'all');
                   goToStage(3);
-                }}>Continue to words</Action>
-              </PageFrameBar>
+                }}>Continue to words</button>
+              </div>
             </aside>
           </div>
 
@@ -785,24 +813,28 @@ export function AlexithymiaSupportPage() {
             }))}
             onClose={() => setSheet(null)}
           />
-        </PageFrameDisplay>
+        </section>
       ) : null}
 
       {draft.stage === 3 ? (
-        <PageFrameDisplay as="section" ref={wordsRef} className={`${styles.stage} ${styles.stageWords}`} aria-labelledby="alex-stage-three">
+        <section ref={wordsRef} className={`${styles.stage} ${styles.stageWords}`} aria-labelledby="alex-stage-three">
           {storageNotice}
           <header className={styles.stageHeader}>
-            <FieldCaption className={styles.stageCaption}>3 of 5 · Words</FieldCaption>
-            <PageHeading purpose="step" tabIndex={-1} id="alex-stage-three">Possible words</PageHeading>
-            <PrintedNote>Slide to choose intensity; zero clears.</PrintedNote>
+            <p>3 of 5 · Words</p>
+            <h1 tabIndex={-1} id="alex-stage-three">Possible words</h1>
+            <p>Slide to choose intensity; zero clears.</p>
           </header>
           <div className={styles.wordWorkspace}>
             <div className={styles.wordMain}>
               <div className={styles.wordToolbar}>
-                <SearchField label="Search feelings and other emotion words" value={wordQuery} placeholder="Search words" onChange={(event) => setWordQuery(event.target.value)} />
-                <div className={styles.segmented} role="radiogroup" aria-label="Word view">
+                <label className={styles.wordSearch}>
+                  <SearchIcon />
+                  <span className="visually-hidden">Search feelings and other emotion words</span>
+                  <input type="search" value={wordQuery} placeholder="Search words" onChange={(event) => setWordQuery(event.target.value)} autoComplete="off" />
+                </label>
+                <div className={styles.segmented} data-material-controls="words" role="radiogroup" aria-label="Word view">
                   {([['matches', 'Matches'], ['all', 'All words'], ['mine', 'My words']] as const).map(([value, label]) => (
-                    <Action key={value} type="button" role="radio" aria-checked={wordFilter === value} tabIndex={wordFilter === value ? 0 : -1} onKeyDown={(event) => {
+                    <button key={value} type="button" role="radio" aria-checked={wordFilter === value} tabIndex={wordFilter === value ? 0 : -1} onKeyDown={(event) => {
                       const values: WordFilter[] = ['matches', 'all', 'mine'];
                       const index = values.indexOf(value);
                       const next = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? (index + 1) % 3
@@ -811,18 +843,18 @@ export function AlexithymiaSupportPage() {
                       if (next === null) return;
                       event.preventDefault(); setWordFilter(values[next]!, true);
                       (event.currentTarget.parentElement?.children[next] as HTMLButtonElement)?.focus();
-                    }} onClick={() => setWordFilter(value, true)}>{label}</Action>
+                    }} onClick={() => setWordFilter(value, true)}>{label}</button>
                   ))}
                 </div>
               </div>
 
-              {dismissedTerms.length ? <Action type="button" className={styles.textButton} onClick={() => setSheet('dismissed')}>Show dismissed words ({dismissedTerms.length})</Action> : null}
+              {dismissedTerms.length ? <button type="button" className={styles.textButton} onClick={() => setSheet('dismissed')}>Show dismissed words ({dismissedTerms.length})</button> : null}
               {otherWordItems.length ? (
-                <Disclosure className={styles.otherWords} open={otherWordsOpen} onToggle={(event) => {
+                <details className={styles.otherWords} open={otherWordsOpen} onToggle={(event) => {
                   const open = event.currentTarget.open;
                   if (open !== otherWordsOpen) updateDraft((current) => ({ ...current, otherWordsOpen: open }));
                 }}>
-                  <DisclosureTrigger variant="row">Other words</DisclosureTrigger>
+                  <summary>Other words</summary>
                   {otherWordsOpen ? <MagnetBoard
                     className={styles.wordBoard}
                     items={otherWordItems}
@@ -831,7 +863,7 @@ export function AlexithymiaSupportPage() {
                     storageKey={`alexithymia-other-words:${normalizedWordQuery ? 'search' : wordFilter}`}
                     ariaLabel="Other word choices"
                   /> : null}
-                </Disclosure>
+                </details>
               ) : null}
               {visibleWordItems.length ? (
                 <MagnetBoard
@@ -843,16 +875,16 @@ export function AlexithymiaSupportPage() {
                   ariaLabel="Possible words"
                 />
               ) : !otherWordItems.length && !partialWordItems.length ? (
-                <PrintedNote size="caption">{emptyWordsMessage}</PrintedNote>
+                <p className={styles.emptyMessage}>{emptyWordsMessage}</p>
               ) : null}
 
               {normalizedWordQuery && !exactSearchTerm ? (
-                <Action type="button" className={styles.customWordButton} onClick={useCustomWord}>Use “{wordQuery.trim()}” as my word</Action>
+                <button type="button" className={styles.customWordButton} onClick={useCustomWord}>Use “{wordQuery.trim()}” as my word</button>
               ) : null}
 
               {partialWordItems.length ? (
-                <Surface as="section" material="printedSection" className={styles.partialWords} aria-labelledby="partial-words-title">
-                  <header><SectionHeading purpose="group" id="partial-words-title">More words to consider</SectionHeading><PrintedNote size="caption">These words fit some clues, but the app cannot compare every clue you chose.</PrintedNote></header>
+                <section className={styles.partialWords} aria-labelledby="partial-words-title">
+                  <header><h2 id="partial-words-title">More words to consider</h2><p>These words fit some clues, but the app cannot compare every clue you chose.</p></header>
                   <MagnetBoard
                     className={styles.wordBoard}
                     items={partialWordItems}
@@ -861,88 +893,88 @@ export function AlexithymiaSupportPage() {
                     storageKey="alexithymia-compact-partial-words"
                     ariaLabel="Words that cannot be compared with every clue"
                   />
-                </Surface>
+                </section>
               ) : null}
             </div>
 
             <aside className={styles.wordSidebar} aria-label="Your word choices">
-              {selectedTerms.length || draft.noWordYet ? <Surface as="section" material="printedSection" className={styles.wordTray} aria-label="Your current words">
-                <SectionHeading purpose="group">Your words</SectionHeading>
+              {selectedTerms.length || draft.noWordYet ? <section className={styles.wordTray} aria-label="Your current words">
+                <h2>Your words</h2>
                 <div>{selectedTerms.map((term) => {
                   const rating = draft.feelingIntensities?.[term.id];
                   const caption = draft.decisions[term.id] === 'maybe' ? 'Maybe' : rating === undefined ? '' : formatIntensityRating(rating);
-                  return <WordLabel key={term.id}>{term.label}{caption ? <PrintedNote as="small" size="caption">{caption}</PrintedNote> : null}</WordLabel>;
-                })}{draft.noWordYet ? <WordLabel>No word yet</WordLabel> : null}</div>
-              </Surface> : null}
-              {selectedTerms.length ? <Action type="button" className={styles.textButton} onClick={() => clearWithUndo((current) => ({
+                  return <span key={term.id}>{term.label}{caption ? <small>{caption}</small> : null}</span>;
+                })}{draft.noWordYet ? <span>No word yet</span> : null}</div>
+              </section> : null}
+              {selectedTerms.length ? <button type="button" className={styles.textButton} onClick={() => clearWithUndo((current) => ({
                 ...current, decisions: Object.fromEntries(Object.entries(current.decisions).filter(([, decision]) => decision === 'not-this-time')),
                 termOrder: [], feelingIntensities: {}, noWordYet: false,
-              }), 'Selected words cleared.')}>Clear selected words</Action> : null}
-              <PrintedNote size="caption" role="status">{status}</PrintedNote>
+              }), 'Selected words cleared.')}>Clear selected words</button> : null}
+              <p className={styles.liveStatus} role="status">{status}</p>
               {mobileWords ? null : wordActions}
             </aside>
           </div>
-        </PageFrameDisplay>
+        </section>
       ) : null}
       {mobileWords ? wordActions : null}
 
       {draft.stage === 4 ? (
-        <PageFrameDisplay as="section" className={`${styles.stage} ${styles.stageNeeds}`} aria-labelledby="alex-stage-four">
+        <section className={`${styles.stage} ${styles.stageNeeds}`} aria-labelledby="alex-stage-four">
           <header className={styles.stageHeader}>
-            <FieldCaption className={styles.stageCaption}>4 of 5 · Needs</FieldCaption>
-            <PageHeading purpose="step" tabIndex={-1} id="alex-stage-four">What matters to you here?</PageHeading>
-            <PrintedNote>Choose any Needs that fit. You can add others or skip this step.</PrintedNote>
+            <p>4 of 5 · Needs</p>
+            <h1 tabIndex={-1} id="alex-stage-four">What matters to you here?</h1>
+            <p>Choose any Needs that fit. You can add others or skip this step.</p>
           </header>
           <div className={styles.needWorkspace}>
             <div className={styles.needMain}>
-              <Surface as="section" material="printedSection" className={styles.selectionSection} aria-labelledby="possible-needs-title">
-                <header><div><SectionHeading id="possible-needs-title">Possible Needs</SectionHeading><PrintedNote size="caption">From the Feelings you marked Fits. You decide which Needs matter here.</PrintedNote></div><Action type="button" className={styles.smallAction} onClick={() => setSheet('needs')}>Add Needs</Action></header>
+              <section className={styles.selectionSection} aria-labelledby="possible-needs-title">
+                <header><div><h2 id="possible-needs-title">Possible Needs</h2><p>From the Feelings you marked Fits. You decide which Needs matter here.</p></div><button type="button" className={styles.smallAction} onClick={() => setSheet('needs')}>Add Needs</button></header>
                 {suggestedNeedItems.length ? <MagnetBoard
-                  mount="embedded"
+                  className={styles.suggestedNeedBoard}
                   items={suggestedNeedItems}
                   playMode={suggestedNeedPlayMode}
                   onPlayModeChange={setSuggestedNeedPlayMode}
                   storageKey="alexithymia-suggested-needs"
                   ariaLabel="Possible Needs from your Feelings"
-                /> : <PrintedNote size="caption">No Need suggestions from these choices. You can still browse all Needs.</PrintedNote>}
-              </Surface>
+                /> : <p className={styles.emptyMessage}>No Need suggestions from these choices. You can still browse all Needs.</p>}
+              </section>
               {observationNeeds.length ? (
-                <Surface material="printedSection" className={styles.wordsAlreadyUsed} aria-label="Needs from your observation"><FieldCaption>{draft.observationSuggestions ? observationSource : 'Words you already used'}</FieldCaption>{observationNeeds.map((need) => <Action key={need.slug} type="button" aria-label={`Add ${need.title}`} onClick={() => toggleNeed(need.slug)}>{need.title}<span aria-hidden="true">+</span></Action>)}</Surface>
+                <div className={styles.wordsAlreadyUsed} data-material-controls="words" aria-label="Needs from your observation"><strong>{draft.observationSuggestions ? observationSource : 'Words you already used'}</strong>{observationNeeds.map((need) => <button key={need.slug} type="button" aria-label={`Add ${need.title}`} onClick={() => toggleNeed(need.slug)}>{need.title}<span aria-hidden="true">+</span></button>)}</div>
               ) : null}
             </div>
             <aside className={styles.needSidebar} aria-label="Your Need choices">
-              <Surface as="section" material="printedSection" className={styles.selectionSection} aria-labelledby="chosen-needs-title">
-                <header><SectionHeading id="chosen-needs-title">Your Needs</SectionHeading><Readout aria-live="polite" active={draft.selectedNeeds.length>0}>{draft.selectedNeeds.length} selected</Readout></header>
+              <section className={styles.selectionSection} aria-labelledby="chosen-needs-title">
+                <header><h2 id="chosen-needs-title">Your Needs</h2><span className={styles.selectedCount} aria-live="polite">{draft.selectedNeeds.length} selected</span></header>
                 {draft.selectedNeeds.length ? <>
                   <ul className={styles.chosenNeedList}>
                     {draft.selectedNeeds.flatMap((slug) => {
                       const need = needsBySlug.get(slug);
-                      return need ? <PrintedRow as="li" key={slug}><span>{need.title}</span><Action type="button" material="key" size="icon" className={styles.iconButton} aria-label={`Remove ${need.title}`} onClick={() => toggleNeed(slug)}><LineIcon name="close" /></Action></PrintedRow> : [];
+                      return need ? <li key={slug}><span>{need.title}</span><button type="button" className={styles.iconButton} aria-label={`Remove ${need.title}`} onClick={() => toggleNeed(slug)}><CloseIcon /></button></li> : [];
                     })}
                   </ul>
-                  <Action type="button" className={styles.textButton} onClick={() => clearWithUndo((current) => ({ ...current, selectedNeeds: [] }), 'Selected Needs cleared.')}>Clear selected Needs</Action>
-                </> : <PrintedNote size="caption">No Needs selected.</PrintedNote>}
-              </Surface>
-              <PageFrameBar className={styles.stickyActions}>
-                <Action type="button" className={styles.textButton} onClick={() => goToStage(5)}>Skip</Action>
-                <Action type="button" intent="primary" className={styles.primaryButton} aria-label="Continue to your words" onClick={() => goToStage(5)}>Continue</Action>
-              </PageFrameBar>
+                  <button type="button" className={styles.textButton} onClick={() => clearWithUndo((current) => ({ ...current, selectedNeeds: [] }), 'Selected Needs cleared.')}>Clear selected Needs</button>
+                </> : <p className={styles.emptyMessage}>No Needs selected.</p>}
+              </section>
+              <div className={styles.stickyActions}>
+                <button type="button" className={styles.textButton} onClick={() => goToStage(5)}>Skip</button>
+                <button type="button" className={styles.primaryButton} aria-label="Continue to your words" onClick={() => goToStage(5)}>Continue</button>
+              </div>
             </aside>
           </div>
-        </PageFrameDisplay>
+        </section>
       ) : null}
 
       {draft.stage === 5 ? (
-        <PageFrameDisplay as="section" className={`${styles.stage} ${styles.stageReview}`} aria-labelledby="alex-stage-five">
+        <section className={`${styles.stage} ${styles.stageReview}`} aria-labelledby="alex-stage-five">
           <header className={styles.stageHeader}>
-            <FieldCaption className={styles.stageCaption}>5 of 5 · Your words</FieldCaption>
-            <PageHeading purpose="step" tabIndex={-1} id="alex-stage-five">Your check-in</PageHeading>
-            <PrintedNote>Review your choices, then put them into your words.</PrintedNote>
+            <p>5 of 5 · Your words</p>
+            <h1 tabIndex={-1} id="alex-stage-five">Your check-in</h1>
+            <p>Review your choices, then put them into your words.</p>
           </header>
           <div className={styles.reviewWorkspace}>
             <div className={styles.reviewSelections}>
-              <Surface as="section" material="printedSection" className={styles.selectionSection} aria-labelledby="selected-feelings-title">
-                <header><SectionHeading id="selected-feelings-title">Your feeling words</SectionHeading><Action type="button" className={styles.editChoiceButton} onClick={() => goToStage(3)}>Edit feelings</Action></header>
+              <section className={styles.selectionSection} aria-labelledby="selected-feelings-title">
+                <header><h2 id="selected-feelings-title">Your feeling words</h2><button type="button" className={styles.editChoiceButton} onClick={() => goToStage(3)}>Edit feelings</button></header>
                 {selectedTerms.length ? (
                   <MagnetBoard
                     className={styles.recapBoard}
@@ -952,11 +984,11 @@ export function AlexithymiaSupportPage() {
                     storageKey="alexithymia-selected-words"
                     ariaLabel="Selected feeling words; show descriptions"
                   />
-                ) : draft.noWordYet ? <PrintedNote className={styles.noWordSelection}>I’m not sure what I feel yet.</PrintedNote> : <PrintedNote size="caption">No words selected.</PrintedNote>}
-              </Surface>
+                ) : draft.noWordYet ? <p className={styles.noWordSelection}>I’m not sure what I feel yet.</p> : <p className={styles.emptyMessage}>No words selected.</p>}
+              </section>
 
-              <Surface as="section" material="printedSection" className={styles.selectionSection} aria-labelledby="selected-needs-title">
-                <header><SectionHeading id="selected-needs-title">Your Needs</SectionHeading><Action type="button" className={styles.editChoiceButton} onClick={() => goToStage(4)}>Edit Needs</Action></header>
+              <section className={styles.selectionSection} aria-labelledby="selected-needs-title">
+                <header><h2 id="selected-needs-title">Your Needs</h2><button type="button" className={styles.editChoiceButton} onClick={() => goToStage(4)}>Edit Needs</button></header>
                 {draft.selectedNeeds.length ? (
                   <MagnetBoard
                     className={styles.recapBoard}
@@ -966,44 +998,44 @@ export function AlexithymiaSupportPage() {
                     storageKey="alexithymia-selected-needs"
                     ariaLabel="Selected Needs; open ways to support a Need"
                   />
-                ) : <PrintedNote size="caption">No Needs selected. You can continue without choosing one.</PrintedNote>}
-              </Surface>
+                ) : <p className={styles.emptyMessage}>No Needs selected. You can continue without choosing one.</p>}
+              </section>
             </div>
 
             <div className={styles.reviewOutcome}>
-              <Surface as="section" material="printedSection" className={styles.composer} aria-labelledby="composer-title">
-                <header><SectionHeading id="composer-title">Put it into your words</SectionHeading><PrintedNote size="caption">Start with the words you chose, then edit the sentence however you want.</PrintedNote></header>
-                <Action type="button" className={styles.buildButton} onClick={() => buildSentence()}>{draft.statement.trim() ? 'Update draft' : 'Build sentence'}</Action>
+              <section className={styles.composer} aria-labelledby="composer-title">
+                <header><h2 id="composer-title">Put it into your words</h2><p>Start with the words you chose, then edit the sentence however you want.</p></header>
+                <button type="button" className={styles.buildButton} onClick={() => buildSentence()}>{draft.statement.trim() ? 'Update draft' : 'Build sentence'}</button>
                 <label>
                   <span className="visually-hidden">Your statement</span>
-                  <WritingField rows={6} value={draft.statement} placeholder="Your words will appear here." onChange={(event) => { const statement=event.currentTarget.value; updateDraft((current) => ({ ...current, statement, statementEdited: true, statementBasis: supportStatementBasis(current) })); }} />
+                  <textarea rows={6} value={draft.statement} placeholder="Your words will appear here." onChange={(event) => updateDraft((current) => ({ ...current, statement: event.target.value, statementEdited: true, statementBasis: supportStatementBasis(current) }))} />
                 </label>
-                <div className={styles.composerActions}>
-                  <Action type="button" onClick={async () => {
+                <div className={styles.composerActions} data-material-controls="words">
+                  <button type="button" onClick={async () => {
                     try {
                       await navigator.clipboard.writeText(draft.statement);
                       setStatus('Statement copied.');
                     } catch {
                       setStatus('Copy was unavailable. Select the statement to copy it.');
                     }
-                  }} disabled={!draft.statement.trim()}><LineIcon name="copy" /><span>Copy</span></Action>
-                  <Action type="button" onClick={toggleReadAloud} disabled={!reading && !draft.statement.trim()}>{reading ? <LineIcon name="stop" /> : <LineIcon name="speak" />}<span>{reading ? 'Stop reading' : 'Read aloud'}</span></Action>
-                  <Action type="button" onClick={() => resetCheckIn()}><LineIcon name="reset" /><span>Start over</span></Action>
+                  }} disabled={!draft.statement.trim()}><CopyIcon /><span>Copy</span></button>
+                  <button type="button" onClick={toggleReadAloud} disabled={!reading && !draft.statement.trim()}>{reading ? <StopIcon /> : <SpeakIcon />}<span>{reading ? 'Stop reading' : 'Read aloud'}</span></button>
+                  <button type="button" onClick={() => resetCheckIn()}><ResetIcon /><span>Start over</span></button>
                 </div>
-                {draft.statementEdited && draft.statementBasis && draft.statementBasis !== supportStatementBasis(draft) ? <Notice tone="warning">Your choices changed. Your wording is kept; you can update the draft or keep your own statement.</Notice> : null}
-                <PrintedNote size="caption" className={styles.helperLink}>Journal opens a draft for you to review and save.</PrintedNote>
-                {journalConflict ? <Action type="button" intent="primary" className={styles.primaryButton} onClick={() => openReference('/inventory/journal?compose=new')}>Open unfinished Journal</Action> : null}
-                <PrintedNote size="caption" role="status">{status}</PrintedNote>
-                <PageFrameBar className={styles.stickyActions}>
-                  <Action type="button" intent="primary" className={styles.primaryButton} onClick={addToJournal} disabled={!draft.statement.trim() && !draft.observation.trim() && !selectedTerms.length && !draft.selectedNeeds.length && !bodySelections.length && !draft.bodyClear && !draft.noWordYet && !draft.overallMood && !shapeDimensionList.length}>Continue in Journal</Action>
-                </PageFrameBar>
-              </Surface>
-              <Notice tone="success">These are the words that fit for this moment. You can change them whenever more becomes clear.</Notice>
+                {draft.statementEdited && draft.statementBasis && draft.statementBasis !== supportStatementBasis(draft) ? <p className={styles.notice}>Your choices changed. Your wording is kept; you can update the draft or keep your own statement.</p> : null}
+                <p className={styles.helperLink}>Journal opens a draft for you to review and save.</p>
+                {journalConflict ? <button type="button" className={styles.primaryButton} onClick={() => openReference('/inventory/journal?compose=new')}>Open unfinished Journal</button> : null}
+                <p className={styles.liveStatus} role="status">{status}</p>
+                <div className={styles.stickyActions}>
+                  <button type="button" className={styles.primaryButton} onClick={addToJournal} disabled={!draft.statement.trim() && !draft.observation.trim() && !selectedTerms.length && !draft.selectedNeeds.length && !bodySelections.length && !draft.bodyClear && !draft.noWordYet && !draft.overallMood && !shapeDimensionList.length}>Continue in Journal</button>
+                </div>
+              </section>
+              <p className={styles.completion}>These are the words that fit for this moment. You can change them whenever more becomes clear.</p>
             </div>
           </div>
 
 
-        </PageFrameDisplay>
+        </section>
       ) : null}
           <CandidateSheet
             previewOnly={draft.stage !== 3}
@@ -1025,15 +1057,15 @@ export function AlexithymiaSupportPage() {
             onClose={() => setSheet(null)}
           />
           <SupportSheet open={sheet === 'dismissed'} title="Dismissed words" titleId="alex-dismissed-title" onClose={() => setSheet(null)}>
-            {!dismissedTerms.length ? <PrintedNote>All dismissed words restored.</PrintedNote> : null}
-            <ul className={styles.dismissedWords}>{dismissedTerms.map((term) => <PrintedRow as="li" key={term.id}>
-              <span>{term.label}<PrintedNote as="small" size="caption">{term.roleLabel}</PrintedNote></span>
-              <Action type="button" className={styles.smallAction} aria-label={`Restore ${term.label}`} onClick={(event) => {
+            {!dismissedTerms.length ? <p>All dismissed words restored.</p> : null}
+            <ul className={styles.dismissedWords}>{dismissedTerms.map((term) => <li key={term.id}>
+              <span>{term.label}<small>{term.roleLabel}</small></span>
+              <button type="button" className={styles.smallAction} aria-label={`Restore ${term.label}`} onClick={(event) => {
                 const dialog = event.currentTarget.closest('[role="dialog"]');
                 clearTerm(term);
                 requestAnimationFrame(() => dialog?.querySelector<HTMLButtonElement>('button[aria-label^="Restore "], button[aria-label="Close Dismissed words"]')?.focus());
-              }}>Restore</Action>
-            </PrintedRow>)}</ul>
+              }}>Restore</button>
+            </li>)}</ul>
           </SupportSheet>
           <NeedCatalogSheet
             open={sheet === 'needs'}
@@ -1051,31 +1083,31 @@ export function AlexithymiaSupportPage() {
           />
       <OverlayShell open={sheet === 'observation'} variant="dialog" title="Writing tips" titleId="alex-observation-help" onClose={() => setSheet(null)} closeInitialFocus>
         <div className={styles.observationHelp}>
-          <PrintedNote>Describe a visible action or the words you heard. Your own feelings can stay in the text too.</PrintedNote>
-          <PrintedNote><strong>For example:</strong> “They closed the laptop.”</PrintedNote>
-          <Surface material="printedSection" className={styles.observationReference}>
-            <TextRouteLink to="/observations" aria-describedby="alex-observation-reference-note" onClick={(event) => {
+          <p>Describe a visible action or the words you heard. Your own feelings can stay in the text too.</p>
+          <p><strong>For example:</strong> “They closed the laptop.”</p>
+          <div className={styles.observationReference}>
+            <Link to="/observations" aria-describedby="alex-observation-reference-note" onClick={(event) => {
               if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
               event.preventDefault();
               openReference('/observations');
-            }}>Observations guide</TextRouteLink>
-            <PrintedNote as="small" size="caption" id="alex-observation-reference-note">Leaves check-in</PrintedNote>
-          </Surface>
+            }}>Observations guide</Link>
+            <small id="alex-observation-reference-note">Leaves check-in</small>
+          </div>
         </div>
       </OverlayShell>
       <SupportSheet open={sheet === 'need-preview'} title={needsBySlug.get(previewNeed ?? '')?.title ?? 'Need'} titleId="alex-need-preview" onClose={() => setSheet(null)}>
-        <PrintedNote>{needsBySlug.get(previewNeed ?? '')?.summary}</PrintedNote>
-        <PrintedNote size="caption" className={styles.helperLink}>The full Need page has its evidence and ways to support it. You can return to this check-in.</PrintedNote>
-        <Action type="button" className={styles.textButton} onClick={() => openReference(`/needs/${previewNeed}`)}>Open full Need page</Action>
+        <p>{needsBySlug.get(previewNeed ?? '')?.summary}</p>
+        <p className={styles.helperLink}>The full Need page has its evidence and ways to support it. You can return to this check-in.</p>
+        <button type="button" className={styles.textButton} onClick={() => openReference(`/needs/${previewNeed}`)}>Open full Need page</button>
       </SupportSheet>
       <SupportSheet open={sheet === 'replace-statement'} title="Replace your edited wording?" titleId="alex-replace-statement" onClose={() => setSheet(null)}>
-        <PrintedNote>Your wording is kept unless you choose to replace it with this draft.</PrintedNote>
+        <p>Your wording is kept unless you choose to replace it with this draft.</p>
         <blockquote>{statementFromDraft(draft)}</blockquote>
-        <Surface material="printedSection" className={styles.sheetFooterSplit}>
-          <Action type="button" className={styles.textButton} onClick={() => setSheet(null)}>Keep my wording</Action>
-          <Action type="button" intent="primary" className={styles.primaryButton} onClick={() => buildSentence(true)}>Replace with this draft</Action>
-        </Surface>
+        <div className={styles.sheetFooterSplit}>
+          <button type="button" className={styles.textButton} onClick={() => setSheet(null)}>Keep my wording</button>
+          <button type="button" className={styles.primaryButton} onClick={() => buildSentence(true)}>Replace with this draft</button>
+        </div>
       </SupportSheet>
-    </PageFrame>
+    </article>
   );
 }

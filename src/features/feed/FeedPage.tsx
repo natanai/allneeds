@@ -1,5 +1,6 @@
-import { PageHeading, StrategyCard, StrategyCardTitle, Action, SelectField, Surface, Notice, ActionLink, DisclosureTrigger, Disclosure, LineIcon, VisibilityMark, DisclosurePanel, PrintedNote, FieldCaption } from '../../ui';
+import { StrategyCard } from '../../components/materials/StrategyCard';
 import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router';
 
 import { SaveControl } from '../../components/forms/SaveControl';
 import {
@@ -14,6 +15,7 @@ import {
   inventoryHasStrategy,
   readInventory,
   writeInventory,
+  type InventoryVisibility,
 } from '../inventory/inventoryRepository';
 import {
   hideSharedStrategy,
@@ -43,6 +45,12 @@ function formatTime(value: string) {
     minute: '2-digit',
     second: '2-digit',
   }).format(date);
+}
+
+function visibility(value?: InventoryVisibility) {
+  if (value === 'public') return 'Public';
+  if (value === 'followers') return 'Followers';
+  return 'Private';
 }
 
 function initialFeed(scope: string, sort: string) {
@@ -205,58 +213,58 @@ export function FeedPage() {
 
   return (
     <div className={styles.page}>
-      <Surface as="header" className={styles.header} material="paperHeading">
+      <header className={styles.header} data-material-role="paper-heading">
         <div>
-          <PageHeading>Shared strategies</PageHeading>
-          <PrintedNote size="caption">{reviewHidden ? 'Hidden community strategies' : 'Strategies shared by the community'}</PrintedNote>
+          <h1>Shared strategies</h1>
+          <p>{reviewHidden ? 'Hidden community strategies' : 'Strategies shared by the community'}</p>
         </div>
-      </Surface>
+      </header>
 
-      <Surface as="section" className={styles.controls} material="paper" aria-label="Shared strategy filters">
+      <section className={styles.controls} data-material-role="paper" aria-label="Shared strategy filters">
         {!reviewHidden ? (
           <div className={styles.controlRow}>
             <label>
-              <FieldCaption>Show</FieldCaption>
-              <SelectField value={scope} onChange={(event) => setScope(event.target.value)}>
+              <span>Show</span>
+              <select data-material-role="field" value={scope} onChange={(event) => setScope(event.target.value)}>
                 <option value="follows" disabled={!session}>From people you follow</option>
                 <option value="public">Everyone</option>
-              </SelectField>
+              </select>
             </label>
             <label>
-              <FieldCaption>Sort by</FieldCaption>
-              <SelectField value={sort} onChange={(event) => setSort(event.target.value)}>
+              <span>Sort by</span>
+              <select data-material-role="field" value={sort} onChange={(event) => setSort(event.target.value)}>
                 <option value="recent">Recent</option>
                 <option value="popular">Most saved</option>
-              </SelectField>
+              </select>
             </label>
-            <Action
+            <button
               className={styles.refreshButton}
-              material="key" size="icon"
+              type="button"
               disabled={loading}
               onClick={() => void refreshFeed()}
               aria-label="Refresh shared strategies"
               title="Refresh shared strategies"
             >
-              <LineIcon name="refresh" spinning={loading} />
-            </Action>
+              <span className={styles.refreshIcon} aria-hidden="true" />
+            </button>
           </div>
-        ) : <FieldCaption className={styles.adminReviewLabel}>Admin review · hidden from community</FieldCaption>}
+        ) : <p className={styles.adminReviewLabel}>Admin review · hidden from community</p>}
         {session?.admin ? (
-          <Action className={styles.adminReviewButton} type="button" onClick={() => setReviewHidden((current) => !current)}>
+          <button className={styles.adminReviewButton} type="button" onClick={() => setReviewHidden((current) => !current)}>
             {reviewHidden ? 'Back to community feed' : 'Review hidden strategies'}
-          </Action>
+          </button>
         ) : null}
         <div className={styles.controlMeta}>
-          {status ? <Notice>{status}</Notice> : null}
+          {status ? <p className={styles.status} role="status">{status}</p> : null}
           {!reviewHidden ? (
-            <PrintedNote size="caption" className={styles.authHint}>
+            <p className={styles.authHint}>
               {session
                 ? 'Following is available while you are signed in.'
                 : 'Following requires Bluesky sign-in in Menu → Account & data.'}
-            </PrintedNote>
+            </p>
           ) : null}
         </div>
-      </Surface>
+      </section>
 
       <section
         className={styles.feed}
@@ -276,8 +284,14 @@ export function FeedPage() {
           const isSaved = savedIds.has(String(strategy.id).toLocaleLowerCase())
             || Boolean(isOwner && savedIds.has(clientKey.toLocaleLowerCase()));
           const strategyTitle = strategy.title || 'Untitled strategy';
-          const visibility = reviewHidden?'hidden':strategy.visibility==='public'?'public':strategy.visibility==='followers'?'followers':'private';
-          const visibilityLabel = visibility.charAt(0).toUpperCase()+visibility.slice(1);
+          const visibilityLabel = reviewHidden ? 'Hidden' : visibility(strategy.visibility);
+          const visibilityClass = reviewHidden
+            ? styles.hiddenBadge
+            : strategy.visibility === 'public'
+              ? styles.publicBadge
+              : strategy.visibility === 'followers'
+                ? styles.followersBadge
+                : styles.privateBadge;
           return (
             <StrategyCard
               className={styles.card}
@@ -286,38 +300,45 @@ export function FeedPage() {
               aria-setsize={displayedStrategies.length}
             >
               <div className={styles.content}>
-                <StrategyCardTitle>{strategyTitle}</StrategyCardTitle>
-                <div className={styles.body}><PrintedNote>{strategy.body || ''}</PrintedNote></div>
+                <h3>{strategyTitle}</h3>
+                <div className={styles.body}><p>{strategy.body || ''}</p></div>
               </div>
 
               <footer className={styles.cardFooter}>
                 <div className={styles.postActions}>
-                  <VisibilityMark visibility={visibility} label={`${visibilityLabel} strategy`} />
+                  <span
+                    className={`${styles.visibilityBadge} ${visibilityClass}`}
+                    aria-label={`${visibilityLabel} strategy`}
+                    title={visibilityLabel}
+                  >
+                    <span className={styles.visibilityIcon} aria-hidden="true" />
+                    <span className={styles.srOnly}>{visibilityLabel}</span>
+                  </span>
                   {strategyNeeds.length ? (
-                    <Disclosure className={styles.needsMenu}>
-                      <DisclosureTrigger aria-label={`Needs supported by ${strategyTitle}`}>Needs</DisclosureTrigger>
-                      <DisclosurePanel className={styles.needsPanel}><ul>{strategyNeeds.map((need) => <li key={need}><PrintedNote as="span" size="caption">{need}</PrintedNote></li>)}</ul></DisclosurePanel>
-                    </Disclosure>
+                    <details className={styles.needsMenu}>
+                      <summary aria-label={`Needs supported by ${strategyTitle}`}>Needs</summary>
+                      <ul>{strategyNeeds.map((need) => <li key={need}>{need}</li>)}</ul>
+                    </details>
                   ) : null}
                   {isOwner ? (
-                    <ActionLink material="key" size="icon"
+                    <Link
                       className={styles.editLink}
                       to={`/inventory?edit=${encodeURIComponent(clientKey)}`}
                       aria-label={`Edit ${strategyTitle}`}
                       title="Edit strategy"
                     >
-                      <LineIcon name="edit" />
-                    </ActionLink>
+                      <span className={styles.srOnly}>Edit</span>
+                    </Link>
                   ) : null}
                   {session?.admin ? (
-                    <Disclosure className={styles.adminMenu}>
-                      <DisclosureTrigger variant="icon" aria-label={`Admin actions for ${strategyTitle}`} title="Admin actions">⋯</DisclosureTrigger>
-                      <DisclosurePanel className={styles.adminMenuPopover}>
-                        <Action type="button" onClick={() => void (reviewHidden ? restore(strategy) : hide(strategy))}>
+                    <details className={styles.adminMenu}>
+                      <summary aria-label={`Admin actions for ${strategyTitle}`} title="Admin actions">⋯</summary>
+                      <div className={styles.adminMenuPopover} data-material-role="paper" data-material-actions="words">
+                        <button type="button" onClick={() => void (reviewHidden ? restore(strategy) : hide(strategy))}>
                           {reviewHidden ? 'Restore to community' : 'Hide from community'}
-                        </Action>
-                      </DisclosurePanel>
-                    </Disclosure>
+                        </button>
+                      </div>
+                    </details>
                   ) : null}
                   {!reviewHidden ? (
                     <SaveControl
@@ -334,11 +355,11 @@ export function FeedPage() {
                   ) : null}
                 </div>
                 {contributorLabel || timestamp ? (
-                  <PrintedNote size="caption" className={styles.authorMeta}>
+                  <p className={styles.authorMeta}>
                     {contributorLabel}
                     {contributorLabel && timestamp ? ' · ' : ''}
                     {timestamp}
-                  </PrintedNote>
+                  </p>
                 ) : null}
               </footer>
             </StrategyCard>

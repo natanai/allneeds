@@ -191,8 +191,7 @@ test('Customizer sample uses the same press lifecycle and reduced motion navigat
   await expect(page).toHaveURL(/\/feelings$/);
 });
 
-test('non-default presets share independent home magnets and the editable instrument face at phone and desktop widths', async ({ page }) => {
-  test.setTimeout(180000);
+test('non-default presets retain their original homepage layouts at phone and desktop widths', async ({ page }) => {
   await page.goto('/');
   const panel = page.getByRole('dialog', { name: 'Customizer' });
   for (const width of [390, 1280]) {
@@ -203,46 +202,20 @@ test('non-default presets share independent home magnets and the editable instru
       await panel.getByRole('button', { name: 'Close customizer' }).click();
       await expect(page.locator('html')).toHaveAttribute('data-theme-doorcomposition', 'preserved');
       const main = page.getByRole('main');
-      await expect(main.getByText('Start anywhere.', { exact: true })).toBeVisible();
-      const board=main.getByLabel('Home shortcuts',{exact:true});
-      await expect(board).toHaveAttribute('data-ready','true');
-      await expect(board.locator('[data-home-part="device"]')).toHaveCount(3);
-      await expect(board.locator('[data-home-part="caption"]')).toHaveCount(3);
-      await expect(board.getByRole('switch')).toHaveCount(0);
-      const link = board.getByRole('link', { name: 'Feelings', exact: true });
+      await expect(main.getByText('Start with any door.', { exact: true })).toBeVisible();
+      const link = main.getByRole('link', { name: 'Feelings', exact: true });
       const face = link.locator('[data-shortcut-face]');
       await expect(face).toBeVisible();
-      await expect(face).toHaveAttribute('data-ui-owner','DeviceFace');
-      await expect(board.getByRole('link',{name:'Feelings word magnet',exact:true}).locator('[data-shortcut-caption]')).toHaveAttribute('data-ui-owner','DeviceCaption');
-      await expect(link.locator('[data-shortcut-key]')).toBeHidden();
-      const metrics = await face.evaluate(el => ({ ratio: getComputedStyle(el).aspectRatio, width: el.getBoundingClientRect().width, recipe: getComputedStyle(el).getPropertyValue('--shortcut-aspect').trim() }));
-      expect(metrics.ratio).toBe(metrics.recipe);
+      await expect(link.locator('[data-shortcut-key]')).toHaveCount(0);
+      const metrics = await face.evaluate(el => ({ ratio: getComputedStyle(el).aspectRatio, width: el.getBoundingClientRect().width }));
       if (name === 'Win95') {
         expect(metrics.width).toBeLessThan(45);
-        const word=board.getByRole('link',{name:'Observations word magnet',exact:true}).locator('[data-ui-owner="DeviceCaption"]');
-        const textFits=await word.evaluate(el=>{const css=getComputedStyle(el);return el.getBoundingClientRect().height<=parseFloat(css.lineHeight)+parseFloat(css.paddingTop)+parseFloat(css.paddingBottom)+1;});
-        expect(textFits,'small desktop shortcut retains a single-line word magnet').toBe(true);
         await expect(page.getByRole('navigation', { name: 'Taskbar' })).toBeVisible();
         await expect(page.getByRole('button', { name: 'Customize appearance' })).toHaveCount(0);
         await expect(page.getByLabel('Primary navigation magnets').getByRole('button', { name: 'Customizer' })).toBeVisible();
       }
+      else expect(metrics.ratio).toBe('3 / 5');
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
-      const paint = (node:Element) => {
-        const css=getComputedStyle(node);
-        return {color:css.backgroundColor,shadow:css.boxShadow,shape:css.borderRadius,ratio:css.aspectRatio};
-      };
-      const livePaint=await face.evaluate(paint);
-      const trigger=page.getByLabel('Primary navigation magnets').getByRole('button',{name:'Customizer',exact:true});
-      await trigger.focus();await trigger.press('Enter');
-      const advanced=panel.locator('summary:text-is("Advanced")');
-      if(await advanced.evaluate(el=>!el.parentElement?.hasAttribute('open')))await advanced.click();
-      await panel.getByRole('radio',{name:'Doorways',exact:true}).check();
-      const sample=panel.getByRole('button',{name:'Preview Feelings shortcut press',exact:true});
-      await expect(sample).toHaveAttribute('data-ui-owner','ShortcutSample');
-      const previewFace=sample.locator('[data-ui-owner="DeviceFace"]');
-      await expect(previewFace).toBeVisible();
-      expect(await previewFace.evaluate(paint)).toEqual(livePaint);
-      await panel.getByRole('button',{name:'Close customizer'}).click();
     }
   }
   await page.getByLabel('Primary navigation magnets').getByRole('button', { name: 'Customizer' }).click();
@@ -250,36 +223,6 @@ test('non-default presets share independent home magnets and the editable instru
   await panel.getByRole('button', { name: 'Close customizer' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme-doorcomposition', 'modular');
   await expect(page.getByRole('main').locator('[data-shortcut-key]')).toHaveCount(3);
-});
-
-test('spaced columns retain the same independent movement, destination and reset lifecycle', async ({page})=>{
-  await page.setViewportSize({width:1280,height:900});
-  await page.goto('/');
-  const trigger=page.getByLabel('Primary navigation magnets').getByRole('button',{name:'Customizer',exact:true});
-  await trigger.focus();await trigger.press('Enter');
-  const panel=page.getByRole('dialog',{name:'Customizer'});
-  await panel.getByLabel('Preset',{exact:true}).selectOption('Win95');
-  await panel.getByRole('button',{name:'Close customizer'}).click();
-  await expect(page.locator('html')).toHaveAttribute('data-theme-doorcomposition','preserved');
-  const board=page.getByLabel('Home shortcuts',{exact:true});
-  await expect(board).toHaveAttribute('data-ready','true');
-  const caption=board.getByRole('link',{name:'Feelings word magnet',exact:true});
-  const read=()=>caption.evaluate(el=>({x:(el as HTMLElement).style.getPropertyValue('--magnet-x'),y:(el as HTMLElement).style.getPropertyValue('--magnet-y')}));
-  const initial=await read();
-  const bounds=(await caption.boundingBox())!;
-  await page.mouse.move(bounds.x+bounds.width/2,bounds.y+bounds.height/2);
-  await page.mouse.down();
-  await page.mouse.move(bounds.x+bounds.width/2+35,bounds.y+bounds.height/2+12,{steps:8});
-  await expect(caption).toHaveAttribute('data-dragging','true');
-  expect(await read()).not.toEqual(initial);
-  await page.mouse.up();
-  await expect(page).toHaveURL(/\/$/);
-  await board.getByRole('link',{name:'Needs',exact:true}).focus();
-  await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(/\/needs$/);
-  await page.goBack();
-  await expect(board).toHaveAttribute('data-ready','true');
-  expect(await read()).toEqual(initial);
 });
 
 test('home objects are independent, never activate on drag and reset on return', async ({ page }) => {
@@ -405,72 +348,4 @@ test('home devices bump and push a chain without overlapping during a fast drag 
     await page.waitForTimeout(40);
   }
   await expect(page).toHaveURL(/\/$/);
-});
-
-// Route navigation can return to the same mounted shortcut instance before
-// an interrupted transition unmounts it. Every completed press must rearm.
-test('homepage shortcut re-arms on repeated immediate browser Back',async({page})=>{
-  await page.setViewportSize({width:390,height:844});
-  await page.goto('/');
-  const main=page.getByRole('main');
-  const device=main.getByRole('link',{name:'Feelings',exact:true});
-  const caption=main.getByRole('link',{name:'Feelings word magnet',exact:true});
-  for(let i=0;i<5;i++){
-    await (i%2===0?device:caption).click();
-    await expect(page).toHaveURL(/\/feelings$/);
-    await page.goBack();
-    await expect(caption).toBeVisible();
-    await expect(device).toHaveAttribute('data-pressed','false');
-    await expect(caption).not.toHaveAttribute('data-pressed','true');
-  }
-  await caption.click();
-  await expect(page).toHaveURL(/\/feelings$/);
-});
-
-test('a separated home caption can retreat without displacing its stationary device',async({page})=>{
-  await page.setViewportSize({width:390,height:844});
-  await page.emulateMedia({reducedMotion:'reduce'});
-  await page.goto('/');
-  const board=page.getByLabel('Home shortcuts',{exact:true});
-  await expect(board).toHaveAttribute('data-ready','true');
-  const caption=board.getByRole('link',{name:'Feelings word magnet',exact:true});
-  const device=board.getByRole('link',{name:'Feelings',exact:true});
-  const position=()=>device.evaluate(el=>({x:(el as HTMLElement).style.getPropertyValue('--magnet-x'),y:(el as HTMLElement).style.getPropertyValue('--magnet-y')}));
-  const initial=await position();
-  const bounds=(await caption.boundingBox())!;
-  await page.mouse.move(bounds.x+bounds.width/2,bounds.y+bounds.height/2);
-  await page.mouse.down();
-  try {
-    await page.mouse.move(bounds.x+bounds.width/2,bounds.y+bounds.height/2+22,{steps:8});
-    await expect(caption).toHaveAttribute('data-dragging','true');
-    await expect(device).toHaveAttribute('data-pressed','false');
-    expect(await position()).toEqual(initial);
-  }finally{await page.mouse.up();}
-  await expect(page).toHaveURL(/\/$/);
-});
-
-test('immediate Back restores every moved home object even when the outgoing route is deferred',async({page})=>{
-  await page.setViewportSize({width:390,height:844});
-  await page.emulateMedia({reducedMotion:'reduce'});
-  await page.goto('/');
-  const board=page.getByLabel('Home shortcuts',{exact:true});
-  await expect(board).toHaveAttribute('data-ready','true');
-  const positions=()=>board.locator('[data-home-part]').evaluateAll(els=>els.map(el=>({id:el.getAttribute('data-magnet-id'),x:(el as HTMLElement).style.getPropertyValue('--magnet-x'),y:(el as HTMLElement).style.getPropertyValue('--magnet-y')})));
-  const initial=await positions();
-  const caption=board.getByRole('link',{name:'Feelings word magnet',exact:true});
-  const box=(await caption.boundingBox())!;
-  await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
-  await page.mouse.down();
-  await page.mouse.move(box.x+box.width/2,box.y+box.height/2+22,{steps:8});
-  await expect(caption).toHaveAttribute('data-dragging','true');
-  await page.mouse.up();
-  expect(await positions()).not.toEqual(initial);
-  // Do not wait for the destination view to mount. This is precisely the
-  // history boundary that could retain the old Home component.
-  await board.getByRole('link',{name:'Needs',exact:true}).press('Enter');
-  await expect(page).toHaveURL(/\/needs$/);
-  await page.goBack();
-  await expect(page).toHaveURL(/\/$/);
-  await expect(board).toHaveAttribute('data-ready','true');
-  await expect.poll(positions).toEqual(initial);
 });

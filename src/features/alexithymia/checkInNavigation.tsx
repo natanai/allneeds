@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import { useLocation } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { readAlexithymiaDraft } from '../../persistence/workflowDrafts';
+import styles from './AlexithymiaSupportPage.module.css';
 
 // History can restore this visit, but an independent reload still offers fresh/continue.
 export const checkInVisit = globalThis.crypto?.randomUUID?.() ?? `visit-${Date.now()}-${Math.random()}`;
@@ -30,10 +31,15 @@ export function useCheckInReturnContext() {
   return useContext(CheckInContext);
 }
 
-/** Resume only the matching suspended visit. An independent new visit still
- * opens the existing start/continue choice; never resume a replaced draft. */
-export function checkInResumeState(context: ReturnContext | null): CheckInLocationState | undefined {
-  const draft = context ? readAlexithymiaDraft() : null;
-  if (!context || !draft || draft.checkInId !== context.id) return undefined;
-  return { checkIn: { visit: checkInVisit, id: context.id, stage: draft.stage, restoreScroll: true } };
+export function CheckInReturn() {
+  const context = useCheckInReturnContext();
+  if (!context) return null;
+  const draft = readAlexithymiaDraft();
+  if (!draft || draft.checkInId !== context.id) return null;
+  return <div className={styles.returnNotice}>
+    <span>Your check-in is still available.</span>
+    <Link to="/alexithymia-support" state={{ checkIn: {
+      visit: checkInVisit, id: context.id, stage: draft.stage, restoreScroll: true,
+    } } satisfies CheckInLocationState}>Return to check-in</Link>
+  </div>;
 }

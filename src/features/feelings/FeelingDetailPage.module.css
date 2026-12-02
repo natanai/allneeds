@@ -16,7 +16,12 @@
   flex-wrap: wrap;
 }
 
-
+.sectionTitle {
+  margin: 0;
+  font-size: var(--text-lg);
+  letter-spacing: 0.06em;
+  text-transform: var(--heading-case);
+}
 
 .boardWrapper {
   position: relative;
@@ -28,17 +33,28 @@
   gap: var(--space-3);
 }
 
-
+.header h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, calc(var(--text-xs) + 3.6vw), 2.5rem);
+  letter-spacing: 0.06em;
+  text-transform: var(--heading-case);
+}
 
 .header p {
   max-width: 60ch;
   margin: 0;
+  color: color-mix(in srgb, var(--text) 75%, transparent);
 }
 
 .poem {
   max-width: 60ch;
   margin-top: clamp(1rem, 3vw, 1.5rem);
   padding: clamp(1.1rem, 3vw, 1.6rem) clamp(1rem, 3vw, 1.4rem);
+  border: 1px solid color-mix(in srgb, var(--outline) 30%, transparent);
+  border-radius: var(--radius-2xl);
+  background: color-mix(in srgb, var(--quiet) 22%, var(--surface-raised) 78%);
+  box-shadow: var(--shadow-tactile-hover);
 }
 
 .poem figure {
@@ -49,6 +65,7 @@
 
 .poem blockquote {
   margin: 0;
+  color: color-mix(in srgb, var(--text) 82%, var(--secondary) 18%);
   font-size: clamp(var(--text-base), 2.5vw, var(--text-lg));
   font-style: italic;
   line-height: 1.6;
@@ -60,19 +77,42 @@
   margin: 0;
 }
 
+.poem a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 0.14em;
+  text-underline-offset: 0.2em;
+}
 
+.poem a::after {
+  content: '↗';
+  font-size: 0.95em;
+}
 
+.notFound h1 {
+  margin-top: 0;
+}
 
-
-
+.notFound a {
+  text-decoration: underline;
+}
 
 @media (max-width: 640px) {
   .page { padding-inline: .8rem; }
 
-
+  .sectionTitle {
+    font-size: clamp(var(--text-base), 4.2vw, var(--text-lg));
+  }
 
   .poem {
     max-width: none;
     padding: clamp(0.9rem, 4vw, 1.2rem) clamp(0.6rem, 5vw, 1rem);
+    border-color: color-mix(in srgb, var(--outline) 18%, transparent);
+    border-radius: var(--radius-xl);
+    background: color-mix(in srgb, var(--quiet) 12%, var(--surface-raised) 88%);
+    box-shadow: none;
   }
 }

@@ -1,6 +1,5 @@
-import { pageAppearance, pageKeyForPath } from '../features/customizer/pageAppearance';
 import { fauxFeelingsBySlug, feelingsBySlug, needsBySlug } from '../data/catalog';
-import { ALEXITHYMIA_SUPPORT_LABEL, PRODUCT_NAME } from '../data/productLanguage';
+import { ALEXITHYMIA_SUPPORT_LABEL } from '../data/productLanguage';
 
 export type RoutePresentation = {
   label: string;
@@ -86,11 +85,15 @@ export function routePresentation(pathname: string, search = ''): RoutePresentat
   const label = labelForRoute(normalizedPathname(pathname), search);
   return {
     label,
-    documentTitle: label === 'Home' ? PRODUCT_NAME : `${label} • ${PRODUCT_NAME}`,
+    documentTitle: label === 'Home' ? 'allneeds.app' : `${label} • allneeds.app`,
   };
 }
 
 /** Choose composition by activity rather than by preset name. */
 export function routeMaterialSurface(pathname: string): 'home' | 'objects' | 'cards' | 'reading' {
-  return pageAppearance[pageKeyForPath(pathname)].composition;
+  const path = normalizedPathname(pathname);
+  if (path === '/') return 'home';
+  if (path === '/inventory' || path === '/feed') return 'cards';
+  if (path === '/feelings/body-cues' || path === '/feelings/emotions-wheel') return 'reading';
+  return /^\/(needs|feelings|faux-feelings)(\/[^/]+)?$/.test(path) ? 'objects' : 'reading';
 }

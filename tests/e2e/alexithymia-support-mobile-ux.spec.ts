@@ -65,18 +65,18 @@ test('mobile clue choices stay compact peers and contained', async ({ page }) =>
   await expect(body).toBeVisible();
   await expect(shape).toBeVisible();
 
-  const rects = await Promise.all([body.boundingBox(), shape.boundingBox()]);
-  expect(rects.every(Boolean)).toBe(true);
-  const viewport = await page.evaluate(() => ({
-    innerWidth: window.innerWidth,
-    scrollWidth: document.documentElement.scrollWidth,
-  }));
-  const geometry = {
-    heights: rects.map((rect) => rect!.height),
-    lefts: rects.map((rect) => rect!.x),
-    rights: rects.map((rect) => rect!.x + rect!.width),
-    ...viewport,
-  };
+  const geometry = await page.evaluate(() => {
+    const buttons = [...document.querySelectorAll('button')]
+      .filter((button) => /^(Body clues|Overall feeling)/.test(button.textContent?.trim() ?? ''));
+    const rects = buttons.slice(0, 2).map((button) => button.getBoundingClientRect());
+    return {
+      heights: rects.map((rect) => rect.height),
+      lefts: rects.map((rect) => rect.left),
+      rights: rects.map((rect) => rect.right),
+      innerWidth: window.innerWidth,
+      scrollWidth: document.documentElement.scrollWidth,
+    };
+  });
 
   expect(geometry.heights).toHaveLength(2);
   expect(Math.abs(geometry.heights[0]! - geometry.heights[1]!)).toBeLessThanOrEqual(2);
