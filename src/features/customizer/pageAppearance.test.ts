@@ -63,3 +63,10 @@ it('maps Home and the opened Check-in to canonical tool swatches',()=>{
  expect(surfaceColor(housingKey('pageFeelings'),edited,defaultTheme)).toBe('#2468AC');
  expect(Object.hasOwn(edited,'pageCheckInHousing')).toBe(false);
 });
+
+it('migrates conflicting old Feelings/Check-in swatches deterministically without storing duplicates',()=>{
+ const edited=readAppearanceOptions({...paperOptions,pageFeelingsHousing:'#112233',pageCheckInHousing:'#445566'});
+ expect(edited.doorfeeling).toBe('#112233');
+ expect(Object.hasOwn(edited,'pageFeelingsHousing')).toBe(false);
+ expect(Object.hasOwn(edited,'pageCheckInHousing')).toBe(false);
+});

@@ -732,11 +732,11 @@ export function AlexithymiaSupportPage() {
           <div className={styles.clueWorkspace}>
             <div className={styles.clueSourceArea}>
               <div className={styles.clueCards}>
-                <TaskChoice title="Body clues" descriptionId="check-in-body-description" description={draft.bodyClear ? 'Nothing clear right now.' : bodySelections.length ? `${bodySelections.length} ${bodySelections.length === 1 ? 'cue' : 'cues'} selected.` : 'Choose sensations that stand out.'} onClick={() => {
+                <TaskChoice material="command" title="Body clues" descriptionId="check-in-body-description" description={draft.bodyClear ? 'Nothing clear right now.' : bodySelections.length ? `${bodySelections.length} ${bodySelections.length === 1 ? 'cue' : 'cues'} selected.` : 'Choose sensations that stand out.'} onClick={() => {
                   if (!draft.openRegion) updateDraft((current) => ({ ...current, openRegion: bodyRegions[0]?.id ?? null }));
                   setSheet('body');
                 }} />
-                <TaskChoice title="Overall feeling" descriptionId="check-in-shape-description" description={draft.overallMood ? (draft.overallMood === 'mixed' ? 'Mixed feelings selected.' : 'Not sure selected.') : shapeDimensionList.length ? `${shapeDimensionList.length} of 4 ratings chosen.` : 'Rate pleasantness and energy.'} onClick={() => setSheet('shape')} />
+                <TaskChoice material="command" title="Overall feeling" descriptionId="check-in-shape-description" description={draft.overallMood ? (draft.overallMood === 'mixed' ? 'Mixed feelings selected.' : 'Not sure selected.') : shapeDimensionList.length ? `${shapeDimensionList.length} of 4 ratings chosen.` : 'Rate pleasantness and energy.'} onClick={() => setSheet('shape')} />
               </div>
             </div>
             <aside className={styles.clueSummary}>

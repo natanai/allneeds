@@ -434,12 +434,15 @@ html[data-theme-surfaces='panels'] [data-floating-paper] > [data-material-role='
 html[data-theme-bevel='on'] [data-floating-paper]:not([data-floating-paper='fullscreen']) {box-shadow:var(--bevel-raised);}
 
 html [data-page-material='device'][data-device-structured='true'] {
-  background:var(--material-molded-gloss),linear-gradient(var(--page-housing-pigment),var(--page-housing-pigment));
+  background-color:var(--device-housing-pigment);
+  background-image:var(--material-molded-gloss);
+  background-clip:border-box;
   box-shadow:var(--material-housing-shadow);
   border-color:transparent;
   border-radius:var(--material-housing-radius);
 }
 html [data-page-material='device'][data-device-structured='true'] > [data-page-part='display'] {margin:0 clamp(.3rem,1.5vw,.9rem);}
+html div[data-page-material='device'][data-device-structured='true'] > [data-page-part='display'] {padding:var(--material-object-gap);margin:0;}
 @media(min-width:641px){html [data-page-material='device'][data-device-structured='true'][data-page-immersive='true'] {border-width:clamp(6px,1vw,12px);}}
 @media(max-width:640px) {
   html [data-page-material='device'][data-device-structured='true'][data-page-immersive='true'] {border-radius:0;}

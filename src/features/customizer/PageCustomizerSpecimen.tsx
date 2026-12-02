@@ -24,8 +24,8 @@ export const pageCustomizerProfiles={
  pageNotFound:{layout:'reference',icon:'search',word:'Page not found'},
 } as const satisfies Record<PageKey,Profile>;
 
-/** The real PageFrame is the specimen for material selection. The content is
- * a single representative component from the same material library. */
+/** One real component from the material library, inside the editor's own display.
+ * The current page is the full-size desktop preview. */
 export function PageCustomizerSpecimen({page}:{page:PageKey}) {
  const profile:Profile=pageCustomizerProfiles[page];
  const destination=shortcutDestinations.find(item=>pageAppearance[page].doorway===('door'+(item.tone==='feelings'?'feeling':item.tone==='needs'?'need':'observation')))??shortcutDestinations[0];

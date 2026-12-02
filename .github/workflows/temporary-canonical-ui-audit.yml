@@ -1,7 +1,7 @@
 name: Canonical UI branch validation
 on:
   push:
-    branches: [design/canonical-ui, design/contextual-customizer-devices]
+    branches: [design/canonical-ui, design/contextual-customizer-devices, design/single-instrument-continuity]
   workflow_dispatch:
 concurrency:
   group: canonical-ui-${{ github.ref }}${{ contains(github.event.head_commit.message, '[targeted-regression]') && '-targeted' || '' }}

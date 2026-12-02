@@ -377,6 +377,8 @@
   .pageDevice .localDisplay:has(.specimenSlot:not([data-current-page-preview])) .optionRow {grid-template-columns:minmax(0,1fr);}
   .pageDevice .localDisplay:has([data-current-page-preview='true']) {grid-template-columns:minmax(0,1fr);}
   .specimenSlot[data-current-page-preview='true'] {display:none;}
+  .specimenSlot {min-width:0;}
+  .pageDevice .localDisplay:has([data-current-page-preview='true']) .localControls {grid-column:1/-1;}
 }
 @media(max-width:430px) {.scrollBody {padding-inline:.15rem;} }
 

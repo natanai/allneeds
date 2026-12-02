@@ -40,7 +40,7 @@
       },
       {
         "id": "G04",
-        "requirement": "Contextual + menu shows the current page's simple material settings first; Advanced accesses the same settings and same storage. Page starting material can be inherit, paper, device, board or canvas. Check-in defaults to red molded device with housing derived from home Feelings doorway; paper alternative must preserve workflow and draft."
+        "requirement": "Contextual + menu shows current page controls first, site-wide controls beneath. One settings store. Page material remains configurable. The three Home tools and their opened workspaces share a canonical housing swatch; Check-in belongs to Feelings. Preserve workflow and draft."
       },
       {
         "id": "G05",
@@ -61,6 +61,10 @@
       {
         "id": "G09",
         "requirement": "The app supports self-exploration through both its content and the experience of making it one's own. The Customizer promotes a sense of home, belonging, self-expression and autonomy. Improvements to a functional role must be visible across every consumer, rather than isolated to the page where they were first designed. Preserve user data, preferences, meaningful choice and reversible exploration."
+      },
+      {
+        "id": "G10",
+        "requirement": "Home and opened tool share one molding and housing swatch; one housing owns stage display and physical left/right workflow keys; no full devices nested inside display; compact contextual Customizer uses actual desktop page as preview when possible."
       }
     ]
   },
@@ -4450,6 +4454,13 @@
       "baseCommit": "eb043aec8293e4c0af0ad5eac0d20775a539319c",
       "summary": "Run 46773180467: source/build, contextual review Chromium/WebKit, offline and paint provenance passed; browser shards 2–4 passed, shard 1 79/81 (320px enlarged inline Anxiety wrap; recap drag horizontal geometry), setting propagation both engines 23/29 (six caption cases each). Removed contextual caption paint override to preserve shared WindowCaption authority; restored mobile Check-in content width by budgeting the new recess margin and edge from existing stage padding. Existing assertions unchanged. New candidate verification pending.",
       "nextTask": "Check new candidate source, browser, offline, contextual review and both setting-propagation jobs. If any fail, diagnose rather than relax assertions. Reconfirm main and rollback ref before merging PR 223, then verify Pages. No full P01–P06 claim."
+    },
+    {
+      "date": "2026-12-01",
+      "kind": "single_instrument_user_feedback",
+      "baseCommit": "eddb68352743d3f1b1dc2f4d046bbb6baf60e324",
+      "summary": "User desktop screenshots of deployed PR223 showed word-style keys, nested clue devices, disconnected rails, blank display and unsatisfactory Customizer. New candidate moves all stage controls to one real housing footer, replaces nested clues with shared task choices, shares canonical Home swatches for direct destinations and Check-in, removes duplicate contextual preview on current desktop page. Prior release is live; new candidate not verified.",
+      "nextTask": "Run source, contextual review both engines, all browser shards, offline and setting propagation; repair actual regressions before publishing. Review screenshots and shared swatch propagation. Verify Home and opened surface identity and refine Customizer after live feedback."
     }
   ],
   "stateManifest": "docs/canonical-ui-state-matrix.json",
