@@ -1,14 +1,14 @@
 import {readFileSync} from 'node:fs';
 import type {Locator,Page} from '@playwright/test';
 import {expect,test} from '../e2e/fixtures';
-import {pageAppearance,pageKeys,pageMaterials,pageKeyForPath,housingKey,type PageKey} from '../../src/features/customizer/pageAppearance';
+import {pageAppearance,pageKeys,pageMaterials,pageKeyForPath,housingKey,displayKey,tuningKey,type PageKey} from '../../src/features/customizer/pageAppearance';
 import {themePresets} from '../../src/features/customizer/themePresets';
 type Target={route:string;pageKey:PageKey;label:string;owner:string;role:string};
 type Contract={id:string;settings:string[];presets:string[];widths:number[];variants:string[];targets:Target[]};
 const contract=(JSON.parse(readFileSync('docs/canonical-ui-setting-matrix.json','utf8')) as {contracts:Contract[]}).contracts.find(c=>c.id==='per-page-material-and-housing')!;
 if(!contract)throw new Error('Page housing contract missing');
 if(JSON.stringify(contract.targets.map(t=>t.pageKey).sort())!==JSON.stringify([...pageKeys].sort()))throw new Error('Page registry and material contract differ');
-if(JSON.stringify(contract.settings.sort())!==JSON.stringify(pageKeys.flatMap(key=>['appearance:'+key,'appearance:'+housingKey(key)]).sort()))throw new Error('Page setting IDs differ from registry');
+if(JSON.stringify(contract.settings.sort())!==JSON.stringify(pageKeys.flatMap(key=>['appearance:'+key,'appearance:'+housingKey(key),'appearance:'+displayKey(key),'appearance:'+tuningKey(key)]).sort()))throw new Error('Page setting IDs differ from registry');
 for(const target of contract.targets)if(target.route!==pageAppearance[target.pageKey].path||target.label!==pageAppearance[target.pageKey].label)throw new Error('Stale page material target '+target.pageKey);
 const materialChoices=contract.variants.filter(v=>v in pageMaterials);
 const colors=contract.variants.filter(v=>/^#[0-9a-f]{6}$/i.test(v));
@@ -45,7 +45,7 @@ async function paint(frame:Locator){
    const color=(name:string)=>{probe.style.setProperty('color','var('+name+')','important');return getComputedStyle(probe).color;};
    const boardStock=()=>{probe.style.setProperty('background','var(--board-background)','important');const stock=getComputedStyle(probe);return {color:stock.backgroundColor,image:stock.backgroundImage};};
    try{return {material:el.getAttribute('data-page-material'),housing:css.getPropertyValue('--page-housing-pigment').trim(),bg:css.backgroundColor,image:css.backgroundImage,ink:css.color,border:css.borderBottomWidth,
-     paper:color('--surface-raised'),paperInk:color('--material-paper-ink'),board:boardStock(),boardInk:color('--board-foreground'),deviceInk:color('--material-field-ink'),textInk:color('--text')};}
+     paper:color('--surface-raised'),paperInk:color('--material-paper-ink'),board:boardStock(),boardInk:color('--board-foreground'),deviceInk:color('--device-display-ink'),textInk:color('--text')};}
    finally{probe.remove();}
  });
 }
@@ -70,7 +70,7 @@ for(const preset of contract.presets)for(const width of widths)for(const target 
  try{
  for(const material of materialChoices){
    await editor(page);
-   const local=panel.getByRole('region',{name:'This page'});
+   const local=panel.getByRole('region',{name:target.label+' settings'});
    const selector=local.getByLabel(target.label+' material',{exact:true});
    await selector.selectOption(material);
    await panel.getByRole('button',{name:'Close customizer'}).click();
@@ -90,7 +90,7 @@ for(const preset of contract.presets)for(const width of widths)for(const target 
  let previousImage:string|undefined;
  for(const hex of colors){
    await editor(page);
-   const local=panel.getByRole('region',{name:'This page'});
+   const local=panel.getByRole('region',{name:target.label+' settings'});
    await local.getByLabel(target.label+' material',{exact:true}).selectOption('device');
    await local.getByLabel(target.label+' housing color source',{exact:true}).selectOption('custom');
    const hexField=local.getByLabel(target.label+' housing color hex',{exact:true});

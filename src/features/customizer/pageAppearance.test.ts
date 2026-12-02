@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { pageAppearance,pageKeys,pageKeyForPath,housingKey } from './pageAppearance';
+import { pageAppearance,pageKeys,pageKeyForPath,housingKey,displayKey,tuningKey } from './pageAppearance';
 import { classicOptions,paperOptions,readAppearanceOptions,sameAppearance } from './appearanceOptions';
-import { defaultTheme,surfaceColor,readTheme,THEME_KEY } from './customizerSettings';
+import { defaultTheme,surfaceColor,readTheme,THEME_KEY,pageTuningStyle,pageTuningPercent } from './customizerSettings';
 import { resolveThemePresetName,themePresets } from './themePresets';
 
 describe('page material recipe',()=>{
@@ -39,4 +39,17 @@ describe('page material recipe',()=>{
     expect(restored.savedPresets[0]?.options).toEqual(edited);
     expect(resolveThemePresetName(restored)).toBe('My pages');
   });
+});
+
+it('inherits global material tuning until a page explicitly overrides its real shared channel',()=>{
+ const base={...themePresets[0]!,options:paperOptions};
+ expect(pageTuningStyle('pageNeeds',base)).toEqual({});
+ const edited={...base,options:readAppearanceOptions({...paperOptions,[tuningKey('pageNeeds')]:13,[displayKey('pageCheckIn')]:'lcd'})};
+ expect(edited.options.pageNeedsTuning).toBe(13);
+ expect(pageTuningStyle('pageNeeds',edited)['--need-art-strength']).toBe('0.13');
+ expect(pageTuningStyle('pageFeelings',edited)).toEqual({});
+ expect(pageTuningPercent('pageNeeds',edited.options)).toBe(13);
+ expect(edited.options.needInk).toBe(paperOptions.needInk);
+ expect(edited.options.pageCheckInDisplay).toBe('lcd');
+ expect(edited.options.pageFeelingsDisplay).toBe('recess');
 });

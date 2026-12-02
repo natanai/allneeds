@@ -1,17 +1,15 @@
 import { useId, useState } from 'react';
-import { Action, ActionSample, Field, IntensitySlider, SelectField, Surface, RadioChoice, Readout, Notice, DisclosureTrigger, Disclosure, MagnetBoardSample, WordLabel, PrintedNote, FieldCaption } from '../../ui';
+import { assetPath } from '../../data/catalog';
+import { Action, Field, IntensitySlider, SelectField, Surface, RadioChoice, Readout, Notice, DisclosureTrigger, Disclosure, MagnetBoardSample, MagnetSpecimen, PrintedNote, FieldCaption } from '../../ui';
 
 import { appearanceChoices, appearanceRanges, controlGroups, isColor, isRange, letteringTargets, shortcutTargets, type AppearanceKey, type AppearanceOptions, type RangeKey } from './appearanceOptions';
 import { AppearanceColorField } from './AppearanceColorField';
-import { PageAppearancePicker } from './PageAppearanceFields';
-import type { PageKey } from './pageAppearance';
 import { shortcutDestinations } from '../../components/materials/ShortcutVisual';
 import { ShortcutSample } from '../../ui/InstrumentChoice';
 import { type ThemeValues } from './customizerSettings';
 import styles from './CustomizerPanel.module.css';
 
 type Props = {
-  currentPage: PageKey;
   options: AppearanceOptions;
   values: ThemeValues;
   savedNames: string[];
@@ -42,13 +40,12 @@ function SmallChoicePicker({ label, options, value, onChange }: { label: string;
     <div>{Object.entries(options).map(([key, text]) => <RadioChoice key={key} label={text} name={name} value={key} checked={value === key} onChange={() => onChange(key)} />)}</div>
   </fieldset>;
 }
-type Section = keyof typeof controlGroups;
+type Section = Exclude<keyof typeof controlGroups,'Pages'>;
 type TextTarget = keyof typeof letteringTargets;
-const sections = Object.keys(controlGroups) as Section[];
+const sections = Object.keys(controlGroups).filter(key=>key!=='Pages') as Section[];
 const textTargets = Object.keys(letteringTargets) as TextTarget[];
 
-export function AdvancedAppearance({ currentPage, options, values, savedNames, onChange, onSave }: Props) {
-  const [page, setPage] = useState(currentPage);
+export function AdvancedAppearance({ options, values, savedNames, onChange, onSave }: Props) {
   const [section, setSection] = useState<Section>('Board');
   const [textTarget, setTextTarget] = useState<TextTarget>('Words');
   const [shortcutTarget, setShortcutTarget] = useState<keyof typeof shortcutTargets>('Housing');
@@ -88,14 +85,11 @@ export function AdvancedAppearance({ currentPage, options, values, savedNames, o
     <Disclosure edge="start" className={styles.advanced}>
       <DisclosureTrigger variant="row">Advanced</DisclosureTrigger>
       <TargetPicker label="Edit appearance" targets={sections} value={section} onChange={setSection} />
-      {section === 'Board' && <MagnetBoardSample label="Board finish preview" description="Enamel and word stock" play className={styles.materialSample}><WordLabel aria-hidden="true">needs</WordLabel></MagnetBoardSample>}
+      {section === 'Board' && <MagnetBoardSample label="Board finish preview" description="Enamel and word stock" play className={styles.materialSample}><MagnetSpecimen item={{id:'board-preview',label:'belonging',tone:'selection',kind:'need',needSlug:'belonging'}}/></MagnetBoardSample>}
       {section === 'Materials' && options.surfaces === 'panels' && <PrintedNote size="caption">Shared page materials are available in Layout. Home instrument settings remain editable here.</PrintedNote>}
-      {section === 'Materials' && options.surfaces !== 'panels' && <MagnetBoardSample label="Shared material preview" play className={`${styles.materialSample} ${styles.materialOverview}`}>
-        <Surface material="paper">Reading paper <ActionSample aria-hidden="true">details</ActionSample></Surface>
-        <Surface material="cardstock">Strategy card</Surface>
-        <Surface material="instrument"><Readout>1 of 7</Readout><ActionSample material="key" aria-hidden="true">START</ActionSample></Surface>
-      </MagnetBoardSample>}
-      {section === 'Pages' ? <PageAppearancePicker page={page} onPageChange={setPage} options={options} values={values} onChange={onChange} /> : section === 'Doorways' ? <>
+      {section === 'Paper' && <Surface material="paper" className={styles.specimen}><PrintedNote size="body">Reading paper</PrintedNote></Surface>}
+      {section === 'Materials' && <div className={styles.shortcutSample} data-home-mount-preview=""><ShortcutSample destination={shortcutDestinations[1]}/></div>}
+      {section === 'Doorways' ? <>
         <div className={styles.shortcutSample} data-home-mount-preview="">
           {shortcutDestinations.map(destination => <ShortcutSample key={destination.to} destination={destination} />)}
         </div>
@@ -103,8 +97,10 @@ export function AdvancedAppearance({ currentPage, options, values, savedNames, o
         {shortcutTargets[shortcutTarget].map(control)}
       </> : section === 'Lettering' ? <>
         <TargetPicker label="Lettering for" targets={textTargets} value={textTarget} onChange={setTextTarget} />
+        {textTarget==='Words'&&<MagnetBoardSample label="Word lettering preview" className={styles.materialSample}><MagnetSpecimen item={{id:'lettering-preview',label:'belonging',tone:'selection',kind:'need',needSlug:'belonging'}}/></MagnetBoardSample>}
         {letteringTargets[textTarget].map(control)}
       </> : section === 'Magnets' ? <>
+        <MagnetBoardSample label="Magnet preview" className={styles.materialSample}><MagnetSpecimen item={artTarget==='Needs'?{id:'need-preview',label:'belonging',tone:'selection',kind:'need',needSlug:'belonging'}:{id:'feeling-preview',label:'hopeful',tone:'selection',kind:'feeling',iconUrl:assetPath('icons/feelings/hopeful.svg')}}/></MagnetBoardSample>
         {control('shape')}{control('stock')}{control('saturation')}{control('backing')}
         <TargetPicker label="Artwork for" targets={['Feelings', 'Needs'] as const} value={artTarget} onChange={setArtTarget} />
         {artTarget === 'Feelings' ? <>{control('artwork')}{control('feelingInk')}</> : control('needInk')}

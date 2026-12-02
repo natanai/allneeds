@@ -24,7 +24,7 @@ export function FeatureMark({iconUrl,variant}:{iconUrl:string;variant:'device'|'
  * The wrapping link/button owns all interaction and the accessible label. */
 export function DeviceFace({ tone, iconUrl, symbol }: { tone: DeviceTone; iconUrl?: string; symbol?: ReactNode }) {
   return (
-    <span aria-hidden="true" data-shortcut-face="" data-ui-owner="DeviceFace" data-ui-role="deviceFace" data-device-tone={tone} className={`${styles.housing} ${styles[tone]}`}>
+    <span aria-hidden="true" data-shortcut-face="" data-ui-owner="DeviceFace" data-ui-role="deviceFace" data-device-tone={tone} data-molded-housing="shortcut" className={`${styles.housing} ${styles[tone]}`}>
       <span className={styles.inset} data-shortcut-art="">
         {iconUrl ? <FeatureMark iconUrl={iconUrl} variant="device" /> : <span className={styles.symbol} data-shortcut-ink="symbol">{symbol}</span>}
       </span>

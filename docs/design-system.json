@@ -53,6 +53,11 @@
       "id": "D10",
       "topic": "journal-materials",
       "requirement": "History is the starting surface of the same chronological Journal, rendered as a reusable e-ink material, not an illustrated book or physical device. Keep the personalized board above it. Graph controls live inside the display and expand in-flow, never a History settings or export overlay. Tap single-record nodes to open directly; multi-entry aggregates drill into their recorded days. Swipe right outside graph controls to older pages, left towards History; provide accessible page arrows. Explicit new-entry composition retains its draft. Graph gestures own their surface. Show only recorded data and a compact recent word recap; no inferred current state."
+    },
+    {
+      "id": "D11",
+      "topic": "contextual-customizer",
+      "requirement": "The contextual Customizer is a picked-up molded instrument whose housing, display, functional sample and layout reflect its route template. A consistent site-wide instrument sits beneath it. Scope page edits locally; local functional tuning inherits the site setting until overridden and can return to inheritance. Use the real shared component as a minimal live specimen only when the change is not apparent on the instrument itself. Reuse the existing material derivation and actual components; no independent preview theme or gallery. The Check-in workspace has a distinct recessed display and integrated controls on the same molded housing vocabulary."
     }
   ],
   "componentOwners": [
@@ -1242,6 +1247,16 @@
           "lines": [
             "",
             "History is the opening readout of the chronological Journal, not a drawing of a notebook. The permanent navigation magnet board stays above it. The reusable EInkDisplay inherits existing Customizer field, quiet, ink and edge settings. Within the display, the graph, timeline, togglable legend and compact expandable controls retain the existing range, metric, filtering, comparison, context and export capabilities. History controls and export are in flow, not overlays. The latest recorded date and the most-mentioned words in the visible range are descriptive, not a clinical assessment. A single-entry point opens its page directly; multi-entry aggregates retain drill-down. Swipe right outside the chart to older pages and left to return to History; explicit new-entry drafts keep their separate blank page. Accessible arrows duplicate page turns. Never capture graph, text editing, vertical-scroll or browser-edge gestures.",
+            ""
+          ]
+        },
+        {
+          "heading": "## Contextual customization instruments",
+          "lines": [
+            "",
+            "The contextual Customizer is a picked-up molded instrument whose housing, display, functional sample and layout reflect its route template. A consistent site-wide instrument sits beneath it. Scope page edits locally; local functional tuning inherits the site setting until overridden and can return to inheritance. Use the real shared component as a minimal live specimen only when the change is not apparent on the instrument itself. Reuse the existing material derivation and actual components; no independent preview theme or gallery. The Check-in workspace has a distinct recessed display and integrated controls on the same molded housing vocabulary.",
+            "",
+            "Page targets identify the active route template, with direct selection and previous/next controls. Page and site-wide controls are visibly separate. A page-specific sample uses the same appearance channels and actual component renderer as its live page. Global edits remain global; local edits do not mutate other pages.",
             ""
           ]
         }

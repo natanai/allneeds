@@ -27,7 +27,9 @@
   gap: var(--space-4);
 }
 
-.entryMain > header {
+.entryDisplay { display:grid; min-width:0; gap:var(--space-4); }
+:global([data-page-material='device']) .entryDisplay {padding:clamp(.7rem,3vw,1.5rem);}
+.entryDisplay > header {
   max-width: 39rem;
   display: grid;
   gap: var(--space-2);
@@ -35,7 +37,7 @@
 
 
 
-.entryMain > header > p:last-child {
+.entryDisplay > header > p:last-child {
   max-width: 33rem;
 }
 
@@ -493,7 +495,7 @@
   }
 
   .entryMain { gap: var(--space-3); }
-  .entryMain > header { gap: var(--space-1); }
+  .entryDisplay > header { gap: var(--space-1); }
 
   
 
@@ -538,6 +540,12 @@
     min-height: calc(100dvh - 3.7rem);
     padding: .72rem .72rem calc(5.4rem + env(safe-area-inset-bottom));
     gap: var(--space-3);
+  }
+
+  /* Spend the recess's side margin and border from the existing content inset,
+     rather than shrinking the magnet boards inside the phone workflow. */
+  :global([data-page-material='device'][data-device-structured='true']) > .stage {
+    padding-inline: max(0px, calc(.72rem - 3px - var(--material-sheet-edge)));
   }
 
   .stageHeader { gap: var(--space-1); }
@@ -642,3 +650,5 @@
 }
 
 @media(max-width:370px) { .appBar:has([data-page-customizer]) .appBarCenter { min-width:0; } }
+
+:global([data-page-material='device']) .entryActions {padding:.35rem;}

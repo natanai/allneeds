@@ -1507,35 +1507,7 @@ export function MagnetBoard({
         className={styles.boardToggle}
       />}
       {items.map((item) => {
-        const compound = variant === 'content' && Boolean(item.actions || item.controls);
-        const iconUrl = item.needSlug ? assetPath(`icons/needs/${item.needSlug}.svg`) : item.iconUrl;
-        const customProperties = {
-          '--magnet-tilt': `${variant === 'home' ? 0 : getMagnetTilt(item.id)}deg`,
-          ...(iconUrl ? { '--magnet-icon': `url("${iconUrl}")` } : {}),
-        } as CSSProperties;
-        const classes = [
-          styles.magnet,
-          item.needSlug ? needArt.face : '',
-          item.kind === 'feeling' && iconUrl ? styles.printedFeeling : '',
-          styles[item.tone ?? 'quiet'],
-          styles[item.kind ?? 'default'],
-          item.detail ? styles.hasDetail : '',
-          item.active || item.selected ? styles.active : '',
-        ].filter(Boolean).join(' ');
-        const content = (
-          <>
-            {item.icon ? <span className={styles.icon} aria-hidden="true">{item.icon}</span> : null}
-            <span className={styles.label} data-magnet-label="">
-              {item.label}
-              {item.detail ? <span className={styles.detail}>{item.detail}</span> : null}
-            </span>
-            {compound && item.annotation !== undefined ? <span className={styles.compoundAnnotation} aria-hidden="true">{item.annotation}</span> : null}
-            {item.badge ? <span className={styles.badge}>{item.badge}</span> : null}
-            {variant === 'content' && item.selected !== undefined ? (
-              <SelectionMark selected={item.selected} variant="magnet" compact={compound&&Boolean(item.controls)} stockInk={item.kind==='need'||item.kind==='feeling'} />
-            ) : null}
-          </>
-        );
+        const {compound,customProperties,classes,content}=magnetFace(item,variant);
         if (compound) {
           return <div key={item.id}
             className={`${classes} ${styles.compound} ${item.controls ? styles.compoundWithControls : ''}`} style={customProperties}
@@ -1640,4 +1612,41 @@ export function MagnetBoardSample({label,description,play=false,className,childr
   return <div data-ui-owner="MagnetBoardSample" data-ui-role="boardPreview" data-enamel-surface="board" data-ready="true"
     className={[styles.board,styles.sample,play?styles.playMode:'',className].filter(Boolean).join(' ')}
     role={description?'img':'group'} aria-label={label}>{children}</div>;
+}
+
+function magnetFace(item:MagnetBoardItem,variant:'content'|'nav'|'home') {
+  const compound = variant === 'content' && Boolean(item.actions || item.controls);
+  const iconUrl = item.needSlug ? assetPath(`icons/needs/${item.needSlug}.svg`) : item.iconUrl;
+  const customProperties = {
+    '--magnet-tilt': `${variant === 'home' ? 0 : getMagnetTilt(item.id)}deg`,
+    ...(iconUrl ? { '--magnet-icon': `url("${iconUrl}")` } : {}),
+  } as CSSProperties;
+  const classes = [
+    styles.magnet,
+    item.needSlug ? needArt.face : '',
+    item.kind === 'feeling' && iconUrl ? styles.printedFeeling : '',
+    styles[item.tone ?? 'quiet'],
+    styles[item.kind ?? 'default'],
+    item.detail ? styles.hasDetail : '',
+    item.active || item.selected ? styles.active : '',
+  ].filter(Boolean).join(' ');
+  const content = (
+    <>
+      {item.icon ? <span className={styles.icon} aria-hidden="true">{item.icon}</span> : null}
+      <span className={styles.label} data-magnet-label="">
+        {item.label}
+        {item.detail ? <span className={styles.detail}>{item.detail}</span> : null}
+      </span>
+      {compound && item.annotation !== undefined ? <span className={styles.compoundAnnotation} aria-hidden="true">{item.annotation}</span> : null}
+      {item.badge ? <span className={styles.badge}>{item.badge}</span> : null}
+      {variant === 'content' && item.selected !== undefined ? (
+        <SelectionMark selected={item.selected} variant="magnet" compact={compound&&Boolean(item.controls)} stockInk={item.kind==='need'||item.kind==='feeling'} />
+      ) : null}
+    </>
+  );
+  return {compound,customProperties,classes,content};
+}
+export function MagnetSpecimen({item}:{item:MagnetBoardItem}) {
+ const {classes,customProperties,content}=magnetFace(item,'content');
+ return <span data-ui-owner="MagnetBoard" data-ui-role="wordMagnet" data-need-slug={item.needSlug} data-magnet-specimen="" className={classes} style={customProperties} aria-hidden="true">{content}</span>;
 }

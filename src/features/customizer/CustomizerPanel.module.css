@@ -8,6 +8,7 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  outline:none;
 }
 
 .header {
@@ -28,7 +29,7 @@
 .scrollBody {
   min-height: 0;
   flex: 1 1 auto;
-  padding: 0.6rem 0.7rem 0.75rem;
+  padding: .15rem .3rem .75rem;
   display: grid;
   grid-auto-rows: max-content;
   align-content: start;
@@ -352,3 +353,52 @@
 .materialOverview [data-material-role='readout'] { padding:.35rem; }
 
 .controlAction { min-width:var(--control-min); }
+
+/* Only arrangement belongs here. Both objects use the shared molded housing
+ * and display stock. The local tool is visibly in front of the global one. */
+.pageDevice,.globalDevice {display:grid;gap:.4rem;min-width:0;}
+.pageDevice {position:relative;z-index:1;}
+.globalDevice {margin-inline:.4rem; margin-top:-.45rem;padding-top:.8rem;}
+.targetSelector {display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.35rem;align-items:stretch;}
+.targetSelector output {min-width:0;display:flex;align-items:center;justify-content:center;gap:.35rem;overflow-wrap:anywhere;}
+.targetSelector output svg {width:1.25rem;height:1.25rem;flex:none;}
+.localDisplay {display:grid;gap:.35rem;min-width:0;align-items:start;}
+.localControls,.globalDisplay {display:grid;gap:var(--space-2);min-width:0;}
+.specimen {min-width:0;display:grid;gap:.3rem;padding:.35rem;overflow:hidden;}
+.specimen svg {max-width:100%;}
+.specimen .previewWords {display:flex;align-items:center;justify-content:center;gap:.35rem;flex-wrap:wrap;}
+.specimen .previewChart {height:3.2rem;width:100%;}
+.specimen .previewDevice {display:flex;justify-content:center;}
+.specimen .previewDevice > * {max-width:100%;}
+.pageDevice[data-customizer-layout='words'] .localDisplay {grid-template-columns:minmax(0,1fr);}
+.pageDevice[data-customizer-layout='card'] .localDisplay {grid-template-columns:minmax(0,1fr);}
+@media(min-width:431px) {
+  .pageDevice:is([data-customizer-layout='words'],[data-customizer-layout='card'],[data-customizer-layout='writing']) .localDisplay {grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);}
+  .pageDevice .localDisplay .optionRow {grid-template-columns:minmax(0,1fr);}
+}
+@media(max-width:430px) {.globalDevice {margin-inline:.2rem;} .scrollBody {padding-inline:.15rem;} }
+
+.specimen .previewWheel {width:min(100%,5rem);height:auto;justify-self:center;}
+
+.deviceCap {flex:none;position:relative;z-index:2;margin-inline:.3rem;}
+.deviceCap[data-molded-housing] {padding:.2rem;border-end-start-radius:0;border-end-end-radius:0;}
+.targetDisplay {min-width:0;display:grid;grid-template-columns:1.15rem minmax(0,1fr);align-items:center;gap:.25rem;}
+.targetDisplay svg {width:1.15rem;height:1.15rem;}
+.targetDisplay select {min-width:0;width:100%;}
+.localTuning {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.25rem;padding-inline:.35rem;}
+.localTuning > :nth-child(3) {min-width:0;}
+.localTuning button {min-width:0;padding-inline:.4rem;}
+.pageDevice[data-customizer-layout='measure'] .targetSelector {grid-template-columns:auto minmax(0,1fr) auto;}
+.pageDevice[data-customizer-layout='wheel'] .specimen {justify-items:center;}
+.pageDevice[data-customizer-layout='history'] .localDisplay {grid-template-columns:minmax(0,1fr);}
+.pageDevice[data-customizer-layout='home'] .localDisplay {grid-template-columns:minmax(0,1fr);}
+.pageDevice[data-customizer-layout='words'] .specimen {align-content:center;}
+
+@media(max-width:430px){
+ .settingsRow:has(>.compactSelect){grid-template-columns:auto minmax(0,1fr);gap:.25rem;padding-inline:.15rem;}
+ .settingsRow:has(>.compactSelect)>.compactSelect{grid-column:1/-1;grid-row:2;}
+ .pageDevice .optionRow{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:.25rem;padding:.15rem 0;}
+ .pageDevice .optionRow:has(.colorSource){grid-template-columns:minmax(0,1fr);}
+ .pageDevice .optionRow .colorSource{min-width:0;}
+ .localControls{gap:.25rem;}
+}

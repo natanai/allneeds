@@ -7,6 +7,64 @@
   box-shadow: var(--shadow-small);
 }
 /* Shared physical paint, independent of preset names. Feature styles own layout. */
+/* The homepage face, full-size tools and both Customizers share plastic
+ * optics. Their geometry differs according to the job, never the material. */
+[data-molded-housing] {
+  background-color:var(--device-housing-pigment);
+  background-image:var(--material-molded-gloss);
+  box-shadow:var(--material-housing-shadow);
+}
+[data-molded-housing='workspace'],[data-molded-housing='customizer'] {
+  --device-housing-pigment:var(--page-housing-pigment);
+  --device-display-bg:var(--shortcut-insert);
+  --device-display-ink:var(--material-field-ink);
+  --device-display-secondary:var(--material-field-ink);
+  --device-display-texture:none;
+  --device-display-font:var(--font-body);
+}
+[data-device-display-kind='eink'] {
+  --device-display-bg:var(--eink-surface);
+  --device-display-ink:var(--eink-foreground);
+  --device-display-secondary:var(--eink-secondary);
+  --device-display-font:var(--font-magnet,var(--font-body));
+}
+[data-device-display-kind='lcd'] {
+  --device-display-bg:var(--shortcut-insert);
+  --device-display-ink:var(--material-field-ink);
+  --device-display-secondary:var(--material-field-ink);
+  --device-display-texture:repeating-linear-gradient(0deg,transparent 0 3px,color-mix(in srgb,var(--device-display-ink) 5%,transparent) 3px 4px);
+  --device-display-font:var(--font-system);
+}
+[data-device-display-kind='paper'] {
+  --device-display-bg:var(--surface-raised);
+  --device-display-ink:var(--material-paper-ink);
+  --device-display-secondary:var(--material-paper-secondary);
+  --device-display-texture:var(--paper-grain);
+}
+[data-molded-housing='customizer'] {
+  min-width:0; padding:clamp(.4rem,2vw,.75rem);
+  color:var(--page-housing-ink);
+  --text:var(--page-housing-ink);--secondary:var(--page-housing-ink);
+  border-radius:clamp(0px,var(--shortcut-radius),1rem);
+}
+[data-molded-housing='customizer'] > [data-page-part='display'],
+[data-page-material='device'] [data-page-part='display'] {
+  min-width:0; background-color:var(--device-display-bg);
+  background-image:var(--device-display-texture);
+  color:var(--device-display-ink);
+  --text:var(--device-display-ink);--secondary:var(--device-display-secondary);
+  --rule:color-mix(in srgb,var(--device-display-ink) 25%,transparent);
+  border:var(--material-sheet-edge) solid color-mix(in srgb,var(--page-housing-pigment) 45%,var(--outline));
+  border-radius:var(--material-sheet-radius);
+  box-shadow:var(--material-recess-shadow);
+  font-family:var(--device-display-font);
+}
+[data-molded-housing='customizer'] > [data-page-part='display'] {padding:clamp(.45rem,2vw,.8rem);}
+[data-page-material='device'][data-device-structured='true'] {
+  background:var(--material-molded-gloss),linear-gradient(var(--page-housing-pigment),var(--page-housing-pigment));
+  box-shadow:var(--material-housing-shadow);
+}
+
 /* The persistent page shell owns the inherited surround. Explicit page
  * materials below replace this face instead of retaining a second skin. */
 [data-ui-owner='PageShell'] {
@@ -198,12 +256,12 @@ html [data-page-material='paper'] {
   border-radius:var(--material-sheet-radius); box-shadow:var(--material-sheet-shadow);
 }
 html [data-page-material='device'] {
-  --text:var(--material-field-ink); --secondary:var(--material-field-ink);
-  --rule:color-mix(in srgb,var(--material-field-ink) 25%,transparent);
-  color:var(--material-field-ink);
+  --text:var(--device-display-ink); --secondary:var(--device-display-secondary);
+  --rule:color-mix(in srgb,var(--device-display-ink) 25%,transparent);
+  color:var(--device-display-ink);
   border:clamp(4px,1.2vw,12px) solid transparent;
   border-radius:var(--material-card-radius);
-  background:linear-gradient(var(--shortcut-insert),var(--shortcut-insert)) padding-box,
+  background:linear-gradient(var(--device-display-bg),var(--device-display-bg)) padding-box,
     var(--material-molded-gloss) border-box,
     linear-gradient(var(--page-housing-pigment),var(--page-housing-pigment)) border-box;
   box-shadow:var(--material-frame-shadow);
@@ -378,3 +436,17 @@ html [data-floating-paper='sheet'] {border-block-end:0;border-end-start-radius:0
 html [data-floating-paper='fullscreen'] {border:0;border-radius:0;box-shadow:none;}
 html[data-theme-surfaces='panels'] [data-floating-paper] > [data-material-role='printed-section'] {border-block-start:var(--material-sheet-edge) solid var(--rule);}
 html[data-theme-bevel='on'] [data-floating-paper]:not([data-floating-paper='fullscreen']) {box-shadow:var(--bevel-raised);}
+
+html [data-page-material='device'][data-device-structured='true'] {
+  background:var(--material-molded-gloss),linear-gradient(var(--page-housing-pigment),var(--page-housing-pigment));
+  box-shadow:var(--material-housing-shadow);
+  border-color:transparent;
+  border-radius:clamp(0px,var(--shortcut-radius),1.5rem);
+}
+html [data-page-material='device'][data-device-structured='true'] > [data-page-part='display'] {margin:0 clamp(.3rem,1.5vw,.9rem);}
+@media(max-width:640px) {
+  html [data-page-material='device'][data-device-structured='true'][data-page-immersive='true'] {border-radius:0;}
+  html [data-page-material='device'][data-device-structured='true'] > [data-page-part='display'] {margin-inline:3px;}
+}
+
+/* WindowCaption retains its shared site-wide caption paint inside the molded cap. */

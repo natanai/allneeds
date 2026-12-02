@@ -4436,6 +4436,20 @@
       "baseCommit": "bf5a5b370c0acfc0d7d97c866d8c0cf0bfc3f7b5",
       "summary": "Verified all remaining jobs: 132/132 material, 58/58 setting, both provenance jobs successful. 266/268 normal browser at 33f53c8, both contrast failures resolved at bf5a5b3; entire affected 14-case suite passes; final unit/build 441/441. Exact main/backup verified again. Conditional user approval satisfied for live acceptance. P01–P06 remain incomplete and existing modal covering review/320px typography noted. Ready to merge and verify Pages.",
       "nextTask": "Merge PR #222 and verify exact production Pages workflow/deployment, record result, then gather real-device feedback."
+    },
+    {
+      "date": "2026-12-01",
+      "kind": "contextual_customizer_feedback",
+      "baseCommit": "645c85869d806ccc2983302cef837237ab5330af",
+      "summary": "Prior main acceptance deployed successfully at f65f7f5523c61384b5fc00574d43c76eeef0d15b, run 46597478893. User requests contextual molded instruments over site-wide instrument, local functional overrides and minimal actual-component specimens; Check-in recessed display. PR 223 implements feedback. Initial browser run 46771438947 exposed mobile width, scroll dismissal, target-label and preset reconstruction regressions; subsequent 46772338025 passed 442 units but blocked by extra TypeScript property. Corrections submitted; current verification pending.",
+      "nextTask": "Verify source, focused contextual screenshots in Chromium/WebKit, full browser and offline safety. Back up current main before merge; verify Pages deployment. No exhaustive P01–P06 certification claimed."
+    },
+    {
+      "date": "2026-12-01",
+      "kind": "contextual_customizer_regression_repair",
+      "baseCommit": "eb043aec8293e4c0af0ad5eac0d20775a539319c",
+      "summary": "Run 46773180467: source/build, contextual review Chromium/WebKit, offline and paint provenance passed; browser shards 2–4 passed, shard 1 79/81 (320px enlarged inline Anxiety wrap; recap drag horizontal geometry), setting propagation both engines 23/29 (six caption cases each). Removed contextual caption paint override to preserve shared WindowCaption authority; restored mobile Check-in content width by budgeting the new recess margin and edge from existing stage padding. Existing assertions unchanged. New candidate verification pending.",
+      "nextTask": "Check new candidate source, browser, offline, contextual review and both setting-propagation jobs. If any fail, diagnose rather than relax assertions. Reconfirm main and rollback ref before merging PR 223, then verify Pages. No full P01–P06 claim."
     }
   ],
   "stateManifest": "docs/canonical-ui-state-matrix.json",
