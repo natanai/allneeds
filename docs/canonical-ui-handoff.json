@@ -4461,6 +4461,13 @@
       "baseCommit": "eddb68352743d3f1b1dc2f4d046bbb6baf60e324",
       "summary": "User desktop screenshots of deployed PR223 showed word-style keys, nested clue devices, disconnected rails, blank display and unsatisfactory Customizer. New candidate moves all stage controls to one real housing footer, replaces nested clues with shared task choices, shares canonical Home swatches for direct destinations and Check-in, removes duplicate contextual preview on current desktop page. Prior release is live; new candidate not verified.",
       "nextTask": "Run source, contextual review both engines, all browser shards, offline and setting propagation; repair actual regressions before publishing. Review screenshots and shared swatch propagation. Verify Home and opened surface identity and refine Customizer after live feedback."
+    },
+    {
+      "date": "2026-12-01",
+      "kind": "single_instrument_audit_followup",
+      "baseCommit": "89ca61be25b82fa324c0e8305f4543e4aa0af3ac",
+      "summary": "Initial run 46808584467 passed source (444 unit tests and production build), offline and Chromium contextual review (13 cases). Old per-page housing audit assumed gradient paint; updated assertions to verify the actual computed pigment for structured housings and still verify color changes, persistence and unrelated-route isolation. Added actual Home click-through paint equality checks for all three primary tools. Runtime code unchanged from initial candidate.",
+      "nextTask": "Verify exact new revision, including all three actual click-throughs, core browser and offline gates, and the four page-housing audit jobs. Inspect rendered screenshots and fix failures before merging."
     }
   ],
   "stateManifest": "docs/canonical-ui-state-matrix.json",

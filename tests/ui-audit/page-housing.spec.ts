@@ -45,7 +45,7 @@ async function paint(frame:Locator){
    const probe=document.createElement('span');probe.hidden=true;el.append(probe);
    const color=(name:string)=>{probe.style.setProperty('color','var('+name+')','important');return getComputedStyle(probe).color;};
    const boardStock=()=>{probe.style.setProperty('background','var(--board-background)','important');const stock=getComputedStyle(probe);return {color:stock.backgroundColor,image:stock.backgroundImage};};
-   try{return {material:el.getAttribute('data-page-material'),housing:css.getPropertyValue('--page-housing-pigment').trim(),bg:css.backgroundColor,image:css.backgroundImage,ink:css.color,border:css.borderBottomWidth,
+   try{return {material:el.getAttribute('data-page-material'),structured:el.getAttribute('data-device-structured')==='true',housing:css.getPropertyValue('--page-housing-pigment').trim(),bg:css.backgroundColor,image:css.backgroundImage,ink:css.color,border:css.borderBottomWidth,
      paper:color('--surface-raised'),paperInk:color('--material-paper-ink'),board:boardStock(),boardInk:color('--board-foreground'),deviceInk:color('--device-display-ink'),textInk:color('--text')};}
    finally{probe.remove();}
  });
@@ -88,7 +88,7 @@ for(const preset of contract.presets)for(const width of widths)for(const target 
  }
  // Change actual housing color in the real editor; verify persistence and paint
  // rather than merely the custom property's assigned value.
- let previousImage:string|undefined;
+ let previousPaint:{bg:string;image:string}|undefined;
  for(const hex of colors){
    await editor(page);
    const local=panel.getByRole('region',{name:target.label+' settings'});
@@ -105,9 +105,11 @@ for(const preset of contract.presets)for(const width of widths)for(const target 
    await expect(frame(page)).toHaveCSS('--page-housing-pigment',hex);
    const sample=await paint(frame(page));
    evidence.push({route,material:'device',hex,sample});
-   expect(sample.image).toContain(rgb(hex));
-   if(previousImage!==undefined)expect(sample.image).not.toBe(previousImage);
-   previousImage=sample.image;
+   if(sample.structured){expect(sample.bg).toBe(rgb(hex));expect(sample.image).not.toBe('none');}
+   else expect(sample.image).toContain(rgb(hex));
+   const actualPaint={bg:sample.bg,image:sample.image};
+   if(previousPaint!==undefined)expect(actualPaint).not.toEqual(previousPaint);
+   previousPaint=actualPaint;
  }
  await ready(page,other);
  const actualOther=await paint(frame(page));

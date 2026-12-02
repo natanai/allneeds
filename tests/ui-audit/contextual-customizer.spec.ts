@@ -78,3 +78,20 @@ test('one swatch changes the home face and both Feelings workspaces',async({page
  await page.goto('/feelings');
  await expect(page.locator('main [data-ui-owner="PageFrame"]').first()).toHaveCSS('--page-housing-pigment','#2468AC');
 });
+
+for(const tool of [{label:'Observations',route:'/observations'},{label:'Feelings',route:'/feelings'},{label:'Needs',route:'/needs'}])test('homepage tool opens the same molded housing / '+tool.label,async({page},info)=>{
+ await page.setViewportSize({width:1280,height:844});
+ await page.goto('/');
+ const home=page.getByRole('main').getByRole('link',{name:tool.label,exact:true});
+ const face=home.locator('[data-molded-housing]');
+ const read=async(el:import('@playwright/test').Locator)=>el.evaluate(node=>{const c=getComputedStyle(node);return {pigment:c.backgroundColor,gloss:c.backgroundImage,relief:c.boxShadow,radius:c.borderTopLeftRadius};});
+ await expect(face).toBeVisible();
+ const molded=await read(face);
+ await home.click();
+ await expect(page).toHaveURL(new RegExp(tool.route+'$'));
+ const opened=page.locator('main [data-ui-owner="PageFrame"][data-molded-housing="workspace"]').first();
+ await expect(opened).toBeVisible();
+ expect(await read(opened)).toEqual(molded);
+ await expect(opened.locator(':scope > [data-page-part="display"]')).toBeVisible();
+ await page.screenshot({path:info.outputPath('opened-tool.png')});
+});
