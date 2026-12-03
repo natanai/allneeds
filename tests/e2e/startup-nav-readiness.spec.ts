@@ -8,43 +8,46 @@ const remoteBootHosts = new Set([
 ]);
 
 test('mounts the app beneath an opaque full-screen splash while local resources finish', async ({ page }) => {
-  let delayedLocalResource = false;
-  await page.route('**/icons/feature-observation-eye.svg', async (route) => {
-    delayedLocalResource = true;
-    await new Promise((resolve) => setTimeout(resolve, 1_200));
+  // Capture the mounted shell during boot in the same browser turn. The
+  // production startup deadline can otherwise expire between driver assertions.
+  await page.addInitScript(() => {
+    const observer = new MutationObserver(() => {
+      const root = document.getElementById('root');
+      const boot = document.getElementById('app-boot');
+      if (!root?.querySelector('[aria-label="Primary navigation magnets"]') || !boot) return;
+      const style = getComputedStyle(boot);
+      const card = boot.querySelector('.app-boot__card')?.getBoundingClientRect();
+      Object.assign(window, { bootMount: {
+        state: document.documentElement.dataset.appState,
+        rootOpacity: getComputedStyle(root).opacity,
+        inert: root.inert,
+        coverage: [style.position, style.top, style.right, style.bottom, style.left],
+        cardVisible: Boolean(card && card.width > 0 && card.height > 0 && style.visibility === 'visible' && style.opacity === '1'),
+        label: boot.querySelector('.app-boot__label')?.textContent,
+      } });
+      observer.disconnect();
+    });
+    observer.observe(document, { childList: true, subtree: true });
+  });
+
+  let release!: () => void;
+  const pendingResource = new Promise<void>(resolve => { release = resolve; });
+  const resourceRequest = page.waitForRequest('**/icons/feature-observation-eye.svg');
+  await page.route('**/icons/feature-observation-eye.svg', async route => {
+    await pendingResource;
     await route.continue();
   });
-
-  await page.goto('/', { waitUntil: 'domcontentloaded' });
-
+  try {
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await resourceRequest;
+    await expect.poll(() => page.evaluate(() => (window as Window & {bootMount?: unknown}).bootMount)).toEqual({
+      state: 'loading', rootOpacity: '0', inert: true, coverage: ['fixed', '0px', '0px', '0px', '0px'],
+      cardVisible: true, label: 'Getting everything ready…',
+    });
+  } finally {
+    release();
+  }
   const boot = page.locator('#app-boot');
-  await expect(boot).toBeVisible();
-  await expect(page.locator('#root [aria-label="Primary navigation magnets"]')).toHaveCount(1);
-  await expect.poll(() => page.evaluate(() => document.documentElement.dataset.appState)).toBe('loading');
-  await expect(page.locator('#root')).toHaveCSS('opacity', '0');
-  await expect(page.locator('#root')).toHaveJSProperty('inert', true);
-  expect(delayedLocalResource).toBe(true);
-
-  const coverage = await boot.evaluate((element) => {
-    const style = getComputedStyle(element);
-    return {
-      position: style.position,
-      top: style.top,
-      right: style.right,
-      bottom: style.bottom,
-      left: style.left,
-    };
-  });
-  expect(coverage).toEqual({
-    position: 'fixed',
-    top: '0px',
-    right: '0px',
-    bottom: '0px',
-    left: '0px',
-  });
-  await expect(page.locator('.app-boot__card')).toBeVisible();
-  await expect(page.locator('.app-boot__label')).toHaveText('Getting everything ready…');
-
   await expect.poll(() => page.evaluate(() => document.documentElement.dataset.appState)).toBe('ready');
   await expect(page.locator('#root')).toHaveCSS('opacity', '1');
   await expect(page.locator('#root')).toHaveJSProperty('inert', false);

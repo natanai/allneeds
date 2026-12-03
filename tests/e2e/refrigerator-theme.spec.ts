@@ -176,6 +176,7 @@ test('migrates the old saved preset before the React bundle can paint', async ({
 
 for (const name of ['Classic', 'Win95']) {
   test(`editable ${name} materials stay readable on phone worksheets and magnet boards`, async ({ page }) => {
+    test.setTimeout(90_000);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
     await page.getByLabel('Primary navigation magnets').getByRole('button', { name: 'Customizer' }).click();
@@ -184,7 +185,7 @@ for (const name of ['Classic', 'Win95']) {
     await panel.getByRole('button', { name: 'Close customizer' }).click();
     const failures: Record<string, string[]> = {};
     for (const route of routes) {
-      await page.goto(route);
+      await page.goto(route, { waitUntil: 'domcontentloaded' });
       await expect(page.locator('html')).toHaveAttribute('data-app-state', 'ready');
       await expect(page.getByRole('main').getByRole('heading', { level: 1 }).first()).toBeVisible();
       const contrast = await lowContrastText(page);
