@@ -1,16 +1,11 @@
 .page { min-width: 0; display: grid; gap: var(--space-3); }
-.feedback { margin: 0; padding: .65rem .8rem; border: 1px solid var(--outline); border-radius: var(--radius-md); font-weight: 700; font-size: var(--text-sm); }
-.success { background: color-mix(in srgb, var(--positive) 50%, var(--surface-raised)); }
-.error { background: color-mix(in srgb, var(--action) 40%, var(--surface-raised)); }
-.warning { background: color-mix(in srgb, var(--attention) 45%, var(--surface-raised)); }
-.localNote { margin: 0; color: var(--secondary); font-size: var(--text-xs); line-height: 1.4; }
+.localNote { margin: 0; }
 .backupActions { display: flex; gap: .5rem; margin-top: .6rem; }
 .modalBody { min-height: 0; padding: 0; overflow: hidden; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
 .entryChoices { min-width: 0; display: grid; gap: var(--space-2); }
 .entryActions { display: flex; align-items:center; gap:.15rem; }
-.entryChoices p { margin: 0; line-height: 1.5; }
-.rememberChoice { min-height: var(--control-min); display: flex; align-items: center; gap: .55rem; font-size: var(--text-sm); cursor: pointer; }
-.rememberChoice input { flex-shrink: 0; width: 1.2rem; height: 1.2rem; accent-color: var(--selection); }
+.entryChoices p { margin: 0; }
+.rememberChoice { min-height: var(--control-min); display: flex; align-items: center; gap: .55rem; }
 .entryPreference { display: grid; gap: .5rem; max-width: 28rem; }
 
 @media (max-width: 640px) {

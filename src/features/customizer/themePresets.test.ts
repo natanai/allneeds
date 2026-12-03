@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { appearanceAttributes, appearanceKeys, classicOptions, controlGroups, readAppearanceOptions, refrigeratorOptions, paperShortcutOptions, shortcutTargets } from './appearanceOptions';
 import { builtInPresetNames, classicTheme, defaultTheme, paperPreset, themeCssValues } from './customizerSettings';
-import { resolveThemePresetName, themePresets } from './themePresets';
+import { resolveThemePresetName, retiredPresets, themePresets } from './themePresets';
 
 function luminance(hex: string) {
   const channels = [1, 3, 5].map((start) => Number.parseInt(hex.slice(start, start + 2), 16) / 255)
@@ -16,15 +16,11 @@ function contrast(left: string, right: string) {
 }
 
 describe('customizer theme presets', () => {
-  it('offers the new default and every previous preset', () => {
+  it('offers exactly the three built-in presets', () => {
     expect(themePresets.map((preset) => preset.name)).toEqual(builtInPresetNames);
     expect(builtInPresetNames).toEqual([
       'Default',
       'Classic',
-      'Refrigerator',
-      'Pixel Art',
-      'Matrix',
-      'Blueprint',
       'Win95',
     ]);
   });
@@ -45,7 +41,7 @@ describe('customizer theme presets', () => {
   });
 
   it('pairs black enamel with square paper labels and readable printed text', () => {
-    const preset = themePresets.find(({ name }) => name === 'Refrigerator');
+    const preset = retiredPresets.find(({ name }) => name === 'Refrigerator');
     const paperWhite = '#F3F0E7';
     expect(preset).toMatchObject({
       roundness: 0,
@@ -160,9 +156,9 @@ describe('presets as editable settings', () => {
 
 describe('stronger editable preset materials', () => {
   it('uses existing appearance controls for the three distinctive recipes', () => {
-    const pixel = themePresets.find(preset => preset.name === 'Pixel Art')!;
-    const matrix = themePresets.find(preset => preset.name === 'Matrix')!;
-    const blueprint = themePresets.find(preset => preset.name === 'Blueprint')!;
+    const pixel = retiredPresets.find(preset => preset.name === 'Pixel Art')!;
+    const matrix = retiredPresets.find(preset => preset.name === 'Matrix')!;
+    const blueprint = retiredPresets.find(preset => preset.name === 'Blueprint')!;
     expect(pixel.options).toMatchObject({ edges: 3, depth: 100, headings: 'print', doors: 'framed' });
     expect(matrix.options).toMatchObject({ canvas: 'solid', type: 'mono', titles: 'upper', relief: 0 });
     expect(blueprint.options).toMatchObject({ grain: -100, headings: 'print', saturation: 0 });
@@ -206,7 +202,7 @@ it('keeps shortcut geometry, surface, key and pigment independent, with complete
   expect(appearanceAttributes(normalized)).toMatchObject({ 'data-theme-doors': 'paper', 'data-theme-doorscreen': 'off', 'data-theme-doorkey': 'off' });
 });
 
-it('keeps every non-default preset in the preserved composition, independent of its name', () => {
+it('retains saved spaced and compact arrangement keys without preset-name branches', () => {
   for (const preset of themePresets) {
     expect(preset.options.doorcomposition).toBe(preset.name === 'Default' ? 'modular' : 'preserved');
     expect(appearanceAttributes(readAppearanceOptions(preset.options))['data-theme-doorcomposition']).toBe(preset.options.doorcomposition);
@@ -255,4 +251,15 @@ it('uses the same editable display pigment on the physical home, fields and hist
   const original = themeCssValues(classic);
   const edited = themeCssValues({ ...classic, options: { ...classic.options, doorinsert: '#20252B' } });
   expect(edited['--eink-surface']).toBe(original['--eink-surface']);
+});
+
+it('derives accessible categorical plot ink for all built-in recipes and extreme equal palettes',()=>{
+  for(const preset of themePresets)for(const override of [null,'#101010','#EEEEEE','#787878'] as const){
+    const values=override?{...preset.values,positive:override,action:override,selection:override,attention:override,primary:override,quiet:override,text:override}:preset.values;
+    const css=themeCssValues({...preset,values});
+    for(const category of ['positive','selection','action','attention','mixed']){
+      expect(contrast(css['--plot-category-'+category]!,css['--plot-category-'+category+'-ink']!),preset.name+' '+category).toBeGreaterThanOrEqual(4.5);
+    }
+    expect(contrast(css['--plot-hub']!,css['--plot-hub-ink']!),preset.name).toBeGreaterThanOrEqual(4.5);
+  }
 });

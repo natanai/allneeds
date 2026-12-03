@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 2,
+  "repository": "natanai/allneeds",
+  "branch": "migration/canonical-ui",
+  "updatedOn": "2026-12-03",
+  "published": false,
+  "productionBaseline": "467a6d8a3a408eab407b7a7041072f5b40cd92d2",
+  "status": "Completed on the migration branch and ready for user review.",
+  "releasePolicy": "The December 2 rollback remains in production. Publishing requires separate user approval.",
+  "direction": [
+    "One site-wide Customizer and one store for material values. Navigation magnet switches are immediately below presets.",
+    "Built-in presets are Default, Classic and win95. Read older profiles and keep personal presets.",
+    "Routes choose an activity composition. Shared components own materials, states, interaction and ink. Preserve specialist geometry, clinical content and local data."
+  ],
+  "auditWorkOrder": {
+    "ownerRegistry": "src/ui/roles.json",
+    "routeInventory": "src/app/routeMaterials.ts",
+    "pageByPageReview": "docs/canonical-ui-audit.md",
+    "procedure": [
+      "Open the actual page and exercise its primary task.",
+      "Identify the shared component and inspect the winning styles, including inherited variables.",
+      "Fix a repeated visual rule in its owner. Keep local rules for layout, domain coordinates and print.",
+      "Change a real relevant setting, revisit its consumers, and verify interaction and persistence. Use the local checks in the guide."
+    ]
+  },
+  "historicalSessions": {
+    "through": "e85720c881840076db97f787630b814fc0e13404",
+    "path": "docs/canonical-ui-handoff.json",
+    "url": "https://github.com/natanai/allneeds/blob/e85720c881840076db97f787630b814fc0e13404/docs/canonical-ui-handoff.json",
+    "preservedSessionCount": 89
+  },
+  "priorRegressions": {
+    "I28": "Removed remaining feature-level material overrides. Strict owner check classifies intentional layout and tests fresh local overrides.",
+    "I29": "Check-in integrates its display-level clue choices and physical previous/next controls in one housing.",
+    "I30": "Home, destination and Check-in now share instrument pigment and molding. Cross-route editor tests check the rendered color.",
+    "I31": "Removed the contextual Customizers and their 64 page-specific overrides. One editor opens everywhere.",
+    "I32": "At enlarged text Check-in scrolls the instrument when its rails crowd the display. Short action rows stay within reach. Tested at 320px with doubled text, including wording choices and Journal handoff. Browser preview tests use their configured port."
+  },
+  "verification": {
+    "date": "2026-12-03",
+    "productionBuild": "Passed typecheck, generated contracts, catalog generation and installable production build. 152 runtime assets verified.",
+    "unit": {
+      "command": "pnpm test",
+      "files": 73,
+      "passed": 437
+    },
+    "ownership": {
+      "command": "pnpm check:ui",
+      "sourceFiles": 186,
+      "jsxOccurrences": 2238,
+      "cssRules": 1837,
+      "open": 0,
+      "missingOwners": 0,
+      "staleExceptions": 0
+    },
+    "catalogs": {
+      "engine": "Chromium",
+      "presets": [
+        "Default",
+        "Classic",
+        "win95"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "distinctPaths": 187,
+      "pathPresetViewportCombinations": 1122,
+      "outcome": "All passed. Includes every route template, every discovered catalog detail and missing-record cases."
+    },
+    "routeScreens": {
+      "engine": "WebKit",
+      "presets": [
+        "Default",
+        "Classic",
+        "win95"
+      ],
+      "widths": [
+        390,
+        1280
+      ],
+      "templates": 16,
+      "routePresetViewportCombinations": 96,
+      "outcome": "All passed. Checked rendered text visibility, composition, page-level overflow and access to the same editor on every template."
+    },
+    "mobileWebKit": {
+      "deviceProfile": "iPhone 13",
+      "passed": 4,
+      "scenarios": [
+        "Enlarged Check-in selections and navigation at 320px",
+        "Empty Observations prompt layout at 320px with doubled text",
+        "Global editor, housing and draft continuity at 390px",
+        "Cold startup and visible interactive content"
+      ]
+    },
+    "offline": {
+      "outcome": "Passed cache upgrade, fresh offline navigation, same-port restart and reconnect on the packaged build."
+    },
+    "functionalBrowser": {
+      "engine": "Chromium",
+      "command": "pnpm exec playwright test --workers=3 --retries=0",
+      "passed": 307,
+      "failed": 0,
+      "retries": 0,
+      "build": "Production assets built from candidateCode; final test-only commit records these results."
+    }
+  },
+  "limits": [
+    "Browser automation and software WebKit do not replace testing on physical iOS hardware.",
+    "Account and community-feed browser fixtures exercise UI and state transitions; live third-party authentication is external."
+  ],
+  "candidateCode": "9284c8f22eff721112f611ba1a7b7d9448b5e6dd",
+  "readyForReview": true
+}

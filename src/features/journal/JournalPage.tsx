@@ -1,4 +1,4 @@
-import controls from '../../components/forms/NativeControls.module.css';
+import { Action, CheckField, SelectField, Notice, TaskChoice, FileField, LineIcon, FieldCaption, PrintedNote } from '../../ui';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ChangeEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router';
@@ -8,7 +8,7 @@ import { downloadBrowserBackup, restoreBrowserBackup } from '../../persistence/b
 import { clearAlexithymiaDraft, clearJournalDraft, readAlexithymiaDraft, readJournalDraft, writeAlexithymiaDraftAgainst } from '../../persistence/workflowDrafts';
 import { readJournalEntryPreference, writeJournalEntryPreference, type JournalEntryPreference } from '../../persistence/journalEntryPreference';
 import { useBlueskySession } from '../account/blueskyAccount';
-import { CheckInReturn, type CheckInLocationState, checkInVisit, useCheckInReturnContext } from '../alexithymia/checkInNavigation';
+import { checkInResumeState, type CheckInLocationState, checkInVisit, useCheckInReturnContext } from '../alexithymia/checkInNavigation';
 import { supportTermIndex } from '../alexithymia/alexithymiaTerms';
 import { shapeToJournalMood } from '../alexithymia/shapeCoordinates';
 import { createCheckInDraft } from '../alexithymia/checkInDraft';
@@ -83,11 +83,9 @@ export function JournalPage() {
   }, []);
   const closeJournal = () => {
     setOpen(false);
-    const draft = context ? readAlexithymiaDraft() : null;
-    if (context && draft && draft.checkInId === context.id) {
-      void navigate('/alexithymia-support', { replace: true, state: { checkIn: {
-        visit: checkInVisit, id: context.id, stage: draft.stage, restoreScroll: true,
-      } } satisfies CheckInLocationState });
+    const resume = checkInResumeState(context);
+    if (resume) {
+      void navigate('/alexithymia-support', { replace: true, state: resume });
       return;
     }
     const next = new URLSearchParams(search); next.delete('compose'); next.delete('entry'); next.delete('from'); next.delete('start');
@@ -158,38 +156,31 @@ export function JournalPage() {
   };
   return <article className={styles.page}>
 
-    {feedback ? <p className={`${styles.feedback} ${styles[feedback.kind]}`} role="status">{feedback.message}</p> : null}
+    {feedback ? <Notice tone={feedback.kind} role="status">{feedback.message}</Notice> : null}
     <HistoryWorkspace entries={entries} onOpenEntry={openEntry} entryActions={<div className={styles.entryActions}>
-      <button type="button" className={controls.iconPaper} aria-label="New entry" title="New entry" onClick={newEntry} aria-expanded={open || entryChoice} aria-controls={entryChoice ? 'journal-entry-choice' : 'journal-layer'}><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
-      {entryPreference !== 'ask' ? <button type="button" className={controls.iconQuiet} aria-label={entryPreference === 'check-in' ? 'Write directly' : 'Guided check-in'} title={entryPreference === 'check-in' ? 'Write directly' : 'Guided check-in'} onClick={() => startEntry(entryPreference === 'check-in' ? 'writing' : 'check-in')}><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d={entryPreference === 'check-in' ? 'M4 20l4-1 12-12-3-3L5 16z' : 'M2 12h4l3-6 4 12 3-6h6'}/></svg></button> : null}
+      <Action type="button" material="key" size="icon" aria-label="New entry" title="New entry" onClick={newEntry} aria-expanded={open || entryChoice} aria-controls={entryChoice ? 'journal-entry-choice' : 'journal-layer'}><LineIcon name="add" /></Action>
+      {entryPreference !== 'ask' ? <Action type="button" material="quiet" size="icon" aria-label={entryPreference === 'check-in' ? 'Write directly' : 'Guided check-in'} title={entryPreference === 'check-in' ? 'Write directly' : 'Guided check-in'} onClick={() => startEntry(entryPreference === 'check-in' ? 'writing' : 'check-in')}><LineIcon name={entryPreference === 'check-in' ? 'edit' : 'pulse'} /></Action> : null}
     </div>} journalSettings={<>
     <DisclosureRow variant="card" title="New entry preference" description={entryPreference === 'check-in' ? 'Guided check-in · This device' : entryPreference === 'writing' ? 'Direct writing · This device' : 'Choose each time'}>
-      <div className={`${styles.entryPreference} ${controls.scope}`}><label htmlFor="journal-entry-start">Start new entries with</label><select id="journal-entry-start" value={entryPreference} onChange={(event) => {
+      <div className={`${styles.entryPreference}`}><FieldCaption as="label" htmlFor="journal-entry-start">Start new entries with</FieldCaption><SelectField id="journal-entry-start" value={entryPreference} onChange={(event) => {
         const value = event.target.value as JournalEntryPreference;
         try { writeJournalEntryPreference(value); setEntryPreference(value); }
         catch { setFeedback({ kind: 'error', message: 'Your starting preference could not be saved on this device.' }); }
-      }}><option value="ask">Choose each time</option><option value="check-in">Guided check-in</option><option value="writing">Direct writing</option></select></div>
+      }}><option value="ask">Choose each time</option><option value="check-in">Guided check-in</option><option value="writing">Direct writing</option></SelectField></div>
     </DisclosureRow>
-    <DisclosureRow variant="card" title="Backup & restore"><p className={styles.localNote}>Journal entries are saved on this device. {session ? 'Saved entries also back up to your profile automatically when online; Account & data shows the last confirmed backup.' : 'Signed out; your entries stay here when you sign in.'} Export or import your journal, inventory, and customizer settings.</p><div className={`${styles.backupActions} ${controls.scope}`}><button type="button" onClick={() => { downloadBrowserBackup(); setFeedback({ kind: 'success', message: `Exported a backup with ${entries.length} journal entries.` }); }}>Export</button><button type="button" onClick={() => importRef.current?.click()}>Import</button><input ref={importRef} type="file" accept="application/json,.json" className="visually-hidden" onChange={importAll} /></div></DisclosureRow>
+    <DisclosureRow variant="card" title="Backup & restore"><PrintedNote size="caption" className={styles.localNote}>Journal entries are saved on this device. {session ? 'Saved entries also back up to your profile automatically when online; Account & data shows the last confirmed backup.' : 'Signed out; your entries stay here when you sign in.'} Export or import your journal, inventory, and customizer settings.</PrintedNote><div className={`${styles.backupActions}`}><Action type="button" onClick={() => { downloadBrowserBackup(); setFeedback({ kind: 'success', message: `Exported a backup with ${entries.length} journal entries.` }); }}>Export</Action><Action type="button" onClick={() => importRef.current?.click()}>Import</Action><FileField ref={importRef} accept="application/json,.json" className="visually-hidden" onChange={importAll} /></div></DisclosureRow>
     </>} />
     <OverlayShell open={entryChoice} id="journal-entry-choice" variant="dialog" title="New entry" onClose={closeEntryChoice} closeInitialFocus>
       <div className={styles.entryChoices}>
-        <button type="button" className={controls.choice} aria-label="Guided check-in" aria-describedby="journal-guided-description" onClick={() => startEntry('check-in', rememberChoice)}>
-          <span className={controls.choiceCopy}><strong>Guided check-in</strong><span id="journal-guided-description">Explore body cues, feelings and needs.</span></span>
-          <svg className={controls.choiceArrow} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
-        </button>
-        <button type="button" className={controls.choice} aria-label="Write directly in Journal" aria-describedby="journal-writing-description" onClick={() => startEntry('writing', rememberChoice)}>
-          <span className={controls.choiceCopy}><strong>Write directly in Journal</strong><span id="journal-writing-description">Start with a blank page.</span></span>
-          <svg className={controls.choiceArrow} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
-        </button>
-        <label className={styles.rememberChoice}><input type="checkbox" checked={rememberChoice} onChange={(event) => setRememberChoice(event.target.checked)} />Remember my choice</label>
-        {feedback?.kind === 'error' ? <p role="alert">{feedback.message}</p> : null}
+        <TaskChoice title="Guided check-in" description="Explore body cues, feelings and needs." descriptionId="journal-guided-description" onClick={() => startEntry('check-in', rememberChoice)} />
+        <TaskChoice title="Write directly in Journal" description="Start with a blank page." descriptionId="journal-writing-description" onClick={() => startEntry('writing', rememberChoice)} />
+        <label className={styles.rememberChoice}><CheckField checked={rememberChoice} onChange={(event) => setRememberChoice(event.target.checked)} /><PrintedNote as="span">Remember my choice</PrintedNote></label>
+        {feedback?.kind === 'error' ? <Notice tone="error">{feedback.message}</Notice> : null}
       </div>
     </OverlayShell>
     <OverlayShell open={open} id="journal-layer" variant="fullscreen" title="Journal" onClose={closeJournal} closeLabel="Close full screen journal" bodyClassName={styles.modalBody}>
-      <div><CheckInReturn /></div>
       {open ? <JournalBook key={initialEntryId ?? 'new'} entries={entries} initialEntryId={initialEntryId} signedIn={Boolean(session)} onReturnHistory={initialEntryId ? closeJournal : undefined} onSave={save} onRemove={remove} /> : null}
-      {feedback?.kind === 'error' ? <p role="alert" className={styles.feedback}>{feedback.message}</p> : null}
+      {feedback?.kind === 'error' ? <Notice tone="error">{feedback.message}</Notice> : null}
     </OverlayShell>
   </article>;
 }

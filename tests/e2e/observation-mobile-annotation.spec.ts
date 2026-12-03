@@ -19,6 +19,11 @@ test('mobile exposes active annotations in a notes ledger while preserving tap-t
   await notesButton.click();
   const ledger = page.getByRole('complementary', { name: 'Observation text notes' });
   await expect(ledger).toBeVisible();
+  await expect(ledger).toHaveAttribute('data-material-role','paper');
+  await expect(ledger.locator('[data-ui-owner="PrintedRow"]').first()).toBeVisible();
+  await expect(ledger.locator('[data-ui-owner="PrintedNote"]').first()).toBeVisible();
+  await expect(ledger.locator('[data-ui-owner="SectionHeading"]')).toBeVisible();
+  await expect(ledger.getByRole('button',{name:'Close text notes'}).locator('[data-ui-owner="LineIcon"][data-glyph="close"]')).toBeVisible();
   await expect(ledger).toContainText('“sometimes”');
   await expect(ledger).toContainText('An amount that could be more specific');
   await expect(ledger).toContainText('add a count, duration, or timeframe');
@@ -42,6 +47,9 @@ test('mobile exposes active annotations in a notes ledger while preserving tap-t
 
   const explanation = page.getByRole('complementary', { name: 'About “sometimes”' });
   await expect(explanation).toBeVisible();
+  await expect(explanation).toHaveAttribute('data-material-role','paper');
+  await expect(explanation.locator('[data-ui-owner="PrintedNote"]').first()).toBeVisible();
+  expect(await explanation.evaluate(el=>getComputedStyle(el).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)');
   await expect(explanation).toContainText('An amount that could be more specific');
   await expect(explanation).toContainText('add a count, duration, or timeframe');
 });

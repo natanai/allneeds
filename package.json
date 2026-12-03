@@ -27,7 +27,13 @@
     "check:all": "pnpm check && pnpm test:e2e",
     "docs:generate": "node scripts/design-contracts.mjs --write",
     "check:contracts": "node scripts/design-contracts.mjs --check",
-    "audit:controls": "node scripts/design-contracts.mjs --audit-controls"
+    "audit:controls": "node scripts/design-contracts.mjs --audit-controls",
+    "audit:ui": "node scripts/audit-ui.mjs",
+    "check:ui": "node scripts/audit-ui.mjs --strict",
+    "audit:ui:browser": "ALLNEEDS_UI_AUDIT=1 pnpm build && ALLNEEDS_UI_AUDIT=1 playwright test --workers=1",
+    "audit:ui:routes": "pnpm build && playwright test --config=playwright.ui-audit.config.ts --workers=2 route-inventory.spec.ts",
+    "audit:ui:provenance": "ALLNEEDS_UI_AUDIT=1 pnpm build && ALLNEEDS_UI_AUDIT=1 playwright test --config=playwright.ui-audit.config.ts --workers=1 paint-provenance.spec.ts",
+    "audit:ui:states": "ALLNEEDS_UI_AUDIT=1 pnpm build && ALLNEEDS_UI_AUDIT=1 ALLNEEDS_UI_ROUTE_MATRIX=1 playwright test --config=playwright.ui-audit.config.ts --workers=1 state-inventory.spec.ts"
   },
   "dependencies": {
     "react": "19.2.8",
@@ -41,6 +47,7 @@
     "@types/react-dom": "19.2.4",
     "@vitejs/plugin-react": "5.1.1",
     "esbuild": "0.25.12",
+    "postcss": "8.5.26",
     "typescript": "5.9.3",
     "vite": "7.2.4",
     "vitest": "4.0.17"

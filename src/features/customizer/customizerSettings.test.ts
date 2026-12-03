@@ -1,4 +1,4 @@
-import { resolveThemePresetName, themePresets } from './themePresets';
+import { resolveThemePresetName, retiredPresets } from './themePresets';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -41,7 +41,7 @@ describe('saved customizer settings', () => {
   it('updates only a complete named legacy recipe and migrates independent settings in its saved library', () => {
     const old = { ...classicOptions, board: 'light', chrome: 'light', finish: 'flat', gloss: 5, tint: 'full' };
     const options = Object.fromEntries(Object.entries(old).filter(([key]) => !['sheen', 'relief'].includes(key)));
-    const pixel = themePresets.find(preset => preset.name === 'Pixel Art')!;
+    const pixel = retiredPresets.find(preset => preset.name === 'Pixel Art')!;
     const edited = { ...options, finish: 'brushed', gloss: 11, edges: 'fine', stock: 'paper' };
     const saved = { name: 'Saved mix', values: pixel.values, roundness: 0, options: edited };
     const read = (active: object) => readTheme(memoryStorage({ [THEME_KEY]: JSON.stringify({
@@ -58,7 +58,7 @@ describe('saved customizer settings', () => {
       primary: '#0B3D1F', quiet: '#D8FFD8', text: '#061A0B', secondary: '#164D24',
       action: '#39FF14', positive: '#7CFF6B', attention: '#C6FF00', selection: '#A8FFCF', outline: '#031007',
     };
-    const current = themePresets.find(preset => preset.name === 'Matrix')!;
+    const current = retiredPresets.find(preset => preset.name === 'Matrix')!;
     const stored = (name: string, values: typeof old) => readTheme(memoryStorage({ [THEME_KEY]: JSON.stringify({
       preset: name, values, roundness: 0, updatedAt: 18,
     }) }), null);

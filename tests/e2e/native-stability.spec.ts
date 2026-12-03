@@ -435,8 +435,21 @@ test('a held magnet pushes nearby magnets before the drop restores contact', asy
   const playToggle = board.getByRole('switch');
   await expect(playToggle).toBeChecked();
 
-  const lifted = board.locator('[data-magnet-id]').first();
-  const underneath = board.locator('[data-magnet-id]').nth(5);
+  await board.scrollIntoViewIfNeeded();
+  const words = board.locator('[data-magnet-id]');
+  const lifted = words.first();
+  // Exercise a free contact in the interior. An edge-pinned target cannot
+  // travel outward after the drop, even while the rest of the board reacts.
+  const target = await board.evaluate(node => {
+    const bounds = node.getBoundingClientRect();
+    const x = bounds.left + bounds.width / 2;
+    const y = bounds.top + bounds.height / 4;
+    return [...node.querySelectorAll('[data-magnet-id]')].map((element, index) => {
+      const box = element.getBoundingClientRect();
+      return { index, distance: Math.hypot(box.x + box.width / 2 - x, box.y + box.height / 2 - y) };
+    }).slice(1).sort((a, b) => a.distance - b.distance)[0]!.index;
+  });
+  const underneath = words.nth(target);
   const liftedBox = await lifted.boundingBox();
   const underneathBox = await underneath.boundingBox();
   expect(liftedBox).not.toBeNull();
@@ -655,6 +668,9 @@ test.describe('mobile native-shell contracts', () => {
     const swatch = customizer.getByLabel('Adjust Primary emphasis color. Drag to change it, or tap to open the color picker.', { exact: true });
     const hexField = customizer.getByRole('textbox', { name: 'Primary emphasis', exact: true });
     const startingHex = await hexField.inputValue();
+    await swatch.scrollIntoViewIfNeeded();
+    await expect(swatch).toBeVisible();
+    expect(await swatch.evaluate(el=>{const r=el.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===el;})).toBe(true);
     const box = await swatch.boundingBox();
     expect(box).not.toBeNull();
 

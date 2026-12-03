@@ -1,0 +1,15 @@
+.backdrop {
+  position: fixed;
+  z-index: 1200;
+  inset: 0;
+  display: grid;
+  background: color-mix(in srgb, var(--outline) 34%, transparent);
+  backdrop-filter: blur(var(--overlay-blur));
+}
+.dialogBackdrop, .alertBackdrop { padding: 1rem; place-items: center; }
+.sheetBackdrop { align-items: end; justify-items: center; }
+.fullscreenBackdrop { background: transparent; backdrop-filter: none; }
+
+
+.menuBackdrop { display:block; z-index:500; background:color-mix(in srgb,var(--outline) 14%,transparent); }
+@media(min-width:720px){.sheetBackdrop { align-items:center; padding:1.5rem; }}

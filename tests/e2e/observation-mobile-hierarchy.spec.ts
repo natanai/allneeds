@@ -2,15 +2,37 @@ import { expect, test } from './fixtures';
 import observationGuide from '../../src/data/observationGuide.json' with { type: 'json' };
 import refrigeratorTheme from '../../src/features/customizer/refrigeratorTheme.json' with { type: 'json' };
 
+test('the empty writing surface contains its prompts at enlarged phone text size', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('/observations');
+  await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+  const editor = page.getByRole('textbox', { name: 'What did you notice?' });
+  const prompts = page.locator('[data-ui-owner="WritingPlaceholder"]');
+  await expect(prompts).toBeVisible();
+  const contained = await prompts.evaluate(node => {
+    const face = node.parentElement!.getBoundingClientRect();
+    return [...node.children].every(line => {
+      const rect = line.getBoundingClientRect();
+      return rect.top >= face.top && rect.bottom <= face.bottom + 1 && rect.right <= face.right + 1;
+    });
+  });
+  expect(contained).toBe(true);
+  await editor.fill('We met at noon.');
+  await expect(prompts).toHaveCount(0);
+  await expect(editor).toHaveText('We met at noon.');
+});
+
 test('mobile keeps observation actions compact and results ahead of secondary controls', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/observations');
 
   const editor = page.getByRole('textbox', { name: 'What did you notice?' });
+  await expect(editor).toHaveAttribute('data-ui-owner','EditableText');
   await editor.fill('We agreed to meet at 7 and then they canceled.');
 
   const explore = page.getByRole('button', { name: 'Explore possible feelings and needs' });
   const clear = page.getByRole('button', { name: 'Clear observation' });
+  await expect(explore).toHaveAttribute('data-ui-owner','Action');
   await expect(explore).toHaveText('Explore');
   await expect(clear).toHaveText('Clear');
 
@@ -24,6 +46,10 @@ test('mobile keeps observation actions compact and results ahead of secondary co
 
   const resultsHeading = page.getByRole('heading', { name: 'Feelings and Needs to explore' });
   await expect(resultsHeading).toHaveText('Feelings & Needs');
+  await expect(page.getByText('Possibilities to consider — you decide what fits.')).toHaveAttribute('data-ui-owner','PrintedNote');
+  await expect(page.getByText('If these Needs are')).toHaveAttribute('data-ui-owner','FieldCaption');
+  await expect(page.getByText('Changes Feeling possibilities only.')).toHaveAttribute('data-ui-owner','PrintedNote');
+  await expect(page.getByRole('heading',{name:'Continue your reflection'})).toHaveAttribute('data-ui-owner','SectionHeading');
 
   const firstNeed = page.getByTestId('observation-needs').locator('a').first();
   const firstFeeling = page.getByTestId('observation-feelings').locator('a').first();

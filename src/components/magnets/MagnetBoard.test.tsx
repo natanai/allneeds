@@ -27,9 +27,14 @@ describe('content magnet selection cues', () => {
     />);
     expect(html).toContain('aria-label="Safety, selected" aria-pressed="true"');
     expect(html).toContain('aria-pressed="false"');
-    expect(html.match(/aria-hidden="true" data-selected="(?:true|false)">✓/g)).toHaveLength(2);
-    expect(html).toContain('data-selected="true">✓');
-    expect(html).toContain('data-selected="false">✓');
+    const marks = [...html.matchAll(/<span\b[^>]*data-ui-owner="SelectionMark"[^>]*>✓<\/span>/g)].map(match => match[0]);
+    expect(marks).toHaveLength(2);
+    for (const mark of marks) {
+      expect(mark).toContain('aria-hidden="true"');
+      expect(mark).toContain('data-selection-variant="magnet"');
+    }
+    expect(marks.filter(mark => mark.includes('data-selected="true"'))).toHaveLength(1);
+    expect(marks.filter(mark => mark.includes('data-selected="false"'))).toHaveLength(1);
     expect(html.match(/aria-pressed=/g)).toHaveLength(2);
   });
 

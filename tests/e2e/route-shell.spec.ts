@@ -45,11 +45,10 @@ for (const reference of [
   test.describe(`${reference.name} routed shell`, () => {
     test.use({ viewport: reference.viewport });
 
-    test('every public route has a stable, non-overflowing app shell', async ({ page }) => {
-      const runtimeProblems = collectRuntimeProblems(page);
-
-      for (const route of publicRoutes) {
-        await page.goto(route.path);
+    for (const route of publicRoutes) {
+      test('renders ' + route.path + ' in the shared app shell', async ({ page }) => {
+        const runtimeProblems = collectRuntimeProblems(page);
+        await page.goto(route.path, { waitUntil: 'domcontentloaded' });
         await expect(page.locator('html')).toHaveAttribute('data-app-state', 'ready');
         const navBoard = page.getByLabel('Primary navigation magnets');
         const main = page.locator('main');
@@ -72,10 +71,9 @@ for (const reference of [
         expect(await page.evaluate(() => (
           document.documentElement.scrollWidth <= window.innerWidth + 1
         ))).toBe(true);
-      }
-
-      expect(runtimeProblems).toEqual([]);
-    });
+        expect(runtimeProblems).toEqual([]);
+      });
+    }
   });
 }
 

@@ -1,20 +1,23 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Link, Outlet, useLocation, useNavigationType } from 'react-router';
+import { Outlet, useLocation, useNavigationType } from 'react-router';
 
 import { assetPath } from '../data/catalog';
-import pulse from '../../public/icons/feature-feelings.svg?inline';
+import { FeatureMark, shortcutDestinations } from '../components/materials/ShortcutVisual';
 import { MagnetBoard } from '../components/magnets/MagnetBoard';
 import type { MagnetBoardItem } from '../components/magnets/MagnetBoard';
 import { CustomizerPanel } from '../features/customizer/CustomizerPanel';
+import { pageKeyForPath, routeMaterials } from './routeMaterials';
+import { LineIcon, WindowCaption } from '../ui/primitives';
+import { PageFrameProvider, PageFrame, PageShell, useSiteTheme } from '../ui/PageFrame';
 import { ProfileReview } from '../features/account/ProfileReview';
 import { JournalAutoBackup } from '../features/account/JournalAutoBackup';
 import { useProfileReview } from '../features/account/blueskyAccount';
-import { CheckInNavigationProvider, CheckInReturn } from '../features/alexithymia/checkInNavigation';
+import { CheckInNavigationProvider, checkInResumeState, useCheckInReturnContext } from '../features/alexithymia/checkInNavigation';
 import { AppMenu } from '../features/menu/AppMenu';
 import { UxDiagnostics } from './UxDiagnostics';
 import { markAppShellVisualReady } from './bootReadiness';
 import { markRouteReady } from './uxMetrics';
-import { routeMaterialSurface, routePresentation, titleFromSegment } from './routePresentation';
+import { routePresentation, titleFromSegment } from './routePresentation';
 import {
   NAV_SETTINGS_CHANGED_EVENT,
   NAV_SETTINGS_KEY,
@@ -22,25 +25,13 @@ import {
   type NavItemId,
 } from '../features/customizer/customizerSettings';
 import { INVENTORY_CHANGED_EVENT, INVENTORY_STORAGE_KEY, readInventory } from '../features/inventory/inventoryRepository';
-import { InventoryMark } from '../features/inventory/InventoryMark';
+import { InventoryMark, JournalMark } from '../ui/NavigationChrome';
 import { readMagnetPlayPreference } from '../persistence/magnetLayoutStore';
+import { BreadcrumbTrail, SkipLink, FloatingCustomizerAction, TaskDock, DockAction } from '../ui/NavigationChrome';
 import styles from './AppShell.module.css';
 
 function readInventoryCount() {
   return readInventory().length;
-}
-
-function JournalMark({ history = false, className }: { history?: boolean; className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M3.5 6.5H12c2.2 0 4 1.8 4 4v16c0-2.2-1.8-4-4-4H3.5v-16Z" fill="var(--surface-raised)" />
-      <path d="M28.5 6.5H20c-2.2 0-4 1.8-4 4v16c0-2.2 1.8-4 4-4h8.5v-16Z" fill="color-mix(in srgb, var(--action) 32%, var(--surface-raised) 68%)" />
-      <path d="M16 10.5v16" stroke="var(--primary)" strokeWidth="2.6" />
-      <path d="M22.5 6.5v7l2-1.4 2 1.4v-7Z" fill="var(--action)" />
-      {history ? <circle cx="25" cy="7" r="5" fill="var(--surface-raised)" /> : null}
-      {history ? <path d="M25 4.5V7l2 1.4" /> : null}
-    </svg>
-  );
 }
 
 const routeScrollPositions = new Map<string, number>();
@@ -127,26 +118,7 @@ function Breadcrumbs() {
       to: `/${segments.slice(0, index + 1).join('/')}`,
     }));
 
-  return (
-    <nav className={`${styles.breadcrumbs} ${pathname === '/observations' || pathname === '/inventory' ? styles.mobileHiddenBreadcrumb : ''}`} aria-label="Breadcrumb">
-      <ol>
-        <li><Link to="/">Home</Link></li>
-        {crumbs.map((crumb, index) => {
-          const current = index === crumbs.length - 1;
-          return (
-            <li key={crumb.to} aria-current={current ? 'page' : undefined}>
-              {current ? (
-                <span className={styles.breadcrumbLabel}>
-                  {crumb.to === '/inventory/journal' ? <JournalMark className={styles.breadcrumbIcon} /> : null}
-                  {crumb.label}
-                </span>
-              ) : <Link to={crumb.to}>{crumb.label}</Link>}
-            </li>
-          );
-        })}
-      </ol>
-    </nav>
-  );
+  return <BreadcrumbTrail className={`${styles.breadcrumbs} ${pathname === '/observations' || pathname === '/inventory' ? styles.mobileHiddenBreadcrumb : ''}`} items={[{to:'/',label:'Home'},...crumbs.map(crumb=>({...crumb,icon:crumb.to==='/inventory/journal'?<JournalMark className={styles.breadcrumbIcon}/>:undefined}))]} />;
 }
 
 export function AppShell() {
@@ -155,8 +127,10 @@ export function AppShell() {
 
 function AppShellContent() {
   const { pathname, search } = useLocation();
+  const suspendedCheckIn = checkInResumeState(useCheckInReturnContext());
   const presentation = routePresentation(pathname, search);
-  const wheelRoute = pathname === '/feelings/emotions-wheel';
+  const pageKey = pageKeyForPath(pathname);
+  const siteTheme = useSiteTheme();
   const fullBleedMobile = pathname === '/observations'
     || pathname === '/inventory'
     || pathname === '/feed'
@@ -242,9 +216,7 @@ function AppShellContent() {
         ariaHasPopup: 'dialog',
         ariaControls: 'app-menu',
         icon: (
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-            <path d="M4 7h16M4 12h16M4 17h16" />
-          </svg>
+          <LineIcon name="menu" />
         ),
       },
       {
@@ -256,9 +228,7 @@ function AppShellContent() {
         kind: 'nav',
         ariaLabel: 'Home',
         icon: (
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M3 10.5 12 3l9 7.5v9a1.5 1.5 0 0 1-1.5 1.5h-5v-6h-5v6h-5A1.5 1.5 0 0 1 3 19.5z" />
-          </svg>
+          <LineIcon name="home" />
         ),
       },
       {
@@ -284,10 +254,11 @@ function AppShellContent() {
         to: '/alexithymia-support',
         tone: 'action',
         kind: 'nav',
-        ariaLabel: 'Feeling check-in',
+        ariaLabel: suspendedCheckIn ? 'Return to check-in' : 'Feeling check-in',
+        pending: Boolean(suspendedCheckIn),
+        state: suspendedCheckIn,
         // Reuse the exact homepage Feelings doorway SVG, not a separate glyph.
-        iconUrl: pulse,
-        icon: <span className={styles.checkInPulse} />,
+        icon: <FeatureMark iconUrl={shortcutDestinations[1].icon} variant="navigation" />,
       },
       {
         id: 'nav-inventory',
@@ -343,8 +314,8 @@ function AppShellContent() {
         icon: <JournalMark history />,
       },
     ];
-    return items.filter((item) => !item.setting || navSettings[item.setting]);
-  }, [inventoryCount, navSettings, openCustomizer]);
+    return items.filter((item) => !item.setting || navSettings[item.setting] || (item.id === 'nav-check-in' && suspendedCheckIn));
+  }, [inventoryCount, navSettings, openCustomizer, suspendedCheckIn]);
 
   navItems.forEach((item) => {
     item.active = false;
@@ -389,16 +360,16 @@ function AppShellContent() {
   });
 
   return (
-    <div className={`${styles.app} ${fullBleedMobile ? styles.compactMobileFlow : ''} ${wheelRoute ? styles.wheelApp : ''} ${journalMobile ? styles.historyShell : ''}`}>
+    <div className={`${styles.app} ${fullBleedMobile ? styles.compactMobileFlow : ''} ${journalMobile ? styles.historyShell : ''}`}>
       <ScrollAndFocusManager />
       <JournalAutoBackup />
-      <a className="skip-link" href="#main-content">Skip to content</a>
+      <SkipLink target="#main-content" />
 
-      <nav className={styles.nav} aria-label="Primary">
-        <div className={styles.windowCaption} data-window-caption aria-hidden="true">
+      <nav className={styles.nav} data-primary-navigation aria-label="Primary">
+        <WindowCaption variant="navigation" className={styles.windowCaption} aria-hidden="true">
           <img src={assetPath('icons/favicon-16x16.png')} width="16" height="16" alt="" />
           {presentation.documentTitle}
-        </div>
+        </WindowCaption>
         <div ref={navBoardWrapperRef} className={styles.navBoardWrapper}>
           <MagnetBoard
             items={navItems}
@@ -413,42 +384,33 @@ function AppShellContent() {
 
       <Breadcrumbs />
 
-      <main
+      <PageFrameProvider page={pageKey} theme={siteTheme} openCustomizer={openCustomizer}>
+      <PageShell
         id="main-content"
         data-enamel-surface={pathname === '/' ? 'home' : 'page'}
-        data-page-surface={routeMaterialSurface(pathname)}
+        surface={routeMaterials[pageKey].composition}
+        layout={journalMobile?'history':fullBleedMobile?'edge':'standard'}
         className={`${styles.main} ${pathname === '/' ? styles.homeMain : ''} ${fullBleedMobile ? styles.fullBleedMobile : ''} ${journalMobile ? styles.journalMobile : ''}`}
         tabIndex={-1}
         aria-label={presentation.label}
       >
-        <div key={pathname} className={`${styles.pageStage} ${pathname === '/alexithymia-support' ? styles.checkInStage : ''}`}>
-          {!journalComposerActive && pathname !== '/alexithymia-support' ? <CheckInReturn /> : null}
-          <Outlet />
-        </div>
-      </main>
+          <PageFrame key={pathname} unframed={pageKey === 'pageCheckIn'} className={styles.pageStage}>
+            <Outlet />
+          </PageFrame>
+      </PageShell>
+      </PageFrameProvider>
 
-      <button
-        type="button"
-        className={`${styles.customizerButton} ${menuOpen || customizerOpen ? styles.launcherHidden : ''}`}
-        onClick={openCustomizer}
-        aria-expanded={customizerOpen}
-      >
-        <span aria-hidden="true">+</span>
-        <span className="visually-hidden">Open customizer</span>
-      </button>
-      <nav className={styles.taskbar} aria-label="Taskbar">
-        <button type="button" className={styles.start} aria-expanded={menuOpen} aria-controls="app-menu" onClick={() => setMenuOpen(true)}>
+      <FloatingCustomizerAction hidden={menuOpen || customizerOpen} expanded={customizerOpen} onClick={openCustomizer} />
+      <TaskDock>
+        <DockAction aria-expanded={menuOpen} aria-controls="app-menu" onClick={() => setMenuOpen(true)}>
           <img src={assetPath('icons/favicon-16x16.png')} width="16" height="16" alt="" /> Start
-        </button>
-        <button type="button" className={styles.task} aria-label={`Focus ${presentation.label}`}
-          onClick={() => {
-            const main = document.getElementById('main-content');
-            main?.focus({ preventScroll: true });
-            main?.scrollIntoView({ block: 'start' });
-          }}>
-          {presentation.documentTitle}
-        </button>
-      </nav>
+        </DockAction>
+        <DockAction active aria-label={`Focus ${presentation.label}`} onClick={() => {
+          const main = document.getElementById('main-content');
+          main?.focus({ preventScroll: true });
+          main?.scrollIntoView({ block: 'start' });
+        }}>{presentation.documentTitle}</DockAction>
+      </TaskDock>
       <AppMenu
         open={menuOpen}
         pathname={pathname}

@@ -47,6 +47,7 @@ describe('Observation guide citation rendering', () => {
     }]} />);
     expect(html).toContain('Starting wording:</strong> Starting account');
     expect(html).toContain('Added event detail:</strong> Event detail');
-    expect(html.match(/<p>/g)).toHaveLength(2);
+    expect(html.match(/<p\b[^>]*data-ui-owner="PrintedNote"[^>]*>/g) ?? []).toHaveLength(2);
+    expect(html.match(/<\/p>/g) ?? []).toHaveLength(2);
   });
 });

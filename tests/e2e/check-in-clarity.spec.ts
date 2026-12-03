@@ -136,6 +136,8 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 1280, height: 900 
     await help.getByRole('link', { name: 'Observations guide', exact: true }).click();
     await expect(page).toHaveURL(/\/observations$/);
     await expect(page.getByRole('textbox', { name: 'What did you notice?' })).toHaveText(separateObservation);
+    await expect(page.getByText('Your check-in is still available.')).toHaveCount(0);
+    await expect(page.getByLabel('Primary navigation magnets').getByRole('link', { name: 'Return to check-in' })).toHaveAttribute('data-pending', 'true');
     await page.getByRole('link', { name: 'Return to check-in', exact: true }).click();
     await expect(page.getByRole('textbox', { name: 'What happened?', exact: true })).toHaveValue(checkInObservation);
     await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '1');
@@ -216,7 +218,9 @@ test('uncertainty-only check-in reaches Journal and saves without invented words
   await page.getByRole('button', { name: 'Continue in Journal', exact: true }).click();
   const journal = page.getByRole('dialog', { name: 'Journal', exact: true });
   await expect(journal.getByRole('textbox', { name: 'Reflection', exact: true })).toBeEmpty();
-  await expect(journal.getByRole('link', { name: 'Return to check-in' })).toBeVisible();
+  await expect(journal.getByRole('link', { name: 'Return to check-in' })).toHaveCount(0);
+  await expect(journal.getByText('Your check-in is still available.')).toHaveCount(0);
+  await expect(journal.getByRole('button', { name: 'Close full screen journal' })).toBeVisible();
   await journal.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page.getByText('Journal entry saved to this device.', { exact: true })).toBeVisible();
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('allneeds.v2.journal') ?? 'null')?.data?.entries[0]);
@@ -269,7 +273,7 @@ test('search stays scoped, radios support arrows, and Unicode words remain disti
   await expect(page.getByRole('button', { name: '😕, Your word', exact: true, pressed: true })).toBeVisible();
 });
 
-test('the full Body Cues handoff applies explicitly and leaves the independent tool draft intact', async ({ page }) => {
+test('contextual Body Cues edits the active check-in directly and leaves the independent draft intact', async ({ page }) => {
   await page.goto('/feelings/body-cues');
   await page.getByRole('slider', { name: 'Tight or constricted intensity', exact: true }).fill('1.5');
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('allneeds.v2.body-cues.draft') ?? 'null')?.data?.selected['chest-tight'])).toBe(15);
@@ -284,7 +288,8 @@ test('the full Body Cues handoff applies explicitly and leaves the independent t
   await expect(body).toHaveCount(0);
   await expect(page.getByRole('slider', { name: 'Tight or constricted intensity', exact: true })).toHaveValue('7');
   await page.getByRole('slider', { name: 'Tight or constricted intensity', exact: true }).fill('8');
-  await page.getByRole('button', { name: 'Use these clues in check-in', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Use these clues in check-in', exact: true })).toHaveCount(0);
+  await page.getByRole('link', { name: 'Return to check-in', exact: true }).click();
   await expect(page.getByText('Tight or constricted · 8/10', { exact: true })).toBeVisible();
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('allneeds.v2.body-cues.draft') ?? 'null')?.data?.selected['chest-tight'])).toBe(15);
   await page.getByRole('button', { name: /^Body clues/ }).click();
@@ -295,7 +300,7 @@ test('the full Body Cues handoff applies explicitly and leaves the independent t
   await expect(body).toHaveCount(0);
   await page.getByRole('slider', { name: 'Tight or constricted intensity', exact: true }).fill('8.5');
   await page.getByRole('link', { name: 'Return to check-in', exact: true }).click();
-  await expect(page.getByText('Tight or constricted · 8/10', { exact: true })).toBeVisible();
+  await expect(page.getByText('Tight or constricted · 8.5/10', { exact: true })).toBeVisible();
   await expect(page.getByRole('alert')).toHaveCount(0);
   await page.getByRole('button', { name: /^Body clues/ }).click();
   await body.getByText('Separate Body Cues tool', { exact: true }).click();
@@ -695,4 +700,24 @@ test('keyboard-only completion keeps sheet focus contained and returns to the op
   await tabTo(journal.getByRole('button', { name: 'Save', exact: true }));
   await page.keyboard.press('Enter');
   await expect(page.getByText('Journal entry saved to this device.', { exact: true })).toBeVisible();
+});
+
+for(const width of [390,1280])test('early Check-in writing keeps its focus and draft through stage entry at '+width+'px',async({page})=>{
+  await page.setViewportSize({width,height:844});
+  await page.goto('/alexithymia-support');
+  await page.getByRole('button',{name:'Start check-in',exact:true}).click();
+  const observation=page.getByRole('textbox',{name:'What happened?',exact:true});
+  // Deliberately operate the real textarea as soon as it is actionable.
+  await observation.focus();
+  await observation.fill('Early writing must be kept.');
+  await page.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+  await expect(observation).toBeFocused();
+  await expect(observation).toHaveValue('Early writing must be kept.');
+  await observation.press('End');
+  await observation.pressSequentially(' More.');
+  await expect(observation).toHaveValue('Early writing must be kept. More.');
+  await page.getByRole('button',{name:'Continue',exact:true}).click();
+  await expect(page.locator('article[data-workflow-stage]')).toHaveAttribute('data-workflow-stage','2');
+  await page.goBack();
+  await expect(observation).toHaveValue('Early writing must be kept. More.');
 });

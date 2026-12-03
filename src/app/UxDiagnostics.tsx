@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Surface, WindowCaption, SectionHeading, PrintedNote, FieldCaption, Readout } from '../ui';
 
 import { readUxMetrics, UX_METRICS_EVENT } from './uxMetrics';
 import type { UxMetrics } from './uxMetrics';
@@ -38,20 +39,17 @@ export function UxDiagnostics() {
 
   if (!enabled) return null;
   return (
-    <aside className={styles.panel} aria-label="Local UX metrics">
-      <header>
-        <strong>Local UX metrics</strong>
-        <span>Never transmitted</span>
-      </header>
+    <Surface as="aside" material="paper" className={styles.panel} aria-label="Local UX metrics">
+      <WindowCaption><SectionHeading purpose="group">Local UX metrics</SectionHeading><PrintedNote as="span" size="caption">Never transmitted</PrintedNote></WindowCaption>
       <dl>
-        <div><dt>App ready</dt><dd>{display(metrics.appReadyMs, ' ms')}</dd></div>
-        <div><dt>LCP</dt><dd>{display(metrics.largestContentfulPaintMs, ' ms')}</dd></div>
-        <div><dt>Current-view CLS</dt><dd>{metrics.cumulativeLayoutShift}</dd></div>
-        <div><dt>Max interaction</dt><dd>{display(metrics.maxInteractionDurationMs, ' ms')}</dd></div>
-        <div><dt>Last route</dt><dd>{display(metrics.lastRouteResponseMs, ' ms')}</dd></div>
-        <div><dt>Max route</dt><dd>{display(metrics.maxRouteResponseMs, ' ms')}</dd></div>
-        <div><dt>Offline cache</dt><dd>{offlineCache}</dd></div>
+        <div><dt><FieldCaption>App ready</FieldCaption></dt><dd><Readout>{display(metrics.appReadyMs, ' ms')}</Readout></dd></div>
+        <div><dt><FieldCaption>LCP</FieldCaption></dt><dd><Readout>{display(metrics.largestContentfulPaintMs, ' ms')}</Readout></dd></div>
+        <div><dt><FieldCaption>Current-view CLS</FieldCaption></dt><dd><Readout>{metrics.cumulativeLayoutShift}</Readout></dd></div>
+        <div><dt><FieldCaption>Max interaction</FieldCaption></dt><dd><Readout>{display(metrics.maxInteractionDurationMs, ' ms')}</Readout></dd></div>
+        <div><dt><FieldCaption>Last route</FieldCaption></dt><dd><Readout>{display(metrics.lastRouteResponseMs, ' ms')}</Readout></dd></div>
+        <div><dt><FieldCaption>Max route</FieldCaption></dt><dd><Readout>{display(metrics.maxRouteResponseMs, ' ms')}</Readout></dd></div>
+        <div><dt><FieldCaption>Offline cache</FieldCaption></dt><dd><Readout>{offlineCache}</Readout></dd></div>
       </dl>
-    </aside>
+    </Surface>
   );
 }

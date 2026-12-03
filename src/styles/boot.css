@@ -1,0 +1,78 @@
+html[data-app-state='loading'] #root {
+  opacity: 0;
+  pointer-events: none;
+}
+.app-boot {
+  position: fixed;
+  z-index: 10000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  padding:
+    max(1.5rem, env(safe-area-inset-top))
+    max(1.25rem, env(safe-area-inset-right))
+    max(1.5rem, env(safe-area-inset-bottom))
+    max(1.25rem, env(safe-area-inset-left));
+  overflow: hidden;
+  background: var(--canvas-color, Canvas);
+  color: var(--text, CanvasText);
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 180ms ease, visibility 0s linear 180ms;
+}
+html[data-app-state='ready'] .app-boot {
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+}
+.app-boot__card {
+  box-sizing: border-box;
+  width: min(25rem, calc(100vw - 2.5rem));
+  padding: 1.55rem 1.45rem 1.4rem;
+  border: var(--material-sheet-edge, 1px) solid var(--outline, CanvasText);
+  border-radius: var(--material-sheet-radius, 0);
+  background: var(--surface-raised, Canvas);
+  background-image: var(--paper-grain, none);
+  color: var(--material-paper-ink, CanvasText);
+  box-shadow: var(--material-sheet-shadow, none);
+  text-align: center;
+}
+.app-boot strong {
+  display: block;
+  margin-bottom: 1rem;
+  font: 750 1.25rem/1.15 var(--heading-font, system-ui, sans-serif);
+}
+.app-boot__track {
+  height: 0.78rem;
+  overflow: hidden;
+  border: var(--material-sheet-edge, 1px) solid var(--outline, CanvasText);
+  border-radius: var(--material-key-radius, 0);
+  background: var(--eink-surface, Canvas);
+  box-shadow: var(--material-recess-shadow, none);
+}
+.app-boot__bar {
+  width: 38%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--primary, CanvasText);
+  animation: app-boot-progress 1.05s ease-in-out infinite alternate;
+}
+.app-boot__label {
+  display: block;
+  margin-top: 0.9rem;
+  color: var(--material-paper-secondary, CanvasText);
+  font: 400 var(--text-sm, .875rem)/1.4 var(--font-body, system-ui, sans-serif);
+}
+html[data-theme-surfaces='panels'] .app-boot__card { border-width:var(--border-strong, 1px); box-shadow:var(--sheet-shadow, none); }
+html[data-theme-caption='on'] .app-boot strong { padding: .2rem .4rem; background: var(--caption-color); color: var(--caption-ink); text-align: start; }
+html[data-theme-bevel='on'] .app-boot__card { box-shadow: var(--bevel-raised); }
+html[data-theme-bevel='on'] .app-boot__track { box-shadow: var(--bevel-inset); }
+@keyframes app-boot-progress {
+  from { transform: translateX(-20%); }
+  to { transform: translateX(184%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-boot { transition: none; }
+  .app-boot__bar { width: 100%; animation: none; }
+}

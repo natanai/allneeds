@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Action, ActionAnchor, SelectField, DisclosureTrigger, Disclosure, HiddenField, VisibilityMark, DisclosurePanel, Surface, CommandCopy, PrintedNote } from '../../ui';
 
 import type { InventoryVisibility } from './inventoryRepository';
 import { readInventory } from './inventoryRepository';
@@ -14,34 +15,6 @@ type StrategySharingFieldsProps = {
   showUtilityActions?: boolean;
   onVisibilityChange?: (visibility: InventoryVisibility) => void;
 };
-
-function PrivacyIcon({ visibility }: { visibility: InventoryVisibility }) {
-  if (visibility === 'public') {
-    return (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <circle cx="12" cy="12" r="8" />
-        <path d="M4.5 9h15M4.5 15h15M12 4c2 2.1 3 4.8 3 8s-1 5.9-3 8M12 4c-2 2.1-3 4.8-3 8s1 5.9 3 8" />
-      </svg>
-    );
-  }
-
-  if (visibility === 'followers') {
-    return (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <circle cx="9" cy="9" r="3" />
-        <path d="M3.8 18c.8-2.9 2.5-4.3 5.2-4.3s4.4 1.4 5.2 4.3" />
-        <path d="M15 7.3a2.7 2.7 0 0 1 0 5.4M16.2 14.1c2 .5 3.2 1.8 3.8 3.9" />
-      </svg>
-    );
-  }
-
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect x="5" y="10" width="14" height="10" rx="2" />
-      <path d="M8 10V7a4 4 0 0 1 8 0v3" />
-    </svg>
-  );
-}
 
 export function StrategySharingFields({
   signedIn,
@@ -103,17 +76,14 @@ export function StrategySharingFields({
 
   return (
     <div className={styles.sharingArea}>
-      <input ref={formAnchorRef} type="hidden" name="strategy-visibility" value={visibility} />
-      <input type="hidden" name="share-with-nat" value="yes" disabled={visibility !== 'public'} />
+      <HiddenField ref={formAnchorRef} name="strategy-visibility" value={visibility} />
+      <HiddenField name="share-with-nat" value="yes" disabled={visibility !== 'public'} />
 
       {signedIn || !showUtilityActions ? (
         <label className={styles.profileSharing}>
-          <span className={styles.icon}><PrivacyIcon visibility={visibility} /></span>
-          <span className={styles.sharingCopy}>
-            <strong>{signedIn ? 'Bluesky sharing' : 'Sharing audience'}</strong>
-            <small>{signedIn ? 'Audience after profile sync' : 'Export visibility'}</small>
-          </span>
-          <select
+          <VisibilityMark visibility={visibility} />
+          <CommandCopy title={signedIn ? 'Bluesky sharing' : 'Sharing audience'} description={signedIn ? 'Audience after profile sync' : 'Export visibility'} />
+          <SelectField
             value={visibility}
             aria-label={signedIn ? 'Bluesky sharing audience' : 'Strategy sharing audience'}
             onChange={(event) => updateVisibility(event.target.value as InventoryVisibility)}
@@ -124,38 +94,35 @@ export function StrategySharingFields({
               <option value="followers" disabled>Followers (sign in to change)</option>
             ) : null}
             <option value="public">Public</option>
-          </select>
+          </SelectField>
         </label>
       ) : null}
 
-      {showUtilityActions ? <div className={styles.utilityRow}>
-        <span className={styles.localStatus}>{localStatus}</span>
-        <details className={styles.actionMenu}>
-          <summary aria-label="More strategy actions" title="More strategy actions">
+      {showUtilityActions ? <Surface material="printedSection" className={styles.utilityRow}>
+        <PrintedNote as="span" size="caption" className={styles.localStatus}>{localStatus}</PrintedNote>
+        <Disclosure className={styles.actionMenu}>
+          <DisclosureTrigger variant="icon" aria-label="More strategy actions" title="More strategy actions">
             <span aria-hidden="true">•••</span>
-          </summary>
-          <div className={styles.actionMenuPanel}>
+          </DisclosureTrigger>
+          <DisclosurePanel className={styles.actionMenuPanel}>
             {!signedIn ? (
               <label className={styles.exportVisibility}>
-                <span>
-                  <strong>Export visibility</strong>
-                  <small>Advanced sharing setting</small>
-                </span>
-                <select
+                <CommandCopy title="Export visibility" description="Advanced sharing setting" />
+                <SelectField
                   value={visibility === 'public' ? 'public' : 'private'}
                   aria-label="Strategy export visibility"
                   onChange={(event) => updateVisibility(event.target.value as InventoryVisibility)}
                 >
                   <option value="private">Private</option>
                   <option value="public">Public</option>
-                </select>
+                </SelectField>
               </label>
             ) : null}
-            <button type="button" onClick={shareCurrentStrategyWithNat}>Share this strategy with Nat…</button>
-            {emailReady ? <a href={personalStrategiesEmailHref()}>Start email to Nat</a> : null}
-          </div>
-        </details>
-      </div> : null}
+            <Action material="command" onClick={shareCurrentStrategyWithNat}>Share this strategy with Nat…</Action>
+            {emailReady ? <ActionAnchor material="command" href={personalStrategiesEmailHref()}>Start email to Nat</ActionAnchor> : null}
+          </DisclosurePanel>
+        </Disclosure>
+      </Surface> : null}
     </div>
   );
 }

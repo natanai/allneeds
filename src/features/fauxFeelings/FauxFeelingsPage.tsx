@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 
-import { CatalogToolbar } from '../../components/forms/CatalogToolbar';
-import { MagnetBoard } from '../../components/magnets/MagnetBoard';
+import { PageHeading, CatalogToolbar, MagnetBoard, EmptyState, PrintedNote } from '../../ui';
 import type { MagnetBoardItem } from '../../components/magnets/MagnetBoard';
 import { fauxFeelings } from '../../data/catalog';
 import { readBrowseQuery, writeBrowseQuery } from '../../persistence/browseState';
@@ -30,8 +29,8 @@ export function FauxFeelingsPage() {
   return (
     <section className={styles.page} aria-labelledby="faux-feelings-title">
       <header className={styles.pageHeader}>
-        <h1 id="faux-feelings-title" className={styles.pageTitle}>Faux Feelings</h1>
-        <p>Faux feelings (sometimes called evaluations) are often the first stories that surface. Follow them to the feelings and needs underneath.</p>
+        <PageHeading id="faux-feelings-title">Faux Feelings</PageHeading>
+        <PrintedNote size="body">Faux feelings (sometimes called evaluations) are often the first stories that surface. Follow them to the feelings and needs underneath.</PrintedNote>
       </header>
 
       <section className={styles.magnetSection} aria-label="Faux Feelings magnets">
@@ -52,7 +51,7 @@ export function FauxFeelingsPage() {
               ariaLabel="Faux Feelings magnet board"
             />
           </div>
-        ) : <p className={styles.empty} data-material-role="paper" role="status">No faux feelings match “{query}”.</p>}
+        ) : <EmptyState>No faux feelings match “{query}”.</EmptyState>}
         <p className="visually-hidden" aria-live="polite">Showing {items.length} of {fauxFeelings.length} faux feelings.</p>
       </section>
     </section>

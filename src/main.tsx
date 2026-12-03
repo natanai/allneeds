@@ -101,6 +101,7 @@ async function mountApp() {
   }
 
   window.requestAnimationFrame(() => {
+    appRoot.inert = false;
     document.documentElement.dataset.appState = 'ready';
     dismissBootOverlay();
     markAppReady();

@@ -1,0 +1,121 @@
+.deck {
+  width: min(520px, 100%);
+  min-width: 0;
+  max-width: 100%;
+  margin: 0 auto .55rem;
+  display: grid;
+  gap: var(--space-2);
+  touch-action: pan-y pinch-zoom;
+  overscroll-behavior-x: contain;
+}
+
+.stack {
+  position: relative;
+  min-width: 0;
+  height: clamp(22rem, 70svh, 27rem);
+  margin-bottom: 1.35rem;
+  overflow-x: clip;
+  overflow-y: visible;
+}
+
+.stack > :global([data-strategy-card]) {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: .45rem;
+  width: auto;
+  max-width: none;
+  margin-inline: auto;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(0) scale(0.97);
+  transform-origin: center top;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+  box-shadow: none;
+}
+
+.stack > :global([data-strategy-card])[data-position='active'] {
+  z-index: 3;
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.stack > :global([data-strategy-card])[data-position='next'] {
+  z-index: 2;
+  opacity: 1;
+  transform: translate3d(.4rem, 14px, 0) rotate(.8deg) scaleX(.975);
+}
+
+.stack > :global([data-strategy-card])[data-position='prev'] {
+  z-index: 1;
+  opacity: 1;
+  transform: translate3d(-.45rem, 27px, 0) rotate(-1.05deg) scaleX(.955);
+}
+
+.deckControls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.deckControls :global([data-strategy-counter]) {min-width:3.8rem;}
+
+.list {
+  width: 100%;
+}
+
+.list .stack {
+  position: static;
+  height: auto;
+  margin-bottom: 0;
+  display: grid;
+  gap: var(--space-3);
+  overflow-x: visible;
+}
+
+.list .stack > :global([data-strategy-card]) {
+  position: static;
+  inset: auto;
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+  box-shadow: var(--shadow-small);
+}
+
+.list :global([data-deck-card-body]) {
+  overflow: visible;
+}
+
+.list .deckControls {
+  display: none;
+}
+
+@media(max-width:640px){
+  .stack {
+    height: clamp(22rem, calc(100svh - 13.5rem), 32rem);
+  }
+
+  .stack > :global([data-strategy-card]) {
+    box-shadow: none;
+  }
+
+  .deckControls {
+    gap: var(--space-1);
+  }
+
+  .list .stack {
+    gap: var(--space-2);
+  }
+
+  .list .stack > :global([data-strategy-card]) {
+    box-shadow: var(--shadow-small);
+  }
+}
+:global(html:not([data-theme-surfaces='panels'])) .deck:not(.list) .stack > :global([data-strategy-card])[data-position='active'] {
+  box-shadow: var(--material-card-shadow);
+}
+
+:global(html:not([data-theme-surfaces='panels'])) .deck:not(.list) .stack > :global([data-strategy-card]):not([data-position='active']) { box-shadow: none; }
+
+.deck:not(.list) .stack > :global([data-strategy-card][data-position='active']) {touch-action:none;user-select:none;-webkit-user-select:none;}
