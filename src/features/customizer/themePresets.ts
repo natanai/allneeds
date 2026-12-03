@@ -14,7 +14,7 @@ export const classicTheme = {
 } as const;
 
 export type ThemeValues = Record<keyof typeof defaultTheme, string>;
-export const builtInPresetNames = ['Default', 'Classic', refrigeratorTheme.name, 'Pixel Art', 'Matrix', 'Blueprint', 'Win95'] as const;
+export const builtInPresetNames = ['Default', 'Classic', 'Win95'] as const;
 export type SavedThemePreset = { name: string; values: ThemeValues; roundness: number; options: AppearanceOptions };
 
 export type ThemePreset = Readonly<SavedThemePreset>;
@@ -27,6 +27,25 @@ export const themePresets: readonly ThemePreset[] = [
     options: classicOptions,
     roundness: 100,
   },
+  {
+    name: 'Win95',
+    values: {
+      primary: '#000080', quiet: '#C0C0C0', text: '#000000', secondary: '#303030',
+      action: '#D4D0C8', positive: '#B5CEBF', attention: '#FFFFD7', selection: '#B4C8DE', outline: '#000000',
+    },
+    roundness: 0,
+    options: {
+      ...classicOptions, ...iconShortcutOptions, canvas: 'solid', desktop: '#008080', board: 'quiet', chrome: '#008080', tint: 0,
+      mount: 'canvas', doors: 'icons', stock: 'quiet', paperTone: 100, grain: 0, edges: 1, depth: 0,
+      caption: 'primary', field: 'white', bevel: 100, focus: 'dot', dock: 'bottom', menu: 'desktop', blur: 0, switch: 'print',
+      bodytype: 'system', type: 'system', headings: 'system', navtype: 'system', navcase: 'original',
+      navweight: 400, weight: 400, track: 0, titles: 'natural', artwork: 'stamp', feelingInk: 100, needInk: 75,
+    },
+  },
+];
+
+// These recipes are used only to read profiles saved before presets stored their full settings.
+export const retiredPresets: readonly ThemePreset[] = [
   {
     name: refrigeratorTheme.name,
     values: refrigeratorTheme.values,
@@ -93,21 +112,6 @@ export const themePresets: readonly ThemePreset[] = [
     },
     roundness: 25,
   },
-  {
-    name: 'Win95',
-    values: {
-      primary: '#000080', quiet: '#C0C0C0', text: '#000000', secondary: '#303030',
-      action: '#D4D0C8', positive: '#B5CEBF', attention: '#FFFFD7', selection: '#B4C8DE', outline: '#000000',
-    },
-    roundness: 0,
-    options: {
-      ...classicOptions, ...iconShortcutOptions, canvas: 'solid', desktop: '#008080', board: 'quiet', chrome: '#008080', tint: 0,
-      mount: 'canvas', doors: 'icons', stock: 'quiet', paperTone: 100, grain: 0, edges: 1, depth: 0,
-      caption: 'primary', field: 'white', bevel: 100, focus: 'dot', dock: 'bottom', menu: 'desktop', blur: 0, switch: 'print',
-      bodytype: 'system', type: 'system', headings: 'system', navtype: 'system', navcase: 'original',
-      navweight: 400, weight: 400, track: 0, titles: 'natural', artwork: 'stamp', feelingInk: 100, needInk: 75,
-    },
-  },
 ];
 
 // Recognize records saved before these two palettes and material recipes changed.
@@ -136,7 +140,7 @@ export function resolveThemePresetName(theme: Pick<ThemeState, 'values' | 'round
 /** Only upgrade an untouched, named built-in. Old custom mixes and personal
  * presets keep their actual palette, geometry and material amounts. */
 export function refreshedPreset(name: unknown, values: ThemeValues, roundness: number, options: AppearanceOptions) {
-  const match = themePresets.find(preset => preset.name === name && preset.roundness === roundness);
+  const match = [...themePresets, ...retiredPresets].find(preset => preset.name === name && preset.roundness === roundness);
   if (!match) return;
   const palette = previousPalettes[match.name] ?? match.values;
   if (!themeKeys.every(key => palette[key] === values[key])) return;

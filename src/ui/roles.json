@@ -76,7 +76,8 @@
     "src/ui/ColorSwatch.module.css",
     "src/ui/NavigationChrome.module.css",
     "src/ui/ModalBackdrop.module.css",
-    "src/ui/StrategyDeck.module.css"
+    "src/ui/StrategyDeck.module.css",
+    "src/styles/boot.css"
   ],
   "reviewedExceptions": []
 }

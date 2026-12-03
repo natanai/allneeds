@@ -1,6 +1,3 @@
-.observations { --shortcut-pigment: var(--shortcut-observations); --shortcut-mark: var(--shortcut-observations-foreground); }
-.feelings { --shortcut-pigment: var(--shortcut-feelings); --shortcut-mark: var(--shortcut-feelings-foreground); }
-.needs { --shortcut-pigment: var(--shortcut-needs); --shortcut-mark: var(--shortcut-needs-foreground); }
 
 .housing {
   position: relative;
@@ -10,8 +7,8 @@
   flex: none;
   container-type: inline-size;
   isolation: isolate;
-  border-radius: var(--shortcut-radius);
-  --device-housing-pigment:var(--shortcut-pigment);
+  border-radius: var(--material-housing-radius);
+  --device-housing-pigment:var(--page-housing-pigment);
   transition: transform var(--shortcut-motion) cubic-bezier(.2, .7, .3, 1);
 }
 /* Silhouette alone changes. Every other material/property remains independent. */
@@ -36,7 +33,7 @@
   height: var(--shortcut-inset-height);
   display: grid;
   place-items: center;
-  border-radius: var(--shortcut-inset-radius);
+  border-radius: var(--material-display-radius);
   background: var(--shortcut-insert);
   box-shadow:
     inset 0 var(--shortcut-inset-edge) var(--shortcut-inset-edge) color-mix(in srgb, black var(--shortcut-inset-shade), transparent),
@@ -84,9 +81,8 @@
   display: grid;
   place-items: center;
   transform: translateY(0);
-  border-radius: var(--shortcut-key-radius);
-  font: 500 var(--shortcut-key-font)/1 var(--font-system);
-  letter-spacing: .045em;
+  font-size: var(--shortcut-key-font);
+  line-height:1;
   white-space: nowrap;
 }
 :global([data-theme-doorkey='off']) .key { display: none; }
@@ -118,3 +114,6 @@
 
 .symbol { width: var(--shortcut-icon-size); aspect-ratio: 1; max-width:100%; max-height:100%; color:var(--shortcut-mark); display:grid; place-items:center; }
 .symbol > svg { width:100%; height:100%; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+
+.featureMark[data-feature-mark='heading'] { width: 2.2rem; height: 2.2rem; flex: none; background: currentColor; }
+@media (max-width: 640px) { .featureMark[data-feature-mark='heading'] { width: 1.6rem; height: 1.6rem; } }

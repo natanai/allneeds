@@ -24,7 +24,7 @@ async function editor(page:Page){
 async function advanced(panel:Locator,target:string){
  const summary=panel.locator('summary:text-is("Advanced")');
  if(await summary.evaluate(el=>!el.parentElement?.hasAttribute('open')))await summary.click();
- await panel.getByRole('radio',{name:target,exact:true}).check();
+ await panel.getByLabel('Edit appearance', { exact: true }).selectOption(target);
 }
 async function setField(panel:Locator,hexValue:string){
  await advanced(panel,'Windows');

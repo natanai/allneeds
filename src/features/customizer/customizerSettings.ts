@@ -1,9 +1,8 @@
-import { appearanceAttributes, appearanceRanges, classicOptions, paperOptions, oldPaperOptions, previousMoldedOptions, sameAppearance, readAppearanceOptions, previousPaperOptions, previousRefrigeratorOptions, type AppearanceOptions, type ColorKey } from './appearanceOptions';
+import { appearanceAttributes, classicOptions, paperOptions, oldPaperOptions, previousMoldedOptions, sameAppearance, readAppearanceOptions, previousPaperOptions, previousRefrigeratorOptions, type AppearanceOptions, type ColorKey } from './appearanceOptions';
 import { bevelProperties, boardLayers, shadowProperties, shortcutMaterialProperties, sharedMaterialProperties } from './material';
 import { builtInPresetNames, classicTheme, defaultTheme, paperPreset, refreshedPreset, type SavedThemePreset, type ThemeValues } from './themePresets';
 export { builtInPresetNames, classicTheme, defaultTheme, paperPreset, type SavedThemePreset, type ThemeValues } from './themePresets';
 import { normalizeHex } from './colorDrag';
-import { pageAppearance, pageForHousingKey, pageTuning, tuningKey, type PageKey } from './pageAppearance';
 import refrigeratorTheme from './refrigeratorTheme.json' with { type: 'json' };
 
 export const THEME_KEY = 'nvcApp.theme';
@@ -263,10 +262,6 @@ function readableOpacity(base: string, ink: string, overlay: string, amount: num
 
 export function surfaceColor(key: ColorKey, settings: AppearanceOptions, values: ThemeValues): string {
   const source = settings[key];
-  if (source === 'doorway') {
-    const page = pageForHousingKey(key);
-    return page ? surfaceColor(pageAppearance[page].doorway, settings, values) : values.primary;
-  }
   if (source.startsWith('#')) return source;
   if (source === 'none') return values.primary;
   if (source === 'auto' && key === 'doormark') return values.text;
@@ -384,6 +379,7 @@ export function themeCssValues(theme: ThemePresentation) {
       css['--material-instrument-secondary'] = contrastForeground(face, css['--secondary']);
     }
     css[`--shortcut-${tone}`] = face;
+    css[`--shortcut-${tone}-housing-ink`] = contrastForeground(face, css['--palette-text']);
     css[`--shortcut-${tone}-foreground`] = contrastForeground(artworkSurface, preferred);
   }
   css['--illustration-filter'] = settings.saturation === 100 ? 'none' : `grayscale(${1 - settings.saturation / 100})`;
@@ -517,32 +513,3 @@ export function synchronizeCustomizerMirrors(
 
 /** Use the same derivation as the global editor, but only install the changed
  * channels on this route and its own Customizer. Inheritance needs no styles. */
-export function pageTuningPercent(page:PageKey,options:AppearanceOptions) {
- const local=options[tuningKey(page)];
- if(local>=0)return local;
- const key=pageTuning[page].setting;
- const [,min,max]=appearanceRanges[key];
- return Math.round((options[key]-min)*100/(max-min));
-}
-export function pageTuningStyle(page:PageKey,theme:ThemePresentation):Record<string,string>{
- const options=theme.options??classicOptions;
- const local=options[tuningKey(page)];
- if(local<0)return {};
- const key=pageTuning[page].setting;
- const [,min,max,,step]=appearanceRanges[key];
- const value=Math.min(max,Math.max(min,Math.round((min+(max-min)*local/100)/step)*step));
- const base=themeCssValues(theme);
- const scoped=themeCssValues({...theme,options:{...options,[key]:value}});
- const changed=new Set(Object.keys(scoped).filter(channel=>scoped[channel]!==base[channel]));
- // Resolve dependent CSS formulas again at the local scope, not the root.
- let expanded=true;
- while(expanded){
-  expanded=false;
-  for(const [channel,value] of Object.entries(scoped)){
-   if(changed.has(channel))continue;
-   const refs=Array.from(value.matchAll(/var\(\s*(--[\w-]+)/g),match=>match[1]);
-   if(refs.some(ref=>changed.has(ref!))){changed.add(channel);expanded=true;}
-  }
- }
- return Object.fromEntries(Object.entries(scoped).filter(([channel])=>changed.has(channel)));
-}

@@ -79,9 +79,9 @@ export function HistoryOverview({entries,fullRange,range,onChange}:Props) {
   return <div className={styles.overview} aria-label="Full journal timeline" data-page-gesture-exclude data-testid="history-overview">
     <RangeTrack data-testid="history-overview-track" onPointerDown={down} onPointerMove={move} onPointerUp={event=>finish(event)} onPointerCancel={event=>finish(event,true)} onLostPointerCapture={()=>{drag.current=null;}}>
       <RangeRail />
-      {days.map(({time,count})=><RangeMark key={time} data-testid="history-overview-entry" data-day={dateKey(time)} style={{left:percent(time)+'%',height:Math.min(19,6+count*3)}}/>)}
-      <RangeSelection data-testid="history-overview-selection" data-start={range.start} data-end={range.end} style={{left:start+'%',width:(end-start)+'%'}}/>
-      {(['start','end'] as const).map(mode=><RangeHandle key={mode} aria-label={mode==='start'?'Timeline start':'Timeline end'} aria-valuemin={Math.round(domainStart)} aria-valuemax={Math.round(domainEnd)} aria-valuenow={Math.round(mode==='start'?range.start:range.end)} aria-valuetext={label(mode==='start'?range.start:range.end-1)} data-overview-handle={mode} style={{left:clamp(mode==='start'?start:end,3,97)+'%'}} onKeyDown={event=>key(event,mode)} />)}
+      {days.map(({time,count})=><RangeMark key={time} data-testid="history-overview-entry" data-day={dateKey(time)} position={percent(time)} height={Math.min(19,6+count*3)}/>)}
+      <RangeSelection data-testid="history-overview-selection" data-start={range.start} data-end={range.end} start={start} end={end}/>
+      {(['start','end'] as const).map(mode=><RangeHandle key={mode} aria-label={mode==='start'?'Timeline start':'Timeline end'} aria-valuemin={Math.round(domainStart)} aria-valuemax={Math.round(domainEnd)} aria-valuenow={Math.round(mode==='start'?range.start:range.end)} aria-valuetext={label(mode==='start'?range.start:range.end-1)} data-overview-handle={mode} position={clamp(mode==='start'?start:end,3,97)} onKeyDown={event=>key(event,mode)} />)}
     </RangeTrack>
     <RangeLabels><span>{label(domainStart)}</span><span>{dateKey(domainEnd-1)===dateKey(new Date())?'Today':label(domainEnd-1)}</span></RangeLabels>
   </div>;

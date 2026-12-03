@@ -17,7 +17,7 @@ import {
   writeInventory,
 } from './inventoryRepository';
 import type { InventoryStrategy } from './inventoryRepository';
-import { InventoryMark } from './InventoryMark';
+import { InventoryMark } from '../../ui/NavigationChrome';
 import {
   downloadStrategyForNat,
   personalStrategiesEmailHref,

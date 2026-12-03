@@ -1646,7 +1646,11 @@ function magnetFace(item:MagnetBoardItem,variant:'content'|'nav'|'home') {
   );
   return {compound,customProperties,classes,content};
 }
-export function MagnetSpecimen({item}:{item:MagnetBoardItem}) {
- const {classes,customProperties,content}=magnetFace(item,'content');
- return <span data-ui-owner="MagnetBoard" data-ui-role="wordMagnet" data-need-slug={item.needSlug} data-magnet-specimen="" className={classes} style={customProperties} aria-hidden="true">{content}</span>;
+export function MagnetSpecimen({ item, artwork, label, className, style }: {
+  item: MagnetBoardItem; artwork?: ReactNode; label?: string; className?: string; style?: CSSProperties;
+}) {
+  const { classes, customProperties, content } = magnetFace(item, 'content');
+  return <span data-ui-owner="MagnetBoard" data-ui-role="wordMagnet" data-need-slug={item.needSlug}
+    data-magnet-specimen="" className={[classes, className].filter(Boolean).join(' ')} style={{ ...customProperties, ...style }}
+    role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}>{artwork}{content}</span>;
 }

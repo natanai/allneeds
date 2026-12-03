@@ -270,7 +270,7 @@
 .handoffActions { flex-shrink: 0; display: grid; gap: .25rem; }
 .handoffDialog { display: grid; gap: var(--space-3); }
 .handoffDialog p { margin: 0; }
-.handoffDialog blockquote { margin: 0; padding-inline-start: .8rem; border-inline-start: 2px solid var(--outline); max-height: 7rem; overflow: auto; overflow-wrap: anywhere; }
+.handoffDialog blockquote { max-height: 7rem; overflow: auto; overflow-wrap: anywhere; }
 
 .guide { overflow:hidden; overflow-wrap:anywhere; }
 

@@ -2,7 +2,6 @@ import type { Locator } from '@playwright/test';
 import { appearanceChoices, appearanceColors, appearanceRanges, controlGroups, isColor, isRange, letteringTargets, shortcutTargets, type AppearanceKey, type AppearanceOptions } from '../../src/features/customizer/appearanceOptions';
 import { themeRoleMetadata, type ThemeValues } from '../../src/features/customizer/customizerSettings';
 import { themePresets } from '../../src/features/customizer/themePresets';
-import { pageKeys, housingKey, displayKey, tuningKey, pageAppearance, pageTuning } from '../../src/features/customizer/pageAppearance';
 import { expect, test } from './fixtures';
 
 test('navigation stays below presets and a hand-built preset survives reload before React mounts', async ({ page }) => {
@@ -46,7 +45,7 @@ test('navigation stays below presets and a hand-built preset survives reload bef
   const customColor = panel.getByLabel('Board color hex');
   await customColor.fill('#325A53');
   await customColor.press('Enter');
-  await panel.getByRole('radio', { name: 'Magnets', exact: true }).check();
+  await panel.getByLabel('Edit appearance', { exact: true }).selectOption('Magnets');
   await panel.getByRole('group', { name: 'Magnet shape', exact: true }).getByRole('radio', { name: 'Thin word strips' }).check();
   await panel.getByRole('group', { name: 'Feeling artwork', exact: true }).getByRole('radio', { name: 'Symbol beside word' }).check();
   await panel.getByLabel('Preset name', { exact: true }).fill('My printed symbols');
@@ -54,7 +53,7 @@ test('navigation stays below presets and a hand-built preset survives reload bef
   await expect(preset).toHaveValue('My printed symbols');
   await preset.selectOption('Default');
   await preset.selectOption('My printed symbols');
-  await panel.getByRole('radio', { name: 'Board', exact: true }).check();
+  await panel.getByLabel('Edit appearance', { exact: true }).selectOption('Board');
   await expect(panel.getByLabel('Board color picker')).toHaveValue('#325a53');
   await expect(panel.getByLabel('Board sheen', { exact: true })).toHaveValue('14');
   await expect(journal).toBeChecked();
@@ -139,27 +138,10 @@ test('every built-in preset can be reconstructed through the same visible contro
     const expected = await appearance();
     await picker.selectOption(target.name === 'Default' ? 'Classic' : 'Default');
     // Arrangement determines which historic controls are still independent.
-    await panel.getByRole('radio', { name: 'Layout', exact: true }).check();
+    await panel.getByLabel('Edit appearance', { exact: true }).selectOption('Layout');
     await setControl(panel, 'surfaces', target.options);
     for (const [section, keys] of Object.entries(controlGroups)) {
-      if (section === 'Pages') {
-        for (const pageKey of pageKeys) {
-          await panel.getByLabel('Page to customize', { exact: true }).selectOption(pageKey);
-          const local = panel.getByRole('region', { name: pageAppearance[pageKey].label + ' settings', exact: true });
-          await setControl(local, pageKey, target.options);
-          await setControl(local, housingKey(pageKey), target.options);
-          await setControl(local, displayKey(pageKey), target.options);
-          const inherit = local.getByRole('button', {name:'Follow site',exact:true});
-          if(target.options[tuningKey(pageKey)]<0) {
-            if(await inherit.isEnabled())await inherit.click();
-            await expect(inherit).toBeDisabled();
-          }else{
-            await local.getByRole('slider',{name:pageAppearance[pageKey].label+' '+pageTuning[pageKey].label.toLowerCase(),exact:true}).fill(String(target.options[tuningKey(pageKey)]));
-          }
-        }
-        continue;
-      }
-      await panel.getByRole('radio', { name: section, exact: true }).check();
+      await panel.getByLabel('Edit appearance', { exact: true }).selectOption(section);
       if (section === 'Lettering') {
         for (const [name, letters] of Object.entries(letteringTargets)) {
           await panel.getByRole('radio', { name, exact: true }).check();
@@ -257,7 +239,7 @@ test('desktop shortcuts, Start and the editable taskbar use the existing pages a
   await expect(dock.getByRole('button', { name: 'Customize appearance' })).toHaveCount(0);
   await nav.getByRole('button', { name: 'Customizer', exact: true }).click();
   await panel.locator('summary:text-is("Advanced")').click();
-  await panel.getByRole('radio', { name: 'Windows', exact: true }).check();
+  await panel.getByLabel('Edit appearance', { exact: true }).selectOption('Windows');
   await panel.getByLabel('Title bar color source').selectOption('action');
   await panel.getByLabel('Field color source').selectOption('custom');
   const hex = panel.getByLabel('Field color hex');

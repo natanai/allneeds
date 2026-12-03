@@ -10,7 +10,7 @@
 
 .placeholder {
   position: absolute;
-  z-index: 0;
+  z-index: 2;
   inset: 1.1rem;
   display: grid;
   align-content: start;

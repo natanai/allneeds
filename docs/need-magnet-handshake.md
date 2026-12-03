@@ -166,7 +166,7 @@ Rules:
 
 - Include M01–M18 in order.
 - A bare `PASS`, `complies`, or `see above` does not count.
-- `Where checked` must be concrete: for example `A2 icon + face art`, `public/icons/needs inventory`, `Refrigerator preset row`, `actual-size preview`, `0% roundness`, or `production diff check`.
+- `Where checked` must be concrete: for example `A2 icon + face art`, `public/icons/needs inventory`, `saved low-chroma palette`, `actual-size preview`, `0% roundness`, or `production diff check`.
 - For M03, identify that the **complete current primary-icon inventory** was checked, not only selected neighboring Needs.
 - For M05, state whether the Need is unified or lensed and why the chosen number of visible icons matches that approved structure.
 - For M08, name the distinct conceptual proposition of each active candidate. If all candidates are refinements inside a user-selected direction, state that the review has intentionally narrowed to refinement mode.

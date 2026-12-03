@@ -14,9 +14,9 @@ test('shared material recipe reaches paper, cards, controls and display without 
   await nav.getByRole('button',{name:'Customizer'}).click();
   const panel = page.getByRole('dialog',{name:'Customizer'});
   await panel.locator('summary:text-is("Advanced")').click();
-  const materials = panel.getByRole('radio',{name:'Materials',exact:true});
-  await expect(materials).toHaveAttribute('data-ui-owner','RadioChoice');
-  await materials.check();
+  const materials = panel.getByLabel('Edit appearance', { exact: true });
+  await expect(materials).toHaveAttribute('data-ui-owner','SelectField');
+  await materials.selectOption('Materials');
   const strength = panel.getByRole('slider',{name:'Material shadow strength',exact:true});
   await strength.fill('0');
   await expect(paper).toHaveCSS('box-shadow','none');
@@ -40,13 +40,13 @@ test('all previous presets use original panels and physical arrangement is edita
   const nav = page.getByLabel('Primary navigation magnets');
   await nav.getByRole('button',{name:'Customizer'}).click();
   const panel = page.getByRole('dialog',{name:'Customizer'});
-  for (const preset of ['Classic','Refrigerator','Pixel Art','Matrix','Blueprint','Win95']) {
+  for (const preset of ['Classic','Win95']) {
     await panel.getByLabel('Preset',{exact:true}).selectOption(preset);
     await expect(page.locator('html')).toHaveAttribute('data-theme-surfaces','panels');
   }
   await panel.getByLabel('Preset',{exact:true}).selectOption('Classic');
   await panel.locator('summary:text-is("Advanced")').click();
-  await panel.getByRole('radio',{name:'Layout',exact:true}).check();
+  await panel.getByLabel('Edit appearance', { exact: true }).selectOption('Layout');
   await panel.getByLabel('Surface arrangement').selectOption('adaptive');
   await expect(page.locator('html')).toHaveAttribute('data-theme-surfaces','adaptive');
   await panel.getByRole('button',{name:'Close customizer'}).click();
@@ -78,7 +78,7 @@ test('one display color reaches the home device, feed fields and journal graph a
   await nav.getByRole('button', {name:'Customizer', exact:true}).click();
   const panel = page.getByRole('dialog', {name:'Customizer'});
   await panel.locator('summary:text-is("Advanced")').click();
-  await panel.getByRole('radio',{name:'Materials',exact:true}).check();
+  await panel.getByLabel('Edit appearance', { exact: true }).selectOption('Materials');
   await panel.getByLabel('Display and field color source').selectOption('custom');
   const hex = panel.getByLabel('Display and field color hex');
   await hex.fill('#20252B');

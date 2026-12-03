@@ -181,7 +181,7 @@ export function JournalBook({ entries, initialEntryId, signedIn, onSave, onRemov
             </Surface>
           </div>
         </form> : entry ? <div className={styles.readerPages}>
-          <section className={`${styles.reflectionSheet} ${styles.savedSheet}`}><FieldCaption variant="section">Reflection</FieldCaption><Surface material="writingSurface" className={styles.savedReflection}><p>{entry.notes || 'No written reflection on this page.'}</p>
+          <section className={`${styles.reflectionSheet} ${styles.savedSheet}`}><FieldCaption variant="section">Reflection</FieldCaption><Surface material="writingSurface" className={styles.savedReflection}><PrintedNote size="body">{entry.notes || 'No written reflection on this page.'}</PrintedNote>
             {entry.guidedSupport ? <DisclosureRow title="Check-in context">
               {entry.guidedSupport.observation && !entry.notes.includes(entry.guidedSupport.observation) ? <PrintedNote>Situation: {entry.guidedSupport.observation}</PrintedNote> : null}
               {entry.guidedSupport.terms.length ? <PrintedNote>Chosen words: {entry.guidedSupport.terms.map((term) => `${term.label} (${term.decision === 'maybe' ? 'Maybe · ' : term.decision === 'fits' ? 'Fits · ' : ''}${term.role})`).join(' · ')}</PrintedNote> : null}

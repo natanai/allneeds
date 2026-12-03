@@ -5,7 +5,7 @@ export default defineConfig({
   testDir: './tests/ui-audit',
   // These deterministic route/state/paint tests exercise application UI,
   // not offline installation. The independent offline suite retains SWs.
-  use: { ...base.use, serviceWorkers: 'block' },
+  use: { ...base.use, baseURL: 'http://127.0.0.1:4193', serviceWorkers: 'block' },
   outputDir: 'test-results/ui-route-audit',
   timeout: 20 * 60 * 1000,
   retries: 0,

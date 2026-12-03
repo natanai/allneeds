@@ -4,7 +4,7 @@
 .choiceSummary > div { min-width: 0; flex: 1; }
 .selectionLabel { display: block; margin-bottom: .2rem; text-align: center; }
 .help { display: block; text-align: center; }
-.alternatives { min-width: 0; margin: 0; padding: .35rem 0 0; border: 0; }
+.alternatives { min-width: 0; margin: 0; padding: .35rem 0 0; }
 .alternatives legend { padding: 0; }
 .states { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(6rem, 100%), 1fr)); gap: .45rem; }
 

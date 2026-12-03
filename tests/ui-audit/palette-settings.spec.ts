@@ -23,7 +23,7 @@ async function editor(page:Page){
 async function windows(panel:Locator){
  const summary=panel.locator('summary:text-is("Advanced")');
  if(await summary.evaluate(el=>!el.parentElement?.hasAttribute('open')))await summary.click();
- await panel.getByRole('radio',{name:'Windows',exact:true}).check();
+ await panel.getByLabel('Edit appearance', { exact: true }).selectOption('Windows');
 }
 async function setPalette(panel:Locator,c:Contract,hex:string){
  const input=panel.getByLabel(c.editor.label,{exact:true});

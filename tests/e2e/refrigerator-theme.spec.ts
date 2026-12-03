@@ -104,11 +104,12 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 
     }
 
     test('retains material when customizing and restores standard presentation on another preset', async ({ page }) => {
+      await seedTheme(page);
       await page.goto('/needs');
       const nav = page.getByLabel('Primary navigation magnets');
       await nav.getByRole('button', { name: 'Customizer', exact: true }).click();
       const customizer = page.getByRole('dialog', { name: 'Customizer', exact: true });
-      await customizer.getByLabel('Preset', { exact: true }).selectOption('Refrigerator');
+      await expect(customizer.getByLabel('Preset', { exact: true })).toHaveValue('');
       await expect(page.locator('html')).toHaveAttribute('data-theme-canvas', 'enamel');
       const color = customizer.getByRole('textbox', { name: 'Action emphasis', exact: true });
       await color.fill('#DED8C8');
@@ -173,7 +174,7 @@ test('migrates the old saved preset before the React bundle can paint', async ({
   }))).toEqual({ primary: refrigeratorTheme.values.primary, paper: refrigeratorTheme.values.quiet });
 });
 
-for (const name of ['Classic', 'Pixel Art', 'Matrix', 'Blueprint', 'Win95']) {
+for (const name of ['Classic', 'Win95']) {
   test(`editable ${name} materials stay readable on phone worksheets and magnet boards`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');

@@ -1,6 +1,7 @@
+import { FeatureMark } from '../../components/materials/ShortcutVisual';
 import { PrintedNote, FieldCaption, LineIcon, PageHeading, SectionHeading, StrategyDeck, StrategyCard, StrategyCardTitle, Action, ActionLink, Surface, Notice, DisclosureTrigger, ReferenceLink, Disclosure } from '../../ui';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { CSSProperties, FormEvent } from 'react';
+import type { FormEvent } from 'react';
 import { useParams } from 'react-router';
 
 import {
@@ -351,16 +352,12 @@ export function NeedDetailPage() {
     setActiveIndex((current) => (current + offset + orderedStrategies.length) % orderedStrategies.length);
   };
 
-  const iconStyle = {
-    '--need-icon': `url("${assetPath(`icons/needs/${need.slug}.svg`)}")`,
-  } as CSSProperties;
-
   return (
     <article className={styles.page} aria-labelledby="need-title">
       <Surface material="paper" data-material-group="sheet">
       <header className={styles.pageHeader} data-material-part="heading">
         <PageHeading id="need-title" className={styles.pageTitle}>
-          <span className={styles.titleIcon} style={iconStyle} aria-hidden="true" />
+          <FeatureMark variant="heading" iconUrl={assetPath(`icons/needs/${need.slug}.svg`)} />
           <span>Need for {need.title}</span>
         </PageHeading>
       </header>

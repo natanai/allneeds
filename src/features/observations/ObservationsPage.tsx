@@ -450,7 +450,7 @@ export function ObservationsPage() {
             <Action type="button" onClick={() => void navigate('/inventory/journal?compose=new')}>Open unfinished Journal</Action>
           </> : handoffConflict ? <>
             <PrintedNote>A previous check-in is saved{handoffConflict.checkIn.updatedAt ? ` from ${new Date(handoffConflict.checkIn.updatedAt).toLocaleString()}` : ''}. Continue it, or replace its unfinished work with a new check-in using this observation.</PrintedNote>
-            {handoffConflict.checkIn.observation ? <blockquote>{handoffConflict.checkIn.observation}</blockquote> : null}
+            {handoffConflict.checkIn.observation ? <PrintedNote as="blockquote" size="body">{handoffConflict.checkIn.observation}</PrintedNote> : null}
             <Action type="button" onClick={() => {
               const current = readAlexithymiaDraft();
               if (current) openCheckIn(current);

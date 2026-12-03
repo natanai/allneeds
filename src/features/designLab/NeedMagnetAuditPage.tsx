@@ -1,8 +1,8 @@
-import { Surface, PageHeading, SectionHeading, FieldCaption, PrintedNote } from '../../ui';
+import needArt from '../../components/magnets/NeedMagnetArt.module.css';
+import { MagnetSpecimen, Surface, PageHeading, SectionHeading, FieldCaption, PrintedNote } from '../../ui';
 import { appearanceAttributes } from '../customizer/appearanceOptions';
 import type { CSSProperties } from 'react';
 
-import magnetStyles from '../../components/magnets/MagnetBoard.module.css';
 import { assetPath } from '../../data/catalog';
 import { themeCssValues, type ThemeState } from '../customizer/customizerSettings';
 import { themePresets } from '../customizer/themePresets';
@@ -38,17 +38,10 @@ function candidateStyle(candidate: NeedMagnetAuditCandidate): CustomProperties {
 }
 
 function AuditMagnet({ candidate }: { candidate: NeedMagnetAuditCandidate }) {
-  return (
-    <span
-      className={`${magnetStyles.magnet} ${magnetStyles.selection} ${magnetStyles.need} ${styles.previewMagnet}`}
-      style={candidateStyle(candidate)}
-      aria-label={`${candidate.needTitle} magnet preview: ${candidate.title}`}
-    >
-      {candidate.artMaskPath ? <span className={styles.art} aria-hidden="true" /> : null}
-      <span className={magnetStyles.label}>{candidate.needTitle}</span>
-      {candidate.secondaryIconPath ? <span className={styles.secondaryIcon} aria-hidden="true" /> : null}
-    </span>
-  );
+  return <MagnetSpecimen className={needArt.candidateFace} style={candidateStyle(candidate)}
+    item={{ id: candidate.title, label: candidate.needTitle, kind: 'need', tone: 'selection', iconUrl: assetPath(candidate.iconPath) }}
+    label={`${candidate.needTitle} magnet preview: ${candidate.title}`}
+    artwork={<>{candidate.artMaskPath && <span className={needArt.candidateArt} />}{candidate.secondaryIconPath && <span className={needArt.candidateSecondary} />}</>} />;
 }
 
 function CandidateCard({ candidate }: { candidate: NeedMagnetAuditCandidate }) {

@@ -297,7 +297,8 @@ function savedThemePrepaintPlugin(): Plugin {
         entryPoints: ['src/features/customizer/prepaint.ts'],
         bundle: true, write: false, format: 'iife', minify: true, target: 'es2020',
       });
-      return html.replace('/* allneeds:theme-prepaint */', () => outputFiles[0]!.text);
+      return html.replace('/* allneeds:theme-prepaint */', () => outputFiles[0]!.text)
+        .replace('/* allneeds:boot-styles */', () => readFileSync(resolve('src/styles/boot.css'), 'utf8'));
     },
   };
 }

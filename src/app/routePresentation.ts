@@ -1,4 +1,4 @@
-import { pageAppearance, pageKeyForPath } from '../features/customizer/pageAppearance';
+import { routeMaterials, pageKeyForPath } from './routeMaterials';
 import { fauxFeelingsBySlug, feelingsBySlug, needsBySlug } from '../data/catalog';
 import { ALEXITHYMIA_SUPPORT_LABEL, PRODUCT_NAME } from '../data/productLanguage';
 
@@ -92,5 +92,5 @@ export function routePresentation(pathname: string, search = ''): RoutePresentat
 
 /** Choose composition by activity rather than by preset name. */
 export function routeMaterialSurface(pathname: string): 'home' | 'objects' | 'cards' | 'reading' {
-  return pageAppearance[pageKeyForPath(pathname)].composition;
+  return routeMaterials[pageKeyForPath(pathname)].composition;
 }

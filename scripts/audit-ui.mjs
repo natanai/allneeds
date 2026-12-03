@@ -153,6 +153,32 @@ export function scanCss(path,content,registry,lineOffset=0) {
   return result;
 }
 const debtKinds = new Set(['unowned-control','raw-material-marker','inline-style-review','local-paint-review','dynamic-element-review','presentation-attribute-review','shared-literal-review','spread-prop-review','imperative-dom-review','imperative-paint-review']);
+/** Recurring controls must come from an owner. A feature may arrange them or
+ * pass content coordinates; it cannot repaint them, including through a CSS variable. */
+export function reviewReason(record, registry) {
+  const { classification, path, context = [], owner, expression = '', tag, inlineStyle = '' } = record;
+  if (classification === 'local-paint-review') {
+    if (context.includes('@media print') && path.endsWith('/journal/HistoryWorkspace.module.css')) return 'Print-only journal report ink and pagination';
+    const layout = record.paint.every(({ property, value }) =>
+      ['text-align', 'white-space', 'text-wrap'].includes(property)
+      || (property === 'transition' && value === 'none' && context.some(rule => rule.includes('prefers-reduced-motion'))));
+    if (layout && record.localVariables.every(({ property }) => /^--home-panel-(inline|top|bottom)$/.test(property))) return 'Content alignment, spacing or reduced motion';
+  }
+  if (classification === 'shared-literal-review' && registry.paintOwners.includes(path)) return 'Central material recipe';
+  if (classification === 'imperative-paint-review') {
+    if (Object.hasOwn(registry.sharedOwners, path)) return 'Shared interactive renderer';
+    if (path.endsWith('/app/useDialogFocus.ts') && tag === 'document.body.style.overflow') return 'Dialog scroll lock';
+    if (path.endsWith('/customizer/customizerSettings.ts') && ['root.style.setProperty', 'root.setAttribute'].includes(tag)) return 'Site-wide theme writer';
+  }
+  if (classification === 'imperative-dom-review' && expression === "document.createElement('a')" && /(?:personalStrategiesExport|HistoryWorkspace|browserBackup)\.tsx?$/.test(path)) return 'Native download link';
+  if (path.endsWith('/designLab/NeedMagnetAuditPage.tsx')) {
+    if (classification === 'inline-style-review' && (inlineStyle === '{candidateStyle(candidate)}' || inlineStyle === '{themeStyle(preset)}')) return 'Candidate illustration or saved preset sample';
+    if (classification === 'spread-prop-review' && inlineStyle === '{themeStyle(preset)}') return 'Same theme writer on a lab swatch';
+  }
+  if (classification === 'spread-prop-review' && tag === 'ShapeScale' && path.endsWith('/AlexithymiaSupportSheets.tsx')) return 'Scale descriptors passed to the shared rating control';
+  return undefined;
+}
+
 export function runAudit({strict=false,output='test-results/ui-audit/source.json'}={}) {
   const registry=JSON.parse(readFileSync('src/ui/roles.json','utf8'));
   const paths=walk('src').filter(p=>!/\.(?:test|spec)\./.test(p));
@@ -174,11 +200,16 @@ export function runAudit({strict=false,output='test-results/ui-audit/source.json
   for(const r of candidates) counts.set(key(r),(counts.get(key(r))??0)+1);
   const approved=new Map(registry.reviewedExceptions.map(e=>[e.key,e]));
   const stale=registry.reviewedExceptions.filter(e=>!e.reason||!e.approval||!e.owner||counts.get(e.key)!==e.count);
-  const open=candidates.filter(r=>!exceptionKeys.has(key(r))||stale.includes(approved.get(key(r))));
+  const unclassified = candidates.filter(r=>!exceptionKeys.has(key(r))||stale.includes(approved.get(key(r))));
+  const open = unclassified.filter(record => !reviewReason(record, registry));
+  const reviewed = unclassified.flatMap(record => {
+    const reason = reviewReason(record, registry);
+    return reason ? [{ path:record.path, line:record.line, item:record.tag ?? record.selector, reason }] : [];
+  });
   const unknownOwners=[...Object.keys(registry.sharedOwners),...registry.paintOwners].filter(p=>!existsSync(p));
   const summary={files:paths.filter(p=>/\.(tsx?|css)$/.test(p)).length,jsx:markup.length,cssRules:css.length,open:open.length,staleExceptions:stale.length,missingOwners:unknownOwners.length,byKind:{},byFile:{}};
   for(const r of open) {summary.byKind[r.classification]=(summary.byKind[r.classification]??0)+1;summary.byFile[r.path]=(summary.byFile[r.path]??0)+1;}
-  const report={summary,markup,css,bootMarkup,bootCss,open:open.map(r=>({...r,key:key(r)})),staleExceptions:stale,unknownOwners};
+  const report={summary,reviewed,markup,css,bootMarkup,bootCss,open:open.map(r=>({...r,key:key(r)})),staleExceptions:stale,unknownOwners};
   mkdirSync(dirname(output),{recursive:true});writeFileSync(output,JSON.stringify(report,null,2)+'\n');
   console.log(JSON.stringify(summary,null,2));
   for(const item of open.filter(r=>r.classification!=='local-paint-review')) console.log(`OPEN ${item.classification} ${item.path}:${item.line}:${item.column??1} ${item.tag??item.selector}`);

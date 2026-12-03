@@ -88,7 +88,7 @@ test('switching materials remeasures resting magnets and preserves usable placem
   }
   await nav.getByRole('button', { name: 'Customizer' }).click();
   const preset = page.getByRole('dialog', { name: 'Customizer' }).getByLabel('Preset', { exact: true });
-  for (const name of ['Refrigerator', 'Default', 'Matrix']) {
+  for (const name of ['Classic', 'Default', 'Win95']) {
     await preset.selectOption(name);
     for (const target of boards) await expect.poll(() => target.evaluate(board => {
       const items = [...board.querySelectorAll<HTMLElement>('[data-magnet-id]')].map(el => ({
@@ -124,7 +124,7 @@ test('the whole shortcut and caption activate the same key and independent mater
   await page.getByLabel('Primary navigation magnets').getByRole('button', { name: 'Customizer' }).click();
   const panel = page.getByRole('dialog', { name: 'Customizer' });
   await panel.locator('summary:text-is("Advanced")').click();
-  await panel.getByRole('radio', { name: 'Doorways', exact: true }).check();
+  await panel.getByLabel('Edit appearance', { exact: true }).selectOption('Doorways');
   await panel.getByLabel('Shortcut silhouette').selectOption('paper');
   await expect(panel.getByRole('button', { name: 'Preview Feelings shortcut press' })).toBeVisible();
   expect(await panel.locator('select').evaluateAll(selects => selects.every(select => select.options.length >= 4))).toBe(true);
@@ -179,7 +179,7 @@ test('Customizer sample uses the same press lifecycle and reduced motion navigat
   await page.getByLabel('Primary navigation magnets').getByRole('button', { name: 'Customizer' }).click();
   const panel = page.getByRole('dialog', { name: 'Customizer' });
   await panel.locator('summary:text-is("Advanced")').click();
-  await panel.getByRole('radio', { name: 'Doorways', exact: true }).check();
+  await panel.getByLabel('Edit appearance', { exact: true }).selectOption('Doorways');
   const sample = panel.getByRole('button', { name: 'Preview Feelings shortcut press' });
   await sample.focus();
   await page.keyboard.press('Space');
@@ -197,7 +197,7 @@ test('non-default presets share independent home magnets and the editable instru
   const panel = page.getByRole('dialog', { name: 'Customizer' });
   for (const width of [390, 1280]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const name of ['Classic', 'Refrigerator', 'Pixel Art', 'Matrix', 'Blueprint', 'Win95']) {
+    for (const name of ['Classic', 'Win95']) {
       await page.getByLabel('Primary navigation magnets').getByRole('button', { name: 'Customizer' }).click();
       await panel.getByLabel('Preset', { exact: true }).selectOption(name);
       await panel.getByRole('button', { name: 'Close customizer' }).click();
@@ -236,7 +236,7 @@ test('non-default presets share independent home magnets and the editable instru
       await trigger.focus();await trigger.press('Enter');
       const advanced=panel.locator('summary:text-is("Advanced")');
       if(await advanced.evaluate(el=>!el.parentElement?.hasAttribute('open')))await advanced.click();
-      await panel.getByRole('radio',{name:'Doorways',exact:true}).check();
+      await panel.getByLabel('Edit appearance', { exact: true }).selectOption('Doorways');
       const sample=panel.getByRole('button',{name:'Preview Feelings shortcut press',exact:true});
       await expect(sample).toHaveAttribute('data-ui-owner','ShortcutSample');
       const previewFace=sample.locator('[data-ui-owner="DeviceFace"]');

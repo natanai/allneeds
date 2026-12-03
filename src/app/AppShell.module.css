@@ -44,15 +44,8 @@
 
 .pageStage {
   min-width: 0;
-  animation: page-enter var(--motion-fast);
 }
 
-.checkInStage { animation: none; }
-
-@keyframes page-enter {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
 
 
 @media (max-width: 640px) {

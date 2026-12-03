@@ -5,7 +5,8 @@ import type {Page} from '@playwright/test';
 import type {OccurrenceInventory} from '../e2e/uiAuditCapture';
 import {captureMatchedPaint,joinOccurrenceCascade} from './matchedPaint';
 import {probePaint} from './paintProvenance';
-import {pageAppearance,pageKeys,pageKeyForPath} from '../../src/features/customizer/pageAppearance';
+import {routeMaterials, pageKeyForPath, type PageKey} from '../../src/app/routeMaterials';
+const pageKeys = Object.keys(routeMaterials) as PageKey[];
 
 // Large declaration inventories must remain file-backed: embedding them as
 // reporter bodies causes Chromium's combined HTML report to exceed V8's
@@ -47,7 +48,7 @@ for(const width of widths)for(const key of pageKeys)test('template provenance / 
  test.setTimeout(360000);
  await page.setViewportSize({width,height:844});
  await page.emulateMedia({reducedMotion:'reduce'});
- let route:string=pageAppearance[key].path;
+ let route:string=routeMaterials[key].path;
  if(route==='*')route='/__ui-audit-not-found__';
  else if(route.endsWith('/:slug')){
   const catalog=route.slice(0,-6);

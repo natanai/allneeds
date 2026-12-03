@@ -76,7 +76,7 @@ export function FeelingDetailPage() {
         <Surface as="section" className={styles.poem} material="paper" aria-labelledby={`poem-${feeling.slug}`}>
           <SectionHeading id={`poem-${feeling.slug}`}>Poem reflection</SectionHeading>
           <figure>
-            <blockquote>{feeling.poem.quotation}</blockquote>
+            <PrintedNote as="blockquote" size="body">{feeling.poem.quotation}</PrintedNote>
             {feeling.poem.url ? (
               <figcaption>
                 <ReferenceLink href={feeling.poem.url} target="_blank" rel="noopener noreferrer">Continue reading the poem</ReferenceLink>

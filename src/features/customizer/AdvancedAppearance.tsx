@@ -40,9 +40,13 @@ function SmallChoicePicker({ label, options, value, onChange }: { label: string;
     <div>{Object.entries(options).map(([key, text]) => <RadioChoice key={key} label={text} name={name} value={key} checked={value === key} onChange={() => onChange(key)} />)}</div>
   </fieldset>;
 }
-type Section = Exclude<keyof typeof controlGroups,'Pages'>;
+type Section = keyof typeof controlGroups;
 type TextTarget = keyof typeof letteringTargets;
-const sections = Object.keys(controlGroups).filter(key=>key!=='Pages') as Section[];
+const sections = Object.keys(controlGroups) as Section[];
+const sectionNames: Record<Section, string> = {
+  Board: 'Magnetic boards', Paper: 'Paper and canvas', Materials: 'Shared materials', Doorways: 'Home instruments',
+  Magnets: 'Word magnets', Lettering: 'Lettering', Layout: 'Page layout', Windows: 'Windows and controls',
+};
 const textTargets = Object.keys(letteringTargets) as TextTarget[];
 
 export function AdvancedAppearance({ options, values, savedNames, onChange, onSave }: Props) {
@@ -84,7 +88,12 @@ export function AdvancedAppearance({ options, values, savedNames, onChange, onSa
   return (
     <Disclosure edge="start" className={styles.advanced}>
       <DisclosureTrigger variant="row">Advanced</DisclosureTrigger>
-      <TargetPicker label="Edit appearance" targets={sections} value={section} onChange={setSection} />
+      <label className={styles.optionRow}>
+        <FieldCaption>Edit appearance</FieldCaption>
+        <SelectField aria-label="Edit appearance" value={section} onChange={event => setSection(event.target.value as Section)}>
+          {sections.map(item => <option key={item} value={item}>{sectionNames[item]}</option>)}
+        </SelectField>
+      </label>
       {section === 'Board' && <MagnetBoardSample label="Board finish preview" description="Enamel and word stock" play className={styles.materialSample}><MagnetSpecimen item={{id:'board-preview',label:'belonging',tone:'selection',kind:'need',needSlug:'belonging'}}/></MagnetBoardSample>}
       {section === 'Materials' && options.surfaces === 'panels' && <PrintedNote size="caption">Shared page materials are available in Layout. Home instrument settings remain editable here.</PrintedNote>}
       {section === 'Paper' && <Surface material="paper" className={styles.specimen}><PrintedNote size="body">Reading paper</PrintedNote></Surface>}

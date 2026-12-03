@@ -35,11 +35,6 @@
 .popoverBody { padding: 1rem 1.5rem 1.5rem; }
 .evidenceList, .limitations { margin: 0 0 1rem; padding-left: 1.25rem; }
 .evidenceList li, .limitations li { margin-block: .45rem; }
-.evidenceList strong, 
-
-
-
-
 @media (min-width: 48em) {
   .bodyGroups { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
 }

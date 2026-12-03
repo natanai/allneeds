@@ -47,14 +47,6 @@
   gap: clamp(0.75rem, 2.5vw, 1rem);
 }
 
-.poem blockquote {
-  margin: 0;
-  font-size: clamp(var(--text-base), 2.5vw, var(--text-lg));
-  font-style: italic;
-  line-height: 1.6;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
 
 .poem figcaption {
   margin: 0;

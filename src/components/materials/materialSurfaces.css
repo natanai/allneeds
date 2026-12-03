@@ -7,8 +7,26 @@
   box-shadow: var(--shadow-small);
 }
 /* Shared physical paint, independent of preset names. Feature styles own layout. */
-/* The homepage face, full-size tools and both Customizers share plastic
+/* The homepage face, full-size tools and the Customizer share plastic
  * optics. Their geometry differs according to the job, never the material. */
+[data-device-tone='observations'] {
+  --page-housing-pigment: var(--shortcut-observations);
+  --page-housing-ink: var(--shortcut-observations-housing-ink);
+  --shortcut-pigment: var(--page-housing-pigment);
+  --shortcut-mark: var(--shortcut-observations-foreground);
+}
+[data-device-tone='feelings'] {
+  --page-housing-pigment: var(--shortcut-feelings);
+  --page-housing-ink: var(--shortcut-feelings-housing-ink);
+  --shortcut-pigment: var(--page-housing-pigment);
+  --shortcut-mark: var(--shortcut-feelings-foreground);
+}
+[data-device-tone='needs'] {
+  --page-housing-pigment: var(--shortcut-needs);
+  --page-housing-ink: var(--shortcut-needs-housing-ink);
+  --shortcut-pigment: var(--page-housing-pigment);
+  --shortcut-mark: var(--shortcut-needs-foreground);
+}
 [data-molded-housing] {
   background-color:var(--device-housing-pigment);
   background-image:var(--material-molded-gloss);
@@ -45,7 +63,7 @@
   min-width:0; padding:clamp(.4rem,2vw,.75rem);
   color:var(--page-housing-ink);
   --text:var(--page-housing-ink);--secondary:var(--page-housing-ink);
-  border-radius:clamp(0px,var(--shortcut-radius),1rem);
+  border-radius:var(--material-housing-radius);
 }
 [data-molded-housing='customizer'] > [data-page-part='display'],
 [data-page-material='device'] [data-page-part='display'] {
@@ -55,7 +73,7 @@
   --text:var(--device-display-ink);--secondary:var(--device-display-secondary);
   --rule:color-mix(in srgb,var(--device-display-ink) 25%,transparent);
   border:var(--material-sheet-edge) solid color-mix(in srgb,var(--page-housing-pigment) 45%,var(--outline));
-  border-radius:var(--material-sheet-radius);
+  border-radius:var(--material-display-radius);
   box-shadow:var(--material-recess-shadow);
   font-family:var(--device-display-font);
 }
@@ -197,10 +215,11 @@ html:not([data-theme-surfaces='panels']) [data-material-role='status'][data-stat
 html [data-shortcut-key],
 html:not([data-theme-surfaces='panels']) :is([data-material-role='key'],[data-material-controls='keys'] > button) {
   background:var(--shortcut-key); color:var(--shortcut-key-foreground); box-shadow:var(--material-key-shadow);
+  border-radius:var(--shortcut-key-radius); font-family:var(--font-system); font-weight:500; letter-spacing:.045em; text-transform:none;
   transition:transform var(--shortcut-motion) ease-out, box-shadow var(--shortcut-motion) linear;
 }
 html:not([data-theme-surfaces='panels']) :is([data-material-role='key'],[data-material-controls='keys'] > button) {
-  min-height:var(--control-min); border:var(--material-sheet-edge) solid var(--material-edge-ink); border-radius:var(--material-key-radius); transform:none;
+  min-height:var(--control-min); border:var(--material-sheet-edge) solid var(--material-edge-ink); transform:none;
 }
 html [data-shortcut-link][data-pressed='true'] [data-shortcut-key],
 html:not([data-theme-surfaces='panels']) :is([data-material-role='key'],[data-material-controls='keys'] > button):active:not(:disabled) { transform:translateY(var(--shortcut-travel)); box-shadow:var(--material-recess-shadow); }
@@ -248,35 +267,20 @@ html:not([data-theme-surfaces='panels']) [data-material-role='word'][data-ui-sel
 html [data-ui-owner='PageShell'][data-page-frame-active='true'] {
   background:transparent; border-color:transparent; box-shadow:none;
 }
-html [data-page-material='paper'] {
-  background:var(--surface-raised); background-image:var(--paper-grain);
-  color:var(--material-paper-ink); --text:var(--material-paper-ink); --secondary:var(--material-paper-secondary);
-  --rule:color-mix(in srgb,var(--material-paper-ink) 25%,transparent);
-  border:var(--material-sheet-edge) solid var(--outline);
-  border-radius:var(--material-sheet-radius); box-shadow:var(--material-sheet-shadow);
-}
 html [data-page-material='device'] {
   --text:var(--device-display-ink); --secondary:var(--device-display-secondary);
   --rule:color-mix(in srgb,var(--device-display-ink) 25%,transparent);
   color:var(--device-display-ink);
   border:clamp(4px,1.2vw,12px) solid transparent;
-  border-radius:var(--material-card-radius);
+  border-radius:var(--material-housing-radius);
   background:linear-gradient(var(--device-display-bg),var(--device-display-bg)) padding-box,
     var(--material-molded-gloss) border-box,
     linear-gradient(var(--page-housing-pigment),var(--page-housing-pigment)) border-box;
   box-shadow:var(--material-frame-shadow);
 }
-html [data-page-material='board'] {
-  --text:var(--board-foreground); --secondary:var(--board-foreground);
-  background:var(--board-background); color:var(--board-foreground);
-  border:var(--board-border-width) solid var(--board-outline); border-radius:var(--material-card-radius); box-shadow:var(--board-edge);
-}
-html [data-page-material='canvas'] {
-  background:transparent; border-color:transparent; box-shadow:none; color:var(--text);
-}
 /* Non-immersive page-stage wrappers need breathing room; article workflows
  * already provide their own content geometry. */
-html div[data-page-material]:is([data-page-material='paper'],[data-page-material='device'],[data-page-material='board']) { padding:var(--material-object-gap); }
+html div[data-page-material='device'] { padding:var(--material-object-gap); }
 /* An active workflow must not lose usable width or height to its casing. */
 html [data-page-immersive='true'][data-page-material='device'] {
   border-width:var(--material-sheet-edge); border-color:var(--page-housing-pigment);
@@ -285,26 +289,21 @@ html [data-page-immersive='true'][data-page-material='device'] {
   html [data-page-immersive='true'][data-page-material]:not([data-page-material='inherit']) {
     border:0; border-radius:0; box-shadow:none;
   }
-  html [data-page-immersive='true'][data-page-material='canvas'] { background:var(--canvas-color); color:var(--canvas-ink); --text:var(--canvas-ink); --secondary:var(--canvas-ink); }
+
 }
 
 /* The molded frame's control rail uses the same pigment as its housing.
  * Readable ink is computed once from that pigment, including custom colors. */
-html [data-page-material='device'] [data-page-part='controls'] {
+html [data-page-material='device'] > [data-page-part='controls'],
+html [data-page-material='device'] > :not([data-page-part='display']) > [data-page-part='controls'] {
   --text:var(--page-housing-ink); --secondary:var(--page-housing-ink);
   color:var(--page-housing-ink);
   background-color:var(--page-housing-pigment);
-  background-image:var(--material-molded-gloss);
-  border-color:color-mix(in srgb,var(--page-housing-ink) 20%,transparent);
-  box-shadow:var(--material-molded-relief);
+  background-image:none;
+  border-color:transparent;
+  box-shadow:none;
   backdrop-filter:none;
 }
-html [data-page-material='device'] [data-page-part='controls'] :is([data-ui-owner='Action'],[data-ui-owner='ActionLink'])[data-ui-role='word'] {
-  background:var(--shortcut-key); color:var(--shortcut-key-foreground);
-  border:var(--material-sheet-edge) solid var(--material-edge-ink,var(--outline));
-  border-radius:var(--material-key-radius); box-shadow:var(--material-key-shadow);
-}
-html [data-page-material='device'] [data-page-part='controls'] [data-ui-intent='primary'][data-ui-role='word'] { background:var(--action); color:var(--material-action-ink); font-weight:700; }
 
 /* Inherited page composition remains the normal site recipe. Explicit page
  * material replaces the surround instead of nesting a second sheet or board. */
@@ -357,8 +356,6 @@ html[data-theme-surfaces='mounted'] [data-ui-owner='PageShell']:not([data-page-f
 }
 html[data-theme-surfaces='mounted'] [data-ui-owner='PageShell']:not([data-page-frame-active='true'])[data-page-surface='reading'] { padding: var(--material-object-gap); }
 
-html [data-page-material='board'] [data-enamel-surface='board'] { background:transparent; border-color:transparent; box-shadow:none; }
-html [data-page-material='board'] [data-enamel-surface='board']::before { content:none; }
 
 /* Ordinary material stock in the retained panel recipe as well as physical
  * recipes. Feature layouts may choose a surface, but not supply its pigment. */
@@ -438,12 +435,16 @@ html[data-theme-surfaces='panels'] [data-floating-paper] > [data-material-role='
 html[data-theme-bevel='on'] [data-floating-paper]:not([data-floating-paper='fullscreen']) {box-shadow:var(--bevel-raised);}
 
 html [data-page-material='device'][data-device-structured='true'] {
-  background:var(--material-molded-gloss),linear-gradient(var(--page-housing-pigment),var(--page-housing-pigment));
+  background-color:var(--device-housing-pigment);
+  background-image:var(--material-molded-gloss);
+  background-clip:border-box;
   box-shadow:var(--material-housing-shadow);
   border-color:transparent;
-  border-radius:clamp(0px,var(--shortcut-radius),1.5rem);
+  border-radius:var(--material-housing-radius);
 }
 html [data-page-material='device'][data-device-structured='true'] > [data-page-part='display'] {margin:0 clamp(.3rem,1.5vw,.9rem);}
+html div[data-page-material='device'][data-device-structured='true'] > [data-page-part='display'] {padding:var(--material-object-gap);margin:0;}
+@media(min-width:641px){html [data-page-material='device'][data-device-structured='true'][data-page-immersive='true'] {border-width:clamp(6px,1vw,12px);}}
 @media(max-width:640px) {
   html [data-page-material='device'][data-device-structured='true'][data-page-immersive='true'] {border-radius:0;}
   html [data-page-material='device'][data-device-structured='true'] > [data-page-part='display'] {margin-inline:3px;}

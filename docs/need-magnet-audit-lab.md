@@ -17,9 +17,9 @@ The lab must stay coupled to production rather than becoming a second hand-built
 - Customizer previews use the real `themePresets` and `themeCssValues` functions.
 - Preset swatches therefore update automatically when presets, palette values, or preset roundness change.
 - Audit-only CSS may neutralize absolute positioning/physics transforms so a magnet can sit inside a comparison card, but it must not duplicate production padding, type, border, shadow, icon sizing, or shell geometry.
-- The main and actual-size previews inherit the live page Customizer. Do not add duplicate palette or roundness controls to the lab.
+- The main and actual-size previews inherit the site-wide Customizer. Do not add duplicate palette or roundness controls to the lab.
 - Roundness previews use the same production radius tokens. If the 0–200% sweep does not visibly affect magnets, repair the shared token/Customizer behavior rather than inventing a Design Lab-only mapping.
-- Every full-face candidate must remain visibly distinct in every real preset swatch, including near-monochrome presets such as Refrigerator. Artwork should derive at least one stop from a contrast-bearing Customizer role (`--primary`, `--text`, or `--outline`) directly or through `color-mix()`, rather than introducing a hard-coded fallback color.
+- Every full-face candidate must remain visibly distinct in every real preset swatch, and in a saved near-monochrome palette. Artwork should derive at least one stop from a contrast-bearing Customizer role (`--primary`, `--text`, or `--outline`) directly or through `color-mix()`, rather than introducing a hard-coded fallback color.
 - Artwork that is meant to meet an edge must actually reach that SVG/view-box edge. Bottom-anchored designs must terminate at the true bottom so 0% roundness never exposes a floating gap.
 
 ## Adding a future audit mockup

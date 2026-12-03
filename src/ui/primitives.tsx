@@ -89,8 +89,8 @@ export function CheckField({ className, ...props }: Omit<ComponentPropsWithRef<'
 }
 
 /** A described choice between tasks uses the same navigation word stock. */
-export function TaskChoice({ title, description, descriptionId, className, ...props }: Omit<ActionProps,'title'|'children'|'material'|'size'> & { title:string; description:string; descriptionId:string }) {
-  return <Action {...props} material="word" className={[styles.taskChoice,className].filter(Boolean).join(' ')} aria-label={title} aria-describedby={descriptionId}>
+export function TaskChoice({ title, description, descriptionId, className, material='word', ...props }: Omit<ActionProps,'title'|'children'|'size'> & { title:string; description:string; descriptionId:string }) {
+  return <Action {...props} material={material} className={[styles.taskChoice,className].filter(Boolean).join(' ')} aria-label={props['aria-label'] ?? title} aria-describedby={descriptionId}>
     <CommandCopy purpose="task" title={title} description={description} descriptionId={descriptionId} />
     <LineIcon name="forward" className={styles.choiceArrow} />
   </Action>;
@@ -233,7 +233,7 @@ export function PrintedRow<T extends 'article'|'li' = 'article'>({as, tone='neut
 
 /** Printed annotations and status copy have one type/ink recipe. Unlike
  * field captions, these preserve ordinary sentence case. */
-export function PrintedNote<T extends 'p'|'span'|'small'|'time'|'caption' = 'p'>({as,size='small',className,...props}:Omit<ComponentPropsWithRef<T>,'as'|'size'> & {as?:T;size?:'body'|'small'|'caption'}){
+export function PrintedNote<T extends 'p'|'span'|'small'|'time'|'caption'|'blockquote' = 'p'>({as,size='small',className,...props}:Omit<ComponentPropsWithRef<T>,'as'|'size'> & {as?:T;size?:'body'|'small'|'caption'}){
   return createElement(as??'p',{...props,className:[styles.printedNote,className].filter(Boolean).join(' '),'data-ui-owner':'PrintedNote','data-ui-role':size+'Note','data-note-size':size});
 }
 

@@ -109,3 +109,10 @@ a {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Native document elements keep their semantics inside the shared reading surfaces. */
+fieldset { border: 0; }
+main table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+main :is(td, th) { border-block-end: var(--material-sheet-edge) solid var(--rule); }
+label:has(> input[type='checkbox']) { cursor: pointer; }
+[data-home-magnetic-panel] [data-ui-role='reference'] { text-transform: var(--nav-magnet-case); }

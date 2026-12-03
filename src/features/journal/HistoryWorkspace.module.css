@@ -30,9 +30,9 @@
 .activeFilters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); }
 
 .tableScroll { overflow: auto; }
-.comparison table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+
 .comparison caption { text-align:left;padding-bottom:.5rem; }
-.comparison :is(th, td) { padding: .6rem .4rem; text-align: left; border-bottom: 1px solid color-mix(in srgb, var(--outline) 18%, transparent); }
+.comparison :is(th, td) { padding: .6rem .4rem; text-align: left;  }
 .selection { padding:.75rem; }
 .selection header { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
 .selectionList, .entryList { display: grid; gap: .5rem; }
@@ -63,7 +63,7 @@
   .focusControls { grid-template-columns: 1fr 1fr; }
   .annotationForm { grid-template-columns: minmax(0, 1fr); }
   .dateRange input { padding-inline: .25rem; }
-  .comparison table { font-size: var(--text-xs); }
+
 }
 @media print {
   :global(html):has(.printReport), :global(body):has(.printReport) { background: #fff !important; color-scheme: light; overflow: visible !important; }

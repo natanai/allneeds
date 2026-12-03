@@ -109,3 +109,12 @@ it('records additional DOM creation and replacement paths',()=>{
  expect(nodes).toHaveLength(6);
  expect(nodes.every(n=>n.classification==='imperative-dom-review')).toBe(true);
 });
+
+it('accepts feature layout and rejects direct and indirect screen paint', async () => {
+  const { reviewReason } = await import('./audit-ui.mjs');
+  const filename = 'src/features/example/page.module.css';
+  const rules = scanCss(filename, '.row { text-align:start; gap:1rem } .key { --primary:#999; } .item:hover { background:var(--quiet) !important }', registry);
+  expect(reviewReason(rules[0], registry)).toBeTruthy();
+  expect(reviewReason(rules[1], registry)).toBeUndefined();
+  expect(reviewReason(rules[2], registry)).toBeUndefined();
+});

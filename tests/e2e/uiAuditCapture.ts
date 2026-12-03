@@ -131,7 +131,7 @@ export async function attachUiAudit(page: Page, info: TestInfo) {
       let preset='Default';
       try {
         const stored=JSON.parse(localStorage.getItem('nvcApp.theme')??'{}').preset;
-        if(stored) preset=['Default','Classic','Refrigerator','Pixel Art','Matrix','Blueprint','Win95'].includes(stored)?stored:'custom';
+        if(stored) preset=['Default','Classic','Win95'].includes(stored)?stored:'custom';
       } catch {}
       await win.__recordUiAudit?.({scenario,route:location.pathname,preset,arrangement:document.documentElement.dataset.themeSurfaces??'original',pageMaterial:[...root.querySelectorAll('[data-page-material]')].map(el=>el.getAttribute('data-page-material')).join('/'),workflowStage:root.querySelector('[data-workflow-stage]')?.getAttribute('data-workflow-stage')??'entry',viewport:innerWidth+'x'+innerHeight,elements:[...elements.values()],occurrenceInventory});
       return occurrenceInventory;

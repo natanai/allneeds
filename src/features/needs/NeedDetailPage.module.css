@@ -11,15 +11,6 @@
 
 .pageTitle { display:inline-flex; align-items:center; gap:var(--space-3); }
 
-.titleIcon {
-  width: 2.2rem;
-  height: 2.2rem;
-  flex: 0 0 auto;
-  background: currentColor;
-  mask: var(--need-icon) center / contain no-repeat;
-  -webkit-mask: var(--need-icon) center / contain no-repeat;
-}
-
 
 
 .evidence {
@@ -35,7 +26,6 @@
 .details {
   margin: 0;
   padding: 0;
-  border: 0;
 }
 
 
@@ -221,11 +211,6 @@
   }
 
   .pageTitle { gap:var(--space-2); }
-
-  .titleIcon {
-    width: 1.6rem;
-    height: 1.6rem;
-  }
 
 
 

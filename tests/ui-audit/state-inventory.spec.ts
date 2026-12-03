@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import type { Locator,Page } from '@playwright/test';
 import { test,expect,revealWordControl,seedReviewedSharedFeed } from '../e2e/fixtures';
-import { pageMaterials,pageKeys,pageAppearance,housingKey } from '../../src/features/customizer/pageAppearance';
 import { controlGroups,letteringTargets,shortcutTargets,appearanceChoices,appearanceRanges,appearanceColors,isRange,isColor,type AppearanceKey,type AppearanceOptions } from '../../src/features/customizer/appearanceOptions';
 import { themePresets } from '../../src/features/customizer/themePresets';
 
@@ -18,7 +17,6 @@ const groups=[
  {id:'home',prefixes:['home.']},
  {id:'customizer',prefixes:['customizer.']},
  {id:'customizer-targets',prefixes:['customizer-targets.']},
- {id:'customizer-pages',prefixes:['customizer-pages.']},
  {id:'customizer-presets',prefixes:['customizer-presets.']},
  {id:'menu',prefixes:['menu.']},
  {id:'observations',prefixes:['observations.']},
@@ -30,7 +28,7 @@ const groups=[
  {id:'missing',prefixes:['route.']},
  {id:'bodycues',prefixes:['bodycues.']},
  {id:'strategy',prefixes:['strategy.']},
- ...Object.keys(pageMaterials).map(material=>({id:'checkin-material-'+material,prefixes:['checkin-material.'+material+'.']})),
+ ...['panels','mounted','lifted','adaptive'].map(material=>({id:'checkin-material-'+material,prefixes:['checkin-material.'+material+'.']})),
 ] as const;
 for(const state of expected){
  if(state.appliesToWidths&&(!state.appliesToWidths.length||new Set(state.appliesToWidths).size!==state.appliesToWidths.length||state.appliesToWidths.some(width=>!manifest.viewports.some(v=>v.width===width))))throw new Error('Invalid viewport applicability: '+state.id);
@@ -79,18 +77,18 @@ for(const preset of selected)for(const viewport of manifest.viewports)for(const 
    // Every workflow starts from an independent browser context and selects
    // its preset using the actual editor; do not seed a second theme model.
    if(group.id==='customizer'){
-     await capture('customizer.context',panel.getByRole('region',{name:'Home settings',exact:true}));
+     await capture('customizer.global',panel.getByLabel('Preset',{exact:true}));
      await panel.getByText('Advanced',{exact:true}).click();
-     await capture('customizer.advanced',panel.getByRole('group',{name:'Edit appearance',exact:true}));
+     await capture('customizer.advanced',panel.getByLabel('Edit appearance',{exact:true}));
    }
    if(group.id.startsWith('customizer-')){
      const recipe=themePresets.find(candidate=>candidate.name===preset);
      if(!recipe)throw Error('Unknown built-in recipe '+preset);
      await panel.getByText('Advanced',{exact:true}).click();
-     const targetPicker=panel.getByRole('group',{name:'Edit appearance',exact:true});
+     const targetPicker=panel.getByLabel('Edit appearance',{exact:true});
      const choose=async(name:string)=>{
-       await targetPicker.getByRole('radio',{name,exact:true}).check();
-       await expect(targetPicker.getByRole('radio',{name,exact:true})).toBeChecked();
+       await targetPicker.selectOption(name);
+       await expect(targetPicker).toHaveValue(name);
      };
      // Verify actual rendered controls against the serialized recipe, rather
      // than treating the presence of a heading or group as editor coverage.
@@ -156,15 +154,6 @@ for(const preset of selected)for(const viewport of manifest.viewports)for(const 
        for(const target of ['Feelings','Needs']){
          await art.getByRole('radio',{name:target,exact:true}).check();
          await capture('customizer-targets.artwork-'+target.toLowerCase(),await verifyControls(target==='Feelings'?['artwork','feelingInk']:['needInk']));
-       }
-     }
-     if(group.id==='customizer-pages'){
-       const selector=panel.getByLabel('Page to customize',{exact:true});
-       for(const key of pageKeys){
-         await selector.selectOption(key);
-         const local=panel.getByRole('region',{name:pageAppearance[key].label+' settings',exact:true});
-         await expect(local.getByLabel(pageAppearance[key].label+' material',{exact:true})).toHaveValue(recipe.options[key]);
-         await capture('customizer-pages.'+key,await verifyControl(housingKey(key),local));
        }
      }
      if(group.id==='customizer-presets'){
@@ -484,7 +473,6 @@ for(const preset of selected)for(const viewport of manifest.viewports)for(const 
    }
    if(group.id.startsWith('checkin-material-')){
      const material=group.id.slice('checkin-material-'.length);
-     if(!(material in pageMaterials))throw new Error('Unknown material '+material);
      await visit(page,'/alexithymia-support');
      await page.getByRole('button',{name:'Start check-in',exact:true}).click();
      const frame=page.locator('article[data-page-immersive="true"]');
@@ -492,12 +480,14 @@ for(const preset of selected)for(const viewport of manifest.viewports)for(const 
      const written='Synthetic material audit observation.';
      await observation.fill(written);
      await expect(observation).toHaveValue(written);
-     const launcher=viewport.width<=640?frame.getByRole('button',{name:'Customize this page',exact:true}):nav.getByRole('button',{name:'Customizer',exact:true});
+     const launcher=viewport.width<=640?frame.getByRole('button',{name:'Open customizer',exact:true}):nav.getByRole('button',{name:'Customizer',exact:true});
      const swap=async(value:string,n:number)=>{
        await launcher.click();
-       await panel.getByRole('region',{name:'Check-in settings'}).getByLabel('Check-in material',{exact:true}).selectOption(value);
+       await panel.getByText('Advanced',{exact:true}).click();
+       await panel.getByLabel('Edit appearance',{exact:true}).selectOption('Layout');
+       await panel.getByLabel('Surface arrangement',{exact:true}).selectOption(value);
        await panel.getByRole('button',{name:'Close customizer'}).click();
-       await expect(frame).toHaveAttribute('data-page-material',value);
+       await expect(frame).toHaveAttribute('data-page-material',value==='adaptive'?'device':'inherit');
        await expect(frame).toHaveAttribute('data-workflow-stage',String(n));
        expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
      };
@@ -511,7 +501,7 @@ for(const preset of selected)for(const viewport of manifest.viewports)for(const 
      const verify=async(n:number)=>{
        // Change to a different face and back in the current stage. The
        // frame and its real interactive control must survive both changes.
-       await swap(material==='device'?'paper':'device',n);
+       await swap(material==='adaptive'?'panels':'adaptive',n);
        await expect(stages[n-1]!).toBeVisible();
        if(n===1)await expect(observation).toHaveValue(written);
        await swap(material,n);
@@ -551,7 +541,7 @@ for(const preset of selected)for(const viewport of manifest.viewports)for(const 
      await visit(page,'/alexithymia-support');
      await page.getByRole('button',{name:'Continue previous check-in',exact:true}).click();
      await expect(frame).toHaveAttribute('data-workflow-stage','5');
-     await expect(frame).toHaveAttribute('data-page-material',material);
+     await expect(frame).toHaveAttribute('data-page-material',material==='adaptive'?'device':'inherit');
      await expect(stages[4]!).toBeEnabled();
    }
    if(group.id==='journal'){

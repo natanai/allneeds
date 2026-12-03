@@ -26,7 +26,7 @@ async function editor(page:Page){
  return panel;
 }
 async function setColor(panel:Locator,c:Contract,hex:string){
- await panel.getByRole('radio',{name:c.editor.group,exact:true}).check();
+ await panel.getByLabel('Edit appearance', { exact: true }).selectOption(c.editor.group);
  if(c.editor.subgroup)await panel.getByRole('group',{name:'Edit shortcut',exact:true}).getByRole('radio',{name:c.editor.subgroup,exact:true}).check();
  await panel.getByLabel(c.editor.label+' source',{exact:true}).selectOption('custom');
  const input=panel.getByLabel(c.editor.label+' hex',{exact:true});
@@ -34,7 +34,7 @@ async function setColor(panel:Locator,c:Contract,hex:string){
  await input.press('Enter');await expect(input).toHaveValue(hex);
 }
 async function setArrangement(panel:Locator,arrangement:Arrangement){
- await panel.getByRole('radio',{name:'Doorways',exact:true}).check();
+ await panel.getByLabel('Edit appearance', { exact: true }).selectOption('Doorways');
  await panel.getByRole('group',{name:'Edit shortcut',exact:true}).getByRole('radio',{name:'Housing',exact:true}).check();
  await panel.getByRole('group',{name:'Shortcut composition',exact:true}).getByRole('radio',{name:arrangement==='modular'?'Compact group':'Spaced columns',exact:true}).check();
 }
@@ -223,7 +223,7 @@ for(const c of geometryContracts)for(const width of c.widths.filter(w=>!process.
  const evidence:{target:GeometryTarget;value:number;readings:Awaited<ReturnType<typeof measureGeometry>>}[]=[];
  try{
   for(const value of c.variants){
-    await panel.getByRole('radio',{name:'Doorways',exact:true}).check();
+    await panel.getByLabel('Edit appearance', { exact: true }).selectOption('Doorways');
     await panel.getByRole('group',{name:'Edit shortcut',exact:true}).getByRole('radio',{name:c.editor.subgroup,exact:true}).check();
     const range=panel.getByRole('slider',{name:c.editor.label,exact:true});
     await range.fill(String(value));await expect(range).toHaveValue(String(value));
@@ -269,7 +269,7 @@ for(const width of [390,1280].filter(w=>!process.env.ALLNEEDS_UI_AUDIT_WIDTH||w=
  await page.setViewportSize({width,height:844});await page.emulateMedia({reducedMotion:'reduce'});
  await ready(page,'/');
  let panel=await editor(page);
- await panel.getByLabel('Preset',{exact:true}).selectOption('Refrigerator');
+ await panel.getByLabel('Preset',{exact:true}).selectOption('Classic');
  const evidence:unknown[]=[];
  const sample=(scope:Locator)=>scope.evaluate(el=>{
    const css=getComputedStyle(el);
@@ -278,7 +278,7 @@ for(const width of [390,1280].filter(w=>!process.env.ALLNEEDS_UI_AUDIT_WIDTH||w=
  });
  const printed=page.getByLabel('Home shortcuts',{exact:true}).locator('[data-home-print="top"]');
  for(const [mount,label] of [['board','Magnet board'],['sheet','Reading sheet'],['canvas','Open desktop']] as const){
-   await panel.getByRole('radio',{name:'Doorways',exact:true}).check();
+   await panel.getByLabel('Edit appearance', { exact: true }).selectOption('Doorways');
    await panel.getByRole('group',{name:'Edit shortcut',exact:true}).getByRole('radio',{name:'Housing',exact:true}).check();
    await panel.getByRole('group',{name:'Home panel',exact:true}).getByRole('radio',{name:label,exact:true}).check();
    await expectAppearanceCommit(page,'mount',mount,['data-theme-mount']);
@@ -362,7 +362,7 @@ for(const c of choices)for(const width of c.widths.filter(w=>!process.env.ALLNEE
  await panel.getByLabel('Preset',{exact:true}).selectOption('Default');
  const samples:{state:string;value:string;data:Awaited<ReturnType<typeof readChoices>>}[]=[];
  for(const value of c.variants){
-   await panel.getByRole('radio',{name:'Doorways',exact:true}).check();
+   await panel.getByLabel('Edit appearance', { exact: true }).selectOption('Doorways');
    await panel.getByRole('group',{name:'Edit shortcut',exact:true}).getByRole('radio',{name:c.editor.subgroup,exact:true}).check();
    if(c.metric==='silhouette')await panel.getByLabel(c.editor.label,{exact:true}).selectOption({label:value});
    else await panel.getByRole('group',{name:c.editor.label,exact:true}).getByRole('radio',{name:value,exact:true}).check();
@@ -401,10 +401,10 @@ for(const c of pressContracts)for(const width of c.widths.filter(w=>!process.env
  await panel.getByLabel('Preset',{exact:true}).selectOption('Default');
  const samples:{state:string;value:number;paint:{travel:number;duration:number}}[]=[];
  for(const value of c.variants){
-   await panel.getByRole('radio',{name:'Materials',exact:true}).check();
+   await panel.getByLabel('Edit appearance', { exact: true }).selectOption('Materials');
    const range=panel.getByRole('slider',{name:c.editor.label,exact:true});await range.fill(String(value));await expect(range).toHaveValue(String(value));
    await expectAppearanceCommit(page,c.editor.key as AppearanceKey,value,[c.metric==='travel'?'--shortcut-travel':'--shortcut-motion']);
-   await panel.getByRole('radio',{name:'Doorways',exact:true}).check();
+   await panel.getByLabel('Edit appearance', { exact: true }).selectOption('Doorways');
    const preview=panel.getByRole('button',{name:'Preview Observations shortcut press'});
    // In the editor use a normal click after the held press so focus stays
    // inside the Customizer. Mouse-up outside may dismiss the overlay.
@@ -493,11 +493,11 @@ for(const c of gapContracts)for(const width of c.widths.filter(w=>!process.env.A
  const caption=c.editor.key==='doorlabelgap';
  const evidence:{state:string;value:number;geometry:number[]}[]=[];
  for(const value of c.variants){
-    await panel.getByRole('radio',{name:c.editor.group,exact:true}).check();
+    await panel.getByLabel('Edit appearance', { exact: true }).selectOption(c.editor.group);
     if(c.editor.subgroup)await panel.getByRole('group',{name:'Edit shortcut',exact:true}).getByRole('radio',{name:c.editor.subgroup,exact:true}).check();
     const control=panel.getByRole('slider',{name:c.editor.label,exact:true});await control.fill(String(value));
     await expectAppearanceCommit(page,c.editor.key as AppearanceKey,value,c.derivedChannels);
-    await panel.getByRole('radio',{name:'Doorways',exact:true}).check();
+    await panel.getByLabel('Edit appearance', { exact: true }).selectOption('Doorways');
     const preview=panel.locator('[data-home-mount-preview]');
     await expect.poll(async()=>(await readGap(preview,'preview',caption)).every(gap=>Math.abs(gap-value)<1.5),{timeout:10000,message:'preview actual spacing '+value}).toBe(true);
     evidence.push({state:'preview',value,geometry:await readGap(preview,'preview',caption)});
@@ -544,7 +544,7 @@ for(const c of contexts)for(const width of c.widths.filter(w=>!process.env.ALLNE
  const evidence:{value:string|number;actual:unknown}[]=[];
  try{
  for(const value of c.variants){
-   await panel.getByRole('radio',{name:group,exact:true}).check();
+   await panel.getByLabel('Edit appearance', { exact: true }).selectOption(group);
    if(kind==='range'){
      const slider=panel.getByRole('slider',{name:label,exact:true});
      await slider.fill(String(value));await expect(slider).toHaveValue(String(value));

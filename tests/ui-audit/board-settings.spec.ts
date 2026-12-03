@@ -23,7 +23,7 @@ async function set(panel:Locator,c:Contract,value:string|number){
  if(group!=='Corners'){
    const summary=panel.locator('summary:text-is("Advanced")');
    if(await summary.evaluate(el=>!el.parentElement?.hasAttribute('open')))await summary.click();
-   await panel.getByRole('radio',{name:group,exact:true}).check();
+   await panel.getByLabel('Edit appearance', { exact: true }).selectOption(group);
    if(subgroup)await panel.getByRole('group',{name:'Lettering for',exact:true}).getByRole('radio',{name:subgroup,exact:true}).check();
  }
  if(kind==='range'){

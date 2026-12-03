@@ -273,3 +273,36 @@
 .face[aria-pressed]::before { background: currentColor; }
 
 .face[data-need-slug]::after { filter: var(--illustration-filter); }
+
+/* The lab supplies only the proposed illustration, using the production magnet stock. */
+.candidateFace { background: var(--audit-face, var(--selection)); }
+.candidateFace::before {
+  position: relative;
+  z-index: 2;
+  background: var(--audit-icon-fill, currentColor);
+  opacity: var(--audit-icon-opacity, 1);
+}
+
+.candidateSecondary {
+  position: relative;
+  z-index: 2;
+  width: 1.1rem;
+  height: 1.1rem;
+  flex: 0 0 auto;
+  order: 1;
+  background: var(--audit-secondary-icon-fill, var(--audit-icon-fill, currentColor));
+  mask: var(--audit-secondary-icon) center / contain no-repeat;
+  -webkit-mask: var(--audit-secondary-icon) center / contain no-repeat;
+}
+
+.candidateArt {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(110deg, var(--audit-art-a), var(--audit-art-b));
+  opacity: var(--audit-art-opacity, 0);
+  mask: var(--audit-art-mask) left center / 100% 100% no-repeat;
+  -webkit-mask: var(--audit-art-mask) left center / 100% 100% no-repeat;
+  pointer-events: none;
+}

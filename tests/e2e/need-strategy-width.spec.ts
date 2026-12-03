@@ -92,7 +92,7 @@ test.describe('need strategy deck mobile containment and stack cue', () => {
     await expectNoHorizontalOverflow(page, 'Safety View all');
   });
 
-  test('every Need route preserves the mobile width invariant', async ({ page }) => {
+  for (const batch of [0, 1, 2, 3]) test('every Need route preserves the mobile width invariant, group ' + (batch + 1), async ({ page }) => {
     test.setTimeout(120_000);
     await page.goto('/needs');
 
@@ -107,8 +107,9 @@ test.describe('need strategy deck mobile containment and stack cue', () => {
     expect(needRoutes.length).toBeGreaterThan(0);
     expect(needRoutes).toContain('/needs/safety');
 
-    for (const route of needRoutes) {
-      await page.goto(route);
+    for (const route of needRoutes.filter((_, index) => index % 4 === batch)) {
+      await page.goto(route, { waitUntil: 'domcontentloaded' });
+      await expect(page.getByRole('main').getByRole('heading', { level: 1 }).first()).toBeVisible();
       await expectNoHorizontalOverflow(page, `${route} initial`);
 
       const deck = page.locator('[data-strategy-deck]');

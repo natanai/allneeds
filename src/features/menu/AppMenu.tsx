@@ -293,7 +293,7 @@ export function AppMenu({
       >
         {view === 'root' ? (
           <CommandGroup className={styles.view} data-menu-root>
-            <span className={styles.menuRail} aria-hidden="true" translate="no">{PRODUCT_NAME}</span>
+            <PrintedNote as="span" className={styles.menuRail} aria-hidden="true" translate="no">{PRODUCT_NAME}</PrintedNote>
             <WindowCaption className={styles.header}>
               <div><PrintedNote size="caption" className={styles.brand} translate="no">{PRODUCT_NAME}</PrintedNote><SectionHeading purpose="dialog">Menu</SectionHeading></div>
               <CloseAction className={styles.close} onClick={onClose} aria-label="Close menu" data-dialog-initial-focus />

@@ -6,7 +6,7 @@ import { FeatureMark, shortcutDestinations } from '../components/materials/Short
 import { MagnetBoard } from '../components/magnets/MagnetBoard';
 import type { MagnetBoardItem } from '../components/magnets/MagnetBoard';
 import { CustomizerPanel } from '../features/customizer/CustomizerPanel';
-import { pageKeyForPath } from '../features/customizer/pageAppearance';
+import { pageKeyForPath, routeMaterials } from './routeMaterials';
 import { LineIcon, WindowCaption } from '../ui/primitives';
 import { PageAppearanceProvider, PageFrame, PageShell, usePageAppearanceTheme } from '../ui/PageFrame';
 import { ProfileReview } from '../features/account/ProfileReview';
@@ -17,7 +17,7 @@ import { AppMenu } from '../features/menu/AppMenu';
 import { UxDiagnostics } from './UxDiagnostics';
 import { markAppShellVisualReady } from './bootReadiness';
 import { markRouteReady } from './uxMetrics';
-import { routeMaterialSurface, routePresentation, titleFromSegment } from './routePresentation';
+import { routePresentation, titleFromSegment } from './routePresentation';
 import {
   NAV_SETTINGS_CHANGED_EVENT,
   NAV_SETTINGS_KEY,
@@ -25,26 +25,13 @@ import {
   type NavItemId,
 } from '../features/customizer/customizerSettings';
 import { INVENTORY_CHANGED_EVENT, INVENTORY_STORAGE_KEY, readInventory } from '../features/inventory/inventoryRepository';
-import { InventoryMark } from '../features/inventory/InventoryMark';
+import { InventoryMark, JournalMark } from '../ui/NavigationChrome';
 import { readMagnetPlayPreference } from '../persistence/magnetLayoutStore';
 import { BreadcrumbTrail, SkipLink, FloatingCustomizerAction, TaskDock, DockAction } from '../ui/NavigationChrome';
 import styles from './AppShell.module.css';
 
 function readInventoryCount() {
   return readInventory().length;
-}
-
-function JournalMark({ history = false, className }: { history?: boolean; className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M3.5 6.5H12c2.2 0 4 1.8 4 4v16c0-2.2-1.8-4-4-4H3.5v-16Z" fill="var(--surface-raised)" />
-      <path d="M28.5 6.5H20c-2.2 0-4 1.8-4 4v16c0-2.2 1.8-4 4-4h8.5v-16Z" fill="color-mix(in srgb, var(--action) 32%, var(--surface-raised) 68%)" />
-      <path d="M16 10.5v16" stroke="var(--primary)" strokeWidth="2.6" />
-      <path d="M22.5 6.5v7l2-1.4 2 1.4v-7Z" fill="var(--action)" />
-      {history ? <circle cx="25" cy="7" r="5" fill="var(--surface-raised)" /> : null}
-      {history ? <path d="M25 4.5V7l2 1.4" /> : null}
-    </svg>
-  );
 }
 
 const routeScrollPositions = new Map<string, number>();
@@ -401,13 +388,13 @@ function AppShellContent() {
       <PageShell
         id="main-content"
         data-enamel-surface={pathname === '/' ? 'home' : 'page'}
-        surface={routeMaterialSurface(pathname)}
+        surface={routeMaterials[pageKey].composition}
         layout={journalMobile?'history':fullBleedMobile?'edge':'standard'}
         className={`${styles.main} ${pathname === '/' ? styles.homeMain : ''} ${fullBleedMobile ? styles.fullBleedMobile : ''} ${journalMobile ? styles.journalMobile : ''}`}
         tabIndex={-1}
         aria-label={presentation.label}
       >
-          <PageFrame key={pathname} unframed={pageKey === 'pageCheckIn'} className={`${styles.pageStage} ${pathname === '/alexithymia-support' ? styles.checkInStage : ''}`}>
+          <PageFrame key={pathname} unframed={pageKey === 'pageCheckIn'} className={styles.pageStage}>
             <Outlet />
           </PageFrame>
       </PageShell>
@@ -431,7 +418,7 @@ function AppShellContent() {
         onClose={closeMenu}
         onOpenCustomizer={openCustomizer}
       />
-      {customizerOpen ? <CustomizerPanel page={pageKey} onClose={() => setCustomizerOpen(false)} /> : null}
+      {customizerOpen ? <CustomizerPanel onClose={() => setCustomizerOpen(false)} /> : null}
       <UxDiagnostics />
       <ProfileReview />
     </div>

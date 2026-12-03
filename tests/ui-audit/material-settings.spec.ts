@@ -29,7 +29,7 @@ async function choice(panel:Locator,label:string,value:string){
 }
 async function set(page:Page,panel:Locator,c:Contract,value:string|number){
  const {group,subgroup,label,kind}=c.editor;
- await panel.getByRole('radio',{name:group,exact:true}).check();
+ await panel.getByLabel('Edit appearance', { exact: true }).selectOption(group);
  if(subgroup)await panel.getByRole('group',{name:group==='Magnets'?'Artwork for':'Lettering for',exact:true}).getByRole('radio',{name:subgroup,exact:true}).check();
  if(kind==='range'){
    const range=panel.getByRole('slider',{name:label,exact:true});
@@ -111,7 +111,7 @@ for(const c of contracts)for(const preset of c.presets)for(const width of c.widt
  await ready(page,'/needs');
  let panel=await editor(page);
  await panel.getByLabel('Preset',{exact:true}).selectOption(preset);
- if(c.setup){await panel.getByRole('radio',{name:c.setup.group,exact:true}).check();await choice(panel,c.setup.label,c.setup.choice);}
+ if(c.setup){await panel.getByLabel('Edit appearance', { exact: true }).selectOption(c.setup.group);await choice(panel,c.setup.label,c.setup.choice);}
  const evidence:{target:Target;value:string|number;actual:unknown;expected:unknown}[]=[];
  try{
    for(const value of c.variants){

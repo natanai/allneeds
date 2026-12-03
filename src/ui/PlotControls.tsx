@@ -22,8 +22,8 @@ export function PlotLink({className,...props}:LinkProps) {
 export function RangeTrack({className,...props}:ComponentPropsWithRef<'div'>) {
   return <div {...props} className={[styles.rangeTrack,className].filter(Boolean).join(' ')} data-ui-owner="RangeTrack" data-ui-role="rangeTrack" />;
 }
-export function RangeHandle({className,...props}:ComponentPropsWithRef<'button'>) {
-  return <button {...props} type="button" role="slider" className={[styles.rangeHandle,className].filter(Boolean).join(' ')} data-ui-owner="RangeHandle" data-ui-role="rangeHandle" />;
+export function RangeHandle({position,className,...props}:Omit<ComponentPropsWithRef<'button'>, 'style'> & {position:number}) {
+  return <button {...props} style={{left:position+'%'}} type="button" role="slider" className={[styles.rangeHandle,className].filter(Boolean).join(' ')} data-ui-owner="RangeHandle" data-ui-role="rangeHandle" />;
 }
 /** A two-dimensional coordinate input has a shared physical plane and handle.
  * Domain code specifies the coordinates and the meaning of each axis. */
@@ -90,8 +90,12 @@ export function PlotLegendItem({index,label,visible=true,onToggle}:{index:number
   return onToggle ? <Action material="quiet" aria-pressed={visible} onClick={onToggle} className={styles.legendToggle}>{mark}</Action> : <span>{mark}</span>;
 }
 export function RangeRail(props:ComponentPropsWithRef<'div'>) {return <div {...props} className={styles.rangeRail} data-ui-owner="RangeRail" />;}
-export function RangeMark(props:ComponentPropsWithRef<'span'>) {return <span {...props} className={styles.rangeMark} data-ui-owner="RangeMark" />;}
-export function RangeSelection(props:ComponentPropsWithRef<'div'>) {return <div {...props} className={styles.rangeSelection} data-ui-owner="RangeSelection" />;}
+export function RangeMark({position, height, ...props}: Omit<ComponentPropsWithRef<'span'>, 'style'> & {position:number; height:number}) {
+  return <span {...props} style={{left:position+'%', height}} className={styles.rangeMark} data-ui-owner="RangeMark" />;
+}
+export function RangeSelection({start, end, ...props}: Omit<ComponentPropsWithRef<'div'>, 'style'> & {start:number; end:number}) {
+  return <div {...props} style={{left:start+'%', width:(end-start)+'%'}} className={styles.rangeSelection} data-ui-owner="RangeSelection" />;
+}
 export function RangeLabels(props:ComponentPropsWithRef<'div'>) {return <div {...props} className={styles.rangeLabels} data-ui-owner="RangeLabels" />;}
 
 /** Categories have semantic palette sources, not ordinal hardcoded colors.
