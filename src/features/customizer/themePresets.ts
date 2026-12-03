@@ -1,4 +1,4 @@
-import { classicOptions, paperOptions, oldPaperOptions, framedShortcutOptions, iconShortcutOptions, previousPaperOptions, previousRefrigeratorOptions, refrigeratorOptions, sameAppearance, type AppearanceOptions } from './appearanceOptions';
+import { previousClassicOptions, classicOptions, paperOptions, oldPaperOptions, framedShortcutOptions, iconShortcutOptions, previousPaperOptions, previousRefrigeratorOptions, refrigeratorOptions, sameAppearance, type AppearanceOptions } from './appearanceOptions';
 import type { ThemeState } from './customizerSettings';
 import refrigeratorTheme from './refrigeratorTheme.json' with { type: 'json' };
 
@@ -35,7 +35,7 @@ export const themePresets: readonly ThemePreset[] = [
     },
     roundness: 0,
     options: {
-      ...classicOptions, ...iconShortcutOptions, canvas: 'solid', desktop: '#008080', board: 'quiet', chrome: '#008080', tint: 0,
+      ...previousClassicOptions, ...iconShortcutOptions, canvas: 'solid', desktop: '#008080', board: 'quiet', chrome: '#008080', tint: 0,
       mount: 'canvas', doors: 'icons', stock: 'quiet', paperTone: 100, grain: 0, edges: 1, depth: 0,
       caption: 'primary', field: 'white', bevel: 100, focus: 'dot', dock: 'bottom', menu: 'desktop', blur: 0, switch: 'print',
       bodytype: 'system', type: 'system', headings: 'system', navtype: 'system', navcase: 'original',
@@ -54,7 +54,7 @@ export const retiredPresets: readonly ThemePreset[] = [
   },
   {
     name: 'Pixel Art',
-    options: { ...classicOptions, canvas: 'solid', desktop: '#E8D5FF', board: '#30204A', mount: 'board',
+    options: { ...previousClassicOptions, canvas: 'solid', desktop: '#E8D5FF', board: '#30204A', mount: 'board',
       doors: 'framed', menu: 'print', switch: 'print', paperTone: 100, artwork: 'stamp',
       type: 'mono', navtype: 'mono', headings: 'print', navweight: 700, weight: 700,
       track: 0, feelingInk: 100, needInk: 100, accent: 45, chrome: '#30204A', blur: 0,

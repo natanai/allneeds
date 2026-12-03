@@ -85,7 +85,7 @@
 
 /* The persistent page shell owns the inherited surround. Explicit page
  * materials below replace this face instead of retaining a second skin. */
-[data-ui-owner='PageShell'] {
+[data-ui-owner='PageShell'], html[data-theme-mount='panel'] [data-home-mount-preview] {
   outline:none; border:var(--sheet-border-wide) solid var(--outline);
   border-radius:var(--radius-4xl); background:var(--quiet);
   background-image:var(--paper-grain); box-shadow:var(--sheet-shadow);
@@ -93,7 +93,7 @@
 [data-ui-owner='PageShell']:focus,[data-ui-owner='PageShell']:focus-visible {outline:none;}
 [data-ui-owner='PageShell'][data-page-shell-layout='history'] {background:var(--surface-raised);}
 @media(max-width:640px) {
-  [data-ui-owner='PageShell'] {border-width:var(--sheet-border-compact);border-radius:var(--radius-3xl);box-shadow:var(--shadow-tactile-hover);}
+  [data-ui-owner='PageShell'], html[data-theme-mount='panel'] [data-home-mount-preview] {border-width:var(--sheet-border-compact);border-radius:var(--radius-3xl);box-shadow:var(--shadow-tactile-hover);}
   [data-ui-owner='PageShell']:is([data-page-shell-layout='edge'],[data-page-shell-layout='history']) {border:0;border-radius:0;background:var(--quiet);box-shadow:none;}
   [data-ui-owner='PageShell'][data-page-shell-layout='history'] {color:var(--quiet-ink);}
 }
@@ -376,6 +376,9 @@ html header[data-page-part='controls'] { border-block-start:0; border-block-end:
 /* One mount recipe for the homepage and the actual editor preview.
  * The kinetic board is a transparent interaction layer, not an enamel face
  * when the user has selected paper or the open desktop. */
+html[data-theme-mount='panel'] :is([data-page-surface='home'],[data-home-mount-preview]) {
+  --text:var(--quiet-ink); --secondary:var(--quiet-ink); color:var(--quiet-ink);
+}
 html[data-theme-mount='board'] :is([data-page-surface='home'],[data-home-mount-preview]) {
   --text:var(--board-foreground); --secondary:var(--board-foreground);
   color:var(--board-foreground);
@@ -446,6 +449,9 @@ html [data-page-material='device'][data-device-structured='true'] > [data-page-p
 html div[data-page-material='device'][data-device-structured='true'] > [data-page-part='display'] {padding:var(--material-object-gap);margin:0;}
 @media(min-width:641px){html [data-page-material='device'][data-device-structured='true'][data-page-immersive='true'] {border-width:clamp(6px,1vw,12px);}}
 @media(max-width:640px) {
+  html [data-ui-owner='PageShell'][data-page-frame-active='true'] {padding-inline:0; width:100%; margin-inline:0; border-inline:0;}
+  html div[data-page-material='device'][data-device-structured='true'] {padding-inline:min(2px,var(--material-object-gap));}
+  html div[data-page-material='device'][data-device-structured='true'] > [data-page-part='display'] {padding-inline:min(.35rem,var(--material-object-gap));}
   html [data-page-material='device'][data-device-structured='true'][data-page-immersive='true'] {border-radius:0;}
   html [data-page-material='device'][data-device-structured='true'] > [data-page-part='display'] {margin-inline:3px;}
 }

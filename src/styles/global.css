@@ -94,8 +94,10 @@ a {
 }
 
 @media (max-width: 640px) {
+  html { --page-gutter: .6rem; }
+  html[data-theme-surfaces='adaptive'] { --page-gutter: .25rem; }
   body {
-    padding: 1rem 0.6rem 2rem;
+    padding: 1rem max(var(--page-gutter), env(safe-area-inset-right)) 2rem max(var(--page-gutter), env(safe-area-inset-left));
   }
 }
 

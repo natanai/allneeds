@@ -24,7 +24,7 @@
 @media (max-width: 640px) {
   .page {
     gap: var(--space-3);
-    padding: .1rem .35rem 0;
+    padding-block-start: .1rem;
   }
 
   .pageHeader {

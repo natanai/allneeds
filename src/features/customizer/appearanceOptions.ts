@@ -3,7 +3,7 @@ import { normalizeHex } from './colorDrag';
 const choices = {
   display: ['Instrument display', { recess: 'Matching inset', eink: 'E-ink', lcd: 'LCD', paper: 'Paper' }],
   canvas: ['Page background', { solid: 'Solid canvas', wash: 'Color wash', enamel: 'Dark enamel' }],
-  mount: ['Home panel', { board: 'Magnet board', sheet: 'Reading sheet', canvas: 'Open desktop' }],
+  mount: ['Home panel', { panel: 'Raised panel', board: 'Magnet board', sheet: 'Reading sheet', canvas: 'Open desktop' }],
   doorcomposition: ['Shortcut composition', { preserved: 'Spaced columns', modular: 'Compact group' }],
   doors: ['Shortcut silhouette', { rect: 'Rectangle', paper: 'Doorway arch', framed: 'Soft arch', icons: 'Folded corner', capsule: 'Capsule', oval: 'Oval' }],
   doorscreen: ['Recessed artwork', { on: 'Show', off: 'Hide' }],
@@ -60,6 +60,7 @@ const ranges = {
   doorscreenheight: ['Inset height', 25, 66, '%', 1],
   doorscreenround: ['Inset corner radius', 0, 20, '%', 1],
   doorscreenrelief: ['Recess depth', 0, 100, '%', 1],
+  doorpattern: ['Printed artwork strength', 0, 100, '%', 1],
   dooricon: ['Illustration size', 25, 90, '%', 1],
   dooriconpos: ['Illustration vertical position', 32, 58, '%', 1],
   doorkeywidth: ['START key width', 28, 65, '%', 1],
@@ -117,7 +118,7 @@ export const controlGroups = {
   Materials: ['display', 'doorgap', 'doorrelief', 'doorsheen', 'doorthick', 'doorshadow', 'doorsoft', 'doorscreenrelief', 'doorinsert', 'doorbutton', 'doorbuttonink', 'doorkeydepth', 'doorpress', 'doormotion'],
   Doorways: ['mount', 'doorcomposition', 'doors', 'doorwidth', 'doorheight', 'doorround', 
     'doorobservation', 'doorfeeling', 'doorneed', 'doorscreen', 'doorscreenwidth', 'doorscreenheight', 'doorscreenround', 
-    'doormark', 'dooricon', 'dooriconpos', 'doorkey', 'doorkeywidth', 'doorkeyheight', 'doorkeyround', 'doorkeyfont',
+    'doormark', 'doorpattern', 'dooricon', 'dooriconpos', 'doorkey', 'doorkeywidth', 'doorkeyheight', 'doorkeyround', 'doorkeyfont',
     'doorlabelback', 'doorlabel', 'doorlabelink', 'doorlabelgap', 'doorlabelsize', 'doorlabelpad', ],
   Magnets: ['shape', 'stock', 'artwork', 'saturation', 'backing', 'feelingInk', 'needInk', 'accent'],
   Lettering: ['bodytype', 'type', 'wordcase', 'weight', 'navtype', 'navcase', 'navweight', 'track', 'headings', 'titles'],
@@ -134,7 +135,7 @@ export const letteringTargets = {
 
 export const shortcutTargets = {
   Housing: ['mount', 'doorcomposition', 'doors', 'doorwidth', 'doorheight', 'doorround', 'doorobservation', 'doorfeeling', 'doorneed'],
-  Artwork: ['doorscreen', 'doorscreenwidth', 'doorscreenheight', 'doorscreenround', 'doormark', 'dooricon', 'dooriconpos'],
+  Artwork: ['doorscreen', 'doorscreenwidth', 'doorscreenheight', 'doorscreenround', 'doormark', 'doorpattern', 'dooricon', 'dooriconpos'],
   Key: ['doorkey', 'doorkeywidth', 'doorkeyheight', 'doorkeyround', 'doorkeyfont'],
   Caption: ['doorlabelback', 'doorlabel', 'doorlabelink', 'doorlabelgap', 'doorlabelsize', 'doorlabelpad'],
 } as const satisfies Record<string, readonly AppearanceKey[]>;
@@ -144,7 +145,7 @@ export const framedShortcutOptions = {
   doorcomposition: 'preserved', doors: 'framed', doorscreen: 'on', doorkey: 'off', doorlabelback: 'off',
   doorwidth: 144, doorheight: 167, doorgap: 12, doorround: 12, doorrelief: 35, doorsheen: 14,
   doorthick: 3, doorshadow: 25, doorsoft: 2, doorscreenwidth: 76, doorscreenheight: 48, doorscreenround: 8, doorscreenrelief: 30,
-  dooricon: 53, dooriconpos: 43, doorkeywidth: 42, doorkeyheight: 12, doorkeyround: 6, doorkeydepth: 1,
+  doorpattern: 0, dooricon: 53, dooriconpos: 43, doorkeywidth: 42, doorkeyheight: 12, doorkeyround: 6, doorkeydepth: 1,
   doorkeyfont: 8.5, doorlabelgap: 7, doorlabelsize: 14, doorlabelpad: 1, doorpress: 1.5, doormotion: 90,
   doorobservation: 'primary', doorfeeling: 'action', doorneed: 'positive', doorinsert: 'paper',
   doorbutton: 'quiet', doormark: 'auto', doorbuttonink: 'auto', doorlabel: 'paper', doorlabelink: 'auto',
@@ -170,7 +171,7 @@ export const moldedShortcutOptions = {
   doorinsert: '#DAD8CC', doorbutton: '#E8E4D8', doorlabel: 'quiet',
 } as const satisfies ShortcutSettings;
 
-export const classicOptions: AppearanceOptions = {
+export const previousClassicOptions: AppearanceOptions = {
   ...framedShortcutOptions,
   display: 'recess', desktop: 'auto', caption: 'none', field: 'auto', bevel: 0, focus: 'default', dock: 'off', bodytype: 'reading',
   canvas: 'wash', board: 'paper', sheen: 0, relief: 0, tint: 7, mount: 'sheet',
@@ -179,8 +180,14 @@ export const classicOptions: AppearanceOptions = {
   wordcase: 'original', navcase: 'upper', headings: 'display', titles: 'upper', track: 8, weight: 700, navweight: 500, chrome: 'white',
   feelingInk: 90, needInk: 100, accent: 58, blur: 4,
 };
+const classicShortcutOptions = {
+  ...framedShortcutOptions, doorinsert: 'quiet', doormark: 'outline',
+  doorrelief: 80, doorthick: 6, doorshadow: 65, doorsoft: 0, doorscreenround: 16,
+  doorlabelsize: 12, doorgap: 4, doorpattern: 55,
+} as const satisfies ShortcutSettings;
+export const classicOptions: AppearanceOptions = { ...previousClassicOptions, ...classicShortcutOptions, mount: 'panel' };
 export const oldPaperOptions: AppearanceOptions = {
-  ...classicOptions, ...paperShortcutOptions, canvas: 'solid', board: 'primary', sheen: 5, relief: 32, tint: 0, mount: 'board',
+  ...previousClassicOptions, ...paperShortcutOptions, canvas: 'solid', board: 'primary', sheen: 5, relief: 32, tint: 0, mount: 'board',
   paperTone: 68, layout: 'ruled', trail: 'inline', steps: 'list', menu: 'print', edges: 1, depth: 0, switch: 'print',
   shape: 'strip', stock: 'paper', artwork: 'stamp', type: 'mono', navtype: 'mono', wordcase: 'lower', navcase: 'lower', headings: 'print',
   titles: 'natural', track: 0, weight: 400, navweight: 400, chrome: 'quiet', feelingInk: 100, needInk: 68, accent: 20, blur: 0,
@@ -210,6 +217,7 @@ export function readAppearanceOptions(raw: unknown, defaults: AppearanceOptions 
   const result = { ...defaults };
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return result;
   const data = raw as Record<string, unknown>;
+  if (!Object.hasOwn(data, 'doorpattern')) result.doorpattern = 0;
   // Old style names become independent recipes only at the persistence boundary.
   if (!Object.hasOwn(data, 'doorrelief')) {
     if (data.doors === 'paper') Object.assign(result, paperShortcutOptions);
@@ -220,9 +228,9 @@ export function readAppearanceOptions(raw: unknown, defaults: AppearanceOptions 
   // initial column placement on the same interactive magnetic surface.
   // Exact older recipes keep spaced columns; edited recipes keep compact placement.
   if (!Object.hasOwn(data, 'doorcomposition') && Object.hasOwn(data, 'doorrelief')) {
-    const prior = [framedShortcutOptions, paperShortcutOptions, iconShortcutOptions];
+    const prior = [classicShortcutOptions, framedShortcutOptions, paperShortcutOptions, iconShortcutOptions];
     const isPreserved = prior.some(recipe => Object.entries(recipe).every(([key, value]) =>
-      key === 'doorcomposition' || data[key] === value));
+      key === 'doorcomposition' || (key === 'doorpattern' && !Object.hasOwn(data, key) && value === 0) || data[key] === value));
     result.doorcomposition = isPreserved ? 'preserved' : 'modular';
   }
   for (const key of choiceKeys) {

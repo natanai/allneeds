@@ -4,9 +4,9 @@
   "branch": "migration/canonical-ui",
   "updatedOn": "2026-12-03",
   "published": false,
-  "productionBaseline": "467a6d8a3a408eab407b7a7041072f5b40cd92d2",
+  "productionBaseline": "e07d55400a0c26928e209afc6d36f1b698895763",
   "status": "Completed on the migration branch and ready for user review.",
-  "releasePolicy": "The December 2 rollback remains in production. Publishing requires separate user approval.",
+  "releasePolicy": "The initial migration was merged into main on December 3. The mobile layout and Classic follow-up is on the migration branch for review.",
   "direction": [
     "One site-wide Customizer and one store for material values. Navigation magnet switches are immediately below presets.",
     "Built-in presets are Default, Classic and win95. Read older profiles and keep personal presets.",
@@ -110,5 +110,31 @@
     "Account and community-feed browser fixtures exercise UI and state transitions; live third-party authentication is external."
   ],
   "candidateCode": "9284c8f22eff721112f611ba1a7b7d9448b5e6dd",
-  "readyForReview": true
+  "readyForReview": true,
+  "mobileFollowUp": {
+    "classicReference": "3bcfecc",
+    "changes": [
+      "Shared phone gutter, device rim and display inset",
+      "One printed inventory index with full-width mobile rows and anchored popovers",
+      "Editable raised Home panel and printed doorway artwork, with exact-match Classic migration"
+    ],
+    "webkit390CssPixels": {
+      "needsBoard": [
+        271,
+        354
+      ],
+      "feelingsBoard": [
+        284,
+        354
+      ],
+      "observationsFrame": [
+        362,
+        381
+      ],
+      "inventoryNeedRow": [
+        188,
+        329
+      ]
+    }
+  }
 }

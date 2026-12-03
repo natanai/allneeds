@@ -467,7 +467,7 @@
 
 
 .field[autocomplete='one-time-code'] { font-size: 1.35rem; font-weight: 750; letter-spacing: .08em; font-variant-numeric: tabular-nums; }
-.hexField { box-sizing: content-box; inline-size: 7ch; }
+.hexField { box-sizing: content-box; inline-size: 8ch; }
 blockquote.printedNote { margin: 0; padding-inline-start: .8rem; border-inline-start: var(--material-sheet-edge) solid var(--rule); font-style: italic; white-space: pre-wrap; }
 :is(.printedNote, .fieldCaption)[translate='no'] { text-transform: none; letter-spacing: normal; }
 :global([data-theme-menu='desktop']) .printedNote[translate='no'][aria-hidden='true'] { background: var(--secondary); color: var(--secondary-fg); font: 700 var(--text-sm)/1 var(--font-body); }
