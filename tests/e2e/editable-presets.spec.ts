@@ -331,3 +331,30 @@ test.describe('mobile Customizer field sizing', () => {
     await expect(hex).toHaveValue('#123ABC');
   });
 });
+
+test('phone boards use the device width and Classic doorway captions fit their columns', async ({ page }) => {
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const route of ['/needs', '/feelings']) {
+      await page.goto(route);
+      const board = page.locator('main [data-enamel-surface="board"]');
+      const shell = await page.locator("main").boundingBox();
+      expect((await board.boundingBox())!.width).toBeGreaterThan(shell!.width * .9);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    }
+  }
+  await page.goto('/');
+  await page.getByLabel('Primary navigation magnets').getByRole('button', { name: 'Customizer' }).click();
+  const panel = page.getByRole('dialog', { name: 'Customizer' });
+  await panel.getByLabel('Preset', { exact: true }).selectOption('Classic');
+  await panel.getByRole('button', { name: 'Close customizer' }).click();
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    const caption = page.locator('main [data-shortcut-caption]').filter({ hasText: 'Observations' });
+    await expect.poll(() => caption.evaluate(element => {
+      const text = document.createRange();
+      text.selectNodeContents(element);
+      return text.getClientRects().length;
+    })).toBe(1);
+  }
+});

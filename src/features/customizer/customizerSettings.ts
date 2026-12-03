@@ -1,4 +1,4 @@
-import { appearanceAttributes, classicOptions, paperOptions, oldPaperOptions, previousMoldedOptions, sameAppearance, readAppearanceOptions, previousPaperOptions, previousRefrigeratorOptions, type AppearanceOptions, type ColorKey } from './appearanceOptions';
+import { previousClassicOptions, appearanceAttributes, classicOptions, paperOptions, oldPaperOptions, previousMoldedOptions, sameAppearance, readAppearanceOptions, previousPaperOptions, previousRefrigeratorOptions, type AppearanceOptions, type ColorKey } from './appearanceOptions';
 import { bevelProperties, boardLayers, shadowProperties, shortcutMaterialProperties, sharedMaterialProperties } from './material';
 import { builtInPresetNames, classicTheme, defaultTheme, paperPreset, refreshedPreset, type SavedThemePreset, type ThemeValues } from './themePresets';
 export { builtInPresetNames, classicTheme, defaultTheme, paperPreset, type SavedThemePreset, type ThemeValues } from './themePresets';
@@ -203,7 +203,9 @@ export function readTheme(
     && sameAppearance(options, previousMoldedOptions) && Object.keys(defaultTheme).every(key =>
       values[key as keyof ThemeValues] === defaultTheme[key as keyof ThemeValues])
     && !legacy && !Object.hasOwn(parsed.options as object, 'surfaces');
-  const refreshed = untouchedFormerDefault || untouchedMoldedDefault ? paperPreset : oldFormat ? refreshedPreset(preset, values, roundness, options) : undefined;
+  const untouchedClassic = preset === 'Classic' && roundness === 100 && sameAppearance(options, previousClassicOptions)
+    && (Object.keys(classicTheme) as (keyof ThemeValues)[]).every(key => values[key] === classicTheme[key]);
+  const refreshed = untouchedClassic ? { values: classicTheme, options: classicOptions } : untouchedFormerDefault || untouchedMoldedDefault ? paperPreset : oldFormat ? refreshedPreset(preset, values, roundness, options) : undefined;
   return {
     values: refreshed ? { ...refreshed.values } : values, roundness, preset,
     updatedAt: updatedAt(parsed),
@@ -368,7 +370,7 @@ export function themeCssValues(theme: ThemePresentation) {
   css['--shortcut-key'] = shortcutKey;
   css['--shortcut-key-foreground'] = contrastForeground(shortcutKey, surfaceColor('doorbuttonink', settings, theme.values));
   css['--shortcut-caption'] = shortcutLabel;
-  const labelBase = settings.doorlabelback === 'on' ? shortcutLabel : settings.mount === 'board' ? tintedBoard : settings.mount === 'canvas' ? canvas : sheetColor;
+  const labelBase = settings.doorlabelback === 'on' ? shortcutLabel : settings.mount === 'board' ? tintedBoard : settings.mount === 'canvas' ? canvas : settings.mount === 'panel' ? theme.values.quiet : sheetColor;
   css['--shortcut-caption-foreground'] = contrastForeground(labelBase, surfaceColor('doorlabelink', settings, theme.values));
   for (const [tone, key] of [['observations', 'doorobservation'], ['feelings', 'doorfeeling'], ['needs', 'doorneed']] as const) {
     const face = surfaceColor(key, settings, theme.values);

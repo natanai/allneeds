@@ -62,6 +62,8 @@
 
   
 
+  .homeMain { --home-panel-inline: .25rem; }
+
   .mobileHiddenBreadcrumb {
     display: none;
   }
@@ -71,8 +73,8 @@
   }
 
   .fullBleedMobile {
-    width: calc(100% + 1.2rem);
-    margin-inline: -0.6rem;
+    width: calc(100% + 2 * var(--page-gutter));
+    margin-inline: calc(-1 * var(--page-gutter));
     padding: 0.45rem 0.78rem 1.25rem;
   }
 

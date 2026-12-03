@@ -4,6 +4,7 @@
   display: block;
   width: min(100%, var(--shortcut-width));
   aspect-ratio: var(--shortcut-aspect);
+  border: max(0px, calc((var(--border-strong) - 1px) * 1.5)) solid var(--outline);
   flex: none;
   container-type: inline-size;
   isolation: isolate;
@@ -35,9 +36,22 @@
   place-items: center;
   border-radius: var(--material-display-radius);
   background: var(--shortcut-insert);
+  border: max(0px, calc(var(--border-strong) - 1px)) solid var(--outline);
   box-shadow:
     inset 0 var(--shortcut-inset-edge) var(--shortcut-inset-edge) color-mix(in srgb, black var(--shortcut-inset-shade), transparent),
     0 1px 0 color-mix(in srgb, white var(--shortcut-inset-shade), transparent);
+}
+/* Printed on the inset, using the housing pigment like the original door artwork. */
+.inset { --print-ink: color-mix(in srgb, var(--shortcut-pigment) var(--shortcut-print-strength), transparent); }
+:global([data-theme-doorscreen='on']) .housing[data-device-tone='observations'] .inset {
+  background-image: radial-gradient(ellipse at center, var(--print-ink) 0 38%, transparent 39%);
+}
+:global([data-theme-doorscreen='on']) .housing[data-device-tone='feelings'] .inset {
+  background-image: repeating-radial-gradient(circle at 78% 50%, transparent 0 12%, var(--print-ink) 13% 15%, transparent 16% 22%);
+}
+:global([data-theme-doorscreen='on']) .housing[data-device-tone='needs'] .inset {
+  background-image: radial-gradient(circle at 72% 28%, var(--print-ink) 0 17%, transparent 18%),
+    radial-gradient(circle at 10% 85%, var(--print-ink) 0 31%, transparent 32%);
 }
 .featureMark {
   display:block;
@@ -56,6 +70,7 @@
 :global([data-theme-doorscreen='off']) .inset {
   width: 100%;
   background: transparent;
+  border:0;
   box-shadow: none;
 }
 :global([data-theme-doors='paper'][data-theme-doorscreen='on']) .inset,
@@ -103,7 +118,7 @@
   text-align: center;
   overflow-wrap: anywhere;
 }
-:global([data-theme-doorlabelback='off']) .caption { background: transparent; box-shadow:none; }
+:global([data-theme-doorlabelback='off']) .caption { background: transparent; box-shadow:none; padding-inline:0; }
 :global([data-theme-doorkey='off']) :global([data-shortcut-link][data-pressed='true']) .housing {
   transform: translateY(var(--shortcut-travel));
 }

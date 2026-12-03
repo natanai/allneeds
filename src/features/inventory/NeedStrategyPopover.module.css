@@ -97,13 +97,8 @@
   .popover {
     top: calc(100% - .12rem);
     left: .45rem;
-    width: min(20.5rem, calc(100vw - 1.9rem));
+    width: min(20.5rem, calc(100% - .9rem));
     max-height: 68vh;
-  }
-
-  .needRow:nth-child(even) .popover {
-    right: .45rem;
-    left: auto;
   }
 
   .viewStrategies {

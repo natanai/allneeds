@@ -1,6 +1,6 @@
 .page { display: grid; gap: clamp(.9rem, 2vw, 1.25rem); }
 
-.header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); }
+.header { display: flex; align-items: center; flex-wrap:wrap; justify-content: space-between; gap: var(--space-4); }
 .headingTitle { display: flex; align-items: center; gap: .55rem; }
 .headingMark { width: 2.65rem; height: 2.65rem; flex: 0 0 auto; }
 
@@ -8,17 +8,17 @@
 .addAction { white-space:nowrap; }
 
 .overview { display: grid; gap: var(--space-3); padding: clamp(.8rem, 2vw, 1.1rem); }
-.viewSwitch { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--space-1); }
+.viewSwitch { display:grid; grid-template-columns:repeat(2,max-content); gap:var(--space-1); }
 
 .viewPanel { min-width: 0; display: grid; gap: var(--space-3); }
 .panelHeader { display: flex; align-items: end; justify-content: space-between; gap: var(--space-3); }
 .panelHeader p { margin: 0; }
 
 .panelHeader > div > p { margin-top:.18rem; }
-.countStatus { flex:0 0 auto; text-align:right; }
+.countStatus { text-align:end; }
 .filters { display:flex; flex-wrap:wrap; gap:var(--space-1); }
 
-.coverageList { display: grid; gap: 0; overflow: hidden; }
+.coverageList { display: grid; gap: 0; }
 .needRow { min-width:0; display:grid; }
 .needFocus { width:100%; min-width:0; min-height:62px; padding:.7rem .8rem; display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:var(--space-3); }
 
@@ -47,43 +47,18 @@
 .formNote { margin:.75rem 0 0; }
 
 @media (min-width: 641px) {
-  .header { display: grid; grid-template-columns: minmax(0, 1fr); }
-  .addAction { white-space:nowrap; }
-  .filters { display:flex; flex-wrap:wrap; gap:var(--space-1); }
   .coverageList { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .needRow { min-width: 0; }
 }
-
 @media (max-width: 640px) {
-  .page { width: calc(100% + 1.56rem); margin-inline: -.78rem; padding: .18rem 0 2rem; gap: var(--space-2); }
-  .header { margin-inline: .95rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-1); }
-
-  .headingCopy p { display: none; }
-  .addAction { white-space:nowrap; justify-self:end; }
-  .feedback { margin-inline: .95rem; }
-  .overview { padding: 0; gap: var(--space-1); }
-  .viewSwitch { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--space-1); margin-inline:.95rem; }
-  .viewPanel { gap: var(--space-1); }
-  .panelHeader { margin: .12rem .95rem 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-2); align-items: baseline; }
-  .panelHeader > div { display: contents; }
-  .panelHeader h2 { grid-column: 1; grid-row: 1; }
-  .panelHeader > div > p { display: none; }
-  .countStatus { grid-column:2; grid-row:1; max-width:20ch; min-width:0; }
-  .filters { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--space-1); margin-inline:.95rem; }
-  .coverageList { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .needFocus { min-height: 54px; padding: .6rem .82rem; gap: var(--space-2); }
-  .needRow:not([data-covered='true']) .needFocus { width: fit-content; max-width: 100%; grid-template-columns: minmax(0, 1fr) auto; }
-  .needRow:not([data-covered='true']) :global([data-ui-owner='StatusMark']),
-  .needRow:not([data-covered='true']) :global([data-ui-owner='CommandCopy']) > span { display: none; }
-  .needDetail { padding: .72rem .75rem; }
-  .search, .savedList { margin-inline: .95rem; }
-  .formShell { margin-inline: 1rem; }
-  .editFormRow { grid-template-columns: 1fr; }
-  .cardMenuPanel { max-width: min(18rem, calc(100vw - 2.2rem)); }
-}
-
-@media (max-width: 360px) {
-  .header, .feedback, .viewSwitch, .panelHeader, .filters, .search, .savedList { margin-inline: .8rem; }
-
-  .addAction { white-space:nowrap; }
+  .page { min-width:0; gap:var(--space-2); }
+  .header { gap:var(--space-2); }
+  .headingMark { width:1.75rem; height:1.75rem; }
+  .headingCopy p, .panelHeader > div > p { display:none; }
+  .panelHeader { flex-wrap:wrap; justify-content:flex-start; align-items:baseline; }
+  .countStatus { text-align:start; }
+  .overview { padding:0; }
+  .coverageList { grid-template-columns:minmax(0, 1fr); }
+  .needFocus { min-height:48px; padding:.4rem .25rem; }
+  .needRow:not([data-covered='true']) :global([data-ui-owner='CommandCopy']) > span { display:none; }
+  .editFormRow { grid-template-columns:1fr; }
 }

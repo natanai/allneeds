@@ -15,7 +15,7 @@ import {
   themeCssValues,
   themeRoleMetadata,
 } from './customizerSettings';
-import { classicOptions, paperOptions, oldPaperOptions, previousMoldedOptions, previousPaperOptions, previousRefrigeratorOptions, refrigeratorOptions } from './appearanceOptions';
+import { previousClassicOptions, classicOptions, paperOptions, oldPaperOptions, previousMoldedOptions, previousPaperOptions, previousRefrigeratorOptions, refrigeratorOptions } from './appearanceOptions';
 import refrigeratorTheme from './refrigeratorTheme.json' with { type: 'json' };
 
 function memoryStorage(initial: Record<string, string> = {}) {
@@ -38,6 +38,16 @@ describe('saved customizer settings', () => {
     expect(readTheme(stored({ preset: '', appearance: 'paper', values: { primary: '#234' }, roundness: 143, updatedAt: 8 }), null))
       .toEqual({ values: { ...defaultTheme, primary: '#223344' }, roundness: 143, preset: '', options: previousPaperOptions, savedPresets: [], updatedAt: 8 });
   });
+  it('refreshes the original named Classic while preserving personal edits and saved copies', () => {
+    const { doorpattern: _newSetting, ...options } = previousClassicOptions;
+    const load = (preset: string, edits = {}) => readTheme(memoryStorage({ [THEME_KEY]: JSON.stringify({
+      preset, values: classicTheme, roundness: 100, options: { ...options, ...edits },
+    }) }), null).options;
+    expect(load('Classic')).toEqual(classicOptions);
+    expect(load('Classic', { doorrelief: 37 })).toEqual({ ...previousClassicOptions, doorrelief: 37 });
+    expect(load('My old theme')).toEqual(previousClassicOptions);
+  });
+
   it('updates only a complete named legacy recipe and migrates independent settings in its saved library', () => {
     const old = { ...classicOptions, board: 'light', chrome: 'light', finish: 'flat', gloss: 5, tint: 'full' };
     const options = Object.fromEntries(Object.entries(old).filter(([key]) => !['sheen', 'relief'].includes(key)));

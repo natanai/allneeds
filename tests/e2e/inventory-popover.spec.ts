@@ -166,3 +166,24 @@ test('direct Edit links prefill the exact strategy search and use the strategy p
   expect(parseFloat(styles.textareaRule)).toBeGreaterThan(0);
   expect(styles.textareaDisplay).toBe('block');
 });
+
+test('the phone index gives long need names a full writable-sheet row', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 760 });
+  await page.goto('/inventory');
+  for (const name of ['Accomplishment', 'Acknowledgement']) {
+    const row = page.getByRole('button', { name: new RegExp('^' + name + ',') });
+    const title = row.getByText(name, { exact: true });
+    const lines = await title.evaluate(element => {
+      const range = document.createRange();
+      range.selectNodeContents(element);
+      return range.getClientRects().length;
+    });
+    expect(lines, name).toBe(1);
+    await row.click();
+    const detail = page.getByRole('region', { name: name + ' strategies' });
+    const bounds = await detail.boundingBox();
+    expect(bounds!.x).toBeGreaterThanOrEqual(0);
+    expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(320);
+    await detail.getByRole('button', { name: 'Close ' + name + ' strategies' }).click();
+  }
+});
