@@ -21,7 +21,8 @@ test('mounts the app beneath an opaque full-screen splash while local resources 
   await expect(boot).toBeVisible();
   await expect(page.locator('#root [aria-label="Primary navigation magnets"]')).toHaveCount(1);
   await expect.poll(() => page.evaluate(() => document.documentElement.dataset.appState)).toBe('loading');
-  await expect(page.locator('#root')).toHaveCSS('visibility', 'hidden');
+  await expect(page.locator('#root')).toHaveCSS('opacity', '0');
+  await expect(page.locator('#root')).toHaveJSProperty('inert', true);
   expect(delayedLocalResource).toBe(true);
 
   const coverage = await boot.evaluate((element) => {
@@ -45,7 +46,9 @@ test('mounts the app beneath an opaque full-screen splash while local resources 
   await expect(page.locator('.app-boot__label')).toHaveText('Getting everything ready…');
 
   await expect.poll(() => page.evaluate(() => document.documentElement.dataset.appState)).toBe('ready');
-  await expect(page.locator('#root')).toHaveCSS('visibility', 'visible');
+  await expect(page.locator('#root')).toHaveCSS('opacity', '1');
+  await expect(page.locator('#root')).toHaveJSProperty('inert', false);
+  await expect(page.getByRole('main').locator('h1').first()).toHaveCSS('visibility', 'visible');
   await expect(boot).toHaveCount(0);
   await expect(page.locator('[aria-label="Primary navigation magnets"]')).toHaveAttribute('data-ready', 'true');
 });

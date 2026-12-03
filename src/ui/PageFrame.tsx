@@ -12,7 +12,7 @@ type FrameContext = {
 };
 const Context = createContext<FrameContext>({ page: 'pageNotFound', instrument: false, display: 'recess', openCustomizer: () => {} });
 
-export function usePageAppearanceTheme() {
+export function useSiteTheme() {
   const [theme, setTheme] = useState(readTheme);
   useEffect(() => {
     const change = (event: Event) => setTheme(event instanceof CustomEvent && event.detail?.options ? event.detail as ThemeState : readTheme());
@@ -24,7 +24,7 @@ export function usePageAppearanceTheme() {
   return theme;
 }
 
-export function PageAppearanceProvider({ page, theme, openCustomizer, children }: { page: PageKey; theme: ThemeState; openCustomizer: () => void; children: ReactNode }) {
+export function PageFrameProvider({ page, theme, openCustomizer, children }: { page: PageKey; theme: ThemeState; openCustomizer: () => void; children: ReactNode }) {
   const instrument = theme.options.surfaces === 'adaptive' && routeMaterials[page].tool !== null;
   return <Context.Provider value={{ page, instrument, display: theme.options.display, openCustomizer }}>{children}</Context.Provider>;
 }

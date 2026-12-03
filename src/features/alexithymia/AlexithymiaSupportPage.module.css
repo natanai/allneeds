@@ -609,6 +609,7 @@
 
 @media (max-width: 640px) {
   .page[data-scroll-instrument] { display: block; overflow-y: auto; }
-  .page[data-scroll-instrument] > .appBar, .page[data-scroll-instrument] > .workflowKeys { position: static; }
+  .page[data-scroll-instrument] > .appBar { position: static; }
+  .page[data-scroll-instrument]:not([data-tall-keys]) > .workflowKeys { position: sticky; bottom: 0; }
   .page[data-scroll-instrument] > .stage { overflow: visible; }
 }

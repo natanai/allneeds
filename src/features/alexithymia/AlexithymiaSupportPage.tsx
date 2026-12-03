@@ -211,11 +211,17 @@ export function AlexithymiaSupportPage() {
       if (!frame) return;
       const occupied = bars.reduce((sum, bar) => sum + bar.getBoundingClientRect().height, 0);
       frame.toggleAttribute('data-scroll-instrument', frame.clientHeight - occupied < frame.clientHeight * .38);
+      const keys = bars.find(bar => bar.tagName === 'FOOTER');
+      frame.toggleAttribute('data-tall-keys', !!keys && keys.getBoundingClientRect().height > frame.clientHeight / 2);
     }
     measure();
     const observer = new ResizeObserver(measure);
     [frame, ...bars].forEach(node => observer.observe(node));
-    return () => { observer.disconnect(); frame.removeAttribute('data-scroll-instrument'); };
+    return () => {
+      observer.disconnect();
+      frame.removeAttribute('data-scroll-instrument');
+      frame.removeAttribute('data-tall-keys');
+    };
   }, [entryVisible, compactViewport]);
 
   useLayoutEffect(() => {

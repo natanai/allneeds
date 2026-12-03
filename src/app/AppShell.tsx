@@ -8,7 +8,7 @@ import type { MagnetBoardItem } from '../components/magnets/MagnetBoard';
 import { CustomizerPanel } from '../features/customizer/CustomizerPanel';
 import { pageKeyForPath, routeMaterials } from './routeMaterials';
 import { LineIcon, WindowCaption } from '../ui/primitives';
-import { PageAppearanceProvider, PageFrame, PageShell, usePageAppearanceTheme } from '../ui/PageFrame';
+import { PageFrameProvider, PageFrame, PageShell, useSiteTheme } from '../ui/PageFrame';
 import { ProfileReview } from '../features/account/ProfileReview';
 import { JournalAutoBackup } from '../features/account/JournalAutoBackup';
 import { useProfileReview } from '../features/account/blueskyAccount';
@@ -130,7 +130,7 @@ function AppShellContent() {
   const suspendedCheckIn = checkInResumeState(useCheckInReturnContext());
   const presentation = routePresentation(pathname, search);
   const pageKey = pageKeyForPath(pathname);
-  const pageTheme = usePageAppearanceTheme();
+  const siteTheme = useSiteTheme();
   const fullBleedMobile = pathname === '/observations'
     || pathname === '/inventory'
     || pathname === '/feed'
@@ -384,7 +384,7 @@ function AppShellContent() {
 
       <Breadcrumbs />
 
-      <PageAppearanceProvider page={pageKey} theme={pageTheme} openCustomizer={openCustomizer}>
+      <PageFrameProvider page={pageKey} theme={siteTheme} openCustomizer={openCustomizer}>
       <PageShell
         id="main-content"
         data-enamel-surface={pathname === '/' ? 'home' : 'page'}
@@ -398,7 +398,7 @@ function AppShellContent() {
             <Outlet />
           </PageFrame>
       </PageShell>
-      </PageAppearanceProvider>
+      </PageFrameProvider>
 
       <FloatingCustomizerAction hidden={menuOpen || customizerOpen} expanded={customizerOpen} onClick={openCustomizer} />
       <TaskDock>
