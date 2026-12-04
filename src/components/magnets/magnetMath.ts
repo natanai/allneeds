@@ -45,6 +45,14 @@ export const NAV_REST_PACKING = {
   firstRowRightInset: 38,
 } as const;
 
+/** One preset-controlled density scales both ordinary board recipes without
+ * changing the measured touch targets, board inset or switch clearance. */
+export function magnetPacking(navigation: boolean, gap: number) {
+  const baseline = navigation ? NAV_REST_PACKING : { padding: 12, gapX: 12, gapY: 14, firstRowRightInset: 46 };
+  const scale = Math.max(0, Number.isFinite(gap) ? gap : 12) / 12;
+  return { ...baseline, gapX: Math.round(baseline.gapX * scale), gapY: Math.round(baseline.gapY * scale) };
+}
+
 export function stableHash(value: string): number {
   let hash = 2166136261;
   for (let index = 0; index < value.length; index += 1) {

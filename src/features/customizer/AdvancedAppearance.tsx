@@ -109,8 +109,8 @@ export function AdvancedAppearance({ options, values, savedNames, onChange, onSa
         {textTarget==='Words'&&<MagnetBoardSample label="Word lettering preview" className={styles.materialSample}><MagnetSpecimen item={{id:'lettering-preview',label:'belonging',tone:'selection',kind:'need',needSlug:'belonging'}}/></MagnetBoardSample>}
         {letteringTargets[textTarget].map(control)}
       </> : section === 'Magnets' ? <>
-        <MagnetBoardSample label="Magnet preview" className={styles.materialSample}><MagnetSpecimen item={artTarget==='Needs'?{id:'need-preview',label:'belonging',tone:'selection',kind:'need',needSlug:'belonging'}:{id:'feeling-preview',label:'hopeful',tone:'selection',kind:'feeling',iconUrl:assetPath('icons/feelings/hopeful.svg')}}/></MagnetBoardSample>
-        {control('shape')}{control('stock')}{control('saturation')}{control('backing')}
+        <MagnetBoardSample label="Magnet preview" className={styles.materialSample}><MagnetSpecimen item={artTarget==='Needs'?{id:'need-preview',label:'belonging',tone:'selection',kind:'need',needSlug:'belonging'}:{id:'feeling-preview',label:'hopeful',tone:'selection',kind:'feeling',iconUrl:assetPath('icons/feelings/hopeful.svg')}}/><MagnetSpecimen item={{id:'spacing-preview',label:'rest',tone:'quiet'}}/></MagnetBoardSample>
+        {control('magnetgap')}{control('shape')}{control('stock')}{control('saturation')}{control('backing')}
         <TargetPicker label="Artwork for" targets={['Feelings', 'Needs'] as const} value={artTarget} onChange={setArtTarget} />
         {artTarget === 'Feelings' ? <>{control('artwork')}{control('feelingInk')}</> : control('needInk')}
         {control('accent')}

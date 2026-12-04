@@ -1,4 +1,4 @@
-import { previousClassicOptions, appearanceAttributes, classicOptions, paperOptions, oldPaperOptions, previousMoldedOptions, sameAppearance, readAppearanceOptions, previousPaperOptions, previousRefrigeratorOptions, type AppearanceOptions, type ColorKey } from './appearanceOptions';
+import { previousClassicOptions, appearanceAttributes, classicOptions, paperOptions, oldPaperOptions, previousMoldedOptions, previousAdaptiveOptions, sameAppearance, readAppearanceOptions, previousPaperOptions, previousRefrigeratorOptions, type AppearanceOptions, type ColorKey } from './appearanceOptions';
 import { bevelProperties, boardLayers, shadowProperties, shortcutMaterialProperties, sharedMaterialProperties } from './material';
 import { builtInPresetNames, classicTheme, defaultTheme, paperPreset, refreshedPreset, type SavedThemePreset, type ThemeValues } from './themePresets';
 export { builtInPresetNames, classicTheme, defaultTheme, paperPreset, type SavedThemePreset, type ThemeValues } from './themePresets';
@@ -203,9 +203,13 @@ export function readTheme(
     && sameAppearance(options, previousMoldedOptions) && Object.keys(defaultTheme).every(key =>
       values[key as keyof ThemeValues] === defaultTheme[key as keyof ThemeValues])
     && !legacy && !Object.hasOwn(parsed.options as object, 'surfaces');
+  const untouchedAdaptiveDefault = preset === 'Default' && roundness === paperPreset.roundness
+    && !legacy && !Object.hasOwn(parsed.options as object, 'magnetgap')
+    && sameAppearance(options, previousAdaptiveOptions) && Object.keys(defaultTheme).every(key =>
+      values[key as keyof ThemeValues] === defaultTheme[key as keyof ThemeValues]);
   const untouchedClassic = preset === 'Classic' && roundness === 100 && sameAppearance(options, previousClassicOptions)
     && (Object.keys(classicTheme) as (keyof ThemeValues)[]).every(key => values[key] === classicTheme[key]);
-  const refreshed = untouchedClassic ? { values: classicTheme, options: classicOptions } : untouchedFormerDefault || untouchedMoldedDefault ? paperPreset : oldFormat ? refreshedPreset(preset, values, roundness, options) : undefined;
+  const refreshed = untouchedClassic ? { values: classicTheme, options: classicOptions } : untouchedFormerDefault || untouchedMoldedDefault || untouchedAdaptiveDefault ? paperPreset : oldFormat ? refreshedPreset(preset, values, roundness, options) : undefined;
   return {
     values: refreshed ? { ...refreshed.values } : values, roundness, preset,
     updatedAt: updatedAt(parsed),
@@ -389,6 +393,7 @@ export function themeCssValues(theme: ThemePresentation) {
   css['--word-weight'] = String(settings.weight);
   css['--nav-magnet-weight'] = String(settings.navweight);
   css['--nav-magnet-spacing'] = `${settings.track / 100}em`;
+  css['--magnet-packing-gap'] = `${settings.magnetgap}px`;
   for (const token of ['--border-strong', '--board-border-width', '--magnet-border-width', '--sheet-border-compact']) css[token] = `${settings.edges}px`;
   css['--sheet-border-wide'] = `${1 + (settings.edges - 1) * 1.5}px`;
   Object.assign(css, shadowProperties(settings.surfaces === 'panels' ? settings.depth : settings.doorshadow));

@@ -22,7 +22,7 @@ import {
   hasOverlappingPlacements,
   limitVector,
   mergeVisibleMagnetOrder,
-  NAV_REST_PACKING,
+  magnetPacking,
   orderMagnetsByVisualRows,
   packMagnets,
   packHomeMagnets,
@@ -449,9 +449,7 @@ export function MagnetBoard({
       width: element.offsetWidth,
       height: element.offsetHeight,
     }));
-    const packing = variant === 'nav'
-      ? NAV_REST_PACKING
-      : { padding: 12, gapX: 12, gapY: 14, firstRowRightInset: 46 };
+    const packing = magnetPacking(variant === 'nav', Number.parseFloat(getComputedStyle(board).getPropertyValue('--magnet-packing-gap')));
     const padding = packing.padding;
     const toggle = board.querySelector<HTMLElement>(`.${styles.boardToggle}`);
     const toggleBounds = toggle ? {
@@ -553,9 +551,9 @@ export function MagnetBoard({
     let observedWidth = boardRef.current?.clientWidth ?? 0;
     const printSizes = new Map<Element, number>();
     let resizeFrame = 0;
-    const run = () => {
+    const run = (repack = false) => {
       if (!cancelled && fontsReady) {
-        layout(false, true, variant === 'nav' && !playMode);
+        layout(false, !repack, variant === 'nav' && (!playMode || repack));
       }
     };
     readyRef.current = false;
@@ -596,23 +594,26 @@ export function MagnetBoard({
       }
     });
     // Initial placement and spacing can change without changing measured sizes.
-    // Observe only home packing channels, not unrelated theme edits.
-    const homeSpacing = () => {
+    // Observe only packing channels, not unrelated theme edits.
+    const packingSpacing = () => {
       const current = boardRef.current;
       if (!current) return '';
       const style = getComputedStyle(current);
-      return style.getPropertyValue('--shortcut-gap') + '/' + style.getPropertyValue('--shortcut-label-gap') + '/' + document.documentElement.dataset.themeDoorcomposition;
+      return variant === 'home'
+        ? style.getPropertyValue('--shortcut-gap') + '/' + style.getPropertyValue('--shortcut-label-gap') + '/' + document.documentElement.dataset.themeDoorcomposition
+        : style.getPropertyValue('--magnet-packing-gap');
     };
-    let lastSpacing = homeSpacing();
-    const themeObserver = variant === 'home' ? new MutationObserver(() => {
-      const next = homeSpacing();
+    let lastSpacing = packingSpacing();
+    const themeObserver = new MutationObserver(() => {
+      const next = packingSpacing();
       if (next === lastSpacing) return;
       lastSpacing = next;
-      if (!resizeFrame) resizeFrame = requestAnimationFrame(() => {
+      if (resizeFrame) cancelAnimationFrame(resizeFrame);
+      resizeFrame = requestAnimationFrame(() => {
         resizeFrame = 0;
-        run();
+        run(true);
       });
-    }) : null;
+    });
     themeObserver?.observe(document.documentElement, { attributes: true });
     if (boardRef.current) {
       observer.observe(boardRef.current);

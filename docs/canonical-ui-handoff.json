@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "repository": "natanai/allneeds",
   "branch": "migration/canonical-ui",
-  "updatedOn": "2026-12-03",
+  "updatedOn": "2026-12-04",
   "published": false,
   "productionBaseline": "e07d55400a0c26928e209afc6d36f1b698895763",
   "status": "Completed on the migration branch and ready for user review.",
@@ -136,5 +136,14 @@
         329
       ]
     }
+  },
+  "magnetSpacingFollowUp": {
+    "branch": "fix/default-magnet-spacing",
+    "changes": [
+      "Shared preset-controlled ordinary magnet packing; Default 4, Classic and Win95 12.",
+      "Intrinsic-width home doorway captions, centered by existing home packer."
+    ],
+    "verification": "Added unit and saved-theme migration regression coverage; local build, browser and physical iPhone verification outstanding. Existing verification records above refer to the prior candidate.",
+    "limitations": "Saved play layouts remain user-owned and are restored on entry; a new packing setting, Shuffle or returning navigation to rest produces the tighter arrangement."
   }
 }
