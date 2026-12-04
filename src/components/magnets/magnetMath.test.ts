@@ -8,6 +8,7 @@ import {
   limitVector,
   mergeVisibleMagnetOrder,
   NAV_REST_PACKING,
+  magnetPacking,
   orderMagnetsByVisualRows,
   packMagnets,
   packHomeMagnets,
@@ -180,6 +181,34 @@ describe('magnet math', () => {
       { x: 10, y: 45, width: 100, height: 50 },
     )).toEqual({ normalX: 0, normalY: 1, depth: 5 });
   });
+});
+
+it('scales both board packing recipes from the same magnet spacing', () => {
+  expect(magnetPacking(true, 12)).toEqual(NAV_REST_PACKING);
+  expect(magnetPacking(false, 12)).toEqual({ padding: 12, gapX: 12, gapY: 14, firstRowRightInset: 46 });
+  for (const nav of [true, false]) {
+    const compact = magnetPacking(nav, 4);
+    const original = magnetPacking(nav, 12);
+    expect(compact.gapX).toBeLessThan(original.gapX);
+    expect(compact.gapY).toBeLessThan(original.gapY);
+    expect(compact.padding).toBe(original.padding);
+    expect(compact.firstRowRightInset).toBe(original.firstRowRightInset);
+  }
+});
+
+it('centers intrinsic-width captions beneath their independent devices', () => {
+  const items = [90, 90, 90].flatMap((width, column) => [
+    { id: `device${column}`, width, height: 126, column, part: 'device' as const },
+    { id: `caption${column}`, width: [78, 50, 30][column]!, height: 32, column, part: 'caption' as const },
+  ]);
+  const { placements } = packHomeMagnets(items, 306, 10, 9);
+  for (let i = 0; i < 3; i++) {
+    const device = placements[i * 2]!;
+    const caption = placements[i * 2 + 1]!;
+    expect(caption.width).toBe(items[i * 2 + 1]!.width);
+    expect(caption.x + caption.width / 2).toBe(device.x + device.width / 2);
+  }
+  expect(hasOverlappingPlacements(placements)).toBe(false);
 });
 
 it('packs independent home devices and labels on matching columns', () => {
