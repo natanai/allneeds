@@ -15,7 +15,7 @@ import {
   themeCssValues,
   themeRoleMetadata,
 } from './customizerSettings';
-import { previousClassicOptions, classicOptions, paperOptions, oldPaperOptions, previousMoldedOptions, previousPaperOptions, previousRefrigeratorOptions, refrigeratorOptions } from './appearanceOptions';
+import { previousClassicOptions, classicOptions, paperOptions, oldPaperOptions, previousMoldedOptions, previousAdaptiveOptions, previousPaperOptions, previousRefrigeratorOptions, refrigeratorOptions } from './appearanceOptions';
 import refrigeratorTheme from './refrigeratorTheme.json' with { type: 'json' };
 
 function memoryStorage(initial: Record<string, string> = {}) {
@@ -296,4 +296,15 @@ it('migrates the untouched molded Default while preserving an edited personal re
   }) });
   expect(readTheme(stored(old), null).options).toEqual(paperOptions);
   expect(readTheme(stored({ ...old, doorsheen: 19 }), null).options).toMatchObject({ surfaces: 'panels', doorsheen: 19 });
+});
+
+it('migrates only the untouched adaptive Default to compact magnet spacing', () => {
+  const { magnetgap: _oldGap, ...old } = previousAdaptiveOptions;
+  const load = (options: object, preset = 'Default') => readTheme(memoryStorage({ [THEME_KEY]: JSON.stringify({
+    preset, values: defaultTheme, roundness: paperPreset.roundness, updatedAt: 12, options,
+  }) }), null).options;
+  expect(load(old)).toEqual(paperOptions);
+  expect(load({ ...old, sheen: 9 }).magnetgap).toBe(12);
+  expect(load(old, 'Personal').magnetgap).toBe(12);
+  expect(load({ ...old, magnetgap: 8 }).magnetgap).toBe(8);
 });
