@@ -583,11 +583,11 @@
 .homeObject > * { pointer-events: none; }
 .homeObject[data-home-part='caption'] {
   min-height: 32px;
-  /* A small desktop icon must not turn its independent word into a
-   * 40px-wide stacked label. The measured caption participates in packing. */
-  width: min(max(var(--shortcut-width), 6rem), calc((100cqw - 2 * var(--home-gap)) / 3));
+  /* The word is an independent physical object; its actual text determines
+   * its width, bounded only by available column space on narrow screens. */
+  width: max-content;
+  max-width: calc((100cqw - 16px - 2 * var(--home-gap)) / 3);
 }
-.homeObject[data-home-part='caption'] > * { width: 100%; }
 .homeObject[data-picked-up='true'] { z-index: 20; cursor: grabbing; }
 /* The shallow word magnets can be lifted across the surface, unlike the
    heavier instruments. Preserve their thin material even while held. */
