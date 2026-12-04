@@ -30,6 +30,14 @@ describe('customizer theme presets', () => {
     expect(preset).toMatchObject(paperPreset);
   });
 
+  it('uses compact shared magnet spacing in Default without changing other built-ins', () => {
+    expect(themeCssValues(paperPreset)['--magnet-packing-gap']).toBe('4px');
+    for (const preset of themePresets.filter(p => p.name !== 'Default')) {
+      expect(themeCssValues(preset)['--magnet-packing-gap']).toBe('12px');
+    }
+    expect(themeCssValues({ ...paperPreset, options: { ...paperPreset.options, magnetgap: 7 } })['--magnet-packing-gap']).toBe('7px');
+  });
+
   it('recognizes untouched default values while leaving older custom themes unnamed', () => {
     expect(resolveThemePresetName({ ...paperPreset, preset: '' })).toBe('Default');
     expect(resolveThemePresetName({ values: classicTheme, roundness: 100, preset: '' })).toBe('Classic');
