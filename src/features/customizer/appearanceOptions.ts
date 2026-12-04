@@ -40,6 +40,7 @@ const ranges = {
   depth: ['Original panel shadow depth', 0, 100, '%', 1],
   saturation: ['Art saturation', 0, 100, '%', 1],
   backing: ['Word backing', 0, 100, '%', 1],
+  magnetgap: ['Magnet spacing', 0, 24, 'px', 1],
   weight: ['Magnet weight', 400, 700, '', 50],
   navweight: ['Navigation weight', 400, 700, '', 50],
   track: ['Navigation letter spacing', 0, 12, '%', .5],
@@ -120,7 +121,7 @@ export const controlGroups = {
     'doorobservation', 'doorfeeling', 'doorneed', 'doorscreen', 'doorscreenwidth', 'doorscreenheight', 'doorscreenround', 
     'doormark', 'doorpattern', 'dooricon', 'dooriconpos', 'doorkey', 'doorkeywidth', 'doorkeyheight', 'doorkeyround', 'doorkeyfont',
     'doorlabelback', 'doorlabel', 'doorlabelink', 'doorlabelgap', 'doorlabelsize', 'doorlabelpad', ],
-  Magnets: ['shape', 'stock', 'artwork', 'saturation', 'backing', 'feelingInk', 'needInk', 'accent'],
+  Magnets: ['magnetgap', 'shape', 'stock', 'artwork', 'saturation', 'backing', 'feelingInk', 'needInk', 'accent'],
   Lettering: ['bodytype', 'type', 'wordcase', 'weight', 'navtype', 'navcase', 'navweight', 'track', 'headings', 'titles'],
   Layout: ['surfaces', 'layout', 'trail', 'steps', 'menu'],
   Windows: ['caption', 'field', 'bevel', 'focus', 'dock', 'blur', 'chrome'],
@@ -176,7 +177,7 @@ export const previousClassicOptions: AppearanceOptions = {
   display: 'recess', desktop: 'auto', caption: 'none', field: 'auto', bevel: 0, focus: 'default', dock: 'off', bodytype: 'reading',
   canvas: 'wash', board: 'paper', sheen: 0, relief: 0, tint: 7, mount: 'sheet',
   surfaces: 'panels', paperTone: 12, layout: 'cards', trail: 'panel', steps: 'tiles', menu: 'plain', grain: 0, edges: 3, depth: 100, switch: 'glass',
-  shape: 'tile', stock: 'palette', artwork: 'full', saturation: 100, backing: 0, type: 'body', navtype: 'display',
+  magnetgap: 12, shape: 'tile', stock: 'palette', artwork: 'full', saturation: 100, backing: 0, type: 'body', navtype: 'display',
   wordcase: 'original', navcase: 'upper', headings: 'display', titles: 'upper', track: 8, weight: 700, navweight: 500, chrome: 'white',
   feelingInk: 90, needInk: 100, accent: 58, blur: 4,
 };
@@ -193,7 +194,8 @@ export const oldPaperOptions: AppearanceOptions = {
   titles: 'natural', track: 0, weight: 400, navweight: 400, chrome: 'quiet', feelingInk: 100, needInk: 68, accent: 20, blur: 0,
 };
 export const previousMoldedOptions: AppearanceOptions = { ...oldPaperOptions, ...moldedShortcutOptions };
-export const paperOptions: AppearanceOptions = { ...previousMoldedOptions, surfaces: 'adaptive', display: 'eink', depth: previousMoldedOptions.doorshadow };
+export const previousAdaptiveOptions: AppearanceOptions = { ...previousMoldedOptions, surfaces: 'adaptive', display: 'eink', depth: previousMoldedOptions.doorshadow };
+export const paperOptions: AppearanceOptions = { ...previousAdaptiveOptions, magnetgap: 4 };
 export const refrigeratorOptions: AppearanceOptions = {
   ...classicOptions, canvas: 'enamel', board: 'primary', sheen: -8, relief: 68, tint: 2.5, paperTone: 100, grain: 42,
   edges: 1, depth: 45, switch: 'enamel', saturation: 0, backing: 92, type: 'mono', navtype: 'mono',
