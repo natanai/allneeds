@@ -104,6 +104,7 @@
 :global([data-theme-doors='oval']) .key { --key-width: min(45%, var(--shortcut-key-width)); --key-position: 79%; }
 .caption {
   display: block;
+  width: max-content;
   max-width: 100%;
   padding: var(--shortcut-label-padding) .22em;
   color: var(--shortcut-caption-foreground);
