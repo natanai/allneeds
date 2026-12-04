@@ -634,7 +634,7 @@
 .nav .magnet[data-pending='true'] { outline: 1px dashed currentColor; outline-offset: -2px; }
 
 /* Material preview is the live board face without interactive geometry. */
-.board.sample { min-height:0; }
+.board.sample { min-height:0; gap:var(--magnet-packing-gap, 12px); }
 
 /* The specimen is a real magnet face without kinetic positioning. */
 .magnet[data-magnet-specimen] {position:relative;inset:auto;transform:none;cursor:default;pointer-events:none;max-width:100%;}
