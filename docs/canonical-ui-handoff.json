@@ -154,5 +154,13 @@
     ],
     "verification": "Source edits and contract mirrors prepared; local pnpm checks, real-page cascade and pointer/touch browser validation not run in connector-only environment.",
     "status": "Pending validation and review; not deployed."
+  },
+  "observationNotesFollowUp": {
+    "branch": "fix/observation-notes-clipping",
+    "changes": [
+      "Notes panel now sizes against its writing column instead of the viewport. Removed fixed header-height deduction; the paper panel scrolls as a whole and wraps its contents."
+    ],
+    "verification": "Added focused Playwright regression at 320, 390, 768, 1024 and 1280 CSS pixels. Local browser, build and owner checks not run in connector-only environment.",
+    "status": "Pending validation and review."
   }
 }
