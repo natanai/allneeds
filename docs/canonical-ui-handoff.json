@@ -145,5 +145,14 @@
     ],
     "verification": "Added unit and saved-theme migration regression coverage; local build, browser and physical iPhone verification outstanding. Existing verification records above refer to the prior candidate.",
     "limitations": "Saved play layouts remain user-owned and are restored on entry; a new packing setting, Shuffle or returning navigation to rest produces the tighter arrangement."
+  },
+  "homeDeviceGripFollowUp": {
+    "branch": "fix/home-magnetic-device-grip",
+    "changes": [
+      "Device-only stronger damping, reduced release momentum and static grip dead zone in the existing solver. Caption and other magnet tuning unchanged.",
+      "Added focused Home release/settling browser regression; shared molding and press lifecycle untouched."
+    ],
+    "verification": "Source edits and contract mirrors prepared; local pnpm checks, real-page cascade and pointer/touch browser validation not run in connector-only environment.",
+    "status": "Pending validation and review; not deployed."
   }
 }
