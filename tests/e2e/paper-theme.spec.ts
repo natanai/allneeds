@@ -407,6 +407,36 @@ test('home devices bump and push a chain without overlapping during a fast drag 
   await expect(page).toHaveURL(/\/$/);
 });
 
+test('home device grips the board after a quick unobstructed release', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/');
+  const board = page.getByLabel('Home shortcuts', { exact: true });
+  await expect(board).toHaveAttribute('data-ready', 'true');
+  const device = board.locator('[data-magnet-id="home-device-observations"]');
+  const position = () => device.evaluate(el => {
+    const style = (el as HTMLElement).style;
+    return { x: parseFloat(style.getPropertyValue('--magnet-x')), y: parseFloat(style.getPropertyValue('--magnet-y')) };
+  });
+  const initial = await position();
+  const rect = (await device.boundingBox())!;
+  const distance = Math.min(initial.y - 2, 28);
+  expect(distance).toBeGreaterThan(12);
+  await page.mouse.move(rect.x + rect.width / 2, rect.y + rect.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(rect.x + rect.width / 2, rect.y + rect.height / 2 - distance);
+  await expect(device).toHaveAttribute('data-dragging', 'true');
+  const held = await position();
+  expect(held.y).toBeCloseTo(initial.y - distance, 0);
+  await page.mouse.up();
+  await page.waitForTimeout(300);
+  const settled = await position();
+  expect(Math.hypot(settled.x - held.x, settled.y - held.y)).toBeLessThan(13);
+  await page.waitForTimeout(350);
+  const later = await position();
+  expect(Math.hypot(later.x - settled.x, later.y - settled.y)).toBeLessThan(0.5);
+  await expect(page).toHaveURL(/\/$/);
+});
+
 // Route navigation can return to the same mounted shortcut instance before
 // an interrupted transition unmounts it. Every completed press must rearm.
 test('homepage shortcut re-arms on repeated immediate browser Back',async({page})=>{

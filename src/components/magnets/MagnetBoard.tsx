@@ -191,7 +191,7 @@ const PUSHER_MAX_IMPULSE_SPEED = 520;
 const TOUCH_PUSH_HOLD_MS = 240;
 const TOUCH_PUSH_CANCEL_DISTANCE = 8;
 // Heavier objects slide and settle with less recoil on the same solver.
-const HOME_MOTION = { drag: 5.2, pressure: 0.62, release: 0.58, edgeRestitution: 0.04 } as const;
+const HOME_MOTION = { drag: 5.2, pressure: 0.62, release: 0.58, edgeRestitution: 0.04, deviceDrag: 18, deviceRelease: 0.22, deviceRestSpeed: 12 } as const;
 
 function clamp(value: number, min: number, max: number) {
   if (min > max) return min;
@@ -776,9 +776,14 @@ export function MagnetBoard({
 
             magnet.vx += tilt.x * 72 * step;
             magnet.vy += tilt.y * 72 * step;
-            const damping = Math.exp(-(variant === 'home' ? HOME_MOTION.drag : LINEAR_DRAG) * step);
+            const damping = Math.exp(-(magnet.solid ? HOME_MOTION.deviceDrag : variant === 'home' ? HOME_MOTION.drag : LINEAR_DRAG) * step);
             magnet.vx *= damping;
             magnet.vy *= damping;
+            if (magnet.solid && Math.hypot(magnet.vx, magnet.vy) < HOME_MOTION.deviceRestSpeed) {
+              // Static magnetic grip absorbs weak disturbances before they can creep.
+              magnet.vx = 0;
+              magnet.vy = 0;
+            }
             if (magnet.solid) {
               const dx = magnet.vx * step, dy = magnet.vy * step;
               const movement = moveSolidDevice(magnet, magnets, { x: magnet.x + dx, y: magnet.y + dy }, board, controlIsActive);
@@ -1003,7 +1008,7 @@ export function MagnetBoard({
           magnet.wobbleVelocity = 0;
         }
         const speed = Math.hypot(magnet.vx, magnet.vy);
-        if (!magnet.dragging && speed < 1.25) {
+        if (!magnet.dragging && speed < (magnet.solid ? HOME_MOTION.deviceRestSpeed : 1.25)) {
           magnet.vx = 0;
           magnet.vy = 0;
         }
@@ -1070,8 +1075,8 @@ export function MagnetBoard({
         const releaseDelay = Math.max((performance.now() - drag.lastTime) / 1000, 0);
         const releaseDecay = Math.exp(-releaseDelay * 9);
         const release = limitVector(
-          drag.releaseVx * releaseDecay * (variant === 'home' ? HOME_MOTION.release : RELEASE_VELOCITY_SCALE),
-          drag.releaseVy * releaseDecay * (variant === 'home' ? HOME_MOTION.release : RELEASE_VELOCITY_SCALE),
+          drag.releaseVx * releaseDecay * (magnet.solid ? HOME_MOTION.deviceRelease : variant === 'home' ? HOME_MOTION.release : RELEASE_VELOCITY_SCALE),
+          drag.releaseVy * releaseDecay * (magnet.solid ? HOME_MOTION.deviceRelease : variant === 'home' ? HOME_MOTION.release : RELEASE_VELOCITY_SCALE),
           MAX_RELEASE_SPEED,
         );
         magnet.vx = Math.abs(release.x) < RELEASE_DEAD_ZONE ? 0 : release.x;
