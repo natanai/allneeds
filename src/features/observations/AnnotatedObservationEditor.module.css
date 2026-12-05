@@ -30,9 +30,12 @@
   z-index: 20;
   top: calc(100% + .32rem);
   right: 0;
-  width: min(34rem, calc(100vw - 2rem));
+  /* Anchor to the writing column, not the wider viewport. */
+  box-sizing: border-box;
+  width: min(34rem, 100%);
   max-height: min(22rem, 52vh);
-  overflow: hidden;
+  overflow: auto;
+  overflow-wrap: anywhere;
 }
 
 .ledgerHeader {
@@ -44,13 +47,15 @@
 }
 
 .ledgerHeader > div {
+  min-width: 0;
   display: grid;
   gap: var(--space-1);
 }
 
+.ledgerHeader > button { flex-shrink: 0; }
+
 .ledgerEntries {
-  max-height: calc(min(22rem, 52vh) - 4.1rem);
-  overflow: auto;
+  min-width: 0;
   padding: .28rem .75rem .75rem;
 }
 
@@ -60,9 +65,10 @@
   gap: var(--space-1);
 }
 
-.ledgerPhrase { width:fit-content; max-width:100%; text-align:start; }
+.ledgerPhrase { width:fit-content; min-width:0; max-width:100%; text-align:start; white-space:normal; overflow-wrap:anywhere; }
 
 .ledgerEntry > div {
+  min-width: 0;
   display: grid;
   gap: var(--space-1);
 }
@@ -87,7 +93,6 @@
   .root { min-height: 11.4rem; }
   .surface { min-height: 11.4rem; padding: .82rem .86rem; }
   .placeholder { margin: .82rem .86rem; }
-  .annotationLedger { width: min(32rem, calc(100vw - 1.5rem)); }
   .annotationAction { padding: .58rem; }
 }
 
