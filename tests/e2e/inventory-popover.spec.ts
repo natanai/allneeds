@@ -106,7 +106,11 @@ test('counted pockets show the saved cards immediately without moving other pock
   await expect(strategyCard).toBeVisible();
   await expect(strategyCard).toBeFocused();
   await expect(strategyCard.getByRole('heading', { level: 3, name: 'Play a video game' })).toBeVisible();
-  await expect(strategyCard.getByRole('link',{name:'Freedom',exact:true})).toHaveAttribute('data-material-role','word');
+  const pocketTag = strategyCard.getByRole('button', { name: 'Open Freedom pocket' });
+  await expect(pocketTag).toHaveAttribute('data-material-role', 'word');
+  await pocketTag.click();
+  await expect(popover).toBeVisible();
+  await expect(freedomButton).toBeFocused();
   await expect(page.locator('#inventory-form-shell')).toHaveAttribute('data-ui-owner','Disclosure');
 });
 
@@ -307,6 +311,13 @@ test('a card saved from a need is the same stock in the bag and removal updates 
   const kept = page.locator('#strategies-list [data-strategy-card]');
   await expect(kept.getByRole('heading')).toHaveText(title);
   expect(await kept.evaluate(face)).toEqual(stock);
+  await kept.getByRole('button', { name: 'Open Connection pocket' }).click();
+  const pocket = page.getByRole('region', { name: 'Connection strategies' });
+  await expect(pocket).toBeVisible();
+  await expect(page).toHaveURL(/\/inventory$/);
+  await expect(pocket.getByRole('link')).toHaveAttribute('href', '/needs/connection');
+  await pocket.getByRole('button', { name: 'Close Connection strategies' }).click();
+  await page.getByRole('tab', { name: /Strategies/ }).click();
   await kept.locator('summary').click();
   page.once('dialog', dialog => dialog.accept());
   await kept.getByRole('button', { name: 'Remove', exact: true }).click();
