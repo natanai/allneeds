@@ -319,7 +319,6 @@ export function themeCssValues(theme: ThemePresentation) {
   const folder = surfaceColor('casefolder', settings, theme.values);
   css['--folder-paper'] = folder;
   css['--folder-ink'] = contrastForeground(folder, css['--text']);
-  css['--case-opening'] = String(settings.caseopen);
   css['--case-texture'] = String(settings.casegrain / 100);
   const canvas = surfaceColor('desktop', settings, theme.values);
   const caption = surfaceColor('caption', settings, theme.values);

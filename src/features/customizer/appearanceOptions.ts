@@ -31,7 +31,6 @@ const choices = {
 
 // Label, minimum, maximum, displayed unit and native range step.
 const ranges = {
-  caseopen: ['Flap fold time', 0, 600, 'ms', 10],
   casegrain: ['Surface texture', 0, 100, '%', 1],
   sheen: ['Board sheen', -14, 14, '%', 1],
   relief: ['Enamel gloss', 0, 100, '%', 1],
@@ -121,7 +120,7 @@ export function isColor(key: AppearanceKey): key is ColorKey { return key in col
 
 export const controlGroups = {
   Board: ['board', 'sheen', 'relief', 'tint', 'switch'],
-  Storage: ['storage', 'casecolor', 'caselining', 'casefolder', 'casegrain', 'caseopen'],
+  Storage: ['storage', 'casecolor', 'caselining', 'casefolder', 'casegrain'],
   Paper: ['canvas', 'desktop', 'paperTone', 'grain', 'edges', 'depth'],
   Materials: ['display', 'doorgap', 'doorrelief', 'doorsheen', 'doorthick', 'doorshadow', 'doorsoft', 'doorscreenrelief', 'doorinsert', 'doorbutton', 'doorbuttonink', 'doorkeydepth', 'doorpress', 'doormotion'],
   Doorways: ['mount', 'doorcomposition', 'doors', 'doorwidth', 'doorheight', 'doorround', 
@@ -179,7 +178,7 @@ export const moldedShortcutOptions = {
   doorinsert: '#DAD8CC', doorbutton: '#E8E4D8', doorlabel: 'quiet',
 } as const satisfies ShortcutSettings;
 
-export const cardFileOptions = { storage: 'paper', casefolder: 'auto', casecolor: 'primary', caselining: 'paper', casegrain: 0, caseopen: 160 } as const;
+export const cardFileOptions = { storage: 'paper', casefolder: 'auto', casecolor: 'primary', caselining: 'paper', casegrain: 0 } as const;
 export const previousClassicOptions: AppearanceOptions = {
   ...cardFileOptions,
   ...framedShortcutOptions,
@@ -205,7 +204,7 @@ export const oldPaperOptions: AppearanceOptions = {
 export const previousMoldedOptions: AppearanceOptions = { ...oldPaperOptions, ...moldedShortcutOptions };
 export const previousAdaptiveOptions: AppearanceOptions = { ...previousMoldedOptions, surfaces: 'adaptive', display: 'eink', depth: previousMoldedOptions.doorshadow };
 export const paperOptions: AppearanceOptions = { ...previousAdaptiveOptions, magnetgap: 4,
-  storage: 'leather', casecolor: '#573327', caselining: '#D9CAAD', casegrain: 65, caseopen: 420 };
+  storage: 'leather', casecolor: '#573327', caselining: '#D9CAAD', casegrain: 65 };
 export const refrigeratorOptions: AppearanceOptions = {
   ...classicOptions, canvas: 'enamel', board: 'primary', sheen: -8, relief: 68, tint: 2.5, paperTone: 100, grain: 42,
   edges: 1, depth: 45, switch: 'enamel', saturation: 0, backing: 92, type: 'mono', navtype: 'mono',

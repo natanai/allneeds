@@ -367,86 +367,43 @@ test('a phone opens directly to folders with search and add in reach', async ({ 
   await expect(page.getByLabel('Strategy name')).toBeFocused();
 });
 
-test('the flap alone turns on its hinge on entry, Back, Forward and close', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.goto('/needs');
-  await expect(page.getByRole('link', { name: /^Inventory,/ })).toBeVisible();
-  // Record requests at the animation boundary so a fast or busy browser cannot miss the hinge.
-  await page.evaluate(() => {
-    const animate = Element.prototype.animate;
-    Element.prototype.animate = function (frames, options) {
-      const result = animate.call(this, frames, options);
-      if (this.hasAttribute('data-case-fold') && Array.isArray(frames)) {
-        const key = 'satchel-fold-' + this.getAttribute('data-case-fold');
-        const transforms = frames.map(frame => frame.transform);
-        sessionStorage.setItem(key, JSON.stringify(transforms));
-      }
-      return result;
+for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+  test(`the satchel opens and closes without animation (${reducedMotion})`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion });
+    await page.goto('/needs');
+    const trigger = page.getByRole('link', { name: /^Inventory,/ });
+    await expect(trigger).toBeVisible();
+    await page.evaluate(() => {
+      const animate = Element.prototype.animate;
+      Element.prototype.animate = function (frames, options) {
+        if (this.closest('[data-open-satchel]')) sessionStorage.setItem('unexpected-satchel-animation', 'true');
+        return animate.call(this, frames, options);
+      };
+    });
+    const bag = page.getByRole('dialog', { name: 'Strategy inventory' });
+    const assertOpen = async () => {
+      await expect(bag.getByRole('list', { name: 'Need folders' })).toBeVisible();
+      await expect(bag.locator('[data-case-fold]')).toHaveCount(0);
+      expect(await bag.evaluate(node => [node, node.querySelector('main')!].map(element => {
+        const style = getComputedStyle(element);
+        return [style.transform, style.opacity, element.getAnimations().length];
+      }))).toEqual([['none', '1', 0], ['none', '1', 0]]);
     };
+    await trigger.click();
+    await assertOpen();
+    await page.goBack();
+    await expect(bag).toHaveCount(0);
+    await page.goForward();
+    await assertOpen();
+    await bag.getByRole('button', { name: 'Close strategy inventory' }).click();
+    await expect(page).toHaveURL(/\/needs$/);
+    await expect(bag).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+    await trigger.click();
+    await assertOpen();
+    await page.keyboard.press('Escape');
+    await expect(bag).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+    expect(await page.evaluate(() => sessionStorage.getItem('unexpected-satchel-animation'))).toBeNull();
   });
-  const trigger = page.getByRole('link', { name: /^Inventory,/ });
-  await trigger.click();
-  const bag = page.getByRole('dialog', { name: 'Strategy inventory' });
-  const fold = bag.locator('[data-case-fold]');
-  await expect(bag).toBeVisible();
-  await expect(fold).toBeHidden();
-  const rotations = ['rotateX(0deg)', 'rotateX(-78deg)', 'rotateX(-111deg)'];
-  expect(await page.evaluate(() => JSON.parse(sessionStorage.getItem('satchel-fold-opening')!))).toEqual(rotations);
-  const still = await bag.evaluate(node => [node, node.querySelector('main')!].map(x => {
-    const style = getComputedStyle(x);
-    return [style.transform, style.opacity, x.getAnimations().length];
-  }));
-  expect(still).toEqual([['none','1',0], ['none','1',0]]);
-  await page.goBack();
-  await expect(bag).toBeHidden();
-  expect(await page.evaluate(() => JSON.parse(sessionStorage.getItem('satchel-fold-closing')!))).toEqual(rotations);
-  await page.goForward();
-  await expect(bag).toBeVisible();
-  await bag.getByRole('button', { name: 'Close strategy inventory' }).click();
-  await expect(bag).toBeHidden();
-  await expect(page).toHaveURL(/\/needs$/);
-});
-
-test('reduced motion skips both turns of the flap', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/needs');
-  await page.evaluate(() => {
-    const animate = Element.prototype.animate;
-    Element.prototype.animate = function (frames, options) {
-      if (this.hasAttribute('data-case-fold')) sessionStorage.setItem('unexpected-fold', 'true');
-      return animate.call(this, frames, options);
-    };
-  });
-  const trigger = page.getByRole('link', { name: /^Inventory,/ });
-  await trigger.click();
-  await expect(page.getByRole('list', { name: 'Need folders' })).toBeVisible();
-  await page.getByRole('button', { name: 'Close strategy inventory' }).click();
-  await expect(trigger).toBeFocused();
-  expect(await page.evaluate(() => sessionStorage.getItem('unexpected-fold'))).toBeNull();
-});
-
-test('a missing compositor finish event cannot strand the bag, even when a turn reverses', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.goto('/needs');
-  const trigger = page.getByRole('link', { name: /^Inventory,/ });
-  await expect(trigger).toBeVisible();
-  await page.evaluate(() => {
-    const animate = Element.prototype.animate;
-    Element.prototype.animate = function (frames, options) {
-      const animation = animate.call(this, frames, options);
-      if (this.hasAttribute('data-case-fold')) animation.addEventListener('finish', event => event.stopImmediatePropagation());
-      return animation;
-    };
-  });
-  await trigger.click();
-  const cover = page.locator('[data-case-fold]');
-  await expect(cover).toBeHidden();
-  await page.goBack();
-  await page.goForward();
-  const bag = page.getByRole('dialog', { name: 'Strategy inventory' });
-  await expect(bag).toBeVisible();
-  await expect(cover).toBeHidden();
-  await bag.getByRole('button', { name: 'Close strategy inventory' }).click();
-  await expect(bag).toHaveCount(0);
-  await expect(trigger).toBeFocused();
-});
+}

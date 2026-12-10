@@ -43,8 +43,7 @@
   box-shadow:inset 0 1px 0 rgb(255 255 255 / .18), 0 2px 3px rgb(0 0 0 / .22);
   z-index:1;
 }
-:global([data-theme-storage='leather']) .flap::before,
-:global([data-theme-storage='leather']) .coverFace::before {
+:global([data-theme-storage='leather']) .flap::before {
   content:''; position:absolute; pointer-events:none; inset:4px;
   border:1px dashed var(--case-thread); border-radius:inherit;
 }
@@ -100,35 +99,6 @@
 
 .case[data-case-sample] .satchelMark { width:3.9rem; height:3.3rem; }
 .case[data-open-satchel] .flap h1 { font-size:clamp(.97rem,4.1vw,1.5rem); line-height:1.12; }
-
-/* The cover and the stationary lining occupy the same cell below the hinge. */
-.foldStage {
-  grid-area:2/1; position:relative; z-index:3; min-height:0; pointer-events:none;
-  perspective:max(1800px,220dvh); perspective-origin:50% 0;
-}
-.cover {
-  position:absolute; inset:0; transform-origin:50% 0; transform-style:preserve-3d;
-}
-.cover[hidden] { display:none; }
-.coverFace, .coverLining {
-  position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden;
-  border:var(--material-sheet-edge) solid var(--case-edge); border-radius:0 0 var(--case-curve) var(--case-curve);
-}
-.coverFace { display:grid; place-items:center; color:var(--case-ink); background:var(--case-color); }
-.coverLining { transform:rotateY(180deg); background:var(--lining); }
-:global([data-theme-storage='leather']) :is(.coverFace,.coverLining) {
-  border-radius:0 0 8% 5% / 0 0 4% 3%;
-}
-:global([data-theme-storage='leather']) .coverFace {
-  background-image:var(--case-skin); background-blend-mode:soft-light,normal,soft-light; background-size:auto,auto,12rem;
-  border-bottom:3px solid var(--case-edge);
-}
-.coverPin {
-  padding:.08em .38em; border:2px solid var(--case-thread); border-radius:.45em;
-  color:var(--lining-ink); background:var(--lining); box-shadow:0 2px 0 var(--case-edge);
-  font:bold clamp(1.1rem,5vmin,2.1rem)/1.1 Georgia,serif; font-variant-numeric:tabular-nums;
-  transform:rotate(-4deg);
-}
 
 /* Folder stock is shared by the closed tab, its open jacket and the live sample. */
 .pocket[data-material-role='pocket'] {

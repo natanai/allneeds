@@ -312,7 +312,7 @@ it('migrates only the untouched adaptive Default to compact magnet spacing', () 
 it('updates intact built-in inventory cases and preserves older personal settings', () => {
   for (const recipe of themePresets) {
     const former = Object.fromEntries(Object.entries(recipe.options).filter(([key]) =>
-      !['storage', 'casecolor', 'caselining', 'casefolder', 'casegrain', 'caseopen'].includes(key)));
+      !['storage', 'casecolor', 'caselining', 'casefolder', 'casegrain'].includes(key)));
     const load = (preset: string, options: object) => readTheme(memoryStorage({
       [THEME_KEY]: JSON.stringify({ preset, values:recipe.values, roundness:recipe.roundness, options,
         savedPresets:[{ name:'My copy', values:recipe.values, roundness:recipe.roundness, options }] }),

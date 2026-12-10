@@ -171,9 +171,10 @@
       "The number pin on the full outer flap counts saved cards. Each tabbed folder shows its need, count and the edge of any filed cards. Opening it reveals the same strategy cardstock used on the need and shared-strategy pages.",
       "Search and Add sit above the folders. The three-bar disclosure holds the view switch, coverage filters, totals and the global Customizer.",
       "Selecting a need on a saved card opens that folder inside the bag. Its details link explicitly closes the bag and opens the need in the catalog.",
-      "The global Customizer owns the case material, case, lining and folder colors, texture and fold time. The flap hinges above the stationary folders in both directions. Direct entries, reduced motion and a zero duration bypass the opening animation."
+      "The global Customizer owns the case material, case, lining and folder colors and texture. The December 10 user decision removes the flap animation and its fold-time setting for now; opening and closing are immediate, including through browser history."
     ],
     "verification": [
+      "December 10: updated the focused inventory browser regression and Customizer coverage for immediate opening and closing. Local execution unavailable in the connector-only environment; pending CI.",
       "The theme and Customizer route audit passed for all 16 route templates in each preset at 390 and 1280 CSS pixels.",
       "The Default catalog sweep visited 187 routes at each of those widths, following the visible magnets and returning through browser history. The production build, offline upgrade and shared UI ownership checks passed locally.",
       "WebKit layout checks covered 320, 390, 430, 820 and 1280 CSS pixels in each preset. Runtime regressions for counts, navigation, drafts, shared card faces, customizer and focus live in tests/e2e/inventory-popover.spec.ts and tests/e2e/editable-presets.spec.ts."
