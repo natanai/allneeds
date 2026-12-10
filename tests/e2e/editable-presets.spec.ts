@@ -399,9 +399,8 @@ test('global case controls reproduce the Inventory material on another page and 
   await expect(panel).toHaveAttribute('aria-modal', 'true');
   await panel.getByText('Advanced', { exact: true }).click();
   await panel.getByLabel('Edit appearance').selectOption('Storage');
-  await panel.getByRole('slider', { name: 'Flap fold time' }).fill('0');
+  await expect(panel.getByRole('slider', { name: 'Flap fold time' })).toHaveCount(0);
   await page.keyboard.press('Escape');
   await expect(bag).toBeVisible();
-  await expect(bag).toHaveCSS('--case-opening', '0');
   await expect(bag.getByRole('button', { name: 'Open customizer' })).toBeFocused();
 });

@@ -32,10 +32,7 @@ export function App() {
   const open = location.pathname.replace(/\/$/, '') === '/inventory';
   const previous = useRef<Background>({ location: open ? home : location, navigationType });
   const openings = useRef(new Map<string, Background>());
-  // Keep the case mounted until the flap settles, including on browser Back.
-  const [retainedInventory, setRetainedInventory] = useState<Location | null>(null);
-  const inventoryLocation = open ? location : retainedInventory;
-  const finishFold = useCallback(() => setRetainedInventory(null), []);
+  const inventoryLocation = open ? location : null;
   const closeRequested = useRef(false);
   const launch = useRef<HTMLAnchorElement | null>(null);
   const returnPage = useRef<Location | null>(null);
@@ -49,7 +46,6 @@ export function App() {
 
   useLayoutEffect(() => {
     if (open) {
-      setRetainedInventory(location);
       closeRequested.current = false;
       if (!openings.current.has(location.key)) {
         openings.current.set(location.key, background);
@@ -61,7 +57,6 @@ export function App() {
       document.title = routePresentation('/inventory', location.search).documentTitle;
     } else {
       previous.current = background;
-      if (inventoryLocation) return;
       if (returnPage.current) {
         closeEditor();
         document.title = routePresentation(location.pathname, location.search).documentTitle;
@@ -126,8 +121,6 @@ export function App() {
     </div>
     {inventoryLocation && <Routes location={inventoryLocation}><Route path="inventory" element={<InventoryPage
       editor={open ? editor : null} onCustomize={() => setEditorFor('satchel')}
-      animateOpening={navigationType === 'PUSH' || openings.current.has(inventoryLocation.key)}
-      closing={!open} onFolded={finishFold}
       onClose={() => {
         if (!open || closeRequested.current) return;
         closeRequested.current = true;

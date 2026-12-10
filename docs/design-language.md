@@ -380,7 +380,7 @@ Each need has a tabbed paper folder with its name, familiar symbol and exact sav
 
 On phones, folders sit side by side with filed cards visible at the edge. Stocked folders come first, alphabetized within each group. Search and Add are immediately available. The stacked-bars button opens the view switch, coverage filters, totals and the global Customizer. An active filter can be cleared directly above the folders.
 
-Default draws its leather and lined cover from Nat’s shoulder bag. Classic uses a card file and Win95 a parts tray. All three share the material settings for the case, lining, folder paper, texture and fold time. The cover turns at its top seam when the bag opens or closes, including through browser history. Reduced motion and a fold time of zero give immediate access. A direct inventory link opens immediately. The fullscreen bag preserves the originating tool and uses the same cardstock as Need pages and Shared strategies.
+Default draws its leather and lined cover from Nat’s shoulder bag. Classic uses a card file and Win95 a parts tray. All three share the material settings for the case, lining, folder paper and texture. For now, the inventory opens and closes immediately, including through browser history, without a flap animation or a fold-time setting. The fullscreen bag preserves the originating tool and uses the same cardstock as Need pages and Shared strategies.
 
 ### Personal strategy composer and sharing
 

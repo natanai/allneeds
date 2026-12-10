@@ -65,16 +65,13 @@ function editDraftForEntry(entry: InventoryStrategy): NonNullable<InventoryDraft
 }
 
 type InventoryPageProps = {
-  animateOpening: boolean;
-  closing: boolean;
-  onFolded: () => void;
   onClose: () => void;
   onCustomize: () => void;
   editor: ReactNode;
 };
 const coverageFilters = [['all', 'All'], ['missing', 'Needs care'], ['covered', 'Supported']] as const;
 
-export function InventoryPage({ animateOpening, closing, onFolded, onClose, onCustomize, editor }: InventoryPageProps) {
+export function InventoryPage({ onClose, onCustomize, editor }: InventoryPageProps) {
   const session = useBlueskySession();
   const [searchParams] = useSearchParams();
   const requestedEditId = searchParams.get('edit')?.trim() ?? '';
@@ -384,7 +381,7 @@ export function InventoryPage({ animateOpening, closing, onFolded, onClose, onCu
 
   return createPortal(
     <ModalBackdrop variant="fullscreen" onDismiss={onClose}>
-      <StorageCase dialogRef={dialogRef} fold={{ animateOpening, closing, onFolded, count: inventory.length }} header={
+      <StorageCase dialogRef={dialogRef} header={
         <header className={styles.header}>
           <div className={styles.headingTitle}>
             <SatchelMark count={inventory.length} className={styles.headingMark} />
