@@ -1,3 +1,4 @@
+import { useInventory } from '../inventory/useInventory';
 import { FeatureMark } from '../../components/materials/ShortcutVisual';
 import { PrintedNote, FieldCaption, LineIcon, PageHeading, SectionHeading, StrategyDeck, StrategyCard, StrategyCardTitle, Action, ActionLink, Surface, Notice, DisclosureTrigger, ReferenceLink, Disclosure } from '../../ui';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -40,7 +41,6 @@ import {
   createSharedInventoryEntry,
   inventoryHasStrategy,
   isDuplicateStrategy,
-  readInventory,
   writeInventory,
 } from '../inventory/inventoryRepository';
 import type { InventoryStrategy } from '../inventory/inventoryRepository';
@@ -136,7 +136,7 @@ export function NeedDetailPage() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [showAll, setShowAll] = useState(false);
   const shuffledRef = useRef(false);
-  const [inventory, setInventory] = useState<InventoryStrategy[]>(readInventory);
+  const inventory = useInventory();
   const [feedback, setFeedback] = useState<Feedback>(null);
   const [formFeedback, setFormFeedback] = useState<Feedback>(null);
   const [formDraft, setFormDraft] = useState<NeedStrategyDraft>(
@@ -213,8 +213,7 @@ export function NeedDetailPage() {
       setFeedback({ kind: 'warning', message: 'Skipped saving duplicate strategy.' });
       return false;
     }
-    const next = writeInventory([...inventory, entry]);
-    setInventory(next);
+    writeInventory([...inventory, entry]);
     setFeedback({ kind: 'success', message: successMessage });
     return true;
   };
@@ -330,8 +329,7 @@ export function NeedDetailPage() {
       setFormFeedback({ kind: 'warning', message: 'Skipped saving duplicate strategy.' });
       return;
     }
-    const next = writeInventory([...inventory, entry]);
-    setInventory(next);
+    writeInventory([...inventory, entry]);
     setFormFeedback({ kind: 'success', message: `Saved “${title}” to your device${saveToProfile ? ' and preparing profile sync' : ''}.` });
     if (saveToProfile) {
       try {

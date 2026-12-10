@@ -20,6 +20,15 @@ async function checkRoute(page: Page, path: string, recipe: ThemePreset) {
   const main = page.getByRole('main');
   await expect(page.locator('html')).toHaveAttribute('data-app-state', 'ready');
   await expect(page.locator('html')).toHaveAttribute('data-theme-surfaces', recipe.options.surfaces);
+  if (key === 'pageInventory') {
+    const bag = page.getByRole('dialog', { name: 'Strategy inventory' });
+    await expect(bag).toHaveAttribute('data-material-role', 'storage-case');
+    await expect(bag.getByRole('main')).toHaveAccessibleName('Inventory');
+    await expect(bag.locator('[data-material-role="pocket"]').first()).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute('data-theme-storage', recipe.options.storage);
+    expect(await bag.evaluate(element => element.scrollWidth <= innerWidth + 1)).toBe(true);
+    return;
+  }
   await expect(main).toHaveAttribute('data-page-key', key);
   await expect(main).toHaveAttribute('data-page-surface', routeMaterials[key].composition);
   await expect(main.locator('h1').first()).toHaveCSS('visibility', 'visible');
@@ -55,7 +64,8 @@ for (const preset of recipes) for (const width of [390, 1280]) {
         });
         await page.screenshot({ path: info.outputPath(pageKeyForPath(path) + '.png'), scale: 'css' });
       }
-      await launch.click();
+      if (path === '/inventory') await page.getByRole('dialog', { name: 'Strategy inventory' }).getByRole('button', { name: 'Open customizer' }).click();
+      else await launch.click();
       await expect(panel.getByLabel('Preset', { exact: true })).toHaveValue(preset.name);
       await expect(panel.getByRole('heading', { name: 'Navigation', exact: true })).toBeVisible();
       await expect(panel.getByLabel('Page to customize')).toHaveCount(0);

@@ -1,4 +1,4 @@
-import { resolveThemePresetName, retiredPresets } from './themePresets';
+import { resolveThemePresetName, retiredPresets, themePresets } from './themePresets';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -307,4 +307,22 @@ it('migrates only the untouched adaptive Default to compact magnet spacing', () 
   expect(load({ ...old, sheen: 9 }).magnetgap).toBe(12);
   expect(load(old, 'Personal').magnetgap).toBe(12);
   expect(load({ ...old, magnetgap: 8 }).magnetgap).toBe(8);
+});
+
+it('updates intact built-in inventory cases and preserves older personal settings', () => {
+  for (const recipe of themePresets) {
+    const former = Object.fromEntries(Object.entries(recipe.options).filter(([key]) =>
+      !['storage', 'casecolor', 'caselining', 'casegrain', 'caseopen'].includes(key)));
+    const load = (preset: string, options: object) => readTheme(memoryStorage({
+      [THEME_KEY]: JSON.stringify({ preset, values:recipe.values, roundness:recipe.roundness, options,
+        savedPresets:[{ name:'My copy', values:recipe.values, roundness:recipe.roundness, options }] }),
+    }), null);
+    expect(load(recipe.name, former).options).toEqual(recipe.options);
+    const copy = load('My copy', former);
+    expect(copy.options).toMatchObject({ ...former, storage:'paper', casecolor:'primary', caselining:'paper' });
+    expect(copy.savedPresets[0]?.options).toEqual(copy.options);
+    expect(load(recipe.name, { ...former, sheen:11 }).options).toMatchObject({ sheen:11, storage:'paper' });
+    expect(load(recipe.name, { ...recipe.options, storage:'tray', casecolor:'#222244', casegrain:18 }).options)
+      .toMatchObject({ storage:'tray', casecolor:'#222244', casegrain:18 });
+  }
 });

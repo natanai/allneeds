@@ -1,11 +1,12 @@
+import { useInventory } from '../features/inventory/useInventory';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Outlet, useLocation, useNavigationType } from 'react-router';
+import type { ReactNode } from 'react';
+import { Outlet, useLocation, type NavigationType } from 'react-router';
 
 import { assetPath } from '../data/catalog';
 import { FeatureMark, shortcutDestinations } from '../components/materials/ShortcutVisual';
 import { MagnetBoard } from '../components/magnets/MagnetBoard';
 import type { MagnetBoardItem } from '../components/magnets/MagnetBoard';
-import { CustomizerPanel } from '../features/customizer/CustomizerPanel';
 import { pageKeyForPath, routeMaterials } from './routeMaterials';
 import { LineIcon, WindowCaption } from '../ui/primitives';
 import { PageFrameProvider, PageFrame, PageShell, useSiteTheme } from '../ui/PageFrame';
@@ -24,21 +25,16 @@ import {
   readNavSettings,
   type NavItemId,
 } from '../features/customizer/customizerSettings';
-import { INVENTORY_CHANGED_EVENT, INVENTORY_STORAGE_KEY, readInventory } from '../features/inventory/inventoryRepository';
-import { InventoryMark, JournalMark } from '../ui/NavigationChrome';
+import { SatchelMark } from '../components/materials/SatchelMark';
+import { JournalMark } from '../ui/NavigationChrome';
 import { readMagnetPlayPreference } from '../persistence/magnetLayoutStore';
 import { BreadcrumbTrail, SkipLink, FloatingCustomizerAction, TaskDock, DockAction } from '../ui/NavigationChrome';
 import styles from './AppShell.module.css';
 
-function readInventoryCount() {
-  return readInventory().length;
-}
-
 const routeScrollPositions = new Map<string, number>();
 
-function ScrollAndFocusManager() {
+function ScrollAndFocusManager({ navigationType }: { navigationType: NavigationType }) {
   const location = useLocation();
-  const navigationType = useNavigationType();
 
   useEffect(() => {
     const previous = window.history.scrollRestoration;
@@ -121,11 +117,15 @@ function Breadcrumbs() {
   return <BreadcrumbTrail className={`${styles.breadcrumbs} ${pathname === '/observations' || pathname === '/inventory' ? styles.mobileHiddenBreadcrumb : ''}`} items={[{to:'/',label:'Home'},...crumbs.map(crumb=>({...crumb,icon:crumb.to==='/inventory/journal'?<JournalMark className={styles.breadcrumbIcon}/>:undefined}))]} />;
 }
 
-export function AppShell() {
-  return <CheckInNavigationProvider><AppShellContent /></CheckInNavigationProvider>;
+type ShellProps = { navigationType: NavigationType; editor: ReactNode; openCustomizer: () => void; closeCustomizer: () => void };
+
+export function AppShell({ navigationType, editor, openCustomizer, closeCustomizer }: ShellProps) {
+  return <CheckInNavigationProvider>
+    <AppShellContent navigationType={navigationType} editor={editor} openCustomizer={openCustomizer} closeCustomizer={closeCustomizer} />
+  </CheckInNavigationProvider>;
 }
 
-function AppShellContent() {
+function AppShellContent({ navigationType, editor, openCustomizer, closeCustomizer }: ShellProps) {
   const { pathname, search } = useLocation();
   const suspendedCheckIn = checkInResumeState(useCheckInReturnContext());
   const presentation = routePresentation(pathname, search);
@@ -140,13 +140,12 @@ function AppShellContent() {
   const journalComposerActive = pathname === '/inventory/journal'
     && (new URLSearchParams(search).get('compose') === 'new' || new URLSearchParams(search).has('entry'));
   const [navPlayMode, setNavPlayMode] = useState(() => readMagnetPlayPreference('site-nav'));
-  const [customizerOpen, setCustomizerOpen] = useState(false);
+  const customizerOpen = Boolean(editor);
   const [menuOpen, setMenuOpen] = useState(false);
   const profileReview = useProfileReview();
-  const [inventoryCount, setInventoryCount] = useState(readInventoryCount);
+  const inventoryCount = useInventory().length;
   const [navSettings, setNavSettings] = useState(readNavSettings);
   const navBoardWrapperRef = useRef<HTMLDivElement>(null);
-  const openCustomizer = useCallback(() => setCustomizerOpen(true), []);
   const closeMenu = useCallback(() => setMenuOpen(false), []);
 
   useEffect(() => {
@@ -154,19 +153,8 @@ function AppShellContent() {
   }, [pathname]);
 
   useEffect(() => {
-    if (profileReview) { setMenuOpen(false); setCustomizerOpen(false); }
-  }, [profileReview]);
-
-  useEffect(() => {
-    const updateCount = () => setInventoryCount(readInventoryCount());
-    const onStorage = (event: StorageEvent) => { if (event.key === INVENTORY_STORAGE_KEY || event.key === null) updateCount(); };
-    window.addEventListener(INVENTORY_CHANGED_EVENT, updateCount);
-    window.addEventListener('storage', onStorage);
-    return () => {
-      window.removeEventListener(INVENTORY_CHANGED_EVENT, updateCount);
-      window.removeEventListener('storage', onStorage);
-    };
-  }, []);
+    if (profileReview) { setMenuOpen(false); closeCustomizer(); }
+  }, [closeCustomizer, profileReview]);
 
   useEffect(() => {
     const update = () => setNavSettings((current) => {
@@ -266,7 +254,8 @@ function AppShellContent() {
         label: 'Inventory',
         to: '/inventory',
         kind: 'nav',
-        icon: <InventoryMark count={inventoryCount} />,
+        graphic: <SatchelMark count={inventoryCount} />,
+        ariaHasPopup: 'dialog',
         ariaLabel: `Inventory, ${inventoryCount} ${inventoryCount === 1 ? 'strategy' : 'strategies'}`,
       },
       {
@@ -361,7 +350,7 @@ function AppShellContent() {
 
   return (
     <div className={`${styles.app} ${fullBleedMobile ? styles.compactMobileFlow : ''} ${journalMobile ? styles.historyShell : ''}`}>
-      <ScrollAndFocusManager />
+      <ScrollAndFocusManager navigationType={navigationType} />
       <JournalAutoBackup />
       <SkipLink target="#main-content" />
 
@@ -418,7 +407,7 @@ function AppShellContent() {
         onClose={closeMenu}
         onOpenCustomizer={openCustomizer}
       />
-      {customizerOpen ? <CustomizerPanel onClose={() => setCustomizerOpen(false)} /> : null}
+      {editor}
       <UxDiagnostics />
       <ProfileReview />
     </div>

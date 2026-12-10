@@ -30,7 +30,7 @@ const navLabels: Array<[NavItemId, string]> = [
   ['bodyCues', 'Body cues'], ['journalDashboard', 'History'],
 ];
 
-type CustomizerPanelProps = { onClose: () => void };
+type CustomizerPanelProps = { onClose: () => void; modal?: boolean };
 
 type TiltPermissionState = {
   available: boolean;
@@ -134,7 +134,7 @@ function orientationLockPresentation(lock: OrientationLockState) {
   };
 }
 
-export function CustomizerPanel({ onClose }: CustomizerPanelProps) {
+export function CustomizerPanel({ onClose, modal = false }: CustomizerPanelProps) {
   const [initial] = useState(readTheme);
   const [values, setValues] = useState<ThemeValues>(initial.values);
   const [roundness, setRoundness] = useState(initial.roundness);
@@ -145,7 +145,7 @@ export function CustomizerPanel({ onClose }: CustomizerPanelProps) {
   const [navSettings, setNavSettings] = useState(readNavSettings);
   const [tiltPermission, setTiltPermission] = useState(detectTiltPermission);
   const [orientationLock, setOrientationLock] = useState(detectOrientationLock);
-  const panelRef = useDialogFocus<HTMLElement>({ open: true, onClose, modal: false });
+  const panelRef = useDialogFocus<HTMLElement>({ open: true, onClose, modal });
 
   const lastTheme = useRef({ values, roundness, preset: matchedPreset, options, savedPresets });
   const lastNavigation = useRef(navSettings);
@@ -274,7 +274,7 @@ export function CustomizerPanel({ onClose }: CustomizerPanelProps) {
   const tilt = tiltPresentation(tiltPermission);
   const orientation = orientationLockPresentation(orientationLock);
   return (
-    <Surface as="section" material="instrument" ref={panelRef} className={styles.panel} role="dialog" aria-modal="false" aria-labelledby="customizer-title" tabIndex={-1}
+    <Surface as="section" material="instrument" ref={panelRef} className={styles.panel} role="dialog" aria-modal={modal} aria-labelledby="customizer-title" tabIndex={-1}
       data-customizer-global="" data-molded-housing="customizer" data-device-display-kind={options.display} data-device-tone="observations">
       <WindowCaption className={styles.header}>
         <SectionHeading purpose="dialog" id="customizer-title">Customizer</SectionHeading>

@@ -12,7 +12,7 @@
     {
       "id": "D02",
       "topic": "rare-covering-exceptions",
-      "requirement": "Default to in-flow content that leaves the navigation board intact. Covering it is rare and requires an explicit, task-specific approval. The full-screen Journal is approved as an immersive personal object. A dialog/sheet component is not itself approval. Existing blocking and covering callsites require review; do not add another or extend their coverage without a recorded decision. Closing restores the same board, focus and personal state."
+      "requirement": "Default to in-flow content that leaves the navigation board intact. Covering it is rare and requires an explicit, task-specific approval. The Journal and strategy satchel are approved immersive personal objects. A dialog/sheet component is not itself approval. Existing blocking and covering callsites require review; do not add another or extend their coverage without a recorded decision. Closing restores the same board, focus and personal state."
     },
     {
       "id": "D03",
@@ -186,6 +186,26 @@
         "src/components/forms/SaveControl.module.css"
       ],
       "tests": []
+    },
+    {
+      "id": "storage-case",
+      "job": "Satchel graphic and pickup, case, lining, and counted need pockets in Inventory and the global Customizer",
+      "status": "shared",
+      "owner": "src/components/materials/StorageCase.tsx",
+      "support": [
+        "src/components/materials/StorageCase.module.css",
+        "src/components/materials/SatchelMark.tsx"
+      ],
+      "consumers": [
+        "src/features/inventory/InventoryPage.tsx",
+        "src/features/customizer/AdvancedAppearance.tsx",
+        "src/app/AppShell.tsx",
+        "src/features/journal/JournalPage.tsx"
+      ],
+      "tests": [
+        "tests/e2e/inventory-popover.spec.ts",
+        "tests/e2e/editable-presets.spec.ts"
+      ]
     },
     {
       "id": "strategy-card",
@@ -411,6 +431,13 @@
         "id": "journal-layer",
         "approval": "Explicit user clarification 2026-11-28",
         "purpose": "Picking up the Journal for immersive writing or reading; restore the same navigation on close."
+      },
+      {
+        "path": "src/features/inventory/InventoryPage.tsx",
+        "count": 1,
+        "id": "strategy-satchel",
+        "approval": "Requested by Nat on 2026-12-10",
+        "purpose": "Pick up the strategy satchel from any page, browse and edit its contents, then return to the originating tool."
       }
     ],
     "existingCoverageReview": [
@@ -970,6 +997,18 @@
           ]
         },
         {
+          "heading": "### Strategy inventory",
+          "lines": [
+            "",
+            "Inventory opens with the bag already open. Each need has a labeled pocket, its familiar need symbol and the count of saved strategies, including zero. The bag count is the number of unique saved strategies. One card can belong in several need pockets.",
+            "",
+            "On phones the pockets sit side by side when space allows. Stocked pockets appear first, alphabetized within each group, with the title of a saved card peeking out. A tap reveals the saved strategy titles and descriptions. An empty pocket opens directly to an option to add a strategy for that need. The Strategies view retains the full collection and its editing and sharing tools.",
+            "",
+            "Default draws its chestnut leather, soft folds and lighter stitched lining from Nat’s shoulder bag. Classic uses a card file and Win95 a parts tray. All three use the same case and pocket components and global controls for material, case color, lining color, texture and opening time. The satchel magnet carries the total on its outer flap, and each need pocket shows its own count including zero. The fullscreen bag preserves the originating tool and uses the same cardstock as Need pages and Shared strategies.",
+            ""
+          ]
+        },
+        {
           "heading": "### Personal strategy composer and sharing",
           "lines": [
             "",
@@ -1041,7 +1080,7 @@
             "| Need selection | `NeedCatalogPicker` | One searchable Need vocabulary and selection state. Full-screen support flows may change layout, not the Need data or selection meaning. |",
             "| Strategy composition | `StrategyForm` | One field order, validation path, persistence path, and signed-in sharing extension. |",
             "| Device/profile save | `SaveControl` | Device and profile are explicit destinations; saved state is passive and accessible; feature pages do not redraw these controls. |",
-            "| Dialog, sheet, or full-screen task | `OverlayShell` | One backdrop, header, close action, focus trap, Escape behavior, and body region. App navigation, the nonmodal Customizer, and explicitly browser-native profile replacement confirmations are intentional shell-level exceptions. |",
+            "| Dialog, sheet, or full-screen task | `OverlayShell` | Shared backdrop, close action, focus trap and Escape behavior. The strategy satchel uses its own case and lining as the full-screen frame. App navigation, the nonmodal Customizer, and explicitly browser-native profile replacement confirmations are intentional shell-level exceptions. |",
             "| Expandable supporting content | `DisclosureRow` | One summary-row rhythm, chevron, target size, and open-state treatment. Native semantic `details` behavior remains intact. |",
             "| Browser data backup | `browserBackup` | Menu and Journal call one capture/download/restore implementation with one version and transient-key policy. |",
             "| Strategy result card | Shared strategy tokens | `Positive` surface, strong `Outline`, `radius-3xl`, `shadow-small`, content-first hierarchy, and compact utilities across Need, Inventory, and Feed. |",

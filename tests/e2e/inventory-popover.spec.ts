@@ -2,7 +2,7 @@ import { expect, test } from './fixtures';
 
 const savedAt = '2026-08-24T10:00:00.000Z';
 
-test('need rows open a compact floating strategy popover without stretching the grid row', async ({ page }) => {
+test('counted pockets show the saved cards immediately without moving other pockets', async ({ page }) => {
   await page.addInitScript(({ timestamp }) => {
     window.localStorage.setItem('allneeds.v2.inventory', JSON.stringify({
       schemaVersion: 1,
@@ -15,7 +15,7 @@ test('need rows open a compact floating strategy popover without stretching the 
             description: 'Take a short gaming break.',
             need: 'Freedom',
             needSlug: 'freedom',
-            needSlugs: ['freedom'],
+            needSlugs: ['freedom', 'autonomy'],
             tags: ['freedom'],
             personal: true,
             sourceNeedPage: 'freedom',
@@ -58,15 +58,15 @@ test('need rows open a compact floating strategy popover without stretching the 
 
   const freedomButton = page.getByRole('button', { name: /^Freedom, 2 saved strategies/ });
   const freedomRow = freedomButton.locator('xpath=..');
-  await expect(freedomRow).toHaveAttribute('data-ui-owner','PrintedRow');
-  await expect(freedomRow).toHaveAttribute('data-row-tone','covered');
-  const mark=freedomButton.locator('[data-ui-owner="StatusMark"]');
-  await expect(mark).toHaveAttribute('data-complete','true');
-  await expect(mark).toHaveText('✓');
-  const missing=page.getByRole('button',{name:/^Rest, no saved strategies/});
-  await expect(missing.locator('xpath=..')).toHaveAttribute('data-row-tone','missing');
-  await expect(missing.locator('[data-ui-owner="StatusMark"]')).toHaveAttribute('data-complete','false');
-  await expect(missing.locator('[data-ui-owner="StatusMark"]')).toBeEmpty();
+  const quantity = '[data-ui-role="readout"]';
+  await expect(freedomButton).toHaveAttribute('data-material-role', 'pocket');
+  await expect(freedomButton.locator(quantity)).toHaveText('2');
+  await expect(freedomButton.locator('[data-feature-mark]')).toBeVisible();
+  const autonomy = page.getByRole('button', { name: /^Autonomy, 1 saved strategy/ });
+  await expect(autonomy.locator(quantity)).toHaveText('1');
+  await expect(page.getByRole('tab', { name: /Strategies/ }).locator(quantity)).toHaveText('2');
+  const missing = page.getByRole('button', { name: /^Rest, no saved strategies/ });
+  await expect(missing.locator(quantity)).toHaveText('0');
   const before = await freedomRow.boundingBox();
   expect(before).not.toBeNull();
 
@@ -75,8 +75,11 @@ test('need rows open a compact floating strategy popover without stretching the 
   await expect(popover).toBeVisible();
   await expect(popover).toHaveAttribute('data-material-role','paper');
   await expect(popover.getByRole('button',{name:'Close Freedom strategies'}).locator('[data-ui-owner="LineIcon"]')).toHaveAttribute('data-glyph','close');
-  await expect(freedomButton.locator('[data-ui-owner="CommandCopy"]')).toBeVisible();
-  await expect(freedomButton.locator('[data-ui-owner="LineIcon"]')).toHaveAttribute('data-glyph','down');
+  await expect(freedomButton).toHaveAttribute('aria-expanded', 'true');
+  const firstCard = popover.getByRole('button', { name: 'Open Play a video game in Strategies' });
+  await expect(firstCard).toHaveAccessibleDescription('Take a short gaming break.');
+  await expect(firstCard.getByText('Take a short gaming break.')).toBeVisible();
+  await expect(popover.locator('[data-strategy-card]')).toHaveCount(2);
   await expect(popover.getByRole('link', { name: /Freedom/ })).toHaveAttribute('href', '/needs/freedom');
   await expect(popover.getByText('Open a strategy to see its full description and controls.', { exact: true })).toBeHidden();
 
@@ -167,10 +170,18 @@ test('direct Edit links prefill the exact strategy search and use the strategy p
   expect(styles.textareaDisplay).toBe('block');
 });
 
-test('the phone index gives long need names a full writable-sheet row', async ({ page }) => {
+test('two phone pockets fit across at 320 pixels and a card from either column stays in view', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 760 });
   await page.goto('/inventory');
-  for (const name of ['Accomplishment', 'Acknowledgement']) {
+  await expect(page.locator('html')).toHaveAttribute('data-app-state', 'ready');
+  const [first, second] = await page.getByRole('list', { name: 'Need pockets' }).evaluate(list =>
+    [...list.querySelectorAll('li > button')].slice(0, 2).map(button => {
+      const { x, y } = button.getBoundingClientRect();
+      return { x, y };
+    }));
+  expect(first!.y).toBeCloseTo(second!.y, 0);
+  expect(second!.x).toBeGreaterThan(first!.x);
+  for (const name of ['Acceptance', 'Accomplishment', 'Acknowledgement']) {
     const row = page.getByRole('button', { name: new RegExp('^' + name + ',') });
     const title = row.getByText(name, { exact: true });
     const lines = await title.evaluate(element => {
@@ -185,5 +196,119 @@ test('the phone index gives long need names a full writable-sheet row', async ({
     expect(bounds!.x).toBeGreaterThanOrEqual(0);
     expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(320);
     await detail.getByRole('button', { name: 'Close ' + name + ' strategies' }).click();
+    await expect(row).toBeFocused();
   }
+});
+
+test('search and the coverage filters lead directly to the selected need and its add form', async ({ page }) => {
+  await page.goto('/inventory');
+  const search = page.getByRole('searchbox', { name: 'Find a need' });
+  await search.fill('ACCEPTANCE');
+  const pockets = page.getByRole('list', { name: 'Need pockets' });
+  await expect(pockets.getByRole('button')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Supported', exact: true }).click();
+  await expect(pockets.getByRole('button')).toHaveCount(0);
+  await expect(page.getByText('No needs match this search and filter.')).toBeVisible();
+  await page.getByRole('button', { name: 'Needs care', exact: true }).click();
+  await pockets.getByRole('button', { name: /^Acceptance, no saved/ }).click();
+  const details = page.getByRole('region', { name: 'Acceptance strategies' });
+  await details.getByRole('button', { name: 'Add a strategy' }).click();
+  await expect(page.locator('#inventory-form-shell')).toHaveAttribute('open', '');
+  const form = page.locator('#inventory-form-shell');
+  await expect(form.getByRole('button', { name: 'Needs', exact: true })).toContainText('Acceptance');
+  await form.getByLabel('Strategy name').fill('Call someone I trust');
+  await form.getByLabel('How do you put it into practice?').fill('Ask if they have a few minutes to listen.');
+  await form.getByRole('button', { name: 'Save to device', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Call someone I trust' })).toBeVisible();
+  await page.reload();
+  await page.getByRole('tab', { name: 'Needs', exact: true }).click();
+  await page.getByRole('button', { name: 'Supported', exact: true }).click();
+  const stocked = pockets.getByRole('button', { name: /^Acceptance, 1 saved strategy/ });
+  await expect(stocked.locator('[data-ui-role="readout"]')).toHaveText('1');
+  await stocked.click();
+  await details.getByRole('button', { name: 'Open Call someone I trust in Strategies' }).click();
+  await page.getByLabel('More actions for Call someone I trust').click();
+  page.once('dialog', d => d.accept());
+  await page.getByRole('button', { name: 'Remove', exact: true }).click();
+  await page.getByRole('tab', { name: 'Needs', exact: true }).click();
+  await page.getByRole('button', { name: 'All', exact: true }).click();
+  await expect(pockets.getByRole('button', { name: /^Acceptance, no saved/ }).locator('[data-ui-role="readout"]')).toHaveText('0');
+});
+
+test('pick up the satchel above a filtered catalog and put it back in the same place', async ({ page }) => {
+  await page.goto('/needs');
+  const search = page.getByRole('searchbox', { name: 'Search needs' });
+  await search.fill('connection');
+  const trigger = page.getByRole('link', { name: /^Inventory,/ });
+  const pin = trigger.locator('[data-satchel-pins]');
+  await expect(pin).toHaveText('0');
+  await expect(page.locator('html')).toHaveAttribute('data-app-state', 'ready');
+  await expect(trigger).toBeVisible();
+  await trigger.focus();
+  await expect(trigger).toBeFocused();
+  const scroll = await page.evaluate(() => scrollY);
+  await trigger.press('Enter');
+  const bag = page.getByRole('dialog', { name: 'Strategy inventory' });
+  await expect(bag).toHaveAttribute('aria-modal', 'true');
+  await expect(bag.getByRole('button', { name: 'Close strategy inventory' })).toBeFocused();
+  await expect(page.getByRole('navigation', { name: 'Primary' })).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(page).toHaveURL(/\/needs$/);
+  await expect(search).toHaveValue('connection');
+  await expect(trigger).toBeFocused();
+  expect(await page.evaluate(() => scrollY)).toBeCloseTo(scroll, 0);
+  await page.goForward();
+  await expect(bag).toBeVisible();
+  await page.goBack();
+  await expect(search).toHaveValue('connection');
+});
+
+test('open the satchel while writing and close it back into the same journal draft', async ({ page }) => {
+  await page.goto('/inventory/journal?compose=new');
+  const journal = page.getByRole('dialog', { name: 'Journal', exact: true });
+  const reflection = journal.getByLabel('Reflection', { exact: true });
+  await reflection.fill('A quiet morning.');
+  const link = journal.getByRole('link', { name: /Open strategy inventory/ });
+  await link.click();
+  const bag = page.getByRole('dialog', { name: 'Strategy inventory' });
+  await expect(bag).toBeVisible();
+  await bag.getByRole('button', { name: 'Close strategy inventory' }).click();
+  await expect(page).toHaveURL(/\/inventory\/journal\?compose=new$/);
+  await expect(journal).toBeVisible();
+  await expect(reflection).toHaveValue('A quiet morning.');
+});
+
+test('a direct satchel link closes to Home and respects reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/inventory/');
+  await page.getByRole('button', { name: 'Close strategy inventory' }).click();
+  await expect(page.getByRole('main', { name: 'Home' })).toBeVisible();
+  await page.getByRole('link', { name: /^Inventory,/ }).click();
+  await expect(page.getByRole('dialog', { name: 'Strategy inventory' })).toBeVisible();
+  expect(await page.locator('[data-open-satchel]').evaluate(bag => bag.getAnimations().length)).toBe(0);
+});
+
+test('a card saved from a need is the same stock in the bag and removal updates the open need', async ({ page }) => {
+  await page.goto('/needs/connection');
+  const original = page.locator('[data-strategy-card][data-position="active"]').first();
+  const face = (element: Element) => {
+    const css = getComputedStyle(element);
+    return [css.backgroundColor, css.backgroundImage, css.borderTopColor, css.borderTopWidth, css.borderRadius];
+  };
+  const stock = await original.evaluate(face);
+  const title = await original.getByRole('heading').innerText();
+  await original.getByRole('button', { name: 'Save to device', exact: true }).click();
+  await expect(original.getByRole('button', { name: 'Saved to device' })).toBeDisabled();
+  await page.getByRole('link', { name: 'Inventory, 1 strategy' }).click();
+  await page.getByRole('tab', { name: /Strategies/ }).click();
+  const kept = page.locator('#strategies-list [data-strategy-card]');
+  await expect(kept.getByRole('heading')).toHaveText(title);
+  expect(await kept.evaluate(face)).toEqual(stock);
+  await kept.locator('summary').click();
+  page.once('dialog', dialog => dialog.accept());
+  await kept.getByRole('button', { name: 'Remove', exact: true }).click();
+  await page.getByRole('button', { name: 'Close strategy inventory' }).click();
+  await expect(page).toHaveURL(/\/needs\/connection$/);
+  await expect(original.getByRole('button', { name: 'Save to device', exact: true })).toBeEnabled();
+  await expect(page.getByRole('link', { name: 'Inventory, 0 strategies' }).locator('[data-satchel-pins]')).toHaveText('0');
 });

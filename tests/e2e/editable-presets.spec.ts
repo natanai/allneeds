@@ -358,3 +358,38 @@ test('phone boards use the device width and Classic doorway captions fit their c
     })).toBe(1);
   }
 });
+
+test('global case controls reproduce the Inventory material on another page and after reload', async ({ page }) => {
+  await page.goto('/feelings');
+  await page.getByLabel('Primary navigation magnets').getByRole('button', { name:'Customizer' }).click();
+  const panel = page.getByRole('dialog', { name:'Customizer' });
+  await panel.locator('summary:text-is("Advanced")').click();
+  await panel.getByLabel('Edit appearance', { exact:true }).selectOption('Storage');
+  const sample = panel.locator('[data-case-sample]');
+  await expect(sample.locator('[data-material-role="pocket"]')).toBeVisible();
+  await panel.getByRole('radio', { name:'Parts tray' }).check();
+  const dye = panel.getByLabel('Case color hex');
+  await dye.fill('#385944');
+  await dye.press('Enter');
+  await panel.getByLabel('Lining color source').selectOption('white');
+  await panel.getByRole('slider', { name:'Surface texture' }).fill('24');
+  await expect(sample).toHaveCSS('--case-color', '#385944');
+  await expect(sample).toHaveCSS('--lining', '#FFFFFF');
+  await expect(sample).toHaveCSS('--case-texture', '0.24');
+  await panel.getByRole('button', { name:'Close customizer' }).click();
+  await page.goto('/inventory');
+  const bag = page.getByRole('dialog', { name: 'Strategy inventory' });
+  await expect(page.locator('html')).toHaveAttribute('data-theme-storage', 'tray');
+  await expect(bag).toHaveCSS('--case-color', '#385944');
+  await expect(bag).toHaveCSS('--lining', '#FFFFFF');
+  await expect(bag).toHaveCSS('--case-texture', '0.24');
+  await bag.getByRole('button', { name: 'Open customizer' }).click();
+  await expect(panel).toHaveAttribute('aria-modal', 'true');
+  await panel.getByText('Advanced', { exact: true }).click();
+  await panel.getByLabel('Edit appearance').selectOption('Storage');
+  await panel.getByRole('slider', { name: 'Opening time' }).fill('0');
+  await page.keyboard.press('Escape');
+  await expect(bag).toBeVisible();
+  await expect(bag).toHaveCSS('--case-opening', '0');
+  await expect(bag.getByRole('button', { name: 'Open customizer' })).toBeFocused();
+});

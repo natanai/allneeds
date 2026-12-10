@@ -340,8 +340,8 @@ test('warm primary routes render directly without replacement loaders', async ({
   const followRoute = async (name: string, path: string, mainLabel: string) => {
     await nav.getByRole('link', { name, exact: name !== 'Inventory' }).click();
     await expect(page).toHaveURL(new RegExp(`${path.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`));
-    await expect(page.locator('main')).toHaveCount(1);
-    await expect(page.locator('main')).toHaveAttribute('aria-label', mainLabel);
+    await expect(page.getByRole('main')).toHaveCount(1);
+    await expect(page.getByRole('main')).toHaveAttribute('aria-label', mainLabel);
     await expect(page.getByText('Loading page…', { exact: true })).toHaveCount(0);
     await expect(page.getByText('Loading guide…', { exact: true })).toHaveCount(0);
     const routeMs = await expect.poll(async () => {

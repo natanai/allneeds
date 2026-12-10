@@ -1,6 +1,6 @@
 import { previousClassicOptions, appearanceAttributes, classicOptions, paperOptions, oldPaperOptions, previousMoldedOptions, previousAdaptiveOptions, sameAppearance, readAppearanceOptions, previousPaperOptions, previousRefrigeratorOptions, type AppearanceOptions, type ColorKey } from './appearanceOptions';
 import { bevelProperties, boardLayers, shadowProperties, shortcutMaterialProperties, sharedMaterialProperties } from './material';
-import { builtInPresetNames, classicTheme, defaultTheme, paperPreset, refreshedPreset, type SavedThemePreset, type ThemeValues } from './themePresets';
+import { builtInPresetNames, classicTheme, defaultTheme, paperPreset, presetBeforeStorage, refreshedPreset, type SavedThemePreset, type ThemeValues } from './themePresets';
 export { builtInPresetNames, classicTheme, defaultTheme, paperPreset, type SavedThemePreset, type ThemeValues } from './themePresets';
 import { normalizeHex } from './colorDrag';
 import refrigeratorTheme from './refrigeratorTheme.json' with { type: 'json' };
@@ -209,7 +209,8 @@ export function readTheme(
       values[key as keyof ThemeValues] === defaultTheme[key as keyof ThemeValues]);
   const untouchedClassic = preset === 'Classic' && roundness === 100 && sameAppearance(options, previousClassicOptions)
     && (Object.keys(classicTheme) as (keyof ThemeValues)[]).every(key => values[key] === classicTheme[key]);
-  const refreshed = untouchedClassic ? { values: classicTheme, options: classicOptions } : untouchedFormerDefault || untouchedMoldedDefault || untouchedAdaptiveDefault ? paperPreset : oldFormat ? refreshedPreset(preset, values, roundness, options) : undefined;
+  const refreshed = untouchedClassic ? { values: classicTheme, options: classicOptions } : untouchedFormerDefault || untouchedMoldedDefault || untouchedAdaptiveDefault ? paperPreset : oldFormat ? refreshedPreset(preset, values, roundness, options)
+    : !Object.hasOwn(parsed.options as object, 'storage') ? presetBeforeStorage(preset, values, roundness, options) : undefined;
   return {
     values: refreshed ? { ...refreshed.values } : values, roundness, preset,
     updatedAt: updatedAt(parsed),
@@ -307,6 +308,15 @@ export function themeCssValues(theme: ThemePresentation) {
   }
   css['--plot-hub']=mixColor(sheetColor,css['--action']!,.2);
   css['--plot-hub-ink']=contrastForeground(css['--plot-hub'],css['--text']);
+  const caseColor = surfaceColor('casecolor', settings, theme.values);
+  const lining = surfaceColor('caselining', settings, theme.values);
+  css['--case-color'] = caseColor;
+  css['--case-ink'] = contrastForeground(caseColor, css['--text']);
+  css['--lining'] = lining;
+  css['--lining-ink'] = contrastForeground(lining, css['--text']);
+  css['--lining-secondary'] = contrastForeground(lining, css['--secondary']);
+  css['--case-opening'] = String(settings.caseopen);
+  css['--case-texture'] = String(settings.casegrain / 100);
   const canvas = surfaceColor('desktop', settings, theme.values);
   const caption = surfaceColor('caption', settings, theme.values);
   const field = surfaceColor('field', settings, theme.values);

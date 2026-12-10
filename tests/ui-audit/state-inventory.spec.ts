@@ -598,11 +598,9 @@ for(const preset of selected)for(const viewport of manifest.viewports)for(const 
    await page.getByRole('tab',{name:/^Needs/}).click();
    const covered=page.getByRole('button',{name:/^Freedom, 1 saved strategy/});
    const missing=page.getByRole('button',{name:/^Rest, no saved strategies/});
-   await expect(covered.locator('xpath=..')).toHaveAttribute('data-ui-owner','PrintedRow');
-   await expect(covered.locator('xpath=..')).toHaveAttribute('data-row-tone','covered');
-   await expect(covered.locator('[data-ui-owner="StatusMark"]')).toHaveText('✓');
-   await expect(missing.locator('xpath=..')).toHaveAttribute('data-row-tone','missing');
-   await expect(missing.locator('[data-ui-owner="StatusMark"]')).toBeEmpty();
+   await expect(covered).toHaveAttribute('data-material-role','pocket');
+   await expect(covered.locator('[data-ui-role="readout"]')).toHaveText('1');
+   await expect(missing.locator('[data-ui-role="readout"]')).toHaveText('0');
    await capture('inventory.coverage',covered);
    await covered.click();
    const popover=page.getByRole('region',{name:'Freedom strategies'});

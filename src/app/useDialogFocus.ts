@@ -19,6 +19,7 @@ type DialogFocusOptions = {
   open: boolean;
   onClose: () => void;
   modal?: boolean;
+  restoreFocus?: boolean;
 };
 
 function focusableElements(container: HTMLElement) {
@@ -36,6 +37,7 @@ export function useDialogFocus<T extends HTMLElement>({
   open,
   onClose,
   modal = true,
+  restoreFocus = true,
 }: DialogFocusOptions): RefObject<T | null> {
   const dialogRef = useRef<T>(null);
   const onCloseRef = useRef(onClose);
@@ -45,13 +47,18 @@ export function useDialogFocus<T extends HTMLElement>({
     if (!open || !dialogRef.current) return undefined;
 
     const dialog = dialogRef.current;
-    if (modal) {
-      if (!modalDialogs.length) bodyOverflowBeforeModals = document.body.style.overflow;
-      modalDialogs.push(dialog);
-    }
     const previousFocus = document.activeElement instanceof HTMLElement
       ? document.activeElement
       : null;
+    if (modal) {
+      if (!modalDialogs.length) bodyOverflowBeforeModals = document.body.style.overflow;
+      const behind = modalDialogs.at(-1);
+      if (behind && !behind.contains(dialog)) {
+        behind.inert = true;
+        behind.setAttribute('aria-hidden', 'true');
+      }
+      modalDialogs.push(dialog);
+    }
     const previousBodyOverflow = document.body.style.overflow;
     if (modal) document.body.style.overflow = 'hidden';
 
@@ -95,18 +102,25 @@ export function useDialogFocus<T extends HTMLElement>({
     return () => {
       window.cancelAnimationFrame(focusFrame);
       const modalIndex = modalDialogs.indexOf(dialog);
-      if (modalIndex >= 0) modalDialogs.splice(modalIndex, 1);
+      if (modalIndex >= 0) {
+        modalDialogs.splice(modalIndex, 1);
+        const active = modalDialogs.at(-1);
+        if (active?.inert) {
+          active.inert = false;
+          active.removeAttribute('aria-hidden');
+        }
+      }
       document.removeEventListener('keydown', handleKeyDown, true);
       if (modal) document.body.style.overflow = modalDialogs.length ? 'hidden' : bodyOverflowBeforeModals;
       else document.body.style.overflow = previousBodyOverflow;
-      if (previousFocus?.isConnected) {
+      if (restoreFocus && previousFocus?.isConnected) {
         window.requestAnimationFrame(() => {
           const active = modalDialogs.at(-1);
           if (!active || active.contains(previousFocus)) previousFocus.focus({ preventScroll: true });
         });
       }
     };
-  }, [modal, open]);
+  }, [modal, open, restoreFocus]);
 
   return dialogRef;
 }

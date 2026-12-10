@@ -5,6 +5,8 @@ import { Action, Field, IntensitySlider, SelectField, Surface, RadioChoice, Read
 import { appearanceChoices, appearanceRanges, controlGroups, isColor, isRange, letteringTargets, shortcutTargets, type AppearanceKey, type AppearanceOptions, type RangeKey } from './appearanceOptions';
 import { AppearanceColorField } from './AppearanceColorField';
 import { shortcutDestinations } from '../../components/materials/ShortcutVisual';
+import { SatchelMark } from '../../components/materials/SatchelMark';
+import { StorageCase, StoragePocket } from '../../components/materials/StorageCase';
 import { ShortcutSample } from '../../ui/InstrumentChoice';
 import { type ThemeValues } from './customizerSettings';
 import styles from './CustomizerPanel.module.css';
@@ -44,7 +46,7 @@ type Section = keyof typeof controlGroups;
 type TextTarget = keyof typeof letteringTargets;
 const sections = Object.keys(controlGroups) as Section[];
 const sectionNames: Record<Section, string> = {
-  Board: 'Magnetic boards', Paper: 'Paper and canvas', Materials: 'Shared materials', Doorways: 'Home instruments',
+  Storage: 'Inventory materials', Board: 'Magnetic boards', Paper: 'Paper and canvas', Materials: 'Shared materials', Doorways: 'Home instruments',
   Magnets: 'Word magnets', Lettering: 'Lettering', Layout: 'Page layout', Windows: 'Windows and controls',
 };
 const textTargets = Object.keys(letteringTargets) as TextTarget[];
@@ -96,6 +98,9 @@ export function AdvancedAppearance({ options, values, savedNames, onChange, onSa
       </label>
       {section === 'Board' && <MagnetBoardSample label="Board finish preview" description="Enamel and word stock" play className={styles.materialSample}><MagnetSpecimen item={{id:'board-preview',label:'belonging',tone:'selection',kind:'need',needSlug:'belonging'}}/></MagnetBoardSample>}
       {section === 'Materials' && options.surfaces === 'panels' && <PrintedNote size="caption">Shared page materials are available in Layout. Home instrument settings remain editable here.</PrintedNote>}
+      {section === 'Storage' && <StorageCase sample header={<SatchelMark count={3} />}>
+        <StoragePocket sample need={{ slug: 'connection', title: 'Connection' }} count={3} firstTitle="Call a friend" />
+      </StorageCase>}
       {section === 'Paper' && <Surface material="paper" className={styles.specimen}><PrintedNote size="body">Reading paper</PrintedNote></Surface>}
       {section === 'Materials' && <div className={styles.shortcutSample} data-home-mount-preview=""><ShortcutSample destination={shortcutDestinations[1]}/></div>}
       {section === 'Doorways' ? <>

@@ -1,0 +1,171 @@
+.case {
+  --case-edge: color-mix(in srgb, var(--case-color) 70%, black);
+  --case-thread: color-mix(in srgb, var(--case-color) 75%, var(--case-ink));
+  --case-veil: color-mix(in srgb, var(--case-color) calc(100% - var(--case-texture) * 33%), transparent);
+  --case-curve:calc(.44rem + var(--material-sheet-radius));
+  --case-skin: linear-gradient(118deg, rgb(255 255 255 / .17), transparent 33%, rgb(0 0 0 / .09) 70%, transparent),
+    linear-gradient(var(--case-veil),var(--case-veil)), url('../../assets/leather-grain.webp');
+  min-width:0;
+  padding:0 clamp(3px, 1vw, 8px) clamp(5px, 1.2vw, 10px);
+  border:var(--material-sheet-edge) solid var(--case-edge);
+  border-radius:var(--material-sheet-radius);
+  background:var(--case-color);
+  box-shadow:var(--material-sheet-shadow);
+}
+.flap, .lining, .front { position:relative; min-width:0; }
+.flap {
+  --text:var(--case-ink); --secondary:var(--case-ink);
+  color:var(--case-ink);
+  padding:clamp(.65rem, 2vw, 1.05rem);
+}
+.lining {
+  --text:var(--lining-ink); --secondary:var(--lining-secondary);
+  --rule:color-mix(in srgb, var(--lining-ink) 28%, transparent);
+  display:grid; gap:var(--space-2);
+  padding:clamp(.5rem, 1.7vw, .9rem);
+  color:var(--lining-ink);
+  background-color:var(--lining);
+  background-image:repeating-linear-gradient(0deg, transparent 0 2px, rgb(0 0 0 / calc(.024 * var(--case-texture))) 2px 3px),
+    repeating-linear-gradient(46deg, transparent 0 2px, rgb(255 255 255 / calc(.07 * var(--case-texture))) 2px 3px);
+}
+.pocket[data-material-role='pocket'] {
+  position:relative; isolation:isolate;
+  display:grid; grid-template-columns:minmax(0, 1fr); grid-template-rows:1fr auto; align-items:stretch;
+  min-width:0; min-height:100%; width:100%; height:100%;
+  gap:0; padding:.16rem .15rem 0; border:0; border-radius:var(--material-sheet-radius);
+  color:var(--material-paper-ink); background:transparent; box-shadow:none;
+  font:inherit; letter-spacing:normal; text-transform:none; cursor:pointer;
+}
+.slip {
+  min-width:0; display:grid; align-content:center; text-align:start;
+  margin-inline:.23rem; padding:.34rem .35rem .42rem; min-height:2.05rem;
+  overflow-wrap:anywhere; font-family:var(--font-body); font-size:.91rem; font-weight:700; line-height:1.2;
+  color:var(--material-paper-ink); background:var(--surface-raised); background-image:var(--paper-grain);
+  border:var(--material-sheet-edge) solid var(--material-edge-ink); border-bottom:0;
+  border-radius:var(--material-sheet-radius) var(--material-sheet-radius) 0 0;
+}
+.front {
+  display:flex; align-items:center; justify-content:space-between;
+  gap:.35rem; margin-top:-1px; padding:.27rem .55rem;
+  background-color:var(--case-color); color:var(--case-ink);
+  border:var(--material-sheet-edge) solid var(--case-edge);
+}
+.front [data-feature-mark] { width:1.26rem; height:1.26rem; }
+.front .quantity {
+  padding:0 .24em; min-width:1.7em; text-align:center;
+  color:var(--material-paper-ink); background:var(--surface-raised);
+  border:var(--material-sheet-edge) solid var(--material-edge-ink);
+  border-radius:var(--material-sheet-radius);
+  font-size:.86rem; line-height:1.25; font-weight:700; font-variant-numeric:tabular-nums;
+}
+.pocket:is(:focus-visible,[aria-expanded='true']) { outline:2px solid var(--lining-ink); outline-offset:1px; }
+@media (hover:hover) { button.pocket:hover .slip { text-decoration:underline; text-underline-offset:.17em; } }
+
+:global([data-theme-storage='leather']) .case {
+  border-radius:var(--case-curve);
+  background-image:var(--case-skin); background-blend-mode:soft-light,normal,soft-light;
+  background-size:auto,auto,12rem;
+}
+:global([data-theme-storage='leather']) .flap {
+  margin-inline:-2px;
+  padding:clamp(.9rem, 2.5vw, 1.35rem) clamp(1rem, 3.5vw, 2rem);
+  border-radius:var(--case-curve) var(--case-curve) 44% 30% / var(--case-curve) var(--case-curve) .6rem .45rem;
+  border-bottom:3px solid var(--case-edge);
+  background-color:var(--case-color);
+  background-image:var(--case-skin); background-blend-mode:soft-light,normal,soft-light; background-size:auto,auto,12rem;
+  box-shadow:inset 0 1px 0 rgb(255 255 255 / .18), 0 2px 3px rgb(0 0 0 / .22);
+  z-index:1;
+}
+:global([data-theme-storage='leather']) .flap::before,
+:global([data-theme-storage='leather']) .front::after {
+  content:''; position:absolute; pointer-events:none; inset:4px;
+  border:1px dashed var(--case-thread); border-radius:inherit;
+}
+:global([data-theme-storage='leather']) .lining {
+  border:1px solid var(--case-edge); border-radius:0 0 .36rem .36rem;
+  box-shadow:inset 0 3px 5px rgb(0 0 0 / .16);
+}
+:global([data-theme-storage='leather']) .front {
+  padding:.4rem .58rem; border-radius:.14rem .14rem .38rem .38rem;
+  background-image:var(--case-skin); background-size:auto,auto,9rem; background-blend-mode:soft-light,normal,soft-light;
+  box-shadow:inset 0 1px 0 rgb(255 255 255 / .25), 0 1px 1px rgb(0 0 0 / .25);
+}
+:global([data-theme-storage='leather']) .front::after { inset:3px; border-block-start:0; }
+:global([data-theme-storage='tray']) .case, :global([data-theme-storage='tray']) .front { box-shadow:var(--bevel-raised); }
+:global([data-theme-storage='tray']) .lining { box-shadow:var(--bevel-inset); }
+:global([data-theme-storage='paper']) .front { border-block-start:2px solid var(--case-edge); box-shadow:var(--material-sheet-shadow); }
+.case[data-case-sample] { margin:var(--space-2) 0; }
+.case[data-case-sample] .flap { padding:.55rem .8rem; }
+.case[data-case-sample] .lining { justify-items:start; }
+.case[data-case-sample] .pocket { width:min(9rem,100%); cursor:default; }
+
+/* A second slip peeks out of pockets holding multiple cards. */
+.pocket[data-stacked] .slip {
+  box-shadow:0 -3px 0 -1px var(--material-edge-ink), 0 -5px 0 -2px var(--surface-raised);
+}
+@container (max-width:21rem) {
+  .slip { font-size:.81rem; margin-inline:.05rem; padding-inline:.1rem; }
+}
+
+.satchelMark {
+  --case-shade:color-mix(in srgb,var(--case-color) 65%,black);
+  --case-lit:color-mix(in srgb,var(--case-color) 72%,var(--lining));
+  --bag-rim:color-mix(in srgb,var(--lining) 75%,var(--case-color));
+  display:block; width:100%; height:100%; overflow:visible;
+  filter:drop-shadow(0 1.5px 0 rgb(0 0 0 / .4));
+}
+.hideGrain { opacity:calc(var(--case-texture) * .28); mix-blend-mode:soft-light; }
+.numberPin { fill:var(--lining); stroke:var(--case-lit); }
+:global([data-theme-storage='tray']) .satchelMark { shape-rendering:crispEdges; filter:none; }
+:global([data-theme-storage='paper']) .satchelMark { filter:drop-shadow(0 2px 0 var(--outline)); }
+
+.room { display:grid; grid-template-rows:auto minmax(0,1fr); height:100%; min-height:0; }
+.case[data-open-satchel] {
+  display:block;
+  min-width:0; min-height:0; width:100%; height:100%; box-sizing:border-box;
+  padding:env(safe-area-inset-top) max(3px,env(safe-area-inset-right)) max(3px,env(safe-area-inset-bottom)) max(3px,env(safe-area-inset-left));
+  border-radius:0;
+}
+.case[data-open-satchel] .flap { padding:.45rem clamp(.65rem,3vw,2rem) .68rem; }
+.case[data-open-satchel] .lining {
+  display:block; min-height:0; overflow:auto; overscroll-behavior:contain;
+  padding:clamp(.5rem,2vw,1.3rem); scrollbar-color:var(--case-color) var(--lining);
+}
+.case[data-open-satchel] .lining > [data-case-contents] { max-width:58rem; margin-inline:auto; }
+.case[data-open-satchel] .lining, .case[data-open-satchel] .flap { isolation:isolate; }
+.zipper { display:none; }
+:global([data-theme-storage='leather']) .zipper {
+  display:block; position:relative; height:6px; max-width:59rem; margin: .32rem auto 1rem;
+  border:1px solid var(--case-edge); border-radius:4px;
+  background:repeating-linear-gradient(110deg,var(--case-edge) 0 2px,var(--case-thread) 2px 3px,var(--case-edge) 3px 4px);
+  box-shadow:0 1px 0 rgb(255 255 255 / .35);
+}
+.zipper i {
+  position:absolute; left:3%; top:-1px; width:1.4rem; height:.48rem; transform:rotate(13deg);
+  border:2px solid color-mix(in srgb,var(--lining) 55%,var(--case-color));
+  border-radius:3px 45% 45% 3px; background:var(--case-shade,var(--case-edge)); box-shadow:0 1px 1px rgb(0 0 0 / .46);
+}
+:global([data-theme-storage='leather']) .pocket .slip { transform:rotate(-1deg); transform-origin:center bottom; }
+:global([data-theme-storage='leather']) li:nth-child(3n + 2) .slip { transform:rotate(1.3deg) translateY(-1px); }
+:global([data-theme-storage='leather']) li:nth-child(3n) .slip { transform:rotate(-.4deg); }
+:global([data-theme-storage='leather']) .pocket .front { border-radius:.12rem .15rem .58rem .38rem; }
+:global([data-theme-storage='leather']) .pocket[aria-expanded='true'] .slip { transform:translateY(-2px); }
+.pickup {
+  pointer-events:none; position:fixed; inset:0; margin:auto; z-index:1;
+  width:min(66vw,23rem); height:min(57vw,19.7rem); opacity:0;
+}
+.pickup [data-satchel-flap] { transform-box:fill-box; transform-origin:50% 0; }
+@media (prefers-reduced-motion:reduce) { .pickup { display:none; } }
+
+.case[data-case-sample] .satchelMark { width:3.9rem; height:3.3rem; }
+
+.case[data-open-satchel] .flap h1 { font-size:clamp(1.06rem,4.7vw,1.75rem); }
+
+.cardPeek {
+  display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden;
+  margin-top:.2rem; font-size:.8em; font-weight:400; line-height:1.26; overflow-wrap:anywhere;
+}
+:global([data-theme-storage='leather']) .front .quantity {
+  color:var(--lining-ink); background:var(--lining); border-color:var(--case-thread);
+  border-radius:.22rem; box-shadow:0 1px 1px rgb(0 0 0 / .22);
+}

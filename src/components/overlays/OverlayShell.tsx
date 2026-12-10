@@ -14,6 +14,7 @@ type OverlayShellProps = {
   onClose: () => void;
   children: ReactNode;
   footer?: ReactNode;
+  headerAction?: ReactNode;
   toolbar?: ReactNode;
   variant?: 'dialog' | 'alert' | 'sheet' | 'fullscreen';
   titleId?: string;
@@ -31,6 +32,7 @@ export function OverlayShell({
   title,
   onClose,
   children,
+  headerAction,
   footer,
   toolbar,
   variant = 'dialog',
@@ -99,6 +101,7 @@ export function OverlayShell({
           {variant === 'sheet' ? <div className={styles.handle} aria-hidden="true" /> : null}
           <WindowCaption className={styles.header} variant={variant==='alert'?'alert':'ordinary'}>
             <SectionHeading purpose={variant==='alert'?'alert':'dialog'} id={headingId}>{title}</SectionHeading>
+            {headerAction}
             <CloseAction className={styles.close} onClick={onClose} aria-label={closeLabel} {...(closeInitialFocus ? { 'data-dialog-initial-focus': true } : {})} />
           </WindowCaption>
         </div>

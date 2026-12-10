@@ -1,4 +1,4 @@
-import { previousClassicOptions, classicOptions, paperOptions, oldPaperOptions, framedShortcutOptions, iconShortcutOptions, previousPaperOptions, previousRefrigeratorOptions, refrigeratorOptions, sameAppearance, type AppearanceOptions } from './appearanceOptions';
+import { cardFileOptions, previousClassicOptions, classicOptions, paperOptions, oldPaperOptions, framedShortcutOptions, iconShortcutOptions, previousPaperOptions, previousRefrigeratorOptions, refrigeratorOptions, sameAppearance, type AppearanceOptions } from './appearanceOptions';
 import type { ThemeState } from './customizerSettings';
 import refrigeratorTheme from './refrigeratorTheme.json' with { type: 'json' };
 
@@ -35,7 +35,7 @@ export const themePresets: readonly ThemePreset[] = [
     },
     roundness: 0,
     options: {
-      ...previousClassicOptions, ...iconShortcutOptions, canvas: 'solid', desktop: '#008080', board: 'quiet', chrome: '#008080', tint: 0,
+      ...previousClassicOptions, ...iconShortcutOptions, storage: 'tray', caseopen: 0, casecolor: 'quiet', caselining: 'white', canvas: 'solid', desktop: '#008080', board: 'quiet', chrome: '#008080', tint: 0,
       mount: 'canvas', doors: 'icons', stock: 'quiet', paperTone: 100, grain: 0, edges: 1, depth: 0,
       caption: 'primary', field: 'white', bevel: 100, focus: 'dot', dock: 'bottom', menu: 'desktop', blur: 0, switch: 'print',
       bodytype: 'system', type: 'system', headings: 'system', navtype: 'system', navcase: 'original',
@@ -113,6 +113,13 @@ export const retiredPresets: readonly ThemePreset[] = [
     roundness: 25,
   },
 ];
+
+// Only exact, named pre-case recipes adopt the new built-in storage material.
+export function presetBeforeStorage(name: string, values: ThemeValues, roundness: number, options: AppearanceOptions) {
+  return themePresets.find(recipe => recipe.name === name && recipe.roundness === roundness
+    && themeKeys.every(key => recipe.values[key] === values[key])
+    && sameAppearance({ ...recipe.options, ...cardFileOptions }, options));
+}
 
 // Recognize records saved before these two palettes and material recipes changed.
 const previousPalettes: Partial<Record<string, ThemeValues>> = {

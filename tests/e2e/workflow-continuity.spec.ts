@@ -135,6 +135,7 @@ test('Inventory and per-Need strategy drafts restore independently and clear aft
   await page.getByRole('button', { name: 'Needs care', exact: true }).click();
 
   const nav = page.getByLabel('Primary navigation magnets');
+  await page.getByRole('button', { name: 'Close strategy inventory' }).click();
   await nav.getByRole('link', { name: 'Needs', exact: true }).click();
   await nav.getByRole('link', { name: /Inventory/ }).click();
   await expect(inventoryForm.getByLabel('Strategy name')).toHaveValue('Ask for a quiet hour');
@@ -185,6 +186,7 @@ test('a downloaded device backup restores removed Inventory data through the vis
   await inventoryForm.getByRole('button', { name: 'Save to device', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Backup restoration walk' })).toBeVisible();
 
+  await page.getByRole('button', { name: 'Close strategy inventory' }).click();
   await page.getByRole('button', { name: 'Open menu' }).click();
   let menu = page.getByRole('dialog', { name: 'allneeds.app menu' });
   await menu.getByRole('button', { name: /Account & data/ }).click();
@@ -195,18 +197,22 @@ test('a downloaded device backup restores removed Inventory data through the vis
   await download.saveAs(backupPath);
   await menu.getByRole('button', { name: 'Close menu' }).click();
 
+  await page.getByRole('link', { name: /^Inventory,/ }).click();
+  await page.getByRole('tab', { name: /Strategies/ }).click();
   const savedCard = page.locator('article').filter({ has: page.getByRole('heading', { name: 'Backup restoration walk' }) });
   await savedCard.locator('summary[aria-label="More actions for Backup restoration walk"]').click();
   page.once('dialog', (dialog) => dialog.accept());
   await savedCard.getByRole('button', { name: 'Remove' }).click();
   await expect(page.getByRole('heading', { name: 'Backup restoration walk' })).toHaveCount(0);
 
+  await page.getByRole('button', { name: 'Close strategy inventory' }).click();
   await page.getByRole('button', { name: 'Open menu' }).click();
   menu = page.getByRole('dialog', { name: 'allneeds.app menu' });
   await menu.getByRole('button', { name: /Account & data/ }).click();
   page.once('dialog', (dialog) => dialog.accept());
   await menu.locator('input[type="file"][accept*="json"]').setInputFiles(backupPath);
   await page.waitForLoadState('domcontentloaded');
+  await page.getByRole('link', { name: /^Inventory,/ }).click();
   await page.getByRole('tab', { name: /Strategies/ }).click();
   await expect(page.getByRole('heading', { name: 'Backup restoration walk' })).toBeVisible();
   expect(runtimeProblems).toEqual([]);
