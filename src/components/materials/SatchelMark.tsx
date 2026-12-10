@@ -7,7 +7,7 @@ const flap = 'M14 23 C30 19 46 25 62 22 Q69 19 69 25 C68 36 72 45 68 55 Q67 60 5
 // The long shoulder strap lies doubled behind the flap when the bag is hung.
 const strap = 'M15 40 C7 38 9 24 16 17 L30 6 C36 1 40 4 42 10 C47 25 53 24 68 17 Q74 15 71 26';
 
-/** One full-flap shoulder bag for the fridge, the opening movement and the editor. */
+/** One full-flap shoulder bag for the fridge, the inventory header and the editor. */
 export function SatchelMark({ count, className = '' }: { count: number; className?: string }) {
   const id = useId().replace(/:/g, '');
   const digits = String(count);

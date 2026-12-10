@@ -57,6 +57,11 @@ export const test = base.extend({
 
 export { expect };
 
+export async function openInventoryOptions(page: Page) {
+  const toggle = page.getByRole('button', { name: 'Inventory options', exact: true });
+  if (await toggle.getAttribute('aria-expanded') !== 'true') await toggle.click();
+}
+
 /** Scroll a packed word clear of the fixed app bar and action area. */
 export async function revealWordControl(control: Locator) {
   await expect(control).toBeVisible();

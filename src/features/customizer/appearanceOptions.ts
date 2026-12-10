@@ -31,7 +31,7 @@ const choices = {
 
 // Label, minimum, maximum, displayed unit and native range step.
 const ranges = {
-  caseopen: ['Opening time', 0, 600, 'ms', 10],
+  caseopen: ['Flap fold time', 0, 600, 'ms', 10],
   casegrain: ['Surface texture', 0, 100, '%', 1],
   sheen: ['Board sheen', -14, 14, '%', 1],
   relief: ['Enamel gloss', 0, 100, '%', 1],
@@ -85,6 +85,7 @@ const paletteSources = {
 } as const;
 const colors = {
   casecolor: ['Case color', { ...paletteSources }],
+  casefolder: ['Folder paper', { auto: 'Manila from lining', paper: 'Reading paper', ...paletteSources }],
   caselining: ['Lining color', { paper: 'Reading paper', white: 'White', ...paletteSources }],
   desktop: ['Canvas color', { auto: 'Page background color', ...paletteSources }],
   caption: ['Title bar color', { none: 'No title bars', ...paletteSources }],
@@ -120,7 +121,7 @@ export function isColor(key: AppearanceKey): key is ColorKey { return key in col
 
 export const controlGroups = {
   Board: ['board', 'sheen', 'relief', 'tint', 'switch'],
-  Storage: ['storage', 'casecolor', 'caselining', 'casegrain', 'caseopen'],
+  Storage: ['storage', 'casecolor', 'caselining', 'casefolder', 'casegrain', 'caseopen'],
   Paper: ['canvas', 'desktop', 'paperTone', 'grain', 'edges', 'depth'],
   Materials: ['display', 'doorgap', 'doorrelief', 'doorsheen', 'doorthick', 'doorshadow', 'doorsoft', 'doorscreenrelief', 'doorinsert', 'doorbutton', 'doorbuttonink', 'doorkeydepth', 'doorpress', 'doormotion'],
   Doorways: ['mount', 'doorcomposition', 'doors', 'doorwidth', 'doorheight', 'doorround', 
@@ -178,7 +179,7 @@ export const moldedShortcutOptions = {
   doorinsert: '#DAD8CC', doorbutton: '#E8E4D8', doorlabel: 'quiet',
 } as const satisfies ShortcutSettings;
 
-export const cardFileOptions = { storage: 'paper', casecolor: 'primary', caselining: 'paper', casegrain: 0, caseopen: 160 } as const;
+export const cardFileOptions = { storage: 'paper', casefolder: 'auto', casecolor: 'primary', caselining: 'paper', casegrain: 0, caseopen: 160 } as const;
 export const previousClassicOptions: AppearanceOptions = {
   ...cardFileOptions,
   ...framedShortcutOptions,

@@ -189,7 +189,7 @@
     },
     {
       "id": "storage-case",
-      "job": "Satchel graphic and pickup, case, lining, and counted need pockets in Inventory and the global Customizer",
+      "job": "Satchel graphic, hinged cover, lining and counted need folders in Inventory and the global Customizer",
       "status": "shared",
       "owner": "src/components/materials/StorageCase.tsx",
       "support": [
@@ -1000,11 +1000,11 @@
           "heading": "### Strategy inventory",
           "lines": [
             "",
-            "Inventory opens with the bag already open. Each need has a labeled pocket, its familiar need symbol and the count of saved strategies, including zero. The bag count is the number of unique saved strategies. One card can belong in several need pockets.",
+            "Each need has a tabbed paper folder with its name, familiar symbol and exact saved strategy count, including zero. Opening the folder brings its cards forward. A card can be filed under several needs. The pin on the bag counts that card once.",
             "",
-            "On phones the pockets sit side by side when space allows. Stocked pockets appear first, alphabetized within each group, with the title of a saved card peeking out. A tap reveals the saved strategy titles and descriptions. An empty pocket opens directly to an option to add a strategy for that need. The Strategies view retains the full collection and its editing and sharing tools.",
+            "On phones, folders sit side by side with filed cards visible at the edge. Stocked folders come first, alphabetized within each group. Search and Add are immediately available. The stacked-bars button opens the view switch, coverage filters, totals and the global Customizer. An active filter can be cleared directly above the folders.",
             "",
-            "Default draws its chestnut leather, soft folds and lighter stitched lining from Nat’s shoulder bag. Classic uses a card file and Win95 a parts tray. All three use the same case and pocket components and global controls for material, case color, lining color, texture and opening time. The satchel magnet carries the total on its outer flap, and each need pocket shows its own count including zero. The fullscreen bag preserves the originating tool and uses the same cardstock as Need pages and Shared strategies.",
+            "Default draws its leather and lined cover from Nat’s shoulder bag. Classic uses a card file and Win95 a parts tray. All three share the material settings for the case, lining, folder paper, texture and fold time. The cover turns at its top seam when the bag opens or closes, including through browser history. Reduced motion and a fold time of zero give immediate access. A direct inventory link opens immediately. The fullscreen bag preserves the originating tool and uses the same cardstock as Need pages and Shared strategies.",
             ""
           ]
         },

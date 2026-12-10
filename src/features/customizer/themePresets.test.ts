@@ -274,11 +274,11 @@ it('derives accessible categorical plot ink for all built-in recipes and extreme
 
 it('keeps case and lining ink legible for custom dyes, including when the two swatches are identical', () => {
   for (const dye of ['#080808','#595959','#808080','#F6F6F6'] as const) {
-    const css = themeCssValues({ ...paperPreset, options:{ ...paperPreset.options, casecolor:dye, caselining:dye, casegrain:0 } });
+    const css = themeCssValues({ ...paperPreset, options:{ ...paperPreset.options, casecolor:dye, caselining:dye, casefolder:dye, casegrain:0 } });
     expect(css['--case-color']).toBe(dye);
     expect(css['--lining']).toBe(dye);
     expect(css['--case-texture']).toBe('0');
-    for (const ink of ['--case-ink', '--lining-ink', '--lining-secondary']) {
+    for (const ink of ['--case-ink', '--lining-ink', '--lining-secondary', '--folder-ink']) {
       expect(contrast(css[ink]!, dye)).toBeGreaterThanOrEqual(4.5);
     }
   }

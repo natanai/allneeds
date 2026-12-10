@@ -1,5 +1,5 @@
 import type { Locator,Page } from '@playwright/test';
-import { expect,test,routeReviewedSharedStrategies,seedReviewedSharedFeed ,openCheckInClues} from '../e2e/fixtures';
+import { openInventoryOptions, expect,test,routeReviewedSharedStrategies,seedReviewedSharedFeed ,openCheckInClues} from '../e2e/fixtures';
 import { readFileSync } from 'node:fs';
 type ContractTarget={route:string;owner:string;role:string;label?:string;state?:string;controlType?:'searchbox'|'textbox'};
 type Contract={id:string;presets:string[];widths:number[];variants:unknown[];targets:ContractTarget[]};
@@ -74,7 +74,10 @@ for(const width of fieldContract.widths)for(const preset of fieldContract.preset
      const route=target.route;
      await ready(page,route);
      let field:Locator;
-     if(target.state==='strategies')await page.getByRole('tab',{name:/Strategies/}).click();
+     if(target.state==='strategies'){
+       await openInventoryOptions(page);
+       await page.getByRole('tab',{name:/Strategies/}).click();
+     }
      field=page.getByRole(target.controlType!,{name:target.label,exact:true});
      if(target.state==='stage-one-resumed'){
        // The second color revisits the existing synthetic stage-one draft.
@@ -243,6 +246,7 @@ for(const width of cardContract.widths)for(const preset of cardContract.presets)
      let scope:Locator;
      if(target.state==='active-deck')scope=page.locator('[data-strategy-deck] article[data-position="active"]');
      else if(target.state==='saved-card'){
+       await openInventoryOptions(page);
        await page.getByRole('tab',{name:/Strategies/}).click();
        scope=page.locator('#inventory-strategy-audit-freedom');
      }else{

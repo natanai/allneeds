@@ -168,9 +168,10 @@
     "base": "5cf1d9d7db417a3bf5a67e20114764a6ef7a3ea6",
     "changes": [
       "The navigation bag opens the strategy inventory over the current tool, including an unfinished Journal entry. Closing it restores the originating page. Direct inventory and edit links still work.",
-      "The number pin on the full outer flap counts saved cards. Each need pocket shows its own count and first saved title. Opening a pocket reveals the same strategy cardstock used on the need and shared-strategy pages.",
-      "Selecting a need on a saved card opens that pocket inside the bag. Its details link explicitly closes the bag and opens the need in the catalog.",
-      "The global Customizer owns the case material, case and lining colors, texture and opening time. The three presets use those settings. Reduced motion skips the pickup."
+      "The number pin on the full outer flap counts saved cards. Each tabbed folder shows its need, count and the edge of any filed cards. Opening it reveals the same strategy cardstock used on the need and shared-strategy pages.",
+      "Search and Add sit above the folders. The three-bar disclosure holds the view switch, coverage filters, totals and the global Customizer.",
+      "Selecting a need on a saved card opens that folder inside the bag. Its details link explicitly closes the bag and opens the need in the catalog.",
+      "The global Customizer owns the case material, case, lining and folder colors, texture and fold time. The flap hinges above the stationary folders in both directions. Direct entries, reduced motion and a zero duration bypass the opening animation."
     ],
     "verification": [
       "The theme and Customizer route audit passed for all 16 route templates in each preset at 390 and 1280 CSS pixels.",

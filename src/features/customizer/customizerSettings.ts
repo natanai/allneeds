@@ -271,6 +271,7 @@ export function surfaceColor(key: ColorKey, settings: AppearanceOptions, values:
   const source = settings[key];
   if (source.startsWith('#')) return source;
   if (source === 'none') return values.primary;
+  if (source === 'auto' && key === 'casefolder') return mixColor(surfaceColor('caselining', settings, values), '#FFE2AB', .56);
   if (source === 'auto' && key === 'doormark') return values.text;
   if (source === 'auto' && key === 'doorbuttonink') return values.text;
   if (source === 'auto' && key === 'doorlabelink') return values.text;
@@ -315,6 +316,9 @@ export function themeCssValues(theme: ThemePresentation) {
   css['--lining'] = lining;
   css['--lining-ink'] = contrastForeground(lining, css['--text']);
   css['--lining-secondary'] = contrastForeground(lining, css['--secondary']);
+  const folder = surfaceColor('casefolder', settings, theme.values);
+  css['--folder-paper'] = folder;
+  css['--folder-ink'] = contrastForeground(folder, css['--text']);
   css['--case-opening'] = String(settings.caseopen);
   css['--case-texture'] = String(settings.casegrain / 100);
   const canvas = surfaceColor('desktop', settings, theme.values);

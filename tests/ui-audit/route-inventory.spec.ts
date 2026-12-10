@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, test } from '../e2e/fixtures';
+import { openInventoryOptions, expect, test } from '../e2e/fixtures';
 import { pageKeyForPath, routeMaterials } from '../../src/app/routeMaterials';
 import { themePresets, type ThemePreset } from '../../src/features/customizer/themePresets';
 
@@ -64,8 +64,10 @@ for (const preset of recipes) for (const width of [390, 1280]) {
         });
         await page.screenshot({ path: info.outputPath(pageKeyForPath(path) + '.png'), scale: 'css' });
       }
-      if (path === '/inventory') await page.getByRole('dialog', { name: 'Strategy inventory' }).getByRole('button', { name: 'Open customizer' }).click();
-      else await launch.click();
+      if (path === '/inventory') {
+        await openInventoryOptions(page);
+        await page.getByRole('dialog', { name: 'Strategy inventory' }).getByRole('button', { name: 'Open customizer' }).click();
+      } else await launch.click();
       await expect(panel.getByLabel('Preset', { exact: true })).toHaveValue(preset.name);
       await expect(panel.getByRole('heading', { name: 'Navigation', exact: true })).toBeVisible();
       await expect(panel.getByLabel('Page to customize')).toHaveCount(0);

@@ -285,6 +285,7 @@ const lineGlyphs = {
   'back': <><path d="m15 18-6-6 6-6" /></>,
   'close': <><path d="m6 6 12 12M18 6 6 18" /></>,
   'info': <><circle cx="12" cy="12" r="8.5" /><path d="M12 11v5" /><circle cx="12" cy="8" r=".85" fill="currentColor" stroke="none" /></>,
+  'filter': <path d="M3 5h18M6.5 12h11M10 19h4" strokeLinecap="round" />,
   'search': <><circle cx="11" cy="11" r="7" /><path d="m16 16 5 5" /></>,
   'body': <><circle cx="12" cy="5" r="2.5" /><path d="M9 10c0-1.7 1.3-3 3-3s3 1.3 3 3v4l2 6M9 10v4l-2 6M9 13h6" /></>,
   'shape': <><path d="M4 16c2-8 5-10 8-4s5 4 8-4" /><circle cx="4" cy="16" r="1.5" /><circle cx="12" cy="12" r="1.5" /><circle cx="20" cy="8" r="1.5" /></>,
@@ -328,8 +329,8 @@ export function VisibilityMark({visibility,variant='icon',label}: {visibility:ke
 
 /** Nonmodal disclosure content shares the paper stock and material edge.
  * Placement, size and the actual disclosure state remain feature geometry. */
-export function DisclosurePanel({as='div',className,...props}:ComponentPropsWithRef<'div'> & {as?:'div'|'aside'}) {
-  return <Surface as={as} material="paper" {...props} className={[styles.disclosurePanel,className].filter(Boolean).join(' ')} />;
+export function DisclosurePanel({as='div',stock,className,...props}:ComponentPropsWithRef<'div'> & {as?:'div'|'aside'; stock?:'folder'}) {
+  return <Surface as={as} material="paper" data-paper-stock={stock} {...props} className={[styles.disclosurePanel,className].filter(Boolean).join(' ')} />;
 }
 
 /** A discrete optional coordinate rating is distinct from a continuous

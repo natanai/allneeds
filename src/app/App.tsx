@@ -32,7 +32,12 @@ export function App() {
   const open = location.pathname.replace(/\/$/, '') === '/inventory';
   const previous = useRef<Background>({ location: open ? home : location, navigationType });
   const openings = useRef(new Map<string, Background>());
-  const launch = useRef<{ element: HTMLAnchorElement; rect: DOMRect } | null>(null);
+  // Keep the case mounted until the flap settles, including on browser Back.
+  const [retainedInventory, setRetainedInventory] = useState<Location | null>(null);
+  const inventoryLocation = open ? location : retainedInventory;
+  const finishFold = useCallback(() => setRetainedInventory(null), []);
+  const closeRequested = useRef(false);
+  const launch = useRef<HTMLAnchorElement | null>(null);
   const returnPage = useRef<Location | null>(null);
   const [editorFor, setEditorFor] = useState<'site'|'satchel'|null>(null);
   const showSiteEditor = useCallback(() => setEditorFor('site'), []);
@@ -44,6 +49,8 @@ export function App() {
 
   useLayoutEffect(() => {
     if (open) {
+      setRetainedInventory(location);
+      closeRequested.current = false;
       if (!openings.current.has(location.key)) {
         openings.current.set(location.key, background);
         if (openings.current.size > 40) openings.current.delete(openings.current.keys().next().value!);
@@ -54,12 +61,15 @@ export function App() {
       document.title = routePresentation('/inventory', location.search).documentTitle;
     } else {
       previous.current = background;
+      if (inventoryLocation) return;
       if (returnPage.current) {
         closeEditor();
         document.title = routePresentation(location.pathname, location.search).documentTitle;
-        const trigger = launch.current?.element;
+        const trigger = launch.current;
         const samePage = returnPage.current.pathname === location.pathname && returnPage.current.search === location.search;
-        const target = samePage ? (trigger?.isConnected ? trigger : document.querySelector<HTMLElement>('[data-magnet-id="nav-menu"]')) : null;
+        const target = samePage ? (trigger?.isConnected ? trigger
+          : document.querySelector<HTMLElement>('[data-magnet-id="nav-inventory"]')
+            ?? document.querySelector<HTMLElement>('[data-magnet-id="nav-menu"]')) : null;
         window.requestAnimationFrame(() => {
           if (target?.isConnected && !target.closest('[inert]')) target.focus({ preventScroll: true });
         });
@@ -67,7 +77,7 @@ export function App() {
       launch.current = null;
       returnPage.current = null;
     }
-  }, [background, location, open, closeEditor]);
+  }, [background, location, inventoryLocation, open, closeEditor]);
 
   useEffect(() => {
     if (open) return;
@@ -76,7 +86,7 @@ export function App() {
       if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       const link = event.target instanceof Element ? event.target.closest('a') : null;
       if (link?.origin === window.location.origin && link.pathname.replace(/\/$/, '').endsWith('/inventory')) {
-        launch.current = { element: link, rect: link.getBoundingClientRect() };
+        launch.current = link;
       }
     }
     document.addEventListener('click', recordLaunch, true);
@@ -84,7 +94,7 @@ export function App() {
   }, [open]);
 
   return <>
-    <div inert={open} aria-hidden={open || undefined}>
+    <div inert={!!inventoryLocation} aria-hidden={inventoryLocation ? true : undefined}>
       <Routes location={background.location}>
         <Route element={<AppShell navigationType={background.navigationType} editor={open ? null : editor} openCustomizer={showSiteEditor} closeCustomizer={closeEditor} />}>
           <Route index element={<HomePage />} />
@@ -114,8 +124,13 @@ export function App() {
         </Route>
       </Routes>
     </div>
-    {open && <Routes><Route path="inventory" element={<InventoryPage editor={editor} onCustomize={() => setEditorFor('satchel')} origin={navigationType === 'PUSH' ? launch.current?.rect : undefined}
+    {inventoryLocation && <Routes location={inventoryLocation}><Route path="inventory" element={<InventoryPage
+      editor={open ? editor : null} onCustomize={() => setEditorFor('satchel')}
+      animateOpening={navigationType === 'PUSH' || openings.current.has(inventoryLocation.key)}
+      closing={!open} onFolded={finishFold}
       onClose={() => {
+        if (!open || closeRequested.current) return;
+        closeRequested.current = true;
         if ((window.history.state?.idx ?? 0) > 0) void navigate(-1);
         else void navigate('/', { replace: true });
       }} />} /></Routes>}

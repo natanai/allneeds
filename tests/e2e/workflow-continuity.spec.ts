@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 
-import { expect, test, openCheckInReview } from './fixtures';
+import { openInventoryOptions, expect, test, openCheckInReview } from './fixtures';
 
 function collectRuntimeProblems(page: Page) {
   const problems: string[] = [];
@@ -132,6 +132,7 @@ test('Inventory and per-Need strategy drafts restore independently and clear aft
   await needPicker.getByRole('option', { name: 'Peace', exact: true }).click();
   await needPicker.getByRole('button', { name: 'Done', exact: true }).click();
   await inventoryForm.getByLabel('First name (optional)').fill('Local tester');
+  await openInventoryOptions(page);
   await page.getByRole('button', { name: 'Needs care', exact: true }).click();
 
   const nav = page.getByLabel('Primary navigation magnets');
@@ -142,6 +143,7 @@ test('Inventory and per-Need strategy drafts restore independently and clear aft
   await expect(inventoryForm.getByLabel('How do you put it into practice?')).toHaveValue('Put one protected hour on the calendar.');
   await page.locator('#inventory-form-shell > summary').click();
   await expect(inventoryForm.getByRole('button', { name: 'Needs', exact: true })).toContainText('Peace');
+  await openInventoryOptions(page);
   await expect(page.getByRole('button', { name: 'Needs care', exact: true })).toHaveAttribute('aria-pressed', 'true');
 
   await page.reload();
@@ -198,6 +200,7 @@ test('a downloaded device backup restores removed Inventory data through the vis
   await menu.getByRole('button', { name: 'Close menu' }).click();
 
   await page.getByRole('link', { name: /^Inventory,/ }).click();
+  await openInventoryOptions(page);
   await page.getByRole('tab', { name: /Strategies/ }).click();
   const savedCard = page.locator('article').filter({ has: page.getByRole('heading', { name: 'Backup restoration walk' }) });
   await savedCard.locator('summary[aria-label="More actions for Backup restoration walk"]').click();
@@ -213,6 +216,7 @@ test('a downloaded device backup restores removed Inventory data through the vis
   await menu.locator('input[type="file"][accept*="json"]').setInputFiles(backupPath);
   await page.waitForLoadState('domcontentloaded');
   await page.getByRole('link', { name: /^Inventory,/ }).click();
+  await openInventoryOptions(page);
   await page.getByRole('tab', { name: /Strategies/ }).click();
   await expect(page.getByRole('heading', { name: 'Backup restoration walk' })).toBeVisible();
   expect(runtimeProblems).toEqual([]);

@@ -644,7 +644,7 @@
     {
       "id": "inventory.coverage",
       "route": "/inventory",
-      "description": "Inventory pocket with the exact number of saved strategy cards, including zero",
+      "description": "Inventory folder with the exact number of saved strategy cards, including zero",
       "implementation": "scenario"
     },
     {
