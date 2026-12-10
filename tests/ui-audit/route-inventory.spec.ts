@@ -77,13 +77,16 @@ for (const preset of recipes) for (const width of [390, 1280]) {
     // history, as a visitor would, so reviewing all records needs only three boots.
     if (process.env.ALLNEEDS_CATALOG_SWEEP === '1') for (const catalog of catalogs) {
       await page.goto(catalog);
+      await expect(page.locator('html')).toHaveAttribute('data-app-state', 'ready');
       const links = page.locator('main a[data-magnet-id]');
-      await expect(links.first()).toBeAttached();
+      await expect(links.first()).toBeVisible();
       const paths = await links.evaluateAll(nodes => nodes.map(node => (node as HTMLAnchorElement).pathname));
       for (const path of new Set(paths)) {
         if (checked.has(path) || !path.startsWith(catalog + '/')) continue;
         await test.step(path, async () => {
-          await page.locator('main a[data-magnet-id][href="' + path + '"]').first().press('Enter');
+          const link = page.locator('main a[data-magnet-id][href="' + path + '"]').first();
+          await expect(link).toBeVisible();
+          await link.press('Enter');
           await expect(page).toHaveURL(url => url.pathname === path);
           await checkRoute(page, path, preset);
           checked.add(path);
