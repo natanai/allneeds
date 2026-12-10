@@ -202,6 +202,7 @@ test('two phone pockets fit across at 320 pixels and a card from either column s
 
 test('search and the coverage filters lead directly to the selected need and its add form', async ({ page }) => {
   await page.goto('/inventory');
+  await expect(page.locator('html')).toHaveAttribute('data-app-state', 'ready');
   const search = page.getByRole('searchbox', { name: 'Find a need' });
   await search.fill('ACCEPTANCE');
   const pockets = page.getByRole('list', { name: 'Need pockets' });
@@ -237,12 +238,13 @@ test('search and the coverage filters lead directly to the selected need and its
 
 test('pick up the satchel above a filtered catalog and put it back in the same place', async ({ page }) => {
   await page.goto('/needs');
+  await expect(page.locator('html')).toHaveAttribute('data-app-state', 'ready');
   const search = page.getByRole('searchbox', { name: 'Search needs' });
   await search.fill('connection');
+  await expect(page.getByLabel('Needs magnet board').locator('[data-magnet-id]')).toHaveCount(1);
   const trigger = page.getByRole('link', { name: /^Inventory,/ });
   const pin = trigger.locator('[data-satchel-pins]');
   await expect(pin).toHaveText('0');
-  await expect(page.locator('html')).toHaveAttribute('data-app-state', 'ready');
   await expect(trigger).toBeVisible();
   await trigger.focus();
   await expect(trigger).toBeFocused();
@@ -265,6 +267,7 @@ test('pick up the satchel above a filtered catalog and put it back in the same p
 
 test('open the satchel while writing and close it back into the same journal draft', async ({ page }) => {
   await page.goto('/inventory/journal?compose=new');
+  await expect(page.locator('html')).toHaveAttribute('data-app-state', 'ready');
   const journal = page.getByRole('dialog', { name: 'Journal', exact: true });
   const reflection = journal.getByLabel('Reflection', { exact: true });
   await reflection.fill('A quiet morning.');
