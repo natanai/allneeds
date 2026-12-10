@@ -1,3 +1,4 @@
+import { useInventory } from '../inventory/useInventory';
 import { PageHeading, StrategyCard, StrategyCardTitle, Action, SelectField, Surface, Notice, ActionLink, DisclosureTrigger, Disclosure, LineIcon, VisibilityMark, DisclosurePanel, PrintedNote, FieldCaption } from '../../ui';
 import { useEffect, useMemo, useState } from 'react';
 
@@ -61,10 +62,11 @@ export function FeedPage() {
   const [loading, setLoading] = useState(() => !readSharedFeedResources('public', 'recent'));
   const [feedUpdatedAt, setFeedUpdatedAt] = useState(() => readSharedFeedUpdatedAt('public', 'recent'));
   const [statusOverride, setStatusOverride] = useState('');
-  const [savedIds, setSavedIds] = useState(() => new Set(readInventory().flatMap((item) => [
+  const inventory = useInventory();
+  const savedIds = useMemo(() => new Set(inventory.flatMap((item) => [
     item.strategySlug,
     item.personal ? item.id : '',
-  ]).filter(Boolean).map((value) => value.toLocaleLowerCase())));
+  ]).filter(Boolean).map((value) => value.toLocaleLowerCase())), [inventory]);
 
   useEffect(() => {
     let cancelled = false;
@@ -137,7 +139,6 @@ export function FeedPage() {
       } : undefined,
     });
     writeInventory([...current, entry]);
-    setSavedIds((values) => new Set(values).add(strategyId.toLocaleLowerCase()));
     setStatusOverride('Saved to your inventory.');
     if (!session) return;
     try { await notifySharedStrategyAdded(strategyId); }

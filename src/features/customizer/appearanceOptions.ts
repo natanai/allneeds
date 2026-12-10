@@ -1,6 +1,7 @@
 import { normalizeHex } from './colorDrag';
 
 const choices = {
+  storage: ['Inventory material', { leather: 'Leather bag', paper: 'Card file', tray: 'Parts tray' }],
   display: ['Instrument display', { recess: 'Matching inset', eink: 'E-ink', lcd: 'LCD', paper: 'Paper' }],
   canvas: ['Page background', { solid: 'Solid canvas', wash: 'Color wash', enamel: 'Dark enamel' }],
   mount: ['Home panel', { panel: 'Raised panel', board: 'Magnet board', sheet: 'Reading sheet', canvas: 'Open desktop' }],
@@ -30,6 +31,8 @@ const choices = {
 
 // Label, minimum, maximum, displayed unit and native range step.
 const ranges = {
+  caseopen: ['Flap fold time', 0, 600, 'ms', 10],
+  casegrain: ['Surface texture', 0, 100, '%', 1],
   sheen: ['Board sheen', -14, 14, '%', 1],
   relief: ['Enamel gloss', 0, 100, '%', 1],
   tint: ['Board tint', 0, 30, '%', .5],
@@ -81,6 +84,9 @@ const paletteSources = {
   action: 'Action', positive: 'Strategies', attention: 'Attention', selection: 'Selection', outline: 'Outline',
 } as const;
 const colors = {
+  casecolor: ['Case color', { ...paletteSources }],
+  casefolder: ['Folder paper', { auto: 'Manila from lining', paper: 'Reading paper', ...paletteSources }],
+  caselining: ['Lining color', { paper: 'Reading paper', white: 'White', ...paletteSources }],
   desktop: ['Canvas color', { auto: 'Page background color', ...paletteSources }],
   caption: ['Title bar color', { none: 'No title bars', ...paletteSources }],
   field: ['Field color', { auto: 'Original field color', paper: 'Reading paper', white: 'White', ...paletteSources }],
@@ -115,6 +121,7 @@ export function isColor(key: AppearanceKey): key is ColorKey { return key in col
 
 export const controlGroups = {
   Board: ['board', 'sheen', 'relief', 'tint', 'switch'],
+  Storage: ['storage', 'casecolor', 'caselining', 'casefolder', 'casegrain', 'caseopen'],
   Paper: ['canvas', 'desktop', 'paperTone', 'grain', 'edges', 'depth'],
   Materials: ['display', 'doorgap', 'doorrelief', 'doorsheen', 'doorthick', 'doorshadow', 'doorsoft', 'doorscreenrelief', 'doorinsert', 'doorbutton', 'doorbuttonink', 'doorkeydepth', 'doorpress', 'doormotion'],
   Doorways: ['mount', 'doorcomposition', 'doors', 'doorwidth', 'doorheight', 'doorround', 
@@ -172,7 +179,9 @@ export const moldedShortcutOptions = {
   doorinsert: '#DAD8CC', doorbutton: '#E8E4D8', doorlabel: 'quiet',
 } as const satisfies ShortcutSettings;
 
+export const cardFileOptions = { storage: 'paper', casefolder: 'auto', casecolor: 'primary', caselining: 'paper', casegrain: 0, caseopen: 160 } as const;
 export const previousClassicOptions: AppearanceOptions = {
+  ...cardFileOptions,
   ...framedShortcutOptions,
   display: 'recess', desktop: 'auto', caption: 'none', field: 'auto', bevel: 0, focus: 'default', dock: 'off', bodytype: 'reading',
   canvas: 'wash', board: 'paper', sheen: 0, relief: 0, tint: 7, mount: 'sheet',
@@ -195,7 +204,8 @@ export const oldPaperOptions: AppearanceOptions = {
 };
 export const previousMoldedOptions: AppearanceOptions = { ...oldPaperOptions, ...moldedShortcutOptions };
 export const previousAdaptiveOptions: AppearanceOptions = { ...previousMoldedOptions, surfaces: 'adaptive', display: 'eink', depth: previousMoldedOptions.doorshadow };
-export const paperOptions: AppearanceOptions = { ...previousAdaptiveOptions, magnetgap: 4 };
+export const paperOptions: AppearanceOptions = { ...previousAdaptiveOptions, magnetgap: 4,
+  storage: 'leather', casecolor: '#573327', caselining: '#D9CAAD', casegrain: 65, caseopen: 420 };
 export const refrigeratorOptions: AppearanceOptions = {
   ...classicOptions, canvas: 'enamel', board: 'primary', sheen: -8, relief: 68, tint: 2.5, paperTone: 100, grain: 42,
   edges: 1, depth: 45, switch: 'enamel', saturation: 0, backing: 92, type: 'mono', navtype: 'mono',

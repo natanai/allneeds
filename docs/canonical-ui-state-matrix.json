@@ -644,7 +644,7 @@
     {
       "id": "inventory.coverage",
       "route": "/inventory",
-      "description": "Shared printed ledger row and explicit non-color status mark for covered/missing Needs",
+      "description": "Inventory folder with the exact number of saved strategy cards, including zero",
       "implementation": "scenario"
     },
     {

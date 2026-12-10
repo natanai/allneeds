@@ -57,6 +57,8 @@ export type MagnetBoardItem = {
   tone?: MagnetTone;
   kind?: MagnetKind;
   icon?: ReactNode;
+  /** A separately shaped magnet with the same board positioning and drag behavior. */
+  graphic?: ReactNode;
   iconUrl?: string;
   needSlug?: string;
   active?: boolean;
@@ -1576,6 +1578,11 @@ export function MagnetBoard({
           onClick: (event: ReactMouseEvent<MagnetElement>) => handleClick(event, item.id),
         };
 
+        if (item.graphic && item.to) {
+          return <Link key={item.id} to={item.to} state={item.state} {...shared} className={styles.graphicMagnet}>
+            {item.graphic}
+          </Link>;
+        }
         if (variant === 'home' && item.home && item.to) {
           const object = item.home;
           return <Link key={item.id} to={item.to} state={item.state} {...shared}

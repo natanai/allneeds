@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import type { Locator,Page } from '@playwright/test';
-import { test,expect,revealWordControl,seedReviewedSharedFeed } from '../e2e/fixtures';
+import { openInventoryOptions, test,expect,revealWordControl,seedReviewedSharedFeed } from '../e2e/fixtures';
 import { controlGroups,letteringTargets,shortcutTargets,appearanceChoices,appearanceRanges,appearanceColors,isRange,isColor,type AppearanceKey,type AppearanceOptions } from '../../src/features/customizer/appearanceOptions';
 import { themePresets } from '../../src/features/customizer/themePresets';
 
@@ -588,6 +588,7 @@ for(const preset of selected)for(const viewport of manifest.viewports)for(const 
    }
    if(group.id==='inventory'){
    await visit(page,'/inventory');
+   await openInventoryOptions(page);
    await page.getByRole('tab',{name:/Strategies/}).click();
    await capture('inventory.empty',page.getByText('Nothing saved yet. Add a personal strategy or save one from a need page.',{exact:true}));
    await page.evaluate(()=>{
@@ -595,14 +596,13 @@ for(const preset of selected)for(const viewport of manifest.viewports)for(const 
      localStorage.setItem('allneeds.v2.inventory',JSON.stringify({schemaVersion:1,savedAt:stamp,data:{items:[{id:'audit-freedom',title:'Synthetic strategy',description:'Take a short break.',need:'Freedom',needSlug:'freedom',needSlugs:['freedom'],tags:['freedom'],personal:true,sourceNeedPage:'freedom',strategySlug:'',createdAt:stamp,visibility:'private'}]}}));
    });
    await visit(page,'/inventory');
+   await openInventoryOptions(page);
    await page.getByRole('tab',{name:/^Needs/}).click();
    const covered=page.getByRole('button',{name:/^Freedom, 1 saved strategy/});
    const missing=page.getByRole('button',{name:/^Rest, no saved strategies/});
-   await expect(covered.locator('xpath=..')).toHaveAttribute('data-ui-owner','PrintedRow');
-   await expect(covered.locator('xpath=..')).toHaveAttribute('data-row-tone','covered');
-   await expect(covered.locator('[data-ui-owner="StatusMark"]')).toHaveText('✓');
-   await expect(missing.locator('xpath=..')).toHaveAttribute('data-row-tone','missing');
-   await expect(missing.locator('[data-ui-owner="StatusMark"]')).toBeEmpty();
+   await expect(covered).toHaveAttribute('data-material-role','pocket');
+   await expect(covered.locator('[data-ui-role="readout"]')).toHaveText('1');
+   await expect(missing.locator('[data-ui-role="readout"]')).toHaveText('0');
    await capture('inventory.coverage',covered);
    await covered.click();
    const popover=page.getByRole('region',{name:'Freedom strategies'});

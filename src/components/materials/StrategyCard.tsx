@@ -9,6 +9,6 @@ export function StrategyCard(props: ComponentPropsWithoutRef<'article'>) {
 
 /** The same content title appears on a recommended, saved or shared strategy.
  * Preserve the authored text; typography and cardstock edge belong here. */
-export function StrategyCardTitle(props: ComponentPropsWithoutRef<'h3'>) {
-  return <h3 {...props} data-ui-owner="StrategyCardTitle" data-ui-role="strategyCardTitle" />;
+export function StrategyCardTitle({ as: Tag = 'h3', ...props }: ComponentPropsWithoutRef<'h3'> & { as?: 'h3'|'span' }) {
+  return <Tag {...props} data-ui-owner="StrategyCardTitle" data-ui-role="strategyCardTitle" />;
 }

@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, test } from '../e2e/fixtures';
+import { openInventoryOptions, expect, test } from '../e2e/fixtures';
 import { pageKeyForPath, routeMaterials } from '../../src/app/routeMaterials';
 import { themePresets, type ThemePreset } from '../../src/features/customizer/themePresets';
 
@@ -20,6 +20,15 @@ async function checkRoute(page: Page, path: string, recipe: ThemePreset) {
   const main = page.getByRole('main');
   await expect(page.locator('html')).toHaveAttribute('data-app-state', 'ready');
   await expect(page.locator('html')).toHaveAttribute('data-theme-surfaces', recipe.options.surfaces);
+  if (key === 'pageInventory') {
+    const bag = page.getByRole('dialog', { name: 'Strategy inventory' });
+    await expect(bag).toHaveAttribute('data-material-role', 'storage-case');
+    await expect(bag.getByRole('main')).toHaveAccessibleName('Inventory');
+    await expect(bag.locator('[data-material-role="pocket"]').first()).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute('data-theme-storage', recipe.options.storage);
+    expect(await bag.evaluate(element => element.scrollWidth <= innerWidth + 1)).toBe(true);
+    return;
+  }
   await expect(main).toHaveAttribute('data-page-key', key);
   await expect(main).toHaveAttribute('data-page-surface', routeMaterials[key].composition);
   await expect(main.locator('h1').first()).toHaveCSS('visibility', 'visible');
@@ -55,7 +64,10 @@ for (const preset of recipes) for (const width of [390, 1280]) {
         });
         await page.screenshot({ path: info.outputPath(pageKeyForPath(path) + '.png'), scale: 'css' });
       }
-      await launch.click();
+      if (path === '/inventory') {
+        await openInventoryOptions(page);
+        await page.getByRole('dialog', { name: 'Strategy inventory' }).getByRole('button', { name: 'Open customizer' }).click();
+      } else await launch.click();
       await expect(panel.getByLabel('Preset', { exact: true })).toHaveValue(preset.name);
       await expect(panel.getByRole('heading', { name: 'Navigation', exact: true })).toBeVisible();
       await expect(panel.getByLabel('Page to customize')).toHaveCount(0);
@@ -67,13 +79,16 @@ for (const preset of recipes) for (const width of [390, 1280]) {
     // history, as a visitor would, so reviewing all records needs only three boots.
     if (process.env.ALLNEEDS_CATALOG_SWEEP === '1') for (const catalog of catalogs) {
       await page.goto(catalog);
+      await expect(page.locator('html')).toHaveAttribute('data-app-state', 'ready');
       const links = page.locator('main a[data-magnet-id]');
-      await expect(links.first()).toBeAttached();
+      await expect(links.first()).toBeVisible();
       const paths = await links.evaluateAll(nodes => nodes.map(node => (node as HTMLAnchorElement).pathname));
       for (const path of new Set(paths)) {
         if (checked.has(path) || !path.startsWith(catalog + '/')) continue;
         await test.step(path, async () => {
-          await page.locator('main a[data-magnet-id][href="' + path + '"]').first().press('Enter');
+          const link = page.locator('main a[data-magnet-id][href="' + path + '"]').first();
+          await expect(link).toBeVisible();
+          await link.press('Enter');
           await expect(page).toHaveURL(url => url.pathname === path);
           await checkRoute(page, path, preset);
           checked.add(path);

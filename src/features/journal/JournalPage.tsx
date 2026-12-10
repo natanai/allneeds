@@ -1,4 +1,6 @@
-import { Action, CheckField, SelectField, Notice, TaskChoice, FileField, LineIcon, FieldCaption, PrintedNote } from '../../ui';
+import { SatchelMark } from '../../components/materials/SatchelMark';
+import { useInventory } from '../inventory/useInventory';
+import { Action, ActionLink, CheckField, SelectField, Notice, TaskChoice, FileField, LineIcon, FieldCaption, PrintedNote } from '../../ui';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ChangeEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router';
@@ -49,6 +51,7 @@ function clearCompletedAlexithymiaCheckIn(entry: JournalRecord) {
   clearAlexithymiaDraft();
 }
 export function JournalPage() {
+  const inventoryCount = useInventory().length;
   const session = useBlueskySession();
   const { search, key: locationKey } = useLocation();
   const context = useCheckInReturnContext();
@@ -178,7 +181,8 @@ export function JournalPage() {
         {feedback?.kind === 'error' ? <Notice tone="error">{feedback.message}</Notice> : null}
       </div>
     </OverlayShell>
-    <OverlayShell open={open} id="journal-layer" variant="fullscreen" title="Journal" onClose={closeJournal} closeLabel="Close full screen journal" bodyClassName={styles.modalBody}>
+    <OverlayShell open={open} id="journal-layer" variant="fullscreen" title="Journal" headerAction={<ActionLink material="quiet" size="icon" to="/inventory" aria-haspopup="dialog"
+      aria-label={`Open strategy inventory, ${inventoryCount} saved`}><SatchelMark count={inventoryCount} /></ActionLink>} onClose={closeJournal} closeLabel="Close full screen journal" bodyClassName={styles.modalBody}>
       {open ? <JournalBook key={initialEntryId ?? 'new'} entries={entries} initialEntryId={initialEntryId} signedIn={Boolean(session)} onReturnHistory={initialEntryId ? closeJournal : undefined} onSave={save} onRemove={remove} /> : null}
       {feedback?.kind === 'error' ? <Notice tone="error">{feedback.message}</Notice> : null}
     </OverlayShell>

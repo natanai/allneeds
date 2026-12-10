@@ -2,7 +2,7 @@ import type { Locator } from '@playwright/test';
 import { appearanceChoices, appearanceColors, appearanceRanges, controlGroups, isColor, isRange, letteringTargets, shortcutTargets, type AppearanceKey, type AppearanceOptions } from '../../src/features/customizer/appearanceOptions';
 import { themeRoleMetadata, type ThemeValues } from '../../src/features/customizer/customizerSettings';
 import { themePresets } from '../../src/features/customizer/themePresets';
-import { expect, test } from './fixtures';
+import { openInventoryOptions, expect, test } from './fixtures';
 
 test('navigation stays below presets and a hand-built preset survives reload before React mounts', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -357,4 +357,51 @@ test('phone boards use the device width and Classic doorway captions fit their c
       return text.getClientRects().length;
     })).toBe(1);
   }
+});
+
+test('global case controls reproduce the Inventory material on another page and after reload', async ({ page }) => {
+  await page.goto('/feelings');
+  await page.getByLabel('Primary navigation magnets').getByRole('button', { name:'Customizer' }).click();
+  const panel = page.getByRole('dialog', { name:'Customizer' });
+  await panel.locator('summary:text-is("Advanced")').click();
+  await panel.getByLabel('Edit appearance', { exact:true }).selectOption('Storage');
+  const sample = panel.locator('[data-case-sample]');
+  await expect(sample.locator('[data-material-role="pocket"]')).toBeVisible();
+  await panel.getByRole('radio', { name:'Parts tray' }).check();
+  const dye = panel.getByLabel('Case color hex');
+  await dye.fill('#385944');
+  await dye.press('Enter');
+  await panel.getByLabel('Lining color source').selectOption('white');
+  await panel.getByLabel('Folder paper source').selectOption('custom');
+  const paper = panel.getByLabel('Folder paper hex');
+  await paper.fill('#684B74');
+  await paper.press('Enter');
+  await expect(sample).toHaveCSS('--folder-paper', '#684B74');
+  await panel.getByRole('slider', { name:'Surface texture' }).fill('24');
+  await expect(sample).toHaveCSS('--case-color', '#385944');
+  await expect(sample).toHaveCSS('--lining', '#FFFFFF');
+  await expect(sample).toHaveCSS('--case-texture', '0.24');
+  await panel.getByRole('button', { name:'Close customizer' }).click();
+  await page.goto('/inventory');
+  const bag = page.getByRole('dialog', { name: 'Strategy inventory' });
+  await expect(page.locator('html')).toHaveAttribute('data-theme-storage', 'tray');
+  await expect(bag).toHaveCSS('--case-color', '#385944');
+  await expect(bag).toHaveCSS('--lining', '#FFFFFF');
+  await expect(bag).toHaveCSS('--case-texture', '0.24');
+  await expect(bag).toHaveCSS('--folder-paper', '#684B74');
+  const folder = bag.getByRole('button', { name: /^Acceptance, no saved/ });
+  await folder.click();
+  const jacket = bag.getByRole('region', { name: 'Acceptance strategies' });
+  await expect(jacket).toHaveCSS('background-color', 'rgb(104, 75, 116)');
+  await jacket.getByRole('button', { name: 'Close Acceptance strategies' }).click();
+  await openInventoryOptions(page);
+  await bag.getByRole('button', { name: 'Open customizer' }).click();
+  await expect(panel).toHaveAttribute('aria-modal', 'true');
+  await panel.getByText('Advanced', { exact: true }).click();
+  await panel.getByLabel('Edit appearance').selectOption('Storage');
+  await panel.getByRole('slider', { name: 'Flap fold time' }).fill('0');
+  await page.keyboard.press('Escape');
+  await expect(bag).toBeVisible();
+  await expect(bag).toHaveCSS('--case-opening', '0');
+  await expect(bag.getByRole('button', { name: 'Open customizer' })).toBeFocused();
 });

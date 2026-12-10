@@ -253,12 +253,6 @@
   height: 100%;
 }
 
-.nav [data-magnet-id='nav-inventory'] .icon {
-  width: 1.05rem;
-  height: 1.05rem;
-  order: 2;
-}
-
 .label {
   position: relative;
   z-index: 1;
@@ -551,7 +545,7 @@
 }
 .homePrintTop { top: 0; padding-top: var(--home-panel-top, 0px); padding-bottom: var(--home-content-gap); }
 .homePrintBottom { bottom: 0; padding-top: var(--home-content-gap); padding-bottom: var(--home-panel-bottom, 0px); }
-.homeObject {
+.graphicMagnet, .homeObject {
   --magnet-x: 0px;
   --magnet-y: 0px;
   --magnet-wobble-y: 0px;
@@ -638,3 +632,11 @@
 
 /* The specimen is a real magnet face without kinetic positioning. */
 .magnet[data-magnet-specimen] {position:relative;inset:auto;transform:none;cursor:default;pointer-events:none;max-width:100%;}
+
+.graphicMagnet { width:4.35rem; height:3.75rem; max-width:100%; cursor:pointer; }
+.graphicMagnet > * { pointer-events:none; }
+.graphicMagnet:focus-visible { outline:2px solid var(--board-ink,currentColor); outline-offset:2px; }
+.graphicMagnet[data-dragging='true'] { z-index:20; cursor:grabbing; }
+.nav:not([data-ready='true']) .graphicMagnet { visibility:hidden; }
+
+.nav:not(.playMode) .graphicMagnet { width:3.9rem; height:3.06rem; touch-action:manipulation; }

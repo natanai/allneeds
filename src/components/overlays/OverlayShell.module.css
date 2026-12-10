@@ -66,3 +66,5 @@
 
 
 
+
+.header > :first-child { margin-inline-end:auto; }

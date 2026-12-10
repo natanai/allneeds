@@ -374,6 +374,14 @@ The app bundles the three small marks from their canonical SVGs so a fresh visit
 - View-all/view-one icons follow the destination-arrangement rule above.
 - All existing save, profile, shuffle, view-mode, previous/next, swipe, and keyboard functionality must remain present during visual cleanup.
 
+### Strategy inventory
+
+Each need has a tabbed paper folder with its name, familiar symbol and exact saved strategy count, including zero. Opening the folder brings its cards forward. A card can be filed under several needs. The pin on the bag counts that card once.
+
+On phones, folders sit side by side with filed cards visible at the edge. Stocked folders come first, alphabetized within each group. Search and Add are immediately available. The stacked-bars button opens the view switch, coverage filters, totals and the global Customizer. An active filter can be cleared directly above the folders.
+
+Default draws its leather and lined cover from Nat’s shoulder bag. Classic uses a card file and Win95 a parts tray. All three share the material settings for the case, lining, folder paper, texture and fold time. The cover turns at its top seam when the bag opens or closes, including through browser history. Reduced motion and a fold time of zero give immediate access. A direct inventory link opens immediately. The fullscreen bag preserves the originating tool and uses the same cardstock as Need pages and Shared strategies.
+
 ### Personal strategy composer and sharing
 
 **Accepted 2026-08-24; superseded and refined 2026-08-24.** The composer is **local/private first**. Bluesky is an optional enhancement for people who are already signed in, not part of the default mental model for adding a strategy.
@@ -432,7 +440,7 @@ Approved direction: paper normally rests on the refrigerator; some sustained rea
 | Need selection | `NeedCatalogPicker` | One searchable Need vocabulary and selection state. Full-screen support flows may change layout, not the Need data or selection meaning. |
 | Strategy composition | `StrategyForm` | One field order, validation path, persistence path, and signed-in sharing extension. |
 | Device/profile save | `SaveControl` | Device and profile are explicit destinations; saved state is passive and accessible; feature pages do not redraw these controls. |
-| Dialog, sheet, or full-screen task | `OverlayShell` | One backdrop, header, close action, focus trap, Escape behavior, and body region. App navigation, the nonmodal Customizer, and explicitly browser-native profile replacement confirmations are intentional shell-level exceptions. |
+| Dialog, sheet, or full-screen task | `OverlayShell` | Shared backdrop, close action, focus trap and Escape behavior. The strategy satchel uses its own case and lining as the full-screen frame. App navigation, the nonmodal Customizer, and explicitly browser-native profile replacement confirmations are intentional shell-level exceptions. |
 | Expandable supporting content | `DisclosureRow` | One summary-row rhythm, chevron, target size, and open-state treatment. Native semantic `details` behavior remains intact. |
 | Browser data backup | `browserBackup` | Menu and Journal call one capture/download/restore implementation with one version and transient-key policy. |
 | Strategy result card | Shared strategy tokens | `Positive` surface, strong `Outline`, `radius-3xl`, `shadow-small`, content-first hierarchy, and compact utilities across Need, Inventory, and Feed. |

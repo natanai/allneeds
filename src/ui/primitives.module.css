@@ -377,7 +377,7 @@
 .lineIcon[data-spinning='true'] { animation:sharedGlyphSpin .9s linear infinite; }
 @keyframes sharedGlyphSpin { to { transform:rotate(360deg); } }
 @media(prefers-reduced-motion:reduce) { .lineIcon[data-spinning='true'] { animation:none; } }
-.disclosurePanel { border:var(--material-sheet-edge) solid var(--material-edge-ink); border-radius:var(--material-sheet-radius); background:var(--surface-raised); color:var(--material-paper-ink); --text:var(--material-paper-ink); --secondary:var(--material-paper-secondary); box-shadow:var(--material-sheet-shadow); }
+.disclosurePanel { border:var(--material-sheet-edge) solid var(--material-edge-ink); border-radius:var(--material-sheet-radius); background:var(--disclosure-stock, var(--surface-raised)); color:var(--disclosure-ink, var(--material-paper-ink)); --text:var(--disclosure-ink, var(--material-paper-ink)); --secondary:var(--disclosure-ink, var(--material-paper-secondary)); box-shadow:var(--material-sheet-shadow); }
 
 /* Shared optional discrete scale: geometry and rail belong to this owner. */
 .pointScale { min-width:0; margin:0; padding:.68rem 0; border:0; border-block-start:var(--material-sheet-edge) solid var(--rule); background:transparent; }

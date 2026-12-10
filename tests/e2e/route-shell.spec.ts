@@ -51,9 +51,13 @@ for (const reference of [
         await page.goto(route.path, { waitUntil: 'domcontentloaded' });
         await expect(page.locator('html')).toHaveAttribute('data-app-state', 'ready');
         const navBoard = page.getByLabel('Primary navigation magnets');
-        const main = page.locator('main');
+        const main = page.getByRole('main');
+        if (route.path === '/inventory') {
+          await expect(page.getByRole('dialog', { name: 'Strategy inventory' })).toBeVisible();
+          await expect(page.getByRole('navigation', { name: 'Primary' })).toHaveCount(0);
+        }
         await expect(navBoard).toHaveAttribute('data-ready', 'true');
-        if (reference.viewport.width <= 640) {
+        if (reference.viewport.width <= 640 && route.path !== '/inventory') {
           await expect(page.getByRole('button', { name: 'Open customizer', exact: true })).toBeHidden();
         }
         await expect(main).toHaveCount(1);

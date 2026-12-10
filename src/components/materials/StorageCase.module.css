@@ -1,0 +1,197 @@
+.case {
+  --case-edge: color-mix(in srgb, var(--case-color) 70%, black);
+  --case-thread: color-mix(in srgb, var(--case-color) 75%, var(--case-ink));
+  --case-veil: color-mix(in srgb, var(--case-color) calc(100% - var(--case-texture) * 33%), transparent);
+  --case-curve:calc(.44rem + var(--material-sheet-radius));
+  --case-skin: linear-gradient(118deg, rgb(255 255 255 / .17), transparent 33%, rgb(0 0 0 / .09) 70%, transparent),
+    linear-gradient(var(--case-veil),var(--case-veil)), url('../../assets/leather-grain.webp');
+  min-width:0;
+  padding:0 clamp(3px, 1vw, 8px) clamp(5px, 1.2vw, 10px);
+  border:var(--material-sheet-edge) solid var(--case-edge);
+  border-radius:var(--material-sheet-radius);
+  background:var(--case-color);
+  box-shadow:var(--material-sheet-shadow);
+}
+.flap, .lining { position:relative; min-width:0; }
+.flap {
+  --text:var(--case-ink); --secondary:var(--case-ink);
+  color:var(--case-ink);
+  padding:clamp(.65rem, 2vw, 1.05rem);
+}
+.lining {
+  --text:var(--lining-ink); --secondary:var(--lining-secondary);
+  --rule:color-mix(in srgb, var(--lining-ink) 28%, transparent);
+  display:grid; gap:var(--space-2);
+  padding:clamp(.5rem, 1.7vw, .9rem);
+  color:var(--lining-ink);
+  background-color:var(--lining);
+  background-image:repeating-linear-gradient(0deg, transparent 0 2px, rgb(0 0 0 / calc(.024 * var(--case-texture))) 2px 3px),
+    repeating-linear-gradient(46deg, transparent 0 2px, rgb(255 255 255 / calc(.07 * var(--case-texture))) 2px 3px);
+}
+:global([data-theme-storage='leather']) .case {
+  border-radius:var(--case-curve);
+  background-image:var(--case-skin); background-blend-mode:soft-light,normal,soft-light;
+  background-size:auto,auto,12rem;
+}
+:global([data-theme-storage='leather']) .flap {
+  margin-inline:-2px;
+  padding:clamp(.9rem, 2.5vw, 1.35rem) clamp(1rem, 3.5vw, 2rem);
+  border-radius:var(--case-curve) var(--case-curve) 44% 30% / var(--case-curve) var(--case-curve) .6rem .45rem;
+  border-bottom:3px solid var(--case-edge);
+  background-color:var(--case-color);
+  background-image:var(--case-skin); background-blend-mode:soft-light,normal,soft-light; background-size:auto,auto,12rem;
+  box-shadow:inset 0 1px 0 rgb(255 255 255 / .18), 0 2px 3px rgb(0 0 0 / .22);
+  z-index:1;
+}
+:global([data-theme-storage='leather']) .flap::before,
+:global([data-theme-storage='leather']) .coverFace::before {
+  content:''; position:absolute; pointer-events:none; inset:4px;
+  border:1px dashed var(--case-thread); border-radius:inherit;
+}
+:global([data-theme-storage='leather']) .lining {
+  border:1px solid var(--case-edge); border-radius:0 0 .36rem .36rem;
+  box-shadow:inset 0 3px 5px rgb(0 0 0 / .16);
+}
+:global([data-theme-storage='tray']) .case { box-shadow:var(--bevel-raised); }
+:global([data-theme-storage='tray']) .lining { box-shadow:var(--bevel-inset); }
+.case[data-case-sample] { margin:var(--space-2) 0; }
+.case[data-case-sample] .flap { padding:.55rem .8rem; }
+.case[data-case-sample] .lining { justify-items:start; }
+.case[data-case-sample] .pocket { width:min(9rem,100%); cursor:default; }
+
+.satchelMark {
+  --case-shade:color-mix(in srgb,var(--case-color) 65%,black);
+  --case-lit:color-mix(in srgb,var(--case-color) 72%,var(--lining));
+  --bag-rim:color-mix(in srgb,var(--lining) 75%,var(--case-color));
+  display:block; width:100%; height:100%; overflow:visible;
+  filter:drop-shadow(0 1.5px 0 rgb(0 0 0 / .4));
+}
+.hideGrain { opacity:calc(var(--case-texture) * .28); mix-blend-mode:soft-light; }
+.numberPin { fill:var(--lining); stroke:var(--case-lit); }
+:global([data-theme-storage='tray']) .satchelMark { shape-rendering:crispEdges; filter:none; }
+:global([data-theme-storage='paper']) .satchelMark { filter:drop-shadow(0 2px 0 var(--outline)); }
+
+.room { position:relative; isolation:isolate; overflow:clip; display:grid; grid-template-rows:auto minmax(0,1fr); height:100%; min-height:0; }
+.case[data-open-satchel] {
+  display:block;
+  min-width:0; min-height:0; width:100%; height:100%; box-sizing:border-box;
+  padding:env(safe-area-inset-top) max(3px,env(safe-area-inset-right)) max(3px,env(safe-area-inset-bottom)) max(3px,env(safe-area-inset-left));
+  border-radius:0;
+}
+.case[data-open-satchel] .flap { grid-area:1/1; z-index:4; padding:.16rem clamp(.4rem,2vw,1.3rem) .24rem; }
+.case[data-open-satchel] .lining {
+  grid-area:2/1; display:block; min-height:0; overflow:auto; overscroll-behavior:contain;
+  padding:clamp(.5rem,2vw,1.3rem); padding-block-start:.2rem; scrollbar-color:var(--case-color) var(--lining);
+}
+.case[data-open-satchel] .lining > [data-case-contents] { max-width:58rem; margin-inline:auto; }
+.case[data-open-satchel] .lining, .case[data-open-satchel] .flap { isolation:isolate; }
+.zipper { display:none; }
+:global([data-theme-storage='leather']) .zipper {
+  display:block; position:relative; height:4px; max-width:59rem; margin:.06rem auto .26rem;
+  border:1px solid var(--case-edge); border-radius:4px;
+  background:repeating-linear-gradient(110deg,var(--case-edge) 0 2px,var(--case-thread) 2px 3px,var(--case-edge) 3px 4px);
+  box-shadow:0 1px 0 rgb(255 255 255 / .35);
+}
+.zipper i {
+  position:absolute; left:3%; top:-1px; width:1.4rem; height:.48rem; transform:rotate(13deg);
+  border:2px solid color-mix(in srgb,var(--lining) 55%,var(--case-color));
+  border-radius:3px 45% 45% 3px; background:var(--case-shade,var(--case-edge)); box-shadow:0 1px 1px rgb(0 0 0 / .46);
+}
+
+.case[data-case-sample] .satchelMark { width:3.9rem; height:3.3rem; }
+.case[data-open-satchel] .flap h1 { font-size:clamp(.97rem,4.1vw,1.5rem); line-height:1.12; }
+
+/* The cover and the stationary lining occupy the same cell below the hinge. */
+.foldStage {
+  grid-area:2/1; position:relative; z-index:3; min-height:0; pointer-events:none;
+  perspective:max(1800px,220dvh); perspective-origin:50% 0;
+}
+.cover {
+  position:absolute; inset:0; transform-origin:50% 0; transform-style:preserve-3d;
+}
+.cover[hidden] { display:none; }
+.coverFace, .coverLining {
+  position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden;
+  border:var(--material-sheet-edge) solid var(--case-edge); border-radius:0 0 var(--case-curve) var(--case-curve);
+}
+.coverFace { display:grid; place-items:center; color:var(--case-ink); background:var(--case-color); }
+.coverLining { transform:rotateY(180deg); background:var(--lining); }
+:global([data-theme-storage='leather']) :is(.coverFace,.coverLining) {
+  border-radius:0 0 8% 5% / 0 0 4% 3%;
+}
+:global([data-theme-storage='leather']) .coverFace {
+  background-image:var(--case-skin); background-blend-mode:soft-light,normal,soft-light; background-size:auto,auto,12rem;
+  border-bottom:3px solid var(--case-edge);
+}
+.coverPin {
+  padding:.08em .38em; border:2px solid var(--case-thread); border-radius:.45em;
+  color:var(--lining-ink); background:var(--lining); box-shadow:0 2px 0 var(--case-edge);
+  font:bold clamp(1.1rem,5vmin,2.1rem)/1.1 Georgia,serif; font-variant-numeric:tabular-nums;
+  transform:rotate(-4deg);
+}
+
+/* Folder stock is shared by the closed tab, its open jacket and the live sample. */
+.pocket[data-material-role='pocket'] {
+  position:relative; isolation:isolate; display:grid; grid-template-columns:minmax(0,1fr); place-content:stretch; place-items:stretch; min-width:0; width:100%;
+  min-height:44px; padding:.25rem 0 0; border:0; border-radius:0;
+  background:transparent; box-shadow:none; color:var(--folder-ink);
+  font:inherit; letter-spacing:normal; text-transform:none; text-align:start; cursor:pointer;
+}
+.fileBack, .cardEdges, .folderFace::before {
+  position:absolute; pointer-events:none;
+  --folder-cut:polygon(0 .58rem,.32rem .58rem,.61rem .04rem,.8rem 0,63% 0,calc(63% + .3rem) .35rem,calc(100% - .24rem) .35rem,100% .57rem,100% 100%,0 100%);
+  clip-path:var(--folder-cut);
+}
+.fileBack {
+  inset:0 .09rem .12rem .14rem; transform:scaleX(-1);
+  background:color-mix(in srgb,var(--folder-paper) 84%,var(--folder-ink));
+}
+.cardEdges {
+  inset:.17rem .37rem .16rem .51rem; clip-path:none;
+  background:var(--positive); border:1px solid var(--material-edge-ink); border-radius:2px;
+}
+.pocket[data-stacked] .cardEdges {
+  box-shadow:0 -2px 0 -1px var(--surface-raised); transform:rotate(-.7deg); transform-origin:right bottom;
+}
+.folderFace {
+  position:relative; z-index:1; display:flex; align-items:center; flex-wrap:wrap; gap:.05rem .24rem;
+  padding:.63rem .47rem .24rem .55rem; min-width:0; min-height:2.25rem;
+}
+.folderFace::before {
+  content:''; inset:0; z-index:-1; background-color:var(--folder-paper);
+  background-image:var(--paper-grain),linear-gradient(112deg, rgb(255 255 255 / .16), transparent 52%),linear-gradient(to top,color-mix(in srgb,var(--folder-ink) 16%,transparent) 0 1px,transparent 1px .13rem,color-mix(in srgb,var(--folder-ink) 11%,transparent) .13rem calc(.13rem + 1px),transparent calc(.13rem + 1px));
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--folder-ink) 27%,transparent);
+}
+.folderTitle {
+  flex:1 1 auto; min-width:0; max-width:100%; overflow-wrap:anywhere;
+  font:var(--word-weight) .94rem/1.2 var(--font-magnet);
+}
+:global([data-theme-wordcase='lower']) .folderTitle { text-transform:lowercase; }
+.folderMarks { display:contents; }
+.folderMarks [data-feature-mark] {
+  position:absolute; inset-inline-end:.47rem; inset-block-start:-.16rem; width:.65rem; height:.65rem;
+  opacity:.72;
+}
+.folderMarks .quantity {
+  flex:none; margin-inline-start:auto; min-width:1.5em; padding:0 .17em; text-align:center; color:var(--folder-ink);
+  background:var(--folder-paper); border:1px solid color-mix(in srgb,var(--folder-ink) 40%,transparent);
+  border-radius:.14em; font:600 .81rem/1.15 var(--heading-font); font-variant-numeric:tabular-nums;
+}
+.pocket:is(:focus-visible,[aria-expanded='true']) { outline:2px solid var(--lining-ink); outline-offset:1px; }
+.pocket[aria-expanded='true'] .folderFace::before { border-bottom:3px solid var(--folder-ink); }
+.case [data-paper-stock='folder'] {
+  border:1px solid color-mix(in srgb,var(--folder-ink) 48%,var(--folder-paper));
+  border-block-start:3px double currentColor; border-radius:0 0 var(--case-curve) var(--case-curve);
+}
+@media (hover:hover) { button.pocket:hover .folderTitle { text-decoration:underline; text-underline-offset:.15em; } }
+@container (max-width:31rem) {
+  .folderTitle { font-size:.86rem; }
+}
+@container (max-width:20rem) {
+  .folderFace { padding-inline:.32rem; }
+  .folderTitle { font-size:.82rem; }
+}
+@media (forced-colors:active) {
+  .folderFace { border:1px solid ButtonText; }
+  .pocket[aria-expanded='true'] { outline-color:Highlight; }
+}

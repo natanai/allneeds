@@ -12,14 +12,16 @@
     "writingSurface": "writing-surface",
     "writingLine": "writing-line",
     "writingField": "writing-field",
-    "status": "status"
+    "status": "status",
+    "storageCase": "storage-case"
   },
   "action": {
     "word": "word",
     "key": "key",
     "command": "command",
     "text": "text",
-    "quiet": "quiet"
+    "quiet": "quiet",
+    "pocket": "pocket"
   },
   "field": {
     "recess": "field",
@@ -49,7 +51,9 @@
     "src/ui/ModalBackdrop.tsx": "shared modal surround and dismissal",
     "src/ui/CommandGroup.tsx": "keyboard command traversal",
     "src/ui/StrategyDeck.tsx": "card deck gestures, stack and navigation",
-    "src/ui/PageTurnSurface.tsx": "page turn gestures and keyboard navigation"
+    "src/ui/PageTurnSurface.tsx": "page turn gestures and keyboard navigation",
+    "src/components/materials/StorageCase.tsx": "inventory case and counted pocket, shared by Inventory and the material sample",
+    "src/components/materials/SatchelMark.tsx": "physical satchel magnet, movable flap and saved-count pin"
   },
   "paintOwners": [
     "src/components/materials/materialSurfaces.css",
@@ -77,7 +81,8 @@
     "src/ui/NavigationChrome.module.css",
     "src/ui/ModalBackdrop.module.css",
     "src/ui/StrategyDeck.module.css",
-    "src/styles/boot.css"
+    "src/styles/boot.css",
+    "src/components/materials/StorageCase.module.css"
   ],
   "reviewedExceptions": []
 }
