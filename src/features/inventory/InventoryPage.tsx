@@ -190,6 +190,14 @@ export function InventoryPage({ origin, onClose, onCustomize, editor }: Inventor
     });
   };
 
+  const openPocketForCard = (needSlug: string) => {
+    setNeedSearch('');
+    setCoverageFilter('all');
+    setExpandedNeed(needSlug);
+    setView('needs');
+    window.requestAnimationFrame(() => document.getElementById(`inventory-need-${needSlug}`)?.focus());
+  };
+
   const openAddForm = (needSlug?: string) => {
     setExpandedNeed(null);
     if (needSlug) setAddDraft((current) => ({ ...current, selectedNeeds: [needSlug] }));
@@ -527,7 +535,12 @@ export function InventoryPage({ origin, onClose, onCustomize, editor }: Inventor
                             </Disclosure>
                           </div>
                           <PrintedNote size="body">{entry.description}</PrintedNote>
-                          <div className={styles.tags}>{entry.needSlugs.map((slug) => <ActionLink material="word" key={slug} to={`/needs/${slug}`}>{needsBySlug.get(slug)?.title ?? slug}</ActionLink>)}</div>
+                          <div className={styles.tags}>{entry.needSlugs.map(slug => {
+                            const need = needsBySlug.get(slug);
+                            return need
+                              ? <Action key={slug} material="word" aria-label={`Open ${need.title} pocket`} onClick={() => openPocketForCard(slug)}>{need.title}</Action>
+                              : <PrintedNote key={slug} as="span" size="caption">{slug}</PrintedNote>;
+                          })}</div>
                           <div className={styles.cardMeta}>
                             <PrintedNote as="small" size="caption">{entry.personal ? 'Personal strategy' : 'Saved strategy'} · Stored on this device</PrintedNote>
                             {entry.personal ? (
