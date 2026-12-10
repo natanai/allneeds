@@ -169,10 +169,12 @@
     "changes": [
       "The navigation bag opens the strategy inventory over the current tool, including an unfinished Journal entry. Closing it restores the originating page. Direct inventory and edit links still work.",
       "The number pin on the full outer flap counts saved cards. Each need pocket shows its own count and first saved title. Opening a pocket reveals the same strategy cardstock used on the need and shared-strategy pages.",
+      "Selecting a need on a saved card opens that pocket inside the bag. Its details link explicitly closes the bag and opens the need in the catalog.",
       "The global Customizer owns the case material, case and lining colors, texture and opening time. The three presets use those settings. Reduced motion skips the pickup."
     ],
     "verification": [
       "The theme and Customizer route audit passed for all 16 route templates in each preset at 390 and 1280 CSS pixels.",
+      "The Default catalog sweep visited 187 routes at each of those widths, following the visible magnets and returning through browser history. The production build, offline upgrade and shared UI ownership checks passed locally.",
       "WebKit layout checks covered 320, 390, 430, 820 and 1280 CSS pixels in each preset. Runtime regressions for counts, navigation, drafts, shared card faces, customizer and focus live in tests/e2e/inventory-popover.spec.ts and tests/e2e/editable-presets.spec.ts."
     ]
   }
