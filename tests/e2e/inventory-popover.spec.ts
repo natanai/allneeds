@@ -77,9 +77,9 @@ test('opening a counted folder reveals the shared deck and restores its browsing
   await expect(popover).toBeVisible();
   await expect(popover).toHaveAttribute('data-material-role','paper');
   await expect(popover.getByRole('button',{name:'Close Freedom strategies'}).locator('[data-ui-owner="LineIcon"]')).toHaveAttribute('data-glyph','back');
-  await expect(page.getByRole('list', { name: 'Need folders', includeHidden: true })).toBeHidden();
+  await expect(page.locator('#inventory-folder-deck')).toBeHidden();
   await expect(popover.locator('[data-ui-owner="StrategyDeck"]')).toBeVisible();
-  const firstCard = popover.getByRole('button', { name: 'Open Play a video game in Strategies' });
+  await expect(popover.getByRole('button', { name: 'Open Play a video game in Strategies' })).toBeVisible();
   await expect(popover.locator('[data-position="active"] [data-deck-card-body]')).toHaveText('Take a short gaming break.');
   await expect(popover).toHaveAttribute('data-paper-stock', 'folder');
   await expect(popover.locator('[data-strategy-card]')).toHaveCount(2);
@@ -320,6 +320,8 @@ test('a card saved from a need is the same stock in the bag and removal updates 
     return [css.backgroundColor, css.backgroundImage, css.borderTopColor, css.borderTopWidth, css.borderRadius];
   };
   const stock = await original.evaluate(face);
+  const layout = (element: Element) => { const css = getComputedStyle(element); return [css.padding, css.display, css.flexDirection, css.gap]; };
+  const originalLayout = await original.evaluate(layout);
   const title = await original.getByRole('heading').innerText();
   await original.getByRole('button', { name: 'Save to device', exact: true }).click();
   await expect(original.getByRole('button', { name: 'Saved to device' })).toBeDisabled();
@@ -334,6 +336,7 @@ test('a card saved from a need is the same stock in the bag and removal updates 
   await expect(pocket).toBeVisible();
   const filed = pocket.locator('[data-strategy-card][data-position="active"]');
   expect(await filed.evaluate(face)).toEqual(stock);
+  expect(await filed.evaluate(layout)).toEqual(originalLayout);
   await expect(filed.getByRole('heading')).toHaveText(title);
   await expect(pocket.locator('[data-ui-owner="StrategyDeck"]')).toBeVisible();
   await expect(page).toHaveURL(/\/inventory$/);
@@ -370,7 +373,7 @@ test('a phone opens directly to folders with search and add in reach', async ({ 
   const outside = page.getByRole('list', { name: 'Need folders' }).getByRole('button').nth(18);
   await outside.click();
   await expect(page.getByRole('tablist')).toBeHidden();
-  await expect(page.getByRole('list', { name: 'Need folders', includeHidden: true })).toBeHidden();
+  await expect(page.locator('#inventory-folder-deck')).toBeHidden();
   await page.getByRole('button', { name: 'Add strategy', exact: true }).click();
   await expect(page.getByLabel('Strategy name')).toBeFocused();
 });
@@ -595,7 +598,7 @@ test('an open folder uses the entire bag compartment with the shared card stack'
   await row.click();
   const folder = bag.getByRole('region', { name:'Connection strategies' });
   await expect(folder.locator('[data-ui-owner="StrategyDeck"]')).toBeVisible();
-  await expect(bag.getByRole('list', { name:'Need folders',includeHidden:true })).toBeHidden();
+  await expect(bag.locator('#inventory-folder-deck')).toBeHidden();
   await expect(bag.getByRole('searchbox', { name:'Find a need' })).toBeHidden();
   const [bounds, lining] = await Promise.all([folder.boundingBox(), bag.locator('[data-case-lining]').boundingBox()]);
   expect(bounds!.height).toBeGreaterThan(lining!.height * .9);

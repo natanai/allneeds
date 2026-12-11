@@ -1,5 +1,5 @@
 import { useInventory } from './useInventory';
-import { PrintedNote, PageHeading, SectionHeading, StrategyCard, StrategyCardTitle, StrategyDeck, StrategyDeckCard, StrategyDeckToolbar, SaveControl, ReferenceLink, Action, ActionLink, ActionAnchor, Field, SearchField, WritingField, Surface, Notice, EmptyState, DisclosureTrigger, Disclosure, VisibilityMark, DisclosurePanel, FieldCaption, LineIcon, Readout } from '../../ui';
+import { PrintedNote, PageHeading, StrategyCard, StrategyCardTitle, StrategyDeck, StrategyDeckCard, StrategyDeckToolbar, SaveControl, ReferenceLink, Action, ActionLink, ActionAnchor, Field, SearchField, WritingField, Surface, Notice, EmptyState, DisclosureTrigger, Disclosure, VisibilityMark, DisclosurePanel, FieldCaption, LineIcon, Readout } from '../../ui';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent, KeyboardEvent, PointerEvent as ReactPointerEvent, ReactNode } from 'react';
 import { createPortal } from 'react-dom';
@@ -165,7 +165,7 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
   useLayoutEffect(() => {
     const deck = folderDeck.current;
     const wheel = filingWheel.current;
-    if (!deck || !wheel || view !== 'needs' || addFormOpen || expandedNeed) return;
+    if (!deck || !wheel || view !== 'needs' || addFormOpen || currentFolder) return;
     let maxScroll = Math.max(0, deck.scrollHeight - deck.clientHeight);
     let frame = 0;
     let pending: number | null = null;
@@ -243,8 +243,9 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
   }, [view, addFormOpen, query, coverageFilter, coverage, expandedNeed]);
 
   const closePocket = useCallback(() => {
+    if (!folderReturn.current && expandedNeed) folderReturn.current = { slug: expandedNeed, top: 0 };
     setExpandedNeed(null);
-  }, []);
+  }, [expandedNeed]);
 
   function selectPocket(slug: string) {
     folderReturn.current = { slug, top: folderDeck.current?.scrollTop ?? 0 };
@@ -357,7 +358,6 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
   };
 
   const openAddForm = (needSlug?: string) => {
-    setExpandedNeed(null);
     if (needSlug) setAddDraft((current) => ({ ...current, selectedNeeds: [needSlug] }));
     setAddFormOpen(true);
     window.requestAnimationFrame(() => {
@@ -744,7 +744,7 @@ function FiledStrategyDeck({ entries, onManage }: { entries: InventoryStrategy[]
       }
       setOrder(ids); setActiveIndex(0);
     }} />
-    <StrategyDeck list={list} count={count} activeIndex={index} onMove={offset => setActiveIndex(current => (current + offset + count) % count)}>
+    <StrategyDeck fit list={list} count={count} activeIndex={index} onMove={offset => setActiveIndex(current => (current + offset + count) % count)}>
       {cards.map((entry, i) => {
         const contributor = [entry.contributor?.name ?? entry.firstName, entry.contributor?.location ?? entry.location].filter(Boolean).join(' • ');
         const source = entry.strategySlug ? strategiesBySlug.get(entry.strategySlug) : undefined;

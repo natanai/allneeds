@@ -33,7 +33,7 @@ function clearDeckCardMotion(gesture: DeckGesture) {
 
 /** A cardstock deck owns direct manipulation, stacking and page navigation.
  * The feature supplies records and order, not a second deck renderer. */
-export function StrategyDeck({list,count,activeIndex,onMove,children}:{list:boolean;count:number;activeIndex:number;onMove:(offset:number)=>void;children:ReactNode}) {
+export function StrategyDeck({list,count,activeIndex,onMove,children,fit=false}:{list:boolean;count:number;activeIndex:number;onMove:(offset:number)=>void;children:ReactNode;fit?:boolean}) {
   const deckGestureRef = useRef<DeckGesture | null>(null);
   const deckSettlingRef = useRef(false);
   const deckTimerRef = useRef<number | null>(null);
@@ -203,7 +203,7 @@ export function StrategyDeck({list,count,activeIndex,onMove,children}:{list:bool
   };
 
 
-  return <div className={`${styles.deck} ${list?styles.list:''}`} data-ui-owner="StrategyDeck" data-ui-role="cardDeck" data-strategy-deck tabIndex={0} aria-label="Strategy card deck" onKeyDown={handleDeckKeyDown} onPointerDown={handleDeckPointerDown} onPointerMove={handleDeckPointerMove} onPointerUp={handleDeckPointerUp} onPointerCancel={handleDeckPointerCancel} onLostPointerCapture={handleDeckLostPointerCapture}>
+  return <div className={`${styles.deck} ${list?styles.list:''} ${fit?styles.fit:''}`} data-ui-owner="StrategyDeck" data-ui-role="cardDeck" data-strategy-deck tabIndex={0} aria-label="Strategy card deck" onKeyDown={handleDeckKeyDown} onPointerDown={handleDeckPointerDown} onPointerMove={handleDeckPointerMove} onPointerUp={handleDeckPointerUp} onPointerCancel={handleDeckPointerCancel} onLostPointerCapture={handleDeckLostPointerCapture}>
     <div className={styles.stack}>{children}</div>
     <div className={styles.deckControls}><Action material="key" size="icon" onClick={()=>onMove(-1)} aria-label="Previous strategy">←</Action><Readout data-strategy-counter>{activeIndex+1} of {count}</Readout><Action material="key" size="icon" onClick={()=>onMove(1)} aria-label="Next strategy">→</Action></div>
   </div>;
