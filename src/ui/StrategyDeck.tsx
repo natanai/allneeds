@@ -1,5 +1,7 @@
 import { useEffect, useRef, type PointerEvent, type KeyboardEvent, type ReactNode } from 'react';
-import { Action, Readout } from './primitives';
+import { Action, Readout, PrintedNote, LineIcon } from './primitives';
+import { StrategyCard, StrategyCardTitle } from '../components/materials/StrategyCard';
+import { ShuffleButton } from '../components/forms/ShuffleButton';
 import styles from './StrategyDeck.module.css';
 type DeckGesture = {
   pointerId: number;
@@ -204,5 +206,33 @@ export function StrategyDeck({list,count,activeIndex,onMove,children}:{list:bool
   return <div className={`${styles.deck} ${list?styles.list:''}`} data-ui-owner="StrategyDeck" data-ui-role="cardDeck" data-strategy-deck tabIndex={0} aria-label="Strategy card deck" onKeyDown={handleDeckKeyDown} onPointerDown={handleDeckPointerDown} onPointerMove={handleDeckPointerMove} onPointerUp={handleDeckPointerUp} onPointerCancel={handleDeckPointerCancel} onLostPointerCapture={handleDeckLostPointerCapture}>
     <div className={styles.stack}>{children}</div>
     <div className={styles.deckControls}><Action material="key" size="icon" onClick={()=>onMove(-1)} aria-label="Previous strategy">←</Action><Readout data-strategy-counter>{activeIndex+1} of {count}</Readout><Action material="key" size="icon" onClick={()=>onMove(1)} aria-label="Next strategy">→</Action></div>
+  </div>;
+}
+
+/** The same sheet, including its body and footer layout, wherever a strategy
+ * is browsed as a deck. Only the caller's available actions differ. */
+export function StrategyDeckCard({ title, description, contributor, citation, children, index, activeIndex, count, list, slug }: {
+  title: string; description: string; contributor?: string; citation?: ReactNode;
+  children: ReactNode; index: number; activeIndex: number; count: number; list: boolean; slug: string;
+}) {
+  const nextIndex = (activeIndex + 1) % count;
+  const previousIndex = (activeIndex - 1 + count) % count;
+  const position = index === activeIndex ? 'active' : index === nextIndex ? 'next' : index === previousIndex ? 'prev' : 'hidden';
+  return <StrategyCard className={styles.strategyCard} data-position={position} data-strategy-slug={slug}
+    aria-hidden={!list && position !== 'active' ? true : undefined} inert={!list && position !== 'active' ? true : undefined}>
+    <StrategyCardTitle>{title}</StrategyCardTitle>
+    <div className={styles.cardBody} data-deck-card-body><PrintedNote size="body">{description}</PrintedNote></div>
+    {contributor ? <div className={styles.cardActions} aria-label="Strategy contributor"><PrintedNote as="span" size="caption">{contributor}</PrintedNote></div> : null}
+    {citation ? <div className={styles.cardActions} aria-label="Strategy citation"><PrintedNote as="span" size="caption">{citation}</PrintedNote></div> : null}
+    <div className={styles.cardActions}>{children}</div>
+  </StrategyCard>;
+}
+
+export function StrategyDeckToolbar({ list, onShuffle, onToggle }: { list: boolean; onShuffle: () => void; onToggle: () => void }) {
+  return <div className={styles.deckHeader} aria-label="Strategy browsing controls">
+    <ShuffleButton label="Shuffle strategy cards" onClick={onShuffle} />
+    <Action type="button" aria-pressed={list} onClick={onToggle}>
+      <LineIcon name={list ? 'stack' : 'list'} />{list ? 'View one at a time' : 'View all'}
+    </Action>
   </div>;
 }

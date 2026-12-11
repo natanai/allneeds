@@ -29,7 +29,7 @@ export { RangeReading } from './RangeReading';
 export { ModalBackdrop } from './ModalBackdrop';
 export { CommandGroup } from './CommandGroup';
 
-export { StrategyDeck } from './StrategyDeck';
+export { StrategyDeck, StrategyDeckCard, StrategyDeckToolbar } from './StrategyDeck';
 export { PageTurnSurface } from './PageTurnSurface';
 
 export type { PlotCategoryTone } from './PlotControls';

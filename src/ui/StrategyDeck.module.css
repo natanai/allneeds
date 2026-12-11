@@ -119,3 +119,53 @@
 :global(html:not([data-theme-surfaces='panels'])) .deck:not(.list) .stack > :global([data-strategy-card]):not([data-position='active']) { box-shadow: none; }
 
 .deck:not(.list) .stack > :global([data-strategy-card][data-position='active']) {touch-action:none;user-select:none;-webkit-user-select:none;}
+
+/* Shared Needs and inventory deck card face and browsing controls. */
+.deckHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.strategyCard {
+  min-width: 0;
+  padding: 1rem 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  overflow-wrap: anywhere;
+}
+.cardBody {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding-right: 0.15rem;
+}
+.cardActions {
+  width: auto;
+  margin-top: .42rem;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-1);
+}
+.cardActions[aria-label='Strategy citation'] {
+  margin-top: .18rem;
+  justify-content: flex-start;
+}
+@media (max-width:640px) {
+  .deckHeader {
+    gap: var(--space-1);
+  }
+  .deckHeader button:first-child {
+    width: 2.7rem;
+    min-width: 2.7rem;
+    min-height: var(--control-min);
+  }
+  .strategyCard { padding:.82rem .86rem; gap:var(--space-2); }
+  .cardActions {
+    margin-top: .28rem;
+    gap: var(--space-1);
+  }
+}
