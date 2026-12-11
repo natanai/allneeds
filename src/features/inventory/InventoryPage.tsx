@@ -161,7 +161,9 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
     if (!deck) return;
     const index = Math.max(0, Math.min(visibleCoverage.length - 1, folderIndex + offset));
     const row = deck.children.item(index);
-    row?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'instant' });
+    if (row instanceof HTMLElement) {
+      deck.scrollTo({ top: row.offsetTop - (deck.firstElementChild as HTMLElement).offsetTop, behavior: 'instant' });
+    }
     setFolderIndex(index);
     setExpandedNeed(null);
   }
@@ -169,20 +171,25 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
   function trackFolder() {
     const deck = folderDeck.current;
     if (!deck) return;
-    const first = deck.children.item(0);
-    const second = deck.children.item(1);
-    if (!first || !second) { setFolderIndex(0); return; }
-    const a = first.getBoundingClientRect();
-    const b = second.getBoundingClientRect();
-    const step = b.left - a.left;
-    if (step <= 0) return;
-    const center = deck.getBoundingClientRect().left + deck.clientWidth / 2;
-    setFolderIndex(Math.max(0, Math.min(deck.children.length - 1, Math.round((center - a.left - a.width / 2) / step))));
+    const first = deck.firstElementChild;
+    if (!(first instanceof HTMLElement)) { setFolderIndex(0); return; }
+    const target = first.offsetTop + deck.scrollTop;
+    // Folder titles may wrap, so use actual offsets rather than a fixed row pitch.
+    const rows = deck.children;
+    let lo = 0, hi = rows.length - 1;
+    while (lo < hi) {
+      const mid = Math.floor((lo + hi) / 2);
+      const a = rows.item(mid) as HTMLElement;
+      const b = rows.item(mid + 1) as HTMLElement;
+      if (target < (a.offsetTop + b.offsetTop) / 2) hi = mid;
+      else lo = mid + 1;
+    }
+    setFolderIndex(lo);
   }
 
   useLayoutEffect(() => {
     if (view !== 'needs') return;
-    folderDeck.current?.scrollTo({ left: 0, behavior: 'instant' });
+    folderDeck.current?.scrollTo({ top: 0, behavior: 'instant' });
     setFolderIndex(0);
   }, [query, coverageFilter, view]);
 
@@ -233,7 +240,12 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
   // A folder selected from a strategy card or search comes to the front.
   useLayoutEffect(() => {
     if (!expandedNeed || view !== 'needs') return;
-    openNeedRef.current?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'instant' });
+    const deck = folderDeck.current;
+    const row = openNeedRef.current;
+    const first = deck?.firstElementChild;
+    if (deck && row && first instanceof HTMLElement) {
+      deck.scrollTo({ top: row.offsetTop - first.offsetTop, behavior: 'instant' });
+    }
     folderDetail.current?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
   }, [expandedNeed, view]);
 
@@ -515,7 +527,7 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
                     const popoverId = `inventory-need-popover-${need.slug}`;
                     return (
                       <li key={need.slug} ref={expanded ? openNeedRef : undefined}
-                        className={popoverStyles.needRow} data-popover-open={expanded || undefined} data-front-folder={visibleCoverage[folderIndex]?.need.slug === need.slug || undefined}>
+                        className={popoverStyles.needRow} data-popover-open={expanded || undefined}>
                         <StoragePocket
                           id={`inventory-need-${need.slug}`}
                           need={need} count={matching.length} firstTitle={matching[0]?.title}
@@ -530,9 +542,9 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
                   })}
                 </ul>
                 {visibleCoverage.length > 0 && <div className={styles.deckControls} aria-label="Browse folders">
-                  <Action material="text" aria-label="Previous folder" disabled={folderIndex === 0} onClick={() => shuffleFolder(-1)}><LineIcon name="back" /></Action>
-                  <PrintedNote size="caption">{Math.min(folderIndex + 1, visibleCoverage.length)} / {visibleCoverage.length} <span className={styles.touchHint}>· Swipe to browse</span></PrintedNote>
-                  <Action material="text" aria-label="Next folder" disabled={folderIndex >= visibleCoverage.length - 1} onClick={() => shuffleFolder(1)}><LineIcon name="forward" /></Action>
+                  <Action material="text" aria-label="Previous folder" disabled={folderIndex === 0} onClick={() => shuffleFolder(-1)}><LineIcon name="up" /></Action>
+                  <PrintedNote size="caption">{Math.min(folderIndex + 1, visibleCoverage.length)} / {visibleCoverage.length} <span className={styles.touchHint}>· Swipe up or down</span></PrintedNote>
+                  <Action material="text" aria-label="Next folder" disabled={folderIndex >= visibleCoverage.length - 1} onClick={() => shuffleFolder(1)}><LineIcon name="down" /></Action>
                 </div>}
                 {currentFolder && (() => {
                   const { need, matching } = currentFolder;

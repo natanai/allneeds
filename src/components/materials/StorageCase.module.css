@@ -188,11 +188,11 @@
 /* The deck uses the same folder stock as the Customizer sample, but exposes
    a larger face so it reads as a folder rather than a row of keys. */
 [data-folder-deck] .pocket[data-material-role='pocket'] {
-  height:clamp(8rem,24dvh,13rem); padding-top:.6rem;
+  min-height:var(--folder-min-height,8rem); padding-top:.6rem;
   filter:drop-shadow(0 3px 2px rgb(0 0 0 / .17));
 }
 [data-folder-deck] .folderFace {
-  align-content:start; align-items:baseline; gap:.35rem; padding:1.1rem .85rem .8rem;
+  align-content:start; align-items:baseline; gap:.35rem; padding:1.1rem .85rem calc(var(--folder-overlap,3.1rem) + .4rem);
 }
 [data-folder-deck] .folderTitle { font-size:clamp(1rem,3.7vw,1.3rem); }
 [data-folder-deck] .folderMarks [data-feature-mark] { width:.95rem; height:.95rem; inset-block-start:-.3rem; }

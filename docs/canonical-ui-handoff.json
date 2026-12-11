@@ -169,12 +169,12 @@
     "changes": [
       "The navigation bag opens the strategy inventory over the current tool, including an unfinished Journal entry. Closing it restores the originating page. Direct inventory and edit links still work.",
       "The number pin on the full outer flap counts saved cards. Each tabbed folder shows its need, count and the edge of any filed cards. Opening it reveals the same strategy cardstock used on the need and shared-strategy pages.",
-      "Search and the three-bar disclosure sit above the horizontal folder deck. The open lining flap supports swipe-down dismissal and a labeled close action. A paper tab in the fixed front pocket opens the existing composer; saving returns to the selected folder. The old decorative zipper is removed.",
+      "Search and the three-bar disclosure sit above the vertical overlapping folder stack. The open lining flap supports swipe-down dismissal and a labeled close action. A paper tab in the fixed front pocket opens the existing composer; saving returns to the selected folder. The old decorative zipper is removed.",
       "Selecting a need on a saved card opens that folder inside the bag. Its details link explicitly closes the bag and opens the need in the catalog.",
       "The global Customizer owns the case material, case, lining and folder colors and texture. The inventory screen opens and closes immediately, with no full-screen flap. The approved realistic bag uses a compact transparent WebP sprite and live count pin, with a short reversible animation on the navigation magnet only. Play and rest use the same graphic footprint."
     ],
     "verification": [
-      "December 11: folder deck, flap close and paper composer follow-up adds focused regression coverage; connector-only browser and local build verification remain outstanding.",
+      "December 11: vertical folder rummaging, flap close and paper composer follow-up adds focused regression coverage; connector-only browser and local build verification remain outstanding.",
       "December 11: added focused browser tests for unchanged Play/rest geometry, live count, intermediate magnet frame, close and focus return. Local build and browser checks unavailable; deployment checks pending.",
       "December 10: updated the focused inventory browser regression and Customizer coverage for immediate opening and closing. Local execution unavailable in the connector-only environment; pending CI.",
       "The theme and Customizer route audit passed for all 16 route templates in each preset at 390 and 1280 CSS pixels.",

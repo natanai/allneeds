@@ -177,14 +177,21 @@ test('direct Edit links prefill the exact strategy search and use the strategy p
   expect(styles.textareaDisplay).toBe('block');
 });
 
-test('the horizontal folder deck and open folder fit at 320 pixels', async ({ page }) => {
+test('the vertical folder stack and open folder fit at 320 pixels', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 760 });
   await page.goto('/inventory');
   await expect(page.locator('html')).toHaveAttribute('data-app-state', 'ready');
   const deck = page.getByRole('list', { name: 'Need folders' });
-  expect(await deck.evaluate(node => node.scrollWidth > node.clientWidth)).toBe(true);
+  expect(await deck.evaluate(node => node.scrollHeight > node.clientHeight)).toBe(true);
+  expect(await deck.evaluate(node => node.scrollWidth <= node.clientWidth + 1)).toBe(true);
+  const layers = await deck.evaluate(node => {
+    const [a, b] = [...node.children].map(row => row.getBoundingClientRect());
+    return { overlap: a!.bottom - b!.top, direction: b!.top - a!.top };
+  });
+  expect(layers.overlap).toBeGreaterThan(0);
+  expect(layers.direction).toBeGreaterThan(0);
   await page.getByRole('button', { name: 'Next folder' }).click();
-  expect(await deck.evaluate(node => node.scrollLeft)).toBeGreaterThan(0);
+  await expect.poll(() => deck.evaluate(node => node.scrollTop)).toBeGreaterThan(0);
   for (const name of ['Acceptance', 'Accomplishment', 'Acknowledgement']) {
     const row = page.getByRole('button', { name: new RegExp('^' + name + ',') });
     const title = row.getByText(name, { exact: true });
@@ -453,7 +460,7 @@ test('the flap has a touch close gesture and the paper stays at the front of the
   const paper = bag.getByRole('button', { name: 'Add strategy', exact: true });
   const before = await paper.boundingBox();
   await bag.getByRole('button', { name: 'Next folder' }).click();
-  expect(await deck.evaluate(node => node.scrollLeft)).toBeGreaterThan(0);
+  await expect.poll(() => deck.evaluate(node => node.scrollTop)).toBeGreaterThan(0);
   expect(await paper.boundingBox()).toEqual(before);
   await paper.click();
   await expect(bag.getByLabel('Strategy name')).toBeFocused();
