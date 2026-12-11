@@ -481,7 +481,18 @@ test('filing wheel seeks to both absolute ends and follows vertical rummaging', 
   const max = Number(await wheel.getAttribute('max'));
   expect(max).toBeGreaterThan(1);
   await expect(wheel).toHaveValue('0');
+  const rail = await wheel.boundingBox();
+  expect(rail).not.toBeNull();
+  expect(rail!.height).toBeGreaterThan(rail!.width * 2);
+  await page.mouse.move(rail!.x + rail!.width / 2, rail!.y + 19);
+  await page.mouse.down();
+  await page.mouse.move(rail!.x + rail!.width / 2, rail!.y + rail!.height - 1, { steps: 10 });
+  await page.mouse.up();
+  await expect(wheel).toHaveValue(String(max));
+  await expect.poll(() => deck.evaluate(node => Math.abs(node.scrollHeight - node.clientHeight - node.scrollTop))).toBeLessThanOrEqual(1);
   await wheel.focus();
+  await wheel.press('Home');
+  await expect(wheel).toHaveValue('0');
   await wheel.press('End');
   await expect(wheel).toHaveValue(String(max));
   await expect.poll(() => deck.evaluate(node => Math.abs(node.scrollHeight - node.clientHeight - node.scrollTop))).toBeLessThanOrEqual(1);
