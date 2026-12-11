@@ -7,18 +7,19 @@ import styles from './StorageCase.module.css';
 type StorageCaseProps = {
   header: ReactNode;
   children: ReactNode;
+  pocket?: ReactNode;
   sample?: boolean;
   dialogRef?: Ref<HTMLElement>;
 };
 
 /** The case, live material sample and individual folders share their stock. */
-export function StorageCase({ header, children, sample = false, dialogRef }: StorageCaseProps) {
+export function StorageCase({ header, children, pocket, sample = false, dialogRef }: StorageCaseProps) {
   const contents = <>
     <div className={styles.flap}>{header}</div>
     <div className={styles.lining} data-case-lining="">
-      {!sample && <div aria-hidden="true" className={styles.zipper}><i /></div>}
       {children}
     </div>
+    {pocket && <footer className={styles.frontPocket} data-case-front-pocket="">{pocket}</footer>}
   </>;
   return <Surface as="section" ref={dialogRef} material="storageCase" className={styles.case}
     data-case-sample={sample || undefined} data-open-satchel={dialogRef ? '' : undefined}

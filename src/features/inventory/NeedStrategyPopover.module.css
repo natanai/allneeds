@@ -1,28 +1,16 @@
 .coverageList {
-  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1px clamp(3px,.9vw,8px);
-  list-style:none; margin:0; padding:0; min-width:0;
+  --folder-width:min(78%,21rem);
+  display:flex; align-items:stretch; gap:.45rem;
+  overflow-x:auto; overscroll-behavior-x:contain; scroll-snap-type:x mandatory;
+  scroll-padding-inline:calc((100% - var(--folder-width)) / 2);
+  list-style:none; margin:0; padding:.55rem calc((100% - var(--folder-width)) / 2) .45rem;
+  min-width:0; scrollbar-width:thin; scrollbar-color:var(--case-color) transparent;
 }
-.needRow { position:relative; display:grid; min-width:0; }
-.needRow[data-popover-open='true'] { z-index:20; }
+.needRow { position:relative; display:grid; min-width:0; flex:0 0 var(--folder-width); scroll-snap-align:center; }
+.needRow[data-popover-open='true'] { z-index:1; }
 .popover {
-  position:absolute; z-index:30; top:calc(100% - 1px); inset-inline-start:0;
-  width:min(25rem,100cqw); max-height:min(26rem,62dvh); overflow:auto; overscroll-behavior:contain;
+  position:relative; width:100%; max-height:min(26rem,62dvh); overflow:auto; overscroll-behavior:contain;
   display:grid; grid-template-columns:minmax(0,1fr); gap:.52rem; padding:.65rem;
-}
-.needRow:nth-child(even) .popover { inset-inline:auto 0; }
-@container (min-width:34rem) {
-  .coverageList { grid-template-columns:repeat(3,minmax(0,1fr)); }
-  .needRow:nth-child(n) .popover { inset-inline:0 auto; }
-  .needRow:nth-child(3n) .popover { inset-inline:auto 0; }
-  .needRow:nth-child(3n + 2) .popover { inset-inline-start:50%; translate:-50% 0; }
-}
-@container (min-width:46rem) {
-  .coverageList { grid-template-columns:repeat(4,minmax(0,1fr)); }
-  .needRow:nth-child(n) .popover { inset-inline:0 auto; translate:none; }
-  .needRow:is(:nth-child(4n),:nth-child(4n + 3)) .popover { inset-inline:auto 0; }
-}
-@container (max-width:14rem) {
-  .coverageList { grid-template-columns:minmax(0,1fr); }
 }
 .popoverHeader, .strategyContext { display:flex; align-items:start; justify-content:space-between; gap:var(--space-2); }
 .folderHeading, .folderActions { display:flex; align-items:baseline; flex-wrap:wrap; gap:.25rem .65rem; min-width:0; }
