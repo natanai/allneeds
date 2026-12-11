@@ -37,9 +37,6 @@
 
 
 
-.entryDisplay > header > p:last-child {
-  max-width: 33rem;
-}
 
 .entryActions {
   display: flex;
@@ -91,17 +88,6 @@
 }
 
 
-.appBarTitle {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: flex-start;
-  gap: var(--space-2);
-  text-align: start;
-}
-
-.appBarTitle { min-width: 0; overflow-wrap: anywhere; }
-.appBarTitle small { min-width: 0; }
 
 .stage {
   min-width: 0;
@@ -126,9 +112,7 @@
 
 
 
-.stageHeader > p:last-child {
-  max-width: 39rem;
-}
+.stageHeader:has(> :global(.visually-hidden)):not(:has(> p)) { display: contents; }
 
 .sectionLabel { margin: 0; }
 
@@ -430,7 +414,6 @@
   gap: var(--space-2);
 }
 
-.feelingIntensityHeading { display: grid; gap: .12rem; }
 
 
 .feelingIntensityValue { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); }
@@ -499,7 +482,6 @@
     grid-template-columns: minmax(0, 1fr) 44px 44px;
   }
 
-  .appBarTitle { display: flex; }
   
 
   .stage {
@@ -521,7 +503,6 @@
   }
 
   .stageHeader { gap: var(--space-1); }
-  .stageHeader > .stageCaption { display: none; }
 
   
 
@@ -601,7 +582,6 @@
 }
 @media (max-width:370px) {
   .appBar:has([data-page-customizer]) { grid-template-columns:minmax(0,1fr) repeat(3,40px); }
-  .appBar:has([data-page-customizer]) .appBarTitle { flex-wrap:wrap; }
 }
 
 
