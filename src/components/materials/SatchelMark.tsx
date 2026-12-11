@@ -37,7 +37,8 @@ export function SatchelMark({ count, className = '', open = false }: {
 
   const digits = String(count);
   const width = Math.min(42, Math.max(22, digits.length * 11 + 9));
-  const [pinX, pinY] = frames[frame].pin;
+  const activeFrame = frames[frame] ?? frames[0];
+  const [pinX, pinY] = activeFrame.pin;
   const x = Math.min(pinX, 83 - width / 2);
   const y = Math.max(11, pinY);
   const art = <image href={satchelSprite} x={-frame * 84} y="0" width="336" height="72" />;
@@ -45,7 +46,7 @@ export function SatchelMark({ count, className = '', open = false }: {
     data-satchel-frame={frame} aria-hidden="true" focusable="false" strokeLinejoin="round" strokeLinecap="round">
     <defs>
       <clipPath id={id+'-frame'}><rect width="84" height="72" /></clipPath>
-      <clipPath id={id+'-lining'}><polygon points={frames[frame].lining} /></clipPath>
+      <clipPath id={id+'-lining'}><polygon points={activeFrame.lining} /></clipPath>
       <filter id={id+'-leather'} x="0%" y="0%" width="100%" height="100%" colorInterpolationFilters="sRGB">
         <feFlood floodColor="var(--case-color)" result="pigment" />
         <feBlend in="pigment" in2="SourceGraphic" mode="color" result="tinted" />
@@ -59,7 +60,7 @@ export function SatchelMark({ count, className = '', open = false }: {
     </defs>
     <g clipPath={`url(#${id}-frame)`}>
       <g filter={`url(#${id}-leather)`}>{art}</g>
-      {frames[frame].lining && <g clipPath={`url(#${id}-lining)`}><g filter={`url(#${id}-cloth)`}>{art}</g></g>}
+      {activeFrame.lining && <g clipPath={`url(#${id}-lining)`}><g filter={`url(#${id}-cloth)`}>{art}</g></g>}
     </g>
     <g transform={`translate(${x} ${y})`} data-satchel-pins={digits}>
       <rect x={-width/2} y="-9" width={width} height="21" rx="10" fill="var(--case-shade)" />
