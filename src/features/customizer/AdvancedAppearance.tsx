@@ -90,13 +90,12 @@ export function AdvancedAppearance({ options, values, savedNames, onChange, onSa
   return (
     <Disclosure edge="start" className={styles.advanced}>
       <DisclosureTrigger variant="row">Advanced</DisclosureTrigger>
-      <label className={styles.optionRow}>
-        <FieldCaption>Edit appearance</FieldCaption>
+      <div className={styles.sectionSelect}>
         <SelectField aria-label="Edit appearance" value={section} onChange={event => setSection(event.target.value as Section)}>
           {sections.map(item => <option key={item} value={item}>{sectionNames[item]}</option>)}
         </SelectField>
-      </label>
-      {section === 'Board' && <MagnetBoardSample label="Board finish preview" description="Enamel and word stock" play className={styles.materialSample}><MagnetSpecimen item={{id:'board-preview',label:'belonging',tone:'selection',kind:'need',needSlug:'belonging'}}/></MagnetBoardSample>}
+      </div>
+      {section === 'Board' && <MagnetBoardSample label="Board finish preview" play className={styles.materialSample}><MagnetSpecimen item={{id:'board-preview',label:'belonging',tone:'selection',kind:'need',needSlug:'belonging'}}/></MagnetBoardSample>}
       {section === 'Materials' && options.surfaces === 'panels' && <PrintedNote size="caption">Shared page materials are available in Layout. Home instrument settings remain editable here.</PrintedNote>}
       {section === 'Storage' && <StorageCase sample header={<SatchelMark count={3} />}>
         <StoragePocket sample need={{ slug: 'connection', title: 'Connection' }} count={3} firstTitle="Call a friend" />

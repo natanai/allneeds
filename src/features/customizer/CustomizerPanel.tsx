@@ -283,7 +283,6 @@ export function CustomizerPanel({ onClose, modal = false }: CustomizerPanelProps
       <PageFrameDisplay className={styles.scrollBody} data-customizer-scroll-body="">
         <Surface as="section" className={styles.settingsGroup} material="printedSection" aria-label="Appearance">
           <label className={styles.settingsRow}>
-            <span className={styles.rowIcon}><LineIcon name="preset" /></span>
             <FieldCaption>Preset</FieldCaption>
             <SelectField className={styles.compactSelect} value={matchedPreset} aria-label="Preset" onChange={(event) => choosePreset(event.target.value)}>
               <option value="" disabled>Custom settings</option>
@@ -296,11 +295,9 @@ export function CustomizerPanel({ onClose, modal = false }: CustomizerPanelProps
 
         </Surface>
 
-        <section className={styles.compactSection} aria-labelledby="navigation-title">
+        <section className={styles.compactSection} aria-labelledby="navigation-title" aria-description="The Menu magnet is always available.">
           <div className={styles.sectionHeader}>
-            <span className={styles.sectionIcon}><LineIcon name="navigation" /></span>
             <SectionHeading purpose="group" id="navigation-title">Navigation</SectionHeading>
-            <PrintedNote as="small" size="caption">Menu always on</PrintedNote>
           </div>
           <div className={styles.navGrid}>
             {navLabels.map(([key, label]) => (
@@ -312,7 +309,6 @@ export function CustomizerPanel({ onClose, modal = false }: CustomizerPanelProps
 
         <Surface as="section" className={styles.settingsGroup} material="printedSection" aria-label="Corners">
           <div className={styles.settingsRow}>
-            <span className={styles.rowIcon}><LineIcon name="corners" /></span>
             <span className={styles.rowCopy}><FieldCaption>Corners</FieldCaption><Readout>{roundness}%</Readout></span>
             <IntensitySlider className={styles.inlineRange} min={0} max={200} value={roundness} label={`Corner roundness ${roundness}%`}
               valueText={`${roundness}%`} displayValue={`${roundness}%`} onChange={(value) => { setRoundness(value); setPreset(''); }} />
@@ -321,9 +317,7 @@ export function CustomizerPanel({ onClose, modal = false }: CustomizerPanelProps
 
         <section className={styles.compactSection} aria-labelledby="colors-title">
           <div className={styles.sectionHeader}>
-            <span className={styles.sectionIcon}><LineIcon name="palette" /></span>
             <SectionHeading purpose="group" id="colors-title">Colors</SectionHeading>
-            <PrintedNote as="small" size="caption">Drag swatch · tap for picker</PrintedNote>
           </div>
           <div className={styles.colors}>
             {(Object.keys(values) as Array<keyof ThemeValues>).map((key) => (
@@ -341,7 +335,6 @@ export function CustomizerPanel({ onClose, modal = false }: CustomizerPanelProps
 
         <section className={styles.compactSection} aria-labelledby="device-title">
           <div className={styles.sectionHeader}>
-            <span className={styles.sectionIcon}><LineIcon name="device" /></span>
             <SectionHeading purpose="group" id="device-title">Device</SectionHeading>
           </div>
           <Surface material="printedSection" className={styles.deviceControls}>

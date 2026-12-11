@@ -43,26 +43,17 @@
   min-height: 3.15rem;
   padding: 0.42rem 0.55rem;
   display: grid;
-  grid-template-columns: 1.85rem minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: var(--space-2);
   align-items: center;
 }
 
-.rowIcon,
-.sectionIcon,
 .deviceIcon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
 }
 
-.rowIcon {
-  width: 1.85rem;
-  height: 1.85rem;
-}
-
-.rowIcon svg,
-.sectionIcon svg,
 .deviceIcon svg {
   width: 1.08rem;
   height: 1.08rem;
@@ -76,7 +67,7 @@
 }
 
 .settingsRow:has(> .compactSelect) {
-  grid-template-columns: 1.85rem auto minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr);
 }
 
 .compactSelect { width:100%; min-width:0; max-width:100%; }
@@ -100,14 +91,6 @@
   gap: var(--space-1);
 }
 
-.sectionIcon {
-  width: 1.4rem;
-  height: 1.4rem;
-}
-
-.sectionHeader small {
-  margin-left: auto;
-}
 
 .colors {
   display: grid;
@@ -199,19 +182,11 @@
   }
 
   .settingsRow {
-    grid-template-columns: 1.75rem minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     min-height: 2.95rem;
     padding: 0.38rem 0.48rem;
   }
 
-  .rowIcon {
-    width: 1.75rem;
-    height: 1.75rem;
-  }
-
-  .settingsRow:has(> .compactSelect) {
-    grid-template-columns: 1.75rem auto minmax(0, 1fr);
-  }
 
   .inlineRange {
     width: min(7.3rem, 31vw);
@@ -253,6 +228,8 @@
 }
 
 .advanced { min-width: 0; }
+.sectionSelect { min-width: 0; padding: .25rem .35rem; }
+.sectionSelect select { width: 100%; min-width: 0; }
 
 .targetPicker { min-width: 0; margin: 0 0 .5rem; padding: .4rem .35rem; }
 .targetPicker legend { padding: 0; }
@@ -308,7 +285,3 @@
 
 /* One scroll region keeps the header reachable on a phone. */
 .specimen { min-width: 0; padding: .5rem; }
-@media (max-width: 430px) {
-  .settingsRow:has(>.compactSelect) { grid-template-columns: auto minmax(0,1fr); }
-  .settingsRow:has(>.compactSelect)>.compactSelect { grid-column: 1 / -1; }
-}
