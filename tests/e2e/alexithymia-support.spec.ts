@@ -8,7 +8,7 @@ async function startCheckIn(page: Page) {
 }
 
 async function skipObservation(page: Page) {
-  await page.getByRole('button', { name: 'Skip', exact: true }).click();
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
 }
 
 async function addTwoBodyCues(page: Page) {

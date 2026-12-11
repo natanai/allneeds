@@ -627,7 +627,7 @@ export function AlexithymiaSupportPage() {
         <div className={styles.entryMain}>
           <PageFrameDisplay className={styles.entryDisplay}>
           <header>
-            <PageHeading className="visually-hidden" purpose="intro" id="alexithymia-title">Find words for right now</PageHeading>
+            <PageHeading purpose="intro" id="alexithymia-title">Find words for right now</PageHeading>
           </header>
           {hasDraft ? (
             <PrintedNote className={styles.savedCheckInNote}>A previous check-in is saved on this device{draft.updatedAt ? ` · ${new Date(draft.updatedAt).toLocaleString()}` : ''}. Saved at {stageSteps[Math.max(0, draft.stage - 1)]?.label ?? 'your last step'}.</PrintedNote>
@@ -876,14 +876,14 @@ export function AlexithymiaSupportPage() {
             </div>
 
             <aside className={styles.wordSidebar} aria-label="Your word choices">
-              <Surface as="section" material="printedSection" className={styles.wordTray} aria-label="Your current words">
+              {selectedTerms.length || draft.noWordYet ? <Surface as="section" material="printedSection" className={styles.wordTray} aria-label="Your current words">
                 <SectionHeading purpose="group">Your words</SectionHeading>
-                {selectedTerms.length || draft.noWordYet ? <div>{selectedTerms.map((term) => {
+                <div>{selectedTerms.map((term) => {
                   const rating = draft.feelingIntensities?.[term.id];
                   const caption = draft.decisions[term.id] === 'maybe' ? 'Maybe' : rating === undefined ? '' : formatIntensityRating(rating);
                   return <WordLabel key={term.id}>{term.label}{caption ? <PrintedNote as="small" size="caption">{caption}</PrintedNote> : null}</WordLabel>;
-                })}{draft.noWordYet ? <WordLabel>No word yet</WordLabel> : null}</div> : <PrintedNote size="caption">No words selected yet.</PrintedNote>}
-              </Surface>
+                })}{draft.noWordYet ? <WordLabel>No word yet</WordLabel> : null}</div>
+              </Surface> : null}
               {selectedTerms.length ? <Action type="button" className={styles.textButton} onClick={() => clearWithUndo((current) => ({
                 ...current, decisions: Object.fromEntries(Object.entries(current.decisions).filter(([, decision]) => decision === 'not-this-time')),
                 termOrder: [], feelingIntensities: {}, noWordYet: false,
@@ -948,7 +948,7 @@ export function AlexithymiaSupportPage() {
           <div className={styles.reviewWorkspace}>
             <div className={styles.reviewSelections}>
               <Surface as="section" material="printedSection" className={styles.selectionSection} aria-labelledby="selected-feelings-title">
-                <header><SectionHeading id="selected-feelings-title">Your feeling words</SectionHeading><Action type="button" className={styles.editChoiceButton} onClick={() => goToStage(3)}>Edit feelings</Action></header>
+                <header><SectionHeading className="visually-hidden" id="selected-feelings-title">Your feeling words</SectionHeading><Action type="button" className={styles.editChoiceButton} onClick={() => goToStage(3)}>Edit feelings</Action></header>
                 {selectedTerms.length ? (
                   <MagnetBoard
                     className={styles.recapBoard}
@@ -962,7 +962,7 @@ export function AlexithymiaSupportPage() {
               </Surface>
 
               <Surface as="section" material="printedSection" className={styles.selectionSection} aria-labelledby="selected-needs-title">
-                <header><SectionHeading id="selected-needs-title">Your Needs</SectionHeading><Action type="button" className={styles.editChoiceButton} onClick={() => goToStage(4)}>Edit Needs</Action></header>
+                <header><SectionHeading className="visually-hidden" id="selected-needs-title">Your Needs</SectionHeading><Action type="button" className={styles.editChoiceButton} onClick={() => goToStage(4)}>Edit Needs</Action></header>
                 {draft.selectedNeeds.length ? (
                   <MagnetBoard
                     className={styles.recapBoard}

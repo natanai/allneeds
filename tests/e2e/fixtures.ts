@@ -89,7 +89,7 @@ export async function openCheckInClues(page:Page) {
   await expect(frame).toBeVisible({timeout:20000});
   await expect(frame).toHaveAttribute('data-workflow-stage',/^[12]$/);
   if(await frame.getAttribute('data-workflow-stage')==='1'){
-    await frame.getByRole('button',{name:'Skip',exact:true}).click();
+    await frame.getByRole('button',{name: 'Continue',exact:true}).click();
   }
   await expect(frame).toHaveAttribute('data-workflow-stage','2');
   await expect(frame.getByRole('button',{name:/^Body clues/})).toBeVisible();

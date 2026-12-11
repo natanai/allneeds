@@ -22,7 +22,7 @@ async function seedTheme(page: Page, theme: ThemePreset) {
 async function start(page: Page) {
   await page.goto('/alexithymia-support');
   await page.getByRole('button', { name: 'Start check-in', exact: true }).click();
-  await page.getByRole('button', { name: 'Skip', exact: true }).click();
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
 }
 
 function check(control: Locator) {
