@@ -39,16 +39,20 @@ export function StoragePocket({ need, count, firstTitle, sample = false, ...prop
   const face = <>
     <span className={styles.fileBack} aria-hidden="true" />
     {count > 0 && <span className={styles.cardEdges} aria-hidden="true" />}
-    <span className={styles.folderFace}>
-      <span className={styles.folderTitle}>{need.title}</span>
-      <span className={styles.folderMarks} aria-hidden="true">
-        <FeatureMark variant="heading" iconUrl={assetPath(`icons/needs/${need.slug}.svg`)} />
-        <Readout variant="compact" className={styles.quantity}>{count}</Readout>
-      </span>
-    </span>
+    <span className={styles.folderFace}><StorageFolderLabel need={need} count={count} /></span>
   </>;
   const layers = count > 1 || undefined;
   return sample
     ? <ActionSample material="pocket" className={styles.pocket} data-stacked={layers} aria-label={`${need.title}, ${count} saved strategies`}>{face}</ActionSample>
     : <Action {...props} aria-description={firstTitle} material="pocket" className={styles.pocket} data-stacked={layers}>{face}</Action>;
+}
+
+export function StorageFolderLabel({ need, count }: { need: { slug: string; title: string }; count: number }) {
+  return <span className={styles.folderLabel} data-folder-label="">
+    <span className={styles.folderIdentity}>
+      <FeatureMark variant="heading" iconUrl={assetPath(`icons/needs/${need.slug}.svg`)} />
+      <span className={styles.folderTitle}>{need.title}</span>
+    </span>
+    <Readout variant="compact" className={styles.quantity}>{count}</Readout>
+  </span>;
 }

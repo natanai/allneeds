@@ -1,6 +1,6 @@
 import { useInventory } from '../inventory/useInventory';
 import { FeatureMark } from '../../components/materials/ShortcutVisual';
-import { PrintedNote, FieldCaption, LineIcon, PageHeading, SectionHeading, StrategyDeck, StrategyCard, StrategyCardTitle, Action, ActionLink, Surface, Notice, DisclosureTrigger, ReferenceLink, Disclosure } from '../../ui';
+import { PrintedNote, FieldCaption, LineIcon, PageHeading, SectionHeading, StrategyDeck, StrategyDeckCard, StrategyDeckToolbar, Action, ActionLink, Surface, Notice, DisclosureTrigger, ReferenceLink, Disclosure } from '../../ui';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useParams } from 'react-router';
@@ -11,7 +11,6 @@ import {
 } from '../../app/appResources';
 import type { SharedFeedResources, SharedFeedStrategy } from '../../app/appResources';
 import { SaveControl } from '../../components/forms/SaveControl';
-import { ShuffleButton } from '../../components/forms/ShuffleButton';
 import { assetPath, needsBySlug, strategiesBySlug } from '../../data/catalog';
 import type { Strategy } from '../../domain/models';
 import {
@@ -409,16 +408,11 @@ export function NeedDetailPage() {
         <div className={styles.strategySectionHeader}>
           <SectionHeading id="strategy-heading">Strategies</SectionHeading>
           {orderedStrategies.length ? (
-            <div className={styles.deckHeader} aria-label="Strategy browsing controls">
-              <ShuffleButton label="Shuffle strategy cards" onClick={() => {
+            <StrategyDeckToolbar list={showAll} onShuffle={() => {
                 shuffledRef.current = true;
                 setStrategyOrder((current) => shuffled(current));
                 setActiveIndex(0);
-              }} />
-              <Action type="button" aria-pressed={showAll} onClick={() => setShowAll((current) => !current)}>
-                <LineIcon name={showAll ? 'stack' : 'list'} />{showAll ? 'View one at a time' : 'View all'}
-              </Action>
-            </div>
+              }} onToggle={() => setShowAll((current) => !current)} />
           ) : null}
         </div>
 
@@ -426,11 +420,6 @@ export function NeedDetailPage() {
           <>
             <StrategyDeck key={slug} list={showAll} count={orderedStrategies.length} activeIndex={activeIndex} onMove={move}>
                 {orderedStrategies.map((strategy, index) => {
-                  const nextIndex = (activeIndex + 1) % orderedStrategies.length;
-                  const previousIndex = (activeIndex - 1 + orderedStrategies.length) % orderedStrategies.length;
-                  const position = index === activeIndex ? 'active'
-                    : index === nextIndex ? 'next'
-                      : index === previousIndex ? 'prev' : 'hidden';
                   const shared = sharedByDeckSlug.get(strategy.slug);
                   const contributor = contributorLabel(strategy);
                   const isOwner = Boolean(shared && session && sharedStrategyOwnerDid(shared) === session.did);
@@ -438,41 +427,16 @@ export function NeedDetailPage() {
                   const saved = inventoryHasStrategy(inventory, shared ? String(shared.id) : strategy.slug)
                     || Boolean(isOwner && clientKey && inventory.some((entry) => entry.personal && entry.id === clientKey));
                   return (
-                    <StrategyCard
-                      key={strategy.slug}
-                      className={styles.strategyCard}
-                      data-position={position}
-                      data-strategy-slug={strategy.slug}
-                      aria-hidden={!showAll && position !== 'active' ? true : undefined}
-                      inert={!showAll && position !== 'active' ? true : undefined}
-                    >
-                      <StrategyCardTitle>{strategy.title}</StrategyCardTitle>
-                      <div className={styles.cardBody} data-deck-card-body>
-                        <PrintedNote size="body">{strategy.summary}</PrintedNote>
-                      </div>
-                      {strategy.provenance === 'user' && contributor ? (
-                        <div className={styles.cardActions} aria-label="Strategy contributor">
-                          <PrintedNote as="span" size="caption">{contributor}</PrintedNote>
-                        </div>
-                      ) : null}
-                      {strategy.provenance === 'system' && strategy.evidence ? (
-                        <div className={styles.cardActions} aria-label="Strategy citation">
-                          <PrintedNote as="span" size="caption">
-                            <ReferenceLink
-                              href={strategy.evidence.url}
-                              target="_blank"
-                              rel="noreferrer noopener"
-                              title={strategy.evidence.description}
-                              aria-label={strategy.evidence.description
-                                ? `Supporting source: ${strategy.evidence.description}`
-                                : 'Supporting source'}
-                            >
-                              Supporting source ↗
-                            </ReferenceLink>
-                          </PrintedNote>
-                        </div>
-                      ) : null}
-                      <div className={styles.cardActions}>
+                    <StrategyDeckCard key={strategy.slug} slug={strategy.slug} index={index} activeIndex={activeIndex}
+                      count={orderedStrategies.length} list={showAll} title={strategy.title} description={strategy.summary}
+                      contributor={strategy.provenance === 'user' ? contributor : ''}
+                      citation={strategy.provenance === 'system' && strategy.evidence ? (
+                        <ReferenceLink href={strategy.evidence.url} target="_blank" rel="noreferrer noopener"
+                          title={strategy.evidence.description}
+                          aria-label={strategy.evidence.description ? `Supporting source: ${strategy.evidence.description}` : 'Supporting source'}>
+                          Supporting source ↗
+                        </ReferenceLink>
+                      ) : null}>
                         {isOwner && clientKey ? (
                           <ActionLink material="key"
                             to={`/inventory?edit=${encodeURIComponent(clientKey)}`}
@@ -497,8 +461,7 @@ export function NeedDetailPage() {
                             ? saveSharedStrategy(strategy, shared, true)
                             : saveCatalogStrategy(strategy, true))}
                         />
-                      </div>
-                    </StrategyCard>
+                    </StrategyDeckCard>
                   );
                 })}
             </StrategyDeck>

@@ -2,7 +2,7 @@ import { openInventoryOptions, expect, test } from './fixtures';
 
 const savedAt = '2026-08-24T10:00:00.000Z';
 
-test('counted pockets show the saved cards immediately without moving other pockets', async ({ page }) => {
+test('opening a counted folder reveals the shared deck and restores its browsing position', async ({ page }) => {
   await page.addInitScript(({ timestamp }) => {
     window.localStorage.setItem('allneeds.v2.inventory', JSON.stringify({
       schemaVersion: 1,
@@ -76,29 +76,28 @@ test('counted pockets show the saved cards immediately without moving other pock
   const popover = page.getByRole('region', { name: 'Freedom strategies' });
   await expect(popover).toBeVisible();
   await expect(popover).toHaveAttribute('data-material-role','paper');
-  await expect(popover.getByRole('button',{name:'Close Freedom strategies'}).locator('[data-ui-owner="LineIcon"]')).toHaveAttribute('data-glyph','close');
-  await expect(freedomButton).toHaveAttribute('aria-expanded', 'true');
-  const firstCard = popover.getByRole('button', { name: 'Open Play a video game in Strategies' });
-  await expect(firstCard).toHaveAccessibleDescription('Take a short gaming break.');
-  await expect(firstCard.getByText('Take a short gaming break.')).toBeVisible();
+  await expect(popover.getByRole('button',{name:'Close Freedom strategies'}).locator('[data-ui-owner="LineIcon"]')).toHaveAttribute('data-glyph','back');
+  await expect(page.locator('#inventory-folder-deck')).toBeHidden();
+  await expect(popover.locator('[data-ui-owner="StrategyDeck"]')).toBeVisible();
+  await expect(popover.getByRole('button', { name: 'Open Play a video game in Strategies' })).toBeVisible();
+  await expect(popover.locator('[data-position="active"] [data-deck-card-body]')).toHaveText('Take a short gaming break.');
   await expect(popover).toHaveAttribute('data-paper-stock', 'folder');
   await expect(popover.locator('[data-strategy-card]')).toHaveCount(2);
   await expect(popover.getByRole('link', { name: /Freedom/ })).toHaveAttribute('href', '/needs/freedom');
   await expect(popover.getByText('Open a strategy to see its full description and controls.', { exact: true })).toBeHidden();
 
-  const viewAll = popover.getByRole('button', { name: 'View all 2 in Strategies' });
-  await expect(viewAll).toBeVisible();
-  await expect(viewAll).toHaveAttribute('data-ui-role','text');
-  await expect(viewAll).toHaveCSS('border-top-style', 'none');
-  expect(await popover.evaluate((element) => getComputedStyle(element, '::before').content)).toBe('none');
-
-  const after = await freedomRow.boundingBox();
-  expect(after).not.toBeNull();
-  expect(Math.abs(after!.height - before!.height)).toBeLessThan(1);
+  await popover.getByRole('button', { name: 'Next strategy' }).click();
+  await expect(popover.locator('[data-position="active"]')).toContainText('Shake for 30 seconds');
+  await popover.getByRole('button', { name: 'Previous strategy' }).click();
+  await popover.getByRole('button', { name: 'View all', exact: true }).click();
+  await expect(popover.getByText('Move freely for half a minute.')).toBeVisible();
+  await popover.getByRole('button', { name: 'View one at a time' }).click();
 
   await page.keyboard.press('Escape');
   await expect(popover).toHaveCount(0);
   await expect(freedomButton).toBeFocused();
+  const after = await freedomRow.boundingBox();
+  expect(Math.abs(after!.height - before!.height)).toBeLessThan(1);
 
   await freedomButton.click();
   await page.getByRole('button', { name: 'Open Play a video game in Strategies' }).click();
@@ -113,7 +112,7 @@ test('counted pockets show the saved cards immediately without moving other pock
   await expect(pocketTag).toHaveAttribute('data-material-role', 'word');
   await pocketTag.click();
   await expect(popover).toBeVisible();
-  await expect(freedomButton).toBeFocused();
+  await expect(popover.getByRole('button', { name: 'Close Freedom strategies' })).toBeFocused();
   await expect(page.locator('#inventory-form-shell')).toHaveAttribute('data-ui-owner','Disclosure');
 });
 
@@ -239,6 +238,7 @@ test('search and the coverage filters lead directly to the selected need and its
   await form.getByRole('button', { name: 'Save to device', exact: true }).click();
   await expect(page.getByRole('region', { name: 'Acceptance strategies' }).getByRole('button', { name: 'Open Call someone I trust in Strategies' })).toBeVisible();
   await page.reload();
+  await page.keyboard.press('Escape');
   await openInventoryOptions(page);
   await page.getByRole('tab', { name: 'Needs', exact: true }).click();
   await openInventoryOptions(page);
@@ -320,6 +320,8 @@ test('a card saved from a need is the same stock in the bag and removal updates 
     return [css.backgroundColor, css.backgroundImage, css.borderTopColor, css.borderTopWidth, css.borderRadius];
   };
   const stock = await original.evaluate(face);
+  const layout = (element: Element) => { const css = getComputedStyle(element); return [css.padding, css.display, css.flexDirection, css.gap]; };
+  const originalLayout = await original.evaluate(layout);
   const title = await original.getByRole('heading').innerText();
   await original.getByRole('button', { name: 'Save to device', exact: true }).click();
   await expect(original.getByRole('button', { name: 'Saved to device' })).toBeDisabled();
@@ -332,6 +334,11 @@ test('a card saved from a need is the same stock in the bag and removal updates 
   await kept.getByRole('button', { name: 'Open Connection folder' }).click();
   const pocket = page.getByRole('region', { name: 'Connection strategies' });
   await expect(pocket).toBeVisible();
+  const filed = pocket.locator('[data-strategy-card][data-position="active"]');
+  expect(await filed.evaluate(face)).toEqual(stock);
+  expect(await filed.evaluate(layout)).toEqual(originalLayout);
+  await expect(filed.getByRole('heading')).toHaveText(title);
+  await expect(pocket.locator('[data-ui-owner="StrategyDeck"]')).toBeVisible();
   await expect(page).toHaveURL(/\/inventory$/);
   await expect(pocket.getByRole('link')).toHaveAttribute('href', '/needs/connection');
   await pocket.getByRole('button', { name: 'Close Connection strategies' }).click();
@@ -366,7 +373,7 @@ test('a phone opens directly to folders with search and add in reach', async ({ 
   const outside = page.getByRole('list', { name: 'Need folders' }).getByRole('button').nth(18);
   await outside.click();
   await expect(page.getByRole('tablist')).toBeHidden();
-  await expect(outside).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('#inventory-folder-deck')).toBeHidden();
   await page.getByRole('button', { name: 'Add strategy', exact: true }).click();
   await expect(page.getByLabel('Strategy name')).toBeFocused();
 });
@@ -576,4 +583,25 @@ test('filing wheel stays synchronized during rapid native scrolling without repl
   expect(Math.max(...result.observations)).toBeLessThanOrEqual(2);
   expect(Math.abs(result.position - 625)).toBeLessThanOrEqual(1);
   expect(Math.abs(result.actual - 625)).toBeLessThanOrEqual(1);
+});
+
+test('an open folder uses the entire bag compartment with the shared card stack', async ({ page }) => {
+  await page.setViewportSize({ width:390,height:844 });
+  await page.goto('/needs/connection');
+  await page.locator('[data-strategy-card][data-position="active"]').first().getByRole('button', { name:'Save to device',exact:true }).click();
+  await page.getByRole('link', { name:'Inventory, 1 strategy' }).click();
+  const bag = page.getByRole('dialog', { name:'Strategy inventory' });
+  const folders = bag.getByRole('list', { name:'Need folders' });
+  const row = folders.getByRole('button', { name:/^Connection, 1 saved/ });
+  const label = row.locator('[data-folder-label]');
+  await expect(label.locator('[data-feature-mark]')).toBeVisible();
+  await row.click();
+  const folder = bag.getByRole('region', { name:'Connection strategies' });
+  await expect(folder.locator('[data-ui-owner="StrategyDeck"]')).toBeVisible();
+  await expect(bag.locator('#inventory-folder-deck')).toBeHidden();
+  await expect(bag.getByRole('searchbox', { name:'Find a need' })).toBeHidden();
+  const [bounds, lining] = await Promise.all([folder.boundingBox(), bag.locator('[data-case-lining]').boundingBox()]);
+  expect(bounds!.height).toBeGreaterThan(lining!.height * .9);
+  await folder.getByRole('button', { name:'Close Connection strategies' }).click();
+  await expect(row).toBeFocused();
 });

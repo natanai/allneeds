@@ -1,5 +1,5 @@
 import { useInventory } from './useInventory';
-import { PrintedNote, PageHeading, SectionHeading, StrategyCard, StrategyCardTitle, Action, ActionLink, ActionAnchor, Field, SearchField, WritingField, Surface, Notice, EmptyState, DisclosureTrigger, Disclosure, VisibilityMark, DisclosurePanel, FieldCaption, LineIcon, Readout } from '../../ui';
+import { PrintedNote, PageHeading, StrategyCard, StrategyCardTitle, StrategyDeck, StrategyDeckCard, StrategyDeckToolbar, SaveControl, ReferenceLink, Action, ActionLink, ActionAnchor, Field, SearchField, WritingField, Surface, Notice, EmptyState, DisclosureTrigger, Disclosure, VisibilityMark, DisclosurePanel, FieldCaption, LineIcon, Readout } from '../../ui';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent, KeyboardEvent, PointerEvent as ReactPointerEvent, ReactNode } from 'react';
 import { createPortal } from 'react-dom';
@@ -8,7 +8,7 @@ import { useDialogFocus } from '../../app/useDialogFocus';
 import { useSearchParams } from 'react-router';
 
 import { NeedCatalogPicker } from '../../components/forms/NeedCatalogPicker';
-import { needs, needsBySlug } from '../../data/catalog';
+import { needs, needsBySlug, strategiesBySlug } from '../../data/catalog';
 import { readInventoryDraft, writeInventoryDraft } from '../../persistence/workflowDrafts';
 import type { InventoryDraft } from '../../persistence/workflowDrafts';
 import { useWorkflowDraftPersistence } from '../../persistence/useWorkflowDraftPersistence';
@@ -20,7 +20,7 @@ import {
   writeInventory,
 } from './inventoryRepository';
 import type { InventoryStrategy } from './inventoryRepository';
-import { StorageCase, StoragePocket } from '../../components/materials/StorageCase';
+import { StorageCase, StoragePocket, StorageFolderLabel } from '../../components/materials/StorageCase';
 import {
   downloadStrategyForNat,
   personalStrategiesEmailHref,
@@ -95,10 +95,10 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
   const [addFormOpen, setAddFormOpen] = useState(false);
   const filingWheel = useRef<HTMLInputElement>(null);
   const folderDeck = useRef<HTMLUListElement>(null);
-  const folderDetail = useRef<HTMLDivElement>(null);
+  const folderReturn = useRef<{ slug: string; top: number } | null>(null);
+  const folderCloseButton = useRef<HTMLButtonElement>(null);
   const swipeStart = useRef<{ x: number; y: number; pointer: number } | null>(null);
   const suppressCloseClick = useRef(false);
-  const openNeedRef = useRef<HTMLLIElement | null>(null);
   const handledEditIdRef = useRef('');
   const workflowDraft = useMemo<InventoryDraft>(() => ({
     coverageFilter, expandedNeed, add: addDraft, edit: editDraft,
@@ -165,7 +165,7 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
   useLayoutEffect(() => {
     const deck = folderDeck.current;
     const wheel = filingWheel.current;
-    if (!deck || !wheel || view !== 'needs' || addFormOpen) return;
+    if (!deck || !wheel || view !== 'needs' || addFormOpen || currentFolder) return;
     let maxScroll = Math.max(0, deck.scrollHeight - deck.clientHeight);
     let frame = 0;
     let pending: number | null = null;
@@ -243,9 +243,14 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
   }, [view, addFormOpen, query, coverageFilter, coverage, expandedNeed]);
 
   const closePocket = useCallback(() => {
-    openNeedRef.current?.querySelector('button')?.focus({ preventScroll: true });
+    if (!folderReturn.current && expandedNeed) folderReturn.current = { slug: expandedNeed, top: 0 };
     setExpandedNeed(null);
-  }, []);
+  }, [expandedNeed]);
+
+  function selectPocket(slug: string) {
+    folderReturn.current = { slug, top: folderDeck.current?.scrollTop ?? 0 };
+    setExpandedNeed(slug);
+  }
 
   function closeOptions() {
     setOptionsOpen(false);
@@ -286,24 +291,22 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
     return () => document.removeEventListener('pointerdown', dismissOutside);
   }, [optionsOpen, editor]);
 
-  // A folder selected from a strategy card or search comes to the front.
+  // The folder is a distinct workspace, not a popover. Restore the exact
+  // browsing position when putting it back, including keyboard focus.
   useLayoutEffect(() => {
-    if (!expandedNeed || view !== 'needs') return;
-    openNeedRef.current?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
-  }, [expandedNeed, view]);
-
-  useEffect(() => {
-    if (!expandedNeed) return undefined;
-
-    const handlePointerDown = (event: PointerEvent) => {
-      if (!(event.target instanceof Node) || openNeedRef.current?.contains(event.target) || folderDetail.current?.contains(event.target)) return;
-      setExpandedNeed(null);
-    };
-    document.addEventListener('pointerdown', handlePointerDown);
-    return () => {
-      document.removeEventListener('pointerdown', handlePointerDown);
-    };
-  }, [expandedNeed, closePocket]);
+    if (view !== 'needs' || addFormOpen) return;
+    if (currentFolder) {
+      folderCloseButton.current?.focus({ preventScroll: true });
+    } else if (folderReturn.current) {
+      const { slug, top } = folderReturn.current;
+      folderReturn.current = null;
+      const deck = folderDeck.current;
+      if (deck) deck.scrollTop = top;
+      const button = document.getElementById(`inventory-need-${slug}`);
+      button?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+      button?.focus({ preventScroll: true });
+    }
+  }, [expandedNeed, view, addFormOpen, Boolean(currentFolder)]);
 
   useEffect(() => {
     if (!requestedEditId || handledEditIdRef.current === requestedEditId) return;
@@ -350,13 +353,11 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
   const openPocketForCard = (needSlug: string) => {
     setNeedSearch('');
     setCoverageFilter('all');
-    setExpandedNeed(needSlug);
+    selectPocket(needSlug);
     setView('needs');
-    window.requestAnimationFrame(() => document.getElementById(`inventory-need-${needSlug}`)?.focus());
   };
 
   const openAddForm = (needSlug?: string) => {
-    setExpandedNeed(null);
     if (needSlug) setAddDraft((current) => ({ ...current, selectedNeeds: [needSlug] }));
     setAddFormOpen(true);
     window.requestAnimationFrame(() => {
@@ -503,11 +504,11 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
           <PageHeading id="satchel-title" tabIndex={-1} data-dialog-initial-focus className={styles.bagTitle}>Strategy inventory</PageHeading>
         </header>
       } pocket={
-        <Action ref={paperTabRef} material="command" className={styles.paperTab} aria-label="Add strategy" aria-controls="inventory-form-shell" aria-expanded={addFormOpen} onClick={() => openAddForm()}>
-          <LineIcon name="edit" /> Add a strategy
+        <Action ref={paperTabRef} material="command" className={styles.paperTab} aria-label="Add strategy" aria-controls="inventory-form-shell" aria-expanded={addFormOpen} onClick={() => openAddForm(currentFolder?.need.slug)}>
+          <span className={styles.paperWriting}><LineIcon name="edit" /> Add a strategy</span>
         </Action>
       }>
-        <div data-case-contents="" className={styles.page} data-browsing={view === 'needs' && !addFormOpen || undefined} data-composing={addFormOpen || undefined}>
+        <div data-case-contents="" className={styles.page} data-browsing={view === 'needs' && !addFormOpen || undefined} data-composing={addFormOpen || undefined} data-open-folder={view === 'needs' && Boolean(currentFolder) || undefined}>
           <div className={styles.tools}>
             {view === 'needs'
               ? <SearchField className={styles.search} label="Find a need" placeholder="Find a need" value={needSearch}
@@ -552,21 +553,21 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
           <Surface as="section" className={styles.overview} material="collection" aria-label="Strategy inventory views">
             {view === 'needs' ? (
               <Surface as="section" id="inventory-needs-panel" className={styles.viewPanel} data-folder-open={Boolean(currentFolder) || undefined} material="collection" role="tabpanel" aria-label="Needs">
-                {coverageFilter !== 'all' && <Action material="text" className={styles.activeFilter}
+                {!currentFolder && coverageFilter !== 'all' && <Action material="text" className={styles.activeFilter}
                   aria-label="Clear need filter" onClick={() => setCoverageFilter('all')}>
                   {coverageFilters.find(([value]) => value === coverageFilter)?.[1]} <LineIcon name="close" />
                 </Action>}
-                {!visibleCoverage.length && <EmptyState>
+                {!currentFolder && !visibleCoverage.length && <EmptyState>
                   {query ? 'No needs match this search and filter.' : coverageFilter === 'covered' ? 'No needs have saved strategies yet.' : 'Every need has a saved strategy.'}
                 </EmptyState>}
-                <div className={styles.folderCompartment} data-filing-wheel={visibleCoverage.length > 1 || undefined}>
+                <div className={styles.folderCompartment} hidden={Boolean(currentFolder)} data-filing-wheel={visibleCoverage.length > 1 || undefined}>
                 <ul id="inventory-folder-deck" ref={folderDeck} className={popoverStyles.coverageList} aria-label="Need folders"
                   data-folder-deck="">
                   {visibleCoverage.map(({ need, matching }) => {
                     const expanded = expandedNeed === need.slug;
                     const popoverId = `inventory-need-popover-${need.slug}`;
                     return (
-                      <li key={need.slug} ref={expanded ? openNeedRef : undefined}
+                      <li key={need.slug}
                         className={popoverStyles.needRow} data-popover-open={expanded || undefined}>
                         <StoragePocket
                           id={`inventory-need-${need.slug}`}
@@ -574,7 +575,7 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
                           aria-expanded={expanded}
                           aria-controls={expanded ? popoverId : undefined}
                           aria-label={`${need.title}, ${matching.length ? `${matching.length} saved ${matching.length === 1 ? 'strategy' : 'strategies'}` : 'no saved strategies'}. ${expanded ? 'Close' : 'Open'} strategies.`}
-                          onClick={() => setExpandedNeed(expanded ? null : need.slug)}
+                          onClick={() => selectPocket(need.slug)}
                         />
 
                       </li>
@@ -587,48 +588,24 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
                     aria-label="Rummage through folders" aria-orientation="vertical" aria-controls="inventory-folder-deck" />
                 </div>}
                 </div>
-                {currentFolder && (() => {
-                  const { need, matching } = currentFolder;
-                  const popoverId = `inventory-need-popover-${need.slug}`;
-                  return <div ref={folderDetail} className={styles.folderDetail}><DisclosurePanel id={popoverId} stock="folder" className={`${styles.needDetail} ${popoverStyles.popover}`} role="region" aria-label={`${need.title} strategies`}>
-                            <div className={popoverStyles.popoverHeader}>
-                              <div className={popoverStyles.folderHeading}>
-                                <SectionHeading>{need.title}</SectionHeading>
-                                <PrintedNote size="caption">{matching.length} {matching.length === 1 ? 'strategy' : 'strategies'}</PrintedNote>
-                              </div>
-                              <Action type="button" material="key" size="icon" aria-label={`Close ${need.title} strategies`} onClick={closePocket}>
-                                <LineIcon name="close" />
-                              </Action>
-                            </div>
-                            {matching.length ? (
-                              <>
-                                <div className={popoverStyles.strategyShortcuts}>
-                                  {matching.map((item) => (
-                                    <StrategyCard key={item.id}>
-                                      <Action material="command"
-                                        aria-label={`Open ${item.title} in Strategies`}
-                                        aria-describedby={item.description ? `${popoverId}-${item.id}` : undefined}
-                                        onClick={() => openStrategiesForNeed(need.slug, item.id)}
-                                      >
-                                        <StrategyCardTitle as="span">{item.title}</StrategyCardTitle>
-                                        {item.description && <PrintedNote as="span" id={`${popoverId}-${item.id}`}>{item.description}</PrintedNote>}
-                                      </Action>
-                                    </StrategyCard>
-                                  ))}
-                                </div>
-                                <Action type="button" className={popoverStyles.viewStrategies} material="text" onClick={() => openStrategiesForNeed(need.slug)}>
-                                  View all {matching.length} in Strategies
-                                </Action>
-                              </>
-                            ) : (
-                              <PrintedNote>Add something that reliably helps you care for {need.title.toLocaleLowerCase()}.</PrintedNote>
-                            )}
-                            <div className={popoverStyles.folderActions}>
-                              <Action intent="primary" onClick={() => openAddForm(need.slug)}>Add a strategy</Action>
-                              <ActionLink material="text" to={`/needs/${need.slug}`} aria-label={`Close bag and open ${need.title} need details`}>Need details</ActionLink>
-                            </div>
-                          </DisclosurePanel></div>;
-                })()}
+                {currentFolder && <DisclosurePanel id={`inventory-need-popover-${currentFolder.need.slug}`} stock="folder"
+                  className={styles.folderDetail} role="region" aria-label={`${currentFolder.need.title} strategies`}>
+                  <div className={styles.folderHeader}>
+                    <Action ref={folderCloseButton} material="text" aria-label={`Close ${currentFolder.need.title} strategies`} onClick={closePocket}>
+                      <LineIcon name="back" /> Folders
+                    </Action>
+                    <ActionLink material="text" to={`/needs/${currentFolder.need.slug}`} aria-label={`Close bag and open ${currentFolder.need.title} need details`}>Need details</ActionLink>
+                  </div>
+                  <div className={styles.folderLabel}>
+                    <StorageFolderLabel need={currentFolder.need} count={currentFolder.matching.length} />
+                  </div>
+                  {currentFolder.matching.length ? <FiledStrategyDeck key={currentFolder.need.slug} entries={currentFolder.matching}
+                    onManage={entry => openStrategiesForNeed(currentFolder.need.slug, entry.id)} />
+                    : <div className={styles.emptyFolder}>
+                      <PrintedNote>Add something that reliably helps you care for {currentFolder.need.title.toLocaleLowerCase()}.</PrintedNote>
+                      <Action intent="primary" onClick={() => openAddForm(currentFolder.need.slug)}>Add a strategy</Action>
+                    </div>}
+                </DisclosurePanel>}
               </Surface>
             ) : (
               <Surface as="section" id="inventory-strategies-panel" className={styles.viewPanel} material="collection" role="tabpanel" aria-label="Strategies">
@@ -745,4 +722,41 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
       {editor}
     </ModalBackdrop>, document.body,
   );
+}
+
+/** Saved records supply the exact same card face and deck as Need pages.
+ * Management is the only inventory-specific card action. */
+function FiledStrategyDeck({ entries, onManage }: { entries: InventoryStrategy[]; onManage: (entry: InventoryStrategy) => void }) {
+  const [order, setOrder] = useState<string[]>([]);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [list, setList] = useState(false);
+  const byId = new Map(entries.map(entry => [entry.id, entry]));
+  const cards = [...order.map(id => byId.get(id)).filter((entry): entry is InventoryStrategy => Boolean(entry)),
+    ...entries.filter(entry => !order.includes(entry.id))];
+  const count = cards.length;
+  const index = count ? activeIndex % count : 0;
+  return <>
+    <StrategyDeckToolbar list={list} onToggle={() => setList(value => !value)} onShuffle={() => {
+      const ids = cards.map(card => card.id);
+      for (let i = ids.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [ids[i], ids[j]] = [ids[j]!, ids[i]!];
+      }
+      setOrder(ids); setActiveIndex(0);
+    }} />
+    <StrategyDeck fit list={list} count={count} activeIndex={index} onMove={offset => setActiveIndex(current => (current + offset + count) % count)}>
+      {cards.map((entry, i) => {
+        const contributor = [entry.contributor?.name ?? entry.firstName, entry.contributor?.location ?? entry.location].filter(Boolean).join(' • ');
+        const source = entry.strategySlug ? strategiesBySlug.get(entry.strategySlug) : undefined;
+        const evidence = !entry.personal && source?.provenance === 'system' ? source.evidence : undefined;
+        return <StrategyDeckCard key={entry.id} slug={entry.strategySlug || entry.id} index={i} activeIndex={index}
+          count={count} list={list} title={entry.title} description={entry.description} contributor={contributor}
+          citation={evidence ? <ReferenceLink href={evidence.url} target="_blank" rel="noreferrer noopener"
+            title={evidence.description} aria-label={evidence.description ? `Supporting source: ${evidence.description}` : 'Supporting source'}>Supporting source ↗</ReferenceLink> : null}>
+          <SaveControl target="device" compact saved />
+          <Action material="text" aria-label={`Open ${entry.title} in Strategies`} onClick={() => onManage(entry)}>Manage</Action>
+        </StrategyDeckCard>;
+      })}
+    </StrategyDeck>
+  </>;
 }
