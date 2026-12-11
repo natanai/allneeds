@@ -133,11 +133,13 @@ A physical reference sheet groups its title and evidence as one paper face with 
 
 ## Alexithymia Support check-in
 
+
+**Subtractive check-in pass approved 2026-12-11.** The active workflow shows one compact progress indicator in the device bar, no site branding or repeated step captions, and only task-relevant visible headings and instructions. Semantic headings and accessible control names stay available. One forward action advances with or without choices; it preserves earlier explicit selections. Keep explanations in Info or contextual disclosures, retain clear action labels, selected states, source attribution, and the explicit Journal handoff. Preserve canonical materials, magnet behavior, and data.
 **Accepted 2026-08-28; expanded 2026-10-28.** Alexithymia Support is a five-stage, present-moment working surface: `What happened?`, `Clues`, `Words`, `Needs`, and `Your words`. It is not a lesson, detached practice mode, diagnostic test, treatment, or strategy library.
 
 **Needs and recap refinement accepted 2026-10-28.** Need selection is its own skippable stage before the final composer. It opens with possible Needs from the existing canonical Feeling-to-Need cross-references for the person's `Fits` choices. Suggestions name their source Feelings and require an explicit selection; they do not create a Need in the sentence or Journal by themselves. Deduplicate shared Needs without treating frequency or Feeling intensity as a probability or priority. Keep observation-derived possibilities separately labeled, and keep the complete Need catalog available through Add Needs above the suggestions. `Maybe`, rejected words, Faux Feelings, and unbridged working words do not acquire invented maps.
 
-- Continue and Skip both preserve prior explicit choices. The final page is a recap and sentence-building surface, not a second Feeling assessment or a ranking task.
+- Continue preserves prior explicit choices whether a stage is answered or left empty. The final page is a recap and sentence-building surface, not a second Feeling assessment or a ranking task.
 - **Recap magnets requested 2026-10-28.** Both chosen feeling words and Needs reuse the shared `MagnetBoard`, with Play on by default and independent persisted layouts. Feeling magnets show the existing Fits/Maybe decision, any reported intensity, the correct role badge, and canonical Feeling artwork where available. Tapping opens the existing read-only word preview; full references retain the saved-check-in return. Physical positions never change sentence order, ratings, or choices. The earlier plain recap list is retired. Keep the former left/right ordering and row-level removal controls absent; do not introduce another prioritization task or sort by intensity. A secondary Edit feelings action returns to Words; Edit Needs returns to the dedicated Needs stage.
 - Saved four-stage v2 drafts move the old final composer to step five while retaining all choices and personal text. New drafts use schema v3. Earlier stages keep their meaning; migrated final-page scroll resets for the new recap geometry.
 
@@ -162,7 +164,7 @@ A physical reference sheet groups its title and evidence as one paper face with 
 
 **Responsive hierarchy accepted 2026-08-29; expanded 2026-10-28.** The same five-stage journey must read as a guided workspace rather than a stack of equal cards.
 
-- The app bar names all five steps on desktop and keeps a compact current-step indicator on mobile. The stage heading owns the primary visual emphasis; clue summaries, alternatives, and research disclosures remain visibly secondary.
+- The app bar uses the same compact progress indicator at every width. Only task-relevant visible headings and instructions remain; accessible stage headings retain focus and navigation semantics.
 - Desktop stages use available width for a task-and-context layout: the active work stays in the main column while selected clues, word choices, or the next action stay in a quieter side rail. Do not render a widened mobile stack or abandon the persistent next action.
 - Mobile remains a single-column, full-bleed flow. Avoid horizontal document panning. Body-area discovery must not depend on discovering a horizontally scrolling strip; use the labeled full-width area chooser and show the area count.
 - In the Body-clue sheet, desktop uses a body-region navigation rail and a separate sensation workspace. Selected sensations may expand to reveal intensity, but unselected sensations should remain compact.

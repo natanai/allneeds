@@ -58,7 +58,7 @@ test('mobile clue choices stay compact peers and contained', async ({ page }) =>
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/alexithymia-support');
   await page.getByRole('button', { name: 'Start check-in' }).click();
-  await page.getByRole('button', { name: 'Skip', exact: true }).click();
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
 
   const body = page.getByRole('button', { name: /^Body clues/ });
   const shape = page.getByRole('button', { name: /^Overall feeling/ });

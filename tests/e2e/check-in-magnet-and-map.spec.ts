@@ -113,7 +113,7 @@ test('both emotional maps repaint their whole surface while selecting and draggi
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/alexithymia-support');
   await page.getByRole('button', { name: 'Start check-in' }).click();
-  await page.getByRole('button', { name: 'Skip', exact: true }).click();
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await page.getByRole('button', { name: /^Overall feeling/ }).click();
   const sheet = page.getByRole('dialog', { name: 'Overall feeling' });
   const plane = sheet.getByTestId('valence-arousal-field');

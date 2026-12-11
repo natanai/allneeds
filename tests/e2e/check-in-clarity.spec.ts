@@ -21,7 +21,7 @@ async function maybeFear(page: Page) {
   await page.getByRole('dialog', { name: 'Fear', exact: true }).getByRole('button', { name: 'Maybe', exact: true }).click();
 }
 
-test('observation help and word previews stay in the check-in; Skip preserves writing; browser history follows steps', async ({ page }) => {
+test('observation help and word previews stay in the check-in; Continue preserves writing; browser history follows steps', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const observation = 'I noticed anxiety when the meeting ended.';
   await start(page, observation);
@@ -42,7 +42,7 @@ test('observation help and word previews stay in the check-in; Skip preserves wr
   const preview = page.getByRole('dialog', { name: 'Anxiety', exact: true });
   await expect(preview.getByRole('button', { name: 'Fits', exact: true })).toHaveCount(0);
   await preview.getByRole('button', { name: 'Close Anxiety' }).click();
-  await page.getByRole('button', { name: 'Skip', exact: true }).click();
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await words(page);
   await page.goBack();
   await expect(page.getByRole('heading', { name: 'What can you notice right now?' })).toBeVisible();
@@ -721,3 +721,31 @@ for(const width of [390,1280])test('early Check-in writing keeps its focus and d
   await page.goBack();
   await expect(observation).toHaveValue('Early writing must be kept. More.');
 });
+
+for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 }]) {
+  test(`subtractive check-in has one compact progress indicator at ${viewport.width}px`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await start(page, 'A note to keep.');
+    const assertChrome = async (stage: number) => {
+      const frame = page.locator('[data-workflow-stage]');
+      const progress = frame.getByRole('progressbar');
+      await expect(progress).toHaveCount(1);
+      await expect(progress).toHaveAttribute('aria-valuenow', String(stage));
+      await expect(progress).toHaveAttribute('data-progress-compact', 'true');
+      await expect(progress.locator('small').first()).toBeHidden();
+      await expect(frame.getByText('allneeds.app', { exact: true })).toHaveCount(0);
+      await expect(frame.getByText(/^[1-5] of 5 ·/)).toHaveCount(0);
+      await expect(frame.getByRole('button', { name: 'Skip', exact: true })).toHaveCount(0);
+    };
+    await assertChrome(1);
+    await clues(page); await assertChrome(2);
+    await words(page); await assertChrome(3);
+    await page.getByRole('button', { name: 'Continue without a word', exact: true }).click();
+    await assertChrome(4);
+    await page.getByRole('button', { name: 'Continue to your words', exact: true }).click();
+    await assertChrome(5);
+    await expect(page.getByText('These are the words that fit for this moment.', { exact: false })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Build sentence', exact: true }).click();
+    await expect(page.getByRole('textbox', { name: 'Your statement', exact: true })).toHaveValue(/A note to keep/);
+  });
+}

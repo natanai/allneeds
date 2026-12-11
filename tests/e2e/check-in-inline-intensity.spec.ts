@@ -5,7 +5,7 @@ const draftKey = 'allneeds.v2.alexithymia.draft';
 async function openWords(page: Page, query = 'Anxiety') {
   await page.goto('/alexithymia-support');
   await page.getByRole('button', { name: 'Start check-in', exact: true }).click();
-  await page.getByRole('button', { name: 'Skip', exact: true }).click();
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await page.getByRole('button', { name: 'Continue to words', exact: true }).click();
   if (query) await page.getByRole('searchbox', { name: 'Search feelings and other emotion words', exact: true }).fill(query);
 }
@@ -150,7 +150,7 @@ test('manual Maybe stays tentative, while direct rating transfers to Journal wit
   await expect(magnet.getByText('Maybe', { exact: true })).toBeVisible();
   await magnet.getByRole('slider').fill('4');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
-  await page.getByRole('button', { name: 'Skip', exact: true }).click();
+  await page.getByRole('button', { name: 'Continue to your words', exact: true }).click();
   await page.getByRole('button', { name: 'Build sentence', exact: true }).click();
   await page.getByRole('button', { name: 'Continue in Journal', exact: true }).click();
   const journal = page.getByRole('dialog', { name: 'Journal', exact: true });
@@ -269,7 +269,7 @@ for (const width of [390, 1280]) {
     await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
     await page.goto('/alexithymia-support');
     await page.getByRole('button', { name: 'Start check-in', exact: true }).click();
-    await page.getByRole('button', { name: 'Skip', exact: true }).click();
+    await page.getByRole('button', { name: 'Continue', exact: true }).click();
     await page.getByRole('button', { name: /^Body clues/ }).click();
     const clues = page.getByRole('dialog', { name: 'Body clues', exact: true });
     await clues.getByRole('slider', { name: 'Tight or constricted intensity', exact: true }).fill('5');

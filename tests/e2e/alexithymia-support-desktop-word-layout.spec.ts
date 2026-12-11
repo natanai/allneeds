@@ -5,7 +5,7 @@ import { expect, test } from './fixtures';
 async function openWordStep(page: Page) {
   await page.goto('/alexithymia-support');
   await page.getByRole('button', { name: 'Start check-in' }).click();
-  await page.getByRole('button', { name: 'Skip', exact: true }).click();
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await page.getByRole('button', { name: 'Continue to words' }).click();
 }
 

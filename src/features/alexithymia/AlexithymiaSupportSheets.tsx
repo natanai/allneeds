@@ -82,7 +82,7 @@ export function BodyClueSheet({
   const displayedRegions = areaFilter === 'all' ? regions : regions.filter((region) => region.id === areaFilter);
   return (
     <SupportSheet open={open} title="Body clues" titleId="alex-body-sheet-title" onClose={close} wide>
-      <PrintedNote size="caption" className={styles.sheetIntro}>Move the slider for any sensation you notice. Leave the others at zero. All areas are optional.</PrintedNote>
+      <PrintedNote size="caption" className={styles.sheetIntro}>Rate any sensation you notice.</PrintedNote>
       <label className={styles.areaChooser}>
         <FieldCaption>Show body sensations in</FieldCaption>
         <SelectField material="recess" aria-label="Body area" value={areaFilter} onChange={(event) => {
@@ -169,9 +169,7 @@ export function FeelingShapeSheet({
       <div className={styles.shapeGroups}>
         <Surface as="section" material="printedSection" className={styles.shapeGroup} aria-labelledby="alex-shape-core-title">
           <header>
-            <WordLabel>Start here</WordLabel>
-            <SectionHeading as="h3" id="alex-shape-core-title">General feeling</SectionHeading>
-            <span>One point supplies both ratings for comparison.</span>
+            <SectionHeading className="visually-hidden" as="h3" id="alex-shape-core-title">General feeling</SectionHeading>
           </header>
           <Surface className={styles.shapeMap} material="readout">
             <ValenceArousalField
@@ -182,9 +180,7 @@ export function FeelingShapeSheet({
         </Surface>
         <Surface as="section" material="printedSection" className={styles.shapeGroup} aria-labelledby="alex-shape-context-title">
           <header>
-            <WordLabel>Optional detail</WordLabel>
-            <SectionHeading as="h3" id="alex-shape-context-title">How the situation felt</SectionHeading>
-            <span>These ratings can make the comparison more specific.</span>
+            <SectionHeading as="h3" id="alex-shape-context-title">Optional detail</SectionHeading>
           </header>
           <Surface className={styles.shapeScales} material="instrument">
             {shapeControls.map((control) => (
@@ -278,9 +274,6 @@ export function CandidateSheet({
 
           {!previewOnly && term.role === 'feeling' ? (
             <Surface as="section" material="printedSection" className={styles.feelingIntensity} aria-label={`Rate ${term.label}`}>
-              <div className={styles.feelingIntensityHeading}>
-                <FieldCaption>How intense is this feeling?</FieldCaption>
-              </div>
               <div className={styles.feelingIntensityValue}>
                 <FieldCaption>Intensity</FieldCaption>
                 <Readout aria-label={`${term.label} intensity reading`} active={intensity !== undefined}>{intensity === undefined ? 'Not rated' : formatIntensityRating(intensity)}</Readout>

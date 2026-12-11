@@ -150,8 +150,8 @@ export function SearchField({ label, className, ...props }: Omit<FieldProps<'inp
   </label>;
 }
 /** Step state is visible through shape and text as well as pigment. */
-export function StepProgress({ labels, step, label }: { labels:readonly string[]; step:number; label:string }) {
-  return <div className={styles.stepProgress} data-ui-owner="StepProgress" data-ui-role="progress" role="progressbar" aria-label={label} aria-valuemin={1} aria-valuemax={labels.length} aria-valuenow={step} style={{ gridTemplateColumns:`repeat(${labels.length}, minmax(0, 1fr))` }}>
+export function StepProgress({ labels, step, label, compact = false }: { labels:readonly string[]; step:number; label:string; compact?:boolean }) {
+  return <div className={styles.stepProgress} data-ui-owner="StepProgress" data-ui-role="progress" data-progress-compact={compact || undefined} role="progressbar" aria-label={label} aria-valuemin={1} aria-valuemax={labels.length} aria-valuenow={step} style={{ gridTemplateColumns:`repeat(${labels.length}, minmax(0, 1fr))` }}>
     {labels.map((name,index) => <span key={name} data-active={index+1 <= step ? 'true' : undefined} data-current={index+1 === step ? 'true' : undefined}><i aria-hidden="true">{index+1}</i><small>{name}</small></span>)}
   </div>;
 }

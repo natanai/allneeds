@@ -7,7 +7,7 @@ test.use({ hasTouch: true });
 async function clues(page: Page) {
   await page.goto('/alexithymia-support');
   await page.getByRole('button', { name: 'Start check-in', exact: true }).click();
-  await page.getByRole('button', { name: 'Skip', exact: true }).click();
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
 }
 
 async function needs(page: Page) {

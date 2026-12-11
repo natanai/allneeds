@@ -5,7 +5,7 @@ import { expect, test } from './fixtures';
 async function startAtWords(page: Page) {
   await page.goto('/alexithymia-support');
   await page.getByRole('button', { name: 'Start check-in', exact: true }).click();
-  await page.getByRole('button', { name: 'Skip', exact: true }).click();
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await page.getByRole('button', { name: 'Continue to words', exact: true }).click();
   await page.getByRole('radio', { name: 'All words', exact: true }).click();
 }
@@ -53,12 +53,13 @@ for (const viewport of [
     await picker.getByRole('button', { name: 'Understanding', exact: true }).click();
     await picker.getByRole('button', { name: 'Done', exact: true }).click();
     await expect(page.getByText('2 selected', { exact: true })).toBeVisible();
-    await expect(page.getByText('Choose any Needs that fit. You can add others or skip this step.')).toHaveAttribute('data-ui-owner','PrintedNote');
+    await expect(page.getByText('Choose any Needs that fit. You can add others or skip this step.')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Skip', exact: true })).toHaveCount(0);
     const chosen = page.getByRole('region',{name:'Your Needs',exact:true});
     await expect(chosen.locator('[data-ui-owner="PrintedRow"]')).toHaveCount(2);
     await expect(chosen.getByText('2 selected',{exact:true})).toHaveAttribute('data-ui-role','readout');
     await expect(page.getByRole('button', { name: 'Continue to your words', exact: true })).toBeInViewport();
-    for (const name of ['Skip', 'Continue to your words']) {
+    for (const name of ['Continue to your words']) {
       const bounds = await page.getByRole('button', { name, exact: true }).boundingBox();
       expect(bounds!.x).toBeGreaterThanOrEqual(0);
       expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(viewport.width);
@@ -96,7 +97,7 @@ for (const viewport of [
     await page.getByRole('button', { name: 'Edit Needs', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'What matters to you here?', exact: true })).toBeFocused();
     await page.getByRole('button', { name: 'Remove Understanding', exact: true }).click();
-    await page.getByRole('button', { name: 'Skip', exact: true }).click();
+    await page.getByRole('button', { name: 'Continue to your words', exact: true }).click();
     await expect(statement).toHaveValue('These are my own words.');
     await expect(page.getByRole('button', { name: 'Rest, selected Need, open ways to support it', exact: true })).toBeVisible();
     await page.reload();
@@ -113,7 +114,7 @@ test('Needs can be skipped with no word, without inventing a Need or losing hist
   await page.getByRole('button', { name: 'Continue without a word', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'What matters to you here?', exact: true })).toBeVisible();
   await expect(page.getByText('No Need suggestions from these choices.', { exact: false })).toBeVisible();
-  await page.getByRole('button', { name: 'Skip', exact: true }).click();
+  await page.getByRole('button', { name: 'Continue to your words', exact: true }).click();
   await page.getByRole('button', { name: 'Build sentence', exact: true }).click();
   await expect(page.getByRole('textbox', { name: 'Your statement', exact: true })).toHaveValue('I’m not sure what I feel yet.');
   await page.goBack();
