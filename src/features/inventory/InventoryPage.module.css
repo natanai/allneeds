@@ -1,29 +1,33 @@
 .page { display:grid; gap:.36rem; min-width:0; }
-.header { position:relative; display:grid; justify-items:center; gap:.15rem; max-width:58rem; margin-inline:auto; }
-.closeFlap { text-decoration:none; width:100%; min-height:44px; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:.15rem .35rem; touch-action:none; color:inherit; }
-.flapGrip { flex:0 0 100%; display:flex; justify-content:center; }
-.flapGrip::before { content:''; width:2.6rem; height:3px; border-radius:2px; background:currentColor; opacity:.35; }
+.satchelBackdrop[data-ui-role='modalSurround'] {
+  align-items:end; justify-items:center;
+  padding:calc(env(safe-area-inset-top) + clamp(1.35rem,4dvh,2.35rem)) 0 0;
+  background:color-mix(in srgb,var(--outline) 12%,transparent);
+  -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px);
+}
+.header { position:relative; min-height:44px; display:grid; align-items:center; max-width:78rem; margin-inline:auto; }
+.closeFlap[data-ui-role='text'] {
+  width:100%; min-height:44px; display:flex; align-items:center; justify-content:center;
+  gap:.35rem; touch-action:none; text-decoration:none; color:inherit;
+}
+.flapGrip { width:2.5rem; height:5px; border-radius:5px; background:color-mix(in srgb,var(--lining-ink) 45%,transparent); box-shadow:0 1px 0 rgb(255 255 255 / .35); }
+.closeGlyph { width:.9rem; height:.9rem; }
 .desktopClose { display:none; }
-@media (hover:hover) and (pointer:fine) {
-  .touchClose, .touchHint { display:none; }
-  .desktopClose { display:inline; }
-  .closeFlap { width:auto; justify-self:end; }
-  .flapGrip { display:none; }
+.bagTitle { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+@media (min-width:768px) {
+  .satchelBackdrop[data-ui-role='modalSurround'] { padding:calc(env(safe-area-inset-top) + 1.5rem) 2vw 1.5rem; }
   .header { grid-template-columns:minmax(0,1fr) auto; }
-  .headingTitle { grid-column:1; grid-row:1; justify-self:start; }
-  .closeFlap { grid-column:2; grid-row:1; }
+  .bagTitle { position:static; width:auto; height:auto; margin:0; clip-path:none; white-space:normal; grid-column:1; grid-row:1; }
+  .closeFlap[data-ui-role='text'] { width:auto; grid-column:2; grid-row:1; justify-self:end; }
+  .desktopClose { display:inline; }
+  .flapGrip { display:none; }
 }
 .paperTab[data-ui-role='command'] {
   position:relative; z-index:1; width:max-content; max-width:100%; min-height:44px; padding:.45rem 1rem;
   background:var(--folder-paper); color:var(--folder-ink); border:1px solid var(--case-edge);
-  border-radius:2px 5px 2px 2px; box-shadow:0 -2px 0 -1px var(--lining);
+  border-radius:2px 5px 2px 2px; box-shadow:0 -2px 0 -1px var(--lining),0 2px 3px rgb(0 0 0 / .18);
 }
 .paperTab[data-ui-role='command'][aria-expanded='true'] { outline:1px solid var(--case-edge); outline-offset:0; }
-.deckControls { display:flex; align-items:center; justify-content:space-between; gap:.4rem; }
-.deckControls button { min-width:44px; min-height:44px; }
-.deckControls p { margin:0; text-align:center; }
-.headingTitle { display:flex; align-items:center; gap:.45rem; min-width:0; }
-.headingTitle .headingMark { width:2.05rem; height:1.85rem; flex:none; }
 .filters, .viewSwitch { display:flex; align-items:center; gap:.25rem; }
 .optionsAnchor { position:relative; }
 .optionsPanel {
@@ -64,12 +68,27 @@
 
 @media (max-width:640px) {
   .editFormRow { grid-template-columns:1fr; }
-  .headingTitle .headingMark { width:1.85rem; height:1.65rem; }
 }
 
-/* The filing wheel is a native absolute-position range, not a second scroll
-   container. Its travel follows the compartment height; no overlay on labels. */
-.folderCompartment { display:grid; grid-template-columns:minmax(0,1fr); width:100%; max-width:37rem; margin-inline:auto; min-width:0; }
-.folderCompartment[data-filing-wheel='true'] { grid-template-columns:minmax(0,1fr) 44px; }
-.filingRail { display:grid; justify-items:center; align-items:stretch; min-height:0; padding-block:.5rem; }
-.filingWheel { min-height:0; height:100%; width:44px; }
+/* The browsing compartment consumes the available bag height. Only the
+   actual folder stack scrolls; the flap and front writing pocket stay put. */
+.page[data-browsing='true'] { height:100%; min-height:0; display:flex; flex-direction:column; }
+.page[data-browsing='true'] > .overview { flex:1 1 0; min-height:0; display:flex; flex-direction:column; }
+.page[data-browsing='true'] .viewPanel { flex:1 1 0; min-height:0; display:flex; flex-direction:column; }
+.page[data-composing='true'] > .tools, .page[data-composing='true'] > .overview { display:none; }
+.tools { position:relative; z-index:5; }
+.folderCompartment { display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr); width:100%; min-width:0; min-height:0; flex:1 1 0; }
+.folderCompartment[data-filing-wheel='true'] { grid-template-columns:minmax(0,1fr) 28px; }
+.filingRail { display:grid; grid-template-rows:minmax(0,1fr); justify-items:center; align-items:stretch; min-height:0; padding-block:.35rem; }
+.filingWheel { min-height:0; height:100%; width:28px; }
+.folderDetail { min-height:0; overflow:auto; overscroll-behavior:contain; }
+.viewPanel[data-folder-open='true'] .folderCompartment { flex:0 0 clamp(5.5rem,24%,10rem); }
+.viewPanel[data-folder-open='true'] .folderDetail { flex:1 1 0; }
+@media (min-width:768px) {
+  .folderCompartment[data-filing-wheel='true'] { grid-template-columns:minmax(0,1fr); }
+  .filingRail { display:none; }
+  .page[data-browsing='true'] .viewPanel[data-folder-open='true'] { display:grid; grid-template-columns:minmax(0,2fr) minmax(15rem,1fr); grid-template-rows:auto minmax(0,1fr); }
+  .viewPanel[data-folder-open='true'] > .activeFilter { grid-column:1/-1; grid-row:1; }
+  .viewPanel[data-folder-open='true'] .folderCompartment { grid-column:1; grid-row:2; }
+  .viewPanel[data-folder-open='true'] .folderDetail { grid-column:2; grid-row:2; }
+}

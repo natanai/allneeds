@@ -1,25 +1,23 @@
 .coverageList {
-  --deck-height:clamp(11rem,36dvh,23rem);
-  --folder-min-height:8rem;
-  --folder-overlap:3.1rem;
+  --folder-min-height:6.2rem;
+  --folder-overlap:2.35rem;
   position:relative; display:flex; flex-direction:column; align-items:stretch;
-  width:100%; max-width:34rem; max-height:var(--deck-height); box-sizing:border-box;
-  overflow-y:auto; overflow-x:hidden; overscroll-behavior-y:contain;
-  touch-action:pan-y; scroll-snap-type:y proximity; scroll-padding-block-start:.5rem;
-  list-style:none; margin:0 auto; padding:.5rem .65rem .6rem;
+  width:100%; height:100%; min-height:0; box-sizing:border-box;
+  overflow-y:auto; overflow-x:hidden; overscroll-behavior-y:contain; touch-action:pan-y;
+  list-style:none; margin:0; padding:.35rem .35rem .6rem;
   min-width:0; scrollbar-width:thin; scrollbar-color:var(--case-color) transparent;
 }
-.coverageList:has(> li:nth-child(2)) {
-  padding-block-end:max(.6rem,calc(var(--deck-height) - var(--folder-min-height) - .5rem));
-}
-.needRow { position:relative; display:grid; min-width:0; flex:none; scroll-snap-align:start; }
+.needRow { position:relative; display:grid; min-width:0; flex:none; }
 .needRow + .needRow { margin-block-start:calc(-1 * var(--folder-overlap)); }
-/* Later folders naturally sit in front of earlier ones. Keep the exposed
-   title area readable and avoid changing deck geometry when focus moves. */
-.needRow:focus-within { z-index:2; }
-.needRow[data-popover-open='true'] { z-index:1; }
+.needRow:focus-within { outline-offset:-2px; }
+@media (min-width:768px) {
+  .coverageList { --folder-min-height:3.4rem; --folder-overlap:0rem; display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(min(100%,13rem),1fr)); align-content:start; align-items:stretch; gap:.35rem .5rem;
+    padding:.45rem .5rem; }
+  .needRow + .needRow { margin-block-start:0; }
+}
 .popover {
-  position:relative; width:100%; max-height:min(26rem,62dvh); overflow:auto; overscroll-behavior:contain;
+  position:relative; width:100%; min-height:0;
   display:grid; grid-template-columns:minmax(0,1fr); gap:.52rem; padding:.65rem;
 }
 .popoverHeader, .strategyContext { display:flex; align-items:start; justify-content:space-between; gap:var(--space-2); }
@@ -32,5 +30,7 @@
 .viewStrategies { justify-self:start; }
 .strategyContext { align-items:center; flex-wrap:wrap; padding:.48rem .62rem; }
 
-:global([data-filing-wheel='true']) .coverageList { scrollbar-width:none; }
-:global([data-filing-wheel='true']) .coverageList::-webkit-scrollbar { display:none; }
+@media (max-width:767px) {
+  :global([data-filing-wheel='true']) .coverageList { scrollbar-width:none; }
+  :global([data-filing-wheel='true']) .coverageList::-webkit-scrollbar { display:none; }
+}

@@ -169,11 +169,12 @@
     "changes": [
       "The navigation bag opens the strategy inventory over the current tool, including an unfinished Journal entry. Closing it restores the originating page. Direct inventory and edit links still work.",
       "The number pin on the full outer flap counts saved cards. Each tabbed folder shows its need, count and the edge of any filed cards. Opening it reveals the same strategy cardstock used on the need and shared-strategy pages.",
-      "Search and the three-bar disclosure sit above the vertical overlapping folder stack with a right-edge absolute filing wheel for quick navigation. The open lining flap supports swipe-down dismissal and a labeled close action. A paper tab in the fixed front pocket opens the existing composer; saving returns to the selected folder. The old decorative zipper is removed.",
+      "Mobile uses the full compartment for vertical overlapping folders and a slim absolute scroll wheel; desktop uses a compact multi-column folder grid. The blurred previous-page strip and lined flap replace printed gesture instructions; the desktop close label remains. A paper tab in the fixed front pocket opens the existing composer; saving returns to the selected folder. The old decorative zipper is removed.",
       "Selecting a need on a saved card opens that folder inside the bag. Its details link explicitly closes the bag and opens the need in the catalog.",
       "The global Customizer owns the case material, case, lining and folder colors and texture. The inventory screen opens and closes immediately, with no full-screen flap. The approved realistic bag uses a compact transparent WebP sprite and live count pin, with a short reversible animation on the navigation magnet only. Play and rest use the same graphic footprint."
     ],
     "verification": [
+      "December 11 responsive refinement: added browser coverage for compartment utilization, discreet wheel, blurred reveal and desktop folder columns. Local build and browser execution remain unavailable in the connector-only environment.",
       "December 11: vertical folder rummaging, absolute filing-wheel navigation, flap close and paper composer follow-up adds focused regression coverage; connector-only browser and local build verification remain outstanding.",
       "December 11: added focused browser tests for unchanged Play/rest geometry, live count, intermediate magnet frame, close and focus return. Local build and browser checks unavailable; deployment checks pending.",
       "December 10: updated the focused inventory browser regression and Customizer coverage for immediate opening and closing. Local execution unavailable in the connector-only environment; pending CI.",
