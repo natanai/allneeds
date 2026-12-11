@@ -208,7 +208,7 @@
    a larger face so it reads as a folder rather than a row of keys. */
 [data-folder-deck] .pocket[data-material-role='pocket'] {
   min-height:var(--folder-min-height,6.2rem); padding-top:.42rem;
-  filter:drop-shadow(0 3px 2px rgb(0 0 0 / .17));
+  /* Layered paper edges already supply depth; avoid per-folder filter surfaces during scrolling. */
 }
 [data-folder-deck] .folderFace {
   align-content:start; align-items:baseline; gap:.3rem; padding:.85rem .65rem calc(var(--folder-overlap,2.35rem) + .35rem);
