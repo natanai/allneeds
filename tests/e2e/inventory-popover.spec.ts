@@ -190,7 +190,7 @@ test('the vertical folder stack and open folder fit at 320 pixels', async ({ pag
   });
   expect(layers.overlap).toBeGreaterThan(0);
   expect(layers.direction).toBeGreaterThan(0);
-  await page.getByRole('button', { name: 'Next folder' }).click();
+  await page.getByRole('slider', { name: 'Rummage through folders' }).press('ArrowDown');
   await expect.poll(() => deck.evaluate(node => node.scrollTop)).toBeGreaterThan(0);
   for (const name of ['Acceptance', 'Accomplishment', 'Acknowledgement']) {
     const row = page.getByRole('button', { name: new RegExp('^' + name + ',') });
@@ -273,7 +273,7 @@ test('pick up the satchel above a filtered catalog and put it back in the same p
   await trigger.press('Enter');
   const bag = page.getByRole('dialog', { name: 'Strategy inventory' });
   await expect(bag).toHaveAttribute('aria-modal', 'true');
-  await expect(bag.getByRole('button', { name: 'Close strategy inventory' })).toBeFocused();
+  await expect(bag.getByRole('heading', { name: 'Strategy inventory' })).toBeFocused();
   await expect(page.getByRole('navigation', { name: 'Primary' })).toHaveCount(0);
   await page.keyboard.press('Escape');
   await expect(page).toHaveURL(/\/needs$/);
@@ -459,7 +459,7 @@ test('the flap has a touch close gesture and the paper stays at the front of the
   const deck = bag.getByRole('list', { name: 'Need folders' });
   const paper = bag.getByRole('button', { name: 'Add strategy', exact: true });
   const before = await paper.boundingBox();
-  await bag.getByRole('button', { name: 'Next folder' }).click();
+  await bag.getByRole('slider', { name: 'Rummage through folders' }).press('ArrowDown');
   await expect.poll(() => deck.evaluate(node => node.scrollTop)).toBeGreaterThan(0);
   expect(await paper.boundingBox()).toEqual(before);
   await paper.click();
@@ -484,7 +484,7 @@ test('filing wheel seeks to both absolute ends and follows vertical rummaging', 
   const rail = await wheel.boundingBox();
   expect(rail).not.toBeNull();
   expect(rail!.height).toBeGreaterThan(rail!.width * 2);
-  await page.mouse.move(rail!.x + rail!.width / 2, rail!.y + 19);
+  await page.mouse.move(rail!.x + rail!.width / 2, rail!.y + 13);
   await page.mouse.down();
   await page.mouse.move(rail!.x + rail!.width / 2, rail!.y + rail!.height - 1, { steps: 10 });
   await page.mouse.up();
@@ -502,9 +502,44 @@ test('filing wheel seeks to both absolute ends and follows vertical rummaging', 
   await deck.evaluate(node => node.scrollTo({ top: node.scrollHeight, behavior: 'instant' }));
   await expect(wheel).toHaveValue(String(max));
   await wheel.press('ArrowUp');
-  await expect(wheel).toHaveValue(String(max - 1));
+  await expect.poll(async () => Number(await wheel.inputValue())).toBeLessThan(max);
   expect(await paper.boundingBox()).toEqual(paperBounds);
   await bag.getByRole('searchbox', { name: 'Find a need' }).fill('Acceptance');
   await expect(wheel).toHaveCount(0);
   await expect(deck.getByRole('button')).toHaveCount(1);
+});
+
+test('the phone bag fills the compartment and leaves a blurred strip of the previous page', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/needs');
+  await page.getByRole('link', { name: /^Inventory,/ }).click();
+  const bag = page.getByRole('dialog', { name: 'Strategy inventory' });
+  const deck = bag.getByRole('list', { name: 'Need folders' });
+  const rail = bag.getByRole('slider', { name: 'Rummage through folders' });
+  const flap = bag.getByRole('button', { name: 'Close strategy inventory' });
+  await expect(bag).toBeVisible();
+  await expect(bag.getByText('Swipe down to close', { exact: true })).toHaveCount(0);
+  const [b, d, r, f] = await Promise.all([bag.boundingBox(), deck.boundingBox(), rail.boundingBox(), flap.boundingBox()]);
+  expect(b!.y).toBeGreaterThan(12);
+  expect(d!.height).toBeGreaterThan(b!.height * .65);
+  expect(r!.width).toBeLessThanOrEqual(30);
+  expect(f!.height).toBeLessThan(60);
+  const blur = await bag.locator('xpath=..').evaluate(node => getComputedStyle(node).backdropFilter);
+  expect(blur).toContain('blur');
+});
+
+test('desktop shows compact folder columns and no filing wheel', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/inventory');
+  const bag = page.getByRole('dialog', { name: 'Strategy inventory' });
+  const deck = bag.getByRole('list', { name: 'Need folders' });
+  await expect(bag.getByRole('slider', { name: 'Rummage through folders' })).toBeHidden();
+  const rows = await deck.locator('li').evaluateAll(nodes => nodes.slice(0, 3).map(node => {
+    const b = node.getBoundingClientRect(); return { x:b.x, y:b.y };
+  }));
+  expect(rows[1]!.x).toBeGreaterThan(rows[0]!.x);
+  expect(rows[1]!.y).toBeCloseTo(rows[0]!.y, 0);
+  await deck.getByRole('button', { name: /^Acceptance,/ }).click();
+  await expect(bag.getByRole('region', { name: 'Acceptance strategies' })).toBeVisible();
+  await expect(bag.getByText('Close bag', { exact:true })).toBeVisible();
 });
