@@ -524,7 +524,7 @@ test('the phone bag fills the compartment and leaves a blurred strip of the prev
   expect(d!.height).toBeGreaterThan(b!.height * .65);
   expect(r!.width).toBeLessThanOrEqual(30);
   expect(f!.height).toBeLessThan(60);
-  const blur = await bag.locator('xpath=..').evaluate(node => getComputedStyle(node).backdropFilter);
+  const blur = await bag.locator('xpath=..').evaluate(node => getComputedStyle(node, '::before').backdropFilter);
   expect(blur).toContain('blur');
 });
 
@@ -542,4 +542,38 @@ test('desktop shows compact folder columns and no filing wheel', async ({ page }
   await deck.getByRole('button', { name: /^Acceptance,/ }).click();
   await expect(bag.getByRole('region', { name: 'Acceptance strategies' })).toBeVisible();
   await expect(bag.getByText('Close bag', { exact:true })).toBeVisible();
+});
+
+test('filing wheel stays synchronized during rapid native scrolling without replacing folders', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/inventory');
+  const bag = page.getByRole('dialog', { name: 'Strategy inventory' });
+  const deck = bag.getByRole('list', { name: 'Need folders' });
+  const wheel = bag.getByRole('slider', { name: 'Rummage through folders' });
+  await expect(wheel).toBeVisible();
+  const result = await deck.evaluate(async node => {
+    const range = document.querySelector<HTMLInputElement>('[aria-controls="inventory-folder-deck"]')!;
+    const first = node.firstElementChild;
+    const max = node.scrollHeight - node.clientHeight;
+    const settle = () => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+    const observations: number[] = [];
+    for (const fraction of [.1,.3,.7,.9,.4,0,1]) {
+      node.scrollTop = max * fraction;
+      await settle();
+      observations.push(Math.abs(Number(range.value) - Math.round(node.scrollTop / max * 1000)));
+    }
+    // Feed a burst of range input before the next paint; only the latest
+    // requested position should be applied, not a queue of stale seeks.
+    for (const position of [100,800,350,625]) {
+      range.value = String(position);
+      range.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    await settle();
+    await settle();
+    return { sameFolder: first === node.firstElementChild, observations, position: Number(range.value), actual: Math.round(node.scrollTop / max * 1000) };
+  });
+  expect(result.sameFolder).toBe(true);
+  expect(Math.max(...result.observations)).toBeLessThanOrEqual(2);
+  expect(Math.abs(result.position - 625)).toBeLessThanOrEqual(1);
+  expect(Math.abs(result.actual - 625)).toBeLessThanOrEqual(1);
 });

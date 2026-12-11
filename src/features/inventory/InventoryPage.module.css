@@ -1,9 +1,15 @@
 .page { display:grid; gap:.36rem; min-width:0; }
 .satchelBackdrop[data-ui-role='modalSurround'] {
   align-items:end; justify-items:center;
-  padding:calc(env(safe-area-inset-top) + clamp(1.35rem,4dvh,2.35rem)) 0 0;
+  --satchel-reveal:calc(env(safe-area-inset-top) + clamp(1.35rem,4dvh,2.35rem));
+  padding:var(--satchel-reveal) 0 0;
   background:color-mix(in srgb,var(--outline) 12%,transparent);
-  -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px);
+  -webkit-backdrop-filter:none; backdrop-filter:none;
+}
+/* Blur only the exposed strip, not the entire scrolling bag's backdrop. */
+.satchelBackdrop[data-ui-role='modalSurround']::before {
+  content:''; position:absolute; inset:0 0 auto; height:var(--satchel-reveal);
+  pointer-events:none; -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px);
 }
 .header { position:relative; min-height:44px; display:grid; align-items:center; max-width:78rem; margin-inline:auto; }
 .closeFlap[data-ui-role='text'] {
@@ -15,7 +21,7 @@
 .desktopClose { display:none; }
 .bagTitle { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 @media (min-width:768px) {
-  .satchelBackdrop[data-ui-role='modalSurround'] { padding:calc(env(safe-area-inset-top) + 1.5rem) 2vw 1.5rem; }
+  .satchelBackdrop[data-ui-role='modalSurround'] { --satchel-reveal:calc(env(safe-area-inset-top) + 1.5rem); padding:var(--satchel-reveal) 2vw 1.5rem; }
   .header { grid-template-columns:minmax(0,1fr) auto; }
   .bagTitle { position:static; width:auto; height:auto; margin:0; clip-path:none; white-space:normal; grid-column:1; grid-row:1; }
   .closeFlap[data-ui-role='text'] { width:auto; grid-column:2; grid-row:1; justify-self:end; }

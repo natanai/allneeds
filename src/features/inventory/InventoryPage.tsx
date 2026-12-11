@@ -93,7 +93,7 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
   const [shareEmailReadyFor, setShareEmailReadyFor] = useState<string | null>(null);
   const paperTabRef = useRef<HTMLButtonElement>(null);
   const [addFormOpen, setAddFormOpen] = useState(false);
-  const [folderPosition, setFolderPosition] = useState(0);
+  const filingWheel = useRef<HTMLInputElement>(null);
   const folderDeck = useRef<HTMLUListElement>(null);
   const folderDetail = useRef<HTMLDivElement>(null);
   const swipeStart = useRef<{ x: number; y: number; pointer: number } | null>(null);
@@ -155,37 +155,92 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
     if (dy >= 65 && dy > Math.abs(dx) * 1.25) onClose();
   }
 
-  // A scroll-position range, rather than an artificial extra blank page at
-  // the end of the stack. The true bottom exposes the last folder naturally.
-  function seekFolder(position: number) {
-    const deck = folderDeck.current;
-    if (!deck) return;
-    const max = Math.max(0, deck.scrollHeight - deck.clientHeight);
-    deck.scrollTo({ top: max * Math.max(0, Math.min(1000, position)) / 1000, behavior: 'instant' });
-    trackFolder();
-  }
-
-  function trackFolder() {
-    const deck = folderDeck.current;
-    if (!deck) return;
-    const max = deck.scrollHeight - deck.clientHeight;
-    setFolderPosition(max > 0 ? Math.max(0, Math.min(1000, Math.round(deck.scrollTop / max * 1000))) : 0);
-  }
-
+  // Native scrolling owns the folder stack. The uncontrolled native range is
+  // merely an absolute-position handle: no inventory renders during motion.
   useLayoutEffect(() => {
     if (view !== 'needs') return;
     folderDeck.current?.scrollTo({ top: 0, behavior: 'instant' });
-    setFolderPosition(0);
   }, [query, coverageFilter, view]);
 
   useLayoutEffect(() => {
     const deck = folderDeck.current;
-    if (!deck || view !== 'needs' || addFormOpen) return;
-    const observer = new ResizeObserver(trackFolder);
+    const wheel = filingWheel.current;
+    if (!deck || !wheel || view !== 'needs' || addFormOpen) return;
+    let maxScroll = Math.max(0, deck.scrollHeight - deck.clientHeight);
+    let frame = 0;
+    let pending: number | null = null;
+    let pointer: number | null = null;
+    const describe = (position: number) => {
+      wheel.setAttribute('aria-valuetext', position === 0 ? 'Start of folders' : position === 1000
+        ? 'End of folders' : `${Math.round(position / 10)} percent through folders`);
+    };
+    const sync = () => {
+      if (pointer !== null || pending !== null) return;
+      const position = maxScroll > 0 ? Math.max(0, Math.min(1000, Math.round(deck.scrollTop / maxScroll * 1000))) : 0;
+      if (wheel.value !== String(position)) wheel.value = String(position);
+      describe(position);
+    };
+    const flush = () => {
+      frame = 0;
+      if (pending !== null) {
+        const position = pending;
+        pending = null;
+        // Do not read back or rewrite the thumb while the user owns it.
+        deck.scrollTop = maxScroll * position / 1000;
+        if (pointer === null) schedule();
+        return;
+      }
+      sync();
+    };
+    function schedule() {
+      if (!frame) frame = window.requestAnimationFrame(flush);
+    }
+    const input = () => {
+      pending = Number(wheel.value);
+      describe(pending);
+      schedule();
+    };
+    const pointerDown = (event: PointerEvent) => {
+      if (event.isPrimary) pointer = event.pointerId;
+    };
+    const pointerEnd = (event: PointerEvent) => {
+      if (pointer !== event.pointerId) return;
+      pointer = null;
+      schedule();
+    };
+    const keyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+      event.preventDefault();
+      wheel.value = String(Math.max(0, Math.min(1000, Number(wheel.value) + (event.key === 'ArrowDown' ? 15 : -15))));
+      input();
+    };
+    const measure = () => {
+      maxScroll = Math.max(0, deck.scrollHeight - deck.clientHeight);
+      schedule();
+    };
+    const observer = new ResizeObserver(measure);
     observer.observe(deck);
-    trackFolder();
-    return () => observer.disconnect();
-  }, [view, addFormOpen, visibleCoverage.length, expandedNeed]);
+    // Changes in folder content can alter scrollHeight without changing the
+    // viewport box. Re-measure only when the actual folder boxes resize.
+    for (const row of deck.children) observer.observe(row);
+    deck.addEventListener('scroll', schedule, { passive: true });
+    wheel.addEventListener('input', input);
+    wheel.addEventListener('keydown', keyDown);
+    wheel.addEventListener('pointerdown', pointerDown);
+    window.addEventListener('pointerup', pointerEnd);
+    window.addEventListener('pointercancel', pointerEnd);
+    sync();
+    return () => {
+      observer.disconnect();
+      window.cancelAnimationFrame(frame);
+      deck.removeEventListener('scroll', schedule);
+      wheel.removeEventListener('input', input);
+      wheel.removeEventListener('keydown', keyDown);
+      wheel.removeEventListener('pointerdown', pointerDown);
+      window.removeEventListener('pointerup', pointerEnd);
+      window.removeEventListener('pointercancel', pointerEnd);
+    };
+  }, [view, addFormOpen, query, coverageFilter, coverage, expandedNeed]);
 
   const closePocket = useCallback(() => {
     openNeedRef.current?.querySelector('button')?.focus({ preventScroll: true });
@@ -235,7 +290,6 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
   useLayoutEffect(() => {
     if (!expandedNeed || view !== 'needs') return;
     openNeedRef.current?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
-    trackFolder();
   }, [expandedNeed, view]);
 
   useEffect(() => {
@@ -507,7 +561,7 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
                 </EmptyState>}
                 <div className={styles.folderCompartment} data-filing-wheel={visibleCoverage.length > 1 || undefined}>
                 <ul id="inventory-folder-deck" ref={folderDeck} className={popoverStyles.coverageList} aria-label="Need folders"
-                  data-folder-deck="" onScroll={trackFolder}>
+                  data-folder-deck="">
                   {visibleCoverage.map(({ need, matching }) => {
                     const expanded = expandedNeed === need.slug;
                     const popoverId = `inventory-need-popover-${need.slug}`;
@@ -528,17 +582,9 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
                   })}
                 </ul>
                 {visibleCoverage.length > 1 && <div className={styles.filingRail}>
-                  <Field type="range" className={styles.filingWheel} min={0} max={1000} step={1}
-                    value={folderPosition}
-                    aria-label="Rummage through folders" aria-orientation="vertical" aria-controls="inventory-folder-deck"
-                    aria-valuetext={folderPosition === 0 ? 'Start of folders' : folderPosition === 1000 ? 'End of folders' : `${Math.round(folderPosition / 10)} percent through folders`}
-                    onChange={event => seekFolder(Number(event.currentTarget.value))}
-                    onKeyDown={event => {
-                      if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
-                        event.preventDefault();
-                        seekFolder(folderPosition + (event.key === 'ArrowDown' ? 15 : -15));
-                      }
-                    }} />
+                  <Field ref={filingWheel} type="range" className={styles.filingWheel} min={0} max={1000} step={1}
+                    defaultValue={0}
+                    aria-label="Rummage through folders" aria-orientation="vertical" aria-controls="inventory-folder-deck" />
                 </div>}
                 </div>
                 {currentFolder && (() => {
