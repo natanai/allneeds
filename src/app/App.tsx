@@ -91,7 +91,7 @@ export function App() {
   return <>
     <div inert={!!inventoryLocation} aria-hidden={inventoryLocation ? true : undefined}>
       <Routes location={background.location}>
-        <Route element={<AppShell navigationType={background.navigationType} editor={open ? null : editor} openCustomizer={showSiteEditor} closeCustomizer={closeEditor} />}>
+        <Route element={<AppShell inventoryOpen={open} navigationType={background.navigationType} editor={open ? null : editor} openCustomizer={showSiteEditor} closeCustomizer={closeEditor} />}>
           <Route index element={<HomePage />} />
           <Route path="feelings" element={<FeelingsPage />} />
           <Route path="feelings/body-cues" element={<BodyCuesPage />} />

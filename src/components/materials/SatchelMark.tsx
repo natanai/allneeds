@@ -1,49 +1,72 @@
-import { useId } from 'react';
-import grain from '../../assets/leather-grain.webp';
+import { useId, useLayoutEffect, useState } from 'react';
+import satchelSprite from '../../assets/satchel-frames.webp';
 import styles from './StorageCase.module.css';
 
-const body = 'M12 25 Q15 21 26 22 L63 23 Q70 23 73 30 L72 58 Q69 64 58 65 L21 68 Q13 69 11 61 Z';
-const flap = 'M14 23 C30 19 46 25 62 22 Q69 19 69 25 C68 36 72 45 68 55 Q67 60 59 62 L25 66 Q18 68 16 61 Z';
-// The long shoulder strap lies doubled behind the flap when the bag is hung.
-const strap = 'M15 40 C7 38 9 24 16 17 L30 6 C36 1 40 4 42 10 C47 25 53 24 68 17 Q74 15 71 26';
+const frames = [
+  { pin: [66.4, 29.6], lining: '' },
+  { pin: [63.8, 25.1], lining: '' },
+  { pin: [67.1, 15.5], lining: '12,20 21,16 39,19 59,24 57,32 16,34' },
+  { pin: [61.2, 10.1], lining: '12,12 25,8 48,9 65,16 70,27 61,30 16,32' },
+] as const;
+const frameStepMs = 45;
+export const satchelOpenPreviewMs = 170;
 
-/** One full-flap shoulder bag for the fridge, the inventory header and the editor. */
-export function SatchelMark({ count, className = '' }: { count: number; className?: string }) {
+/** A fixed-size photographic-style illustration with a real, upright number pin.
+ * Only the graphic changes frame; the board never measures a different box. */
+export function SatchelMark({ count, className = '', open = false }: {
+  count: number; className?: string; open?: boolean;
+}) {
   const id = useId().replace(/:/g, '');
+  const target = open ? frames.length - 1 : 0;
+  const [frame, setFrame] = useState(target);
+  useLayoutEffect(() => {
+    if (frame === target) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (reduced.matches) {
+      setFrame(target);
+      return;
+    }
+    const timer = window.setTimeout(() => setFrame(current => current + Math.sign(target - current)), frameStepMs);
+    const settle = () => { if (reduced.matches) setFrame(target); };
+    reduced.addEventListener('change', settle);
+    return () => {
+      window.clearTimeout(timer);
+      reduced.removeEventListener('change', settle);
+    };
+  }, [frame, target]);
+
   const digits = String(count);
-  const width = Math.min(46, digits.length * 11 + 8);
+  const width = Math.min(42, Math.max(22, digits.length * 11 + 9));
+  const [pinX, pinY] = frames[frame].pin;
+  const x = Math.min(pinX, 83 - width / 2);
+  const y = Math.max(11, pinY);
+  const art = <image href={satchelSprite} x={-frame * 84} y="0" width="336" height="72" />;
   return <svg viewBox="0 0 84 72" className={`${styles.satchelMark} ${className}`} data-satchel-mark=""
-    aria-hidden="true" focusable="false" strokeLinejoin="round" strokeLinecap="round">
+    data-satchel-frame={frame} aria-hidden="true" focusable="false" strokeLinejoin="round" strokeLinecap="round">
     <defs>
-      <linearGradient id={id+'-hide'} x1="0" y1="0" x2="0.95" y2="1" gradientUnits="objectBoundingBox">
-        <stop offset="0" stopColor="var(--case-lit)" /><stop offset=".32" stopColor="var(--case-color)" />
-        <stop offset=".73" stopColor="var(--case-shade)" /><stop offset="1" stopColor="var(--case-color)" />
-      </linearGradient>
-      <pattern id={id+'-grain'} width="46" height="46" patternUnits="userSpaceOnUse">
-        <image href={grain} width="46" height="46" />
-      </pattern>
+      <clipPath id={id+'-frame'}><rect width="84" height="72" /></clipPath>
+      <clipPath id={id+'-lining'}><polygon points={frames[frame].lining} /></clipPath>
+      <filter id={id+'-leather'} x="0%" y="0%" width="100%" height="100%" colorInterpolationFilters="sRGB">
+        <feFlood floodColor="var(--case-color)" result="pigment" />
+        <feBlend in="pigment" in2="SourceGraphic" mode="color" result="tinted" />
+        <feComposite in="tinted" in2="SourceGraphic" operator="in" />
+      </filter>
+      <filter id={id+'-cloth'} x="0%" y="0%" width="100%" height="100%" colorInterpolationFilters="sRGB">
+        <feFlood floodColor="var(--lining)" result="pigment" />
+        <feBlend in="pigment" in2="SourceGraphic" mode="color" result="tinted" />
+        <feComposite in="tinted" in2="SourceGraphic" operator="in" />
+      </filter>
     </defs>
-    <g className={styles.bagStrap} fill="none">
-      <path d={strap} stroke="var(--bag-rim)" strokeWidth="7" />
-      <path d={strap} stroke="var(--case-shade)" strokeWidth="5.5" />
-      <path d={strap} stroke="var(--case-lit)" strokeWidth="2.1" />
+    <g clipPath={`url(#${id}-frame)`}>
+      <g filter={`url(#${id}-leather)`}>{art}</g>
+      {frames[frame].lining && <g clipPath={`url(#${id}-lining)`}><g filter={`url(#${id}-cloth)`}>{art}</g></g>}
     </g>
-    <path d={body} fill="var(--case-shade)" stroke="var(--bag-rim)" strokeWidth="2.5" />
-    <path d="M16 27 Q44 17 68 27 L66 55 Q40 64 18 60Z" fill="var(--lining)" />
-    <path d="M17 35 Q40 36 69 28 L67 55 Q43 64 19 62Z" fill="var(--case-color)" stroke="var(--case-shade)" strokeWidth="1.7" />
-    <g data-satchel-flap="">
-      <path d={flap} fill={`url(#${id}-hide)`} stroke="var(--case-shade)" strokeWidth="1.6" />
-      <path d="M17 25 Q32 21 45 24 T65 23" fill="none" stroke="var(--case-lit)" strokeWidth="1.1" opacity=".65" />
-      <path d={flap} fill={`url(#${id}-grain)`} className={styles.hideGrain} />
-      <path d="M18 26 L20 60 Q20 64 25 63 L58 59 Q63 58 65 55" fill="none"
-        stroke="var(--case-lit)" opacity=".7" strokeWidth=".9" strokeDasharray="1.8 1.35" />
-      <g transform={`translate(45 43) rotate(-5)`} data-satchel-pins={digits}>
-        <rect x={-width/2} y="-8" width={width} height="16.5" rx="7.7" fill="var(--case-shade)" transform="translate(0 1.3)" />
-        <rect x={-width/2} y="-8" width={width} height="16" rx="7.5" className={styles.numberPin} strokeWidth="1.2" />
-        <text textAnchor="middle" y="4.8" fill="var(--lining-ink)" fontFamily="Georgia, serif" fontWeight="bold"
-          fontSize={digits.length > 4 ? 10 : 14} textLength={digits.length > 4 ? width-5 : undefined} lengthAdjust="spacingAndGlyphs">{digits}</text>
-      </g>
+    <g transform={`translate(${x} ${y})`} data-satchel-pins={digits}>
+      <rect x={-width/2} y="-9" width={width} height="21" rx="10" fill="var(--case-shade)" />
+      <rect x={-width/2} y="-11" width={width} height="21" rx="10" className={styles.numberPin} strokeWidth="1.2" />
+      <text textAnchor="middle" y="5.9" fill="var(--lining-ink)" fontFamily="system-ui, sans-serif" fontWeight="800"
+        fontSize={digits.length > 3 ? 15 : 19} textLength={digits.length > 3 ? width-5 : undefined}
+        lengthAdjust="spacingAndGlyphs">{digits}</text>
     </g>
-    <circle cx="69" cy="24" r="1.7" fill="var(--lining)" stroke="var(--case-shade)" strokeWidth=".8" />
   </svg>;
 }

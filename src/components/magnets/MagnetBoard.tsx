@@ -59,6 +59,8 @@ export type MagnetBoardItem = {
   icon?: ReactNode;
   /** A separately shaped magnet with the same board positioning and drag behavior. */
   graphic?: ReactNode;
+  /** Optional native-link activation after drag/click suppression. */
+  onGraphicLinkActivate?: (event: ReactMouseEvent<HTMLAnchorElement>) => void;
   iconUrl?: string;
   needSlug?: string;
   active?: boolean;
@@ -1579,7 +1581,11 @@ export function MagnetBoard({
         };
 
         if (item.graphic && item.to) {
-          return <Link key={item.id} to={item.to} state={item.state} {...shared} className={styles.graphicMagnet}>
+          return <Link key={item.id} to={item.to} state={item.state} {...shared} className={styles.graphicMagnet}
+            onClick={event => {
+              handleClick(event, item.id);
+              if (!event.defaultPrevented) item.onGraphicLinkActivate?.(event);
+            }}>
             {item.graphic}
           </Link>;
         }

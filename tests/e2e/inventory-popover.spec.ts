@@ -407,3 +407,43 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
     expect(await page.evaluate(() => sessionStorage.getItem('unexpected-satchel-animation'))).toBeNull();
   });
 }
+
+test('satchel art uses its live count and fixed size in both Play states', async ({ page }) => {
+  await page.goto('/needs');
+  const board = page.getByLabel('Primary navigation magnets');
+  await expect(board).toHaveAttribute('data-ready', 'true');
+  const trigger = board.getByRole('link', { name: /^Inventory,/ });
+  const mark = trigger.locator('[data-satchel-mark]');
+  const size = await trigger.evaluate(node => [node.clientWidth, node.clientHeight]);
+  await expect(mark).toHaveAttribute('data-satchel-frame', '0');
+  await expect(mark.locator('[data-satchel-pins]')).toHaveText('0');
+  await board.getByRole('switch').click();
+  expect(await trigger.evaluate(node => [node.clientWidth, node.clientHeight])).toEqual(size);
+  await board.getByRole('switch').click();
+  expect(await trigger.evaluate(node => [node.clientWidth, node.clientHeight])).toEqual(size);
+});
+
+test('only the inventory magnet changes frame, and closes back on its board', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/needs');
+  const trigger = page.getByRole('link', { name: /^Inventory,/ });
+  const mark = page.locator('[data-magnet-id="nav-inventory"] [data-satchel-mark]');
+  await expect(trigger).toBeVisible();
+  await page.evaluate(() => {
+    const mark = document.querySelector('[data-magnet-id="nav-inventory"] [data-satchel-mark]')!;
+    const observer = new MutationObserver(() => {
+      const frame = mark.getAttribute('data-satchel-frame');
+      if (frame !== '0' && frame !== '3') sessionStorage.setItem('satchel-intermediate-frame', 'true');
+    });
+    observer.observe(mark, { attributes: true, attributeFilter: ['data-satchel-frame'] });
+  });
+  await trigger.click();
+  const bag = page.getByRole('dialog', { name: 'Strategy inventory' });
+  await expect(bag).toBeVisible();
+  expect(await page.evaluate(() => sessionStorage.getItem('satchel-intermediate-frame'))).toBe('true');
+  await expect(mark).toHaveAttribute('data-satchel-frame', '3');
+  await bag.getByRole('button', { name: 'Close strategy inventory' }).click();
+  await expect(bag).toHaveCount(0);
+  await expect(mark).toHaveAttribute('data-satchel-frame', '0');
+  await expect(trigger).toBeFocused();
+});

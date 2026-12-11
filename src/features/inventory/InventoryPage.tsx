@@ -384,7 +384,7 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
       <StorageCase dialogRef={dialogRef} header={
         <header className={styles.header}>
           <div className={styles.headingTitle}>
-            <SatchelMark count={inventory.length} className={styles.headingMark} />
+            <SatchelMark count={inventory.length} open className={styles.headingMark} />
             <PageHeading id="satchel-title">Strategy inventory</PageHeading>
           </div>
           <div className={styles.caseActions}>
