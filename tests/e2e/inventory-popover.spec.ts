@@ -469,3 +469,31 @@ test('the flap has a touch close gesture and the paper stays at the front of the
   await flap.dispatchEvent('pointerup', { pointerId: 7, pointerType: 'touch', isPrimary: true, clientX: 120, clientY: 170, bubbles: true });
   await expect(bag).toHaveCount(0);
 });
+
+test('filing wheel seeks to both absolute ends and follows vertical rummaging', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/inventory');
+  const bag = page.getByRole('dialog', { name: 'Strategy inventory' });
+  const deck = bag.getByRole('list', { name: 'Need folders' });
+  const wheel = bag.getByRole('slider', { name: 'Rummage through folders' });
+  const paper = bag.getByRole('button', { name: 'Add strategy', exact: true });
+  const paperBounds = await paper.boundingBox();
+  const max = Number(await wheel.getAttribute('max'));
+  expect(max).toBeGreaterThan(1);
+  await expect(wheel).toHaveValue('0');
+  await wheel.focus();
+  await wheel.press('End');
+  await expect(wheel).toHaveValue(String(max));
+  await expect.poll(() => deck.evaluate(node => Math.abs(node.scrollHeight - node.clientHeight - node.scrollTop))).toBeLessThanOrEqual(1);
+  await wheel.press('Home');
+  await expect(wheel).toHaveValue('0');
+  await expect.poll(() => deck.evaluate(node => node.scrollTop)).toBe(0);
+  await deck.evaluate(node => node.scrollTo({ top: node.scrollHeight, behavior: 'instant' }));
+  await expect(wheel).toHaveValue(String(max));
+  await wheel.press('ArrowUp');
+  await expect(wheel).toHaveValue(String(max - 1));
+  expect(await paper.boundingBox()).toEqual(paperBounds);
+  await bag.getByRole('searchbox', { name: 'Find a need' }).fill('Acceptance');
+  await expect(wheel).toHaveCount(0);
+  await expect(deck.getByRole('button')).toHaveCount(1);
+});

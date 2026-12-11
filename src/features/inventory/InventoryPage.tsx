@@ -156,16 +156,23 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
     if (dy >= 65 && dy > Math.abs(dx) * 1.25) onClose();
   }
 
-  function shuffleFolder(offset: number) {
+  function seekFolder(requestedIndex: number) {
     const deck = folderDeck.current;
-    if (!deck) return;
-    const index = Math.max(0, Math.min(visibleCoverage.length - 1, folderIndex + offset));
+    if (!deck || !visibleCoverage.length) return;
+    const index = Math.max(0, Math.min(visibleCoverage.length - 1, Math.round(requestedIndex)));
     const row = deck.children.item(index);
-    if (row instanceof HTMLElement) {
-      deck.scrollTo({ top: row.offsetTop - (deck.firstElementChild as HTMLElement).offsetTop, behavior: 'instant' });
+    const first = deck.firstElementChild;
+    if (row instanceof HTMLElement && first instanceof HTMLElement) {
+      const top = index === 0 ? 0 : index === visibleCoverage.length - 1
+        ? deck.scrollHeight - deck.clientHeight : row.offsetTop - first.offsetTop;
+      deck.scrollTo({ top, behavior: 'instant' });
     }
     setFolderIndex(index);
     setExpandedNeed(null);
+  }
+
+  function shuffleFolder(offset: number) {
+    seekFolder(folderIndex + offset);
   }
 
   function trackFolder() {
@@ -173,6 +180,11 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
     if (!deck) return;
     const first = deck.firstElementChild;
     if (!(first instanceof HTMLElement)) { setFolderIndex(0); return; }
+    if (deck.scrollTop <= 1) { setFolderIndex(0); return; }
+    if (deck.scrollTop >= deck.scrollHeight - deck.clientHeight - 1) {
+      setFolderIndex(deck.children.length - 1);
+      return;
+    }
     const target = first.offsetTop + deck.scrollTop;
     // Folder titles may wrap, so use actual offsets rather than a fixed row pitch.
     const rows = deck.children;
@@ -520,7 +532,8 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
                 {!visibleCoverage.length && <EmptyState>
                   {query ? 'No needs match this search and filter.' : coverageFilter === 'covered' ? 'No needs have saved strategies yet.' : 'Every need has a saved strategy.'}
                 </EmptyState>}
-                <ul ref={folderDeck} className={popoverStyles.coverageList} aria-label="Need folders"
+                <div className={styles.folderCompartment} data-filing-wheel={visibleCoverage.length > 1 || undefined}>
+                <ul id="inventory-folder-deck" ref={folderDeck} className={popoverStyles.coverageList} aria-label="Need folders"
                   data-folder-deck="" onScroll={trackFolder}>
                   {visibleCoverage.map(({ need, matching }) => {
                     const expanded = expandedNeed === need.slug;
@@ -541,6 +554,20 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
                     );
                   })}
                 </ul>
+                {visibleCoverage.length > 1 && <div className={styles.filingRail}>
+                  <Field type="range" className={styles.filingWheel} min={0} max={visibleCoverage.length - 1} step={1}
+                    value={Math.min(folderIndex, visibleCoverage.length - 1)}
+                    aria-label="Rummage through folders" aria-orientation="vertical" aria-controls="inventory-folder-deck"
+                    aria-valuetext={`${visibleCoverage[Math.min(folderIndex, visibleCoverage.length - 1)]?.need.title ?? ''}, folder ${Math.min(folderIndex + 1, visibleCoverage.length)} of ${visibleCoverage.length}`}
+                    onChange={event => seekFolder(Number(event.currentTarget.value))}
+                    onKeyDown={event => {
+                      if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+                        event.preventDefault();
+                        seekFolder(folderIndex + (event.key === 'ArrowDown' ? 1 : -1));
+                      }
+                    }} />
+                </div>}
+                </div>
                 {visibleCoverage.length > 0 && <div className={styles.deckControls} aria-label="Browse folders">
                   <Action material="text" aria-label="Previous folder" disabled={folderIndex === 0} onClick={() => shuffleFolder(-1)}><LineIcon name="up" /></Action>
                   <PrintedNote size="caption">{Math.min(folderIndex + 1, visibleCoverage.length)} / {visibleCoverage.length} <span className={styles.touchHint}>· Swipe up or down</span></PrintedNote>

@@ -203,3 +203,37 @@
 [data-folder-deck] .pocket[data-stacked] .cardEdges {
   box-shadow:0 -3px 0 -1px var(--surface-raised),0 -6px 0 -2px var(--positive);
 }
+
+/* A ridged filing-wheel thumb set into the leather edge. The native range
+   owns touch, mouse, keyboard and accessibility; this is only its paint. */
+.case [data-filing-wheel='true'] input[type='range'] {
+  --filing-track:color-mix(in srgb,var(--case-color) 74%,var(--lining));
+  --filing-thumb:color-mix(in srgb,var(--case-color) 48%,var(--lining));
+  writing-mode:vertical-lr; direction:ltr; -webkit-appearance:none; appearance:none;
+  display:block; box-sizing:border-box; width:44px; height:100%; min-width:0; min-height:0;
+  margin:0; padding:0; border:0; background:transparent; box-shadow:none;
+  touch-action:none; cursor:ns-resize;
+}
+.case [data-filing-wheel='true'] input[type='range']::-webkit-slider-runnable-track {
+  width:10px; height:100%; border:1px solid var(--case-edge); border-radius:6px;
+  background:var(--filing-track); box-shadow:inset 1px 0 3px color-mix(in srgb,var(--case-edge) 60%,transparent);
+}
+.case [data-filing-wheel='true'] input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance:none; appearance:none; width:28px; height:38px;
+  margin-inline-start:0; margin-block-start:-10px;
+  border:1px solid var(--case-edge); border-radius:9px;
+  background:repeating-linear-gradient(to bottom,var(--filing-thumb) 0 4px,var(--case-edge) 4px 5px,var(--case-color) 5px 6px);
+  box-shadow:1px 2px 3px color-mix(in srgb,var(--case-edge) 55%,transparent);
+}
+.case [data-filing-wheel='true'] input[type='range']::-moz-range-track {
+  width:10px; height:100%; border:1px solid var(--case-edge); border-radius:6px;
+  background:var(--filing-track);
+}
+.case [data-filing-wheel='true'] input[type='range']::-moz-range-thumb {
+  width:28px; height:38px; border:1px solid var(--case-edge); border-radius:9px;
+  background:repeating-linear-gradient(to bottom,var(--filing-thumb) 0 4px,var(--case-edge) 4px 5px,var(--case-color) 5px 6px);
+}
+.case [data-filing-wheel='true'] input[type='range']:focus-visible { outline:2px solid var(--lining-ink); outline-offset:-2px; }
+@media (forced-colors:active) {
+  .case [data-filing-wheel='true'] input[type='range'] { appearance:auto; -webkit-appearance:auto; }
+}

@@ -31,3 +31,6 @@
 .strategyShortcuts button { display:grid; grid-template-columns:minmax(0,1fr); gap:.35rem; align-content:start; width:100%; padding:.5rem; text-align:start; }
 .viewStrategies { justify-self:start; }
 .strategyContext { align-items:center; flex-wrap:wrap; padding:.48rem .62rem; }
+
+:global([data-filing-wheel='true']) .coverageList { scrollbar-width:none; }
+:global([data-filing-wheel='true']) .coverageList::-webkit-scrollbar { display:none; }

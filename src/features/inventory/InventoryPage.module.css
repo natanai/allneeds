@@ -66,3 +66,10 @@
   .editFormRow { grid-template-columns:1fr; }
   .headingTitle .headingMark { width:1.85rem; height:1.65rem; }
 }
+
+/* The filing wheel is a native absolute-position range, not a second scroll
+   container. Its travel follows the compartment height; no overlay on labels. */
+.folderCompartment { display:grid; grid-template-columns:minmax(0,1fr); width:100%; max-width:37rem; margin-inline:auto; min-width:0; }
+.folderCompartment[data-filing-wheel='true'] { grid-template-columns:minmax(0,1fr) 44px; }
+.filingRail { display:grid; justify-items:center; align-items:stretch; min-height:0; padding-block:.5rem; }
+.filingWheel { min-height:0; height:100%; width:44px; }
