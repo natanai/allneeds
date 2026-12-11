@@ -23,7 +23,7 @@ Start with the route you are changing. Open it, change a real Customizer setting
 | Need details | Need mark, reference paper, strategy card deck and list, personal collection, edit and sharing actions. Check card containment after paging. |
 | Faux feelings | Standard word board, reference copy, search and ordinary navigation. |
 | Faux feeling details | Word and need magnets, evidence and navigation through the suggested vocabulary. |
-| Inventory | Counted need folders, immediate open and close, strategy cards, forms and inventory options. Open an empty folder and one holding a strategy filed under multiple needs. Check browser Back and the close button. |
+| Inventory | Vertical overlapping counted folder stack, absolute filing wheel, swipe-down flap and explicit close, fixed paper tab, strategy cards, forms and inventory options. Open an empty folder and one holding a strategy filed under multiple needs. Check browser Back and the close button. |
 | History and Journal | E-ink plot and timeline, journal paper and writing fields, entry navigation, settings and print output. Data positions and print pagination retain their dedicated owners. |
 | Shared strategies | Common strategy cards, feed controls and feedback. Include empty, populated and unavailable-feed states. |
 | Need magnet design lab | Candidate artwork prints on the same MagnetSpecimen face used by the application. The fixed swatches come from the current three recipes. |

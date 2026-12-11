@@ -69,31 +69,51 @@
 :global([data-theme-storage='tray']) .satchelMark { shape-rendering:crispEdges; filter:none; }
 :global([data-theme-storage='paper']) .satchelMark { filter:drop-shadow(0 2px 0 var(--outline)); }
 
-.room { position:relative; isolation:isolate; overflow:clip; display:grid; grid-template-rows:auto minmax(0,1fr); height:100%; min-height:0; }
+.room { position:relative; isolation:isolate; overflow:clip; display:grid; grid-template-rows:auto minmax(0,1fr) auto; height:100%; min-height:0; }
 .case[data-open-satchel] {
   display:block;
   min-width:0; min-height:0; width:100%; height:100%; box-sizing:border-box;
   padding:env(safe-area-inset-top) max(3px,env(safe-area-inset-right)) max(3px,env(safe-area-inset-bottom)) max(3px,env(safe-area-inset-left));
   border-radius:0;
 }
-.case[data-open-satchel] .flap { grid-area:1/1; z-index:4; padding:.16rem clamp(.4rem,2vw,1.3rem) .24rem; }
+.case[data-open-satchel] .flap {
+  grid-area:1/1; z-index:4; padding:.25rem clamp(.5rem,2vw,1.3rem) .45rem;
+}
+:global([data-theme-storage='leather']) .case[data-open-satchel] .flap {
+  --text:var(--lining-ink); --secondary:var(--lining-secondary);
+  color:var(--lining-ink); background-color:var(--lining);
+  background-image:repeating-linear-gradient(90deg,transparent 0 2px,rgb(0 0 0 / calc(.045 * var(--case-texture))) 2px 3px),
+    linear-gradient(165deg,rgb(255 255 255 / .14),transparent 55%,rgb(0 0 0 / .12));
+  background-blend-mode:normal; background-size:auto;
+  border:3px solid var(--case-color); border-bottom-width:5px;
+  border-radius:var(--case-curve) var(--case-curve) .7rem .55rem;
+  margin-inline:0;
+}
+:global([data-theme-storage='leather']) .case[data-open-satchel] .flap::before { border-color:var(--case-thread); inset:2px; }
 .case[data-open-satchel] .lining {
   grid-area:2/1; display:block; min-height:0; overflow:auto; overscroll-behavior:contain;
   padding:clamp(.5rem,2vw,1.3rem); padding-block-start:.2rem; scrollbar-color:var(--case-color) var(--lining);
 }
 .case[data-open-satchel] .lining > [data-case-contents] { max-width:58rem; margin-inline:auto; }
 .case[data-open-satchel] .lining, .case[data-open-satchel] .flap { isolation:isolate; }
-.zipper { display:none; }
-:global([data-theme-storage='leather']) .zipper {
-  display:block; position:relative; height:4px; max-width:59rem; margin:.06rem auto .26rem;
-  border:1px solid var(--case-edge); border-radius:4px;
-  background:repeating-linear-gradient(110deg,var(--case-edge) 0 2px,var(--case-thread) 2px 3px,var(--case-edge) 3px 4px);
-  box-shadow:0 1px 0 rgb(255 255 255 / .35);
+.frontPocket {
+  grid-area:3/1; position:relative; z-index:3; display:flex; justify-content:center;
+  padding:.2rem .6rem .45rem; color:var(--case-ink);
+  background:var(--case-color); border-top:1px solid var(--case-edge);
 }
-.zipper i {
-  position:absolute; left:3%; top:-1px; width:1.4rem; height:.48rem; transform:rotate(13deg);
-  border:2px solid color-mix(in srgb,var(--lining) 55%,var(--case-color));
-  border-radius:3px 45% 45% 3px; background:var(--case-shade,var(--case-edge)); box-shadow:0 1px 1px rgb(0 0 0 / .46);
+:global([data-theme-storage='leather']) .frontPocket {
+  background-image:var(--case-skin); background-blend-mode:soft-light,normal,soft-light;
+  background-size:auto,auto,12rem; border-radius:.6rem .6rem 0 0;
+  box-shadow:0 -3px 6px rgb(0 0 0 / .18);
+}
+:global([data-theme-storage='leather']) .frontPocket::before {
+  content:''; position:absolute; pointer-events:none; inset:.12rem 14% auto;
+  height:.5rem; border-radius:50%; background:var(--case-edge);
+  box-shadow:inset 0 2px 3px rgb(0 0 0 / .35);
+}
+:global([data-theme-storage='leather']) .frontPocket::after {
+  content:''; position:absolute; pointer-events:none; inset:auto .45rem .18rem;
+  border-bottom:1px dashed var(--case-thread);
 }
 
 .case[data-case-sample] .satchelMark { width:3.9rem; height:3.3rem; }
@@ -163,4 +183,57 @@
 @media (forced-colors:active) {
   .folderFace { border:1px solid ButtonText; }
   .pocket[aria-expanded='true'] { outline-color:Highlight; }
+}
+
+/* The deck uses the same folder stock as the Customizer sample, but exposes
+   a larger face so it reads as a folder rather than a row of keys. */
+[data-folder-deck] .pocket[data-material-role='pocket'] {
+  min-height:var(--folder-min-height,8rem); padding-top:.6rem;
+  filter:drop-shadow(0 3px 2px rgb(0 0 0 / .17));
+}
+[data-folder-deck] .folderFace {
+  align-content:start; align-items:baseline; gap:.35rem; padding:1.1rem .85rem calc(var(--folder-overlap,3.1rem) + .4rem);
+}
+[data-folder-deck] .folderTitle { font-size:clamp(1rem,3.7vw,1.3rem); }
+[data-folder-deck] .folderMarks [data-feature-mark] { width:.95rem; height:.95rem; inset-block-start:-.3rem; }
+[data-folder-deck] .folderMarks .quantity {
+  border:0; background:transparent; box-shadow:none; color:var(--folder-ink);
+}
+[data-folder-deck] .cardEdges { inset:.3rem .75rem .5rem .5rem; }
+[data-folder-deck] .pocket[data-stacked] .cardEdges {
+  box-shadow:0 -3px 0 -1px var(--surface-raised),0 -6px 0 -2px var(--positive);
+}
+
+/* A ridged filing-wheel thumb set into the leather edge. The native range
+   owns touch, mouse, keyboard and accessibility; this is only its paint. */
+.case [data-filing-wheel='true'] input[type='range'] {
+  --filing-track:color-mix(in srgb,var(--case-color) 74%,var(--lining));
+  --filing-thumb:color-mix(in srgb,var(--case-color) 48%,var(--lining));
+  writing-mode:vertical-lr; direction:ltr; -webkit-appearance:none; appearance:none;
+  display:block; box-sizing:border-box; width:44px; height:100%; min-width:0; min-height:0;
+  margin:0; padding:0; border:0; background:transparent; box-shadow:none;
+  touch-action:none; cursor:ns-resize;
+}
+.case [data-filing-wheel='true'] input[type='range']::-webkit-slider-runnable-track {
+  width:10px; height:100%; border:1px solid var(--case-edge); border-radius:6px;
+  background:var(--filing-track); box-shadow:inset 1px 0 3px color-mix(in srgb,var(--case-edge) 60%,transparent);
+}
+.case [data-filing-wheel='true'] input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance:none; appearance:none; width:28px; height:38px;
+  margin-inline-start:0; margin-block-start:-10px;
+  border:1px solid var(--case-edge); border-radius:9px;
+  background:repeating-linear-gradient(to bottom,var(--filing-thumb) 0 4px,var(--case-edge) 4px 5px,var(--case-color) 5px 6px);
+  box-shadow:1px 2px 3px color-mix(in srgb,var(--case-edge) 55%,transparent);
+}
+.case [data-filing-wheel='true'] input[type='range']::-moz-range-track {
+  width:10px; height:100%; border:1px solid var(--case-edge); border-radius:6px;
+  background:var(--filing-track);
+}
+.case [data-filing-wheel='true'] input[type='range']::-moz-range-thumb {
+  width:28px; height:38px; border:1px solid var(--case-edge); border-radius:9px;
+  background:repeating-linear-gradient(to bottom,var(--filing-thumb) 0 4px,var(--case-edge) 4px 5px,var(--case-color) 5px 6px);
+}
+.case [data-filing-wheel='true'] input[type='range']:focus-visible { outline:2px solid var(--lining-ink); outline-offset:-2px; }
+@media (forced-colors:active) {
+  .case [data-filing-wheel='true'] input[type='range'] { appearance:auto; -webkit-appearance:auto; }
 }
