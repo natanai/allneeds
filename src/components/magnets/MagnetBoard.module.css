@@ -639,4 +639,4 @@
 .graphicMagnet[data-dragging='true'] { z-index:20; cursor:grabbing; }
 .nav:not([data-ready='true']) .graphicMagnet { visibility:hidden; }
 
-.nav:not(.playMode) .graphicMagnet { width:3.9rem; height:3.06rem; touch-action:manipulation; }
+.nav:not(.playMode) .graphicMagnet { touch-action:manipulation; }

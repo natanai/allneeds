@@ -1,7 +1,7 @@
 import { useInventory } from '../features/inventory/useInventory';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
-import { Outlet, useLocation, type NavigationType } from 'react-router';
+import type { MouseEvent, ReactNode } from 'react';
+import { Outlet, useLocation, useNavigate, type NavigationType } from 'react-router';
 
 import { assetPath } from '../data/catalog';
 import { FeatureMark, shortcutDestinations } from '../components/materials/ShortcutVisual';
@@ -25,7 +25,7 @@ import {
   readNavSettings,
   type NavItemId,
 } from '../features/customizer/customizerSettings';
-import { SatchelMark } from '../components/materials/SatchelMark';
+import { SatchelMark, satchelOpenPreviewMs } from '../components/materials/SatchelMark';
 import { JournalMark } from '../ui/NavigationChrome';
 import { readMagnetPlayPreference } from '../persistence/magnetLayoutStore';
 import { BreadcrumbTrail, SkipLink, FloatingCustomizerAction, TaskDock, DockAction } from '../ui/NavigationChrome';
@@ -117,16 +117,38 @@ function Breadcrumbs() {
   return <BreadcrumbTrail className={`${styles.breadcrumbs} ${pathname === '/observations' || pathname === '/inventory' ? styles.mobileHiddenBreadcrumb : ''}`} items={[{to:'/',label:'Home'},...crumbs.map(crumb=>({...crumb,icon:crumb.to==='/inventory/journal'?<JournalMark className={styles.breadcrumbIcon}/>:undefined}))]} />;
 }
 
-type ShellProps = { navigationType: NavigationType; editor: ReactNode; openCustomizer: () => void; closeCustomizer: () => void };
+type ShellProps = { inventoryOpen?: boolean; navigationType: NavigationType; editor: ReactNode; openCustomizer: () => void; closeCustomizer: () => void };
 
-export function AppShell({ navigationType, editor, openCustomizer, closeCustomizer }: ShellProps) {
+export function AppShell({ inventoryOpen, navigationType, editor, openCustomizer, closeCustomizer }: ShellProps) {
   return <CheckInNavigationProvider>
-    <AppShellContent navigationType={navigationType} editor={editor} openCustomizer={openCustomizer} closeCustomizer={closeCustomizer} />
+    <AppShellContent inventoryOpen={inventoryOpen} navigationType={navigationType} editor={editor} openCustomizer={openCustomizer} closeCustomizer={closeCustomizer} />
   </CheckInNavigationProvider>;
 }
 
-function AppShellContent({ navigationType, editor, openCustomizer, closeCustomizer }: ShellProps) {
-  const { pathname, search } = useLocation();
+function AppShellContent({ inventoryOpen = false, navigationType, editor, openCustomizer, closeCustomizer }: ShellProps) {
+  const { pathname, search, key: routeKey } = useLocation();
+  const navigate = useNavigate();
+  const [satchelOpening, setSatchelOpening] = useState(false);
+  const satchelTimer = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    setSatchelOpening(false);
+    return () => {
+      if (satchelTimer.current !== null) window.clearTimeout(satchelTimer.current);
+      satchelTimer.current = null;
+    };
+  }, [routeKey, inventoryOpen]);
+  const openSatchel = useCallback((event: MouseEvent<HTMLAnchorElement>) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey ||
+        (event.currentTarget.target && event.currentTarget.target !== '_self') ||
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    event.preventDefault();
+    if (satchelTimer.current !== null) return;
+    setSatchelOpening(true);
+    satchelTimer.current = window.setTimeout(() => {
+      satchelTimer.current = null;
+      void navigate('/inventory');
+    }, satchelOpenPreviewMs);
+  }, [navigate]);
   const suspendedCheckIn = checkInResumeState(useCheckInReturnContext());
   const presentation = routePresentation(pathname, search);
   const pageKey = pageKeyForPath(pathname);
@@ -254,7 +276,8 @@ function AppShellContent({ navigationType, editor, openCustomizer, closeCustomiz
         label: 'Inventory',
         to: '/inventory',
         kind: 'nav',
-        graphic: <SatchelMark count={inventoryCount} />,
+        graphic: <SatchelMark count={inventoryCount} open={inventoryOpen || satchelOpening} />,
+        onGraphicLinkActivate: openSatchel,
         ariaHasPopup: 'dialog',
         ariaLabel: `Inventory, ${inventoryCount} ${inventoryCount === 1 ? 'strategy' : 'strategies'}`,
       },
@@ -304,7 +327,7 @@ function AppShellContent({ navigationType, editor, openCustomizer, closeCustomiz
       },
     ];
     return items.filter((item) => !item.setting || navSettings[item.setting] || (item.id === 'nav-check-in' && suspendedCheckIn));
-  }, [inventoryCount, navSettings, openCustomizer, suspendedCheckIn]);
+  }, [inventoryCount, inventoryOpen, satchelOpening, openSatchel, navSettings, openCustomizer, suspendedCheckIn]);
 
   navItems.forEach((item) => {
     item.active = false;
