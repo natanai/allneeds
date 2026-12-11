@@ -9,8 +9,7 @@
 }
 .needRow { position:relative; display:grid; min-width:0; flex:none; }
 .needRow + .needRow { margin-block-start:calc(-1 * var(--folder-overlap)); }
-.needRow:focus-within { z-index:2; }
-.needRow[data-popover-open='true'] { z-index:1; }
+.needRow:focus-within { outline-offset:-2px; }
 @media (min-width:768px) {
   .coverageList { --folder-min-height:3.4rem; --folder-overlap:0rem; display:grid;
     grid-template-columns:repeat(auto-fill,minmax(min(100%,13rem),1fr)); align-content:start; align-items:stretch; gap:.35rem .5rem;

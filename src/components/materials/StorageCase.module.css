@@ -122,7 +122,7 @@
 :global([data-theme-storage='leather']) .frontPocket {
   background-image:var(--case-skin); background-blend-mode:soft-light,normal,soft-light;
   background-size:auto,auto,12rem; border-radius:.6rem .6rem 0 0;
-  box-shadow:0 -3px 6px rgb(0 0 0 / .18);
+  box-shadow:0 -3px 6px rgb(0 0 0 / .18), inset 0 2px 2px rgb(255 255 255 / .12);
 }
 :global([data-theme-storage='leather']) .frontPocket::before {
   content:''; position:absolute; pointer-events:none; inset:.12rem 14% auto;
@@ -130,8 +130,9 @@
   box-shadow:inset 0 2px 3px rgb(0 0 0 / .35);
 }
 :global([data-theme-storage='leather']) .frontPocket::after {
-  content:''; position:absolute; pointer-events:none; inset:auto .45rem .18rem;
-  border-bottom:1px dashed var(--case-thread);
+  content:''; position:absolute; z-index:2; pointer-events:none; inset:auto .45rem .1rem;
+  height:.38rem; border-radius:0 0 .25rem .25rem;
+  background:linear-gradient(var(--case-edge),var(--case-color)); border-bottom:1px dashed var(--case-thread);
 }
 
 .case[data-case-sample] .satchelMark { width:3.9rem; height:3.3rem; }
