@@ -1,11 +1,11 @@
 .page { display:grid; gap:.36rem; min-width:0; }
 .header { position:relative; display:grid; justify-items:center; gap:.15rem; max-width:58rem; margin-inline:auto; }
-.closeFlap { width:100%; min-height:44px; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:.15rem .35rem; touch-action:none; color:inherit; }
+.closeFlap { text-decoration:none; width:100%; min-height:44px; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:.15rem .35rem; touch-action:none; color:inherit; }
 .flapGrip { flex:0 0 100%; display:flex; justify-content:center; }
 .flapGrip::before { content:''; width:2.6rem; height:3px; border-radius:2px; background:currentColor; opacity:.35; }
 .desktopClose { display:none; }
 @media (hover:hover) and (pointer:fine) {
-  .touchClose { display:none; }
+  .touchClose, .touchHint { display:none; }
   .desktopClose { display:inline; }
   .closeFlap { width:auto; justify-self:end; }
   .flapGrip { display:none; }
@@ -14,10 +14,11 @@
   .closeFlap { grid-column:2; grid-row:1; }
 }
 .paperTab[data-ui-role='command'] {
-  width:max-content; max-width:100%; min-height:44px; padding:.45rem 1rem;
+  position:relative; z-index:1; width:max-content; max-width:100%; min-height:44px; padding:.45rem 1rem;
   background:var(--folder-paper); color:var(--folder-ink); border:1px solid var(--case-edge);
   border-radius:2px 5px 2px 2px; box-shadow:0 -2px 0 -1px var(--lining);
 }
+.paperTab[data-ui-role='command'][aria-expanded='true'] { outline:1px solid var(--case-edge); outline-offset:0; }
 .deckControls { display:flex; align-items:center; justify-content:space-between; gap:.4rem; }
 .deckControls button { min-width:44px; min-height:44px; }
 .deckControls p { margin:0; text-align:center; }

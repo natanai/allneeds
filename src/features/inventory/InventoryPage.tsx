@@ -92,7 +92,7 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
   const [editDraft, setEditDraft] = useState<InventoryDraft['edit']>(initialDraft.edit);
   const [feedback, setFeedback] = useState<Feedback>(null);
   const [shareEmailReadyFor, setShareEmailReadyFor] = useState<string | null>(null);
-  const addFormShellRef = useRef<HTMLDetailsElement>(null);
+  const paperTabRef = useRef<HTMLButtonElement>(null);
   const [addFormOpen, setAddFormOpen] = useState(false);
   const [folderIndex, setFolderIndex] = useState(0);
   const folderDeck = useRef<HTMLUListElement>(null);
@@ -142,7 +142,8 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
     suppressCloseClick.current = false;
     if (!event.isPrimary || event.pointerType === 'mouse') return;
     swipeStart.current = { x: event.clientX, y: event.clientY, pointer: event.pointerId };
-    event.currentTarget.setPointerCapture(event.pointerId);
+    // Safari may release a pointer before capture is established.
+    try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* capture is best effort */ }
   }
 
   function finishCloseSwipe(event: ReactPointerEvent<HTMLButtonElement>) {
@@ -168,14 +169,15 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
   function trackFolder() {
     const deck = folderDeck.current;
     if (!deck) return;
+    const first = deck.children.item(0);
+    const second = deck.children.item(1);
+    if (!first || !second) { setFolderIndex(0); return; }
+    const a = first.getBoundingClientRect();
+    const b = second.getBoundingClientRect();
+    const step = b.left - a.left;
+    if (step <= 0) return;
     const center = deck.getBoundingClientRect().left + deck.clientWidth / 2;
-    let nearest = 0, distance = Infinity;
-    [...deck.children].forEach((row, index) => {
-      const box = row.getBoundingClientRect();
-      const delta = Math.abs(box.left + box.width / 2 - center);
-      if (delta < distance) { nearest = index; distance = delta; }
-    });
-    setFolderIndex(nearest);
+    setFolderIndex(Math.max(0, Math.min(deck.children.length - 1, Math.round((center - a.left - a.width / 2) / step))));
   }
 
   useLayoutEffect(() => {
@@ -214,6 +216,7 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
     const picker = dialogRef.current?.querySelector<HTMLButtonElement>('[aria-haspopup="dialog"][aria-expanded="true"]');
     if (picker) { picker.click(); picker.focus({ preventScroll: true }); }
     else if (optionsOpen) closeOptions();
+    else if (addFormOpen) { setAddFormOpen(false); paperTabRef.current?.focus({ preventScroll: true }); }
     else if (expandedNeed) closePocket();
     else onClose();
   } });
@@ -231,6 +234,7 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
   useLayoutEffect(() => {
     if (!expandedNeed || view !== 'needs') return;
     openNeedRef.current?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'instant' });
+    folderDetail.current?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
   }, [expandedNeed, view]);
 
   useEffect(() => {
@@ -436,7 +440,7 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
             data-dialog-initial-focus data-satchel-swipe-handle
             onPointerDown={startCloseSwipe} onPointerUp={finishCloseSwipe}
             onPointerCancel={() => { swipeStart.current = null; suppressCloseClick.current = true; }}
-            onClick={() => { if (!suppressCloseClick.current) onClose(); suppressCloseClick.current = false; }}>
+            onClick={event => { if (event.detail === 0 || !suppressCloseClick.current) onClose(); suppressCloseClick.current = false; }}>
             <span className={styles.flapGrip} aria-hidden="true" />
             <LineIcon name="down" />
             <span className={styles.touchClose}>Swipe down to close</span>
@@ -448,7 +452,7 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
           </div>
         </header>
       } pocket={
-        <Action material="command" className={styles.paperTab} aria-label="Add strategy" onClick={() => openAddForm()}>
+        <Action ref={paperTabRef} material="command" className={styles.paperTab} aria-label="Add strategy" aria-controls="inventory-form-shell" aria-expanded={addFormOpen} onClick={() => openAddForm()}>
           <LineIcon name="edit" /> Add a strategy
         </Action>
       }>
@@ -511,7 +515,7 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
                     const popoverId = `inventory-need-popover-${need.slug}`;
                     return (
                       <li key={need.slug} ref={expanded ? openNeedRef : undefined}
-                        className={popoverStyles.needRow} data-popover-open={expanded || undefined}>
+                        className={popoverStyles.needRow} data-popover-open={expanded || undefined} data-front-folder={visibleCoverage[folderIndex]?.need.slug === need.slug || undefined}>
                         <StoragePocket
                           id={`inventory-need-${need.slug}`}
                           need={need} count={matching.length} firstTitle={matching[0]?.title}
@@ -527,7 +531,7 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
                 </ul>
                 {visibleCoverage.length > 0 && <div className={styles.deckControls} aria-label="Browse folders">
                   <Action material="text" aria-label="Previous folder" disabled={folderIndex === 0} onClick={() => shuffleFolder(-1)}><LineIcon name="back" /></Action>
-                  <PrintedNote size="caption">{folderIndex + 1} / {visibleCoverage.length} · Swipe to browse</PrintedNote>
+                  <PrintedNote size="caption">{Math.min(folderIndex + 1, visibleCoverage.length)} / {visibleCoverage.length} <span className={styles.touchHint}>· Swipe to browse</span></PrintedNote>
                   <Action material="text" aria-label="Next folder" disabled={folderIndex >= visibleCoverage.length - 1} onClick={() => shuffleFolder(1)}><LineIcon name="forward" /></Action>
                 </div>}
                 {currentFolder && (() => {
@@ -664,8 +668,11 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
             )}
           </Surface>
 
-          <Disclosure stock="paper" ref={addFormShellRef} className={styles.formShell} id="inventory-form-shell"
-            hidden={!addFormOpen} open={addFormOpen} onToggle={event => setAddFormOpen(event.currentTarget.open)}>
+          <Disclosure stock="paper" className={styles.formShell} id="inventory-form-shell"
+            hidden={!addFormOpen} open={addFormOpen} onToggle={event => {
+              setAddFormOpen(event.currentTarget.open);
+              if (!event.currentTarget.open && event.currentTarget.contains(document.activeElement)) paperTabRef.current?.focus({ preventScroll: true });
+            }}>
             <DisclosureTrigger variant="row">Add a personal strategy</DisclosureTrigger>
             <div className={styles.formBody}>
               <StrategyForm

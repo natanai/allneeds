@@ -457,6 +457,8 @@ test('the flap has a touch close gesture and the paper stays at the front of the
   expect(await paper.boundingBox()).toEqual(before);
   await paper.click();
   await expect(bag.getByLabel('Strategy name')).toBeFocused();
-  await bag.getByRole('button', { name: 'Close strategy inventory' }).click();
+  const flap = bag.locator('[data-satchel-swipe-handle]');
+  await flap.dispatchEvent('pointerdown', { pointerId: 7, pointerType: 'touch', isPrimary: true, clientX: 120, clientY: 50, bubbles: true });
+  await flap.dispatchEvent('pointerup', { pointerId: 7, pointerType: 'touch', isPrimary: true, clientX: 120, clientY: 170, bubbles: true });
   await expect(bag).toHaveCount(0);
 });

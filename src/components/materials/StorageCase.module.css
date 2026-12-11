@@ -98,13 +98,18 @@
 .case[data-open-satchel] .lining, .case[data-open-satchel] .flap { isolation:isolate; }
 .frontPocket {
   grid-area:3/1; position:relative; z-index:3; display:flex; justify-content:center;
-  padding:.35rem .6rem .45rem; color:var(--case-ink);
+  padding:.2rem .6rem .45rem; color:var(--case-ink);
   background:var(--case-color); border-top:1px solid var(--case-edge);
 }
 :global([data-theme-storage='leather']) .frontPocket {
   background-image:var(--case-skin); background-blend-mode:soft-light,normal,soft-light;
   background-size:auto,auto,12rem; border-radius:.6rem .6rem 0 0;
   box-shadow:0 -3px 6px rgb(0 0 0 / .18);
+}
+:global([data-theme-storage='leather']) .frontPocket::before {
+  content:''; position:absolute; pointer-events:none; inset:.12rem 14% auto;
+  height:.5rem; border-radius:50%; background:var(--case-edge);
+  box-shadow:inset 0 2px 3px rgb(0 0 0 / .35);
 }
 :global([data-theme-storage='leather']) .frontPocket::after {
   content:''; position:absolute; pointer-events:none; inset:auto .45rem .18rem;

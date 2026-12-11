@@ -1,13 +1,15 @@
 .coverageList {
-  --folder-width:min(78%,21rem);
+  --folder-width:min(78cqw,21rem);
   display:flex; align-items:stretch; gap:.45rem;
   overflow-x:auto; overscroll-behavior-x:contain; scroll-snap-type:x mandatory;
-  scroll-padding-inline:calc((100% - var(--folder-width)) / 2);
+  scroll-padding-inline:0;
   list-style:none; margin:0; padding:.55rem calc((100% - var(--folder-width)) / 2) .45rem;
   min-width:0; scrollbar-width:thin; scrollbar-color:var(--case-color) transparent;
 }
 .needRow { position:relative; display:grid; min-width:0; flex:0 0 var(--folder-width); scroll-snap-align:center; }
 .needRow[data-popover-open='true'] { z-index:1; }
+.needRow:not([data-front-folder]) { opacity:.88; }
+.needRow:focus-within { opacity:1; }
 .popover {
   position:relative; width:100%; max-height:min(26rem,62dvh); overflow:auto; overscroll-behavior:contain;
   display:grid; grid-template-columns:minmax(0,1fr); gap:.52rem; padding:.65rem;
