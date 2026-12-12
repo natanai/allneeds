@@ -721,6 +721,7 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
             <div className={styles.formBody}>
               <StrategyForm
                 id="inventory-form"
+                fit
                 titleInputId="inventory-title"
                 needsLabelId="inventory-needs-label"
                 draft={addDraft}

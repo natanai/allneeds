@@ -228,7 +228,7 @@ export function StrategyDeck({list,count,activeIndex,onMove,children,fit=false}:
     if (!fit || list || count < 2 || !node) return;
     const adapt = (event: TouchEvent, touch: Touch): DeckPointer => ({
       pointerId: touch.identifier, pointerType: 'touch', button: 0,
-      target: event.target, currentTarget: node, clientX: touch.clientX,
+      target: event.target ?? node, currentTarget: node, clientX: touch.clientX,
       clientY: touch.clientY, timeStamp: event.timeStamp,
       preventDefault: () => { if (event.cancelable) event.preventDefault(); },
     });

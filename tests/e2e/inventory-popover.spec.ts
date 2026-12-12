@@ -98,7 +98,20 @@ test('opening a counted folder reveals the shared deck and restores its browsing
   await activeCard.dispatchEvent('pointermove', { ...gesture, clientX:x-90, clientY:y+4, buttons:1 });
   await activeCard.dispatchEvent('pointerup', { ...gesture, clientX:x-90, clientY:y+4, buttons:0 });
   await expect(activeCard).toContainText('Shake for 30 seconds');
-  await popover.getByRole('button', { name: 'Previous strategy' }).click();
+  await expect(activeCard).not.toHaveAttribute('data-settling', 'true');
+  // Exercise the touch-event path used by mobile browsers, not only the
+  // pointer fallback. A swipe right should return to the previous card.
+  await activeCard.evaluate((card) => {
+    const rect = card.getBoundingClientRect();
+    const touchAt = (x: number, y: number) => new Touch({ identifier: 21, target: card, clientX: x, clientY: y });
+    const start = touchAt(rect.left + 45, rect.top + 45);
+    const end = touchAt(rect.left + 140, rect.top + 49);
+    for (const [type, point] of [['touchstart', start], ['touchmove', end], ['touchend', end]] as const) {
+      card.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true,
+        touches: type === 'touchend' ? [] : [point], changedTouches: [point] }));
+    }
+  });
+  await expect(activeCard).toContainText('Play a video game');
   await popover.getByRole('button', { name: 'View all', exact: true }).click();
   await expect(popover.getByText('Move freely for half a minute.')).toBeVisible();
   await popover.getByRole('button', { name: 'View one at a time' }).click();

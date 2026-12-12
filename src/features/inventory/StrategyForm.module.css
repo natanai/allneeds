@@ -1,5 +1,5 @@
 .form {
-  width:min(100%, 520px);
+  width:calc(min(100%, 520px) - .9rem);
   margin-inline:auto;
   min-height:var(--strategy-card-height);
   box-sizing:border-box;
@@ -38,3 +38,5 @@
 .filingRow > label { grid-row:1; }
 /* Keep the footer within the card and leave the actual bag icon at the bottom right. */
 .form .attribution input { min-width:0; }
+
+.form[data-fit='true'] { width:calc(100% - .4rem); }

@@ -123,3 +123,7 @@
 .folderHeader > a { flex:none; }
 .formShell { overflow:visible; }
 .formBody { padding:0 .15rem .4rem; }
+
+.page[data-composing='true'] { min-height:100%; display:flex; flex-direction:column; }
+.page[data-composing='true'] .formShell:not([hidden]), .formBody { flex:1 0 auto; display:flex; flex-direction:column; }
+.formBody > form { flex:1 0 auto; }

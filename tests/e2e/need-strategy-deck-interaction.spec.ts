@@ -173,3 +173,25 @@ test.describe('need strategy deck visual and gesture contract', () => {
     await expect(counter).toHaveText(before ?? '');
   });
 });
+
+
+test('writing paper reuses the card spacing and the compact bag control', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/needs/safety');
+  const card = page.locator('[data-strategy-deck] [data-position="active"]');
+  const form = page.locator('#suggestion-form');
+  const geometry = async (locator: typeof card) => locator.evaluate(node => {
+    const style = getComputedStyle(node);
+    const rect = node.getBoundingClientRect();
+    const bag = node.querySelector('[data-save-target="bag"] svg')!.getBoundingClientRect();
+    return { padding: style.padding, width: rect.width, bagRight: rect.right - bag.right, iconWidth: bag.width };
+  });
+  const read = await geometry(card);
+  const write = await geometry(form);
+  expect(write.padding).toBe(read.padding);
+  expect(Math.abs(write.width - read.width)).toBeLessThanOrEqual(2);
+  expect(Math.abs(write.bagRight - read.bagRight)).toBeLessThanOrEqual(2);
+  expect(write.iconWidth).toBe(read.iconWidth);
+  const field = form.getByLabel('Strategy name');
+  expect(await field.evaluate(node => parseFloat(getComputedStyle(node).borderTopWidth))).toBeGreaterThan(0);
+});
