@@ -123,15 +123,18 @@ test('Body Cue values restore after reload and Reset remains permanent', async (
 test('Inventory and per-Need strategy drafts restore independently and clear after saving', async ({ page }) => {
   const runtimeProblems = collectRuntimeProblems(page);
   await page.goto('/inventory');
-  await page.getByText('Add a personal strategy', { exact: true }).click();
+  const paper = page.getByRole('button', { name: 'Add strategy', exact: true });
+  await paper.click();
   const inventoryForm = page.locator('#inventory-form');
   await inventoryForm.getByLabel('Strategy name').fill('Ask for a quiet hour');
   await inventoryForm.getByLabel('How do you put it into practice?').fill('Put one protected hour on the calendar.');
   await inventoryForm.getByRole('button', { name: 'Needs', exact: true }).click();
-  let needPicker = inventoryForm.getByRole('dialog', { name: 'Choose one or more needs' });
+  const needPicker = inventoryForm.getByRole('dialog', { name: 'Choose one or more needs' });
   await needPicker.getByRole('option', { name: 'Peace', exact: true }).click();
   await needPicker.getByRole('button', { name: 'Done', exact: true }).click();
   await inventoryForm.getByLabel('First name (optional)').fill('Local tester');
+  await page.getByRole('button', { name: 'Put paper back', exact: true }).click();
+  await expect(inventoryForm).toBeHidden();
   await openInventoryOptions(page);
   await page.getByRole('radio', { name: 'Empty folders', exact: true }).click();
 
@@ -139,22 +142,23 @@ test('Inventory and per-Need strategy drafts restore independently and clear aft
   await page.getByRole('button', { name: 'Close strategy inventory' }).click();
   await nav.getByRole('link', { name: 'Needs', exact: true }).click();
   await nav.getByRole('link', { name: /Inventory/ }).click();
+  await paper.click();
   await expect(inventoryForm.getByLabel('Strategy name')).toHaveValue('Ask for a quiet hour');
   await expect(inventoryForm.getByLabel('How do you put it into practice?')).toHaveValue('Put one protected hour on the calendar.');
-  await page.locator('#inventory-form-shell > summary').click();
   await expect(inventoryForm.getByRole('button', { name: 'Needs', exact: true })).toContainText('Peace');
+  await page.getByRole('button', { name: 'Put paper back', exact: true }).click();
   await openInventoryOptions(page);
   await expect(page.getByRole('radio', { name: 'Empty folders', exact: true })).toBeChecked();
 
   await page.reload();
+  await paper.click();
   await expect(inventoryForm.getByLabel('Strategy name')).toHaveValue('Ask for a quiet hour');
-  await page.locator('#inventory-form-shell > summary').click();
   await inventoryForm.getByRole('button', { name: 'Add to bag', exact: true }).click();
   await page.reload();
+  await paper.click();
   await expect(inventoryForm.getByLabel('Strategy name')).toHaveValue('');
   await expect(inventoryForm.getByLabel('How do you put it into practice?')).toHaveValue('');
-  await page.locator('#inventory-form-shell > summary').click();
-  await expect(inventoryForm.getByRole('button', { name: 'Needs', exact: true })).toContainText('Choose needs');
+  // A folder opened after saving can preselect its need; the old draft is cleared.
 
   await page.goto('/needs/love-caring');
   let needForm = page.locator('#suggestion-form');
@@ -177,7 +181,7 @@ test('Inventory and per-Need strategy drafts restore independently and clear aft
 test('a downloaded device backup restores removed Inventory data through the visible import flow', async ({ page }, testInfo) => {
   const runtimeProblems = collectRuntimeProblems(page);
   await page.goto('/inventory');
-  await page.getByText('Add a personal strategy', { exact: true }).click();
+  await page.getByRole('button', { name: 'Add strategy', exact: true }).click();
   const inventoryForm = page.locator('#inventory-form');
   await inventoryForm.getByLabel('Strategy name').fill('Backup restoration walk');
   await inventoryForm.getByLabel('How do you put it into practice?').fill('Take a quiet ten-minute walk after lunch.');

@@ -172,14 +172,14 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
     try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* capture is best effort */ }
   }
 
-  function finishCloseSwipe(event: ReactPointerEvent<HTMLButtonElement>) {
+  function finishCloseSwipe(event: ReactPointerEvent<HTMLButtonElement>, close: () => void = onClose) {
     const start = swipeStart.current;
     swipeStart.current = null;
     if (!start || start.pointer !== event.pointerId) return;
     const dx = event.clientX - start.x;
     const dy = event.clientY - start.y;
     suppressCloseClick.current = Math.hypot(dx, dy) > 12;
-    if (dy >= 65 && dy > Math.abs(dx) * 1.25) onClose();
+    if (dy >= 65 && dy > Math.abs(dx) * 1.25) close();
   }
 
   // Native scrolling owns the folder stack. The uncontrolled native range is
@@ -380,7 +380,7 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
   };
 
   const openAddForm = (needSlug?: string) => {
-    if (needSlug) setAddDraft((current) => ({ ...current, selectedNeeds: [needSlug] }));
+    if (needSlug) setAddDraft((current) => current.selectedNeeds.length ? current : ({ ...current, selectedNeeds: [needSlug] }));
     setAddFormOpen(true);
     window.requestAnimationFrame(() => {
       document.getElementById('inventory-form')?.scrollIntoView({ behavior: 'instant', block: 'start' });
@@ -502,7 +502,7 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
         <header className={styles.header}>
           <Action material="text" className={styles.closeFlap} aria-label="Close strategy inventory"
             data-satchel-swipe-handle
-            onPointerDown={startCloseSwipe} onPointerUp={finishCloseSwipe}
+            onPointerDown={startCloseSwipe} onPointerUp={event => finishCloseSwipe(event)}
             onPointerCancel={() => { swipeStart.current = null; suppressCloseClick.current = true; }}
             onClick={event => { if (event.detail === 0 || !suppressCloseClick.current) onClose(); suppressCloseClick.current = false; }}>
             <span className={styles.flapGrip} aria-hidden="true" />
@@ -512,8 +512,8 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
           <PageHeading id="satchel-title" tabIndex={-1} data-dialog-initial-focus className={styles.bagTitle}>Strategy inventory</PageHeading>
         </header>
       } pocket={
-        <Action ref={paperTabRef} material="command" className={styles.paperTab} aria-label="Add strategy" aria-controls="inventory-form-shell" aria-expanded={addFormOpen} onClick={() => openAddForm(currentFolder?.need.slug)}>
-          <span className={styles.paperWriting}><LineIcon name="edit" /> Add a strategy</span>
+        <Action ref={paperTabRef} material="command" className={styles.paperTab} aria-label={addFormOpen ? "Put paper back" : "Add strategy"} aria-controls="inventory-form-shell" aria-expanded={addFormOpen} onClick={() => { if (addFormOpen) { setAddFormOpen(false); paperTabRef.current?.focus({ preventScroll: true }); } else openAddForm(currentFolder?.need.slug); }}>
+          <span className={styles.paperWriting}><LineIcon name={addFormOpen ? 'down' : 'edit'} /> {addFormOpen ? 'Put paper back' : 'Add a strategy'}</span>
         </Action>
       }>
         <div data-case-contents="" className={styles.page} data-browsing={view === 'needs' && !addFormOpen || undefined} data-composing={addFormOpen || undefined} data-open-folder={view === 'needs' && Boolean(currentFolder) || undefined}>
@@ -608,13 +608,13 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
                 {currentFolder && <DisclosurePanel id={`inventory-need-popover-${currentFolder.need.slug}`} stock="folder"
                   className={styles.folderDetail} role="region" aria-label={`${currentFolder.need.title} strategies`}>
                   <div className={styles.folderHeader}>
-                    <Action ref={folderCloseButton} material="text" aria-label={`Close ${currentFolder.need.title} strategies`} onClick={closePocket}>
-                      <LineIcon name="back" /> Folders
+                    <Action ref={folderCloseButton} material="text" className={styles.folderTab} aria-label={`Close ${currentFolder.need.title} strategies`}
+                      data-folder-swipe-handle onPointerDown={startCloseSwipe} onPointerUp={event => finishCloseSwipe(event, closePocket)}
+                      onPointerCancel={() => { swipeStart.current = null; suppressCloseClick.current = true; }}
+                      onClick={event => { if (event.detail === 0 || !suppressCloseClick.current) closePocket(); suppressCloseClick.current = false; }}>
+                      <LineIcon name="back" /> <StorageFolderLabel need={currentFolder.need} count={currentFolder.matching.length} />
                     </Action>
                     <ActionLink material="text" to={`/needs/${currentFolder.need.slug}`} aria-label={`Close bag and open ${currentFolder.need.title} need details`}>Need details</ActionLink>
-                  </div>
-                  <div className={styles.folderLabel}>
-                    <StorageFolderLabel need={currentFolder.need} count={currentFolder.matching.length} />
                   </div>
                   {filedEntries.length ? <FiledStrategyDeck key={currentFolder.need.slug} entries={filedEntries}
                     withdrawnId={withdrawn?.needSlug === currentFolder.need.slug ? withdrawn.entry.id : undefined}
@@ -717,15 +717,11 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
             )}
           </Surface>
 
-          <Disclosure stock="paper" className={styles.formShell} id="inventory-form-shell"
-            hidden={!addFormOpen} open={addFormOpen} onToggle={event => {
-              setAddFormOpen(event.currentTarget.open);
-              if (!event.currentTarget.open && event.currentTarget.contains(document.activeElement)) paperTabRef.current?.focus({ preventScroll: true });
-            }}>
-            <DisclosureTrigger variant="row">Add a personal strategy</DisclosureTrigger>
+          <div className={styles.formShell} id="inventory-form-shell" hidden={!addFormOpen}>
             <div className={styles.formBody}>
               <StrategyForm
                 id="inventory-form"
+                fit
                 titleInputId="inventory-title"
                 needsLabelId="inventory-needs-label"
                 draft={addDraft}
@@ -733,9 +729,8 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
                 onDraftChange={setAddDraft}
                 onSubmit={handleAdd}
               />
-              <PrintedNote size="caption" className={styles.formNote}>Backup, restore, and account sync are in Menu → Account &amp; data.</PrintedNote>
             </div>
-          </Disclosure>
+          </div>
         </div>
       </StorageCase>
       {editor}

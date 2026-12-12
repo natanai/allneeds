@@ -115,3 +115,15 @@
 .folderHeader { padding-inline:.3rem; }
 .folderLabel { padding:.05rem .4rem .2rem; }
 .page[data-open-folder='true'] .folderDetail > [aria-label='Strategy browsing controls'] { align-self:end; }
+
+/* The folder label is the tab that puts the folder back. No extra header row. */
+.folderHeader { gap:.35rem; align-items:center; }
+.folderTab[data-ui-role='text'] { display:flex; align-items:center; flex:1 1 auto; min-width:0; gap:.35rem; padding:.35rem .4rem; color:var(--folder-ink); text-decoration:none; touch-action:none; border:1px solid color-mix(in srgb,var(--folder-ink) 35%,transparent); border-radius:.3rem .3rem 0 0; background:var(--folder-paper); }
+.folderTab > svg { flex:none; }
+.folderHeader > a { flex:none; }
+.formShell { overflow:visible; }
+.formBody { padding:0 .15rem .4rem; }
+
+.page[data-composing='true'] { min-height:100%; display:flex; flex-direction:column; }
+.page[data-composing='true'] .formShell:not([hidden]), .formBody { flex:1 0 auto; display:flex; flex-direction:column; }
+.formBody > form { flex:1 0 auto; }

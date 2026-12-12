@@ -1,36 +1,42 @@
 .form {
-  padding: clamp(.52rem, 1.4vw, .68rem);
-  display: grid;
-  gap: var(--space-2);
-
-
-
-
+  width:calc(min(100%, 520px) - .9rem);
+  margin-inline:auto;
+  min-height:var(--strategy-card-height);
+  box-sizing:border-box;
 }
-
-.formField { display: grid; gap: var(--space-1); }
-
+.formField { display:grid; gap:var(--space-1); }
 .inputCard { min-width:0; display:block; }
-.form textarea { min-height:5.75rem; }
-.formRow {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-1);
+.formRow { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--space-1); }
+.form .writingBody { display:flex; flex-direction:column; overflow:visible; min-height:8rem; }
+.form .writingBody textarea { flex:1 0 auto; resize:vertical; }
+.form[data-material-role] :is(input,textarea)[data-ui-role='writing'][data-ui-owner] {
+  background:color-mix(in srgb,var(--surface-raised) 35%,transparent);
+  border:1px solid color-mix(in srgb,var(--text) 42%,transparent);
+  border-radius:var(--material-card-radius,3px);
+  box-shadow:none;
+  padding:.4rem .5rem;
+  color:var(--text);
+  font-size:max(16px,1em);
+}
+.form input::placeholder,.form textarea::placeholder { color:var(--secondary); opacity:1; }
+.form [data-ui-owner='StrategyCardTitle'] input { font-family:inherit; font-weight:inherit; }
+.attribution { flex-wrap:nowrap; }
+.attribution input { width: min(44%, 11rem); text-align:end; }
+.filingRow { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:var(--space-1); }
+.filingRow .needsFormField { min-width:0; grid-column:1; grid-row:3; }
+.filingRow .formActions { grid-column:2; grid-row:3; margin-top:0; }
+.filingRow [data-ui-role='printedSection'] { grid-column:1/-1; grid-row:2; min-height:0; }
+.formActions { justify-content:flex-end; }
+@media(max-width:360px) {
+  .formRow { grid-template-columns:1fr; }
+  .attribution { flex-wrap:wrap; }
+  .attribution input { width:100%; text-align:start; }
+  .attribution > span { display:none; }
 }
 
-.formActions {
-  width: 100%;
-  margin-top: .08rem;
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--space-1);
-}
+.filingRow label:has(select) { grid-column:1/-1; }
+.filingRow > label { grid-row:1; }
+/* Keep the footer within the card and leave the actual bag icon at the bottom right. */
+.form .attribution input { min-width:0; }
 
-@media (max-width: 640px) {
-  .form { padding: .48rem; gap: var(--space-1);  }
-  .form textarea { min-height: 5.25rem; }
-}
-
-@media (max-width: 360px) {
-  .formRow { grid-template-columns: 1fr; }
-}
+.form[data-fit='true'] { width:calc(100% - .4rem); }
