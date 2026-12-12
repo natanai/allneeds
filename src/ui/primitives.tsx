@@ -138,7 +138,7 @@ export function Readout({ className, active = false, variant = 'display', ...pro
 export function RadioChoice({ label, variant = 'segment', className, leading, count, ...props }: Omit<ComponentPropsWithRef<'input'>, 'type'> & { label: string; variant?: 'segment' | 'point' | 'row'; leading?: ReactNode; count?: number }) {
   return <label className={[styles.radioChoice,className].filter(Boolean).join(' ')} data-ui-variant={variant}>
     <input {...props} type="radio" aria-label={props['aria-label'] ?? label} aria-description={props['aria-description'] ?? (count !== undefined ? String(count) : undefined)} data-ui-owner="RadioChoice" data-ui-role="radio" />
-    <span aria-hidden="true">{leading}<span>{label}</span>{count !== undefined && <span className={styles.radioCount}>{count}</span>}</span>
+    <span aria-hidden="true">{variant === 'row' ? <>{leading}<span>{label}</span>{count !== undefined && <span className={styles.radioCount}>{count}</span>}</> : label}</span>
   </label>;
 }
 
