@@ -133,7 +133,7 @@ test('Inventory and per-Need strategy drafts restore independently and clear aft
   await needPicker.getByRole('button', { name: 'Done', exact: true }).click();
   await inventoryForm.getByLabel('First name (optional)').fill('Local tester');
   await openInventoryOptions(page);
-  await page.getByRole('button', { name: 'Needs care', exact: true }).click();
+  await page.getByRole('radio', { name: 'Empty folders', exact: true }).click();
 
   const nav = page.getByLabel('Primary navigation magnets');
   await page.getByRole('button', { name: 'Close strategy inventory' }).click();
@@ -144,7 +144,7 @@ test('Inventory and per-Need strategy drafts restore independently and clear aft
   await page.locator('#inventory-form-shell > summary').click();
   await expect(inventoryForm.getByRole('button', { name: 'Needs', exact: true })).toContainText('Peace');
   await openInventoryOptions(page);
-  await expect(page.getByRole('button', { name: 'Needs care', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('radio', { name: 'Empty folders', exact: true })).toBeChecked();
 
   await page.reload();
   await expect(inventoryForm.getByLabel('Strategy name')).toHaveValue('Ask for a quiet hour');
@@ -201,7 +201,7 @@ test('a downloaded device backup restores removed Inventory data through the vis
 
   await page.getByRole('link', { name: /^Inventory,/ }).click();
   await openInventoryOptions(page);
-  await page.getByRole('tab', { name: /Strategies/ }).click();
+  await page.getByRole('radio', { name: 'All strategies', exact: true }).click();
   const savedCard = page.locator('article').filter({ has: page.getByRole('heading', { name: 'Backup restoration walk' }) });
   await savedCard.locator('summary[aria-label="More actions for Backup restoration walk"]').click();
   page.once('dialog', (dialog) => dialog.accept());
@@ -217,7 +217,7 @@ test('a downloaded device backup restores removed Inventory data through the vis
   await page.waitForLoadState('domcontentloaded');
   await page.getByRole('link', { name: /^Inventory,/ }).click();
   await openInventoryOptions(page);
-  await page.getByRole('tab', { name: /Strategies/ }).click();
+  await page.getByRole('radio', { name: 'All strategies', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Backup restoration walk' })).toBeVisible();
   expect(runtimeProblems).toEqual([]);
 });

@@ -589,7 +589,7 @@ for(const preset of selected)for(const viewport of manifest.viewports)for(const 
    if(group.id==='inventory'){
    await visit(page,'/inventory');
    await openInventoryOptions(page);
-   await page.getByRole('tab',{name:/Strategies/}).click();
+   await page.getByRole('radio', { name: 'All strategies', exact: true }).click();
    await capture('inventory.empty',page.getByText('Nothing saved yet. Add a personal strategy or save one from a need page.',{exact:true}));
    await page.evaluate(()=>{
      const stamp=new Date().toISOString();
@@ -597,7 +597,7 @@ for(const preset of selected)for(const viewport of manifest.viewports)for(const 
    });
    await visit(page,'/inventory');
    await openInventoryOptions(page);
-   await page.getByRole('tab',{name:/^Needs/}).click();
+   await page.getByRole('radio', { name: 'By need', exact: true }).click();
    const covered=page.getByRole('button',{name:/^Freedom, 1 saved strategy/});
    const missing=page.getByRole('button',{name:/^Rest, no saved strategies/});
    await expect(covered).toHaveAttribute('data-material-role','pocket');

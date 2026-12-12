@@ -65,7 +65,7 @@ test('opening a counted folder reveals the shared deck and restores its browsing
   const autonomy = page.getByRole('button', { name: /^Autonomy, 1 saved strategy/ });
   await expect(autonomy.locator(quantity)).toHaveText('1');
   await openInventoryOptions(page);
-  await expect(page.getByRole('tab', { name: /Strategies/ }).locator(quantity)).toHaveText('2');
+  await expect(page.getByRole('radio', { name: 'All strategies', exact: true })).toHaveAttribute('aria-description', '2');
   await page.keyboard.press('Escape');
   const missing = page.getByRole('button', { name: /^Rest, no saved strategies/ });
   await expect(missing.locator(quantity)).toHaveText('0');
@@ -102,7 +102,7 @@ test('opening a counted folder reveals the shared deck and restores its browsing
   await freedomButton.click();
   await page.getByRole('button', { name: 'Open Play a video game in Strategies' }).click();
 
-  await expect(page.getByRole('tabpanel', { name: 'Strategies' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Strategies', exact: true })).toBeVisible();
   await expect(page.getByText('Showing strategies for', { exact: false })).toContainText('Freedom');
   const strategyCard = page.locator('#inventory-strategy-freedom-game');
   await expect(strategyCard).toBeVisible();
@@ -144,7 +144,7 @@ test('direct Edit links prefill the exact strategy search and use the strategy p
 
   await page.goto('/inventory?edit=call-parent');
 
-  await expect(page.getByRole('tabpanel', { name: 'Strategies' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Strategies', exact: true })).toBeVisible();
   await expect(page.getByRole('searchbox', { name: 'Search saved strategies' })).toHaveValue('Call a parent');
   await expect(page.getByRole('searchbox', { name: 'Search saved strategies' })).toHaveAttribute('data-ui-owner','Field');
   await expect(page.locator('#strategies-list > article')).toHaveCount(1);
@@ -222,11 +222,12 @@ test('search and the coverage filters lead directly to the selected need and its
   const pockets = page.getByRole('list', { name: 'Need folders' });
   await expect(pockets.getByRole('button')).toHaveCount(1);
   await openInventoryOptions(page);
-  await page.getByRole('button', { name: 'Supported', exact: true }).click();
+  await page.getByRole('radio', { name: 'With strategies', exact: true }).click();
   await expect(pockets.getByRole('button')).toHaveCount(0);
   await expect(page.getByText('No needs match this search and filter.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Inventory options' })).toHaveAttribute('data-filter-active', 'true');
   await openInventoryOptions(page);
-  await page.getByRole('button', { name: 'Needs care', exact: true }).click();
+  await page.getByRole('radio', { name: 'Empty folders', exact: true }).click();
   await pockets.getByRole('button', { name: /^Acceptance, no saved/ }).click();
   const details = page.getByRole('region', { name: 'Acceptance strategies' });
   await details.getByRole('button', { name: 'Add a strategy' }).click();
@@ -240,9 +241,9 @@ test('search and the coverage filters lead directly to the selected need and its
   await page.reload();
   await page.keyboard.press('Escape');
   await openInventoryOptions(page);
-  await page.getByRole('tab', { name: 'Needs', exact: true }).click();
+  await page.getByRole('radio', { name: 'By need', exact: true }).click();
   await openInventoryOptions(page);
-  await page.getByRole('button', { name: 'Supported', exact: true }).click();
+  await page.getByRole('radio', { name: 'With strategies', exact: true }).click();
   const stocked = pockets.getByRole('button', { name: /^Acceptance, 1 saved strategy/ });
   await expect(stocked.locator('[data-ui-role="readout"]')).toHaveText('1');
   await stocked.click();
@@ -251,10 +252,11 @@ test('search and the coverage filters lead directly to the selected need and its
   page.once('dialog', d => d.accept());
   await page.getByRole('button', { name: 'Remove', exact: true }).click();
   await openInventoryOptions(page);
-  await page.getByRole('tab', { name: 'Needs', exact: true }).click();
+  await page.getByRole('radio', { name: 'By need', exact: true }).click();
   await openInventoryOptions(page);
-  await page.getByRole('button', { name: 'All', exact: true }).click();
+  await page.getByRole('radio', { name: 'All folders', exact: true }).click();
   await expect(pockets.getByRole('button', { name: /^Acceptance, no saved/ }).locator('[data-ui-role="readout"]')).toHaveText('0');
+  await expect(page.getByRole('button', { name: 'Inventory options' })).not.toHaveAttribute('data-filter-active', 'true');
 });
 
 test('pick up the satchel above a filtered catalog and put it back in the same place', async ({ page }) => {
@@ -327,7 +329,7 @@ test('a card saved from a need is the same stock in the bag and removal updates 
   await expect(original.getByRole('button', { name: 'Remove from bag' })).toBeEnabled();
   await page.getByRole('link', { name: 'Inventory, 1 strategy' }).click();
   await openInventoryOptions(page);
-  await page.getByRole('tab', { name: /Strategies/ }).click();
+  await page.getByRole('radio', { name: 'All strategies', exact: true }).click();
   const kept = page.locator('#strategies-list [data-strategy-card]');
   await expect(kept.getByRole('heading')).toHaveText(title);
   expect(await kept.evaluate(face)).toEqual(stock);
@@ -343,7 +345,7 @@ test('a card saved from a need is the same stock in the bag and removal updates 
   await expect(pocket.getByRole('link')).toHaveAttribute('href', '/needs/connection');
   await pocket.getByRole('button', { name: 'Close Connection strategies' }).click();
   await openInventoryOptions(page);
-  await page.getByRole('tab', { name: /Strategies/ }).click();
+  await page.getByRole('radio', { name: 'All strategies', exact: true }).click();
   await kept.locator('summary').click();
   page.once('dialog', dialog => dialog.accept());
   await kept.getByRole('button', { name: 'Remove', exact: true }).click();
@@ -362,17 +364,19 @@ test('a phone opens directly to folders with search and add in reach', async ({ 
   const top = (await first.boundingBox())!.y;
   expect(top).toBeLessThan(250);
   await expect(page.getByRole('button', { name: 'Add strategy', exact: true })).toBeVisible();
-  await expect(page.getByRole('tablist')).toBeHidden();
+  await expect(page.getByRole('radiogroup', { name: 'View', exact: true })).toBeHidden();
   await expect(options.locator('svg')).toHaveAttribute('data-glyph', 'filter');
   await options.press('Enter');
-  await expect(page.getByRole('group', { name: 'Filter needs' })).toBeVisible();
+  await expect(page.getByRole('radiogroup', { name: 'Show folders' })).toBeVisible();
+  await expect(page.getByRole('radio', { name: 'All folders' })).toBeChecked();
+  await expect(page.getByRole('radio', { name: 'With strategies' })).toHaveAttribute('aria-description', '0');
   await page.keyboard.press('Escape');
   await expect(options).toBeFocused();
-  await expect(page.getByRole('tablist')).toBeHidden();
+  await expect(page.getByRole('radiogroup', { name: 'View', exact: true })).toBeHidden();
   await options.click();
   const outside = page.getByRole('list', { name: 'Need folders' }).getByRole('button').nth(18);
   await outside.click();
-  await expect(page.getByRole('tablist')).toBeHidden();
+  await expect(page.getByRole('radiogroup', { name: 'View', exact: true })).toBeHidden();
   await expect(page.locator('#inventory-folder-deck')).toBeHidden();
   await page.getByRole('button', { name: 'Add strategy', exact: true }).click();
   await expect(page.getByLabel('Strategy name')).toBeFocused();
