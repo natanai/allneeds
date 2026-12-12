@@ -1,10 +1,11 @@
 import { useEffect } from 'react';
 import { JOURNAL_CHANGED_EVENT, JOURNAL_STORAGE_KEY, readJournal } from '../journal/journalRepository';
+import { INVENTORY_CHANGED_EVENT, INVENTORY_STORAGE_KEY, readInventory } from '../inventory/inventoryRepository';
 import { readProfileBackupView } from './profileBackupStatus';
 import { saveCurrentBrowserToProfile, useBlueskySession, useProfileReview } from './blueskyAccount';
 
-// This sits above routes so a saved entry can finish backing up after its
-// journal sheet closes. Draft keystrokes never start a network request.
+// This sits above routes so an inventory or journal change can finish backing
+// up after its tool closes. Draft keystrokes never start a network request.
 export function JournalAutoBackup() {
   const session = useBlueskySession();
   const review = useProfileReview();
@@ -19,7 +20,8 @@ export function JournalAutoBackup() {
 
     const needsBackup = () => {
       const state = readProfileBackupView(did);
-      return state.pending.journal && (Boolean(state.receipt) || readJournal().length > 0);
+      return (state.pending.journal && (Boolean(state.receipt) || readJournal().length > 0))
+        || (state.pending.inventory && (Boolean(state.receipt) || readInventory().length > 0));
     };
 
     const run = async () => {
@@ -30,7 +32,7 @@ export function JournalAutoBackup() {
         await saveCurrentBrowserToProfile(undefined, 'journal-auto');
         succeeded = true;
       } catch {
-        // The journal remains durable locally. The persistent status continues
+        // The bag and journal remain durable locally. The persistent status continues
         // to report pending changes, and online/focus/next save offers a retry.
       } finally {
         busy = false;
@@ -46,13 +48,14 @@ export function JournalAutoBackup() {
       timeout = window.setTimeout(() => { void run(); }, 800);
     };
     const onStorage = (event: StorageEvent) => {
-      if (event.key === JOURNAL_STORAGE_KEY) schedule();
+      if (event.key === JOURNAL_STORAGE_KEY || event.key === INVENTORY_STORAGE_KEY) schedule();
     };
     const onVisible = () => {
       if (document.visibilityState === 'visible') schedule();
     };
 
     window.addEventListener(JOURNAL_CHANGED_EVENT, schedule);
+    window.addEventListener(INVENTORY_CHANGED_EVENT, schedule);
     window.addEventListener('online', schedule);
     window.addEventListener('focus', schedule);
     window.addEventListener('storage', onStorage);
@@ -64,6 +67,7 @@ export function JournalAutoBackup() {
       disposed = true;
       window.clearTimeout(timeout);
       window.removeEventListener(JOURNAL_CHANGED_EVENT, schedule);
+      window.removeEventListener(INVENTORY_CHANGED_EVENT, schedule);
       window.removeEventListener('online', schedule);
       window.removeEventListener('focus', schedule);
       window.removeEventListener('storage', onStorage);

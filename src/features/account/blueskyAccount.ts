@@ -2,7 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 
 import { captureBrowserStorage } from '../../persistence/browserBackup';
 import { synchronizeCustomizerMirrors } from '../customizer/customizerSettings';
-import { readInventory } from '../inventory/inventoryRepository';
+import { readInventory, INVENTORY_STORAGE_KEY } from '../inventory/inventoryRepository';
 import { readJournal, JOURNAL_STORAGE_KEY } from '../journal/journalRepository';
 import { journalEntryDigest, markProfileBackedUp, readProfileBackupReceipt } from './profileBackupStatus';
 import { profilePublishableStrategies } from './profileStrategySync';
@@ -13,6 +13,7 @@ import {
   compareProfileSnapshots,
   profileBrowserSnapshot,
   profileHasDifferences,
+  reconcileAutomaticInventory,
   snapshotStorage,
   type ProfileComparison,
 } from './profileReconciliation';
@@ -468,9 +469,9 @@ async function buildCurrentBrowserBackup() {
 
 type CurrentBrowserBackup = Awaited<ReturnType<typeof buildCurrentBrowserBackup>>;
 
-// Automatic journal backups may not replace cloud-only data (including strategies,
-// settings, and entries saved on another device). Merge with the current profile first.
-async function reconcileJournalAutoBackup(device: CurrentBrowserBackup, did: string): Promise<{
+// Automatic bag and journal backups may not replace cloud-only data. Merge
+// with the current profile first and require a conditional server write.
+async function reconcileAutomaticBackup(device: CurrentBrowserBackup, did: string): Promise<{
   snapshot: CurrentBrowserBackup; ifMatchValue: string | null;
 }> {
   const response = await fetch(`${BACKEND_API_URL}/user-settings`, {
@@ -478,12 +479,12 @@ async function reconcileJournalAutoBackup(device: CurrentBrowserBackup, did: str
   });
   const data: unknown = await response.json().catch(() => null);
   if (!response.ok || !data || typeof data !== 'object' || (data as { status?: string }).status !== 'ok') {
-    throw new Error('Could not check the latest profile before backing up the journal. Your entry is still saved on this device.');
+    throw new Error('Could not check the latest profile before backing up. Your changes are still saved in this browser.');
   }
   const server = data as { did?: unknown; supportsConditionalProfileSave?: unknown; settings?: unknown };
-  if (server.did !== did) throw new Error('Account identity changed. Journal backup stopped without replacing profile data.');
+  if (server.did !== did) throw new Error('Account identity changed. Automatic backup stopped without replacing profile data.');
   if (server.supportsConditionalProfileSave !== true) {
-    throw new Error('Automatic journal backup requires a newer profile server. Your entry is saved on this device.');
+    throw new Error('Automatic backup requires a newer profile server. Your changes are saved in this browser.');
   }
   const stored = Array.isArray(server.settings) ? server.settings.find((setting: unknown) =>
     setting && typeof setting === 'object' && (setting as { key?: unknown }).key === BACKEND_SNAPSHOT_KEY,
@@ -505,6 +506,8 @@ async function reconcileJournalAutoBackup(device: CurrentBrowserBackup, did: str
   // A deliberate local deletion may be propagated only when this device has a
   // confirmed prior copy of that entry. Missing cloud-only IDs are not deletions.
   const receipt = readProfileBackupReceipt(did);
+  const inventory = reconcileAutomaticInventory(comparison.inventory.device, comparison.inventory.profile, receipt?.inventoryIds);
+  combined[INVENTORY_STORAGE_KEY] = JSON.stringify({ schemaVersion: 1, savedAt: new Date().toISOString(), data: { items: inventory } });
   const localIds = new Set(device.journalEntries.map((entry) => entry.id));
   const removed = new Set(Object.keys(receipt?.journalIds ?? {}).filter((id) => !localIds.has(id)));
   if (removed.size) {
@@ -578,7 +581,7 @@ async function performProfileSave(
   // rather than writing the obsolete snapshot. No retry can exceed three checks.
   for (let attempt = 0; attempt < (mode === 'journal-auto' ? 3 : 1); attempt += 1) {
     const prepared = mode === 'journal-auto'
-      ? await reconcileJournalAutoBackup(deviceSnapshot, session.did)
+      ? await reconcileAutomaticBackup(deviceSnapshot, session.did)
       : { snapshot: deviceSnapshot, ifMatchValue: undefined };
     const snapshot = prepared.snapshot;
     strategies = profilePublishableStrategies(snapshot.inventory);
@@ -586,7 +589,7 @@ async function performProfileSave(
     // Remote settings can be newer. Only report the device's current settings
     // as backed up if the server copy actually contains them.
     receiptSnapshot = mode === 'journal-auto'
-      ? { ...snapshot.localStorage, [JOURNAL_STORAGE_KEY]: deviceSnapshot.localStorage[JOURNAL_STORAGE_KEY] ?? '' }
+      ? { ...snapshot.localStorage, [JOURNAL_STORAGE_KEY]: deviceSnapshot.localStorage[JOURNAL_STORAGE_KEY] ?? '', [INVENTORY_STORAGE_KEY]: deviceSnapshot.localStorage[INVENTORY_STORAGE_KEY] ?? '' }
       : deviceSnapshot.localStorage;
 
     if (getBlueskySession()?.did !== session.did) {

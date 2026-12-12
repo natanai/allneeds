@@ -15,6 +15,7 @@ export type ProfileBackupReceipt = {
   inventoryDigest: string;
   settingsDigest: string;
   journalIds: Record<string, string>;
+  inventoryIds?: Record<string, string>;
   summary: string;
 };
 
@@ -55,6 +56,27 @@ function itemsFromSnapshot(snapshot: BrowserSnapshot) {
 
 export function journalEntryDigest(entry: unknown) {
   return digest(JSON.stringify(entry));
+}
+
+// Stable hashes are enough to compare a saved version without keeping a
+// second copy of private strategy text in the receipt.
+export function inventoryEntryDigest(entry: unknown) {
+  function stable(value: unknown): string {
+    if (Array.isArray(value)) return '[' + value.map(stable).join(',') + ']';
+    if (value && typeof value === 'object') {
+      const record = value as Record<string, unknown>;
+      return '{' + Object.keys(record).sort().map(key => JSON.stringify(key) + ':' + stable(record[key])).join(',') + '}';
+    }
+    return JSON.stringify(value) ?? 'null';
+  }
+  return digest(stable(entry));
+}
+
+function inventoryIds(snapshot: BrowserSnapshot): Record<string, string> {
+  return Object.fromEntries(itemsFromSnapshot(snapshot).flatMap(item => {
+    const id = item && typeof item === 'object' ? (item as { id?: unknown }).id : undefined;
+    return typeof id === 'string' && id ? [[id, inventoryEntryDigest(item)]] : [];
+  }));
 }
 
 function journalIds(snapshot: BrowserSnapshot): Record<string, string> {
@@ -117,6 +139,7 @@ export function createProfileBackupReceipt(
     inventoryDigest: sig.inventory,
     settingsDigest: sig.settings,
     journalIds: journalIds(snapshot),
+    inventoryIds: inventoryIds(snapshot),
     summary: summaryFor(snapshot, previous),
   };
 }
