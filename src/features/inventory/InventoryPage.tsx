@@ -74,6 +74,7 @@ const coverageFilters = [['all', 'All'], ['missing', 'Needs care'], ['covered', 
 
 export function InventoryPage({ onClose, onCustomize, editor }: InventoryPageProps) {
   const session = useBlueskySession();
+  const inventory = useInventory();
   const [backupPending, setBackupPending] = useState(false);
   useEffect(() => {
     const did = session?.did;
@@ -89,7 +90,6 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
   const [searchParams] = useSearchParams();
   const requestedEditId = searchParams.get('edit')?.trim() ?? '';
   const [initialDraft] = useState(() => readInventoryDraft() ?? emptyInventoryDraft());
-  const inventory = useInventory();
   const [optionsOpen, setOptionsOpen] = useState(false);
   const optionsRef = useRef<HTMLDivElement>(null);
   const optionsButton = useRef<HTMLButtonElement>(null);
