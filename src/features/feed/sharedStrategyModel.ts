@@ -91,3 +91,17 @@ export function sharedStrategyContentKey(strategy: Pick<Strategy, 'title' | 'sum
     .join('|');
   return [strategy.title.trim().toLocaleLowerCase(), strategy.summary.trim(), needsKey].join('\u0000');
 }
+
+/** Use the same identity on Need cards and Shared Strategies. Owner IDs
+ * are only valid for a local original when the account DID matches. */
+export function sharedInventoryIdentity(strategy: SharedFeedStrategy, accountDid?: string) {
+  const clientKey = sharedStrategyClientKey(strategy);
+  return {
+    sourceIds: [String(strategy.id), sharedStrategyDeckSlug(strategy)],
+    title: strategy.title?.trim() || 'Untitled strategy',
+    description: strategy.body || '',
+    needSlugs: normalizeSharedStrategyNeeds(strategy),
+    contributor: strategy.contributor,
+    ...(accountDid && sharedStrategyOwnerDid(strategy) === accountDid && clientKey ? { ownerEntryId: clientKey } : {}),
+  };
+}

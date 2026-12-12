@@ -206,6 +206,55 @@ export function inventoryHasStrategy(items: InventoryStrategy[], strategySlug: s
   return Boolean(normalized && items.some((item) => item.strategySlug === normalized));
 }
 
+export type StrategyInventoryIdentity = {
+  sourceIds: readonly string[];
+  ownerEntryId?: string;
+  title: string;
+  description: string;
+  needSlugs: readonly string[];
+  contributor?: { name?: string; location?: string } | undefined;
+};
+
+function identityText(value: string | undefined) {
+  return (value ?? '').normalize('NFC').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim();
+}
+
+/** Read-only matching: never rewrite a saved ID, merge records or delete a
+ * user's original writing based on its text. Catalog and live-feed copies
+ * may describe the same card under different source IDs. Require full text
+ * and a shared need for that compatibility path, not just a matching title. */
+export function matchInventoryStrategy(items: readonly InventoryStrategy[], identity: StrategyInventoryIdentity) {
+  const sourceIds = new Set(identity.sourceIds.map(id => id.trim().toLocaleLowerCase()).filter(Boolean));
+  const exact = items.filter(entry =>
+    Boolean(identity.ownerEntryId && entry.personal && entry.id === identity.ownerEntryId)
+    || (!entry.personal && sourceIds.has(entry.strategySlug.trim().toLocaleLowerCase())));
+  const exactIds = new Set(exact.map(entry => entry.id));
+  const body = identityText(identity.description);
+  const title = identityText(identity.title).toLocaleLowerCase();
+  const needs = new Set(identity.needSlugs.map(need => need.trim().toLocaleLowerCase()).filter(Boolean));
+  const compatibleContributor = (entry: InventoryStrategy) => {
+    const compatible = (left: string | undefined, right: string | undefined) => {
+      const a = identityText(left).toLocaleLowerCase(), b = identityText(right).toLocaleLowerCase();
+      return !a || !b || a === b;
+    };
+    return compatible(entry.contributor?.name ?? entry.firstName, identity.contributor?.name)
+      && compatible(entry.contributor?.location ?? entry.location, identity.contributor?.location);
+  };
+  const legacy = items.filter(entry => !entry.personal && !exactIds.has(entry.id)
+    && Boolean(body && title) && identityText(entry.title).toLocaleLowerCase() === title
+    && identityText(entry.description) === body
+    && entry.needSlugs.some(need => needs.has(need.trim().toLocaleLowerCase()))
+    && compatibleContributor(entry));
+  const matches = [...exact, ...legacy];
+  return { matches, saved: matches.length > 0,
+    requiresConfirmation: legacy.length > 0 || matches.length > 1 || matches.some(entry => entry.personal) };
+}
+
+export function catalogInventoryIdentity(strategy: Strategy, needSlug: string): StrategyInventoryIdentity {
+  return { sourceIds: [strategy.slug], title: strategy.title, description: strategy.summary,
+    needSlugs: [...strategy.supportedNeeds.map(need => need.slug), needSlug], contributor: strategy.contributor };
+}
+
 type CatalogEntryInput = {
   strategy: Strategy;
   needSlug: string;
