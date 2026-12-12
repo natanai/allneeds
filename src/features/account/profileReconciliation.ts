@@ -4,6 +4,7 @@ import type { StorageDriver } from '../../persistence/storage';
 import { isTransientLocalStorageKey } from '../../persistence/transientStorage';
 import { INVENTORY_STORAGE_KEY, readInventory, type InventoryStrategy } from '../inventory/inventoryRepository';
 import { JOURNAL_STORAGE_KEY, readJournal, type JournalRecord } from '../journal/journalRepository';
+import { inventoryEntryDigest } from './profileBackupStatus';
 
 export const PROFILE_RECOVERY_STORAGE_KEY = 'allneeds:profile-recovery-v1';
 export type BrowserSnapshot = Record<string, string>;
@@ -297,4 +298,42 @@ export function readProfileRecovery(storage?: StorageDriver | null) {
     if (!record(value) || value.schemaVersion !== 1 || !record(value.data)) return null;
     return { device: profileBrowserSnapshot(value.data.device), profile: profileBrowserSnapshot(value.data.profile) };
   } catch { return null; }
+}
+
+/** Three-way reconciliation of inventory changes against the last confirmed
+ * local versions. Never interpret a cloud-only ID as a local deletion.
+ * Old receipts lack per-card hashes: disjoint additions can still be merged,
+ * but ambiguous same-ID changes require explicit account review. */
+export function reconcileAutomaticInventory(
+  device: InventoryStrategy[], profile: InventoryStrategy[], prior: Record<string, string> = {},
+): InventoryStrategy[] {
+  const local = new Map(device.map(entry => [entry.id, entry]));
+  const remote = new Map(profile.map(entry => [entry.id, entry]));
+  const result: InventoryStrategy[] = [];
+  const conflict = () => { throw new Error('A strategy changed on another device. Automatic backup stopped to protect both copies. Review your saved profile in Account & data.'); };
+  for (const entry of device) {
+    const existing = remote.get(entry.id);
+    const baseline = Object.hasOwn(prior, entry.id) ? prior[entry.id] : undefined;
+    if (!existing) {
+      // A previously backed-up entry missing remotely may have been deleted.
+      // Do not silently resurrect it or report a conflicting edit as backed up.
+      if (baseline !== undefined) conflict();
+      result.push(entry);
+      continue;
+    }
+    const localHash = inventoryEntryDigest(entry);
+    const remoteHash = inventoryEntryDigest(existing);
+    if (localHash === remoteHash) result.push(entry);
+    else if (baseline === remoteHash) result.push(entry);
+    else conflict();
+  }
+  for (const entry of profile) {
+    if (local.has(entry.id)) continue;
+    const baseline = Object.hasOwn(prior, entry.id) ? prior[entry.id] : undefined;
+    if (baseline === undefined) result.push(entry);
+    else if (baseline !== inventoryEntryDigest(entry)) conflict();
+    // A confirmed local copy that was subsequently removed can be deleted
+    // only if the remote copy is still exactly that confirmed version.
+  }
+  return result;
 }

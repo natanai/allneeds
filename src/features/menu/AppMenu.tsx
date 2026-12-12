@@ -39,6 +39,7 @@ type MenuStatus = {
 
 type AppMenuProps = {
   open: boolean;
+  initialView?: MenuView;
   pathname: string;
   inventoryCount: number;
   onClose: () => void;
@@ -98,6 +99,7 @@ function localTime(isoTime: string) {
 
 export function AppMenu({
   open,
+  initialView = 'root',
   pathname,
   inventoryCount,
   onClose,
@@ -121,7 +123,8 @@ export function AppMenu({
       setStatus(null);
       setShareEmailReady(false);
     }
-  }, [open]);
+    else setView(initialView);
+  }, [open, initialView]);
 
   useEffect(() => {
     if (!open) return;
@@ -328,7 +331,7 @@ export function AppMenu({
               <Surface as="section" material="printedSection" className={styles.section} aria-labelledby="menu-settings">
                 <SectionHeading as="h3" purpose="group" id="menu-settings">Settings</SectionHeading>
                 <Action material="command" onClick={() => setView('account-data')}>
-                  <CommandCopy title="Account & data" description={session ? 'Signed in · journal auto backup enabled' : 'Signed out · data stored on this device'} />
+                  <CommandCopy title="Account & data" description={session ? 'Signed in · automatic backup enabled' : 'Signed out · data stored on this device'} />
                   <LineIcon name="forward" />
                 </Action>
                 <Action material="command" onClick={openCustomizer}>
@@ -372,7 +375,7 @@ export function AppMenu({
               </Surface>
               <Surface className={styles.systemCard} material="printedSection">
                 <SectionHeading as="h4">Profile backup</SectionHeading>
-                <PrintedNote size="caption">Back up journal entries, personal strategies, and settings to your account. Saved journal entries back up automatically when you're signed in and online.</PrintedNote>
+                <PrintedNote size="caption">Back up journal entries, personal strategies, and settings to your account. Your bag and saved journal entries back up automatically when you're signed in and online.</PrintedNote>
                 <div className={styles.actionPair}><Action disabled={!session || accountBusy} onClick={() => void saveProfile()}>Back up profile</Action><Action disabled={!session || accountBusy} onClick={() => void loadProfile()}>Load saved profile</Action></div>
                 <StatusNotice status={status} target="profile" />
                 {session ? backupView?.receipt ? <>

@@ -1,8 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import type { StorageDriver } from '../../persistence/storage';
 import {
   INVENTORY_STORAGE_KEY,
+  INVENTORY_ADDED_EVENT,
+  addInventoryStrategy,
   createPersonalInventoryEntry,
   isDuplicateStrategy,
   readInventory,
@@ -141,4 +143,20 @@ describe('inventoryRepository', () => {
       location: undefined,
     });
   });
+});
+
+it('emits a deposit only after a new strategy is durably added', () => {
+  const storage = new MemoryStorage();
+  const events: string[] = [];
+  vi.stubGlobal('window', { dispatchEvent: (event: Event) => { events.push(event.type); return true; } });
+  try {
+    const card = createPersonalInventoryEntry({ title:'Rest', description:'Sit quietly', needSlugs:['rest'], needTitle:'Rest' });
+    addInventoryStrategy(card, storage);
+    expect(readInventory(storage)).toHaveLength(1);
+    addInventoryStrategy(card, storage);
+    writeInventory([], storage);
+    expect(events.filter(name => name === INVENTORY_ADDED_EVENT)).toHaveLength(1);
+    expect(() => addInventoryStrategy(card, null)).toThrow(/storage/);
+    expect(events.filter(name => name === INVENTORY_ADDED_EVENT)).toHaveLength(1);
+  } finally { vi.unstubAllGlobals(); }
 });

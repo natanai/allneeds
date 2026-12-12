@@ -51,7 +51,7 @@ export function StrategySharingFields({
 
   const shareCurrentStrategyWithNat = () => {
     const form = formAnchorRef.current?.form;
-    const saveButton = form?.querySelector<HTMLButtonElement>('button[name="save-target"][value="device"]');
+    const saveButton = form?.querySelector<HTMLButtonElement>('button[name="save-target"][value="bag"]');
     if (!form || !saveButton) return;
 
     setEmailReady(false);
@@ -68,11 +68,7 @@ export function StrategySharingFields({
     if (result.downloaded) setEmailReady(true);
   };
 
-  const localStatus = signedIn
-    ? 'Also stored on this device'
-    : visibility === 'public'
-      ? 'Public export enabled'
-      : 'Private on this device';
+  const localStatus = visibility === 'public' ? 'Public export enabled' : 'Private';
 
   return (
     <div className={styles.sharingArea}>
@@ -99,7 +95,7 @@ export function StrategySharingFields({
       ) : null}
 
       {showUtilityActions ? <Surface material="printedSection" className={styles.utilityRow}>
-        <PrintedNote as="span" size="caption" className={styles.localStatus}>{localStatus}</PrintedNote>
+        {!signedIn && <PrintedNote as="span" size="caption" className={styles.localStatus}>{localStatus}</PrintedNote>}
         <Disclosure className={styles.actionMenu}>
           <DisclosureTrigger variant="icon" aria-label="More strategy actions" title="More strategy actions">
             <span aria-hidden="true">•••</span>

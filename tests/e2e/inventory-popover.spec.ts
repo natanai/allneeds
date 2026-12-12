@@ -235,7 +235,7 @@ test('search and the coverage filters lead directly to the selected need and its
   await expect(form.getByRole('button', { name: 'Needs', exact: true })).toContainText('Acceptance');
   await form.getByLabel('Strategy name').fill('Call someone I trust');
   await form.getByLabel('How do you put it into practice?').fill('Ask if they have a few minutes to listen.');
-  await form.getByRole('button', { name: 'Save to device', exact: true }).click();
+  await form.getByRole('button', { name: 'Add to bag', exact: true }).click();
   await expect(page.getByRole('region', { name: 'Acceptance strategies' }).getByRole('button', { name: 'Open Call someone I trust in Strategies' })).toBeVisible();
   await page.reload();
   await page.keyboard.press('Escape');
@@ -323,8 +323,8 @@ test('a card saved from a need is the same stock in the bag and removal updates 
   const layout = (element: Element) => { const css = getComputedStyle(element); return [css.padding, css.display, css.flexDirection, css.gap]; };
   const originalLayout = await original.evaluate(layout);
   const title = await original.getByRole('heading').innerText();
-  await original.getByRole('button', { name: 'Save to device', exact: true }).click();
-  await expect(original.getByRole('button', { name: 'Saved to device' })).toBeDisabled();
+  await original.getByRole('button', { name: 'Add to bag', exact: true }).click();
+  await expect(original.getByRole('button', { name: 'In your bag' })).toBeDisabled();
   await page.getByRole('link', { name: 'Inventory, 1 strategy' }).click();
   await openInventoryOptions(page);
   await page.getByRole('tab', { name: /Strategies/ }).click();
@@ -349,7 +349,7 @@ test('a card saved from a need is the same stock in the bag and removal updates 
   await kept.getByRole('button', { name: 'Remove', exact: true }).click();
   await page.getByRole('button', { name: 'Close strategy inventory' }).click();
   await expect(page).toHaveURL(/\/needs\/connection$/);
-  await expect(original.getByRole('button', { name: 'Save to device', exact: true })).toBeEnabled();
+  await expect(original.getByRole('button', { name: 'Add to bag', exact: true })).toBeEnabled();
   await expect(page.getByRole('link', { name: 'Inventory, 0 strategies' }).locator('[data-satchel-pins]')).toHaveText('0');
 });
 
@@ -588,7 +588,7 @@ test('filing wheel stays synchronized during rapid native scrolling without repl
 test('an open folder uses the entire bag compartment with the shared card stack', async ({ page }) => {
   await page.setViewportSize({ width:390,height:844 });
   await page.goto('/needs/connection');
-  await page.locator('[data-strategy-card][data-position="active"]').first().getByRole('button', { name:'Save to device',exact:true }).click();
+  await page.locator('[data-strategy-card][data-position="active"]').first().getByRole('button', { name:'Add to bag',exact:true }).click();
   await page.getByRole('link', { name:'Inventory, 1 strategy' }).click();
   const bag = page.getByRole('dialog', { name:'Strategy inventory' });
   const folders = bag.getByRole('list', { name:'Need folders' });
@@ -604,4 +604,41 @@ test('an open folder uses the entire bag compartment with the shared card stack'
   expect(bounds!.height).toBeGreaterThan(lining!.height * .9);
   await folder.getByRole('button', { name:'Close Connection strategies' }).click();
   await expect(row).toBeFocused();
+});
+
+test('add to bag gives one local save and animates the existing navigation satchel', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion:'no-preference' });
+  await page.goto('/needs/connection');
+  const card = page.locator('[data-strategy-card][data-position="active"]').first();
+  const mark = page.locator('[data-magnet-id="nav-inventory"] [data-satchel-mark]');
+  await expect(card.getByRole('button', { name:'Add to bag', exact:true })).toHaveCount(1);
+  await expect(card.getByRole('button', { name:'Save to profile', exact:true })).toHaveCount(0);
+  await mark.evaluate(node => {
+    const observer = new MutationObserver(() => {
+      if (node.querySelector('[data-satchel-deposit-paper]')) sessionStorage.setItem('deposit-paper-seen','yes');
+    });
+    observer.observe(node, { childList:true, subtree:true });
+  });
+  await card.getByRole('button', { name:'Add to bag',exact:true }).click();
+  await expect(card.getByRole('button', { name:'In your bag',exact:true })).toBeDisabled();
+  await expect(mark.locator('[data-satchel-pins]')).toHaveText('1');
+  await expect.poll(() => page.evaluate(() => sessionStorage.getItem('deposit-paper-seen'))).toBe('yes');
+  await expect(mark).toHaveAttribute('data-satchel-deposit','idle');
+  await expect(page).toHaveURL(/\/needs\/connection$/);
+  await page.getByRole('link', { name:'Inventory, 1 strategy' }).click();
+  const bag = page.getByRole('dialog',{name:'Strategy inventory'});
+  await expect(bag.getByText('Saved in this browser.',{exact:true})).toBeVisible();
+  await bag.getByRole('button',{name:'Sign in to back up your bag'}).click();
+  await expect(bag).toHaveCount(0);
+  await expect(page.getByRole('heading',{name:'Account & data',exact:true})).toBeVisible();
+});
+
+test('reduced motion still files a card without the deposit animation', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion:'reduce' });
+  await page.goto('/needs/connection');
+  const mark = page.locator('[data-magnet-id="nav-inventory"] [data-satchel-mark]');
+  await page.locator('[data-strategy-card][data-position="active"]').first().getByRole('button',{name:'Add to bag',exact:true}).click();
+  await expect(mark).toHaveAttribute('data-satchel-deposit','idle');
+  await expect(mark).toHaveAttribute('data-satchel-frame','0');
+  await expect(mark.locator('[data-satchel-pins]')).toHaveText('1');
 });

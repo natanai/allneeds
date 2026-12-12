@@ -149,7 +149,7 @@ test('Inventory and per-Need strategy drafts restore independently and clear aft
   await page.reload();
   await expect(inventoryForm.getByLabel('Strategy name')).toHaveValue('Ask for a quiet hour');
   await page.locator('#inventory-form-shell > summary').click();
-  await inventoryForm.getByRole('button', { name: 'Save to device', exact: true }).click();
+  await inventoryForm.getByRole('button', { name: 'Add to bag', exact: true }).click();
   await page.reload();
   await expect(inventoryForm.getByLabel('Strategy name')).toHaveValue('');
   await expect(inventoryForm.getByLabel('How do you put it into practice?')).toHaveValue('');
@@ -167,7 +167,7 @@ test('Inventory and per-Need strategy drafts restore independently and clear aft
   needForm = page.locator('#suggestion-form');
   await expect(needForm.getByLabel('Strategy name')).toHaveValue('Send a caring message');
   await expect(needForm.getByLabel('How do you put it into practice?')).toHaveValue('Choose one person and send a specific appreciation.');
-  await needForm.getByRole('button', { name: 'Save to device', exact: true }).click();
+  await needForm.getByRole('button', { name: 'Add to bag', exact: true }).click();
   await page.reload();
   await expect(needForm.getByLabel('Strategy name')).toHaveValue('');
   await expect(needForm.getByRole('button', { name: 'Needs', exact: true })).toContainText('Love/Caring');
@@ -185,7 +185,7 @@ test('a downloaded device backup restores removed Inventory data through the vis
   const needPicker = inventoryForm.getByRole('dialog', { name: 'Choose one or more needs' });
   await needPicker.getByRole('option', { name: 'Peace', exact: true }).click();
   await needPicker.getByRole('button', { name: 'Done', exact: true }).click();
-  await inventoryForm.getByRole('button', { name: 'Save to device', exact: true }).click();
+  await inventoryForm.getByRole('button', { name: 'Add to bag', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Backup restoration walk' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Close strategy inventory' }).click();
