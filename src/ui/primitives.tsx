@@ -134,11 +134,11 @@ export function Readout({ className, active = false, variant = 'display', ...pro
   return <Surface as="output" material="readout" {...props} data-active={active ? 'true' : undefined} data-readout-variant={variant} className={[styles.readout,className].filter(Boolean).join(' ')} />;
 }
 
-/** Native single-choice semantics; segment and point are geometry, not themes. */
-export function RadioChoice({ label, variant = 'segment', className, ...props }: Omit<ComponentPropsWithRef<'input'>, 'type'> & { label: string; variant?: 'segment' | 'point' }) {
+/** Native single-choice semantics; segment, point and row are geometry, not themes. */
+export function RadioChoice({ label, variant = 'segment', className, leading, count, ...props }: Omit<ComponentPropsWithRef<'input'>, 'type'> & { label: string; variant?: 'segment' | 'point' | 'row'; leading?: ReactNode; count?: number }) {
   return <label className={[styles.radioChoice,className].filter(Boolean).join(' ')} data-ui-variant={variant}>
-    <input {...props} type="radio" aria-label={props['aria-label'] ?? label} data-ui-owner="RadioChoice" data-ui-role="radio" />
-    <span aria-hidden="true">{label}</span>
+    <input {...props} type="radio" aria-label={props['aria-label'] ?? label} aria-description={props['aria-description'] ?? (count !== undefined ? String(count) : undefined)} data-ui-owner="RadioChoice" data-ui-role="radio" />
+    <span aria-hidden="true">{leading}<span>{label}</span>{count !== undefined && <span className={styles.radioCount}>{count}</span>}</span>
   </label>;
 }
 
@@ -308,6 +308,7 @@ const lineGlyphs = {
   'refresh': <path d="M20 6v5h-5M4 18v-5h5M6.1 8.2A7 7 0 0 1 18.8 7L20 11M4 13l1.2 4A7 7 0 0 0 17.9 15.8" />,
   'edit': <path d="m4 16-.8 4 4-.8L18.5 8 16 5.5 4 16Z" />,
   'list': <><rect x="4" y="3" width="16" height="4.5" rx="1.25"/><rect x="4" y="9.75" width="16" height="4.5" rx="1.25"/><rect x="4" y="16.5" width="16" height="4.5" rx="1.25"/></>,
+  'folder': <path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" />,
   'stack': <><rect x="7" y="3" width="13" height="14" rx="1.5"/><rect x="5" y="5" width="13" height="14" rx="1.5"/><rect x="3" y="7" width="13" height="14" rx="1.5"/></>,
   'orientation': <><path d="M7.5 9.5a5 5 0 0 1 8.8-2.7L18 8.5" /> <path d="M18 5v3.5h-3.5" /> <rect x="8.2" y="11" width="7.6" height="7" rx="1.5" /> <path d="M10 11V9.8a2 2 0 0 1 4 0V11" /></>,
 } as const;

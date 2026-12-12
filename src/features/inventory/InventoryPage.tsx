@@ -1,7 +1,7 @@
 import { useInventory } from './useInventory';
-import { PrintedNote, PageHeading, StrategyCard, StrategyCardTitle, StrategyDeck, StrategyDeckCard, StrategyDeckToolbar, SaveControl, ReferenceLink, Action, ActionLink, ActionAnchor, Field, SearchField, WritingField, Surface, Notice, EmptyState, DisclosureTrigger, Disclosure, VisibilityMark, DisclosurePanel, FieldCaption, LineIcon, Readout } from '../../ui';
+import { PrintedNote, PageHeading, StrategyCard, StrategyCardTitle, StrategyDeck, StrategyDeckCard, StrategyDeckToolbar, SaveControl, ReferenceLink, Action, ActionLink, ActionAnchor, Field, SearchField, WritingField, Surface, Notice, EmptyState, DisclosureTrigger, Disclosure, VisibilityMark, DisclosurePanel, FieldCaption, LineIcon, RadioChoice } from '../../ui';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import type { FormEvent, KeyboardEvent, PointerEvent as ReactPointerEvent, ReactNode } from 'react';
+import type { FormEvent, PointerEvent as ReactPointerEvent, ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { ModalBackdrop } from '../../ui/ModalBackdrop';
 import { useDialogFocus } from '../../app/useDialogFocus';
@@ -71,7 +71,7 @@ type InventoryPageProps = {
   onCustomize: () => void;
   editor: ReactNode;
 };
-const coverageFilters = [['all', 'All'], ['missing', 'Needs care'], ['covered', 'Supported']] as const;
+const coverageFilters = [['all', 'All folders'], ['covered', 'With strategies'], ['missing', 'Empty folders']] as const;
 
 export function InventoryPage({ onClose, onCustomize, editor }: InventoryPageProps) {
   const session = useBlueskySession();
@@ -145,7 +145,11 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
       && !filedEntries.some(entry => entry.id === withdrawn.entry.id)) {
     filedEntries.splice(Math.max(0, withdrawn.index), 0, withdrawn.entry);
   }
-  const supportedCount = coverage.filter(({ matching }) => matching.length > 0).length;
+  const filledFolderCount = coverage.filter(({ matching }) => matching.length > 0).length;
+  const folderCounts: Record<CoverageFilter, number> = {
+    all: coverage.length, covered: filledFolderCount, missing: coverage.length - filledFolderCount,
+  };
+  const filterActive = view === 'needs' ? coverageFilter !== 'all' : Boolean(strategyNeedFilter);
   const visibleStrategies = useMemo(() => {
     const needFiltered = strategyNeedFilter
       ? inventory.filter((entry) => entry.needSlugs.includes(strategyNeedFilter))
@@ -280,20 +284,15 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
     optionsButton.current?.focus({ preventScroll: true });
   }
 
-  function focusViewTab(event: KeyboardEvent<HTMLButtonElement>) {
-    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
-    const tabs = event.currentTarget.closest('[role="tablist"]')?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
-    if (!tabs) return;
-    event.preventDefault();
-    const index = event.key === 'Home' ? 0 : event.key === 'End' ? 1 : event.currentTarget === tabs[0] ? 1 : 0;
-    tabs[index]?.focus();
-  }
-
   function selectView(next: InventoryView) {
     setExpandedNeed(null);
     setView(next);
     if (next === 'strategies') setStrategyNeedFilter(null);
-    closeOptions();
+  }
+
+  function selectCoverage(next: CoverageFilter) {
+    setExpandedNeed(null);
+    setCoverageFilter(next);
   }
 
   const dialogRef = useDialogFocus<HTMLElement>({ open: true, restoreFocus: false, onClose: () => {
@@ -528,52 +527,55 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
             {view === 'needs'
               ? <SearchField className={styles.search} label="Find a need" placeholder="Find a need" value={needSearch}
                 onChange={event => { setNeedSearch(event.target.value); setExpandedNeed(null); }} />
-              : <SearchField className={styles.search} label="Search saved strategies" placeholder="Search your strategies" value={strategySearch}
+              : <SearchField className={styles.search} label="Search saved strategies" placeholder="Find a strategy" value={strategySearch}
                 onChange={event => setStrategySearch(event.target.value)} />}
             <div className={styles.optionsAnchor} ref={optionsRef}>
-              <Action ref={optionsButton} material="key" size="icon" aria-label="Inventory options" title="Inventory options"
+              <Action ref={optionsButton} material="key" size="icon" className={styles.optionsButton} aria-label="Inventory options" title={filterActive ? "Inventory options (filter active)" : "Inventory options"}
+                data-filter-active={filterActive || undefined} aria-description={filterActive ? "Filter active" : undefined}
                 aria-expanded={optionsOpen} aria-controls="inventory-options"
                 onClick={() => { setExpandedNeed(null); setOptionsOpen(!optionsOpen); }}>
                 <LineIcon name="filter" />
               </Action>
               <DisclosurePanel id="inventory-options" role="group" aria-label="Inventory options" hidden={!optionsOpen} className={styles.optionsPanel}>
-                <div className={styles.viewSwitch} role="tablist" aria-label="Inventory view">
-                  <Action id="inventory-view-needs" role="tab" onKeyDown={focusViewTab} aria-selected={view === 'needs'} tabIndex={view === 'needs' ? 0 : -1}
-                    aria-controls={view === 'needs' ? 'inventory-needs-panel' : undefined}
-                    onClick={() => selectView('needs')}>Needs</Action>
-                  <Action id="inventory-view-strategies" role="tab" onKeyDown={focusViewTab} aria-selected={view === 'strategies'} tabIndex={view === 'strategies' ? 0 : -1}
-                    aria-controls={view === 'strategies' ? 'inventory-strategies-panel' : undefined}
-                    onClick={() => selectView('strategies')}>Strategies <Readout variant="compact">{inventory.length}</Readout></Action>
+                <div className={styles.optionGroup} role="radiogroup" aria-labelledby="inventory-view-label">
+                  <FieldCaption id="inventory-view-label">View</FieldCaption>
+                  <RadioChoice id="inventory-view-needs" name="inventory-view" value="needs" variant="row" label="By need"
+                    leading={<LineIcon name="folder" />} checked={view === 'needs'}
+                    onChange={() => selectView('needs')}
+                    onClick={event => { if (event.detail > 0) { selectView('needs'); closeOptions(); } }} />
+                  <RadioChoice id="inventory-view-strategies" name="inventory-view" value="strategies" variant="row" label="All strategies"
+                    leading={<LineIcon name="stack" />} count={inventory.length} checked={view === 'strategies'}
+                    onChange={() => selectView('strategies')}
+                    onClick={event => { if (event.detail > 0) { selectView('strategies'); closeOptions(); } }} />
                 </div>
-                {view === 'needs' && <>
-                  <div className={styles.filters} role="group" aria-label="Filter needs">
+                {view === 'needs' && (
+                  <div className={styles.optionGroup} role="radiogroup" aria-labelledby="inventory-filter-label">
+                    <FieldCaption id="inventory-filter-label">Show folders</FieldCaption>
                     {coverageFilters.map(([value, label]) => (
-                      <Action key={value} data-filter={value} aria-pressed={coverageFilter === value}
-                        selectionTone={value === 'missing' ? 'action' : value === 'covered' ? 'positive' : 'selection'}
-                        onClick={() => { setExpandedNeed(null); setCoverageFilter(value); closeOptions(); }}>
-                        {label}
-                      </Action>
+                      <RadioChoice key={value} name="inventory-coverage" value={value} variant="row" label={label}
+                        data-filter={value} count={folderCounts[value]} checked={coverageFilter === value}
+                        onChange={() => selectCoverage(value)}
+                        onClick={event => { if (event.detail > 0) { selectCoverage(value); closeOptions(); } }} />
                     ))}
                   </div>
-                  <PrintedNote size="caption">{supportedCount} supported · {inventoryNeeds.length - supportedCount} without strategies</PrintedNote>
-                </>}
-                <Action material="command" aria-label="Open customizer" aria-haspopup="dialog" onClick={event => {
+                )}
+                <Action material="command" className={styles.customizeOption} aria-label="Open customizer" aria-haspopup="dialog" onClick={event => {
                   event.currentTarget.focus({ preventScroll: true });
                   onCustomize();
-                }}><LineIcon name="settings" /> Customize</Action>
+                }}><LineIcon name="settings" /> <span>Customize</span> <LineIcon name="forward" /></Action>
               </DisclosurePanel>
             </div>
           </div>
           {feedback && <Notice tone={feedback.kind} role="status">{feedback.message}</Notice>}
           <Surface as="section" className={styles.overview} material="collection" aria-label="Strategy inventory views">
             {view === 'needs' ? (
-              <Surface as="section" id="inventory-needs-panel" className={styles.viewPanel} data-folder-open={Boolean(currentFolder) || undefined} material="collection" role="tabpanel" aria-label="Needs">
+              <Surface as="section" id="inventory-needs-panel" className={styles.viewPanel} data-folder-open={Boolean(currentFolder) || undefined} material="collection" role="region" aria-label="Needs">
                 {!currentFolder && coverageFilter !== 'all' && <Action material="text" className={styles.activeFilter}
                   aria-label="Clear need filter" onClick={() => setCoverageFilter('all')}>
                   {coverageFilters.find(([value]) => value === coverageFilter)?.[1]} <LineIcon name="close" />
                 </Action>}
                 {!currentFolder && !visibleCoverage.length && <EmptyState>
-                  {query ? 'No needs match this search and filter.' : coverageFilter === 'covered' ? 'No needs have saved strategies yet.' : 'Every need has a saved strategy.'}
+                  {query ? 'No needs match this search and filter.' : coverageFilter === 'covered' ? 'No folders with strategies.' : 'No empty folders.'}
                 </EmptyState>}
                 <div className={styles.folderCompartment} hidden={Boolean(currentFolder)} data-filing-wheel={visibleCoverage.length > 1 || undefined}>
                 <ul id="inventory-folder-deck" ref={folderDeck} className={popoverStyles.coverageList} aria-label="Need folders"
@@ -625,7 +627,7 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
                 </DisclosurePanel>}
               </Surface>
             ) : (
-              <Surface as="section" id="inventory-strategies-panel" className={styles.viewPanel} material="collection" role="tabpanel" aria-label="Strategies">
+              <Surface as="section" id="inventory-strategies-panel" className={styles.viewPanel} material="collection" role="region" aria-label="Strategies">
                 {selectedStrategyNeed ? (
                   <Surface className={popoverStyles.strategyContext} material="paper">
                     <span>Showing strategies for <strong>{selectedStrategyNeed.title}</strong></span>
