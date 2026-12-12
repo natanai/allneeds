@@ -103,8 +103,12 @@ test('opening a counted folder reveals the shared deck and restores its browsing
   await expect(popover.getByText('Move freely for half a minute.')).toBeVisible();
   await popover.getByRole('button', { name: 'View one at a time' }).click();
 
-  await page.keyboard.press('Escape');
+  // A downward gesture on the folder tab closes only that folder.
+  const tab = popover.getByRole('button', { name: 'Close Freedom strategies' });
+  await tab.dispatchEvent('pointerdown', { pointerId: 92, pointerType: 'touch', isPrimary: true, clientX: 100, clientY: 100, bubbles: true });
+  await tab.dispatchEvent('pointerup', { pointerId: 92, pointerType: 'touch', isPrimary: true, clientX: 100, clientY: 200, bubbles: true });
   await expect(popover).toHaveCount(0);
+  await expect(page.getByRole('dialog', { name: 'Strategy inventory' })).toBeVisible();
   await expect(freedomButton).toBeFocused();
   const after = await freedomRow.boundingBox();
   expect(Math.abs(after!.height - before!.height)).toBeLessThan(1);

@@ -248,7 +248,12 @@ export function StrategyDeck({list,count,activeIndex,onMove,children,fit=false}:
     };
     const move = (event: TouchEvent) => {
       const touch = Array.from(event.changedTouches).find(t => t.identifier === nativeTouch.current);
-      if (touch) handleDeckPointerMove(adapt(event, touch));
+      if (!touch) return;
+      if (!event.cancelable && deckGestureRef.current?.card.hasAttribute('data-dragging')) {
+        springDeckCardBack(adapt(event, touch));
+        return;
+      }
+      handleDeckPointerMove(adapt(event, touch));
     };
     const end = (event: TouchEvent) => {
       const touch = Array.from(event.changedTouches).find(t => t.identifier === nativeTouch.current);

@@ -512,7 +512,7 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
           <PageHeading id="satchel-title" tabIndex={-1} data-dialog-initial-focus className={styles.bagTitle}>Strategy inventory</PageHeading>
         </header>
       } pocket={
-        <Action ref={paperTabRef} material="command" className={styles.paperTab} aria-label="Add strategy" aria-controls="inventory-form-shell" aria-expanded={addFormOpen} onClick={() => { if (addFormOpen) setAddFormOpen(false); else openAddForm(currentFolder?.need.slug); }}>
+        <Action ref={paperTabRef} material="command" className={styles.paperTab} aria-label={addFormOpen ? "Put paper back" : "Add strategy"} aria-controls="inventory-form-shell" aria-expanded={addFormOpen} onClick={() => { if (addFormOpen) { setAddFormOpen(false); paperTabRef.current?.focus({ preventScroll: true }); } else openAddForm(currentFolder?.need.slug); }}>
           <span className={styles.paperWriting}><LineIcon name={addFormOpen ? 'down' : 'edit'} /> {addFormOpen ? 'Put paper back' : 'Add a strategy'}</span>
         </Action>
       }>

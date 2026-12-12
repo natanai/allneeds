@@ -33,8 +33,14 @@ export function StrategyForm({
     if (!input) return;
     const size = () => {
       if (!input.clientWidth) return;
-      input.style.minHeight = '';
-      input.style.minHeight = `${input.scrollHeight + input.offsetHeight - input.clientHeight}px`;
+      // Measure intrinsic text height rather than the stretched card body.
+      input.style.flex = 'none';
+      input.style.height = '0px';
+      input.style.minHeight = '0px';
+      const height = input.scrollHeight + input.offsetHeight - input.clientHeight;
+      input.style.removeProperty('height');
+      input.style.removeProperty('flex');
+      input.style.minHeight = `${Math.max(128, height)}px`;
     };
     size();
     let previousWidth = input.clientWidth;
@@ -54,9 +60,9 @@ export function StrategyForm({
         <WritingField ref={descriptionRef} name="description" aria-label="How do you put it into practice?" placeholder="How do you put it into practice?" rows={4} value={draft.description} onChange={(event) => update('description', event.target.value)} required />
       </div>
       <div className={`${cardStyles.cardActions} ${styles.attribution}`} aria-label="Optional strategy contributor">
-        <Field material="writing" name="name" type="text" aria-label="First name (optional)" placeholder="First name (optional)" value={draft.firstName} onChange={(event) => update('firstName', event.target.value)} />
+        <Field material="writing" name="name" type="text" aria-label="First name (optional)" placeholder="First name" value={draft.firstName} onChange={(event) => update('firstName', event.target.value)} />
         <span aria-hidden="true">•</span>
-        <Field material="writing" name="location" type="text" aria-label="Location (optional)" placeholder="Location (optional)" value={draft.location} onChange={(event) => update('location', event.target.value)} />
+        <Field material="writing" name="location" type="text" aria-label="Location (optional)" placeholder="Location" value={draft.location} onChange={(event) => update('location', event.target.value)} />
       </div>
       <div className={styles.filingRow}>
         <div className={styles.needsFormField}>

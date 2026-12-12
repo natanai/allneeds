@@ -9,7 +9,7 @@
 .formRow { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--space-1); }
 .form .writingBody { display:flex; flex-direction:column; overflow:visible; min-height:8rem; }
 .form .writingBody textarea { flex:1 0 auto; resize:vertical; }
-.form :is(input,textarea)[data-ui-role='writing'] {
+.form[data-material-role] :is(input,textarea)[data-ui-role='writing'][data-ui-owner] {
   background:color-mix(in srgb,var(--surface-raised) 35%,transparent);
   border:1px solid color-mix(in srgb,var(--text) 42%,transparent);
   border-radius:var(--material-card-radius,3px);
@@ -23,9 +23,9 @@
 .attribution { flex-wrap:nowrap; }
 .attribution input { width: min(44%, 11rem); text-align:end; }
 .filingRow { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:var(--space-1); }
-.filingRow .needsFormField { min-width:0; grid-column:1; grid-row:1; }
-.filingRow .formActions { grid-column:2; grid-row:1; margin-top:0; }
-.filingRow [data-ui-role='printedSection'] { grid-column:1/-1; }
+.filingRow .needsFormField { min-width:0; grid-column:1; grid-row:3; }
+.filingRow .formActions { grid-column:2; grid-row:3; margin-top:0; }
+.filingRow [data-ui-role='printedSection'] { grid-column:1/-1; grid-row:2; min-height:0; }
 .formActions { justify-content:flex-end; }
 @media(max-width:360px) {
   .formRow { grid-template-columns:1fr; }
@@ -33,3 +33,8 @@
   .attribution input { width:100%; text-align:start; }
   .attribution > span { display:none; }
 }
+
+.filingRow label:has(select) { grid-column:1/-1; }
+.filingRow > label { grid-row:1; }
+/* Keep the footer within the card and leave the actual bag icon at the bottom right. */
+.form .attribution input { min-width:0; }

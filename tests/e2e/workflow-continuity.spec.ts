@@ -133,7 +133,7 @@ test('Inventory and per-Need strategy drafts restore independently and clear aft
   await needPicker.getByRole('option', { name: 'Peace', exact: true }).click();
   await needPicker.getByRole('button', { name: 'Done', exact: true }).click();
   await inventoryForm.getByLabel('First name (optional)').fill('Local tester');
-  await paper.click();
+  await page.getByRole('button', { name: 'Put paper back', exact: true }).click();
   await expect(inventoryForm).toBeHidden();
   await openInventoryOptions(page);
   await page.getByRole('radio', { name: 'Empty folders', exact: true }).click();
@@ -146,7 +146,7 @@ test('Inventory and per-Need strategy drafts restore independently and clear aft
   await expect(inventoryForm.getByLabel('Strategy name')).toHaveValue('Ask for a quiet hour');
   await expect(inventoryForm.getByLabel('How do you put it into practice?')).toHaveValue('Put one protected hour on the calendar.');
   await expect(inventoryForm.getByRole('button', { name: 'Needs', exact: true })).toContainText('Peace');
-  await paper.click();
+  await page.getByRole('button', { name: 'Put paper back', exact: true }).click();
   await openInventoryOptions(page);
   await expect(page.getByRole('radio', { name: 'Empty folders', exact: true })).toBeChecked();
 
