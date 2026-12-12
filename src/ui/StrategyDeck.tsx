@@ -49,6 +49,7 @@ export function StrategyDeck({list,count,activeIndex,onMove,children,fit=false}:
   const springDeckCardBack = (event: PointerEvent<HTMLDivElement>) => {
     const gesture = deckGestureRef.current;
     if (!gesture || gesture.pointerId !== event.pointerId) return;
+    if (fit && !gesture.card.hasAttribute('data-dragging')) { deckGestureRef.current = null; return; }
 
     deckGestureRef.current = null;
     deckSettlingRef.current = true;
@@ -157,7 +158,7 @@ export function StrategyDeck({list,count,activeIndex,onMove,children,fit=false}:
     const width = Math.max(1, gesture.card.getBoundingClientRect().width);
     const distanceThreshold = Math.min(64, Math.max(46, width * 0.17));
     const fastFlick = Math.abs(dx) >= DECK_FLICK_DISTANCE && Math.abs(gesture.velocityX) >= DECK_FLICK_VELOCITY;
-    const shouldAdvance = Math.abs(dx) >= distanceThreshold || fastFlick;
+    const shouldAdvance = (Math.abs(dx) >= distanceThreshold || fastFlick) && (!fit || Math.abs(dx) > Math.abs(dy));
 
     if (!shouldAdvance) {
       springDeckCardBack(event);

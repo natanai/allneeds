@@ -18,3 +18,5 @@ button.control[data-save-target='bag']:disabled { opacity:.5; cursor:default; }
 .control[data-paper-filed='true'] .paper { transform:translateY(13px); }
 .control[data-paper-filed='true'] .arrow { transform:rotate(180deg); }
 @media (prefers-reduced-motion:reduce) { .paper,.arrow { transition:none; } }
+
+.compact .icon { width:1.75rem; height:1.75rem; }

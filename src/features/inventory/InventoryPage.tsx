@@ -137,11 +137,14 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
     need.title.toLocaleLowerCase().includes(query)
     && (coverageFilter === 'all' || coverageFilter === (matching.length ? 'covered' : 'missing')));
   const currentFolder = coverage.find(({ need }) => need.slug === expandedNeed);
-  const [withdrawn, setWithdrawn] = useState<{ entry: InventoryStrategy; needSlug: string } | null>(null);
+  const [withdrawn, setWithdrawn] = useState<{ entry: InventoryStrategy; needSlug: string; index: number } | null>(null);
   const withdrawTimer = useRef<number | null>(null);
   useEffect(() => () => { if (withdrawTimer.current !== null) window.clearTimeout(withdrawTimer.current); }, []);
-  const filedEntries = currentFolder ? [...currentFolder.matching, ...(withdrawn?.needSlug === currentFolder.need.slug
-    && !currentFolder.matching.some(entry => entry.id === withdrawn.entry.id) ? [withdrawn.entry] : [])] : [];
+  const filedEntries = currentFolder ? [...currentFolder.matching] : [];
+  if (currentFolder && withdrawn?.needSlug === currentFolder.need.slug
+      && !filedEntries.some(entry => entry.id === withdrawn.entry.id)) {
+    filedEntries.splice(Math.max(0, withdrawn.index), 0, withdrawn.entry);
+  }
   const supportedCount = coverage.filter(({ matching }) => matching.length > 0).length;
   const visibleStrategies = useMemo(() => {
     const needFiltered = strategyNeedFilter
@@ -478,7 +481,7 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
     setFeedback(null);
     if (withdrawTimer.current !== null) window.clearTimeout(withdrawTimer.current);
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setWithdrawn({ entry, needSlug });
+      setWithdrawn({ entry, needSlug, index: currentFolder?.matching.findIndex(item => item.id === entry.id) ?? 0 });
       withdrawTimer.current = window.setTimeout(() => { setWithdrawn(null); withdrawTimer.current = null; }, 260);
     } else setWithdrawn(null);
   }
@@ -743,11 +746,12 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
 function FiledStrategyDeck({ entries, onManage, onRemove, withdrawnId }: { entries: InventoryStrategy[]; onManage: (entry: InventoryStrategy) => void; onRemove: (entry: InventoryStrategy) => void; withdrawnId?: string | undefined }) {
   const [order, setOrder] = useState<string[]>([]);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [list, setList] = useState(false);
+  const [showAll, setList] = useState(false);
   const byId = new Map(entries.map(entry => [entry.id, entry]));
   const cards = [...order.map(id => byId.get(id)).filter((entry): entry is InventoryStrategy => Boolean(entry)),
     ...entries.filter(entry => !order.includes(entry.id))];
   const count = cards.length;
+  const list = showAll && count > 1;
   const index = count ? activeIndex % count : 0;
   return <>
     {count > 1 && <StrategyDeckToolbar list={list} onToggle={() => setList(value => !value)} onShuffle={() => {

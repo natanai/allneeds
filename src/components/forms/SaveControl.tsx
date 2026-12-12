@@ -11,7 +11,7 @@ type SaveControlProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'
 /** The paper moves behind the bag front after the persisted saved state changes.
  * A form submission remains a labeled one-way action. Card controls are toggles. */
 export function SaveControl({ compact = false, saved = false, className = '', ...props }: SaveControlProps) {
-  const clip = useId();
+  const clip = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const submit = props.type === 'submit';
   const label = saved ? 'Remove from bag' : 'Add to bag';
   return <Action {...props} material="text" data-save-target="bag" data-paper-filed={saved}
