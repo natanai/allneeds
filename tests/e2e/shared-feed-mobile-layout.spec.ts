@@ -88,7 +88,7 @@ test('keeps signed-in Shared Strategies compact and contained on mobile', async 
   await expect(page.getByLabel('Needs supported by Contained strategy card')).toBeVisible();
   await expect(page.getByLabel('Edit Contained strategy card')).toBeVisible();
   await expect(page.getByLabel('Admin actions for Contained strategy card')).toBeVisible();
-  await expect(page.getByLabel('Contained strategy card is saved to inventory')).toBeVisible();
+  await expect(page.getByLabel('Contained strategy card is in your bag')).toBeVisible();
   const geometry = await page.evaluate(() => {
     const card = document.querySelector('section[aria-label="Shared strategies"] article');
     const controls = document.querySelector('section[aria-label="Shared strategy filters"]');
@@ -96,7 +96,7 @@ test('keeps signed-in Shared Strategies compact and contained on mobile', async 
     const needs = document.querySelector('[aria-label="Needs supported by Contained strategy card"]');
     const edit = document.querySelector('[aria-label="Edit Contained strategy card"]');
     const admin = document.querySelector('[aria-label="Admin actions for Contained strategy card"]');
-    const saved = document.querySelector('[aria-label="Contained strategy card is saved to inventory"]');
+    const saved = document.querySelector('[aria-label="Contained strategy card is in your bag"]');
     const cardRect = card?.getBoundingClientRect();
     const controlsRect = controls?.getBoundingClientRect();
     const utilityRects = [visibility, needs, edit, admin, saved]

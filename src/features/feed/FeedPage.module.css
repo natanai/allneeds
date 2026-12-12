@@ -190,7 +190,7 @@
   }
 
   .postActions {
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     gap: var(--space-1);
   }
 }

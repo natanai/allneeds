@@ -246,11 +246,12 @@ test('a restored Bluesky session unlocks profile visibility and follower feeds',
   });
 
   await page.goto('/inventory');
-  await page.getByText('Add a personal strategy', { exact: true }).click();
+  await page.getByRole('button', { name: 'Add strategy', exact: true }).click();
   const form = page.locator('#inventory-form');
   await expect(form.getByRole('option', { name: 'Followers', exact: true })).toBeEnabled();
   await expect(form.getByRole('option', { name: 'Public', exact: true })).toBeEnabled();
-  await expect(form.getByRole('button', { name: 'Save to profile', exact: true })).toBeEnabled();
+  await expect(form.getByRole('button', { name: 'Add to bag', exact: true })).toBeEnabled();
+  await expect(form.getByRole('button', { name: 'Add to bag', exact: true })).toHaveCount(1);
 
   await page.goto('/feed');
   await expect(page.getByRole('option', { name: 'From people you follow' })).toBeEnabled();

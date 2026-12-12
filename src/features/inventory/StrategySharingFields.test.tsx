@@ -7,7 +7,8 @@ describe('StrategySharingFields', () => {
   it('keeps Bluesky controls out of the primary signed-out composer', () => {
     const markup = renderToStaticMarkup(<StrategySharingFields signedIn={false} />);
 
-    expect(markup).toContain('Private on this device');
+    expect(markup).toContain('Private');
+    expect(markup).not.toContain('Private on this device');
     expect(markup).toContain('Export visibility');
     expect(markup).toContain('Share this strategy with Nat…');
     expect(markup).toContain('name="strategy-visibility"');

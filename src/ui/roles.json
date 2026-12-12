@@ -35,7 +35,7 @@
     "src/components/materials/ShortcutVisual.tsx": "molded device face",
     "src/components/materials/EInkDisplay.tsx": "display assembly",
     "src/components/materials/StrategyCard.tsx": "strategy face",
-    "src/components/forms/SaveControl.tsx": "save destination",
+    "src/components/forms/SaveControl.tsx": "add to bag and saved state",
     "src/components/forms/ShuffleButton.tsx": "shuffle action",
     "src/components/forms/CatalogToolbar.tsx": "catalog tools",
     "src/components/forms/NeedCatalogPicker.tsx": "need chooser",

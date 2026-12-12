@@ -3,7 +3,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { captureBrowserStorage, createBrowserBackup } from '../../persistence/browserBackup';
 import { createPersonalInventoryEntry, INVENTORY_STORAGE_KEY, readInventory } from '../inventory/inventoryRepository';
 import { createJournalRecord, JOURNAL_STORAGE_KEY, readJournal } from '../journal/journalRepository';
-import { applyCombinedProfile, applyProfileReplacement, combineProfileSnapshots, compareProfileSnapshots, localProfileRisk, PROFILE_RECOVERY_STORAGE_KEY, profileHasDifferences, readProfileRecovery, type BrowserSnapshot } from './profileReconciliation';
+import { applyCombinedProfile, applyProfileReplacement, combineProfileSnapshots, compareProfileSnapshots, localProfileRisk, PROFILE_RECOVERY_STORAGE_KEY, profileHasDifferences, readProfileRecovery, reconcileAutomaticInventory, type BrowserSnapshot } from './profileReconciliation';
+
+import { inventoryEntryDigest } from './profileBackupStatus';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -199,5 +201,23 @@ describe('profile reconciliation', () => {
   it.each(['{broken', '{"schemaVersion":2,"data":{"entries":[]}}', '{"schemaVersion":1,"data":{"entries":[null]}}'])('blocks unreadable/future data instead of treating it as empty: %s', (raw) => {
     expect(() => compareProfileSnapshots(snapshot(), { [JOURNAL_STORAGE_KEY]: raw })).toThrow();
     expect(() => compareProfileSnapshots({ [JOURNAL_STORAGE_KEY]: raw }, snapshot())).toThrow();
+  });
+});
+
+describe('automatic bag backup', () => {
+  const card = (id: string, description = id) => ({ ...createPersonalInventoryEntry({ title:id, description, needSlugs:['rest'], needTitle:'Rest' }), id, createdAt:'2026-12-11T16:00:00Z' });
+  it('merges new cards without losing cloud-only strategies', () => {
+    const phone = card('phone'), cloud = card('cloud');
+    expect(reconcileAutomaticInventory([phone], [cloud])).toEqual([phone, cloud]);
+  });
+  it('applies edits and removals only against confirmed unchanged remote versions', () => {
+    const original = card('original'), removed = card('removed'), cloud = card('cloud');
+    const edited = { ...original, description:'Edited locally' };
+    const receipt = { original:inventoryEntryDigest(original), removed:inventoryEntryDigest(removed) };
+    expect(reconcileAutomaticInventory([edited], [original, removed, cloud], receipt)).toEqual([edited, cloud]);
+    expect(() => reconcileAutomaticInventory([edited], [{...original, description:'Edited elsewhere'}, removed], receipt)).toThrow(/changed on another device/);
+    expect(() => reconcileAutomaticInventory([edited], [original, {...removed, description:'Edited elsewhere'}], receipt)).toThrow(/changed on another device/);
+    expect(() => reconcileAutomaticInventory([edited], [removed], receipt)).toThrow(/changed on another device/);
+    expect(() => reconcileAutomaticInventory([edited], [original])).toThrow(/changed on another device/);
   });
 });

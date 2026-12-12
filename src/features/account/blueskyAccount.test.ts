@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createPersonalInventoryEntry, INVENTORY_STORAGE_KEY } from '../inventory/inventoryRepository';
 
 import {
   extractProfileSnapshot,
@@ -226,7 +227,11 @@ describe('Bluesky account compatibility', () => {
         entries: entries.map((entry) => ({ ...entry, dateISO: '2026-10-13T16:00:00Z' })),
       },
     });
+    const card = (id: string) => ({ ...createPersonalInventoryEntry({ title:id, description:'A strategy', needSlugs:['rest'], needTitle:'Rest' }), id });
+    const inventory = (items: ReturnType<typeof card>[]) => JSON.stringify({ schemaVersion:1, savedAt:'2026-12-11T16:00:00Z', data:{ items } });
+    const phoneCard = card('phone-card'), cloudCard = card('cloud-card');
     const values = new Map<string, string>([
+      [INVENTORY_STORAGE_KEY, inventory([phoneCard])],
       ['allneeds.v2.journal', journal([{ id: 'local-entry', notes: 'Saved locally' }])],
       ['nvcApp.theme', '{"version":"newer-local-change"}'],
     ]);
@@ -242,6 +247,7 @@ describe('Bluesky account compatibility', () => {
       did: 'did:plc:journal-auto-test', handle: 'journal.example', verified: true, admin: false,
     } });
     const existing = { version: 1, localStorage: {
+      [INVENTORY_STORAGE_KEY]: inventory([cloudCard]),
       'allneeds.v2.journal': journal([{ id: 'cloud-entry', notes: 'Saved on another device' }]),
       'nvcApp.theme': '{"version":"cloud-preference"}',
     } };
@@ -278,6 +284,9 @@ describe('Bluesky account compatibility', () => {
     const status = readProfileBackupView('did:plc:journal-auto-test', localStorage as Storage);
     expect(status.receipt?.journalCount).toBe(2);
     expect(status.pending.journal).toBe(false);
+    expect(status.pending.inventory).toBe(false);
+    expect(status.receipt?.strategyCount).toBe(2);
+    expect(JSON.parse(saved.localStorage[INVENTORY_STORAGE_KEY]!).data.items.map((entry: {id:string}) => entry.id).sort()).toEqual(['cloud-card','phone-card']);
     expect(status.pending.settings).toBe(true);
   });
 
