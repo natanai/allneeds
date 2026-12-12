@@ -57,9 +57,8 @@ export function StrategyForm({
         </label>
       </div>
       <StrategySharingFields signedIn={signedIn} />
-      <div className={`${styles.formActions} ${signedIn ? styles.twoActions : ''}`}>
-        <SaveControl type="submit" name="save-target" value="device" target="device" />
-        <SaveControl type="submit" name="save-target" value="profile" target="profile" disabled={!signedIn} />
+      <div className={styles.formActions}>
+        <SaveControl type="submit" name="save-target" value="bag" />
       </div>
     </Surface>
   );

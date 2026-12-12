@@ -26,6 +26,7 @@ const SESSION_CACHE_STORAGE_KEY = 'allneeds:bsky-session-cache-v1';
 const HOME_SCREEN_HANDOFF_STORAGE_KEY = 'allneeds:home-screen-sign-in-v1';
 const SESSION_CACHE_FRESH_MS = 60 * 60 * 1_000;
 const HOME_SCREEN_HANDOFF_MAX_AGE_MS = 20 * 60 * 1_000;
+export const REQUEST_ACCOUNT_MENU_EVENT = 'allneeds:request-account-menu';
 export const BLUESKY_SESSION_CHANGED_EVENT = 'allneeds:bsky-login-changed';
 
 export type BlueskySession = {

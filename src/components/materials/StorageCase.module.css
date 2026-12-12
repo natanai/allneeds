@@ -270,3 +270,12 @@
   border-radius:2px 4px 0 0; background-image:var(--paper-grain);
   box-shadow:-2px -2px 0 -1px var(--lining), 2px -3px 0 -2px var(--folder-paper), 0 1px 2px rgb(0 0 0 / .2);
 }
+
+/* A strategy is filed into the actual fixed-size navigation satchel. */
+.depositPaper { animation:satchelDepositPaper 315ms cubic-bezier(.35,0,.65,1) both; }
+@keyframes satchelDepositPaper {
+  from { transform:translateY(-23px) rotate(-8deg); transform-origin:41px 15px; }
+  28% { transform:translateY(0) rotate(0); transform-origin:41px 15px; }
+  to { transform:translateY(32px) rotate(0); transform-origin:41px 15px; }
+}
+@media (prefers-reduced-motion:reduce) { .depositPaper { animation:none; visibility:hidden; } }

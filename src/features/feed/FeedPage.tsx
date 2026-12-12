@@ -14,7 +14,7 @@ import {
   createSharedInventoryEntry,
   inventoryHasStrategy,
   readInventory,
-  writeInventory,
+  addInventoryStrategy,
 } from '../inventory/inventoryRepository';
 import {
   hideSharedStrategy,
@@ -118,7 +118,7 @@ export function FeedPage() {
     const isOwned = Boolean(session && clientKey && sharedStrategyOwnerDid(strategy) === session.did);
     const hasOwnedEntry = isOwned && current.some((entry) => entry.personal && entry.id === clientKey);
     if (inventoryHasStrategy(current, strategyId) || hasOwnedEntry) {
-      setStatusOverride('This shared strategy is already saved in your inventory.');
+      setStatusOverride('This shared strategy is already in your bag.');
       return;
     }
     if (isOwned) {
@@ -138,11 +138,12 @@ export function FeedPage() {
         ...(contributorLocation ? { location: contributorLocation } : {}),
       } : undefined,
     });
-    writeInventory([...current, entry]);
-    setStatusOverride('Saved to your inventory.');
+    try { addInventoryStrategy(entry); }
+    catch { setStatusOverride('Could not add this strategy. Browser storage is unavailable or full.'); return; }
+    setStatusOverride('Added to your bag.');
     if (!session) return;
     try { await notifySharedStrategyAdded(strategyId); }
-    catch { setStatusOverride('Saved to your inventory. Shared add count could not be updated.'); }
+    catch { setStatusOverride('Added to your bag. Shared add count could not be updated.'); }
   }
 
   async function hide(strategy: SharedFeedStrategy) {
@@ -324,12 +325,10 @@ export function FeedPage() {
                     <SaveControl
                       className={styles.feedSave}
                       type="button"
-                      target="device"
                       compact
                       saved={isSaved}
-                      label={isSaved ? '' : 'Save'}
-                      aria-label={isSaved ? `${strategyTitle} is saved to inventory` : `Save ${strategyTitle} to this device`}
-                      title={isSaved ? 'Saved to device' : 'Save to device'}
+                      aria-label={isSaved ? `${strategyTitle} is in your bag` : `Add ${strategyTitle} to bag`}
+                      title={isSaved ? 'In your bag' : 'Add to bag'}
                       onClick={() => save(strategy)}
                     />
                   ) : null}

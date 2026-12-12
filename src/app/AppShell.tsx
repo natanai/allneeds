@@ -12,7 +12,7 @@ import { LineIcon, WindowCaption } from '../ui/primitives';
 import { PageFrameProvider, PageFrame, PageShell, useSiteTheme } from '../ui/PageFrame';
 import { ProfileReview } from '../features/account/ProfileReview';
 import { JournalAutoBackup } from '../features/account/JournalAutoBackup';
-import { useProfileReview } from '../features/account/blueskyAccount';
+import { REQUEST_ACCOUNT_MENU_EVENT, useProfileReview } from '../features/account/blueskyAccount';
 import { CheckInNavigationProvider, checkInResumeState, useCheckInReturnContext } from '../features/alexithymia/checkInNavigation';
 import { AppMenu } from '../features/menu/AppMenu';
 import { UxDiagnostics } from './UxDiagnostics';
@@ -164,15 +164,28 @@ function AppShellContent({ inventoryOpen = false, navigationType, editor, openCu
   const [navPlayMode, setNavPlayMode] = useState(() => readMagnetPlayPreference('site-nav'));
   const customizerOpen = Boolean(editor);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [accountRequested, setAccountRequested] = useState(false);
+  const [accountMenu, setAccountMenu] = useState(false);
+  useEffect(() => {
+    const request = () => setAccountRequested(true);
+    window.addEventListener(REQUEST_ACCOUNT_MENU_EVENT, request);
+    return () => window.removeEventListener(REQUEST_ACCOUNT_MENU_EVENT, request);
+  }, []);
   const profileReview = useProfileReview();
   const inventoryCount = useInventory().length;
   const [navSettings, setNavSettings] = useState(readNavSettings);
   const navBoardWrapperRef = useRef<HTMLDivElement>(null);
-  const closeMenu = useCallback(() => setMenuOpen(false), []);
+  const closeMenu = useCallback(() => { setMenuOpen(false); setAccountMenu(false); }, []);
 
   useEffect(() => {
     setMenuOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    if (accountRequested && !inventoryOpen) {
+      setAccountRequested(false); setAccountMenu(true); setMenuOpen(true);
+    }
+  }, [accountRequested, inventoryOpen, pathname]);
 
   useEffect(() => {
     if (profileReview) { setMenuOpen(false); closeCustomizer(); }
@@ -276,7 +289,7 @@ function AppShellContent({ inventoryOpen = false, navigationType, editor, openCu
         label: 'Inventory',
         to: '/inventory',
         kind: 'nav',
-        graphic: <SatchelMark count={inventoryCount} open={inventoryOpen || satchelOpening} />,
+        graphic: <SatchelMark count={inventoryCount} open={inventoryOpen || satchelOpening} animateDeposits />,
         onGraphicLinkActivate: openSatchel,
         ariaHasPopup: 'dialog',
         ariaLabel: `Inventory, ${inventoryCount} ${inventoryCount === 1 ? 'strategy' : 'strategies'}`,
@@ -425,6 +438,7 @@ function AppShellContent({ inventoryOpen = false, navigationType, editor, openCu
       </TaskDock>
       <AppMenu
         open={menuOpen}
+        initialView={accountMenu ? 'account-data' : 'root'}
         pathname={pathname}
         inventoryCount={inventoryCount}
         onClose={closeMenu}

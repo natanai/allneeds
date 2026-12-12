@@ -51,7 +51,7 @@ export function StrategySharingFields({
 
   const shareCurrentStrategyWithNat = () => {
     const form = formAnchorRef.current?.form;
-    const saveButton = form?.querySelector<HTMLButtonElement>('button[name="save-target"][value="device"]');
+    const saveButton = form?.querySelector<HTMLButtonElement>('button[name="save-target"][value="bag"]');
     if (!form || !saveButton) return;
 
     setEmailReady(false);
@@ -69,10 +69,10 @@ export function StrategySharingFields({
   };
 
   const localStatus = signedIn
-    ? 'Also stored on this device'
+    ? 'Added to your bag'
     : visibility === 'public'
       ? 'Public export enabled'
-      : 'Private on this device';
+      : 'Private';
 
   return (
     <div className={styles.sharingArea}>

@@ -6,6 +6,7 @@ import { VersionedStore } from '../../persistence/versionedStore';
 
 export const INVENTORY_STORAGE_KEY = 'allneeds.v2.inventory';
 export const INVENTORY_CHANGED_EVENT = 'allneeds:inventory-changed';
+export const INVENTORY_ADDED_EVENT = 'allneeds:inventory-added';
 
 export type InventoryVisibility = 'private' | 'followers' | 'public';
 
@@ -170,6 +171,17 @@ export function writeInventory(
   createStore(storage).write({ items: normalizedItems });
   emitInventoryChanged(normalizedItems.length);
   return normalizedItems;
+}
+
+/** Explicit user filing only. A restore, edit, or delete is not a deposit. */
+export function addInventoryStrategy(entry: InventoryStrategy, storage: StorageDriver | null = getBrowserStorage()) {
+  if (!storage) throw new Error('Browser storage is unavailable.');
+  const current = readInventory(storage);
+  if (current.some(item => item.id === entry.id)) return current;
+  const next = writeInventory([...current, entry], storage);
+  if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function'
+    && next.length > current.length) window.dispatchEvent(new Event(INVENTORY_ADDED_EVENT));
+  return next;
 }
 
 export function isDuplicateStrategy(items: InventoryStrategy[], title: string, needSlugs: string[]) {

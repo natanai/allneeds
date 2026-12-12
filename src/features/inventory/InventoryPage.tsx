@@ -12,11 +12,12 @@ import { needs, needsBySlug, strategiesBySlug } from '../../data/catalog';
 import { readInventoryDraft, writeInventoryDraft } from '../../persistence/workflowDrafts';
 import type { InventoryDraft } from '../../persistence/workflowDrafts';
 import { useWorkflowDraftPersistence } from '../../persistence/useWorkflowDraftPersistence';
-import { saveCurrentBrowserToProfile, useBlueskySession } from '../account/blueskyAccount';
+import { REQUEST_ACCOUNT_MENU_EVENT, useBlueskySession } from '../account/blueskyAccount';
 import {
   createPersonalInventoryEntry,
   isDuplicateStrategy,
   updateInventoryEntry,
+  addInventoryStrategy,
   writeInventory,
 } from './inventoryRepository';
 import type { InventoryStrategy } from './inventoryRepository';
@@ -368,8 +369,6 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
 
   const handleAdd = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const submitter = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
-    const saveToProfile = submitter?.value === 'profile';
     const title = addDraft.title.trim();
     const description = addDraft.description.trim();
     const needSlugs = addDraft.selectedNeeds.filter(Boolean);
@@ -397,15 +396,9 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
       location: addDraft.location,
       visibility,
     });
-    commit([...inventory, entry], `Saved “${title}” to this device${saveToProfile ? ' and preparing profile sync' : ''}.`);
-    if (saveToProfile) {
-      try {
-        const result = await saveCurrentBrowserToProfile();
-        setFeedback({ kind: 'success', message: `Saved “${title}” to your profile and device.${result.strategiesSynced ? '' : ' Shared strategy sync needs another try.'}` });
-      } catch {
-        setFeedback({ kind: 'warning', message: `Saved “${title}” to this device, but profile sync did not finish.` });
-      }
-    }
+    try { addInventoryStrategy(entry); }
+    catch { setFeedback({ kind: 'error', message: 'Could not add this strategy. Browser storage is unavailable or full.' }); return; }
+    setFeedback({ kind: 'success', message: `Added “${title}” to your bag.` });
     const emptyAdd = { ...EMPTY_ADD_DRAFT, selectedNeeds: [] };
     workflowDraftRef.current = { ...workflowDraftRef.current, add: emptyAdd };
     setAddDraft(emptyAdd);
@@ -442,16 +435,7 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
     commit(updated, `Updated “${title}”.`);
     workflowDraftRef.current = { ...workflowDraftRef.current, edit: null };
     setEditDraft(null);
-    if (!session || !entry.personal) return;
-    try {
-      const result = await saveCurrentBrowserToProfile();
-      setFeedback({
-        kind: 'success',
-        message: `Updated “${title}” on this device and your profile.${result.strategiesSynced ? '' : ' Shared strategy sync needs another try.'}`,
-      });
-    } catch {
-      setFeedback({ kind: 'warning', message: `Updated “${title}” on this device, but profile sync did not finish.` });
-    }
+
   };
 
   const shareOneWithNat = (entry: InventoryStrategy) => {
@@ -469,23 +453,14 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
   };
 
   const removeEntry = async (entry: InventoryStrategy) => {
-    if (!window.confirm(`Remove “${entry.title}” from this device?`)) return;
+    if (!window.confirm(`Remove “${entry.title}” from your bag?`)) return;
     commit(inventory.filter((item) => item.id !== entry.id), `Removed “${entry.title}”.`);
     if (editDraft?.id === entry.id) {
       workflowDraftRef.current = { ...workflowDraftRef.current, edit: null };
       setEditDraft(null);
     }
     setShareEmailReadyFor((current) => current === entry.id ? null : current);
-    if (!session || !entry.personal) return;
-    try {
-      const result = await saveCurrentBrowserToProfile();
-      setFeedback({
-        kind: 'success',
-        message: `Removed “${entry.title}” from this device and your profile.${result.strategiesSynced ? '' : ' Shared strategy sync needs another try.'}`,
-      });
-    } catch {
-      setFeedback({ kind: 'warning', message: `Removed “${entry.title}” from this device, but profile sync did not finish.` });
-    }
+
   };
 
   return createPortal(
@@ -509,6 +484,10 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
         </Action>
       }>
         <div data-case-contents="" className={styles.page} data-browsing={view === 'needs' && !addFormOpen || undefined} data-composing={addFormOpen || undefined} data-open-folder={view === 'needs' && Boolean(currentFolder) || undefined}>
+          {!session && !addFormOpen && !currentFolder && <div className={styles.backupNote}>
+            <PrintedNote as="span" size="caption">Saved in this browser.</PrintedNote>
+            <Action material="text" onClick={() => { window.dispatchEvent(new Event(REQUEST_ACCOUNT_MENU_EVENT)); onClose(); }}>Sign in to back up your bag</Action>
+          </div>}
           <div className={styles.tools}>
             {view === 'needs'
               ? <SearchField className={styles.search} label="Find a need" placeholder="Find a need" value={needSearch}
@@ -684,7 +663,7 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
                               : <PrintedNote key={slug} as="span" size="caption">{slug}</PrintedNote>;
                           })}</div>
                           <div className={styles.cardMeta}>
-                            <PrintedNote as="small" size="caption">{entry.personal ? 'Personal strategy' : 'Saved strategy'} · Stored on this device</PrintedNote>
+                            <PrintedNote as="small" size="caption">{entry.personal ? 'Personal strategy' : 'Saved strategy'} · In your bag</PrintedNote>
                             {entry.personal ? (
                               <VisibilityMark visibility={entry.visibility==='public'?'public':entry.visibility==='followers'?'followers':'private'} variant="label" />
                             ) : null}
@@ -753,7 +732,7 @@ function FiledStrategyDeck({ entries, onManage }: { entries: InventoryStrategy[]
           count={count} list={list} title={entry.title} description={entry.description} contributor={contributor}
           citation={evidence ? <ReferenceLink href={evidence.url} target="_blank" rel="noreferrer noopener"
             title={evidence.description} aria-label={evidence.description ? `Supporting source: ${evidence.description}` : 'Supporting source'}>Supporting source ↗</ReferenceLink> : null}>
-          <SaveControl target="device" compact saved />
+          <SaveControl compact saved />
           <Action material="text" aria-label={`Open ${entry.title} in Strategies`} onClick={() => onManage(entry)}>Manage</Action>
         </StrategyDeckCard>;
       })}

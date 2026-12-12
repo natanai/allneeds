@@ -97,3 +97,6 @@
   .folderCompartment[data-filing-wheel='true'] { grid-template-columns:minmax(0,1fr); }
   .filingRail { display:none; }
 }
+
+.backupNote { display:flex; align-items:baseline; justify-content:center; flex-wrap:wrap; gap:0 .35rem; }
+.backupNote button { font-size:var(--text-xs); min-height:28px; }

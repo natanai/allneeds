@@ -22,7 +22,6 @@ import type { NeedStrategyDraft } from '../../persistence/workflowDrafts';
 import { useWorkflowDraftPersistence } from '../../persistence/useWorkflowDraftPersistence';
 import {
   notifySharedStrategyAdded,
-  saveCurrentBrowserToProfile,
   useBlueskySession,
 } from '../account/blueskyAccount';
 import {
@@ -40,7 +39,7 @@ import {
   createSharedInventoryEntry,
   inventoryHasStrategy,
   isDuplicateStrategy,
-  writeInventory,
+  addInventoryStrategy,
 } from '../inventory/inventoryRepository';
 import type { InventoryStrategy } from '../inventory/inventoryRepository';
 import { StrategyForm } from '../inventory/StrategyForm';
@@ -212,89 +211,42 @@ export function NeedDetailPage() {
       setFeedback({ kind: 'warning', message: 'Skipped saving duplicate strategy.' });
       return false;
     }
-    writeInventory([...inventory, entry]);
+    try { addInventoryStrategy(entry); }
+    catch { setFeedback({ kind: 'error', message: 'Could not add this strategy. Browser storage is unavailable or full.' }); return false; }
     setFeedback({ kind: 'success', message: successMessage });
     return true;
   };
 
-  const saveCatalogStrategy = async (strategy: Strategy, saveToProfile = false) => {
-    const entry = createCatalogInventoryEntry({
-      strategy,
-      needSlug: need.slug,
-      needTitle: `Need for ${need.title}`,
-    });
-    const saved = persistEntry(
-      entry,
-      'You already saved a strategy with this title for this need. Save another copy?',
-      `Saved “${strategy.title}” to your device for ${need.title}${saveToProfile ? ' and preparing profile sync' : ''}.`,
-    );
-    if (!saved || !saveToProfile) return;
-    try {
-      const result = await saveCurrentBrowserToProfile();
-      setFeedback({ kind: 'success', message: `Saved “${strategy.title}” to your profile and device.${result.strategiesSynced ? '' : ' Shared strategy sync needs another try.'}` });
-    } catch {
-      setFeedback({ kind: 'warning', message: `Saved “${strategy.title}” to this device, but profile sync did not finish.` });
-    }
+  const saveCatalogStrategy = (strategy: Strategy) => {
+    const entry = createCatalogInventoryEntry({ strategy, needSlug: need.slug, needTitle: `Need for ${need.title}` });
+    persistEntry(entry, 'You already added a strategy with this title for this need. Add another copy?',
+      `Added “${strategy.title}” to your bag.`);
   };
 
-  const saveSharedStrategy = async (
-    strategy: Strategy,
-    shared: SharedFeedStrategy,
-    saveToProfile = false,
-  ) => {
+  const saveSharedStrategy = (strategy: Strategy, shared: SharedFeedStrategy) => {
     const strategyId = String(shared.id);
     const clientKey = sharedStrategyClientKey(shared);
     const isOwned = Boolean(session && clientKey && sharedStrategyOwnerDid(shared) === session.did);
     const hasOwnedEntry = isOwned && inventory.some((entry) => entry.personal && entry.id === clientKey);
     if (inventoryHasStrategy(inventory, strategyId) || hasOwnedEntry) {
-      setFeedback({ kind: 'success', message: `“${strategy.title}” is already saved on this device.` });
-      if (saveToProfile && session) {
-        try {
-          const result = await saveCurrentBrowserToProfile();
-          setFeedback({ kind: 'success', message: `“${strategy.title}” is saved to your profile and device.${result.strategiesSynced ? '' : ' Shared strategy sync needs another try.'}` });
-        } catch {
-          setFeedback({ kind: 'warning', message: `“${strategy.title}” is on this device, but profile sync did not finish.` });
-        }
-      }
+      setFeedback({ kind: 'success', message: `“${strategy.title}” is already in your bag.` });
       return;
     }
     if (isOwned) {
-      setFeedback({
-        kind: 'warning',
-        message: `“${strategy.title}” belongs to your profile. Load your profile from Menu → Account & data before editing or saving it here.`,
-      });
+      setFeedback({ kind: 'warning', message: `“${strategy.title}” belongs to your profile. Load your profile from Menu → Account & data before editing or adding it here.` });
       return;
     }
     const entry = createSharedInventoryEntry({
-      id: strategyId,
-      title: strategy.title,
-      description: strategy.summary,
-      needSlugs: normalizeSharedStrategyNeeds(shared),
-      visibility: shared.visibility,
-      contributor: strategy.contributor,
+      id: strategyId, title: strategy.title, description: strategy.summary,
+      needSlugs: normalizeSharedStrategyNeeds(shared), visibility: shared.visibility, contributor: strategy.contributor,
     });
-    const saved = persistEntry(
-      entry,
-      'You already saved a strategy with this title for this need. Save another copy?',
-      `Saved “${strategy.title}” to your device${saveToProfile ? ' and preparing profile sync' : ''}.`,
-    );
-    if (!saved) return;
-    if (session) {
-      void notifySharedStrategyAdded(strategyId).catch(() => undefined);
-    }
-    if (!saveToProfile) return;
-    try {
-      const result = await saveCurrentBrowserToProfile();
-      setFeedback({ kind: 'success', message: `Saved “${strategy.title}” to your profile and device.${result.strategiesSynced ? '' : ' Shared strategy sync needs another try.'}` });
-    } catch {
-      setFeedback({ kind: 'warning', message: `Saved “${strategy.title}” to this device, but profile sync did not finish.` });
-    }
+    const added = persistEntry(entry, 'You already added a strategy with this title for this need. Add another copy?',
+      `Added “${strategy.title}” to your bag.`);
+    if (added && session) void notifySharedStrategyAdded(strategyId).catch(() => undefined);
   };
 
   const handlePersonalStrategy = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const submitter = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
-    const saveToProfile = submitter?.value === 'profile';
     const title = formDraft.title.trim();
     const description = formDraft.description.trim();
     const selectedNeedSlugs = formDraft.selectedNeeds.filter(Boolean);
@@ -328,16 +280,9 @@ export function NeedDetailPage() {
       setFormFeedback({ kind: 'warning', message: 'Skipped saving duplicate strategy.' });
       return;
     }
-    writeInventory([...inventory, entry]);
-    setFormFeedback({ kind: 'success', message: `Saved “${title}” to your device${saveToProfile ? ' and preparing profile sync' : ''}.` });
-    if (saveToProfile) {
-      try {
-        const result = await saveCurrentBrowserToProfile();
-        setFormFeedback({ kind: 'success', message: `Saved “${title}” to your profile and device.${result.strategiesSynced ? '' : ' Shared strategy sync needs another try.'}` });
-      } catch {
-        setFormFeedback({ kind: 'warning', message: `Saved “${title}” to this device, but profile sync did not finish.` });
-      }
-    }
+    try { addInventoryStrategy(entry); }
+    catch { setFormFeedback({ kind: 'error', message: 'Could not add this strategy. Browser storage is unavailable or full.' }); return; }
+    setFormFeedback({ kind: 'success', message: `Added “${title}” to your bag.` });
     const empty = emptyNeedStrategyDraft(need.slug);
     formDraftRef.current = empty;
     clearNeedStrategyDraft(need.slug);
@@ -445,22 +390,13 @@ export function NeedDetailPage() {
                         ) : null}
                         <SaveControl
                           type="button"
-                          target="device"
                           compact
                           saved={saved}
                           onClick={() => void (shared
                             ? saveSharedStrategy(strategy, shared)
                             : saveCatalogStrategy(strategy))}
                         />
-                        <SaveControl
-                          type="button"
-                          target="profile"
-                          compact
-                          disabled={!session}
-                          onClick={() => void (shared
-                            ? saveSharedStrategy(strategy, shared, true)
-                            : saveCatalogStrategy(strategy, true))}
-                        />
+
                     </StrategyDeckCard>
                   );
                 })}
