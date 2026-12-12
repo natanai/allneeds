@@ -1,6 +1,7 @@
 import { needs, needsBySlug } from '../../data/catalog';
 import type { EntityRef, Strategy } from '../../domain/models';
 import type { SharedFeedStrategy } from '../../app/appResources';
+import type { StrategyInventoryIdentity } from '../inventory/inventoryRepository';
 
 const needSlugByTitle = new Map(
   needs.map((need) => [need.title.trim().toLocaleLowerCase(), need.slug]),
@@ -94,14 +95,17 @@ export function sharedStrategyContentKey(strategy: Pick<Strategy, 'title' | 'sum
 
 /** Use the same identity on Need cards and Shared Strategies. Owner IDs
  * are only valid for a local original when the account DID matches. */
-export function sharedInventoryIdentity(strategy: SharedFeedStrategy, accountDid?: string) {
+export function sharedInventoryIdentity(strategy: SharedFeedStrategy, accountDid?: string): StrategyInventoryIdentity {
   const clientKey = sharedStrategyClientKey(strategy);
   return {
     sourceIds: [String(strategy.id), sharedStrategyDeckSlug(strategy)],
     title: strategy.title?.trim() || 'Untitled strategy',
     description: strategy.body || '',
     needSlugs: normalizeSharedStrategyNeeds(strategy),
-    contributor: strategy.contributor,
+    contributor: strategy.contributor == null ? undefined : {
+      name: strategy.contributor.name ?? undefined,
+      location: strategy.contributor.location ?? undefined,
+    },
     ...(accountDid && sharedStrategyOwnerDid(strategy) === accountDid && clientKey ? { ownerEntryId: clientKey } : {}),
   };
 }

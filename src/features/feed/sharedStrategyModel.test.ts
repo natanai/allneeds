@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { SharedFeedStrategy } from '../../app/appResources';
 import {
   normalizeSharedStrategyNeeds,
+  sharedInventoryIdentity,
   sharedStrategyAuthorName,
   sharedStrategyClientKey,
   sharedStrategyDeckSlug,
@@ -20,6 +21,16 @@ describe('shared strategy model', () => {
     expect(normalizeSharedStrategyNeeds(strategy)).toEqual(['safety', 'clarity']);
     expect(sharedStrategySupportsNeed(strategy, 'safety')).toBe(true);
     expect(sharedStrategySupportsNeed(strategy, 'connection')).toBe(false);
+  });
+
+  it('normalizes nullable feed attribution without changing the matching identity', () => {
+    const strategy: SharedFeedStrategy = { id: 42, title: 'Rest', body: 'Take a break.', needIds: ['rest'] };
+    expect(sharedInventoryIdentity({ ...strategy, contributor: null }).contributor).toBeUndefined();
+    expect(sharedInventoryIdentity({ ...strategy, contributor: { name: null, location: 'Missouri' } }).contributor)
+      .toEqual({ name: undefined, location: 'Missouri' });
+    expect(sharedInventoryIdentity({ ...strategy, contributor: { name: 'Nat', location: null } }))
+      .toMatchObject({ sourceIds: ['42', 'community-42'], title: 'Rest', description: 'Take a break.',
+        needSlugs: ['rest'], contributor: { name: 'Nat', location: undefined } });
   });
 
   it('keeps backend identity separate from display attribution', () => {
