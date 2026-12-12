@@ -15,6 +15,7 @@ import {
   inventoryHasStrategy,
   readInventory,
   addInventoryStrategy,
+  removeInventoryStrategies,
 } from '../inventory/inventoryRepository';
 import {
   hideSharedStrategy,
@@ -118,7 +119,12 @@ export function FeedPage() {
     const isOwned = Boolean(session && clientKey && sharedStrategyOwnerDid(strategy) === session.did);
     const hasOwnedEntry = isOwned && current.some((entry) => entry.personal && entry.id === clientKey);
     if (inventoryHasStrategy(current, strategyId) || hasOwnedEntry) {
-      setStatusOverride('This shared strategy is already in your bag.');
+      const matches = current.filter(entry => entry.strategySlug === strategyId.toLocaleLowerCase() || Boolean(isOwned && entry.personal && entry.id === clientKey));
+      if ((matches.length > 1 || matches.some(entry => entry.personal)) &&
+        !window.confirm(`Remove ${matches.length > 1 ? 'all saved copies of ' : ''}“${strategy.title || 'this strategy'}” from your bag?`)) return;
+      try { removeInventoryStrategies(matches.map(entry => entry.id)); }
+      catch { setStatusOverride('Could not remove this strategy. Browser storage is unavailable.'); return; }
+      setStatusOverride('');
       return;
     }
     if (isOwned) {
@@ -327,8 +333,8 @@ export function FeedPage() {
                       type="button"
                       compact
                       saved={isSaved}
-                      aria-label={isSaved ? `${strategyTitle} is in your bag` : `Add ${strategyTitle} to bag`}
-                      title={isSaved ? 'In your bag' : 'Add to bag'}
+                      aria-label={isSaved ? `Remove ${strategyTitle} from bag` : `Add ${strategyTitle} to bag`}
+                      title={isSaved ? 'Remove from bag' : 'Add to bag'}
                       onClick={() => save(strategy)}
                     />
                   ) : null}

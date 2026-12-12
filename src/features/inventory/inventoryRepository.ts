@@ -184,6 +184,16 @@ export function addInventoryStrategy(entry: InventoryStrategy, storage: StorageD
   return next;
 }
 
+/** Remove only explicitly selected records, reading the latest browser data.
+ * The normal inventory change event updates all views and automatic backup. */
+export function removeInventoryStrategies(ids: readonly string[], storage: StorageDriver | null = getBrowserStorage()) {
+  if (!storage) throw new Error('Browser storage is unavailable.');
+  const current = readInventory(storage);
+  const selected = new Set(ids);
+  const remaining = current.filter(entry => !selected.has(entry.id));
+  return remaining.length === current.length ? current : writeInventory(remaining, storage);
+}
+
 export function isDuplicateStrategy(items: InventoryStrategy[], title: string, needSlugs: string[]) {
   const normalizedTitle = title.trim().toLocaleLowerCase();
   const requested = new Set(strings(needSlugs));

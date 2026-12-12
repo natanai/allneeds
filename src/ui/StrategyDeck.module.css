@@ -172,5 +172,16 @@
 
 /* A deck inside a bounded folder uses the same paper and controls, fitting
    the available compartment rather than the page's stable viewport size. */
-.fit:not(.list) { flex:1 1 0; min-height:0; grid-template-rows:minmax(12rem,1fr) auto; }
-.fit:not(.list) .stack { height:auto; min-height:0; }
+.fit:not(.list) { flex:1 0 auto; min-height:0; width:100%; grid-template-rows:minmax(min-content,1fr) auto; margin-bottom:0; gap:.25rem; }
+.fit:not(.list) .stack { height:auto; min-height:0; display:grid; margin-bottom:.9rem; overflow:clip; padding-bottom:1.35rem; }
+.fit:not(.list) .stack > :global([data-strategy-card])[data-position='active'] {
+  position:relative; inset:auto; margin:0 .2rem; width:auto; min-height:0; touch-action:pan-y pinch-zoom;
+  user-select:auto; -webkit-user-select:auto;
+}
+.fit:not(.list) .stack > :global([data-strategy-card]):not([data-position='active']) { inset-block-end:1.35rem; inset-inline:.2rem; }
+.fit:not(.list) .cardBody { flex:1 0 auto; overflow:visible; padding-right:0; }
+.fit:not(.list) .cardActions { margin-top:.15rem; }
+.fit.list { flex:0 0 auto; }
+.fit:not(.list) .deckControls { margin-top:-.5rem; }
+.fit:not(.list):has(.stack > :global([data-strategy-card]):only-child) .stack { padding-bottom:.15rem; margin-bottom:0; }
+

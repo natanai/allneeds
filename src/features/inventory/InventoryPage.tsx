@@ -19,6 +19,7 @@ import {
   isDuplicateStrategy,
   updateInventoryEntry,
   addInventoryStrategy,
+  removeInventoryStrategies,
   writeInventory,
 } from './inventoryRepository';
 import type { InventoryStrategy } from './inventoryRepository';
@@ -135,7 +136,12 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
   const visibleCoverage = coverage.filter(({ need, matching }) =>
     need.title.toLocaleLowerCase().includes(query)
     && (coverageFilter === 'all' || coverageFilter === (matching.length ? 'covered' : 'missing')));
-  const currentFolder = visibleCoverage.find(({ need }) => need.slug === expandedNeed);
+  const currentFolder = coverage.find(({ need }) => need.slug === expandedNeed);
+  const [withdrawn, setWithdrawn] = useState<{ entry: InventoryStrategy; needSlug: string } | null>(null);
+  const withdrawTimer = useRef<number | null>(null);
+  useEffect(() => () => { if (withdrawTimer.current !== null) window.clearTimeout(withdrawTimer.current); }, []);
+  const filedEntries = currentFolder ? [...currentFolder.matching, ...(withdrawn?.needSlug === currentFolder.need.slug
+    && !currentFolder.matching.some(entry => entry.id === withdrawn.entry.id) ? [withdrawn.entry] : [])] : [];
   const supportedCount = coverage.filter(({ matching }) => matching.length > 0).length;
   const visibleStrategies = useMemo(() => {
     const needFiltered = strategyNeedFilter
@@ -465,6 +471,18 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
     });
   };
 
+  function withdrawCard(entry: InventoryStrategy, needSlug: string) {
+    if (entry.personal && !window.confirm(`Remove your original strategy “${entry.title}” from your bag?`)) return;
+    try { removeInventoryStrategies([entry.id]); }
+    catch { setFeedback({ kind:'error', message:'Could not remove this strategy. Browser storage is unavailable.' }); return; }
+    setFeedback(null);
+    if (withdrawTimer.current !== null) window.clearTimeout(withdrawTimer.current);
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setWithdrawn({ entry, needSlug });
+      withdrawTimer.current = window.setTimeout(() => { setWithdrawn(null); withdrawTimer.current = null; }, 260);
+    } else setWithdrawn(null);
+  }
+
   const removeEntry = async (entry: InventoryStrategy) => {
     if (!window.confirm(`Remove “${entry.title}” from your bag?`)) return;
     commit(inventory.filter((item) => item.id !== entry.id), `Removed “${entry.title}”.`);
@@ -593,7 +611,9 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
                   <div className={styles.folderLabel}>
                     <StorageFolderLabel need={currentFolder.need} count={currentFolder.matching.length} />
                   </div>
-                  {currentFolder.matching.length ? <FiledStrategyDeck key={currentFolder.need.slug} entries={currentFolder.matching}
+                  {filedEntries.length ? <FiledStrategyDeck key={currentFolder.need.slug} entries={filedEntries}
+                    withdrawnId={withdrawn?.needSlug === currentFolder.need.slug ? withdrawn.entry.id : undefined}
+                    onRemove={entry => withdrawCard(entry, currentFolder.need.slug)}
                     onManage={entry => openStrategiesForNeed(currentFolder.need.slug, entry.id)} />
                     : <div className={styles.emptyFolder}>
                       <PrintedNote>Add something that reliably helps you care for {currentFolder.need.title.toLocaleLowerCase()}.</PrintedNote>
@@ -720,7 +740,7 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
 
 /** Saved records supply the exact same card face and deck as Need pages.
  * Management is the only inventory-specific card action. */
-function FiledStrategyDeck({ entries, onManage }: { entries: InventoryStrategy[]; onManage: (entry: InventoryStrategy) => void }) {
+function FiledStrategyDeck({ entries, onManage, onRemove, withdrawnId }: { entries: InventoryStrategy[]; onManage: (entry: InventoryStrategy) => void; onRemove: (entry: InventoryStrategy) => void; withdrawnId?: string | undefined }) {
   const [order, setOrder] = useState<string[]>([]);
   const [activeIndex, setActiveIndex] = useState(0);
   const [list, setList] = useState(false);
@@ -730,14 +750,14 @@ function FiledStrategyDeck({ entries, onManage }: { entries: InventoryStrategy[]
   const count = cards.length;
   const index = count ? activeIndex % count : 0;
   return <>
-    <StrategyDeckToolbar list={list} onToggle={() => setList(value => !value)} onShuffle={() => {
+    {count > 1 && <StrategyDeckToolbar list={list} onToggle={() => setList(value => !value)} onShuffle={() => {
       const ids = cards.map(card => card.id);
       for (let i = ids.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [ids[i], ids[j]] = [ids[j]!, ids[i]!];
       }
       setOrder(ids); setActiveIndex(0);
-    }} />
+    }} />}
     <StrategyDeck fit list={list} count={count} activeIndex={index} onMove={offset => setActiveIndex(current => (current + offset + count) % count)}>
       {cards.map((entry, i) => {
         const contributor = [entry.contributor?.name ?? entry.firstName, entry.contributor?.location ?? entry.location].filter(Boolean).join(' • ');
@@ -747,8 +767,8 @@ function FiledStrategyDeck({ entries, onManage }: { entries: InventoryStrategy[]
           count={count} list={list} title={entry.title} description={entry.description} contributor={contributor}
           citation={evidence ? <ReferenceLink href={evidence.url} target="_blank" rel="noreferrer noopener"
             title={evidence.description} aria-label={evidence.description ? `Supporting source: ${evidence.description}` : 'Supporting source'}>Supporting source ↗</ReferenceLink> : null}>
-          <SaveControl compact saved />
-          <Action material="text" aria-label={`Open ${entry.title} in Strategies`} onClick={() => onManage(entry)}>Manage</Action>
+          <SaveControl compact saved={withdrawnId !== entry.id} disabled={withdrawnId === entry.id} onClick={() => onRemove(entry)} />
+          {withdrawnId !== entry.id && <Action material="text" aria-label={`Open ${entry.title} in Strategies`} onClick={() => onManage(entry)}>Manage</Action>}
         </StrategyDeckCard>;
       })}
     </StrategyDeck>
