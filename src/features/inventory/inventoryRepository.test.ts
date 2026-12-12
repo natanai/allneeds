@@ -5,6 +5,7 @@ import {
   INVENTORY_STORAGE_KEY,
   INVENTORY_ADDED_EVENT,
   addInventoryStrategy,
+  matchInventoryStrategy,
   removeInventoryStrategies,
   createPersonalInventoryEntry,
   isDuplicateStrategy,
@@ -170,4 +171,38 @@ it('withdraws selected records without modifying other filed cards', () => {
   expect(removeInventoryStrategies([a.id], storage).map(entry => entry.id)).toEqual([b.id]);
   expect(readInventory(storage).map(entry => entry.id)).toEqual([b.id]);
   expect(() => removeInventoryStrategies([b.id], null)).toThrow(/storage/);
+});
+
+describe('read-only catalog and community membership', () => {
+  const identity = { sourceIds: ['16','community-16'], title:'Call a parent', description:'Call a parent you trust.', needSlugs:['support'], contributor:{name:'Nat',location:'Missouri'} };
+  const old = { ...createPersonalInventoryEntry({title:identity.title, description:identity.description, needSlugs:['support','belonging'], needTitle:'Support'}), id:'existing-profile-id', personal:false, strategySlug:'call-a-parent', contributor:identity.contributor };
+  it('recognizes old source IDs without rewriting any stored records', () => {
+    const storage = new MemoryStorage();
+    writeInventory([old], storage);
+    const before = storage.getItem(INVENTORY_STORAGE_KEY);
+    const result = matchInventoryStrategy(readInventory(storage), identity);
+    expect(result.saved).toBe(true);
+    expect(result.matches.map(entry=>entry.id)).toEqual(['existing-profile-id']);
+    expect(result.requiresConfirmation).toBe(true);
+    expect(storage.getItem(INVENTORY_STORAGE_KEY)).toBe(before);
+  });
+  it('does not match title-only collisions, conflicting contributors, other needs or original personal writing', () => {
+    const others = [
+      {...old,id:'different-body',description:'A different strategy.'},
+      {...old,id:'other-author',contributor:{name:'Someone else'}},
+      {...old,id:'different-need',needSlugs:['rest']},
+      {...old,id:'personal',personal:true},
+    ];
+    expect(matchInventoryStrategy(others,identity).saved).toBe(false);
+    expect(matchInventoryStrategy(others,{...identity,ownerEntryId:'personal'}).matches.map(entry=>entry.id)).toEqual(['personal']);
+    expect(matchInventoryStrategy([{...old,personal:true,strategySlug:'16'}],identity).saved).toBe(false);
+  });
+  it('recognizes current IDs even if content changed, and legacy copies without collapsing duplicates', () => {
+    const current = {...old,id:'current',strategySlug:'16',description:'Older wording'};
+    const other = {...old,id:'another',description:'Other content'};
+    const result = matchInventoryStrategy([current,old,other],identity);
+    expect(result.matches.map(entry=>entry.id)).toEqual(['current','existing-profile-id']);
+    expect(result.requiresConfirmation).toBe(true);
+    expect(matchInventoryStrategy([current],identity).requiresConfirmation).toBe(false);
+  });
 });

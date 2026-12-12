@@ -1,4 +1,4 @@
-import { openInventoryOptions, expect, test } from './fixtures';
+import { openInventoryOptions, expect, test, routeReviewedSharedStrategies } from './fixtures';
 
 const savedAt = '2026-08-24T10:00:00.000Z';
 
@@ -673,4 +673,33 @@ test('short phone folder shows full strategy text without an inner clipped readi
   await expect(folder.getByRole('button',{name:'Remove from bag'})).toBeEnabled();
   await folder.getByRole('button',{name:'Remove from bag'}).click();
   await expect(folder.getByText(/Add something that reliably helps/)).toBeVisible();
+});
+
+test('older saved catalog card is filed on both the live Need and feed without rewriting the profile', async ({page}) => {
+  await routeReviewedSharedStrategies(page);
+  await page.addInitScript(() => {
+    if (localStorage.getItem('membership-fixture')) return;
+    localStorage.setItem('membership-fixture','yes');
+    const item = {id:'old-profile-card',title:'Call a parent',description:'Call a parent you trust and let yourself hear their care.',need:'Support',needSlug:'support',needSlugs:['support'],tags:['support'],personal:false,shareWithNat:false,sourceNeedPage:'support',strategySlug:'old-call-a-parent',createdAt:'2025-01-01T00:00:00Z',visibility:'private',contributor:{name:'Nat',location:'Missouri'}};
+    const other = {...item,id:'personal-original',personal:true,strategySlug:'',description:'My own different strategy.'};
+    localStorage.setItem('allneeds.v2.inventory',JSON.stringify({schemaVersion:1,savedAt:'2025-01-01T00:00:00Z',data:{items:[item,other]}}));
+    localStorage.setItem('membership-fixture-original',localStorage.getItem('allneeds.v2.inventory')!);
+  });
+  await page.goto('/needs/support');
+  await page.getByRole('button',{name:'View all',exact:true}).click();
+  const card = page.locator('[data-strategy-slug="community-16"]');
+  await expect(card.getByRole('button',{name:'Remove from bag'})).toBeVisible();
+  await expect(card.locator('[data-save-target="bag"]')).toHaveAttribute('data-paper-filed','true');
+  await page.goto('/feed');
+  const saved = page.getByRole('button',{name:'Remove Call a parent from bag'});
+  await expect(saved).toBeVisible();
+  expect(await page.evaluate(()=>localStorage.getItem('allneeds.v2.inventory')===localStorage.getItem('membership-fixture-original'))).toBe(true);
+  page.once('dialog',dialog=>dialog.dismiss());
+  await saved.click();
+  await expect(saved).toBeVisible();
+  expect(await page.evaluate(()=>localStorage.getItem('allneeds.v2.inventory')===localStorage.getItem('membership-fixture-original'))).toBe(true);
+  page.once('dialog',dialog=>dialog.accept());
+  await saved.click();
+  await expect(page.getByRole('button',{name:'Add Call a parent to bag'})).toBeVisible();
+  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('allneeds.v2.inventory')!).data.items.map((entry:{id:string})=>entry.id))).toEqual(['personal-original']);
 });

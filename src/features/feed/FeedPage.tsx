@@ -12,7 +12,7 @@ import type { SharedFeedStrategy } from '../../app/appResources';
 import { notifySharedStrategyAdded, useBlueskySession } from '../account/blueskyAccount';
 import {
   createSharedInventoryEntry,
-  inventoryHasStrategy,
+  matchInventoryStrategy,
   readInventory,
   addInventoryStrategy,
   removeInventoryStrategies,
@@ -25,6 +25,7 @@ import {
 import {
   normalizeSharedStrategyNeeds,
   sharedStrategyClientKey,
+  sharedInventoryIdentity,
   sharedStrategyContributorLocation,
   sharedStrategyOwnerDid,
 } from './sharedStrategyModel';
@@ -64,10 +65,6 @@ export function FeedPage() {
   const [feedUpdatedAt, setFeedUpdatedAt] = useState(() => readSharedFeedUpdatedAt('public', 'recent'));
   const [statusOverride, setStatusOverride] = useState('');
   const inventory = useInventory();
-  const savedIds = useMemo(() => new Set(inventory.flatMap((item) => [
-    item.strategySlug,
-    item.personal ? item.id : '',
-  ]).filter(Boolean).map((value) => value.toLocaleLowerCase())), [inventory]);
 
   useEffect(() => {
     let cancelled = false;
@@ -112,22 +109,23 @@ export function FeedPage() {
     if (!session?.admin && reviewHidden) setReviewHidden(false);
   }, [reviewHidden, scope, session]);
 
-  async function save(strategy: SharedFeedStrategy) {
+  async function save(strategy: SharedFeedStrategy, displayedSaved: boolean) {
     const strategyId = String(strategy.id);
-    const current = readInventory();
-    const clientKey = sharedStrategyClientKey(strategy);
-    const isOwned = Boolean(session && clientKey && sharedStrategyOwnerDid(strategy) === session.did);
-    const hasOwnedEntry = isOwned && current.some((entry) => entry.personal && entry.id === clientKey);
-    if (inventoryHasStrategy(current, strategyId) || hasOwnedEntry) {
-      const matches = current.filter(entry => entry.strategySlug === strategyId.toLocaleLowerCase() || Boolean(isOwned && entry.personal && entry.id === clientKey));
-      if ((matches.length > 1 || matches.some(entry => entry.personal)) &&
-        !window.confirm(`Remove ${matches.length > 1 ? 'all saved copies of ' : ''}“${strategy.title || 'this strategy'}” from your bag?`)) return;
-      try { removeInventoryStrategies(matches.map(entry => entry.id)); }
-      catch { setStatusOverride('Could not remove this strategy. Browser storage is unavailable.'); return; }
-      setStatusOverride('');
-      return;
-    }
-    if (isOwned) {
+    const identity = sharedInventoryIdentity(strategy, session?.did);
+    try {
+      const membership = matchInventoryStrategy(readInventory(), identity);
+      if (membership.saved !== displayedSaved) {
+        setStatusOverride('Your bag changed. Check the bag icon and try again.');
+        return;
+      }
+      if (membership.saved) {
+        if (membership.requiresConfirmation && !window.confirm(`Remove ${membership.matches.length > 1 ? 'all matching saved copies of ' : ''}“${strategy.title || 'this strategy'}” from your bag?`)) return;
+        removeInventoryStrategies(membership.matches.map(entry => entry.id));
+        setStatusOverride('');
+        return;
+      }
+    } catch { setStatusOverride('Could not change your bag. Browser storage is unavailable.'); return; }
+    if (identity.ownerEntryId) {
       setStatusOverride('This strategy belongs to your profile. Load your profile from Menu → Account & data before editing it.');
       return;
     }
@@ -281,8 +279,7 @@ export function FeedPage() {
           const strategyNeeds = normalizeSharedStrategyNeeds(strategy);
           const clientKey = sharedStrategyClientKey(strategy);
           const isOwner = Boolean(session && clientKey && sharedStrategyOwnerDid(strategy) === session.did);
-          const isSaved = savedIds.has(String(strategy.id).toLocaleLowerCase())
-            || Boolean(isOwner && savedIds.has(clientKey.toLocaleLowerCase()));
+          const isSaved = matchInventoryStrategy(inventory, sharedInventoryIdentity(strategy, session?.did)).saved;
           const strategyTitle = strategy.title || 'Untitled strategy';
           const visibility = reviewHidden?'hidden':strategy.visibility==='public'?'public':strategy.visibility==='followers'?'followers':'private';
           const visibilityLabel = visibility.charAt(0).toUpperCase()+visibility.slice(1);
@@ -335,7 +332,7 @@ export function FeedPage() {
                       saved={isSaved}
                       aria-label={isSaved ? `Remove ${strategyTitle} from bag` : `Add ${strategyTitle} to bag`}
                       title={isSaved ? 'Remove from bag' : 'Add to bag'}
-                      onClick={() => save(strategy)}
+                      onClick={() => save(strategy, isSaved)}
                     />
                   ) : null}
                 </div>

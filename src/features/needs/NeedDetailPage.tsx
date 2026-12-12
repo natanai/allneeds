@@ -27,6 +27,7 @@ import {
 import {
   normalizeSharedStrategyNeeds,
   sharedStrategyClientKey,
+  sharedInventoryIdentity,
   sharedStrategyContentKey,
   sharedStrategyDeckSlug,
   sharedStrategyOwnerDid,
@@ -37,13 +38,14 @@ import {
   createCatalogInventoryEntry,
   createPersonalInventoryEntry,
   createSharedInventoryEntry,
-  inventoryHasStrategy,
+  catalogInventoryIdentity,
+  matchInventoryStrategy,
   isDuplicateStrategy,
   addInventoryStrategy,
   readInventory,
   removeInventoryStrategies,
 } from '../inventory/inventoryRepository';
-import type { InventoryStrategy } from '../inventory/inventoryRepository';
+import type { StrategyInventoryIdentity } from '../inventory/inventoryRepository';
 import { StrategyForm } from '../inventory/StrategyForm';
 import { NeedFunctionLenses } from './NeedFunctionLenses';
 import styles from './NeedDetailPage.module.css';
@@ -207,56 +209,41 @@ export function NeedDetailPage() {
     .map((strategySlug) => strategyMap.get(strategySlug))
     .filter((strategy): strategy is Strategy => Boolean(strategy));
 
-  const persistEntry = (entry: InventoryStrategy, duplicateMessage: string, successMessage: string) => {
-    if (isDuplicateStrategy(inventory, entry.title, entry.needSlugs)
-      && !window.confirm(duplicateMessage)) {
-      setFeedback({ kind: 'warning', message: 'Skipped saving duplicate strategy.' });
-      return false;
-    }
-    try { addInventoryStrategy(entry); }
-    catch { setFeedback({ kind: 'error', message: 'Could not add this strategy. Browser storage is unavailable or full.' }); return false; }
-    setFeedback({ kind: 'success', message: successMessage });
-    return true;
-  };
+  const cardIdentity = (strategy: Strategy, shared?: SharedFeedStrategy): StrategyInventoryIdentity =>
+    shared ? sharedInventoryIdentity(shared, session?.did) : catalogInventoryIdentity(strategy, need.slug);
 
-  const removeSavedStrategy = (strategy: Strategy, shared?: SharedFeedStrategy) => {
-    const clientKey = shared && session && sharedStrategyOwnerDid(shared) === session.did ? sharedStrategyClientKey(shared) : '';
-    const slug = (shared ? String(shared.id) : strategy.slug).toLocaleLowerCase();
-    const matches = readInventory().filter(entry => entry.strategySlug === slug || Boolean(clientKey && entry.personal && entry.id === clientKey));
-    if (!matches.length) return;
-    if ((matches.length > 1 || matches.some(entry => entry.personal)) &&
-        !window.confirm(`Remove ${matches.length > 1 ? 'all saved copies of ' : ''}“${strategy.title}” from your bag?`)) return;
-    try { removeInventoryStrategies(matches.map(entry => entry.id)); }
-    catch { setFeedback({ kind:'error', message:'Could not remove this strategy. Browser storage is unavailable.' }); return; }
-    setFeedback(null);
-  };
-
-  const saveCatalogStrategy = (strategy: Strategy) => {
-    const entry = createCatalogInventoryEntry({ strategy, needSlug: need.slug, needTitle: `Need for ${need.title}` });
-    persistEntry(entry, 'You already added a strategy with this title for this need. Add another copy?',
-      `Added “${strategy.title}” to your bag.`);
-  };
-
-  const saveSharedStrategy = (strategy: Strategy, shared: SharedFeedStrategy) => {
-    const strategyId = String(shared.id);
-    const clientKey = sharedStrategyClientKey(shared);
-    const isOwned = Boolean(session && clientKey && sharedStrategyOwnerDid(shared) === session.did);
-    const hasOwnedEntry = isOwned && inventory.some((entry) => entry.personal && entry.id === clientKey);
-    if (inventoryHasStrategy(inventory, strategyId) || hasOwnedEntry) {
-      setFeedback({ kind: 'success', message: `“${strategy.title}” is already in your bag.` });
-      return;
+  const toggleSavedStrategy = (strategy: Strategy, shared: SharedFeedStrategy | undefined, displayedSaved: boolean) => {
+    try {
+      const current = readInventory();
+      const identity = cardIdentity(strategy, shared);
+      const membership = matchInventoryStrategy(current, identity);
+      // A storage event or profile restore may have changed membership since
+      // the visible icon rendered. Never reverse the user's intended action.
+      if (membership.saved !== displayedSaved) {
+        setFeedback({ kind: 'warning', message: 'Your bag changed. Check the bag icon and try again.' });
+        return;
+      }
+      if (membership.saved) {
+        if (membership.requiresConfirmation && !window.confirm(
+          `Remove ${membership.matches.length > 1 ? 'all matching saved copies of ' : ''}“${strategy.title}” from your bag?`)) return;
+        removeInventoryStrategies(membership.matches.map(entry => entry.id));
+        setFeedback(null);
+        return;
+      }
+      if (shared && identity.ownerEntryId) {
+        setFeedback({ kind: 'warning', message: `“${strategy.title}” belongs to your profile. Load your profile from Menu → Account & data before editing or adding it here.` });
+        return;
+      }
+      const entry = shared ? createSharedInventoryEntry({
+        id: String(shared.id), title: strategy.title, description: strategy.summary,
+        needSlugs: normalizeSharedStrategyNeeds(shared), visibility: shared.visibility, contributor: strategy.contributor,
+      }) : createCatalogInventoryEntry({ strategy, needSlug: need.slug, needTitle: `Need for ${need.title}` });
+      addInventoryStrategy(entry);
+      setFeedback({ kind: 'success', message: `Added “${strategy.title}” to your bag.` });
+      if (shared && session) void notifySharedStrategyAdded(String(shared.id)).catch(() => undefined);
+    } catch {
+      setFeedback({ kind:'error', message:'Could not change your bag. Browser storage is unavailable or full.' });
     }
-    if (isOwned) {
-      setFeedback({ kind: 'warning', message: `“${strategy.title}” belongs to your profile. Load your profile from Menu → Account & data before editing or adding it here.` });
-      return;
-    }
-    const entry = createSharedInventoryEntry({
-      id: strategyId, title: strategy.title, description: strategy.summary,
-      needSlugs: normalizeSharedStrategyNeeds(shared), visibility: shared.visibility, contributor: strategy.contributor,
-    });
-    const added = persistEntry(entry, 'You already added a strategy with this title for this need. Add another copy?',
-      `Added “${strategy.title}” to your bag.`);
-    if (added && session) void notifySharedStrategyAdded(strategyId).catch(() => undefined);
   };
 
   const handlePersonalStrategy = async (event: FormEvent<HTMLFormElement>) => {
@@ -383,8 +370,7 @@ export function NeedDetailPage() {
                   const contributor = contributorLabel(strategy);
                   const isOwner = Boolean(shared && session && sharedStrategyOwnerDid(shared) === session.did);
                   const clientKey = shared ? sharedStrategyClientKey(shared) : '';
-                  const saved = inventoryHasStrategy(inventory, shared ? String(shared.id) : strategy.slug)
-                    || Boolean(isOwner && clientKey && inventory.some((entry) => entry.personal && entry.id === clientKey));
+                  const saved = matchInventoryStrategy(inventory, cardIdentity(strategy, shared)).saved;
                   return (
                     <StrategyDeckCard key={strategy.slug} slug={strategy.slug} index={index} activeIndex={activeIndex}
                       count={orderedStrategies.length} list={showAll} title={strategy.title} description={strategy.summary}
@@ -406,9 +392,7 @@ export function NeedDetailPage() {
                           type="button"
                           compact
                           saved={saved}
-                          onClick={() => saved ? removeSavedStrategy(strategy, shared) : void (shared
-                            ? saveSharedStrategy(strategy, shared)
-                            : saveCatalogStrategy(strategy))}
+                          onClick={() => toggleSavedStrategy(strategy, shared, saved)}
                         />
 
                     </StrategyDeckCard>
