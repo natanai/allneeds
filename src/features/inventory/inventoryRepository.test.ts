@@ -5,6 +5,7 @@ import {
   INVENTORY_STORAGE_KEY,
   INVENTORY_ADDED_EVENT,
   addInventoryStrategy,
+  removeInventoryStrategies,
   createPersonalInventoryEntry,
   isDuplicateStrategy,
   readInventory,
@@ -159,4 +160,14 @@ it('emits a deposit only after a new strategy is durably added', () => {
     expect(() => addInventoryStrategy(card, null)).toThrow(/storage/);
     expect(events.filter(name => name === INVENTORY_ADDED_EVENT)).toHaveLength(1);
   } finally { vi.unstubAllGlobals(); }
+});
+
+it('withdraws selected records without modifying other filed cards', () => {
+  const storage = new MemoryStorage();
+  const a = createPersonalInventoryEntry({title:'A', description:'A', needSlugs:['rest'], needTitle:'Rest'});
+  const b = createPersonalInventoryEntry({title:'B', description:'B', needSlugs:['rest'], needTitle:'Rest'});
+  writeInventory([a,b], storage);
+  expect(removeInventoryStrategies([a.id], storage).map(entry => entry.id)).toEqual([b.id]);
+  expect(readInventory(storage).map(entry => entry.id)).toEqual([b.id]);
+  expect(() => removeInventoryStrategies([b.id], null)).toThrow(/storage/);
 });

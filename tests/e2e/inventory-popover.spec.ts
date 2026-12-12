@@ -324,7 +324,7 @@ test('a card saved from a need is the same stock in the bag and removal updates 
   const originalLayout = await original.evaluate(layout);
   const title = await original.getByRole('heading').innerText();
   await original.getByRole('button', { name: 'Add to bag', exact: true }).click();
-  await expect(original.getByRole('button', { name: 'In your bag' })).toBeDisabled();
+  await expect(original.getByRole('button', { name: 'Remove from bag' })).toBeEnabled();
   await page.getByRole('link', { name: 'Inventory, 1 strategy' }).click();
   await openInventoryOptions(page);
   await page.getByRole('tab', { name: /Strategies/ }).click();
@@ -620,7 +620,7 @@ test('add to bag gives one local save and animates the existing navigation satch
     observer.observe(node, { childList:true, subtree:true });
   });
   await card.getByRole('button', { name:'Add to bag',exact:true }).click();
-  await expect(card.getByRole('button', { name:'In your bag',exact:true })).toBeDisabled();
+  await expect(card.getByRole('button', { name:'Remove from bag',exact:true })).toBeEnabled();
   await expect(mark.locator('[data-satchel-pins]')).toHaveText('1');
   await expect.poll(() => page.evaluate(() => sessionStorage.getItem('deposit-paper-seen'))).toBe('yes');
   await expect(mark).toHaveAttribute('data-satchel-deposit','idle');
@@ -641,4 +641,36 @@ test('reduced motion still files a card without the deposit animation', async ({
   await expect(mark).toHaveAttribute('data-satchel-deposit','idle');
   await expect(mark).toHaveAttribute('data-satchel-frame','0');
   await expect(mark.locator('[data-satchel-pins]')).toHaveText('1');
+});
+
+test('paper toggle files and withdraws the same card without a duplicate', async ({ page }) => {
+  await page.goto('/needs/connection');
+  const card = page.locator('[data-strategy-card][data-position="active"]').first();
+  const button = card.locator('[data-save-target="bag"]');
+  await expect(button).toHaveAttribute('data-paper-filed','false');
+  await button.click();
+  await expect(button).toHaveAttribute('data-paper-filed','true');
+  await expect(button).toHaveAttribute('aria-pressed','true');
+  await expect(page.getByRole('link', { name:'Inventory, 1 strategy' })).toBeVisible();
+  await button.click();
+  await expect(button).toHaveAttribute('data-paper-filed','false');
+  await expect(page.getByRole('link', { name:/^Inventory, 0 strateg/ })).toBeVisible();
+  await button.click();
+  await expect(page.getByRole('link', { name:'Inventory, 1 strategy' })).toBeVisible();
+});
+
+test('short phone folder shows full strategy text without an inner clipped reading area', async ({ page }) => {
+  await page.setViewportSize({ width:390,height:640 });
+  await page.goto('/needs/connection');
+  await page.locator('[data-strategy-card][data-position="active"]').first().getByRole('button',{name:'Add to bag',exact:true}).click();
+  await page.getByRole('link',{name:'Inventory, 1 strategy'}).click();
+  const bag = page.getByRole('dialog',{name:'Strategy inventory'});
+  await bag.getByRole('button',{name:/^Connection, 1 saved/}).click();
+  const folder = bag.getByRole('region',{name:'Connection strategies'});
+  const body = folder.locator('[data-position="active"] [data-deck-card-body]');
+  await expect(body).toBeVisible();
+  expect(await body.evaluate(node => node.scrollHeight - node.clientHeight)).toBeLessThanOrEqual(1);
+  await expect(folder.getByRole('button',{name:'Remove from bag'})).toBeEnabled();
+  await folder.getByRole('button',{name:'Remove from bag'}).click();
+  await expect(folder.getByText(/Add something that reliably helps/)).toBeVisible();
 });

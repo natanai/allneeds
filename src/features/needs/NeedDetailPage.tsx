@@ -40,6 +40,8 @@ import {
   inventoryHasStrategy,
   isDuplicateStrategy,
   addInventoryStrategy,
+  readInventory,
+  removeInventoryStrategies,
 } from '../inventory/inventoryRepository';
 import type { InventoryStrategy } from '../inventory/inventoryRepository';
 import { StrategyForm } from '../inventory/StrategyForm';
@@ -217,6 +219,18 @@ export function NeedDetailPage() {
     return true;
   };
 
+  const removeSavedStrategy = (strategy: Strategy, shared?: SharedFeedStrategy) => {
+    const clientKey = shared && session && sharedStrategyOwnerDid(shared) === session.did ? sharedStrategyClientKey(shared) : '';
+    const slug = (shared ? String(shared.id) : strategy.slug).toLocaleLowerCase();
+    const matches = readInventory().filter(entry => entry.strategySlug === slug || Boolean(clientKey && entry.personal && entry.id === clientKey));
+    if (!matches.length) return;
+    if ((matches.length > 1 || matches.some(entry => entry.personal)) &&
+        !window.confirm(`Remove ${matches.length > 1 ? 'all saved copies of ' : ''}“${strategy.title}” from your bag?`)) return;
+    try { removeInventoryStrategies(matches.map(entry => entry.id)); }
+    catch { setFeedback({ kind:'error', message:'Could not remove this strategy. Browser storage is unavailable.' }); return; }
+    setFeedback(null);
+  };
+
   const saveCatalogStrategy = (strategy: Strategy) => {
     const entry = createCatalogInventoryEntry({ strategy, needSlug: need.slug, needTitle: `Need for ${need.title}` });
     persistEntry(entry, 'You already added a strategy with this title for this need. Add another copy?',
@@ -392,7 +406,7 @@ export function NeedDetailPage() {
                           type="button"
                           compact
                           saved={saved}
-                          onClick={() => void (shared
+                          onClick={() => saved ? removeSavedStrategy(strategy, shared) : void (shared
                             ? saveSharedStrategy(strategy, shared)
                             : saveCatalogStrategy(strategy))}
                         />

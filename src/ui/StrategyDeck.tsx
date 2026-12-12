@@ -49,6 +49,7 @@ export function StrategyDeck({list,count,activeIndex,onMove,children,fit=false}:
   const springDeckCardBack = (event: PointerEvent<HTMLDivElement>) => {
     const gesture = deckGestureRef.current;
     if (!gesture || gesture.pointerId !== event.pointerId) return;
+    if (fit && !gesture.card.hasAttribute('data-dragging')) { deckGestureRef.current = null; return; }
 
     deckGestureRef.current = null;
     deckSettlingRef.current = true;
@@ -97,6 +98,7 @@ export function StrategyDeck({list,count,activeIndex,onMove,children,fit=false}:
       nextCard,
     };
 
+    if (fit) return; // preserve ordinary vertical scrolling inside the bag
     activeCard.setAttribute('data-dragging', 'true');
     activeCard.style.transition = 'none';
     activeCard.style.transformOrigin = '50% 82%';
@@ -116,6 +118,14 @@ export function StrategyDeck({list,count,activeIndex,onMove,children,fit=false}:
 
     const dx = event.clientX - gesture.startX;
     const dy = event.clientY - gesture.startY;
+    if (fit && !gesture.card.hasAttribute('data-dragging')) {
+      if (Math.abs(dy) > 8 && Math.abs(dy) > Math.abs(dx)) { deckGestureRef.current = null; return; }
+      if (Math.abs(dx) < 8 || Math.abs(dx) <= Math.abs(dy)) return;
+      gesture.card.setAttribute('data-dragging', 'true');
+      gesture.card.style.transition = 'none';
+      gesture.card.style.transformOrigin = '50% 82%';
+      try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* best effort */ }
+    }
     const now = event.timeStamp || performance.now();
     const elapsed = Math.max(1, now - gesture.lastTime);
     gesture.velocityX = (event.clientX - gesture.lastX) / elapsed;
@@ -141,13 +151,14 @@ export function StrategyDeck({list,count,activeIndex,onMove,children,fit=false}:
   const handleDeckPointerUp = (event: PointerEvent<HTMLDivElement>) => {
     const gesture = deckGestureRef.current;
     if (!gesture || gesture.pointerId !== event.pointerId) return;
+    if (fit && !gesture.card.hasAttribute('data-dragging')) { deckGestureRef.current = null; return; }
 
     const dx = event.clientX - gesture.startX;
     const dy = event.clientY - gesture.startY;
     const width = Math.max(1, gesture.card.getBoundingClientRect().width);
     const distanceThreshold = Math.min(64, Math.max(46, width * 0.17));
     const fastFlick = Math.abs(dx) >= DECK_FLICK_DISTANCE && Math.abs(gesture.velocityX) >= DECK_FLICK_VELOCITY;
-    const shouldAdvance = Math.abs(dx) >= distanceThreshold || fastFlick;
+    const shouldAdvance = (Math.abs(dx) >= distanceThreshold || fastFlick) && (!fit || Math.abs(dx) > Math.abs(dy));
 
     if (!shouldAdvance) {
       springDeckCardBack(event);
@@ -205,7 +216,7 @@ export function StrategyDeck({list,count,activeIndex,onMove,children,fit=false}:
 
   return <div className={`${styles.deck} ${list?styles.list:''} ${fit?styles.fit:''}`} data-ui-owner="StrategyDeck" data-ui-role="cardDeck" data-strategy-deck tabIndex={0} aria-label="Strategy card deck" onKeyDown={handleDeckKeyDown} onPointerDown={handleDeckPointerDown} onPointerMove={handleDeckPointerMove} onPointerUp={handleDeckPointerUp} onPointerCancel={handleDeckPointerCancel} onLostPointerCapture={handleDeckLostPointerCapture}>
     <div className={styles.stack}>{children}</div>
-    <div className={styles.deckControls}><Action material="key" size="icon" onClick={()=>onMove(-1)} aria-label="Previous strategy">←</Action><Readout data-strategy-counter>{activeIndex+1} of {count}</Readout><Action material="key" size="icon" onClick={()=>onMove(1)} aria-label="Next strategy">→</Action></div>
+    {(!fit || count > 1) && <div className={styles.deckControls}><Action material="key" size="icon" onClick={()=>onMove(-1)} aria-label="Previous strategy">←</Action><Readout data-strategy-counter>{activeIndex+1} of {count}</Readout><Action material="key" size="icon" onClick={()=>onMove(1)} aria-label="Next strategy">→</Action></div>}
   </div>;
 }
 
