@@ -89,6 +89,16 @@ test('opening a counted folder reveals the shared deck and restores its browsing
   await popover.getByRole('button', { name: 'Next strategy' }).click();
   await expect(popover.locator('[data-position="active"]')).toContainText('Shake for 30 seconds');
   await popover.getByRole('button', { name: 'Previous strategy' }).click();
+  const activeCard = popover.locator('[data-position="active"]');
+  const bounds = (await activeCard.boundingBox())!;
+  const x = bounds.x + bounds.width * .7;
+  const y = bounds.y + 40;
+  const gesture = { pointerId: 91, pointerType: 'touch', isPrimary: true, bubbles: true, button: 0 };
+  await activeCard.dispatchEvent('pointerdown', { ...gesture, clientX:x, clientY:y, buttons:1 });
+  await activeCard.dispatchEvent('pointermove', { ...gesture, clientX:x-90, clientY:y+4, buttons:1 });
+  await activeCard.dispatchEvent('pointerup', { ...gesture, clientX:x-90, clientY:y+4, buttons:0 });
+  await expect(activeCard).toContainText('Shake for 30 seconds');
+  await popover.getByRole('button', { name: 'Previous strategy' }).click();
   await popover.getByRole('button', { name: 'View all', exact: true }).click();
   await expect(popover.getByText('Move freely for half a minute.')).toBeVisible();
   await popover.getByRole('button', { name: 'View one at a time' }).click();
@@ -113,7 +123,7 @@ test('opening a counted folder reveals the shared deck and restores its browsing
   await pocketTag.click();
   await expect(popover).toBeVisible();
   await expect(popover.getByRole('button', { name: 'Close Freedom strategies' })).toBeFocused();
-  await expect(page.locator('#inventory-form-shell')).toHaveAttribute('data-ui-owner','Disclosure');
+  await expect(page.locator('#inventory-form-shell')).toBeHidden();
 });
 
 test('direct Edit links prefill the exact strategy search and use the strategy palette cleanly', async ({ page }) => {
@@ -231,7 +241,7 @@ test('search and the coverage filters lead directly to the selected need and its
   await pockets.getByRole('button', { name: /^Acceptance, no saved/ }).click();
   const details = page.getByRole('region', { name: 'Acceptance strategies' });
   await details.getByRole('button', { name: 'Add a strategy' }).click();
-  await expect(page.locator('#inventory-form-shell')).toHaveAttribute('open', '');
+  await expect(page.locator('#inventory-form-shell')).toBeVisible();
   const form = page.locator('#inventory-form-shell');
   await expect(form.getByRole('button', { name: 'Needs', exact: true })).toContainText('Acceptance');
   await form.getByLabel('Strategy name').fill('Call someone I trust');

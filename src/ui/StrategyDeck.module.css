@@ -12,7 +12,7 @@
 .stack {
   position: relative;
   min-width: 0;
-  height: clamp(22rem, 70svh, 27rem);
+  height: var(--strategy-card-height);
   margin-bottom: 1.35rem;
   overflow-x: clip;
   overflow-y: visible;
@@ -93,7 +93,7 @@
 
 @media(max-width:640px){
   .stack {
-    height: clamp(22rem, calc(100svh - 13.5rem), 32rem);
+    height: var(--strategy-card-height);
   }
 
   .stack > :global([data-strategy-card]) {
@@ -176,7 +176,7 @@
 .fit:not(.list) .stack { height:auto; min-height:0; display:grid; margin-bottom:.9rem; overflow:clip; padding-block:.15rem 1.35rem; }
 .fit:not(.list) .stack > :global([data-strategy-card])[data-position='active'] {
   position:relative; inset:auto; margin:0 .2rem; width:auto; min-height:0; touch-action:pan-y pinch-zoom;
-  user-select:auto; -webkit-user-select:auto;
+  user-select:none; -webkit-user-select:none;
 }
 .fit:not(.list) .stack > :global([data-strategy-card]):not([data-position='active']) { inset-block-end:1.35rem; inset-inline:.2rem; }
 .fit:not(.list) .cardBody { flex:1 0 auto; overflow:visible; padding-right:0; }
@@ -185,3 +185,7 @@
 .fit:not(.list) .deckControls { margin-top:-.5rem; }
 .fit:not(.list):has(.stack > :global([data-strategy-card]):only-child) .stack { padding-bottom:.15rem; margin-bottom:0; }
 
+
+/* One sheet footprint for reading and writing; the bounded deck still grows naturally. */
+.deck, .strategyCard { --strategy-card-height: clamp(22rem, 70svh, 27rem); }
+@media(max-width:640px) { .deck, .strategyCard { --strategy-card-height: clamp(22rem, calc(100svh - 13.5rem), 32rem); } }

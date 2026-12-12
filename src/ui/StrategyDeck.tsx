@@ -3,6 +3,7 @@ import { Action, Readout, PrintedNote, LineIcon } from './primitives';
 import { StrategyCard, StrategyCardTitle } from '../components/materials/StrategyCard';
 import { ShuffleButton } from '../components/forms/ShuffleButton';
 import styles from './StrategyDeck.module.css';
+type DeckPointer = Pick<PointerEvent<HTMLDivElement>, 'pointerId'|'pointerType'|'button'|'target'|'currentTarget'|'clientX'|'clientY'|'timeStamp'|'preventDefault'>;
 type DeckGesture = {
   pointerId: number;
   startX: number;
@@ -35,18 +36,20 @@ function clearDeckCardMotion(gesture: DeckGesture) {
  * The feature supplies records and order, not a second deck renderer. */
 export function StrategyDeck({list,count,activeIndex,onMove,children,fit=false}:{list:boolean;count:number;activeIndex:number;onMove:(offset:number)=>void;children:ReactNode;fit?:boolean}) {
   const deckGestureRef = useRef<DeckGesture | null>(null);
+  const deckRef = useRef<HTMLDivElement>(null);
+  const nativeTouch = useRef<number | null>(null);
   const deckSettlingRef = useRef(false);
   const deckTimerRef = useRef<number | null>(null);
   useEffect(() => () => {
     if (deckTimerRef.current !== null) window.clearTimeout(deckTimerRef.current);
   }, []);
-  const releaseDeckCapture = (event: PointerEvent<HTMLDivElement>, pointerId: number) => {
+  const releaseDeckCapture = (event: DeckPointer, pointerId: number) => {
     if (event.currentTarget.hasPointerCapture(pointerId)) {
       event.currentTarget.releasePointerCapture(pointerId);
     }
   };
 
-  const springDeckCardBack = (event: PointerEvent<HTMLDivElement>) => {
+  const springDeckCardBack = (event: DeckPointer) => {
     const gesture = deckGestureRef.current;
     if (!gesture || gesture.pointerId !== event.pointerId) return;
     if (fit && !gesture.card.hasAttribute('data-dragging')) { deckGestureRef.current = null; return; }
@@ -69,8 +72,8 @@ export function StrategyDeck({list,count,activeIndex,onMove,children,fit=false}:
     }, DECK_SPRING_MS + 24);
   };
 
-  const handleDeckPointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    if (list || count < 2 || deckSettlingRef.current
+  const handleDeckPointerDown = (event: DeckPointer) => {
+    if (list || count < 2 || deckSettlingRef.current || deckGestureRef.current
       || (event.pointerType === 'mouse' && event.button !== 0)) {
       return;
     }
@@ -98,7 +101,7 @@ export function StrategyDeck({list,count,activeIndex,onMove,children,fit=false}:
       nextCard,
     };
 
-    if (fit) return; // preserve ordinary vertical scrolling inside the bag
+    if (fit) return; // wait for horizontal intent; vertical gestures remain native
     activeCard.setAttribute('data-dragging', 'true');
     activeCard.style.transition = 'none';
     activeCard.style.transformOrigin = '50% 82%';
@@ -112,7 +115,7 @@ export function StrategyDeck({list,count,activeIndex,onMove,children,fit=false}:
     event.preventDefault();
   };
 
-  const handleDeckPointerMove = (event: PointerEvent<HTMLDivElement>) => {
+  const handleDeckPointerMove = (event: DeckPointer) => {
     const gesture = deckGestureRef.current;
     if (!gesture || gesture.pointerId !== event.pointerId) return;
 
@@ -124,7 +127,9 @@ export function StrategyDeck({list,count,activeIndex,onMove,children,fit=false}:
       gesture.card.setAttribute('data-dragging', 'true');
       gesture.card.style.transition = 'none';
       gesture.card.style.transformOrigin = '50% 82%';
-      try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* best effort */ }
+      if (nativeTouch.current === null) {
+        try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* best effort */ }
+      }
     }
     const now = event.timeStamp || performance.now();
     const elapsed = Math.max(1, now - gesture.lastTime);
@@ -148,7 +153,7 @@ export function StrategyDeck({list,count,activeIndex,onMove,children,fit=false}:
     event.preventDefault();
   };
 
-  const handleDeckPointerUp = (event: PointerEvent<HTMLDivElement>) => {
+  const handleDeckPointerUp = (event: DeckPointer) => {
     const gesture = deckGestureRef.current;
     if (!gesture || gesture.pointerId !== event.pointerId) return;
     if (fit && !gesture.card.hasAttribute('data-dragging')) { deckGestureRef.current = null; return; }
@@ -191,12 +196,12 @@ export function StrategyDeck({list,count,activeIndex,onMove,children,fit=false}:
     event.preventDefault();
   };
 
-  const handleDeckPointerCancel = (event: PointerEvent<HTMLDivElement>) => {
+  const handleDeckPointerCancel = (event: DeckPointer) => {
     if (!deckGestureRef.current) return;
     springDeckCardBack(event);
   };
 
-  const handleDeckLostPointerCapture = (event: PointerEvent<HTMLDivElement>) => {
+  const handleDeckLostPointerCapture = (event: DeckPointer) => {
     const gesture = deckGestureRef.current;
     if (!gesture || gesture.pointerId !== event.pointerId || deckSettlingRef.current) return;
     springDeckCardBack(event);
@@ -214,7 +219,62 @@ export function StrategyDeck({list,count,activeIndex,onMove,children,fit=false}:
   };
 
 
-  return <div className={`${styles.deck} ${list?styles.list:''} ${fit?styles.fit:''}`} data-ui-owner="StrategyDeck" data-ui-role="cardDeck" data-strategy-deck tabIndex={0} aria-label="Strategy card deck" onKeyDown={handleDeckKeyDown} onPointerDown={handleDeckPointerDown} onPointerMove={handleDeckPointerMove} onPointerUp={handleDeckPointerUp} onPointerCancel={handleDeckPointerCancel} onLostPointerCapture={handleDeckLostPointerCapture}>
+  // On iOS a scroll container can cancel pointer events before a card claims
+  // a horizontal gesture. Observe native touch events in the bounded deck,
+  // cancelling only horizontal drags. Mouse and non-touch pointers stay on
+  // the shared pointer path. The ordinary Needs deck is unchanged.
+  useEffect(() => {
+    const node = deckRef.current;
+    if (!fit || list || count < 2 || !node) return;
+    const adapt = (event: TouchEvent, touch: Touch): DeckPointer => ({
+      pointerId: touch.identifier, pointerType: 'touch', button: 0,
+      target: event.target, currentTarget: node, clientX: touch.clientX,
+      clientY: touch.clientY, timeStamp: event.timeStamp,
+      preventDefault: () => { if (event.cancelable) event.preventDefault(); },
+    });
+    const start = (event: TouchEvent) => {
+      if (event.touches.length !== 1) {
+        const previous = Array.from(event.touches).find(t => t.identifier === nativeTouch.current);
+        if (previous) springDeckCardBack(adapt(event, previous));
+        nativeTouch.current = null;
+        return;
+      }
+      const touch = event.changedTouches[0];
+      if (!touch) return;
+      // A pointerdown can precede touchstart. It has not started dragging yet.
+      if (deckGestureRef.current && !deckGestureRef.current.card.hasAttribute('data-dragging')) deckGestureRef.current = null;
+      handleDeckPointerDown(adapt(event, touch));
+      if (deckGestureRef.current?.pointerId === touch.identifier) nativeTouch.current = touch.identifier;
+    };
+    const move = (event: TouchEvent) => {
+      const touch = Array.from(event.changedTouches).find(t => t.identifier === nativeTouch.current);
+      if (touch) handleDeckPointerMove(adapt(event, touch));
+    };
+    const end = (event: TouchEvent) => {
+      const touch = Array.from(event.changedTouches).find(t => t.identifier === nativeTouch.current);
+      if (!touch) return;
+      nativeTouch.current = null;
+      if (event.type === 'touchcancel') springDeckCardBack(adapt(event, touch));
+      else handleDeckPointerUp(adapt(event, touch));
+    };
+    node.addEventListener('touchstart', start, { passive: true });
+    node.addEventListener('touchmove', move, { passive: false });
+    node.addEventListener('touchend', end, { passive: false });
+    node.addEventListener('touchcancel', end);
+    return () => {
+      node.removeEventListener('touchstart', start);
+      node.removeEventListener('touchmove', move);
+      node.removeEventListener('touchend', end);
+      node.removeEventListener('touchcancel', end);
+    };
+  });
+
+  const pointerOnly = (handler: (event: DeckPointer) => void) => (event: PointerEvent<HTMLDivElement>) => {
+    if (fit && event.pointerType === 'touch' && nativeTouch.current !== null) return;
+    handler(event);
+  };
+
+  return <div ref={deckRef} className={`${styles.deck} ${list?styles.list:''} ${fit?styles.fit:''}`} data-ui-owner="StrategyDeck" data-ui-role="cardDeck" data-strategy-deck tabIndex={0} aria-label="Strategy card deck" onKeyDown={handleDeckKeyDown} onPointerDown={pointerOnly(handleDeckPointerDown)} onPointerMove={pointerOnly(handleDeckPointerMove)} onPointerUp={pointerOnly(handleDeckPointerUp)} onPointerCancel={pointerOnly(handleDeckPointerCancel)} onLostPointerCapture={pointerOnly(handleDeckLostPointerCapture)}>
     <div className={styles.stack}>{children}</div>
     {(!fit || count > 1) && <div className={styles.deckControls}><Action material="key" size="icon" onClick={()=>onMove(-1)} aria-label="Previous strategy">←</Action><Readout data-strategy-counter>{activeIndex+1} of {count}</Readout><Action material="key" size="icon" onClick={()=>onMove(1)} aria-label="Next strategy">→</Action></div>}
   </div>;

@@ -31,6 +31,6 @@ export function SaveControl({ compact = false, saved = false, className = '', ..
       <path d="M10 26v7q10 3 20 0" className={styles.stitch} fill="none" />
       <path d="M31 9l3 3 3-3m-6 4 3 3 3-3" className={styles.arrow} fill="none" />
     </svg>
-    {submit && <span>Add to bag</span>}
+    {submit && !compact && <span>Add to bag</span>}
   </Action>;
 }
