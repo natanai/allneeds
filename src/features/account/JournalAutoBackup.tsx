@@ -19,9 +19,11 @@ export function JournalAutoBackup() {
     let succeeded = false;
 
     const needsBackup = () => {
-      const state = readProfileBackupView(did);
-      return (state.pending.journal && (Boolean(state.receipt) || readJournal().length > 0))
-        || (state.pending.inventory && (Boolean(state.receipt) || readInventory().length > 0));
+      try {
+        const state = readProfileBackupView(did);
+        return (state.pending.journal && (Boolean(state.receipt) || readJournal().length > 0))
+          || (state.pending.inventory && (Boolean(state.receipt) || readInventory().length > 0));
+      } catch { return false; }
     };
 
     const run = async () => {

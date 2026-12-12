@@ -13,6 +13,7 @@ import { readInventoryDraft, writeInventoryDraft } from '../../persistence/workf
 import type { InventoryDraft } from '../../persistence/workflowDrafts';
 import { useWorkflowDraftPersistence } from '../../persistence/useWorkflowDraftPersistence';
 import { REQUEST_ACCOUNT_MENU_EVENT, useBlueskySession } from '../account/blueskyAccount';
+import { PROFILE_BACKUP_STATUS_CHANGED_EVENT, readProfileBackupView } from '../account/profileBackupStatus';
 import {
   createPersonalInventoryEntry,
   isDuplicateStrategy,
@@ -73,6 +74,18 @@ const coverageFilters = [['all', 'All'], ['missing', 'Needs care'], ['covered', 
 
 export function InventoryPage({ onClose, onCustomize, editor }: InventoryPageProps) {
   const session = useBlueskySession();
+  const [backupPending, setBackupPending] = useState(false);
+  useEffect(() => {
+    const did = session?.did;
+    if (!did) { setBackupPending(false); return; }
+    const refresh = () => {
+      try { setBackupPending(readProfileBackupView(did).pending.inventory); }
+      catch { setBackupPending(true); }
+    };
+    refresh();
+    window.addEventListener(PROFILE_BACKUP_STATUS_CHANGED_EVENT, refresh);
+    return () => window.removeEventListener(PROFILE_BACKUP_STATUS_CHANGED_EVENT, refresh);
+  }, [session?.did, inventory]);
   const [searchParams] = useSearchParams();
   const requestedEditId = searchParams.get('edit')?.trim() ?? '';
   const [initialDraft] = useState(() => readInventoryDraft() ?? emptyInventoryDraft());
@@ -484,9 +497,11 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
         </Action>
       }>
         <div data-case-contents="" className={styles.page} data-browsing={view === 'needs' && !addFormOpen || undefined} data-composing={addFormOpen || undefined} data-open-folder={view === 'needs' && Boolean(currentFolder) || undefined}>
-          {!session && !addFormOpen && !currentFolder && <div className={styles.backupNote}>
-            <PrintedNote as="span" size="caption">Saved in this browser.</PrintedNote>
-            <Action material="text" onClick={() => { window.dispatchEvent(new Event(REQUEST_ACCOUNT_MENU_EVENT)); onClose(); }}>Sign in to back up your bag</Action>
+          {!addFormOpen && !currentFolder && (!session || backupPending && inventory.length > 0) && <div className={styles.backupNote}>
+            <PrintedNote as="span" size="caption">{session ? 'Bag backup pending.' : 'Saved in this browser.'}</PrintedNote>
+            <Action material="text" onClick={() => { window.dispatchEvent(new Event(REQUEST_ACCOUNT_MENU_EVENT)); onClose(); }}>
+              {session ? 'Account & data' : 'Sign in to back up your bag'}
+            </Action>
           </div>}
           <div className={styles.tools}>
             {view === 'needs'

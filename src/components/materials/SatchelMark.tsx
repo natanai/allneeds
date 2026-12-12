@@ -62,7 +62,7 @@ export function SatchelMark({ count, className = '', open = false, animateDeposi
   const x = Math.min(pinX, 83 - width / 2);
   const y = Math.max(11, pinY);
   const art = <image href={satchelSprite} x={-frame * 84} y="0" width="336" height="72" />;
-  return <svg viewBox="0 0 84 72" className={`${styles.satchelMark} ${className}`} data-satchel-mark=""
+  return <svg viewBox="0 0 84 72" className={`${styles.satchelMark} ${className}`} data-satchel-mark={count !== undefined ? "" : undefined} data-satchel-icon={count === undefined ? "" : undefined}
     data-satchel-frame={frame} data-satchel-deposit={animateDeposits ? deposit : undefined} aria-hidden="true" focusable="false" strokeLinejoin="round" strokeLinecap="round">
     <defs>
       <clipPath id={id+'-frame'}><rect width="84" height="72" /></clipPath>

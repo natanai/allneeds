@@ -68,11 +68,7 @@ export function StrategySharingFields({
     if (result.downloaded) setEmailReady(true);
   };
 
-  const localStatus = signedIn
-    ? 'Added to your bag'
-    : visibility === 'public'
-      ? 'Public export enabled'
-      : 'Private';
+  const localStatus = visibility === 'public' ? 'Public export enabled' : 'Private';
 
   return (
     <div className={styles.sharingArea}>
@@ -99,7 +95,7 @@ export function StrategySharingFields({
       ) : null}
 
       {showUtilityActions ? <Surface material="printedSection" className={styles.utilityRow}>
-        <PrintedNote as="span" size="caption" className={styles.localStatus}>{localStatus}</PrintedNote>
+        {!signedIn && <PrintedNote as="span" size="caption" className={styles.localStatus}>{localStatus}</PrintedNote>}
         <Disclosure className={styles.actionMenu}>
           <DisclosureTrigger variant="icon" aria-label="More strategy actions" title="More strategy actions">
             <span aria-hidden="true">•••</span>

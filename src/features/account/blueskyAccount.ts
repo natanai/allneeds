@@ -561,7 +561,8 @@ export function saveCurrentBrowserToProfile(
   mode: 'manual' | 'journal-auto' = 'manual',
 ): Promise<ProfileSaveResult> {
   // Serializing also prevents a journal autosave racing a manual full backup.
-  const task = profileSaveTail.then(() => performProfileSave(onProgress, mode));
+  const expectedDid = mode === 'journal-auto' ? getBlueskySession()?.did : undefined;
+  const task = profileSaveTail.then(() => performProfileSave(onProgress, mode, expectedDid));
   profileSaveTail = task.then(() => {}, () => {});
   return task;
 }
@@ -569,8 +570,12 @@ export function saveCurrentBrowserToProfile(
 async function performProfileSave(
   onProgress: ((progress: ProfileSaveProgress) => void) | undefined,
   mode: 'manual' | 'journal-auto',
+  expectedDid?: string,
 ): Promise<ProfileSaveResult> {
   const session = await requireBackendSession();
+  if (mode === 'journal-auto' && (!expectedDid || session.did !== expectedDid || !session.verified || profileReview)) {
+    throw new Error('Automatic backup stopped because the account changed or needs review. Local changes remain in your browser.');
+  }
   const deviceSnapshot = await buildCurrentBrowserBackup();
   let strategies = profilePublishableStrategies(deviceSnapshot.inventory);
   let receiptSnapshot = deviceSnapshot.localStorage;
@@ -592,8 +597,8 @@ async function performProfileSave(
       ? { ...snapshot.localStorage, [JOURNAL_STORAGE_KEY]: deviceSnapshot.localStorage[JOURNAL_STORAGE_KEY] ?? '', [INVENTORY_STORAGE_KEY]: deviceSnapshot.localStorage[INVENTORY_STORAGE_KEY] ?? '' }
       : deviceSnapshot.localStorage;
 
-    if (getBlueskySession()?.did !== session.did) {
-      throw new Error('Account changed while backing up. Your device data is unchanged.');
+    if (getBlueskySession()?.did !== session.did || (mode === 'journal-auto' && profileReview)) {
+      throw new Error('Account changed or needs review while backing up. Your browser data is unchanged.');
     }
     response = await fetch(`${BACKEND_API_URL}/profile/save`, {
       method: 'POST',

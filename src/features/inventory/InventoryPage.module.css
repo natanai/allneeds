@@ -99,4 +99,4 @@
 }
 
 .backupNote { display:flex; align-items:baseline; justify-content:center; flex-wrap:wrap; gap:0 .35rem; }
-.backupNote button { font-size:var(--text-xs); min-height:28px; }
+.backupNote button { font-size:var(--text-xs); min-height:32px; }
