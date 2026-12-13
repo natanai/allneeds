@@ -67,7 +67,6 @@
 .savedCard p { margin: 0; }
 .cardHeading { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: var(--space-2); }
 
-.tags { display: flex; flex-wrap: wrap; gap: var(--space-1); }
 .cardMeta { min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: .45rem .7rem; flex-wrap: wrap; }
 .cardMenu { position: relative; justify-self: end; }
 .cardMenu > summary { margin: -.5rem -.48rem -.25rem 0; }

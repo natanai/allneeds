@@ -1651,6 +1651,24 @@ function magnetFace(item:MagnetBoardItem,variant:'content'|'nav'|'home') {
   );
   return {compound,customProperties,classes,content};
 }
+export function needMagnetItem(need: { slug: string; title: string }): MagnetBoardItem {
+  return { id: `needs-${need.slug}`, label: need.title, kind: 'need', tone: 'selection', needSlug: need.slug };
+}
+
+/** On cardstock, the same faces flow with the text and leave swipes to the scroll container. */
+export function MagnetRow({ children }: { children: ReactNode }) {
+  return <div className={`${styles.board} ${styles.inlineRow}`} data-ready="true">{children}</div>;
+}
+
+export function NeedMagnetButton({ need, label, onActivate }: {
+  need: { slug: string; title: string }; label: string; onActivate: () => void;
+}) {
+  const { classes, customProperties, content } = magnetFace(needMagnetItem(need), 'content');
+  return <button type="button" className={classes} style={customProperties} data-need-slug={need.slug}
+    data-ui-owner="MagnetBoard" data-ui-role="wordMagnet" draggable={false} aria-label={label}
+    onClick={onActivate}>{content}</button>;
+}
+
 export function MagnetSpecimen({ item, artwork, label, className, style }: {
   item: MagnetBoardItem; artwork?: ReactNode; label?: string; className?: string; style?: CSSProperties;
 }) {

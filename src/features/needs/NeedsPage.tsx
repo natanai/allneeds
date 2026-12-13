@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 
-import { PageHeading, CatalogToolbar, MagnetBoard, EmptyState } from '../../ui';
+import { PageHeading, CatalogToolbar, MagnetBoard, needMagnetItem, EmptyState } from '../../ui';
 import type { MagnetBoardItem } from '../../components/magnets/MagnetBoard';
 import { needs } from '../../data/catalog';
 import { readBrowseQuery, writeBrowseQuery } from '../../persistence/browseState';
@@ -20,12 +20,8 @@ export function NeedsPage() {
     [normalizedQuery],
   );
   const items = useMemo<MagnetBoardItem[]>(() => visibleNeeds.map((need) => ({
-    id: `needs-${need.slug}`,
-    label: need.title,
+    ...needMagnetItem(need),
     to: `/needs/${need.slug}`,
-    kind: 'need',
-    tone: 'selection',
-    needSlug: need.slug,
   })), [visibleNeeds]);
 
   return (

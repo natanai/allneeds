@@ -455,7 +455,7 @@
   min-height: var(--control-min);
   padding: .07rem .3rem;
   border: solid transparent;
-  --target-inset-y: .6rem;
+  --target-inset-y: var(--inline-strip-inset, .6rem);
   --target-inset-x: 1px;
   --magnet-art-radius: var(--print-radius);
   border-width: var(--target-inset-y) var(--target-inset-x);
@@ -629,6 +629,20 @@
 
 /* Material preview is the live board face without interactive geometry. */
 .board.sample { min-height:0; gap:var(--magnet-packing-gap, 12px); }
+
+/* Keep the catalog face, trimming the extra pickup space on fixed rows. */
+.board.inlineRow {
+  --control-min:max(28px, 1.5rem);
+  --inline-strip-inset:2px;
+  display:flex; flex-wrap:wrap; align-items:center; gap:calc(var(--magnet-packing-gap, 4px) / 2);
+  min-height:0; padding:0; overflow:visible; overscroll-behavior:auto;
+  background:none; border:0; border-radius:0; box-shadow:none;
+}
+.inlineRow .magnet.need {
+  position:relative; inset:auto; max-width:100%; min-width:0; transform:none; translate:none;
+  gap:.2rem; padding:.1rem .3rem;
+}
+.inlineRow .magnet:focus-visible { z-index:2; outline-offset:0; }
 
 /* The specimen is a real magnet face without kinetic positioning. */
 .magnet[data-magnet-specimen] {position:relative;inset:auto;transform:none;cursor:default;pointer-events:none;max-width:100%;}
