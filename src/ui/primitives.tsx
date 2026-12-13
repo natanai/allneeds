@@ -247,8 +247,15 @@ export function SelectionMark({ selected, variant = 'decision', compact = false,
   return <span className={styles.selectionMark} aria-hidden="true" data-ui-owner="SelectionMark" data-ui-role="selectionMark" data-selection-variant={variant} data-selection-compact={compact?'true':undefined} data-selection-stock-ink={stockInk?'true':undefined} data-selected={selected}>{variant==='option'&&!selected?'':'✓'}</span>;
 }
 
-export function CheckStatusRow({complete,label,description,onHelp}: {complete:boolean;label:string;description:string;onHelp?:()=>void}) {
-  return <div className={styles.checkStatusRow} data-ui-owner="CheckStatusRow" data-ui-role="checkStatus" data-complete={complete} role="listitem"><StatusMark complete={complete}/><span className={styles.checkStatusLabel}><strong>{label}</strong>{onHelp?<InfoAction onClick={onHelp} aria-label={`About ${label}`}/>:null}</span><PrintedNote as="small" size="caption" className={styles.checkStatusDescription}>{description}</PrintedNote></div>;
+export function CheckStatusRow({ complete, label, onHelp }: { complete: boolean; label: string; onHelp: () => void }) {
+  return <div className={styles.checkStatusRow} data-ui-owner="CheckStatusRow" data-ui-role="checkStatus" data-complete={complete} role="listitem">
+    <span aria-hidden="true">{complete ? '●' : '·'}</span>
+    <span className={styles.checkStatusLabel}>
+      {label}
+      {complete && <span className="visually-hidden">Pattern recognized</span>}
+    </span>
+    <InfoAction onClick={onHelp} aria-label={`About ${label}`} />
+  </div>;
 }
 
 /** Ordinary route title. Optional paper stock does not change the type recipe. */

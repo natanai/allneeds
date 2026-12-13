@@ -63,6 +63,7 @@ export type AlexithymiaDraft = {
   checkInId?: string;
   /** Possibilities offered by Observations, never the person's selections. */
   observationSuggestions?: {
+    generalOnly?: boolean;
     text: string;
     termIds: string[];
     needSlugs: string[];
@@ -245,6 +246,7 @@ function isAlexithymiaDraft(value: unknown): value is AlexithymiaDraft {
     && (value.checkInId === undefined || typeof value.checkInId === 'string')
     && (value.observationSuggestions === undefined || (isRecord(value.observationSuggestions)
       && typeof value.observationSuggestions.text === 'string'
+      && (value.observationSuggestions.generalOnly === undefined || typeof value.observationSuggestions.generalOnly === 'boolean')
       && isStringList(value.observationSuggestions.termIds)
       && isStringList(value.observationSuggestions.needSlugs)))
     && (value.bodyTool === undefined || isBodyCuesDraft(value.bodyTool))

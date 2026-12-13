@@ -317,12 +317,12 @@
 .action[aria-expanded='true'] > .disclosureMark::after { content:'−'; }
 .wordLabel[data-label-emphasis='primary'] { outline:1px solid currentColor; outline-offset:-3px; font-weight:700; }
 
-.checkStatusRow { min-width:0; display:flex; align-items:center; flex-wrap:wrap; gap:var(--space-2); min-height:var(--control-min); padding:.48rem .12rem; border-block-start:var(--material-sheet-edge) solid var(--rule); font-size:var(--text-sm); }
+.checkStatusRow { min-width:0; display:flex; align-items:center; gap:var(--space-2); min-height:var(--control-min); padding:.1rem; border-block-start:var(--material-sheet-edge) solid var(--rule); font-size:var(--text-sm); }
 .statusMark { width:1rem;height:1rem;display:grid;place-items:center;flex:none;border:var(--material-sheet-edge) solid currentColor;border-radius:var(--material-key-radius);font-size:var(--text-xs);font-weight:700;line-height:1; }
 .statusMark[data-status-shape='round'] {border-radius:50%;}
 .statusMark[data-complete='true'] {background:var(--positive);color:var(--material-card-ink);}
-.checkStatusLabel {min-width:0;flex:1 1 10ch;display:inline-flex;align-items:center;gap:.1rem;}
-.checkStatusDescription {margin-inline-start:auto;font-weight:700;text-align:end;}
+.checkStatusLabel { min-width:0; flex:1; overflow-wrap:anywhere; }
+.checkStatusRow > span:first-child { width:1em; flex:none; text-align:center; }
 
 /* Ledger surfaces use the same rule/ink/palette as paper, not local cards.
  * Coverage is always indicated by a check and descriptive text, not pigment alone. */

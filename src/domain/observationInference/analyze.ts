@@ -196,9 +196,7 @@ function projectionBasis(needBasis: EvidenceTier): EvidenceTier {
   return 'broad';
 }
 
-export function analyzeObservation(text: string, mode: ObservationMode = 'unmet'): ObservationAnalysis {
-  const source = typeof text === 'string' ? text : '';
-  const { annotations } = annotateObservation(source);
+function suggestWords(source: string, annotations: ObservationAnnotation[], mode: ObservationMode): ObservationAnalysis['suggestions'] {
   const feelingCandidates = new Map<string, CandidateState>();
   const needCandidates = new Map<string, CandidateState>();
 
@@ -323,7 +321,14 @@ export function analyzeObservation(text: string, mode: ObservationMode = 'unmet'
   const blank = !source.trim();
   const feelings = blank ? [] : selectDiverse(rankedCandidates(feelingCandidates), 4).map(suggestion);
   const needs = blank ? [] : selectDiverse(rankedCandidates(needCandidates), 4).map(suggestion);
+  return { feelings, needs, basis: overallBasis(feelings, needs) };
+}
 
+// The editor uses only the annotations while typing. Other callers still get
+// the full result, including the independent handoff to Check-in.
+export function analyzeObservation(text: string, mode: ObservationMode = 'unmet', { includeSuggestions = true } = {}): ObservationAnalysis {
+  const source = typeof text === 'string' ? text : '';
+  const { annotations } = annotateObservation(source);
   const slots = Object.fromEntries(observationInferenceIndex.slots.map((slot) => {
     const matches = annotations.filter((annotation) => annotation.evidence.some((evidence) => (
       evidence.kind === 'formula' && evidence.slot === slot.id
@@ -371,7 +376,7 @@ export function analyzeObservation(text: string, mode: ObservationMode = 'unmet'
     version: `${observationInferenceIndex.modelVersion}:${mode}:${inputFingerprint}`,
     annotations,
     slots,
-    suggestions: { feelings, needs, basis: overallBasis(feelings, needs) },
+    suggestions: includeSuggestions ? suggestWords(source, annotations, mode) : { feelings: [], needs: [], basis: null },
     surfaceTerms,
     entities,
     model: {

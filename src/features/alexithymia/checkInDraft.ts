@@ -58,6 +58,8 @@ export function checkInWithObservation(
     updatedAt: new Date().toISOString(), stage: 1, scrollTop: 0,
     observation,
     observationSuggestions: {
+      ...(analysis.suggestions.basis === 'exploratory' && !named.feelings.length && !named.needs.length && !named.fauxFeelings.length
+        ? { generalOnly: true } : {}),
       text: observation,
       termIds: [...supportTermIndex().values()].filter((term) => term.route && routes.has(term.route)).map((term) => term.id),
       needSlugs: [...new Set([
