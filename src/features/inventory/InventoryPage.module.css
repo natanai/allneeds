@@ -1,7 +1,4 @@
 .page { display:grid; gap:.36rem; min-width:0; }
-.paperTab[data-ui-role='command'] {
-  position:relative; z-index:1; width:max-content; max-width:100%; min-height:44px; padding:.4rem .85rem .8rem;
-}
 .paperWriting { display:flex; align-items:center; gap:.4rem; }
 .paperTab[data-ui-role='command'][aria-expanded='true'] { touch-action:none; }
 .optionGroup { display:grid; gap:0; min-width:0; }

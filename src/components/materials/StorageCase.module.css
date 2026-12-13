@@ -12,7 +12,9 @@
   --case-curve:calc(.44rem + var(--material-sheet-radius));
   --folder-shoulder:.3rem;
   --folder-stock:var(--folder-paper);
-  --grain-tile:url('../../assets/leather-grain.webp');
+  --grain-tile:url('../../assets/satchel-hide.webp');
+  --cloth-tile:url('../../assets/satchel-cloth.webp');
+  --manila-tile:url('../../assets/satchel-paper.webp');
   --case-skin: linear-gradient(118deg, rgb(255 255 255 / .17), transparent 33%, rgb(0 0 0 / .09) 70%, transparent),
     linear-gradient(var(--case-veil),var(--case-veil)), var(--grain-tile);
   min-width:0;
@@ -39,14 +41,13 @@
     repeating-linear-gradient(46deg, transparent 0 2px, rgb(255 255 255 / calc(.07 * var(--case-texture))) 2px 3px);
 }
 :global([data-theme-storage='leather']) .case {
-  /* The same small tile reads as leather at pocket scale and a fine
-     mottled fiber at paper scale. Surface texture controls both. */
-  --skin-size:auto,auto,9rem;
-  --paper-veil:color-mix(in srgb,var(--folder-paper) calc(100% - var(--case-texture) * 11%),transparent);
-  --folder-stock:linear-gradient(var(--paper-veil),var(--paper-veil)),var(--grain-tile) 0 0 / 4rem 2.5rem var(--folder-paper);
-  --weave:
-    repeating-linear-gradient(90deg,rgb(0 0 0 / calc(.052 * var(--case-texture))) 0 1px,transparent 1px 2px,rgb(255 255 255 / calc(.08 * var(--case-texture))) 2px 3px),
-    repeating-linear-gradient(0deg,rgb(255 255 255 / calc(.13 * var(--case-texture))) 0 1px,transparent 1px 2px,rgb(0 0 0 / calc(.065 * var(--case-texture))) 2px 3px);
+  /* Real leather and cloth photographed from the reference bag. Neutral
+     luminance preserves the editable pigments instead of baking in a hue. */
+  --skin-size:auto,auto,100% 100%;
+  --paper-veil:color-mix(in srgb,var(--folder-paper) calc(100% - var(--case-texture) * 42%),transparent);
+  --folder-stock:linear-gradient(var(--paper-veil),var(--paper-veil)),var(--manila-tile) center / 100% 100% var(--folder-paper);
+  --cloth-veil:color-mix(in srgb,var(--lining) calc(100% - var(--case-texture) * 90%),transparent);
+  --weave:linear-gradient(var(--cloth-veil),var(--cloth-veil)),var(--cloth-tile);
   border-radius:var(--case-curve);
   background-image:var(--case-skin); background-blend-mode:soft-light,normal,soft-light;
   background-size:var(--skin-size);
@@ -66,7 +67,8 @@
   border:1px dashed var(--case-thread); border-radius:inherit;
 }
 :global([data-theme-storage='leather']) .lining {
-  background-image:var(--weave);
+  background-image:var(--weave); background-blend-mode:normal,soft-light;
+  background-size:auto,100% 100%;
   border:1px solid var(--case-edge); border-radius:0 0 .36rem .36rem;
   box-shadow:inset 0 3px 5px rgb(0 0 0 / .16);
 }
@@ -117,10 +119,10 @@
 :global([data-theme-storage='leather']) .case[data-open-satchel] .flap {
   --text:var(--lining-ink); --secondary:var(--lining-secondary);
   color:var(--lining-ink); background-color:var(--lining);
-  background-image:var(--weave),
-    linear-gradient(165deg,rgb(255 255 255 / .19),transparent 35%,rgb(0 0 0 / .2));
-  background-blend-mode:normal; background-size:auto;
-  border:5px solid var(--case-color); border-top-width:13px; border-bottom-width:4px;
+  background-image:linear-gradient(165deg,rgb(255 255 255 / .13),transparent 35%,rgb(0 0 0 / .23)),var(--weave);
+  background-blend-mode:normal,normal,soft-light; background-size:auto,auto,100% 100%;
+  background-clip:padding-box;
+  border:5px solid transparent; border-top-width:16px; border-bottom-width:4px;
   border-radius:1rem 1rem .45rem .45rem;
   box-shadow:inset 0 -4px 8px rgb(0 0 0 / .13), 0 3px 5px rgb(0 0 0 / .24);
   margin-inline:0;
@@ -135,14 +137,18 @@
 .case[data-open-satchel] .lining > [data-case-contents] { max-width:78rem; margin-inline:auto; }
 .case[data-open-satchel] .lining:has(> [data-browsing='true']) { overflow:hidden; }
 :global([data-theme-storage='leather']) .case[data-open-satchel] {
-  border-radius:.7rem .7rem .25rem .25rem;
-  border:2px solid var(--case-edge); box-shadow:0 -4px 20px rgb(0 0 0 / .36);
+  border-radius:1rem 1rem .45rem .45rem;
+  border:2px solid var(--case-edge); box-shadow:0 -4px 20px rgb(0 0 0 / .36),inset 0 0 0 1px var(--case-thread);
+  background-origin:border-box;
 }
 :global([data-theme-storage='leather']) .case[data-open-satchel] .lining {
   background-image:linear-gradient(90deg,rgb(0 0 0 / .18),transparent 5%,transparent 95%,rgb(0 0 0 / .18)),
     linear-gradient(180deg,rgb(0 0 0 / .12),transparent 12%,transparent 85%,rgb(0 0 0 / .13)),
     var(--weave);
-  border-inline:5px solid var(--case-color); border-block:0;
+  background-size:auto,auto,auto,100% 100%;
+  background-blend-mode:normal,normal,normal,soft-light;
+  background-clip:padding-box;
+  border-inline:5px solid transparent; border-block:0;
   box-shadow:inset 0 4px 9px rgb(0 0 0 / .20);
 }
 .case .snap { display:none; }
@@ -165,6 +171,16 @@
 :global([data-theme-storage='leather']) .frontPocket {
   container-type:inline-size; border-radius:.6rem .6rem 0 0;
   box-shadow:0 -3px 6px rgb(0 0 0 / .18), inset 0 2px 2px rgb(255 255 255 / .12);
+}
+/* Thread and folded leather edges are painted once on the case, never
+   on the scrolling folder list or the accessible controls. */
+:global([data-theme-storage='leather']) .case[data-open-satchel] .flap::after {
+  content:''; position:absolute; inset:-13px 0 -2px; pointer-events:none;
+  border:1px dashed var(--case-thread); border-radius:inherit;
+}
+:global([data-theme-storage='leather']) .frontPocket::before {
+  content:''; position:absolute; inset:3px 3px 3px; pointer-events:none;
+  border:1px dashed var(--case-thread); border-radius:inherit;
 }
 .zip { display:none; }
 :global([data-theme-storage='leather']) .zip {
@@ -218,6 +234,11 @@
 .fileBack {
   inset:0 .09rem .12rem .14rem; transform:scaleX(-1);
   background:var(--folder-back);
+  box-shadow:inset 0 1px 0 rgb(255 255 255 / .24);
+}
+:global([data-theme-storage='leather']) .fileBack {
+  background-image:linear-gradient(color-mix(in srgb,var(--folder-back) calc(100% - var(--case-texture) * 42%),transparent),color-mix(in srgb,var(--folder-back) calc(100% - var(--case-texture) * 42%),transparent)),var(--manila-tile);
+  background-size:auto,100% 100%; background-blend-mode:normal,soft-light;
 }
 .cardEdges {
   inset:.17rem .37rem .16rem .51rem; clip-path:none;
@@ -234,7 +255,8 @@
   content:''; inset:0; z-index:-1;
   background:var(--paper-grain),linear-gradient(112deg, rgb(255 255 255 / .16), transparent 52%),linear-gradient(to top,color-mix(in srgb,var(--folder-ink) 16%,transparent) 0 1px,transparent 1px .13rem,color-mix(in srgb,var(--folder-ink) 11%,transparent) .13rem calc(.13rem + 1px),transparent calc(.13rem + 1px)),
     var(--folder-stock);
-  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--folder-ink) 27%,transparent);
+  background-blend-mode:normal,normal,normal,normal,soft-light;
+  box-shadow:inset 0 1px 0 rgb(255 255 255 / .4), inset 0 0 0 1px color-mix(in srgb,var(--folder-ink) 27%,transparent);
 }
 .folderTitle {
   flex:1 1 auto; min-width:0; max-width:100%; overflow-wrap:anywhere;
@@ -327,10 +349,18 @@
   [data-folder-deck] .folderTitle { font-size:.9rem; }
 }
 
-.case[data-open-satchel] .frontPocket > [data-ui-role='command'] {
-  background:var(--paper-grain),var(--folder-stock); color:var(--folder-ink); border:1px solid var(--case-edge);
-  border-radius:2px 4px 0 0;
-  box-shadow:-2px -2px 0 -1px var(--lining), 2px -3px 0 -2px var(--folder-paper), 0 1px 2px rgb(0 0 0 / .2);
+/* The actual strategy cardstock is supplied by materialSurfaces. This
+   placement alone belongs to the pocket, with the zipper lip above its foot. */
+.case[data-open-satchel] .frontPocket > [data-strategy-sheet-tab] {
+  position:relative; z-index:1; width:max-content; max-width:100%; min-height:44px;
+  justify-content:center; padding:.4rem .85rem .8rem;
+  border-radius:var(--material-card-radius) var(--material-card-radius) 0 0;
+}
+:global([data-theme-storage='leather']) .case[data-open-satchel] .frontPocket > [data-strategy-sheet-tab] {
+  width:min(17rem,100%); margin-block-start:-.45rem; padding:.6rem .85rem 1.15rem;
+}
+.case[data-open-satchel] .frontPocket > [data-strategy-sheet-tab]:focus-visible {
+  outline:2px solid currentColor; outline-offset:-3px;
 }
 
 /* A strategy is filed into the actual fixed-size navigation satchel. */
@@ -349,6 +379,7 @@
 }
 .case [data-open-folder-body] {
   background:var(--paper-grain),var(--folder-stock);
+  background-blend-mode:normal,normal,soft-light;
   border:1px solid var(--folder-edge); border-radius:0 0 var(--case-curve) var(--case-curve);
 }
 .openFolderTab[data-ui-role='text'] {
@@ -363,7 +394,7 @@
   content:''; position:absolute; pointer-events:none; z-index:-1; clip-path:var(--tab-cut);
 }
 .openFolderTab::before { inset:0; background:var(--folder-edge); }
-.openFolderTab::after { inset:1px 1px 0; background:var(--paper-grain),var(--folder-stock); }
+.openFolderTab::after { inset:1px 1px 0; background:var(--paper-grain),var(--folder-stock); background-blend-mode:normal,normal,soft-light; }
 .openFolderTab > svg { flex:none; }
 .openFolderTab .folderLabel { width:auto; }
 .openFolderTab .folderIdentity { flex:0 1 auto; align-items:center; gap:.35rem; }

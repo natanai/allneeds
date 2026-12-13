@@ -989,3 +989,22 @@ test('the visible folder tab closes the writing editor and returns directly to t
   await expect(folder).toBeVisible();
   await expect(bag.locator('#inventory-form-shell')).toBeHidden();
 });
+
+test('leather pocket exposes the same cardstock used by the strategy composer', async ({ page }) => {
+  await page.setViewportSize({ width: 393, height: 852 });
+  await page.goto('/needs');
+  await page.getByRole('link', { name: /^Inventory,/ }).click();
+  const bag = page.getByRole('dialog', { name: 'Strategy inventory' });
+  const tab = bag.getByRole('button', { name: 'Add strategy', exact: true });
+  await expect(tab).toBeVisible();
+  await expect(tab).toHaveAttribute('data-strategy-sheet-tab', '');
+  const paint = (node: Element) => {
+    const style = getComputedStyle(node);
+    return [style.backgroundColor, style.backgroundImage, style.color];
+  };
+  const before = await tab.evaluate(paint);
+  await tab.click();
+  const form = bag.locator('form[data-material-role="cardstock"]');
+  await expect(form).toBeVisible();
+  expect(await form.evaluate(paint)).toEqual(before);
+});
