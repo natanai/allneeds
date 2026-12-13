@@ -3,12 +3,11 @@ import {
   type DragEvent,
   type FormEvent,
   type KeyboardEvent,
-  type ReactNode,
   useLayoutEffect,
   useRef,
   useState,
 } from 'react';
-import { FieldCaption, Action, ActionLink, Surface, WritingArea, EditableText, WritingPlaceholder, DisclosurePanel, PrintedRow, PrintedNote, SectionHeading, CloseAction, ExpandAction, writingHighlightNames, applyWritingHighlights, type WritingHighlightName } from '../../ui';
+import { LineIcon, Action, ActionLink, Surface, WritingArea, EditableText, WritingPlaceholder, DisclosurePanel, PrintedRow, PrintedNote, SectionHeading, CloseAction, ExpandAction, writingHighlightNames, applyWritingHighlights, type WritingHighlightName } from '../../ui';
 
 import { annotationDescriptions } from '../../domain/observationInference';
 import type {
@@ -20,12 +19,11 @@ import styles from './AnnotatedObservationEditor.module.css';
 
 type AnnotatedObservationEditorProps = {
   id: string;
-  labelledBy: string;
+  prompt: string;
   highlights: boolean;
   value: string;
   analysis: ObservationAnalysis;
   onChange: (value: string) => void;
-  placeholder?: ReactNode;
 };
 
 const CARET_SENTINEL = '\u200B';
@@ -195,12 +193,11 @@ function annotationAtCaretBoundary(annotations: ObservationAnnotation[], offset:
 
 export function AnnotatedObservationEditor({
   id,
-  labelledBy,
+  prompt,
   highlights,
   value,
   analysis,
   onChange,
-  placeholder,
 }: AnnotatedObservationEditorProps) {
   const editorRef = useRef<HTMLDivElement>(null);
   const composingRef = useRef(false);
@@ -323,7 +320,7 @@ export function AnnotatedObservationEditor({
   return (
     <Surface className={styles.shell} data-observation-editor="single-surface" material="writingSurface">
       <div className={styles.annotationTools}>
-        <FieldCaption id={labelledBy} variant="section">What did you notice?</FieldCaption>
+        <PrintedNote className={styles.practice}>Practice describing what you saw or heard.</PrintedNote>
         {inspectableAnnotations.length > 0 && <>
           <ExpandAction
             material="key"
@@ -369,12 +366,14 @@ export function AnnotatedObservationEditor({
       </div>
 
       <WritingArea className={styles.root} data-empty={!value}>
-        {placeholder && !value ? <WritingPlaceholder className={styles.placeholder}>{placeholder}</WritingPlaceholder> : null}
+        {!value && <WritingPlaceholder className={styles.placeholder}>
+          <LineIcon name="edit" /><span>{prompt}</span>
+        </WritingPlaceholder>}
         <EditableText
           ref={editorRef}
           id={id}
           className={styles.surface}
-          aria-labelledby={labelledBy}
+          aria-label={prompt}
           aria-describedby="observation-hint"
           data-annotation-count={analysis.annotations.length}
           suppressContentEditableWarning

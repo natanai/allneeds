@@ -513,7 +513,7 @@ See `docs/journal-history.md` for persistence, calculations, and review checks.
 
 ### 2026-10-11 — Observation guidance consolidation
 
-- Observation Quick Check is the primary writing prompt. Its four existing detected-detail rows each have a compact Info circle with an accessible touch target and a short explanation/example. The former separate Observation recipe disclosure is retired; the example sentence and deeper research guide remain available.
+- Observations starts with one question on a distinct writing sheet. Show editing actions once there is text. Observation details opens on request on phones and starts open in the desktop side column. Each of its four detected-detail rows keeps its Info circle and example. The former separate Observation recipe disclosure is retired; the example sentence and deeper research guide remain available.
 - One canonical Observation guide is rendered identically on mobile and desktop, with one active research topic, a unified source library, and consecutively numbered first-use citations. Smaller screens stack worked examples; wide screens place pairs side by side. The old separate desktop/mobile JSON copies, repetitive writing recipe, and misidentified citations were retired after the source-to-claim review in `docs/observation-guide-evidence-review.md`.
 - `Found` describes local pattern detection, not a truth or completeness score. The additional guidance does not demand removal of feelings or interpretations.
 

@@ -7,16 +7,14 @@
   overflow-wrap:anywhere;
 }
 
-.header, .slotHeader, .basis > div {
+.header, .basis > div {
   display:flex;
   align-items:center;
   justify-content:space-between;
   gap:var(--space-2);
 }
 
-.header { align-items:start; }
-.header > div, .resultPanel, .slots, .quickCheck { min-width:0; }
-.intro { max-width:66ch; margin-top:var(--space-1); }
+.header > :first-child, .resultPanel, .slots { min-width:0; }
 .tools, .actionRow, .handoffActions, .browse, .chips, .detectedLinks, .modeControl {
   display:flex;
   align-items:center;
@@ -59,7 +57,6 @@
 .basis > div p { flex:1; }
 .detectedLinks a { display:grid; align-content:center; }
 .termHelp, .emptySuggestion { margin-top:var(--space-2); }
-.slotHeader { min-height:var(--control-min); }
 .handoffDialog { display:grid; gap:var(--space-3); }
 .handoffDialog p { margin:0; }
 .handoffDialog blockquote { max-height:7rem; overflow:auto; overflow-wrap:anywhere; }

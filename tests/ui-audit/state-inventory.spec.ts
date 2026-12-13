@@ -259,9 +259,10 @@ for(const preset of selected)for(const viewport of manifest.viewports)for(const 
    await visit(page,'/observations');
    const editor=page.getByRole('textbox',{name:'What did you notice?'});
    await expect(editor).toBeEmpty();
-   await expect(page.getByRole('button',{name:'Explore possible feelings and needs'})).toBeDisabled();
+   await expect(page.getByRole('button',{name:'Explore possible feelings and needs'})).toHaveCount(0);
    await capture('observations.blank',editor);
    const slots=page.getByRole('list',{name:'Observation slots'});
+   if(!await slots.isVisible())await page.getByText('Observation details',{exact:true}).click();
    for(const [key,label] of [['when','When?'],['where','Where or with whom?'],['seen','What did you see or hear?'],['number','Number or exact words']]){
      await slots.getByRole('button',{name:'About '+label,exact:true}).click();
      const help=page.getByRole('dialog',{name:label,exact:true});

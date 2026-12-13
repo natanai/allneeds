@@ -2,13 +2,15 @@ import { expect, test } from './fixtures';
 import observationGuide from '../../src/data/observationGuide.json' with { type: 'json' };
 import refrigeratorTheme from '../../src/features/customizer/refrigeratorTheme.json' with { type: 'json' };
 
-test('the empty writing surface contains its prompts at enlarged phone text size', async ({ page }) => {
+test('the empty writing surface contains a single prompt at enlarged phone text size', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('/observations');
   await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
   const editor = page.getByRole('textbox', { name: 'What did you notice?' });
   const prompts = page.locator('[data-ui-owner="WritingPlaceholder"]');
   await expect(prompts).toBeVisible();
+  await expect(prompts).toHaveText('What did you notice?');
+  await expect(page.getByRole('button', { name: 'Clear observation' })).toHaveCount(0);
   const contained = await prompts.evaluate(node => {
     const face = node.parentElement!.getBoundingClientRect();
     return [...node.children].every(line => {
@@ -75,6 +77,8 @@ test('Quick Check opens contextual guidance for each observation detail', async 
   await page.goto('/observations');
 
   const slots = page.getByRole('list', { name: 'Observation slots' });
+  await expect(slots).toBeHidden();
+  await page.getByText('Observation details', { exact: true }).click();
   const guidance = [
     { label: 'When?', detail: 'Yesterday at 3 p.m.' },
     { label: 'Where or with whom?', detail: 'In the conference room with Alex' },
@@ -188,6 +192,7 @@ test('a study citation opens the matching reference without nested accordions', 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/observations');
   const guide = page.locator('#observation-guide');
+  await page.getByRole('button', { name: 'Example', exact: true }).click();
   const shortcut = page.getByRole('button', { name: 'Research & sources' });
   for (const visit of ['closed', 'already open']) {
     await page.evaluate(() => window.scrollTo(0, 0));
