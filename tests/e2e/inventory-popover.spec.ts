@@ -734,3 +734,36 @@ test('older saved catalog card is filed on both the live Need and feed without r
   await expect(page.getByRole('button',{name:'Add Call a parent to bag'})).toBeVisible();
   expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('allneeds.v2.inventory')!).data.items.map((entry:{id:string})=>entry.id))).toEqual(['personal-original']);
 });
+
+
+test('desktop folder paper keeps the same footprint as the Need page', async ({ page }) => {
+  await page.setViewportSize({ width:1440, height:1000 });
+  await page.goto('/needs/connection');
+  const original = page.locator('[data-strategy-deck] [data-position="active"]').first();
+  const geometry = (card: typeof original) => card.evaluate(node => {
+    const {width, height} = node.getBoundingClientRect();
+    const {padding, fontSize} = getComputedStyle(node);
+    return {width, height, padding, fontSize};
+  });
+  await expect(original).toBeVisible();
+  const before = await geometry(original);
+  const title = await original.getByRole('heading').innerText();
+  await original.getByRole('button', {name:'Add to bag', exact:true}).click();
+  await page.getByRole('link', {name:'Inventory, 1 strategy'}).click();
+  const bag = page.getByRole('dialog', {name:'Strategy inventory'});
+  await bag.getByRole('button', {name:/^Connection, 1 saved/}).click();
+  const folder = bag.getByRole('region', {name:'Connection strategies'});
+  const filed = folder.locator('[data-strategy-deck] [data-position="active"]');
+  await expect(filed.getByRole('heading')).toHaveText(title);
+  const after = await geometry(filed);
+  expect(Math.abs(after.width-before.width)).toBeLessThanOrEqual(1);
+  expect(Math.abs(after.height-before.height)).toBeLessThanOrEqual(1);
+  expect(after.padding).toBe(before.padding);
+  expect(after.fontSize).toBe(before.fontSize);
+  const body = filed.locator('[data-deck-card-body]');
+  expect(await body.evaluate(node => node.scrollHeight-node.clientHeight)).toBeLessThanOrEqual(1);
+  await bag.getByRole('button', {name:'Add strategy', exact:true}).click();
+  const writing = bag.locator('#inventory-form');
+  await expect(writing).toBeVisible();
+  expect(Math.abs((await geometry(writing)).width-before.width)).toBeLessThanOrEqual(1);
+});
