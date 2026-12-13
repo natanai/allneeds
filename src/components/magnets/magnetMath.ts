@@ -36,6 +36,8 @@ export type PackMagnetsOptions = {
   padding?: number;
   firstRowRightInset?: number;
   firstRowMinHeight?: number;
+  /** Place the final item against its row's available right edge. */
+  alignLastToRight?: boolean;
 };
 
 export const NAV_REST_PACKING = {
@@ -247,6 +249,7 @@ export function packMagnets(
     padding = 16,
     firstRowRightInset = 0,
     firstRowMinHeight = 0,
+    alignLastToRight = false,
   }: PackMagnetsOptions,
 ): { height: number; placements: MagnetPlacement[] } {
   const safeWidth = Math.max(boardWidth, padding * 2 + 1);
@@ -277,6 +280,13 @@ export function packMagnets(
     return placement;
   });
 
+  const last = placements.at(-1);
+  if (alignLastToRight && last) {
+    const rightEdge = last.y === padding ? fullRightEdge - firstRowRightInset : fullRightEdge;
+    // Only move right within the already measured row, never over the switch
+    // or another magnet. Restored Play coordinates still take precedence.
+    last.x = Math.max(last.x, rightEdge - last.width);
+  }
   return {
     height: Math.ceil(maxBottom + padding),
     placements,
