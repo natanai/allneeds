@@ -1,4 +1,4 @@
-import { useEffect, useRef, type PointerEvent, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type PointerEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { Action, Readout, PrintedNote, LineIcon } from './primitives';
 import { StrategyCard, StrategyCardTitle } from '../components/materials/StrategyCard';
 import { ShuffleButton } from '../components/forms/ShuffleButton';
@@ -37,6 +37,23 @@ function clearDeckCardMotion(gesture: DeckGesture) {
 export function StrategyDeck({list,count,activeIndex,onMove,children,fit=false}:{list:boolean;count:number;activeIndex:number;onMove:(offset:number)=>void;children:ReactNode;fit?:boolean}) {
   const deckGestureRef = useRef<DeckGesture | null>(null);
   const deckRef = useRef<HTMLDivElement>(null);
+  // A long sheet can fill the viewport. Give it the folder's native vertical
+  // scrolling so readers can reach the end without finding a page margin.
+  const [tall, setTall] = useState(false);
+  const scrollable = fit || tall;
+  useEffect(() => {
+    const deck = deckRef.current;
+    if (!deck || fit || list) return;
+    const measure = () => setTall(deck.offsetHeight > document.documentElement.clientHeight);
+    const observer = new ResizeObserver(measure);
+    observer.observe(deck);
+    window.addEventListener('resize', measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, [fit, list]);
+
   const nativeTouch = useRef<number | null>(null);
   const deckSettlingRef = useRef(false);
   const deckTimerRef = useRef<number | null>(null);
@@ -52,7 +69,7 @@ export function StrategyDeck({list,count,activeIndex,onMove,children,fit=false}:
   const springDeckCardBack = (event: DeckPointer) => {
     const gesture = deckGestureRef.current;
     if (!gesture || gesture.pointerId !== event.pointerId) return;
-    if (fit && !gesture.card.hasAttribute('data-dragging')) { deckGestureRef.current = null; return; }
+    if (scrollable && !gesture.card.hasAttribute('data-dragging')) { deckGestureRef.current = null; return; }
 
     deckGestureRef.current = null;
     deckSettlingRef.current = true;
@@ -101,7 +118,7 @@ export function StrategyDeck({list,count,activeIndex,onMove,children,fit=false}:
       nextCard,
     };
 
-    if (fit) return; // wait for horizontal intent; vertical gestures remain native
+    if (scrollable) return; // wait for horizontal intent; vertical gestures remain native
     activeCard.setAttribute('data-dragging', 'true');
     activeCard.style.transition = 'none';
     activeCard.style.transformOrigin = '50% 82%';
@@ -121,7 +138,7 @@ export function StrategyDeck({list,count,activeIndex,onMove,children,fit=false}:
 
     const dx = event.clientX - gesture.startX;
     const dy = event.clientY - gesture.startY;
-    if (fit && !gesture.card.hasAttribute('data-dragging')) {
+    if (scrollable && !gesture.card.hasAttribute('data-dragging')) {
       if (Math.abs(dy) > 8 && Math.abs(dy) > Math.abs(dx)) { deckGestureRef.current = null; return; }
       if (Math.abs(dx) < 8 || Math.abs(dx) <= Math.abs(dy)) return;
       gesture.card.setAttribute('data-dragging', 'true');
@@ -156,14 +173,14 @@ export function StrategyDeck({list,count,activeIndex,onMove,children,fit=false}:
   const handleDeckPointerUp = (event: DeckPointer) => {
     const gesture = deckGestureRef.current;
     if (!gesture || gesture.pointerId !== event.pointerId) return;
-    if (fit && !gesture.card.hasAttribute('data-dragging')) { deckGestureRef.current = null; return; }
+    if (scrollable && !gesture.card.hasAttribute('data-dragging')) { deckGestureRef.current = null; return; }
 
     const dx = event.clientX - gesture.startX;
     const dy = event.clientY - gesture.startY;
     const width = Math.max(1, gesture.card.getBoundingClientRect().width);
     const distanceThreshold = Math.min(64, Math.max(46, width * 0.17));
     const fastFlick = Math.abs(dx) >= DECK_FLICK_DISTANCE && Math.abs(gesture.velocityX) >= DECK_FLICK_VELOCITY;
-    const shouldAdvance = (Math.abs(dx) >= distanceThreshold || fastFlick) && (!fit || Math.abs(dx) > Math.abs(dy));
+    const shouldAdvance = (Math.abs(dx) >= distanceThreshold || fastFlick) && (!scrollable || Math.abs(dx) > Math.abs(dy));
 
     if (!shouldAdvance) {
       springDeckCardBack(event);
@@ -220,12 +237,10 @@ export function StrategyDeck({list,count,activeIndex,onMove,children,fit=false}:
 
 
   // On iOS a scroll container can cancel pointer events before a card claims
-  // a horizontal gesture. Observe native touch events in the bounded deck,
-  // cancelling only horizontal drags. Mouse and non-touch pointers stay on
-  // the shared pointer path. The ordinary Needs deck is unchanged.
+  // a horizontal gesture. Cancel only horizontal drags in a scrollable deck.
   useEffect(() => {
     const node = deckRef.current;
-    if (!fit || list || count < 2 || !node) return;
+    if (!scrollable || list || count < 2 || !node) return;
     const adapt = (event: TouchEvent, touch: Touch): DeckPointer => ({
       pointerId: touch.identifier, pointerType: 'touch', button: 0,
       target: event.target ?? node, currentTarget: node, clientX: touch.clientX,
@@ -275,11 +290,11 @@ export function StrategyDeck({list,count,activeIndex,onMove,children,fit=false}:
   });
 
   const pointerOnly = (handler: (event: DeckPointer) => void) => (event: PointerEvent<HTMLDivElement>) => {
-    if (fit && event.pointerType === 'touch' && nativeTouch.current !== null) return;
+    if (scrollable && event.pointerType === 'touch' && nativeTouch.current !== null) return;
     handler(event);
   };
 
-  return <div ref={deckRef} className={`${styles.deck} ${list?styles.list:''} ${fit?styles.fit:''}`} data-ui-owner="StrategyDeck" data-ui-role="cardDeck" data-strategy-deck tabIndex={0} aria-label="Strategy card deck" onKeyDown={handleDeckKeyDown} onPointerDown={pointerOnly(handleDeckPointerDown)} onPointerMove={pointerOnly(handleDeckPointerMove)} onPointerUp={pointerOnly(handleDeckPointerUp)} onPointerCancel={pointerOnly(handleDeckPointerCancel)} onLostPointerCapture={pointerOnly(handleDeckLostPointerCapture)}>
+  return <div ref={deckRef} className={`${styles.deck} ${list?styles.list:''} ${fit?styles.fit:''} ${scrollable?styles.scrollable:''}`} data-ui-owner="StrategyDeck" data-ui-role="cardDeck" data-strategy-deck tabIndex={0} aria-label="Strategy card deck" onKeyDown={handleDeckKeyDown} onPointerDown={pointerOnly(handleDeckPointerDown)} onPointerMove={pointerOnly(handleDeckPointerMove)} onPointerUp={pointerOnly(handleDeckPointerUp)} onPointerCancel={pointerOnly(handleDeckPointerCancel)} onLostPointerCapture={pointerOnly(handleDeckLostPointerCapture)}>
     <div className={styles.stack}>{children}</div>
     {(!fit || count > 1) && <div className={styles.deckControls}><Action material="key" size="icon" onClick={()=>onMove(-1)} aria-label="Previous strategy">←</Action><Readout data-strategy-counter>{activeIndex+1} of {count}</Readout><Action material="key" size="icon" onClick={()=>onMove(1)} aria-label="Next strategy">→</Action></div>}
   </div>;

@@ -14,7 +14,6 @@ type StrategyFormProps = {
   id: string;
   needsLabelId: string;
   titleInputId?: string;
-  fit?: boolean;
   draft: NeedStrategyDraft;
   signedIn: boolean;
   initialVisibility?: InventoryVisibility;
@@ -24,14 +23,14 @@ type StrategyFormProps = {
 };
 
 export function StrategyForm({
-  id, needsLabelId, titleInputId, fit = false, draft, signedIn, initialVisibility = 'private', onVisibilityChange, onDraftChange, onSubmit,
+  id, needsLabelId, titleInputId, draft, signedIn, initialVisibility = 'private', onVisibilityChange, onDraftChange, onSubmit,
 }: StrategyFormProps) {
   const update = <Key extends keyof NeedStrategyDraft>(key: Key, value: NeedStrategyDraft[Key]) => {
     onDraftChange({ ...draft, [key]: value });
   };
 
   return (
-    <Surface as="form" id={id} className={`${cardStyles.strategyCard} ${styles.form}`} material="cardstock" data-fit={fit || undefined} onSubmit={onSubmit}>
+    <Surface as="form" id={id} className={`${cardStyles.strategyCard} ${styles.form}`} material="cardstock" onSubmit={onSubmit}>
       <StrategyCardTitle as="span">
         <Field material="writing" id={titleInputId} name="title" type="text" aria-label="Strategy name" placeholder="Strategy name" value={draft.title} onChange={(event) => update('title', event.target.value)} required />
       </StrategyCardTitle>

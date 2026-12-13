@@ -196,6 +196,19 @@
     ],
     "limits": "Chromium with mobile and desktop layouts. Physical iPhone Safari remains unverified."
   },
+  "strategyPaperAndSharing": {
+    "branch": "fix/compact-sharing-and-card-size",
+    "base": "127956368921890c92f889291a28f86b13781e58",
+    "changes": [
+      "StrategySharingFields puts the signed-in audience beside the existing menu on both Add forms. The sync note lives inside that menu and describes the selector for screen readers. Private remains the default. Signed-out export controls and editing a saved card retain their existing choices.",
+      "StrategyDeck owns the mobile paper dimensions for Need pages and Inventory, using the open folder as the reference. Long descriptions expand the active card. Vertical swipes scroll a tall deck and horizontal swipes still turn the cards. Each form has room to write in the space that would hold the pager."
+    ],
+    "verification": [
+      "At 393 by 793 CSS pixels in Chromium, both copies of a short strategy measured 348 by 482 pixels. The signed-in Need writing field grew from 162 to 259 pixels. Checked long text across presets, touch scrolling and swiping, enlarged type and a saved Customizer color.",
+      "Verified Private, Followers and Public saves in both forms with a simulated account. The existing ownership audit reported zero open findings. Five Check-in cases and the warm route timing limit also failed on the unmodified base."
+    ],
+    "limits": "No physical iPhone Safari or real Bluesky account was used. Live account synchronization was not exercised."
+  },
   "inventorySatchel": {
     "branch": "feature/inventory-satchel",
     "base": "5cf1d9d7db417a3bf5a67e20114764a6ef7a3ea6",

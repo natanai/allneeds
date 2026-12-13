@@ -20,8 +20,13 @@ describe('StrategySharingFields', () => {
   it('reveals Bluesky audience controls for an active session', () => {
     const markup = renderToStaticMarkup(<StrategySharingFields signedIn />);
 
-    expect(markup).toContain('Bluesky sharing');
-    expect(markup).toContain('Audience after profile sync');
+    expect(markup).toContain('aria-label="Bluesky sharing audience"');
+    expect(markup).toContain('aria-describedby=');
+    const [row, menu] = markup.split('</summary>');
+    expect(row).toContain('<select');
+    expect(row).toContain('More strategy actions');
+    expect(row).not.toContain('profile sync');
+    expect(menu).toContain('after your profile syncs');
     expect(markup).toContain('Followers');
     expect(markup).toContain('Public');
     expect(markup).toContain('Share this strategy with Nat…');
