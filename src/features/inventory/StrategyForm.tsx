@@ -1,5 +1,5 @@
 import { Field, WritingField, Surface, FieldCaption } from '../../ui';
-import { useLayoutEffect, useRef, type FormEventHandler } from 'react';
+import { useLayoutEffect, useRef, type ReactNode, type FormEventHandler } from 'react';
 
 import { NeedCatalogPicker } from '../../components/forms/NeedCatalogPicker';
 import { SaveControl } from '../../components/forms/SaveControl';
@@ -14,6 +14,7 @@ type StrategyFormProps = {
   needsLabelId: string;
   titleInputId?: string;
   fit?: boolean;
+  handle?: ReactNode;
   draft: NeedStrategyDraft;
   signedIn: boolean;
   onDraftChange: (draft: NeedStrategyDraft) => void;
@@ -21,7 +22,7 @@ type StrategyFormProps = {
 };
 
 export function StrategyForm({
-  id, needsLabelId, titleInputId, fit = false, draft, signedIn, onDraftChange, onSubmit,
+  id, needsLabelId, titleInputId, handle, fit = false, draft, signedIn, onDraftChange, onSubmit,
 }: StrategyFormProps) {
   const descriptionRef = useRef<HTMLTextAreaElement>(null);
   const update = <Key extends keyof NeedStrategyDraft>(key: Key, value: NeedStrategyDraft[Key]) => {
@@ -54,6 +55,7 @@ export function StrategyForm({
 
   return (
     <Surface as="form" id={id} className={`${cardStyles.strategyCard} ${styles.form}`} material="cardstock" data-fit={fit || undefined} onSubmit={onSubmit}>
+      {handle}
       <StrategyCardTitle as="span">
         <Field material="writing" id={titleInputId} name="title" type="text" aria-label="Strategy name" placeholder="Strategy name" value={draft.title} onChange={(event) => update('title', event.target.value)} required />
       </StrategyCardTitle>
