@@ -1,6 +1,6 @@
 import { type ComponentProps, type ReactNode, type Ref } from 'react';
 import { assetPath } from '../../data/catalog';
-import { Action, ActionSample, Readout, Surface } from '../../ui/primitives';
+import { Action, ActionSample, LineIcon, Readout, Surface } from '../../ui/primitives';
 import { FeatureMark } from './ShortcutVisual';
 import styles from './StorageCase.module.css';
 
@@ -47,12 +47,22 @@ export function StoragePocket({ need, count, firstTitle, sample = false, ...prop
     : <Action {...props} aria-description={firstTitle} material="pocket" className={styles.pocket} data-stacked={layers}>{face}</Action>;
 }
 
-export function StorageFolderLabel({ need, count }: { need: { slug: string; title: string }; count: number }) {
+export function StorageFolderLabel({ need, count }: { need: { slug: string; title: string }; count?: number }) {
   return <span className={styles.folderLabel} data-folder-label="">
     <span className={styles.folderIdentity}>
       <FeatureMark variant="heading" iconUrl={assetPath(`icons/needs/${need.slug}.svg`)} />
       <span className={styles.folderTitle}>{need.title}</span>
     </span>
-    <Readout variant="compact" className={styles.quantity}>{count}</Readout>
+    {count !== undefined && <Readout variant="compact" className={styles.quantity}>{count}</Readout>}
   </span>;
+}
+
+/** The open tab uses the same identity and manila stock as its filed folder.
+ * Its native button is the handle that returns the whole jacket to the bag. */
+export function StorageFolderTab({ need, count, className, ...props }: Omit<PocketProps, 'sample' | 'firstTitle'>) {
+  return <Action {...props} material="text" className={[styles.openFolderTab, className].filter(Boolean).join(' ')}
+    data-folder-tab aria-description={`${count} saved ${count === 1 ? 'strategy' : 'strategies'}`}>
+    <LineIcon name="back" />
+    <StorageFolderLabel need={need} />
+  </Action>;
 }

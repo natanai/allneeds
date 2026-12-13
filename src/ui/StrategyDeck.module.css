@@ -213,3 +213,7 @@
   .fit:not(.list) .deckControls { margin-top:-.5rem; }
   .fit:not(.list):has(.stack > :global([data-strategy-card]):only-child) .stack { padding-bottom:.15rem; margin-bottom:0; }
 }
+
+/* Reuse the normal physical keys when the toolbar sits beside a folder tab. */
+.deckHeader[data-compact='true'] { gap:.25rem; }
+.deckHeader[data-compact='true'] > button:first-child { width:var(--control-min); min-width:var(--control-min); margin-inline-start:0; }

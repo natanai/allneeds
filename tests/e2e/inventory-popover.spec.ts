@@ -83,7 +83,19 @@ test('opening a counted folder reveals the shared deck and restores its browsing
   await expect(popover.locator('[data-position="active"] [data-deck-card-body]')).toHaveText('Take a short gaming break.');
   await expect(popover).toHaveAttribute('data-paper-stock', 'folder');
   await expect(popover.locator('[data-strategy-card]')).toHaveCount(2);
-  await expect(popover.getByRole('link', { name: /Freedom/ })).toHaveAttribute('href', '/needs/freedom');
+  const folderTab = popover.getByRole('button', { name: 'Close Freedom strategies' });
+  await expect(folderTab).toHaveAttribute('data-folder-tab', '');
+  await expect(folderTab.locator('[data-folder-label]')).toHaveText('Freedom');
+  await expect(folderTab.locator(quantity)).toHaveCount(0);
+  await expect(folderTab).toHaveAttribute('aria-description', '2 saved strategies');
+  const detailsKey = popover.getByRole('link', { name: /Freedom/ });
+  await expect(detailsKey).toHaveAttribute('href', '/needs/freedom');
+  await expect(detailsKey).toHaveAttribute('data-ui-size', 'icon');
+  await expect(popover.getByRole('button', { name:'View all', exact:true })).toHaveAttribute('data-ui-size', 'icon');
+  const paperBody = popover.locator('[data-open-folder-body]');
+  const [tabBounds, bodyBounds] = await Promise.all([folderTab.boundingBox(), paperBody.boundingBox()]);
+  expect(Math.abs(tabBounds!.y + tabBounds!.height - bodyBounds!.y)).toBeLessThanOrEqual(2);
+  expect(tabBounds!.width).toBeLessThan(bodyBounds!.width);
   await expect(popover.getByText('Open a strategy to see its full description and controls.', { exact: true })).toBeHidden();
 
   await popover.getByRole('button', { name: 'Next strategy' }).click();
