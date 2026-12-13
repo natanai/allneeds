@@ -19,6 +19,8 @@
 .flapGrip { width:2.5rem; height:5px; border-radius:5px; background:color-mix(in srgb,currentColor 45%,transparent); box-shadow:0 1px 0 rgb(255 255 255 / .35); }
 .closeGlyph { width:.9rem; height:.9rem; }
 .desktopClose { display:none; }
+/* The heading announces the dialog on entry. Only the controls take Tab focus. */
+.bagTitle:focus { outline:none; }
 .bagTitle { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 @media (min-width:768px) {
   .satchelBackdrop[data-ui-role='modalSurround'] { --satchel-reveal:calc(env(safe-area-inset-top) + 1.5rem); padding:var(--satchel-reveal) 2vw 1.5rem; }
