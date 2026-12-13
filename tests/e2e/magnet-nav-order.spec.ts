@@ -102,3 +102,53 @@ test('nav Play order becomes the compact grid order and survives reload', async 
   await expect.poll(() => visualOrder(board)).toEqual(arrangedOrder);
   expect(runtimeProblems).toEqual([]);
 });
+
+for (const width of [820, 1440]) {
+  test(`default desktop bag sits at the right edge with every navigation magnet enabled at ${width}px`, async ({page}) => {
+    await page.setViewportSize({width,height:900});
+    await page.addInitScript(() => {
+      localStorage.setItem('nvcApp.navSettings', JSON.stringify({updatedAt:Date.now(),enabled:{
+        home:true,customizer:true,journal:true,checkIn:true,inventory:true,observations:true,
+        fauxFeelings:true,feelings:true,needs:true,bodyCues:true,journalDashboard:true,
+      }}));
+    });
+    await page.goto('/');
+    const board = page.getByLabel('Primary navigation magnets');
+    await expect(board).toHaveAttribute('data-ready','true');
+    await expect(board.locator('[data-magnet-id]')).toHaveCount(12);
+    const positions = await board.evaluate(node => {
+      const magnets = [...node.querySelectorAll<HTMLElement>('[data-magnet-id]')];
+      const bag = magnets.find(m => m.dataset.magnetId === 'nav-inventory')!;
+      const toggle = node.querySelector('[role="switch"]')!.getBoundingClientRect();
+      const b = bag.getBoundingClientRect(), bounds = node.getBoundingClientRect();
+      return {bagRight:b.right, boardRight:bounds.right, toggleLeft:toggle.left, bagTop:b.top,
+        toggleBottom:toggle.bottom, othersRight:Math.max(...magnets.filter(m=>m!==bag).map(m=>m.getBoundingClientRect().right))};
+    });
+    expect(positions.bagRight).toBeGreaterThanOrEqual(positions.othersRight - 2);
+    const right = positions.bagTop >= positions.toggleBottom ? positions.boardRight : positions.toggleLeft;
+    expect(right - positions.bagRight).toBeLessThan(30);
+    expect(right - positions.bagRight).toBeGreaterThanOrEqual(-2);
+  });
+}
+
+test('existing wide Play layout keeps a user-positioned bag on the left', async ({page}) => {
+  await page.setViewportSize({width:1440,height:900});
+  await page.addInitScript(() => {
+    localStorage.setItem('nvcApp.navSettings',JSON.stringify({updatedAt:Date.now(),enabled:{
+      home:true,customizer:true,journal:false,checkIn:false,inventory:true,observations:false,
+      fauxFeelings:false,feelings:false,needs:false,bodyCues:false,journalDashboard:false,
+    }}));
+    localStorage.setItem('magnetPositions:site-nav',JSON.stringify({layoutVersion:7,meta:{playActive:true},layouts:{wide:{
+      boardWidth:1400,boardHeight:78,savedAt:'2026-12-12T00:00:00Z',
+      order:['nav-inventory','nav-menu','nav-home','nav-customizer'],
+      magnets:{'nav-inventory':{x:10,y:10,xPct:10/1400,yPct:10/78},
+        'nav-menu':{x:150,y:10,xPct:150/1400,yPct:10/78},
+        'nav-home':{x:240,y:10,xPct:240/1400,yPct:10/78},
+        'nav-customizer':{x:330,y:10,xPct:330/1400,yPct:10/78}},
+    }}}));
+  });
+  await page.goto('/');
+  const board = page.getByLabel('Primary navigation magnets');
+  await expect(board).toHaveAttribute('data-ready','true');
+  expect((await visualOrder(board))[0]).toBe('nav-inventory');
+});

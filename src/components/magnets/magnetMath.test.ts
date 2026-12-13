@@ -300,3 +300,21 @@ describe('home lifted-object pressure',()=>{
     expect(homeLiftedPressureApplies({...caption,y:130},device,0)).toBe(true);
   });
 });
+
+describe('wide default navigation satchel packing', () => {
+  const magnets = [...Array.from({length:11}, (_,i) => ({id:`nav-${i}`,width:84,height:44})),
+    {id:'nav-inventory',width:64,height:50}];
+  for (const boardWidth of [680, 960, 1600]) {
+    it(`aligns the last magnet to the available right edge at ${boardWidth}px without overlaps`, () => {
+      const options = {boardWidth, ...NAV_REST_PACKING, firstRowRightInset:60, firstRowMinHeight:44};
+      const normal = packMagnets(magnets,options);
+      const aligned = packMagnets(magnets,{...options,alignLastToRight:true});
+      const bag = aligned.placements.at(-1)!;
+      expect(bag.x + bag.width).toBe(boardWidth - options.padding - (bag.y === options.padding ? options.firstRowRightInset : 0));
+      expect(aligned.placements.slice(0,-1)).toEqual(normal.placements.slice(0,-1));
+      expect(aligned.placements.every(m => m.x >= options.padding && m.x + m.width <= boardWidth - options.padding)).toBe(true);
+      expect(hasOverlappingPlacements(aligned.placements)).toBe(false);
+      expect(aligned.height).toBe(normal.height);
+    });
+  }
+});

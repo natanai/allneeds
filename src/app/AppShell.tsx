@@ -284,17 +284,6 @@ function AppShellContent({ inventoryOpen = false, navigationType, editor, openCu
         icon: <FeatureMark iconUrl={shortcutDestinations[1].icon} variant="navigation" />,
       },
       {
-        id: 'nav-inventory',
-        setting: 'inventory',
-        label: 'Inventory',
-        to: '/inventory',
-        kind: 'nav',
-        graphic: <SatchelMark count={inventoryCount} open={inventoryOpen || satchelOpening} animateDeposits />,
-        onGraphicLinkActivate: openSatchel,
-        ariaHasPopup: 'dialog',
-        ariaLabel: `Inventory, ${inventoryCount} ${inventoryCount === 1 ? 'strategy' : 'strategies'}`,
-      },
-      {
         id: 'nav-observations',
         setting: 'observations',
         label: 'Observations',
@@ -337,6 +326,17 @@ function AppShellContent({ inventoryOpen = false, navigationType, editor, openCu
         tone: 'action',
         kind: 'nav',
         icon: <JournalMark history />,
+      },
+      {
+        id: 'nav-inventory',
+        setting: 'inventory',
+        label: 'Inventory',
+        to: '/inventory',
+        kind: 'nav',
+        graphic: <SatchelMark count={inventoryCount} open={inventoryOpen || satchelOpening} animateDeposits />,
+        onGraphicLinkActivate: openSatchel,
+        ariaHasPopup: 'dialog',
+        ariaLabel: `Inventory, ${inventoryCount} ${inventoryCount === 1 ? 'strategy' : 'strategies'}`,
       },
     ];
     return items.filter((item) => !item.setting || navSettings[item.setting] || (item.id === 'nav-check-in' && suspendedCheckIn));

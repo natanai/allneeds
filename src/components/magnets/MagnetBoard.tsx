@@ -370,23 +370,7 @@ export function MagnetBoard({
     const elements = itemsRef.current
       .map((item) => ({ item, element: elementsRef.current.get(item.id) }))
       .filter((entry): entry is { item: MagnetBoardItem; element: MagnetElement } => Boolean(entry.element));
-    const mobileNavOrder = [
-      'nav-menu',
-      'nav-home',
-      'nav-customizer',
-      'nav-journal',
-      'nav-check-in',
-      'nav-observations',
-      'nav-faux-feelings',
-      'nav-feelings',
-      'nav-needs',
-      'nav-body-cues',
-      'nav-journal-dashboard',
-      'nav-inventory',
-    ];
-    const displayElements = variant === 'nav' && boardWidth <= 640
-      ? [...elements].sort((a, b) => mobileNavOrder.indexOf(a.item.id) - mobileNavOrder.indexOf(b.item.id))
-      : elements;
+    const displayElements = elements;
     if (!displayElements.length || displayElements.some(({ element }) => element.offsetWidth <= 0 || element.offsetHeight <= 0)) {
       readyRef.current = false;
       setLayoutReady(false);
@@ -477,6 +461,8 @@ export function MagnetBoard({
       ...packing,
       firstRowRightInset: Math.max(packing.firstRowRightInset, toggleBounds ? boardWidth - padding - toggleBounds.x : 0),
       firstRowMinHeight: toggleBounds ? toggleBounds.y + toggleBounds.height - padding : 0,
+      alignLastToRight: variant === 'nav' && viewportClass === 'wide' && !shouldShuffle
+        && ordered.at(-1)?.item.id === 'nav-inventory',
     });
     const minimumHeight = variant === 'home' ? 0 : variant === 'nav' ? 78 : 112;
     const boardHeight = Math.max(packed.height, minimumHeight);
