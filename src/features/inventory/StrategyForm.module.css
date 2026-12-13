@@ -12,9 +12,9 @@
 .attribution { flex-wrap:nowrap; }
 .attribution input { width: min(44%, 11rem); text-align:end; }
 .filingRow { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:var(--space-1); }
-.filingRow .needsFormField { min-width:0; grid-column:1; grid-row:3; }
-.filingRow .formActions { grid-column:2; grid-row:3; margin-top:0; }
-.filingRow [data-ui-role='printedSection'] { grid-column:1/-1; grid-row:2; min-height:0; }
+.filingRow .needsFormField { min-width:0; grid-column:1; grid-row:2; }
+.filingRow .formActions { grid-column:2; grid-row:2; margin-top:0; }
+.filingRow [data-ui-role='printedSection'] { grid-column:1/-1; grid-row:1; }
 .formActions { justify-content:flex-end; }
 @media(max-width:360px) {
   .formRow { grid-template-columns:1fr; }
@@ -23,9 +23,5 @@
   .attribution > span { display:none; }
 }
 
-.filingRow label:has(select) { grid-column:1/-1; }
-.filingRow > label { grid-row:1; }
 /* Keep the footer within the card and leave the actual bag icon at the bottom right. */
 .form .attribution input { min-width:0; }
-
-@media(max-width:640px) { .form[data-fit='true'] { width:calc(min(100%, var(--strategy-deck-width)) - .4rem); } }

@@ -1,7 +1,3 @@
-.sharingArea {
-  display: contents;
-}
-
 .profileSharing {
   min-width: 0;
   min-height: 48px;
@@ -13,20 +9,10 @@
   gap: var(--space-2);
 }
 
-
-
-
-
-
-
-
-
 .profileSharing select, .exportVisibility select { min-width:6.8rem; }
 
-
-
 .utilityRow {
-  order: 90;
+  position: relative;
   min-width: 0;
   min-height: var(--control-min);
   grid-column: 1 / -1;
@@ -37,18 +23,19 @@
   gap: var(--space-2);
 }
 
+.utilityRow > select {
+  width: auto;
+  max-width: 100%;
+}
+
 .localStatus {
   min-width: 0;
 }
 
 .actionMenu {
-  position: relative;
   flex: 0 0 auto;
   margin-left: auto;
 }
-
-
-
 
 .actionMenuPanel {
   position: absolute;
@@ -56,16 +43,12 @@
   bottom: calc(100% + .25rem);
   z-index: 45;
   width: max-content;
-  min-width: 14.5rem;
-  max-width: min(19rem, calc(100vw - 2rem));
+  min-width: min(14.5rem, 100%);
+  max-width: min(19rem, 100%);
   padding: .3rem;
   display: grid;
   gap: var(--space-1);
 }
-
-
-
-
 
 .exportVisibility {
   min-height: 46px;
@@ -75,12 +58,6 @@
   align-items: center;
   gap: var(--space-2);
 }
-
-
-
-
-
-
 
 .exportVisibility select {
   min-width: 5.7rem;
@@ -93,7 +70,6 @@
     padding-inline: .38rem;
   }
 
-  
   .profileSharing select {
     min-width: 6.2rem;
   }

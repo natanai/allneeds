@@ -796,7 +796,7 @@ test('older saved catalog card is filed on both the live Need and feed without r
 });
 
 
-test('desktop folder paper keeps the same footprint as the Need page', async ({ page }) => {
+test('folder paper keeps the same footprint as the Need page on desktop and mobile', async ({ page }) => {
   await page.setViewportSize({ width:1440, height:1000 });
   await page.goto('/needs/connection');
   const original = page.locator('[data-strategy-deck] [data-position="active"]').first();
@@ -822,6 +822,15 @@ test('desktop folder paper keeps the same footprint as the Need page', async ({ 
   expect(after.fontSize).toBe(before.fontSize);
   const body = filed.locator('[data-deck-card-body]');
   expect(await body.evaluate(node => node.scrollHeight-node.clientHeight)).toBeLessThanOrEqual(1);
+  // The Need page stays mounted behind the open folder. Measure the same
+  // card in both contexts, on either side of the wrapping folder tab.
+  for (const viewport of [{width:393, height:793}, {width:390, height:844}, {width:320, height:568}]) {
+    await page.setViewportSize(viewport);
+    const [onPage, inFolder] = await Promise.all([geometry(original), geometry(filed)]);
+    expect(Math.abs(inFolder.width - onPage.width)).toBeLessThanOrEqual(1);
+    expect(Math.abs(inFolder.height - onPage.height)).toBeLessThanOrEqual(1);
+  }
+  await page.setViewportSize({width:1440, height:1000});
   await bag.getByRole('button', {name:'Add strategy', exact:true}).click();
   const writing = bag.locator('#inventory-form');
   await expect(writing).toBeVisible();

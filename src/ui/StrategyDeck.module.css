@@ -12,7 +12,8 @@
 .stack {
   position: relative;
   min-width: 0;
-  height: var(--strategy-card-height);
+  display: grid;
+  min-height: var(--strategy-card-height);
   margin-bottom: 1.35rem;
   overflow-x: clip;
   overflow-y: visible;
@@ -40,16 +41,23 @@
   transform: translate3d(0, 0, 0) scale(1);
 }
 
+.deck:not(.list) .stack > :global([data-strategy-card])[data-position='active'] {
+  position: relative;
+  inset: auto;
+  margin-inline: var(--strategy-card-gutter);
+}
+
+/* Offset half the scale reduction plus a small visible edge at every width. */
 .stack > :global([data-strategy-card])[data-position='next'] {
   z-index: 2;
   opacity: 1;
-  transform: translate3d(.4rem, 14px, 0) rotate(.8deg) scaleX(.975);
+  transform: translate3d(calc(1.25% + .14rem), 14px, 0) rotate(.8deg) scaleX(.975);
 }
 
 .stack > :global([data-strategy-card])[data-position='prev'] {
   z-index: 1;
   opacity: 1;
-  transform: translate3d(-.45rem, 27px, 0) rotate(-1.05deg) scaleX(.955);
+  transform: translate3d(calc(-2.25% - .14rem), 27px, 0) rotate(-1.05deg) scaleX(.955);
 }
 
 .deckControls {
@@ -67,9 +75,8 @@
 
 .list .stack {
   position: static;
-  height: auto;
+  min-height: 0;
   margin-bottom: 0;
-  display: grid;
   gap: var(--space-3);
   overflow-x: visible;
 }
@@ -92,24 +99,12 @@
 }
 
 @media(max-width:640px){
-  .stack {
-    height: var(--strategy-card-height);
-  }
-
-  .stack > :global([data-strategy-card]) {
-    box-shadow: none;
-  }
-
   .deckControls {
     gap: var(--space-1);
   }
 
   .list .stack {
     gap: var(--space-2);
-  }
-
-  .list .stack > :global([data-strategy-card]) {
-    box-shadow: var(--shadow-small);
   }
 }
 :global(html:not([data-theme-surfaces='panels'])) .deck:not(.list) .stack > :global([data-strategy-card])[data-position='active'] {
@@ -164,54 +159,56 @@
     min-height: var(--control-min);
   }
   .strategyCard { padding:.82rem .86rem; gap:var(--space-2); }
-  .cardActions {
-    margin-top: .28rem;
-    gap: var(--space-1);
-  }
+  .cardActions { margin-top: .28rem; }
 }
 
-/* Shared physical paper dimensions. The container does not resize desktop
-   paper; both the page and the bag use the same nominal card footprint. */
+/* The active card sizes the stack. Only the sheets behind it are absolute. */
 .deck, .strategyCard {
   --strategy-deck-width: 520px;
   --strategy-card-gutter: .45rem;
   --strategy-card-height: clamp(22rem, 70svh, 27rem);
 }
+.deck:not(.list) [data-position='active'] .cardBody { flex:1 0 auto; overflow:visible; }
+/* A long description on the next card stays inside its paper until it comes forward. */
+.deck:not(.list) .stack > :global([data-strategy-card]):not([data-position='active']),
+.deck:not(.list) [aria-hidden='true'] .cardBody { overflow:clip; }
+.fit { flex:0 0 auto; min-height:0; }
+.scrollable:not(.list) .stack > :global([data-strategy-card])[data-position='active'] {
+  touch-action:pan-y pinch-zoom;
+}
+
 @media(max-width:640px) {
-  .deck, .strategyCard { --strategy-card-height: clamp(22rem, calc(100svh - 13.5rem), 32rem); }
-}
-
-/* On desktop both reading locations have the same paper geometry. A long
-   description may extend that shared minimum height instead of being clipped. */
-@media(min-width:641px) {
-  .deck:not(.list) .stack { height:auto; display:grid; }
-  .deck:not(.list) .stack > :global([data-strategy-card])[data-position='active'] {
-    position:relative; inset:auto; margin:0 var(--strategy-card-gutter);
-    min-height:var(--strategy-card-height);
+  /* Use the open folder's paper size everywhere. Allow more writing room
+     on the blank sheet, which has no stack or paging keys underneath. */
+  .deck, .strategyCard {
+    --strategy-deck-width:min(520px, 100vw - 2.1rem);
+    --strategy-card-gutter:.2rem;
   }
-  .deck:not(.list) .cardBody { flex:1 0 auto; overflow:visible; }
-}
-
-/* The bounded folder owns vertical scrolling and horizontal gesture
-   arbitration, not a second desktop paper size. */
-.fit:not(.list) { flex:0 0 auto; min-height:0; }
-.fit:not(.list) .stack > :global([data-strategy-card])[data-position='active'] {
-  touch-action:pan-y pinch-zoom; user-select:none; -webkit-user-select:none;
-}
-.fit.list { flex:0 0 auto; }
-
-/* Keep the approved full-compartment mobile layout and its natural text height. */
-@media(max-width:640px) {
-  .fit:not(.list) { flex:1 0 auto; grid-template-rows:minmax(min-content,1fr) auto; margin-bottom:0; gap:.25rem; }
-  .fit:not(.list) .stack { height:auto; min-height:0; display:grid; margin-bottom:.9rem; overflow:clip; padding-block:.15rem 1.35rem; }
-  .fit:not(.list) .stack > :global([data-strategy-card])[data-position='active'] {
-    position:relative; inset:auto; margin:0 .2rem; width:auto; min-height:0;
+  .strategyCard { --strategy-card-height:clamp(22rem, 100svh - 13.5rem, 32rem); }
+  .deck:not(.list) {
+    container-type:inline-size;
+    margin-bottom:0;
+    gap:.25rem;
   }
-  .fit:not(.list) .stack > :global([data-strategy-card]):not([data-position='active']) { inset-block-end:1.35rem; inset-inline:.2rem; }
-  .fit:not(.list) .cardBody { flex:1 0 auto; overflow:visible; padding-right:0; }
-  .fit:not(.list) .cardActions { margin-top:.15rem; }
-  .fit:not(.list) .deckControls { margin-top:-.5rem; }
-  .fit:not(.list):has(.stack > :global([data-strategy-card]):only-child) .stack { padding-bottom:.15rem; margin-bottom:0; }
+  .deck:not(.list) .stack {
+    /* Reserve the flap, tab, pocket and pager plus the case insets.
+       Use the small viewport so browser toolbars don't resize the paper. */
+    --folder-tab-extra:0px;
+    --strategy-card-height:calc(96svh - env(safe-area-inset-top) - max(4px, env(safe-area-inset-bottom))
+      - 4 * var(--control-min) - 4rem - var(--folder-tab-extra));
+    margin-bottom:.9rem;
+    overflow:clip;
+    padding-block:.15rem 1.35rem;
+  }
+  /* At 20rem of folder width (including its border and padding), the tab
+     sits on a separate line below the controls. */
+  @container (max-width:calc(20rem - .2rem - 2px)) {
+    .deck:not(.list) .stack { --folder-tab-extra:calc(var(--control-min) - 1px); }
+  }
+  .deck:not(.list) .stack > :global([data-strategy-card]):not([data-position='active']) { inset-block-end:1.35rem; }
+  .deck:not(.list) .cardBody { padding-right:0; }
+  .deck:not(.list) .cardActions { margin-top:.15rem; }
+  .deck:not(.list) .deckControls { margin-top:-.5rem; }
 }
 
 /* Reuse the normal physical keys when the toolbar sits beside a folder tab. */

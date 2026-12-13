@@ -534,7 +534,6 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
     <StoragePaper id="inventory-form-shell" present={presentPaper} hidden={!addFormOpen}>
       <StrategyForm
         id="inventory-form"
-        fit
         titleInputId="inventory-title"
         needsLabelId="inventory-needs-label"
         draft={addDraft}

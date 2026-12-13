@@ -247,7 +247,14 @@
 
   .strategySection,
   .suggestion {
+    /* Allow the shared paper to use the gutter, accounting for the
+       Customizer's border width. Keep headings aligned with the text. */
+    margin-inline: calc(-1 * var(--page-gutter) - var(--sheet-border-compact) - .25rem);
     gap: var(--space-2);
+  }
+
+  :is(.strategySection, .suggestion) > :not([data-strategy-deck], form) {
+    margin-inline: calc(var(--page-gutter) + var(--sheet-border-compact) + .25rem);
   }
 
   .strategySectionHeader {
