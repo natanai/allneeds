@@ -98,12 +98,13 @@ test('opening a counted folder reveals the shared deck and restores its browsing
   expect(tabBounds!.width).toBeLessThan(bodyBounds!.width);
   // On a small screen the keys may move above the tab, but the tab must
   // stay physically joined to the sheet and keep a normal touch target.
+  const originalViewport = page.viewportSize();
   await page.setViewportSize({width:390,height:844});
   const [mobileTab, mobileBody] = await Promise.all([folderTab.boundingBox(), paperBody.boundingBox()]);
   expect(Math.abs(mobileTab!.y + mobileTab!.height - mobileBody!.y)).toBeLessThanOrEqual(2);
   expect(mobileTab!.height).toBeGreaterThanOrEqual(40);
   expect(mobileBody!.x + mobileBody!.width).toBeLessThanOrEqual(391);
-  await page.setViewportSize({width:1280,height:900});
+  if (originalViewport) await page.setViewportSize(originalViewport);
   await expect(popover.getByText('Open a strategy to see its full description and controls.', { exact: true })).toBeHidden();
 
   await popover.getByRole('button', { name: 'Next strategy' }).click();
