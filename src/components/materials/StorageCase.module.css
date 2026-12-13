@@ -236,6 +236,10 @@
   background:var(--folder-back);
   box-shadow:inset 0 1px 0 rgb(255 255 255 / .24);
 }
+:global([data-theme-storage='leather']) .fileBack {
+  background-image:linear-gradient(color-mix(in srgb,var(--folder-back) calc(100% - var(--case-texture) * 42%),transparent),color-mix(in srgb,var(--folder-back) calc(100% - var(--case-texture) * 42%),transparent)),var(--manila-tile);
+  background-size:auto,100% 100%; background-blend-mode:normal,soft-light;
+}
 .cardEdges {
   inset:.17rem .37rem .16rem .51rem; clip-path:none;
   background:var(--positive); border:1px solid var(--material-edge-ink); border-radius:2px;
@@ -348,12 +352,12 @@
 /* The actual strategy cardstock is supplied by materialSurfaces. This
    placement alone belongs to the pocket, with the zipper lip above its foot. */
 .case[data-open-satchel] .frontPocket > [data-strategy-sheet-tab] {
-  position:relative; z-index:1; width:min(17rem,100%); min-height:44px;
-  justify-content:center; padding:.6rem .85rem 1rem;
+  position:relative; z-index:1; width:max-content; max-width:100%; min-height:44px;
+  justify-content:center; padding:.4rem .85rem .8rem;
   border-radius:var(--material-card-radius) var(--material-card-radius) 0 0;
 }
 :global([data-theme-storage='leather']) .case[data-open-satchel] .frontPocket > [data-strategy-sheet-tab] {
-  margin-block-start:-.45rem; padding-block-end:1.15rem;
+  width:min(17rem,100%); margin-block-start:-.45rem; padding:.6rem .85rem 1.15rem;
 }
 .case[data-open-satchel] .frontPocket > [data-strategy-sheet-tab]:focus-visible {
   outline:2px solid currentColor; outline-offset:-3px;
