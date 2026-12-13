@@ -249,7 +249,7 @@ test('the vertical folder stack and open folder fit at 320 pixels', async ({ pag
     });
     expect(lines, name).toBeGreaterThanOrEqual(1);
     await row.click();
-    await page.getByRole('button', {name:'Put paper back', exact:true}).click();
+    await expect(page.getByRole('button', {name:'Close editor', exact:true})).toBeVisible();
     const detail = page.getByRole('region', { name: name + ' strategies' });
     const bounds = await detail.boundingBox();
     expect(bounds!.x).toBeGreaterThanOrEqual(0);
@@ -258,7 +258,6 @@ test('the vertical folder stack and open folder fit at 320 pixels', async ({ pag
     await expect(row).toBeFocused();
   }
   await page.locator('#inventory-need-acceptance').click();
-  await page.getByRole('button', {name:'Put paper back', exact:true}).click();
   await page.getByRole('link', { name: 'Close bag and open Acceptance need details' }).click();
   await expect(page).toHaveURL(/\/needs\/acceptance$/);
   await expect(page.getByRole('dialog', { name: 'Strategy inventory' })).toHaveCount(0);
@@ -805,19 +804,24 @@ test('empty folders offer the same writing paper once per visit without opening 
   const shell = bag.locator('#inventory-form-shell');
   const paper = bag.locator('#inventory-form');
   const title = paper.getByLabel('Strategy name');
-  const back = bag.getByRole('button', {name:'Put paper back', exact:true});
+  const back = bag.getByRole('button', {name:'Close editor', exact:true});
   const add = bag.getByRole('button', {name:'Add strategy', exact:true});
   await bag.getByRole('button', {name:/^Acceptance, no saved/}).click();
   await expect(shell).toBeVisible();
   await expect(back).toBeFocused();
   await expect(title).not.toBeFocused();
+  const openTab = bag.getByRole('button', {name:'Close Acceptance strategies'});
+  await expect(openTab).toBeVisible();
+  const [tabBox, paperBox] = await Promise.all([openTab.boundingBox(), paper.boundingBox()]);
+  expect(tabBox!.y + tabBox!.height).toBeLessThanOrEqual(paperBox!.y + 1);
   await expect(paper.getByRole('button', {name:'Needs', exact:true})).toContainText('Acceptance');
   expect(await shell.locator('div').first().evaluate(node=>getComputedStyle(node).animationName)).toBe('none');
   await back.click();
   const folder = bag.getByRole('region', {name:'Acceptance strategies'});
   await expect(folder).toBeVisible();
   await expect(shell).toBeHidden();
-  await expect(folder.locator('[data-open-folder-body]')).toBeEmpty();
+  await expect(folder.locator('[data-strategy-card]')).toHaveCount(0);
+  await expect(folder.locator('#inventory-form')).toBeHidden();
   await expect(add).toBeVisible();
   await folder.getByRole('button', {name:'Close Acceptance strategies'}).click();
   await bag.getByRole('button', {name:/^Accomplishment, no saved/}).click();
@@ -832,4 +836,32 @@ test('empty folders offer the same writing paper once per visit without opening 
   await page.keyboard.press('Escape');
   await expect(shell).toBeHidden();
   await expect(add).toBeVisible();
+});
+
+
+test('the visible folder tab closes the writing editor and returns directly to the folders', async ({page}) => {
+  await page.setViewportSize({width:390,height:640});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('/inventory');
+  const bag = page.getByRole('dialog', {name:'Strategy inventory'});
+  const row = bag.getByRole('button', {name:/^Acceptance, no saved/});
+  await row.click();
+  const folder = bag.getByRole('region', {name:'Acceptance strategies'});
+  const form = folder.locator('#inventory-form');
+  await expect(form).toBeVisible();
+  await expect(bag.locator('#inventory-form')).toHaveCount(1);
+  await form.getByLabel('Strategy name').fill('Keep my unfinished paper');
+  await form.getByLabel('How do you put it into practice?').fill('Write a few words when I have time.');
+  const close = folder.getByRole('button', {name:'Close Acceptance strategies'});
+  await expect(close).toBeInViewport();
+  await close.click();
+  await expect(folder).toHaveCount(0);
+  await expect(bag.locator('#inventory-form-shell')).toBeHidden();
+  await expect(row).toBeFocused();
+  await row.click();
+  await expect(folder.locator('#inventory-form').getByLabel('Strategy name')).toHaveValue('Keep my unfinished paper');
+  await expect(folder.locator('#inventory-form').getByLabel('How do you put it into practice?')).toHaveValue('Write a few words when I have time.');
+  await bag.getByRole('button',{name:'Close editor',exact:true}).click();
+  await expect(folder).toBeVisible();
+  await expect(bag.locator('#inventory-form-shell')).toBeHidden();
 });

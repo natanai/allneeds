@@ -6,6 +6,7 @@ import { SaveControl } from '../../components/forms/SaveControl';
 import { StrategyCardTitle } from '../../components/materials/StrategyCard';
 import type { NeedStrategyDraft } from '../../persistence/workflowDrafts';
 import { StrategySharingFields } from './StrategySharingFields';
+import type { InventoryVisibility } from './inventoryRepository';
 import cardStyles from '../../ui/StrategyDeck.module.css';
 import styles from './StrategyForm.module.css';
 
@@ -16,12 +17,14 @@ type StrategyFormProps = {
   fit?: boolean;
   draft: NeedStrategyDraft;
   signedIn: boolean;
+  initialVisibility?: InventoryVisibility;
+  onVisibilityChange?: (visibility: InventoryVisibility) => void;
   onDraftChange: (draft: NeedStrategyDraft) => void;
   onSubmit: FormEventHandler<HTMLFormElement>;
 };
 
 export function StrategyForm({
-  id, needsLabelId, titleInputId, fit = false, draft, signedIn, onDraftChange, onSubmit,
+  id, needsLabelId, titleInputId, fit = false, draft, signedIn, initialVisibility = 'private', onVisibilityChange, onDraftChange, onSubmit,
 }: StrategyFormProps) {
   const descriptionRef = useRef<HTMLTextAreaElement>(null);
   const update = <Key extends keyof NeedStrategyDraft>(key: Key, value: NeedStrategyDraft[Key]) => {
@@ -70,7 +73,7 @@ export function StrategyForm({
           <FieldCaption id={needsLabelId}>Needs</FieldCaption>
           <NeedCatalogPicker labelId={needsLabelId} selectedNeeds={draft.selectedNeeds} onChange={(value) => update('selectedNeeds', value)} />
         </div>
-        <StrategySharingFields signedIn={signedIn} />
+        <StrategySharingFields signedIn={signedIn} initialVisibility={initialVisibility} {...(onVisibilityChange ? { onVisibilityChange } : {})} />
         <div className={`${cardStyles.cardActions} ${styles.formActions}`}>
           <SaveControl compact type="submit" name="save-target" value="bag" />
         </div>
