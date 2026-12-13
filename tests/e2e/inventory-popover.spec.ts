@@ -503,7 +503,20 @@ test('only the inventory magnet changes frame, and closes back on its board', as
   await page.evaluate(() => {
     const mark = document.querySelector('[data-magnet-id="nav-inventory"] [data-satchel-mark]')!;
     const poses = new Set<string>();
+    // Inspect the pocket in SVG coordinates, independent of board drag,
+    // responsive sizing or the overlay's position on the page.
+    const svg = mark as SVGSVGElement;
+    const pocketPose = () => {
+      const pocket = svg.querySelector<SVGGElement>('[data-satchel-pocket]')!;
+      const matrix = svg.getCTM()!.inverse().multiply(pocket.getCTM()!);
+      return [matrix.a, matrix.b, matrix.c, matrix.d, matrix.e, matrix.f];
+    };
+    const initial = pocketPose();
+    sessionStorage.setItem('satchel-oblique-pose', String(Math.abs(initial[1]!) > .05 && Math.abs(initial[2]!) > .03));
     const observer = new MutationObserver(() => {
+      if (pocketPose().some((value, i) => Math.abs(value - initial[i]!) > .001)) {
+        sessionStorage.setItem('satchel-body-moved', 'true');
+      }
       const frame = mark.getAttribute('data-satchel-frame');
       if (frame !== '0' && frame !== '3') sessionStorage.setItem('satchel-intermediate-frame', 'true');
       const pose = mark.getAttribute('data-satchel-pose');
@@ -525,6 +538,8 @@ test('only the inventory magnet changes frame, and closes back on its board', as
   await expect(bag).toHaveCount(0);
   await expect(mark).toHaveAttribute('data-satchel-frame', '0');
   await expect(trigger).toBeFocused();
+  expect(await page.evaluate(() => sessionStorage.getItem('satchel-oblique-pose'))).toBe('true');
+  expect(await page.evaluate(() => sessionStorage.getItem('satchel-body-moved'))).toBeNull();
 });
 
 test('leather flap stays upright behind the same overlapping folders as the open inventory', async ({ page }) => {

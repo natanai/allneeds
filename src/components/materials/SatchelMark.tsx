@@ -105,7 +105,9 @@ function LeatherSatchel({ id, progress, digits, inventory, children }: {
   id: string; progress: number; digits: string; inventory?: readonly InventoryStrategy[]; children: ReactNode;
 }) {
   const leather = `url(#${id}-hide)`;
-  return <g className={styles.leatherBag} style={{ transform: `translate(${22 + 3 * progress}px,${28 + 10 * progress}px) scale(${1 - .16 * progress},${1 - .21 * progress})` }}>
+  return <g className={styles.leatherBag} data-satchel-body="" transform="matrix(.94 -.12 .085 .78 19 41)">
+    {/* One fixed oblique projection for the strap, body and both flap faces.
+        The raised lining fits in the existing magnet without a camera move. */}
     <defs>
       <clipPath id={id+'-face-photo'}><path d={cover}/></clipPath>
       <clipPath id={id+'-pocket-photo'}><path d={pocket}/></clipPath>
@@ -147,6 +149,13 @@ function LeatherSatchel({ id, progress, digits, inventory, children }: {
       <path d="M1-2V-40Q1-44 4-44L44-45Q48-45 48-41L49-1" className={styles.stitching}/>
       <CaseSnaps y={-42.5} />
     </FlapSurface>
+    {/* The near-side gusset and bottom seam give the angled bag real depth.
+        They stay behind the pocket and the turning cover in every pose. */}
+    <path d="M.6 .2Q-3.8 .1-4 4L-4.7 34Q-5.3 40.8-.6 43.1Q18 45 45.5 42.9L49.6 39.9L1 37Z"
+      fill="var(--case-shade)" stroke="var(--case-edge)" strokeWidth=".65"/>
+    <path d="M-2.7 3Q-3 18-3.4 34Q-3.8 39.7 .4 41.5L7 42.2" fill="none"
+      stroke="var(--case-lit)" strokeWidth=".65" opacity=".8"/>
+    <path d="M-1.9 5L-2.5 34Q-2.8 39.3 1.2 40.9" className={styles.stitching}/>
     <path d="M0 0Q25 4 50 0L51 37Q53 42 46 42H4Q-2 42-1 37Z" fill="var(--zip-tape)"/>
     {progress > 0 && inventory && <RisingFolders inventory={inventory} progress={progress} />}
     {children}
