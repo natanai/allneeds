@@ -162,9 +162,7 @@ export function StrategyDeck({list,count,activeIndex,onMove,children,fit=false}:
     const dy = event.clientY - gesture.startY;
     const width = Math.max(1, gesture.card.getBoundingClientRect().width);
     const distanceThreshold = Math.min(64, Math.max(46, width * 0.17));
-    // Returning a filed card toward the center can be fast, too.
-    const fastFlick = Math.abs(dx) >= DECK_FLICK_DISTANCE && Math.abs(gesture.velocityX) >= DECK_FLICK_VELOCITY
-      && (!fit || dx * gesture.velocityX > 0);
+    const fastFlick = Math.abs(dx) >= DECK_FLICK_DISTANCE && Math.abs(gesture.velocityX) >= DECK_FLICK_VELOCITY;
     const shouldAdvance = (Math.abs(dx) >= distanceThreshold || fastFlick) && (!fit || Math.abs(dx) > Math.abs(dy));
 
     if (!shouldAdvance) {
