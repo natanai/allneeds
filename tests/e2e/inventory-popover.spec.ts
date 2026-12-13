@@ -157,7 +157,9 @@ test('opening a counted folder reveals the shared deck and restores its browsing
   await expect(strategyCard).toBeFocused();
   await expect(strategyCard.getByRole('heading', { level: 3, name: 'Play a video game' })).toBeVisible();
   const pocketTag = strategyCard.getByRole('button', { name: 'Open Freedom folder' });
-  await expect(pocketTag).toHaveAttribute('data-material-role', 'word');
+  await expect(pocketTag).toHaveAttribute('data-ui-role', 'wordMagnet');
+  await expect(pocketTag).toHaveAttribute('data-need-slug', 'freedom');
+  await expect(strategyCard.getByRole('button', { name: 'Open Autonomy folder' })).toBeVisible();
   await pocketTag.click();
   await expect(popover).toBeVisible();
   await expect(popover.getByRole('button', { name: 'Close Freedom strategies' })).toBeFocused();
