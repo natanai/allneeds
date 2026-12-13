@@ -1,6 +1,7 @@
-import { useId, type ComponentProps, type ReactNode, type Ref } from 'react';
+import { useId, type ComponentProps, type ReactNode, type Ref, type RefObject } from 'react';
 import { assetPath } from '../../data/catalog';
-import { Action, ActionSample, LineIcon, Readout, Surface } from '../../ui/primitives';
+import { Action, ActionSample, LineIcon, PageHeading, Readout, Surface } from '../../ui/primitives';
+import { SheetGrip, useSheetDrag } from '../overlays/OverlayShell';
 import { FeatureMark } from './ShortcutVisual';
 import styles from './StorageCase.module.css';
 
@@ -29,6 +30,35 @@ export function StorageCase({ header, children, pocket, sample = false, dialogRe
     {...(dialogRef ? { id: 'strategy-satchel', role: 'dialog', 'aria-modal': true, 'aria-labelledby': 'satchel-title', tabIndex: -1 } : {})}>
     {dialogRef ? <main className={styles.room} aria-label="Inventory">{contents}</main> : contents}
   </Surface>;
+}
+
+export function StorageFlap({ dialogRef, onClose }: { dialogRef: RefObject<HTMLElement | null>; onClose: () => void }) {
+  const flap = useSheetDrag(dialogRef, onClose, 'docked');
+  return (
+    <header className={styles.header} {...flap.header}>
+      <Action material="text" className={styles.closeFlap} aria-label="Close strategy inventory"
+        data-satchel-swipe-handle onClick={flap.onClick}>
+        <SheetGrip className={styles.flapGrip} />
+        <LineIcon name="down" className={styles.closeGlyph} />
+        <span className={styles.desktopClose}>Close bag</span>
+      </Action>
+      <PageHeading id="satchel-title" tabIndex={-1} data-dialog-initial-focus className={styles.bagTitle}>Strategy inventory</PageHeading>
+    </header>
+  );
+}
+
+export function StorageFolderList(props: Omit<ComponentProps<'ul'>, 'className'>) {
+  return <ul {...props} className={styles.folderList} data-folder-deck="" />;
+}
+
+export function StoragePaper({ id, present, hidden, children }: {
+  id: string; present: boolean; hidden: boolean; children: ReactNode;
+}) {
+  return (
+    <div className={styles.formShell} id={id} data-present-paper={present || undefined} hidden={hidden}>
+      <div className={styles.formBody}>{children}</div>
+    </div>
+  );
 }
 
 /** The leather overlaps just the foot of the paper. The coil keeps its gauge

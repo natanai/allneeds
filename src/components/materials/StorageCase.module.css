@@ -94,7 +94,8 @@
 
 .room { position:relative; isolation:isolate; overflow:clip; display:grid; grid-template-rows:auto minmax(0,1fr) auto; height:100%; min-height:0; }
 .case[data-open-satchel] {
-  display:block;
+  /* Even a near-zero CSS transition can lag a frame behind the pointer. */
+  display:block; z-index:1; transition-property:none;
   min-width:0; min-height:0; width:100%; height:100%; box-sizing:border-box;
   padding:0 max(4px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left));
   max-width:84rem;
@@ -361,4 +362,65 @@
 .openFolderTab:focus-visible { outline:2px solid var(--folder-ink); outline-offset:-3px; }
 @media (forced-colors:active) {
   .openFolderTab[data-ui-role='text'] { border:1px solid ButtonText; border-block-end:0; background:ButtonFace; }
+}
+
+.header { touch-action:none; user-select:none; -webkit-user-select:none; position:relative; min-height:44px; display:grid; align-items:center; max-width:78rem; margin-inline:auto; }
+.closeFlap[data-ui-role='text'] {
+  width:100%; min-height:44px; display:flex; align-items:center; justify-content:center;
+  gap:.35rem; touch-action:none; text-decoration:none; color:inherit;
+}
+.closeGlyph { width:.9rem; height:.9rem; }
+.desktopClose { display:none; }
+/* The heading announces the dialog on entry. Only the controls take Tab focus. */
+.bagTitle:focus { outline:none; }
+.bagTitle { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+@media (min-width:768px) {
+  .header { grid-template-columns:minmax(0,1fr) auto; }
+  .bagTitle { position:static; width:auto; height:auto; margin:0; clip-path:none; white-space:normal; grid-column:1; grid-row:1; }
+  .closeFlap[data-ui-role='text'] { width:auto; grid-column:2; grid-row:1; justify-self:end; }
+  .desktopClose { display:inline; }
+  .header .flapGrip { display:none; }
+}
+
+.folderList {
+  --folder-min-height:6.2rem;
+  --folder-overlap:2.35rem;
+  position:relative; display:flex; flex-direction:column; align-items:stretch;
+  width:100%; height:100%; min-height:0; box-sizing:border-box;
+  overflow-y:auto; overflow-x:hidden; overscroll-behavior-y:contain; touch-action:pan-y;
+  list-style:none; margin:0; padding:.35rem .35rem .6rem;
+  min-width:0; scrollbar-width:thin; scrollbar-color:var(--case-color) transparent;
+}
+.folderList > li { position:relative; display:grid; min-width:0; flex:none; }
+.folderList > li + li { margin-block-start:calc(-1 * var(--folder-overlap)); }
+.folderList > li:focus-within { outline-offset:-2px; }
+@media (min-width:768px) {
+  .folderList { --folder-min-height:3.4rem; --folder-overlap:0rem; display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(min(100%,13rem),1fr)); align-content:start; align-items:stretch; gap:.35rem .5rem;
+    padding:.45rem .5rem; }
+  .folderList > li + li { margin-block-start:0; }
+}
+
+@media (max-width:767px) {
+  :global([data-filing-wheel='true']) .folderList { scrollbar-width:none; }
+  :global([data-filing-wheel='true']) .folderList::-webkit-scrollbar { display:none; }
+}
+
+.formShell[hidden] { display:none; }
+.formShell { overflow:visible; }
+.formBody { padding:0 .15rem .4rem; }
+.formShell:not([hidden]), .formBody { flex:1 0 auto; display:flex; flex-direction:column; }
+/* The desktop writing paper has the same nominal footprint as the reading card. */
+.formBody > form { flex:0 0 auto; }
+@media(max-width:640px) { .formBody > form { flex:1 0 auto; } }
+
+/* Offer the paper without moving the open folder or the case. */
+@media(prefers-reduced-motion:no-preference) {
+  .formShell[data-present-paper='true']:not([hidden]) .formBody {
+    animation:presentStrategyPaper 280ms cubic-bezier(.2,.75,.25,1);
+  }
+}
+@keyframes presentStrategyPaper {
+  from { transform:translateY(min(38svh, 16rem)); }
+  to { transform:translateY(0); }
 }

@@ -148,10 +148,6 @@ html:not([data-theme-surfaces='panels']) [data-material-group='sheet'] > [data-m
   border-block-end: var(--material-sheet-edge) solid var(--rule);
   padding-block-end: var(--material-object-gap);
 }
-html:not([data-theme-surfaces='panels']) textarea[data-material-role='writing-field'] {
-  background: transparent; border: var(--material-sheet-edge) solid var(--rule);
-  border-radius: var(--material-sheet-radius); box-shadow: none;
-}
 html:not([data-theme-surfaces='panels']) [data-material-role='journal-paper'] { border: 0; box-shadow: none; }
 html:not([data-theme-surfaces='panels']) [data-material-role='collection'] {
   background: transparent; border: 0; box-shadow: none; padding: 0;

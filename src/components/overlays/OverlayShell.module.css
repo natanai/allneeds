@@ -21,7 +21,8 @@
 .wide { width: min(100%, 64rem); }
 .sheet.fillHeight { height: min(90dvh, 55rem); }
 
-.handle { width: 2.5rem; height: .25rem; margin: .42rem auto .14rem; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--outline) 26%, transparent); }
+.grip { display:block; width:2.5rem; height:5px; border-radius:5px; background:color-mix(in srgb,currentColor 45%,transparent); box-shadow:0 1px 0 rgb(255 255 255 / .35); }
+.handle { margin:.42rem auto .14rem; }
 .header {
   min-height: 62px;
   padding: .55rem .75rem;
@@ -42,20 +43,16 @@
 }
 
 @media (max-width: 719px) {
-  .sheet { transform: translateY(var(--sheet-drag-y, 0px)); transition: transform 160ms ease-out; }
+  .sheet { transform:translateY(0); }
   .sheet[data-sheet-dragging='true'] { transition: none; }
   .sheet .chrome { touch-action: none; user-select: none; cursor: grab; }
   .sheet[data-sheet-dragging='true'] .chrome { cursor: grabbing; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .sheet { transition: none; }
-}
-
 @media (min-width: 720px) {
   .sheet { max-height: min(86dvh, 54rem); }
   .sheet.fillHeight { height: min(86dvh, 54rem); }
-  .handle { display: none; }
+  .chrome .handle { display: none; }
 }
 
 @media (max-width: 640px) {

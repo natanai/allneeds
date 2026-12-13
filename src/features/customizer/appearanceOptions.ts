@@ -203,7 +203,7 @@ export const oldPaperOptions: AppearanceOptions = {
 };
 export const previousMoldedOptions: AppearanceOptions = { ...oldPaperOptions, ...moldedShortcutOptions };
 export const previousAdaptiveOptions: AppearanceOptions = { ...previousMoldedOptions, surfaces: 'adaptive', display: 'eink', depth: previousMoldedOptions.doorshadow };
-export const paperOptions: AppearanceOptions = { ...previousAdaptiveOptions, magnetgap: 4,
+export const paperOptions: AppearanceOptions = { ...previousAdaptiveOptions, magnetgap: 4, blur: classicOptions.blur,
   storage: 'leather', casecolor: '#573327', caselining: '#D9CAAD', casegrain: 65 };
 export const refrigeratorOptions: AppearanceOptions = {
   ...classicOptions, canvas: 'enamel', board: 'primary', sheen: -8, relief: 68, tint: 2.5, paperTone: 100, grain: 42,

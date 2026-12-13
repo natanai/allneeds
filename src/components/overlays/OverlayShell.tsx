@@ -1,7 +1,6 @@
 import { CloseAction, SectionHeading, WindowCaption, Surface } from '../../ui/primitives';
 import { ModalBackdrop } from '../../ui/ModalBackdrop';
-import { useId, useRef } from 'react';
-import type { ReactNode } from 'react';
+import { useId, useLayoutEffect, useRef, type MouseEvent, type PointerEvent, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 
 import { useDialogFocus } from '../../app/useDialogFocus';
@@ -48,12 +47,7 @@ export function OverlayShell({
   const generatedId = useId();
   const headingId = titleId ?? `overlay-title-${generatedId}`;
   const dialogRef = useDialogFocus<HTMLElement>({ open, onClose });
-  const drag = useRef<{ pointer: number; x: number; y: number; lastY: number; time: number; velocity: number } | null>(null);
-  const resetDrag = () => {
-    drag.current = null;
-    dialogRef.current?.style.removeProperty('--sheet-drag-y');
-    dialogRef.current?.removeAttribute('data-sheet-dragging');
-  };
+  const drag = useSheetDrag(dialogRef, onClose, 'sheet', open && variant === 'sheet');
   if (!open) return null;
 
   return createPortal(
@@ -70,35 +64,9 @@ export function OverlayShell({
         tabIndex={-1}
       >
         <div className={styles.chrome} data-sheet-chrome={variant === 'sheet' ? '' : undefined}
-          onPointerDown={(event) => {
-            if (variant !== 'sheet' || !event.isPrimary || event.button !== 0
-              || !window.matchMedia('(max-width: 719px)').matches
-              || (event.target as Element).closest('button, a, input, select, textarea, summary')) return;
-            drag.current = { pointer: event.pointerId, x: event.clientX, y: event.clientY, lastY: event.clientY, time: event.timeStamp, velocity: 0 };
-            event.currentTarget.setPointerCapture(event.pointerId);
-            dialogRef.current?.setAttribute('data-sheet-dragging', 'true');
-          }}
-          onPointerMove={(event) => {
-            const current = drag.current;
-            if (!current || current.pointer !== event.pointerId) return;
-            current.velocity = (event.clientY - current.lastY) / Math.max(1, event.timeStamp - current.time);
-            current.lastY = event.clientY;
-            current.time = event.timeStamp;
-            dialogRef.current?.style.setProperty('--sheet-drag-y', `${Math.max(0, event.clientY - current.y)}px`);
-          }}
-          onPointerUp={(event) => {
-            const current = drag.current;
-            if (!current || current.pointer !== event.pointerId) return;
-            const velocity = event.timeStamp - current.time <= 100 ? current.velocity : 0;
-            const dismiss = shouldDismissSheet(event.clientY - current.y, event.clientX - current.x, velocity);
-            resetDrag();
-            if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
-            if (dismiss) onClose();
-          }}
-          onPointerCancel={resetDrag}
-          onLostPointerCapture={resetDrag}
+          {...(variant === 'sheet' ? drag.header : {})}
         >
-          {variant === 'sheet' ? <div className={styles.handle} aria-hidden="true" /> : null}
+          {variant === 'sheet' ? <SheetGrip className={styles.handle} /> : null}
           <WindowCaption className={styles.header} variant={variant==='alert'?'alert':'ordinary'}>
             <SectionHeading purpose={variant==='alert'?'alert':'dialog'} id={headingId}>{title}</SectionHeading>
             {headerAction}
@@ -112,4 +80,111 @@ export function OverlayShell({
     </ModalBackdrop>,
     document.body,
   );
+}
+
+export function SheetGrip({ className }: { className?: string }) {
+  return <span className={[styles.grip, className].filter(Boolean).join(' ')} aria-hidden="true" />;
+}
+
+const translate = (distance: number) => `translateY(${distance}px)`;
+
+/** The grip moves the mounted panel while the page and backdrop stay put. */
+export function useSheetDrag(dialog: RefObject<HTMLElement | null>, close: () => void, mode: 'sheet' | 'docked', enabled = true) {
+  const start = useRef<{
+    pointer: number; x: number; y: number; offset: number;
+    lastY: number; time: number; velocity: number;
+  } | null>(null);
+  const moved = useRef(false);
+  const settling = useRef<Animation | null>(null);
+
+  useLayoutEffect(() => () => {
+    start.current = null;
+    settling.current?.cancel();
+    settling.current = null;
+  }, [enabled]);
+
+  function onPointerDown(event: PointerEvent<HTMLElement>) {
+    const panel = dialog.current;
+    if (!enabled || !panel || !event.isPrimary || event.button !== 0 || start.current) return;
+    const target = event.target as Element;
+    if (mode === 'sheet' && (!window.matchMedia('(max-width: 719px)').matches
+      || target.closest('button, a, input, select, textarea, summary'))) return;
+    // Pick up a returning panel wherever it is, without jumping back to the top.
+    let offset = 0;
+    if (settling.current) {
+      const top = panel.getBoundingClientRect().top;
+      settling.current.cancel();
+      settling.current = null;
+      panel.style.transform = '';
+      offset = Math.max(0, top - panel.getBoundingClientRect().top);
+      panel.style.transform = translate(offset);
+    }
+    start.current = {
+      pointer: event.pointerId, x: event.clientX, y: event.clientY, offset,
+      lastY: event.clientY, time: event.timeStamp, velocity: 0,
+    };
+    moved.current = offset > 0;
+    const handle = target.closest('button') ?? event.currentTarget;
+    try { handle.setPointerCapture(event.pointerId); } catch { /* Safari may have released it already. */ }
+  }
+
+  function onPointerMove(event: PointerEvent<HTMLElement>) {
+    const origin = start.current;
+    const panel = dialog.current;
+    if (!panel || origin?.pointer !== event.pointerId) return;
+    origin.velocity = (event.clientY - origin.lastY) / Math.max(1, event.timeStamp - origin.time);
+    origin.lastY = event.clientY;
+    origin.time = event.timeStamp;
+    const dy = event.clientY - origin.y;
+    if (!moved.current && Math.hypot(event.clientX - origin.x, dy) < 5) return;
+    if (!moved.current) panel.setAttribute('data-sheet-dragging', 'true');
+    moved.current = true;
+    const distance = Math.max(0, origin.offset + dy);
+    panel.style.transform = distance ? translate(distance) : '';
+  }
+
+  function finish(event: PointerEvent<HTMLElement>) {
+    const origin = start.current;
+    const panel = dialog.current;
+    if (!panel || origin?.pointer !== event.pointerId) return;
+    start.current = null;
+    const dx = Math.abs(event.clientX - origin.x);
+    const dy = origin.offset + event.clientY - origin.y;
+    const cancelled = event.type !== 'pointerup';
+    // A drag can return precisely to its starting point and still generate a click.
+    moved.current ||= cancelled || Math.hypot(dx, dy) >= 5;
+    const velocity = event.timeStamp - origin.time <= 100 ? origin.velocity : 0;
+    const dismiss = !cancelled && (mode === 'docked' ? dy >= 65 && dy > dx * 1.25 : shouldDismissSheet(dy, dx, velocity));
+    // A fast swipe can release before the first move event.
+    if (dismiss && !panel.hasAttribute('data-sheet-dragging')) panel.setAttribute('data-sheet-dragging', 'true');
+    const from = panel.style.transform || translate(0);
+    const to = dismiss ? translate(window.innerHeight) : translate(0);
+    panel.style.transform = dismiss ? to : '';
+    function settled() {
+      if (dismiss) close();
+      else panel?.removeAttribute('data-sheet-dragging');
+    }
+    if (from === to || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      settled();
+      return;
+    }
+    const animation = panel.animate([{ transform: from }, { transform: to }], {
+      duration: dismiss ? 190 : 135, easing: 'cubic-bezier(.2,.7,.3,1)',
+    });
+    settling.current = animation;
+    animation.onfinish = () => {
+      if (settling.current !== animation) return;
+      settling.current = null;
+      settled();
+    };
+  }
+
+  function onClick(event: MouseEvent<HTMLButtonElement>) {
+    if (event.detail === 0 || !moved.current) close();
+  }
+
+  return {
+    header: { onPointerDown, onPointerMove, onPointerUp: finish, onPointerCancel: finish, onLostPointerCapture: finish },
+    onClick,
+  };
 }

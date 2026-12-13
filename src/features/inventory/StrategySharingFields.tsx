@@ -13,7 +13,7 @@ type StrategySharingFieldsProps = {
   signedIn: boolean;
   initialVisibility?: InventoryVisibility;
   showUtilityActions?: boolean;
-  onVisibilityChange?: (visibility: InventoryVisibility) => void;
+  onVisibilityChange?: ((visibility: InventoryVisibility) => void) | undefined;
 };
 
 export function StrategySharingFields({
