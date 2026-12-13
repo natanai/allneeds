@@ -25,7 +25,7 @@ import {
   readNavSettings,
   type NavItemId,
 } from '../features/customizer/customizerSettings';
-import { SatchelMark, satchelOpenPreviewMs } from '../components/materials/SatchelMark';
+import { SatchelMark, satchelOpenPreviewMs, leatherSatchelOpenPreviewMs } from '../components/materials/SatchelMark';
 import { JournalMark } from '../ui/NavigationChrome';
 import { readMagnetPlayPreference } from '../persistence/magnetLayoutStore';
 import { BreadcrumbTrail, SkipLink, FloatingCustomizerAction, TaskDock, DockAction } from '../ui/NavigationChrome';
@@ -128,6 +128,7 @@ export function AppShell({ inventoryOpen, navigationType, editor, openCustomizer
 function AppShellContent({ inventoryOpen = false, navigationType, editor, openCustomizer, closeCustomizer }: ShellProps) {
   const { pathname, search, key: routeKey } = useLocation();
   const navigate = useNavigate();
+  const siteTheme = useSiteTheme();
   const [satchelOpening, setSatchelOpening] = useState(false);
   const satchelTimer = useRef<number | null>(null);
   useLayoutEffect(() => {
@@ -147,12 +148,11 @@ function AppShellContent({ inventoryOpen = false, navigationType, editor, openCu
     satchelTimer.current = window.setTimeout(() => {
       satchelTimer.current = null;
       void navigate('/inventory');
-    }, satchelOpenPreviewMs);
-  }, [navigate]);
+    }, siteTheme.options.storage === 'leather' ? leatherSatchelOpenPreviewMs : satchelOpenPreviewMs);
+  }, [navigate, siteTheme.options.storage]);
   const suspendedCheckIn = checkInResumeState(useCheckInReturnContext());
   const presentation = routePresentation(pathname, search);
   const pageKey = pageKeyForPath(pathname);
-  const siteTheme = useSiteTheme();
   const fullBleedMobile = pathname === '/observations'
     || pathname === '/inventory'
     || pathname === '/feed'
