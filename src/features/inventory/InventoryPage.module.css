@@ -121,3 +121,12 @@
 /* The desktop writing paper has the same nominal footprint as the reading card. */
 .formBody > form { flex:0 0 auto; }
 @media(max-width:640px) { .formBody > form { flex:1 0 auto; } }
+
+.emptyPocket { height:1.6rem; }
+.returnPaper[data-ui-role='text'] {
+  align-self:center; display:flex; gap:.35rem; align-items:center; justify-content:center;
+  min-height:44px; width:100%; margin-block:-.65rem -.2rem;
+  touch-action:none; user-select:none; -webkit-user-select:none;
+  color:inherit; text-decoration:none; cursor:grab;
+}
+.returnPaper[data-ui-role='text']:active { cursor:grabbing; }

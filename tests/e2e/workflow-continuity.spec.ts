@@ -191,6 +191,7 @@ test('a downloaded device backup restores removed Inventory data through the vis
   await needPicker.getByRole('button', { name: 'Done', exact: true }).click();
   await inventoryForm.getByRole('button', { name: 'Add to bag', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Backup restoration walk' })).toBeVisible();
+  await page.getByRole('button', { name: 'Close Peace strategies' }).click();
 
   await page.getByRole('button', { name: 'Close strategy inventory' }).click();
   await page.getByRole('button', { name: 'Open menu' }).click();
