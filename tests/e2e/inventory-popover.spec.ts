@@ -528,8 +528,24 @@ test('the flap has a touch close gesture and the paper stays at the front of the
   await paper.click();
   await expect(bag.getByLabel('Strategy name')).toBeFocused();
   const flap = bag.locator('[data-satchel-swipe-handle]');
-  await flap.dispatchEvent('pointerdown', { pointerId: 7, pointerType: 'touch', isPrimary: true, clientX: 120, clientY: 50, bubbles: true });
-  await flap.dispatchEvent('pointerup', { pointerId: 7, pointerType: 'touch', isPrimary: true, clientX: 120, clientY: 170, bubbles: true });
+  const drag = (type: string, clientY: number) => flap.dispatchEvent(type, {
+    pointerId: 7, pointerType: 'touch', isPrimary: true, clientX: 120, clientY, bubbles: true,
+  });
+  const dock = (await bag.boundingBox())!;
+  const pocket = bag.locator('[data-case-front-pocket]');
+  const pocketTop = (await pocket.boundingBox())!.y;
+  await drag('pointerdown', 50);
+  await drag('pointermove', 170);
+  expect((await bag.boundingBox())!.y).toBeCloseTo(dock.y + 120);
+  expect((await pocket.boundingBox())!.y).toBeCloseTo(pocketTop + 120);
+  await drag('pointermove', 50);
+  await drag('pointerup', 50);
+  await flap.dispatchEvent('click', { detail: 1 });
+  expect(await bag.boundingBox()).toEqual(dock);
+  await expect(bag.getByLabel('Strategy name')).toBeVisible();
+  await drag('pointerdown', 50);
+  await drag('pointermove', 170);
+  await drag('pointerup', 170);
   await expect(bag).toHaveCount(0);
 });
 
