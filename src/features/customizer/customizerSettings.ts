@@ -1,6 +1,6 @@
 import { previousClassicOptions, appearanceAttributes, classicOptions, paperOptions, oldPaperOptions, previousMoldedOptions, previousAdaptiveOptions, sameAppearance, readAppearanceOptions, previousPaperOptions, previousRefrigeratorOptions, type AppearanceOptions, type ColorKey } from './appearanceOptions';
 import { bevelProperties, boardLayers, shadowProperties, shortcutMaterialProperties, sharedMaterialProperties } from './material';
-import { builtInPresetNames, classicTheme, defaultTheme, paperPreset, presetBeforeSharedBackdrop, refreshedPreset, type SavedThemePreset, type ThemeValues } from './themePresets';
+import { builtInPresetNames, classicTheme, defaultTheme, paperPreset, previousStoragePreset, refreshedPreset, type SavedThemePreset, type ThemeValues } from './themePresets';
 export { builtInPresetNames, classicTheme, defaultTheme, paperPreset, type SavedThemePreset, type ThemeValues } from './themePresets';
 import { normalizeHex } from './colorDrag';
 import refrigeratorTheme from './refrigeratorTheme.json' with { type: 'json' };
@@ -210,7 +210,7 @@ export function readTheme(
   const untouchedClassic = preset === 'Classic' && roundness === 100 && sameAppearance(options, previousClassicOptions)
     && (Object.keys(classicTheme) as (keyof ThemeValues)[]).every(key => values[key] === classicTheme[key]);
   const refreshed = untouchedClassic ? { values: classicTheme, options: classicOptions } : untouchedFormerDefault || untouchedMoldedDefault || untouchedAdaptiveDefault ? paperPreset : oldFormat ? refreshedPreset(preset, values, roundness, options)
-    : presetBeforeSharedBackdrop(preset, values, roundness, options, !Object.hasOwn(parsed.options as object, 'storage'));
+    : previousStoragePreset(preset, values, roundness, options, !Object.hasOwn(parsed.options as object, 'storage'));
   return {
     values: refreshed ? { ...refreshed.values } : values, roundness, preset,
     updatedAt: updatedAt(parsed),

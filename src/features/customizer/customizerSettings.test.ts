@@ -326,3 +326,15 @@ it('updates intact built-in inventory cases and preserves older personal setting
       .toMatchObject({ storage:'tray', casecolor:'#222244', casegrain:18 });
   }
 });
+
+it('updates the photographed leather and lining only on the untouched Default bag', () => {
+  const old = { ...paperOptions, casecolor: '#573327', caselining: '#D9CAAD' };
+  const load = (options: object, preset = 'Default') => readTheme(memoryStorage({ [THEME_KEY]: JSON.stringify({
+    preset, values: defaultTheme, roundness: paperPreset.roundness, options,
+  }) }), null).options;
+  expect(load(old)).toEqual(paperOptions);
+  expect(load({ ...old, blur: 0 })).toEqual(paperOptions);
+  expect(load(old, 'Personal')).toEqual(old);
+  expect(load({ ...old, casecolor:'#72402E' })).toEqual({ ...old, casecolor:'#72402E' });
+  expect(load({ ...old, casegrain: 13 })).toEqual({ ...old, casegrain: 13 });
+});

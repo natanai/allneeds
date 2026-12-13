@@ -1,11 +1,17 @@
-.case {
+.case, .satchelMark {
   --case-edge: color-mix(in srgb, var(--case-color) 70%, black);
   --case-thread: color-mix(in srgb, var(--case-color) 75%, var(--case-ink));
+  --snap:color-mix(in srgb,var(--lining) 55%,var(--folder-paper));
+  --zip-tape:color-mix(in srgb,var(--case-color) 36%,black);
+  --zip-metal:color-mix(in srgb,var(--lining) 58%,var(--case-edge));
+  --folder-edge:color-mix(in srgb,var(--folder-ink) 48%,var(--folder-paper));
+  --folder-back:color-mix(in srgb,var(--folder-paper) 84%,var(--folder-ink));
+}
+.case {
   --case-veil: color-mix(in srgb, var(--case-color) calc(100% - var(--case-texture) * 88%), transparent);
   --case-curve:calc(.44rem + var(--material-sheet-radius));
   --folder-shoulder:.3rem;
   --folder-stock:var(--folder-paper);
-  --folder-edge:color-mix(in srgb,var(--folder-ink) 48%,var(--folder-paper));
   --grain-tile:url('../../assets/leather-grain.webp');
   --case-skin: linear-gradient(118deg, rgb(255 255 255 / .17), transparent 33%, rgb(0 0 0 / .09) 70%, transparent),
     linear-gradient(var(--case-veil),var(--case-veil)), var(--grain-tile);
@@ -84,6 +90,34 @@
   display:block; width:100%; height:100%; overflow:visible;
   filter:drop-shadow(0 1.5px 0 rgb(0 0 0 / .4));
 }
+/* Fit the whole raised flap without changing the measured magnet. Both
+   sides turn about the same hinge. The lining stops upright at frame 2. */
+.leatherBag {
+  --badge-paper:color-mix(in srgb,var(--lining) 7%,white);
+  --badge-ink:color-mix(in srgb,var(--outline) 36%,black);
+  --badge-edge:color-mix(in srgb,var(--selection) 74%,var(--badge-ink));
+  --deposit-depth:50px;
+  transform:translate(22px,28px);
+}
+.grain { mix-blend-mode:soft-light; opacity:var(--case-texture); }
+.stitching { fill:none; stroke:var(--case-thread); stroke-width:.42; stroke-dasharray:.85 .62; }
+.badge { filter:drop-shadow(.4px 1px .6px rgb(0 0 0 / .4)); }
+.innerFlap { transform:scaleY(0); }
+.satchelMark:not([data-satchel-frame='0']) .leatherBag { transform:translate(25px,38px) scale(.84,.79); }
+.satchelMark:not([data-satchel-frame='0']) .outerFlap { transform:scaleY(0); }
+.satchelMark:not([data-satchel-frame='0']) .badge { transform:rotate(-40deg) scale(.5); opacity:0; }
+.satchelMark:is([data-satchel-frame='2'],[data-satchel-frame='3']) .innerFlap { transform:scaleY(1); }
+.miniFolder { transform:translateY(34px); }
+.satchelMark[data-satchel-frame='3'] .miniFolder { transform:translateY(0); }
+@media (prefers-reduced-motion:no-preference) {
+  .leatherBag { transition:transform 72ms ease-out; }
+  .outerFlap, .innerFlap { transition:transform 38ms linear; }
+  .badge { transition:transform 58ms, opacity 40ms; }
+  .miniFolder { transition:transform 54ms ease-out; }
+  .miniFolders > g:nth-child(2) .miniFolder { transition-delay:5ms; }
+  .miniFolders > g:nth-child(3) .miniFolder { transition-delay:10ms; }
+  .miniFolders > g:nth-child(4) .miniFolder { transition-delay:15ms; }
+}
 .numberPin { fill:var(--lining); stroke:var(--case-lit); }
 :global([data-theme-storage='tray']) .satchelMark { shape-rendering:crispEdges; filter:none; }
 :global([data-theme-storage='tray']) .numberPin {
@@ -109,7 +143,7 @@
   background-image:var(--weave),
     linear-gradient(165deg,rgb(255 255 255 / .19),transparent 35%,rgb(0 0 0 / .2));
   background-blend-mode:normal; background-size:auto;
-  border:5px solid var(--case-color); border-bottom-width:4px;
+  border:5px solid var(--case-color); border-top-width:13px; border-bottom-width:4px;
   border-radius:1rem 1rem .45rem .45rem;
   box-shadow:inset 0 -4px 8px rgb(0 0 0 / .13), 0 3px 5px rgb(0 0 0 / .24);
   margin-inline:0;
@@ -134,12 +168,13 @@
   border-inline:5px solid var(--case-color); border-block:0;
   box-shadow:inset 0 4px 9px rgb(0 0 0 / .20);
 }
-:global([data-theme-storage='leather']) .case[data-open-satchel] .flap::after {
-  content:''; position:absolute; pointer-events:none; inset:50% 12px auto; margin-top:-5px; height:10px;
-  --snap:color-mix(in srgb,var(--lining) 80%,var(--case-color));
-  background:radial-gradient(circle at 5px 5px,var(--snap) 0 2px,var(--case-edge) 3px,var(--snap) 4px,transparent 5px) left center/10px 10px no-repeat,
-    radial-gradient(circle at 5px 5px,var(--snap) 0 2px,var(--case-edge) 3px,var(--snap) 4px,transparent 5px) right center/10px 10px no-repeat;
+.case .snap { display:none; }
+:global([data-theme-storage='leather']) .case .snap {
+  display:block; position:absolute; pointer-events:none; z-index:3;
+  width:11px; height:11px; left:5%; top:-12px;
 }
+:global([data-theme-storage='leather']) .case .frontPocket .snap { top:auto; bottom:4px; }
+:global([data-theme-storage='leather']) .case .snap + .snap { left:auto; right:5%; }
 .case[data-open-satchel] .lining, .case[data-open-satchel] .flap { isolation:isolate; }
 .frontPocket {
   grid-area:3/1; position:relative; z-index:3; display:flex; justify-content:center;
@@ -156,8 +191,6 @@
 }
 .zip { display:none; }
 :global([data-theme-storage='leather']) .zip {
-  --zip-tape:color-mix(in srgb,var(--case-color) 36%,black);
-  --zip-metal:color-mix(in srgb,var(--lining) 58%,var(--case-edge));
   display:block; position:absolute; inset:0 6%; pointer-events:none;
 }
 .zip svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
@@ -207,7 +240,7 @@
 }
 .fileBack {
   inset:0 .09rem .12rem .14rem; transform:scaleX(-1);
-  background:color-mix(in srgb,var(--folder-paper) 84%,var(--folder-ink));
+  background:var(--folder-back);
 }
 .cardEdges {
   inset:.17rem .37rem .16rem .51rem; clip-path:none;
@@ -328,7 +361,7 @@
 @keyframes satchelDepositPaper {
   from { transform:translateY(-23px) rotate(-8deg); transform-origin:41px 15px; }
   28% { transform:translateY(0) rotate(0); transform-origin:41px 15px; }
-  to { transform:translateY(32px) rotate(0); transform-origin:41px 15px; }
+  to { transform:translateY(var(--deposit-depth,32px)) rotate(0); transform-origin:41px 15px; }
 }
 @media (prefers-reduced-motion:reduce) { .depositPaper { animation:none; visibility:hidden; } }
 

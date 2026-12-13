@@ -1,4 +1,4 @@
-import { useInventory } from './useInventory';
+import { useInventory, inventoryFolders, visibleFolders, type CoverageFilter } from './useInventory';
 import { PrintedNote, MagnetRow, CatalogMagnet, StrategyCard, StrategyCardTitle, StrategyDeck, StrategyDeckCard, StrategyDeckToolbar, SaveControl, ReferenceLink, Action, ActionLink, ActionAnchor, Field, SearchField, WritingField, Surface, Notice, EmptyState, DisclosureTrigger, Disclosure, VisibilityMark, DisclosurePanel, FieldCaption, LineIcon, RadioChoice } from '../../ui';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent, PointerEvent as ReactPointerEvent, ReactNode } from 'react';
@@ -8,7 +8,7 @@ import { useDialogFocus } from '../../app/useDialogFocus';
 import { useSearchParams } from 'react-router';
 
 import { NeedCatalogPicker } from '../../components/forms/NeedCatalogPicker';
-import { needs, needsBySlug, strategiesBySlug } from '../../data/catalog';
+import { needsBySlug, strategiesBySlug } from '../../data/catalog';
 import { readInventoryDraft, writeInventoryDraft } from '../../persistence/workflowDrafts';
 import type { InventoryDraft } from '../../persistence/workflowDrafts';
 import { useWorkflowDraftPersistence } from '../../persistence/useWorkflowDraftPersistence';
@@ -34,11 +34,8 @@ import strategyFormStyles from './StrategyForm.module.css';
 import { StrategySharingFields } from './StrategySharingFields';
 import styles from './InventoryPage.module.css';
 
-type CoverageFilter = 'all' | 'missing' | 'covered';
 type InventoryView = 'needs' | 'strategies';
 type Feedback = { kind: 'success' | 'warning' | 'error'; message: string } | null;
-
-const inventoryNeeds = [...needs].sort((left, right) => left.title.localeCompare(right.title));
 
 const EMPTY_ADD_DRAFT: InventoryDraft['add'] = {
   title: '', description: '', selectedNeeds: [], firstName: '', location: '',
@@ -121,22 +118,9 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
   }), [addDraft, coverageFilter, editDraft, expandedNeed]);
   const workflowDraftRef = useWorkflowDraftPersistence(workflowDraft, writeInventoryDraft);
 
-  const coverage = useMemo(() => {
-    const byNeed = new Map<string, InventoryStrategy[]>();
-    for (const entry of inventory) {
-      for (const slug of new Set(entry.needSlugs)) {
-        const pocket = byNeed.get(slug);
-        if (pocket) pocket.push(entry);
-        else byNeed.set(slug, [entry]);
-      }
-    }
-    const pockets = inventoryNeeds.map(need => ({ need, matching: byNeed.get(need.slug) ?? [] }));
-    return [...pockets.filter(pocket => pocket.matching.length), ...pockets.filter(pocket => !pocket.matching.length)];
-  }, [inventory]);
+  const coverage = useMemo(() => inventoryFolders(inventory), [inventory]);
   const query = needSearch.trim().toLocaleLowerCase();
-  const visibleCoverage = coverage.filter(({ need, matching }) =>
-    need.title.toLocaleLowerCase().includes(query)
-    && (coverageFilter === 'all' || coverageFilter === (matching.length ? 'covered' : 'missing')));
+  const visibleCoverage = visibleFolders(coverage, coverageFilter, query);
   const currentFolder = coverage.find(({ need }) => need.slug === expandedNeed);
   const [withdrawn, setWithdrawn] = useState<{ entry: InventoryStrategy; needSlug: string; index: number } | null>(null);
   const withdrawTimer = useRef<number | null>(null);
