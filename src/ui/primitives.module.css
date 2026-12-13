@@ -137,7 +137,14 @@
 :global([data-theme-layout='ruled']) .writingArea { border:1px solid var(--rule); border-inline-start:3px solid var(--rule); box-shadow:none; }
 :global([data-theme-layout='ruled']) .writingArea { --writing-ink:var(--sheet-ink); }
 :global(html[data-theme-surfaces='panels'][data-theme-field='custom']) .writingArea { background-color:var(--field-color); --writing-ink:var(--field-ink); }
-:global(html:not([data-theme-surfaces='panels'])) .writingArea { --writing-ink:var(--text); --writing-placeholder-ink:var(--secondary); }
+:global(html:not([data-theme-surfaces='panels'])) .writingArea {
+  --writing-ink:var(--material-paper-ink);
+  --writing-placeholder-ink:var(--material-paper-secondary);
+  border-color:color-mix(in srgb,var(--writing-ink) 62%,var(--surface-raised));
+  border-radius:var(--material-sheet-radius);
+  box-shadow:inset 0 2px 3px color-mix(in srgb,var(--writing-ink) 10%,transparent);
+  cursor:text;
+}
 .writingPlaceholder { color:var(--writing-placeholder-ink,var(--secondary)); pointer-events:none; }
 :global(html:not([data-theme-surfaces='panels'])) .writing[data-ui-owner]::placeholder { color:var(--secondary); }
 :global([data-theme-bevel='on']) .writingArea { box-shadow:var(--bevel-inset); }

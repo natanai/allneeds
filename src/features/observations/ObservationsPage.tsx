@@ -91,6 +91,7 @@ export function ObservationHelpContent({ topic }: { topic: string }) {
     <PrintedNote>It can miss context, including who said or felt something. When it finds little to go on, it offers general starting words. You decide what fits.</PrintedNote>
   </>;
   return <>
+    <PrintedNote>Practice separating what you saw or heard from what you think it meant. You can write about both.</PrintedNote>
     <PrintedNote>What did someone say or do that led you to your interpretation? Try describing that moment alongside what you thought or felt.</PrintedNote>
     <PrintedNote>Use the details you remember. Estimates are fine. You can describe harm directly.</PrintedNote>
   </>;
@@ -122,6 +123,7 @@ export function ObservationsPage() {
   const [feelingsMode, setFeelingsMode] = useState<'unmet' | 'met'>(initialDraft?.feelingsMode ?? 'unmet');
   const [undo, setUndo] = useState<{ draft: ObservationDraft; message: string } | null>(null);
   const [helpTopic, setHelpTopic] = useState<string | null>(null);
+  const [detailsOpen, setDetailsOpen] = useState(() => window.matchMedia('(min-width: 900px)').matches);
   const [guideOpen, setGuideOpen] = useState(false);
   const [guideSection, setGuideSection] = useState(guide.sections[0]?.id ?? 'methods');
   const [citation, setCitation] = useState<{ source: string; topic: string; index: number } | null>(null);
@@ -155,6 +157,11 @@ export function ObservationsPage() {
 
   const canLoad = Boolean(text.trim());
   const resultsOpen = showSuggestions && canLoad;
+  const highlightToggle = typeof CSS !== 'undefined' && CSS.highlights && typeof Highlight !== 'undefined' && (
+    <Action material="text" className={styles.toggle} onClick={() => setHighlights(value => !value)}>
+      {highlights ? 'Hide highlights' : 'Show highlights'}
+    </Action>
+  );
   const analysis = useMemo(() => analyzeObservation(text, feelingsMode, { includeSuggestions: resultsOpen }), [feelingsMode, resultsOpen, text]);
   const hasSuggestions = analysis.suggestions.feelings.length > 0 || analysis.suggestions.needs.length > 0;
   const detectedEntities = useMemo(() => {
@@ -314,52 +321,22 @@ export function ObservationsPage() {
   return (
     <article className={styles.page}>
       <header className={styles.header}>
-        <div>
-          <PageHeading>Observations</PageHeading>
-          <PrintedNote className={styles.intro}>Practice separating what you saw or heard from what you think it meant. You can write about both.</PrintedNote>
-        </div>
+        <PageHeading>Observations</PageHeading>
         <InfoAction onClick={() => setHelpTopic('basics')} aria-label="Observation basics" />
       </header>
-
-      <div className={styles.tools}>
-        <ExpandAction material="text" onClick={() => setShowExample(open => !open)} aria-expanded={showExample}>Example</ExpandAction>
-        <Action material="text" onClick={() => setHelpTopic('why')}>{guide.overview.title}</Action>
-        <Action material="text" aria-controls="observation-guide" onClick={() => {
-          setGuideOpen(true);
-          // Leave room for the passage below the heading, even on repeat visits.
-          window.requestAnimationFrame(() => focusGuideSource('observation-research-toggle', 'start'));
-        }} aria-label="Research &amp; sources">Research</Action>
-      </div>
-      {showExample && <Surface material="paper" className={styles.example}>
-        {practiceExample && <>
-          <PrintedNote><strong>First thought</strong> {practiceExample.evaluation}</PrintedNote>
-          <PrintedNote><strong>With the observation</strong> {practiceExample.observation}</PrintedNote>
-        </>}
-        <DisclosureRow title="Longer example">
-          <PrintedNote>“{EXAMPLE}”</PrintedNote>
-          <Action onClick={() => {
-            setUndo({ draft: draftRef.current, message: 'Example inserted.' });
-            setText(EXAMPLE);
-            setShowSuggestions(false);
-            setShowExample(false);
-            window.requestAnimationFrame(focusEditorAtEnd);
-          }}>{text ? 'Replace my text with this example' : 'Insert this example'}</Action>
-        </DisclosureRow>
-      </Surface>}
 
       <Surface as="section" className={styles.editorGrid} material="sheetBody" aria-label="Observation editor">
         <div className={styles.field} data-testid="observation-workspace-main">
           <AnnotatedObservationEditor
             id="observation-text"
-            labelledBy="observation-text-label"
+            prompt="What did you notice?"
             value={text}
             analysis={analysis}
             highlights={highlights}
             onChange={updateText}
-            placeholder={<span>Think of one moment. What did you see or hear?</span>}
           />
           <span className="visually-hidden" id="observation-hint">Highlights are optional writing cues. They can miss things.</span>
-          <div className={styles.actionRow}>
+          {text && <div className={styles.actionRow}>
             {resultsOpen
               ? <Action material="key" onClick={reviseObservation} aria-label="Revise observation">Revise</Action>
               : <Action material="key" disabled={!canLoad} onClick={() => {
@@ -370,18 +347,39 @@ export function ObservationsPage() {
                     results?.scrollIntoView({ block: 'nearest' });
                   });
                 }} aria-label="Explore possible feelings and needs">Explore</Action>}
-            <Action material="text" onClick={clear} disabled={!text} aria-label="Clear observation">Clear</Action>
-            {typeof CSS !== 'undefined' && CSS.highlights && typeof Highlight !== 'undefined' &&
-              <Action material="text" className={styles.toggle} onClick={() => setHighlights(value => !value)}>
-                {highlights ? 'Hide highlights' : 'Show highlights'}
-              </Action>}
-          </div>
+            <Action material="text" onClick={clear} aria-label="Clear observation">Clear</Action>
+            {highlightToggle}
+          </div>}
           {undo && <UndoNotice onUndo={undoReplacement}>{undo.message}</UndoNotice>}
           {storageError || draftError ? <Notice tone="error">{storageError || draftError}</Notice> : null}
           {canLoad && <div className={styles.handoffActions} role="group" aria-label="Continue writing">
             <Action onClick={continueCheckIn}>{updatingCheckIn ? 'Use in this check-in' : 'Continue with check-in'}</Action>
             <Action material="text" onClick={convertToJournal}>Write directly in Journal</Action>
           </div>}
+          <div className={styles.tools}>
+            <ExpandAction material="text" onClick={() => setShowExample(open => !open)} aria-expanded={showExample}>Example</ExpandAction>
+            <Action material="text" onClick={() => setHelpTopic('why')}>{guide.overview.title}</Action>
+            {(resultsOpen || showExample) && <Action material="text" aria-controls="observation-guide" onClick={() => {
+              if (guideOpen) focusGuideSource('observation-research-toggle', 'start');
+              else setGuideOpen(true);
+            }} aria-label="Research &amp; sources">Research</Action>}
+          </div>
+          {showExample && <Surface material="paper" className={styles.example}>
+            {practiceExample && <>
+              <PrintedNote><strong>First thought</strong> {practiceExample.evaluation}</PrintedNote>
+              <PrintedNote><strong>With the observation</strong> {practiceExample.observation}</PrintedNote>
+            </>}
+            <DisclosureRow title="Longer example">
+              <PrintedNote>“{EXAMPLE}”</PrintedNote>
+              <Action onClick={() => {
+                setUndo({ draft: draftRef.current, message: 'Example inserted.' });
+                setText(EXAMPLE);
+                setShowSuggestions(false);
+                setShowExample(false);
+                window.requestAnimationFrame(focusEditorAtEnd);
+              }}>{text ? 'Replace my text with this example' : 'Insert this example'}</Action>
+            </DisclosureRow>
+          </Surface>}
         </div>
 
         {resultsOpen && <section id="observation-results" tabIndex={-1} aria-label="Suggestions" className={styles.suggestions} data-mode="results">
@@ -438,11 +436,9 @@ export function ObservationsPage() {
         </div>
 
         <aside className={styles.supportRail} aria-label="Observation writing support">
-          <Surface as="section" className={styles.quickCheck} material="printedSection">
-            <div className={styles.slotHeader}>
-              <FieldCaption>Observation details</FieldCaption>
-              <InfoAction onClick={() => setHelpTopic('slots')} aria-label="About observation details" />
-            </div>
+          <Disclosure edge="start" open={detailsOpen} onToggle={event => setDetailsOpen(event.currentTarget.open)}>
+            <DisclosureTrigger variant="row"><strong>Observation details</strong></DisclosureTrigger>
+            <ObservationHelpContent topic="slots" />
             <div className={styles.slots} role="list" aria-label="Observation slots">
               {slotDefinitions.map((slot) => {
                 const satisfied = analysis.slots[slot.id].satisfied;
@@ -451,11 +447,14 @@ export function ObservationsPage() {
                 );
               })}
             </div>
-          </Surface>
+          </Disclosure>
         </aside>
       </Surface>
 
-      <Disclosure edge="block" id="observation-guide" className={styles.guide} open={guideOpen} onToggle={(event) => setGuideOpen(event.currentTarget.open)}>
+      <Disclosure edge="block" id="observation-guide" className={styles.guide} open={guideOpen} onToggle={(event) => {
+        setGuideOpen(event.currentTarget.open);
+        if (event.currentTarget.open) window.requestAnimationFrame(() => focusGuideSource('observation-research-toggle', 'start'));
+      }}>
         <DisclosureTrigger id="observation-research-toggle" variant="row"><strong>Research behind observations</strong></DisclosureTrigger>
         {guideOpen ? <div className={styles.guideCard}>
           <header className={styles.guideIntro}>
@@ -525,6 +524,7 @@ export function ObservationsPage() {
         bodyClassName={styles.dialogBody}
       >
         <div>{helpTopic ? <ObservationHelpContent topic={helpTopic} /> : null}</div>
+        {helpTopic === 'basics' && !text && highlightToggle}
       </OverlayShell>
     </article>
   );

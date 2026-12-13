@@ -47,6 +47,7 @@ async function captureField(field:Locator){
    try{
      return {owner:el.getAttribute('data-ui-owner'),role:el.getAttribute('data-ui-role'),background:stock,ink:css.color,icon:icon?getComputedStyle(icon).stroke:null,font:css.fontFamily,selection:css.outlineStyle,
        surfaces:document.documentElement.getAttribute('data-theme-surfaces'),
+       paperStock:resolve('--surface-raised'),paperInk:resolve('--material-paper-ink'),paperSecondary:resolve('--material-paper-secondary'),
        contextInk:resolve('--text'),contextSecondary:resolve('--secondary'),fieldInk:resolve('--field-ink'),fieldPlaceholder:resolve('--field-placeholder'),
        placeholder:rich?(placeholder?getComputedStyle(placeholder).color:null):el instanceof HTMLTextAreaElement?getComputedStyle(el,'::placeholder').color:null};
    }finally{probe.remove();}
@@ -76,7 +77,7 @@ for(const width of fieldContract.widths)for(const preset of fieldContract.preset
      let field:Locator;
      if(target.state==='strategies'){
        await openInventoryOptions(page);
-       await page.getByRole('tab',{name:/Strategies/}).click();
+       await page.getByRole('radio',{name:'All strategies',exact:true}).click();
      }
      field=page.getByRole(target.controlType!,{name:target.label,exact:true});
      if(target.state==='stage-one-resumed'){
@@ -95,10 +96,11 @@ for(const width of fieldContract.widths)for(const preset of fieldContract.preset
      evidence.push({setting:'field',value:hex,route,paint});
      const writing=target.controlType==='textbox';
      const paper=writing&&paint.surfaces!=='panels';
-     const expectedBackground=paper?'rgba(0, 0, 0, 0)':rgb(hex);
-     const expectedInk=paper?paint.contextInk:paint.fieldInk;
-     const expectedPlaceholder=paper?paint.contextSecondary:paint.fieldPlaceholder;
-     if(paint.background!==expectedBackground)failures.push(route+' '+hex+' expected '+(paper?'paper transparency':'field background')+' '+expectedBackground+' got '+paint.background);
+     const sheet=paper&&paint.owner==='EditableText';
+     const expectedBackground=sheet?paint.paperStock:paper?'rgba(0, 0, 0, 0)':rgb(hex);
+     const expectedInk=sheet?paint.paperInk:paper?paint.contextInk:paint.fieldInk;
+     const expectedPlaceholder=sheet?paint.paperSecondary:paper?paint.contextSecondary:paint.fieldPlaceholder;
+     if(paint.background!==expectedBackground)failures.push(route+' '+hex+' expected background '+expectedBackground+' got '+paint.background);
      if(paint.ink!==expectedInk)failures.push(route+' '+hex+' ink '+paint.ink+' != contextual ink '+expectedInk);
      if(writing&&paint.placeholder!==expectedPlaceholder)failures.push(route+' '+hex+' placeholder '+paint.placeholder+' != contextual placeholder '+expectedPlaceholder);
      if(paint.icon!==null&&paint.icon!==paint.ink)failures.push(route+' '+hex+' icon '+paint.icon+' != field ink '+paint.ink);
@@ -112,7 +114,7 @@ for(const width of fieldContract.widths)for(const preset of fieldContract.preset
    await info.attach('field-propagation',{body:JSON.stringify({preset,width,evidence,failures},null,2),contentType:'application/json'});
  }
  // Physical paper is a deliberate non-effect: changing window field
- // pigment must not change its transparent stock or its contextual ink.
+ // pigment must not change its stock or its contextual ink.
  for(const target of fieldContract.targets.filter(t=>t.controlType==='textbox')){
    const samples=evidence.filter(e=>e.route===target.route&&e.paint.surfaces!=='panels');
    if(samples.length){

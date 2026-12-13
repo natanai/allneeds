@@ -14,9 +14,14 @@
   z-index: 2;
   margin: 1.1rem;
   display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   align-content: start;
+  align-items: baseline;
   gap: var(--space-1);
 }
+
+.root:focus-within .placeholder { visibility: hidden; }
+.practice { text-wrap: balance; flex: 1; min-width: min(12rem, 100%); margin: 0; }
 
 .annotationTools {
   position: relative;
@@ -94,7 +99,6 @@
 
 @media (max-width: 640px) {
   .shell { gap: var(--space-1); }
-  .annotationTools > [data-ui-owner="FieldCaption"] { flex:1; min-width:min(6rem,100%); }
   .annotationTools > button { padding-inline:.45rem; max-width:100%; }
   .root { min-height: 11.4rem; }
   .surface { min-height: 11.4rem; padding: .82rem .86rem; }

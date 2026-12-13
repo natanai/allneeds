@@ -80,7 +80,7 @@
         {
           "context": "non-panel writing surfaces",
           "property": "field-pigment",
-          "expected": "Transparent writing stock and contextual text/placeholder ink do not change when recessed field pigment changes.",
+          "expected": "The Observation editor uses paper and its matching ink. Native writing areas keep their underlying stock and contextual ink. Neither follows recessed field pigment.",
           "reason": "Writing is ink on paper, not a separately pigmented recessed control. Panel recipe retains field pigment."
         }
       ],
