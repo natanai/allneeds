@@ -9,7 +9,7 @@ import styles from './StorageCase.module.css';
 const frameStepMs = 45;
 const openFrame = 3;
 export const satchelOpenPreviewMs = 170;
-const leatherTurnMs = 840;
+const leatherTurnMs = 420;
 const leatherPoseCount = 16;
 export const leatherSatchelOpenPreviewMs = leatherTurnMs + 24;
 const clamp01 = (n: number) => Math.max(0, Math.min(1, n));
