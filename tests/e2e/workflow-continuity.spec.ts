@@ -28,12 +28,12 @@ test('an Observation draft survives routes and reload, then copies safely into d
   await nav.getByRole('link', { name: 'Needs', exact: true }).click();
   await nav.getByRole('link', { name: 'Observations', exact: true }).click();
   await expect(editor).toHaveText(observation);
-  await expect(page.getByRole('radio', { name: 'Met', exact: true })).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByRole('radio', { name: 'Met', exact: true })).toBeChecked();
   await expect(page.getByRole('heading', { name: 'Feelings and Needs to explore' })).toBeVisible();
 
   await page.reload();
   await expect(editor).toHaveText(observation);
-  await expect(page.getByRole('radio', { name: 'Met', exact: true })).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByRole('radio', { name: 'Met', exact: true })).toBeChecked();
   await page.getByRole('button', { name: 'Write directly in Journal', exact: true }).click();
 
   const journalDialog = page.getByRole('dialog', { name: 'Journal' });
