@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 
-import { PageHeading, CatalogToolbar, MagnetBoard, EmptyState, PrintedNote } from '../../ui';
-import type { MagnetBoardItem } from '../../components/magnets/MagnetBoard';
+import { PageHeading, CatalogToolbar, EmptyState, PrintedNote, MagnetBoard, catalogMagnetItem } from '../../ui';
 import { fauxFeelings } from '../../data/catalog';
 import { readBrowseQuery, writeBrowseQuery } from '../../persistence/browseState';
 import { readMagnetPlayPreference } from '../../persistence/magnetLayoutStore';
@@ -19,12 +18,7 @@ export function FauxFeelingsPage() {
       : fauxFeelings,
     [normalizedQuery],
   );
-  const items = useMemo<MagnetBoardItem[]>(() => visible.map((feeling) => ({
-    id: `faux-feelings-${feeling.slug}`,
-    label: feeling.title,
-    to: `/faux-feelings/${feeling.slug}`,
-    tone: 'selection',
-  })), [visible]);
+  const items = useMemo(() => visible.map(word => catalogMagnetItem('fauxFeeling', word)), [visible]);
 
   return (
     <section className={styles.page} aria-labelledby="faux-feelings-title">

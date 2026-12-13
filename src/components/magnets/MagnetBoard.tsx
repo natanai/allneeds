@@ -8,6 +8,7 @@ import {
 import type {
   AriaAttributes,
   CSSProperties,
+  DOMAttributes,
   DragEvent as ReactDragEvent,
   MouseEvent as ReactMouseEvent,
   PointerEvent as ReactPointerEvent,
@@ -1503,8 +1504,8 @@ export function MagnetBoard({
         className={styles.boardToggle}
       />}
       {items.map((item) => {
-        const {compound,customProperties,classes,content}=magnetFace(item,variant);
-        if (compound) {
+        if (isCompound(item, variant)) {
+          const {customProperties,classes,content}=magnetFace(item,variant);
           return <div key={item.id}
             className={`${classes} ${styles.compound} ${item.controls ? styles.compoundWithControls : ''}`} style={customProperties}
             data-magnet-id={item.id} data-need-slug={item.needSlug} data-compound="true" data-ui-owner="MagnetBoard" data-ui-role="compoundMagnet" role="group" aria-label={`${item.label} controls`}
@@ -1538,21 +1539,7 @@ export function MagnetBoard({
             {item.actions ? <div className={styles.compoundActions} data-magnet-controls>{item.actions}</div> : null}
           </div>;
         }
-        const shared = {
-          className: classes,
-          style: customProperties,
-          'data-magnet-id': item.id,
-          'data-ui-owner': 'MagnetBoard',
-          'data-ui-role': variant==='home'?'homeMagnet':variant==='nav'?'navigationMagnet':'wordMagnet',
-          'data-pending': item.pending ? 'true' : undefined,
-          'data-need-slug': item.needSlug,
-          'aria-label': item.ariaLabel,
-          'aria-current': item.active ? ('page' as const) : undefined,
-          'aria-pressed': !item.to && item.selected !== undefined ? item.selected : undefined,
-          'aria-expanded': item.ariaExpanded,
-          'aria-haspopup': item.ariaHasPopup,
-          'aria-controls': item.ariaControls,
-          draggable: false,
+        const bindings = {
           ref: (element: MagnetElement | null) => {
             if (element) elementsRef.current.set(item.id, element);
             else elementsRef.current.delete(item.id);
@@ -1566,46 +1553,7 @@ export function MagnetBoard({
           onClick: (event: ReactMouseEvent<MagnetElement>) => handleClick(event, item.id),
         };
 
-        if (item.graphic && item.to) {
-          return <Link key={item.id} to={item.to} state={item.state} {...shared} className={styles.graphicMagnet}
-            onClick={event => {
-              handleClick(event, item.id);
-              if (!event.defaultPrevented) item.onGraphicLinkActivate?.(event);
-            }}>
-            {item.graphic}
-          </Link>;
-        }
-        if (variant === 'home' && item.home && item.to) {
-          const object = item.home;
-          return <Link key={item.id} to={item.to} state={item.state} {...shared}
-            className={styles.homeObject}
-            data-home-part={object.part}
-            data-shortcut-link={object.part === 'device' ? '' : undefined}
-            data-pressed={object.part==='device' ? Boolean(object.pressed) : undefined}
-            onPointerDown={event => { handlePointerDown(event, item.id); object.onPointerDown?.(event); }}
-            onPointerUp={event => { finishDrag(event); object.onPointerUp?.(event); }}
-            onPointerCancel={event => { finishDrag(event); object.onPointerCancel?.(event); }}
-            onPointerLeave={object.onPointerLeave}
-            onClick={event => { handleClick(event, item.id); if (!event.defaultPrevented) object.onClick?.(event); }}>
-            {object.content}
-          </Link>;
-        }
-        if (item.to) {
-          return <Link key={item.id} to={item.to} state={item.state} {...shared}>{content}</Link>;
-        }
-        return (
-          <button
-            key={item.id}
-            type="button"
-            {...shared}
-            onClick={(event) => {
-              handleClick(event, item.id);
-              if (!event.defaultPrevented) item.onActivate?.();
-            }}
-          >
-            {content}
-          </button>
-        );
+        return renderMagnetControl(item, variant, bindings);
       })}
     </div>
   );
@@ -1613,14 +1561,74 @@ export function MagnetBoard({
 
 /** A passive stock sample draws exactly the live MagnetBoard face, without
  * packing, drag handlers, navigation, persistence or a second physics board. */
-export function MagnetBoardSample({label,description,play=false,className,children}: {label:string;description?:string;play?:boolean;className?:string;children:ReactNode}) {
+export function MagnetBoardSample({label,play=false,className,children}: {label:string;play?:boolean;className?:string;children:ReactNode}) {
   return <div data-ui-owner="MagnetBoardSample" data-ui-role="boardPreview" data-enamel-surface="board" data-ready="true"
     className={[styles.board,styles.sample,play?styles.playMode:'',className].filter(Boolean).join(' ')}
-    role={description?'img':'group'} aria-label={label}>{children}</div>;
+    role="img" aria-label={label}>{children}</div>;
 }
 
-function magnetFace(item:MagnetBoardItem,variant:'content'|'nav'|'home') {
-  const compound = variant === 'content' && Boolean(item.actions || item.controls);
+type MagnetVariant = 'content' | 'nav' | 'home';
+type MagnetBindings = Pick<DOMAttributes<MagnetElement>,
+  'onPointerDown' | 'onPointerMove' | 'onPointerUp' | 'onPointerCancel' | 'onLostPointerCapture' | 'onDragStart' | 'onClick'
+> & { ref?: (element: MagnetElement | null) => void };
+
+function isCompound(item: MagnetBoardItem, variant: MagnetVariant) {
+  return variant === 'content' && Boolean(item.actions || item.controls);
+}
+
+/** Only movable boards supply pointer, click suppression and measurement bindings. */
+function renderMagnetControl(item: MagnetBoardItem, variant: MagnetVariant, bindings?: MagnetBindings) {
+  const { classes, customProperties, content } = magnetFace(item, variant);
+  const shared = {
+    className: classes,
+    style: customProperties,
+    'data-magnet-id': bindings ? item.id : undefined,
+    'data-ui-owner': 'MagnetBoard',
+    'data-ui-role': variant==='home'?'homeMagnet':variant==='nav'?'navigationMagnet':'wordMagnet',
+    'data-pending': item.pending ? 'true' : undefined,
+    'data-need-slug': item.needSlug,
+    'aria-label': item.ariaLabel,
+    'aria-current': item.active ? ('page' as const) : undefined,
+    'aria-pressed': !item.to && item.selected !== undefined ? item.selected : undefined,
+    'aria-expanded': item.ariaExpanded,
+    'aria-haspopup': item.ariaHasPopup,
+    'aria-controls': item.ariaControls,
+    draggable: false,
+    ...bindings,
+  };
+  if (item.graphic && item.to) {
+    return <Link key={item.id} to={item.to} state={item.state} {...shared} className={styles.graphicMagnet}
+      onClick={event => {
+        bindings?.onClick?.(event);
+        if (!event.defaultPrevented) item.onGraphicLinkActivate?.(event);
+      }}>
+      {item.graphic}
+    </Link>;
+  }
+  if (variant === 'home' && item.home && item.to) {
+    const object = item.home;
+    return <Link key={item.id} to={item.to} state={item.state} {...shared}
+      className={styles.homeObject}
+      data-home-part={object.part}
+      data-shortcut-link={object.part === 'device' ? '' : undefined}
+      data-pressed={object.part==='device' ? Boolean(object.pressed) : undefined}
+      onPointerDown={event => { bindings?.onPointerDown?.(event); object.onPointerDown?.(event); }}
+      onPointerUp={event => { bindings?.onPointerUp?.(event); object.onPointerUp?.(event); }}
+      onPointerCancel={event => { bindings?.onPointerCancel?.(event); object.onPointerCancel?.(event); }}
+      onPointerLeave={object.onPointerLeave}
+      onClick={event => { bindings?.onClick?.(event); if (!event.defaultPrevented) object.onClick?.(event); }}>
+      {object.content}
+    </Link>;
+  }
+  if (item.to) return <Link key={item.id} to={item.to} state={item.state} {...shared}>{content}</Link>;
+  return <button key={item.id} type="button" {...shared} onClick={event => {
+    bindings?.onClick?.(event);
+    if (!event.defaultPrevented) item.onActivate?.();
+  }}>{content}</button>;
+}
+
+function magnetFace(item: MagnetBoardItem, variant: MagnetVariant) {
+  const compound = isCompound(item, variant);
   const iconUrl = item.needSlug ? assetPath(`icons/needs/${item.needSlug}.svg`) : item.iconUrl;
   const customProperties = {
     '--magnet-tilt': `${variant === 'home' ? 0 : getMagnetTilt(item.id)}deg`,
@@ -1649,24 +1657,35 @@ function magnetFace(item:MagnetBoardItem,variant:'content'|'nav'|'home') {
       ) : null}
     </>
   );
-  return {compound,customProperties,classes,content};
-}
-export function needMagnetItem(need: { slug: string; title: string }): MagnetBoardItem {
-  return { id: `needs-${need.slug}`, label: need.title, kind: 'need', tone: 'selection', needSlug: need.slug };
+  return {customProperties,classes,content};
 }
 
-/** On cardstock, the same faces flow with the text and leave swipes to the scroll container. */
-export function MagnetRow({ children }: { children: ReactNode }) {
-  return <div className={`${styles.board} ${styles.inlineRow}`} data-ready="true">{children}</div>;
+type CatalogKind = 'need' | 'feeling' | 'fauxFeeling';
+type CatalogWord = { slug: string; title: string };
+type CatalogOptions = Pick<MagnetBoardItem, 'ariaLabel' | 'ariaHasPopup' | 'onActivate' | 'badge' | 'detail' | 'selected' | 'tone'>;
+
+/** Keep the catalog identity when a word opens a local preview or selects a value. */
+export function catalogMagnetItem(kind: CatalogKind, word: CatalogWord, options: CatalogOptions & { id?: string } = {}): MagnetBoardItem {
+  const collection = kind === 'need' ? 'needs' : kind === 'feeling' ? 'feelings' : 'faux-feelings';
+  return {
+    id: `${collection}-${word.slug}`,
+    label: word.title,
+    to: options.onActivate ? undefined : `/${collection}/${word.slug}`,
+    kind: kind === 'fauxFeeling' ? 'default' : kind,
+    tone: 'selection',
+    needSlug: kind === 'need' ? word.slug : undefined,
+    iconUrl: kind === 'feeling' ? assetPath(`icons/feelings/${word.slug}.svg`) : undefined,
+    ...options,
+  };
 }
 
-export function NeedMagnetButton({ need, label, onActivate }: {
-  need: { slug: string; title: string }; label: string; onActivate: () => void;
-}) {
-  const { classes, customProperties, content } = magnetFace(needMagnetItem(need), 'content');
-  return <button type="button" className={classes} style={customProperties} data-need-slug={need.slug}
-    data-ui-owner="MagnetBoard" data-ui-role="wordMagnet" draggable={false} aria-label={label}
-    onClick={onActivate}>{content}</button>;
+/** Fixed rows leave swipes to the surrounding editor, card or sheet. */
+export function MagnetRow({ children, onMouseDown }: { children: ReactNode; onMouseDown?: DOMAttributes<HTMLDivElement>['onMouseDown'] }) {
+  return <div className={`${styles.board} ${styles.inlineRow}`} data-ready="true" onMouseDown={onMouseDown}>{children}</div>;
+}
+
+export function CatalogMagnet({ kind, word, ...options }: CatalogOptions & { kind: CatalogKind; word: CatalogWord }) {
+  return renderMagnetControl(catalogMagnetItem(kind, word, options), 'content');
 }
 
 export function MagnetSpecimen({ item, artwork, label, className, style }: {

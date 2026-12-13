@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 
-import { PageHeading, CatalogToolbar, MagnetBoard, needMagnetItem, EmptyState } from '../../ui';
-import type { MagnetBoardItem } from '../../components/magnets/MagnetBoard';
+import { PageHeading, CatalogToolbar, EmptyState, MagnetBoard, catalogMagnetItem } from '../../ui';
 import { needs } from '../../data/catalog';
 import { readBrowseQuery, writeBrowseQuery } from '../../persistence/browseState';
 import { readMagnetPlayPreference } from '../../persistence/magnetLayoutStore';
@@ -19,10 +18,7 @@ export function NeedsPage() {
       : needs,
     [normalizedQuery],
   );
-  const items = useMemo<MagnetBoardItem[]>(() => visibleNeeds.map((need) => ({
-    ...needMagnetItem(need),
-    to: `/needs/${need.slug}`,
-  })), [visibleNeeds]);
+  const items = useMemo(() => visibleNeeds.map(word => catalogMagnetItem('need', word)), [visibleNeeds]);
 
   return (
     <section className={styles.page} aria-labelledby="needs-title">

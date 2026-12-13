@@ -1,4 +1,4 @@
-import { SectionHeading, Action, ActionLink, Field, Surface, WritingField, SearchField, Readout, WordLabel, Notice, MetricReading, PageTurnSurface, FieldCaption, LineIcon, PrintedNote, PrintedRow, SelectionMark } from '../../ui';
+import { SectionHeading, Action, ActionLink, CatalogMagnet, MagnetRow, Field, Surface, WritingField, SearchField, Readout, WordLabel, Notice, MetricReading, PageTurnSurface, FieldCaption, LineIcon, PrintedNote, PrintedRow, SelectionMark } from '../../ui';
 import { orderedJournalPages } from './journalPageTurn';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
@@ -194,7 +194,12 @@ export function JournalBook({ entries, initialEntryId, signedIn, onSave, onRemov
           <Surface as="aside" material="sheetBody" className={styles.sidebar}>
             {entry.mood ? <MetricReading label="Emotional coordinates" value={entry.mood.kind === 'rated' ? `Valence ${entry.mood.value > 0 ? '+' : ''}${entry.mood.value}${entry.mood.arousal === undefined ? ' · Arousal not recorded' : ` · Arousal ${entry.mood.arousal > 0 ? '+' : ''}${entry.mood.arousal}`}` : entry.mood.kind === 'mixed' ? 'Mixed feelings' : 'Not sure'} /> : <PrintedNote as="small" size="caption">Emotional coordinates were not recorded.</PrintedNote>}
             <div className={styles.chips}>{entry.feelings.map((item) => <WordLabel key={item.feeling}>{item.feeling} · {item.ratingSource === 'unknown' ? 'intensity not recorded' : `${item.intensity}/10`}</WordLabel>)}</div>
-            <div className={styles.chips}>{entry.needs.map((slug) => <ActionLink key={slug} to={`/needs/${slug}`}>{needsBySlug.get(slug)?.title ?? slug}</ActionLink>)}{entry.tags.map((tag) => <WordLabel key={tag}>#{tag}</WordLabel>)}</div>
+            {entry.needs.length > 0 && <MagnetRow>{entry.needs.map(slug => {
+              const need = needsBySlug.get(slug);
+              return need ? <CatalogMagnet key={slug} kind="need" word={need} />
+                : <ActionLink key={slug} material="text" to={`/needs/${slug}`}>{slug}</ActionLink>;
+            })}</MagnetRow>}
+            {entry.tags.length > 0 && <div className={styles.chips}>{entry.tags.map(tag => <WordLabel key={tag}>#{tag}</WordLabel>)}</div>}
             {entry.sensations.length ? <PrintedNote>Body sensations: {entry.sensations.join(', ')}</PrintedNote> : null}
             {entry.strategies.length ? <PrintedNote>Strategies: {entry.strategies.join(', ')}</PrintedNote> : null}
             <PrintedNote as="small" size="caption">Originally saved {formatJournalDate(entry.createdAtISO ?? entry.dateISO)}</PrintedNote>

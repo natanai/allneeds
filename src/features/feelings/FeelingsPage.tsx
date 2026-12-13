@@ -1,8 +1,7 @@
 import { useMemo, useState } from 'react';
 
-import { PageHeading, SectionHeading, CatalogToolbar, MagnetBoard, EmptyState, ActionLink, WheelMark, Surface } from '../../ui';
-import type { MagnetBoardItem } from '../../components/magnets/MagnetBoard';
-import { assetPath, feelings } from '../../data/catalog';
+import { PageHeading, SectionHeading, CatalogToolbar, EmptyState, ActionLink, WheelMark, Surface, MagnetBoard, catalogMagnetItem } from '../../ui';
+import { feelings } from '../../data/catalog';
 import { readBrowseQuery, writeBrowseQuery } from '../../persistence/browseState';
 import { readMagnetPlayPreference } from '../../persistence/magnetLayoutStore';
 import styles from './FeelingsPage.module.css';
@@ -21,14 +20,7 @@ export function FeelingsPage() {
     [normalizedQuery],
   );
 
-  const items = useMemo<MagnetBoardItem[]>(() => visibleFeelings.map((feeling) => ({
-    id: `feelings-${feeling.slug}`,
-    label: feeling.title,
-    to: `/feelings/${feeling.slug}`,
-    kind: 'feeling',
-    tone: 'selection',
-    iconUrl: assetPath(`icons/feelings/${feeling.slug}.svg`),
-  })), [visibleFeelings]);
+  const items = useMemo(() => visibleFeelings.map(word => catalogMagnetItem('feeling', word)), [visibleFeelings]);
 
   return (
     <section className={styles.page} aria-labelledby="feelings-title">

@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "repository": "natanai/allneeds",
   "branch": "migration/canonical-ui",
-  "updatedOn": "2026-12-10",
+  "updatedOn": "2026-12-13",
   "published": false,
   "productionBaseline": "e07d55400a0c26928e209afc6d36f1b698895763",
   "status": "Completed on the migration branch and ready for user review.",
@@ -162,6 +162,23 @@
     ],
     "verification": "Added focused Playwright regression at 320, 390, 768, 1024 and 1280 CSS pixels. Local browser, build and owner checks not run in connector-only environment.",
     "status": "Pending validation and review."
+  },
+  "exploreCatalogMagnets": {
+    "branch": "refine/explore-catalog-magnets",
+    "base": "8db58db5a82e64a5a4d55cf117f1934a40ee4796",
+    "owner": "src/components/magnets/MagnetBoard.tsx",
+    "changes": [
+      "Movable boards and fixed rows use catalogMagnetItem and renderMagnetControl. Fixed rows keep native links or local actions and leave swipes to scrolling. Passive Customizer previews use the shared magnet face.",
+      "Explore shows suggestions ahead of secondary actions. The shared writing surface handles placeholder visibility. Matching, evidence, citations and saved data formats are unchanged."
+    ],
+    "verification": "Production build and 455 unit tests passed. Verified 16 routes at 390 and 1280 CSS pixels in each built-in preset. Compared eight Explore links to their catalog magnets across presets and a saved appearance change. Checked local previews, folder and Journal links. Chromium emulation only.",
+    "outstanding": {
+      "check": "pnpm check:ui",
+      "baselineOpen": 34,
+      "open": 33,
+      "new": 0,
+      "scope": "All 33 remaining reviews match Inventory findings on the base commit. Review satchel motion, folder and backdrop styles separately from genuine local overrides such as the StrategyForm writing-field chrome and backup button type size. No exceptions added."
+    }
   },
   "inventorySatchel": {
     "branch": "feature/inventory-satchel",

@@ -638,10 +638,11 @@
   min-height:0; padding:0; overflow:visible; overscroll-behavior:auto;
   background:none; border:0; border-radius:0; box-shadow:none;
 }
-.inlineRow .magnet.need {
+.inlineRow .magnet {
   position:relative; inset:auto; max-width:100%; min-width:0; transform:none; translate:none;
   gap:.2rem; padding:.1rem .3rem;
 }
+.inlineRow .label { min-width:0; white-space:normal; overflow-wrap:anywhere; }
 .inlineRow .magnet:focus-visible { z-index:2; outline-offset:0; }
 
 /* The specimen is a real magnet face without kinetic positioning. */

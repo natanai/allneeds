@@ -1,11 +1,9 @@
-import { PageHeading, SectionHeading, Surface, ActionLink } from '../../ui';
+import { PageHeading, SectionHeading, Surface, ActionLink, MagnetBoard, catalogMagnetItem, type MagnetBoardItem } from '../../ui';
 import { useMemo, useState } from 'react';
 import { useParams } from 'react-router';
 
-import { MagnetBoard } from '../../components/magnets/MagnetBoard';
-import type { MagnetBoardItem } from '../../components/magnets/MagnetBoard';
 import { ShuffleButton } from '../../components/forms/ShuffleButton';
-import { assetPath, fauxFeelingsBySlug } from '../../data/catalog';
+import { fauxFeelingsBySlug } from '../../data/catalog';
 import { readMagnetPlayPreference } from '../../persistence/magnetLayoutStore';
 import styles from './FauxFeelingDetailPage.module.css';
 
@@ -34,22 +32,8 @@ function RelatedBoard({ title, items, storageKey }: RelatedBoardProps) {
 export function FauxFeelingDetailPage() {
   const { slug = '' } = useParams();
   const fauxFeeling = fauxFeelingsBySlug.get(slug);
-  const feelingItems = useMemo<MagnetBoardItem[]>(() => fauxFeeling?.feelings.map((feeling) => ({
-    id: `feelings-${feeling.slug}`,
-    label: feeling.title,
-    to: `/feelings/${feeling.slug}`,
-    kind: 'feeling',
-    tone: 'selection',
-    iconUrl: assetPath(`icons/feelings/${feeling.slug}.svg`),
-  })) ?? [], [fauxFeeling]);
-  const needItems = useMemo<MagnetBoardItem[]>(() => fauxFeeling?.needs.map((need) => ({
-    id: `needs-${need.slug}`,
-    label: need.title,
-    to: `/needs/${need.slug}`,
-    kind: 'need',
-    tone: 'selection',
-    needSlug: need.slug,
-  })) ?? [], [fauxFeeling]);
+  const feelingItems = useMemo(() => (fauxFeeling?.feelings ?? []).map(word => catalogMagnetItem('feeling', word)), [fauxFeeling]);
+  const needItems = useMemo(() => (fauxFeeling?.needs ?? []).map(word => catalogMagnetItem('need', word)), [fauxFeeling]);
 
   if (!fauxFeeling) {
     return <Surface as="section" className={styles.notFound} material="paper"><PageHeading>Faux feeling not found</PageHeading><ActionLink material="text" to="/faux-feelings">Return to faux feelings</ActionLink></Surface>;
