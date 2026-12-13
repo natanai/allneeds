@@ -94,7 +94,7 @@
 .filingRail { display:grid; grid-template-rows:minmax(0,1fr); justify-items:center; align-items:stretch; min-height:0; padding-block:.35rem; }
 .filingWheel { min-height:0; height:100%; width:28px; }
 .folderCompartment[hidden] { display:none; }
-.folderDetail { flex:1 1 0; min-width:0; min-height:0; overflow:auto; overscroll-behavior:contain; display:flex; flex-direction:column; gap:0; padding:.25rem .1rem .45rem; container-type:inline-size; }
+.folderDetail { flex:1 1 0; min-width:0; min-height:0; overflow:auto; overscroll-behavior:contain; display:flex; flex-direction:column; gap:0; padding:0; container-type:inline-size; }
 .folderHeader { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:0 .25rem; flex:none; }
 .folderHeader > [data-folder-tab] { grid-column:1; justify-self:start; }
 .folderKeys { grid-column:2; display:flex; align-items:center; justify-content:flex-end; gap:.25rem; padding-block-end:.25rem; }

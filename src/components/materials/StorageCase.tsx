@@ -61,7 +61,7 @@ export function StorageFolderLabel({ need, count }: { need: { slug: string; titl
  * Its native button is the handle that returns the whole jacket to the bag. */
 export function StorageFolderTab({ need, count, className, ...props }: Omit<PocketProps, 'sample' | 'firstTitle'>) {
   return <Action {...props} material="text" className={[styles.openFolderTab, className].filter(Boolean).join(' ')}
-    data-folder-tab aria-description={`${count} saved ${count === 1 ? 'strategy' : 'strategies'}`}>
+    data-folder-tab="" aria-description={`${count} saved ${count === 1 ? 'strategy' : 'strategies'}`}>
     <LineIcon name="back" />
     <StorageFolderLabel need={need} />
   </Action>;

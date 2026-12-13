@@ -606,7 +606,7 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
                 </div>}
                 </div>
                 {currentFolder && <DisclosurePanel id={`inventory-need-popover-${currentFolder.need.slug}`} stock="folder"
-                  className={styles.folderDetail} data-open-folder-jacket role="region" aria-label={`${currentFolder.need.title} strategies`}>
+                  className={styles.folderDetail} data-open-folder-jacket="" role="region" aria-label={`${currentFolder.need.title} strategies`}>
                   <FiledStrategyDeck key={currentFolder.need.slug} entries={filedEntries}
                     tab={<StorageFolderTab ref={folderCloseButton} need={currentFolder.need} count={currentFolder.matching.length}
                       aria-label={`Close ${currentFolder.need.title} strategies`}
@@ -754,16 +754,16 @@ function FiledStrategyDeck({ entries, tab, details, empty, onManage, onRemove, w
       <div className={styles.folderKeys}>
         {details}
         {count > 1 && <StrategyDeckToolbar compact list={list} onToggle={() => setList(value => !value)} onShuffle={() => {
-      const ids = cards.map(card => card.id);
-      for (let i = ids.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [ids[i], ids[j]] = [ids[j]!, ids[i]!];
-      }
-      setOrder(ids); setActiveIndex(0);
+          const ids = cards.map(card => card.id);
+          for (let i = ids.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [ids[i], ids[j]] = [ids[j]!, ids[i]!];
+          }
+          setOrder(ids); setActiveIndex(0);
         }} />}
       </div>
     </div>
-    <div className={styles.folderBody} data-open-folder-body>
+    <div className={styles.folderBody} data-open-folder-body="">
     {count > 0 ? <StrategyDeck fit list={list} count={count} activeIndex={index} onMove={offset => setActiveIndex(current => (current + offset + count) % count)}>
       {cards.map((entry, i) => {
         const contributor = [entry.contributor?.name ?? entry.firstName, entry.contributor?.location ?? entry.location].filter(Boolean).join(' • ');
