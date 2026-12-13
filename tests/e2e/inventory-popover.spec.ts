@@ -502,17 +502,25 @@ test('only the inventory magnet changes frame, and closes back on its board', as
   await expect(trigger).toBeVisible();
   await page.evaluate(() => {
     const mark = document.querySelector('[data-magnet-id="nav-inventory"] [data-satchel-mark]')!;
+    const poses = new Set<string>();
     const observer = new MutationObserver(() => {
       const frame = mark.getAttribute('data-satchel-frame');
       if (frame !== '0' && frame !== '3') sessionStorage.setItem('satchel-intermediate-frame', 'true');
+      const pose = mark.getAttribute('data-satchel-pose');
+      if (pose && pose !== '0' && pose !== '36') {
+        poses.add(pose);
+        sessionStorage.setItem('satchel-distinct-poses', String(poses.size));
+      }
     });
-    observer.observe(mark, { attributes: true, attributeFilter: ['data-satchel-frame'] });
+    observer.observe(mark, { attributes: true, attributeFilter: ['data-satchel-frame', 'data-satchel-pose'] });
   });
   await trigger.click();
   const bag = page.getByRole('dialog', { name: 'Strategy inventory' });
   await expect(bag).toBeVisible();
   expect(await page.evaluate(() => sessionStorage.getItem('satchel-intermediate-frame'))).toBe('true');
   await expect(mark).toHaveAttribute('data-satchel-frame', '3');
+  await expect(mark).toHaveAttribute('data-satchel-pose', '36');
+  expect(await page.evaluate(() => Number(sessionStorage.getItem('satchel-distinct-poses')))).toBeGreaterThanOrEqual(5);
   await bag.getByRole('button', { name: 'Close strategy inventory' }).click();
   await expect(bag).toHaveCount(0);
   await expect(mark).toHaveAttribute('data-satchel-frame', '0');
@@ -540,6 +548,13 @@ test('leather flap stays upright behind the same overlapping folders as the open
   await expect(trigger).toHaveAccessibleName('Inventory, 1 strategy');
   await expect(badge).toHaveText('1');
   await expect(cover).toBeVisible();
+  const photosDecode = async () => mark.locator('image').evaluateAll(images =>
+    Promise.all(images.map(async node => {
+      const image = new Image();
+      image.src = node.getAttribute('href') ?? '';
+      try { await image.decode(); return image.naturalWidth > 0; } catch { return false; }
+    })));
+  expect(await photosDecode()).toEqual([true, true]);
   const closed = await size();
   const front = (await cover.boundingBox())!;
   const card = (await badge.boundingBox())!;
@@ -550,6 +565,7 @@ test('leather flap stays upright behind the same overlapping folders as the open
   await expect(bag).toBeVisible();
   await expect(mark).toHaveAttribute('data-satchel-frame', '3');
   await expect(cover).toBeHidden();
+  expect(await photosDecode()).toEqual([true, true]);
   await expect(folders).toHaveCount(4);
   const slugs = () => folders.evaluateAll(tabs => tabs.map(tab => tab.getAttribute('data-satchel-folder')));
   const actual = await bag.locator('[data-folder-deck] button').evaluateAll(buttons =>

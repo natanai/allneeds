@@ -90,34 +90,17 @@
   display:block; width:100%; height:100%; overflow:visible;
   filter:drop-shadow(0 1.5px 0 rgb(0 0 0 / .4));
 }
-/* Fit the whole raised flap without changing the measured magnet. Both
-   sides turn about the same hinge. The lining stops upright at frame 2. */
+/* The flap turns in the SVG, within the same measured magnet box. */
 .leatherBag {
   --badge-paper:color-mix(in srgb,var(--lining) 7%,white);
   --badge-ink:color-mix(in srgb,var(--outline) 36%,black);
   --badge-edge:color-mix(in srgb,var(--selection) 74%,var(--badge-ink));
   --deposit-depth:50px;
-  transform:translate(22px,28px);
 }
-.grain { mix-blend-mode:soft-light; opacity:var(--case-texture); }
+.photo { opacity:min(1,calc(var(--case-texture) * 1.4)); }
 .stitching { fill:none; stroke:var(--case-thread); stroke-width:.42; stroke-dasharray:.85 .62; }
 .badge { filter:drop-shadow(.4px 1px .6px rgb(0 0 0 / .4)); }
-.innerFlap { transform:scaleY(0); }
-.satchelMark:not([data-satchel-frame='0']) .leatherBag { transform:translate(25px,38px) scale(.84,.79); }
-.satchelMark:not([data-satchel-frame='0']) .outerFlap { transform:scaleY(0); }
-.satchelMark:not([data-satchel-frame='0']) .badge { transform:rotate(-40deg) scale(.5); opacity:0; }
-.satchelMark:is([data-satchel-frame='2'],[data-satchel-frame='3']) .innerFlap { transform:scaleY(1); }
-.miniFolder { transform:translateY(34px); }
-.satchelMark[data-satchel-frame='3'] .miniFolder { transform:translateY(0); }
-@media (prefers-reduced-motion:no-preference) {
-  .leatherBag { transition:transform 72ms ease-out; }
-  .outerFlap, .innerFlap { transition:transform 38ms linear; }
-  .badge { transition:transform 58ms, opacity 40ms; }
-  .miniFolder { transition:transform 54ms ease-out; }
-  .miniFolders > g:nth-child(2) .miniFolder { transition-delay:5ms; }
-  .miniFolders > g:nth-child(3) .miniFolder { transition-delay:10ms; }
-  .miniFolders > g:nth-child(4) .miniFolder { transition-delay:15ms; }
-}
+.miniFolders, .miniFolder { pointer-events:none; }
 .numberPin { fill:var(--lining); stroke:var(--case-lit); }
 :global([data-theme-storage='tray']) .satchelMark { shape-rendering:crispEdges; filter:none; }
 :global([data-theme-storage='tray']) .numberPin {
