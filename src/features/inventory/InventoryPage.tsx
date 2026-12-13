@@ -535,7 +535,7 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
       <StorageCase dialogRef={dialogRef} header={
         <StorageFlap dialogRef={dialogRef} onClose={onClose} />
       } pocket={
-        <Action ref={paperTabRef} material="command" className={styles.paperTab} aria-label={addFormOpen ? "Close editor" : "Add strategy"} aria-controls="inventory-form-shell" aria-expanded={addFormOpen}
+        <Action ref={paperTabRef} material="command" data-strategy-sheet-tab="" className={styles.paperTab} aria-label={addFormOpen ? "Close editor" : "Add strategy"} aria-controls="inventory-form-shell" aria-expanded={addFormOpen}
           onPointerDown={event => { if (addFormOpen) startCloseSwipe(event); else suppressCloseClick.current = false; }}
           onPointerUp={addFormOpen ? event => finishCloseSwipe(event, putPaperBack) : undefined}
           onPointerCancel={() => { swipeStart.current = null; suppressCloseClick.current = true; }}
