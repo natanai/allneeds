@@ -104,7 +104,6 @@
   .folderKeys { grid-column:1; grid-row:1; justify-self:end; }
   .folderHeader > [data-folder-tab] { grid-row:2; }
 }
-.emptyFolder { display:grid; justify-items:start; gap:var(--space-2); padding:.65rem; }
 @media (min-width:768px) {
   .folderCompartment[data-filing-wheel='true'] { grid-template-columns:minmax(0,1fr); }
   .filingRail { display:none; }
@@ -121,3 +120,17 @@
 /* The desktop writing paper has the same nominal footprint as the reading card. */
 .formBody > form { flex:0 0 auto; }
 @media(max-width:640px) { .formBody > form { flex:1 0 auto; } }
+
+/* Only the offered paper moves, never the bag or the folder. The front tab
+   stays a stable control and the existing form remains the only composer. */
+.paperTab[data-ui-role='command'][aria-expanded='true'] { touch-action:none; }
+.formShell[data-present-paper='true']:not([hidden]) .formBody {
+  animation:presentStrategyPaper 280ms cubic-bezier(.2,.75,.25,1) both;
+}
+@keyframes presentStrategyPaper {
+  from { transform:translateY(min(38svh, 16rem)); }
+  to { transform:translateY(0); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .formShell[data-present-paper='true'] .formBody { animation:none; }
+}
