@@ -55,7 +55,7 @@
   box-shadow:inset 0 1px 0 rgb(255 255 255 / .18), 0 2px 3px rgb(0 0 0 / .22);
   z-index:1;
 }
-:global([data-theme-storage='leather']) .flap::before {
+:global([data-theme-storage='leather']) .case:not([data-open-satchel]) .flap::before {
   content:''; position:absolute; pointer-events:none; inset:4px;
   border:1px dashed var(--case-thread); border-radius:inherit;
 }
@@ -113,7 +113,9 @@
   box-shadow:inset 0 -4px 8px rgb(0 0 0 / .13), 0 3px 5px rgb(0 0 0 / .24);
   margin-inline:0;
 }
-:global([data-theme-storage='leather']) .case[data-open-satchel] .flap::before { border-color:var(--case-thread); inset:2px; }
+@media (min-width:768px) {
+  :global([data-theme-storage='leather']) .case[data-open-satchel] .flap { padding-inline:34px; }
+}
 .case[data-open-satchel] .lining {
   grid-area:2/1; display:block; min-height:0; overflow:auto; overscroll-behavior:contain;
   padding:clamp(.28rem,1vw,.8rem); padding-block-start:.25rem; scrollbar-color:var(--case-color) var(--lining);
@@ -132,7 +134,7 @@
   box-shadow:inset 0 4px 9px rgb(0 0 0 / .20);
 }
 :global([data-theme-storage='leather']) .case[data-open-satchel] .flap::after {
-  content:''; position:absolute; pointer-events:none; inset:12px 12px auto; height:10px;
+  content:''; position:absolute; pointer-events:none; inset:50% 12px auto; margin-top:-5px; height:10px;
   --snap:color-mix(in srgb,var(--lining) 80%,var(--case-color));
   background:radial-gradient(circle at 5px 5px,var(--snap) 0 2px,var(--case-edge) 3px,var(--snap) 4px,transparent 5px) left center/10px 10px no-repeat,
     radial-gradient(circle at 5px 5px,var(--snap) 0 2px,var(--case-edge) 3px,var(--snap) 4px,transparent 5px) right center/10px 10px no-repeat;
@@ -143,23 +145,30 @@
   padding:.1rem .6rem .25rem; color:var(--case-ink);
   background:var(--case-color); border-top:1px solid var(--case-edge);
 }
+:global([data-theme-storage='leather']) .frontPocket, .zip .lip {
+  background-color:var(--case-color); background-image:var(--case-skin);
+  background-blend-mode:soft-light,normal,soft-light; background-size:var(--skin-size);
+}
 :global([data-theme-storage='leather']) .frontPocket {
-  background-image:var(--case-skin); background-blend-mode:soft-light,normal,soft-light;
-  background-size:var(--skin-size); border-radius:.6rem .6rem 0 0;
+  container-type:inline-size; border-radius:.6rem .6rem 0 0;
   box-shadow:0 -3px 6px rgb(0 0 0 / .18), inset 0 2px 2px rgb(255 255 255 / .12);
 }
-:global([data-theme-storage='leather']) .frontPocket::before {
-  content:''; position:absolute; pointer-events:none; inset:.55rem 12% auto;
-  height:1.05rem; border-radius:50%; background:var(--case-edge);
-  box-shadow:inset 0 3px 4px rgb(0 0 0 / .42);
+.zip { display:none; }
+:global([data-theme-storage='leather']) .zip {
+  --zip-tape:color-mix(in srgb,var(--case-color) 24%,black);
+  --zip-metal:color-mix(in srgb,var(--lining) 72%,var(--case-edge));
+  display:block; position:absolute; inset:0 max(7%,26px); pointer-events:none;
 }
-:global([data-theme-storage='leather']) .frontPocket::after {
-  content:''; position:absolute; z-index:2; pointer-events:none; inset:auto .25rem .05rem;
-  height:.85rem; border-radius:48% 48% .3rem .3rem / .35rem .35rem .3rem .3rem;
-  background:var(--case-color); background-image:var(--case-skin); background-blend-mode:soft-light,normal,soft-light; background-size:var(--skin-size);
-  border-top:2px solid var(--case-edge); border-bottom:1px dashed var(--case-thread);
-  box-shadow:0 -2px 3px rgb(0 0 0 / .22);
+.zip svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+.teeth {
+  vector-effect:non-scaling-stroke; fill:none; stroke:var(--zip-metal); stroke-width:2; stroke-dasharray:1.5 2; opacity:.67;
 }
+.zip .lip { position:absolute; inset:0; z-index:2; }
+.zip .track { z-index:2; }
+.zip .pull { z-index:2; width:32px; height:28px; inset:calc(38% - 5px) auto auto -23px; }
+/* When large type fills the opening, keep the whole zip behind the label. */
+@container (width < 15rem) { .zip { z-index:0; } }
+@media (forced-colors:active) { :global([data-theme-storage='leather']) .zip { display:none; } }
 
 .case[data-case-sample] .satchelMark { width:3.9rem; height:3.3rem; }
 .case[data-open-satchel] .flap h1 { font-size:clamp(.97rem,4.1vw,1.5rem); line-height:1.12; }

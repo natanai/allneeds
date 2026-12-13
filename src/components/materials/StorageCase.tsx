@@ -1,4 +1,4 @@
-import { type ComponentProps, type ReactNode, type Ref } from 'react';
+import { useId, type ComponentProps, type ReactNode, type Ref } from 'react';
 import { assetPath } from '../../data/catalog';
 import { Action, ActionSample, LineIcon, Readout, Surface } from '../../ui/primitives';
 import { FeatureMark } from './ShortcutVisual';
@@ -19,13 +19,42 @@ export function StorageCase({ header, children, pocket, sample = false, dialogRe
     <div className={styles.lining} data-case-lining="">
       {children}
     </div>
-    {pocket && <footer className={styles.frontPocket} data-case-front-pocket="">{pocket}</footer>}
+    {pocket && <footer className={styles.frontPocket} data-case-front-pocket="">
+      <PocketZip />
+      {pocket}
+    </footer>}
   </>;
   return <Surface as="section" ref={dialogRef} material="storageCase" className={styles.case}
     data-case-sample={sample || undefined} data-open-satchel={dialogRef ? '' : undefined}
     {...(dialogRef ? { id: 'strategy-satchel', role: 'dialog', 'aria-modal': true, 'aria-labelledby': 'satchel-title', tabIndex: -1 } : {})}>
     {dialogRef ? <main className={styles.room} aria-label="Inventory">{contents}</main> : contents}
   </Surface>;
+}
+
+/** The paper sits between the two edges. Keep the pull at its actual size on wide screens. */
+function PocketZip() {
+  const lip = useId().replace(/:/g, '');
+  const front = 'M0 .38 C.09 .95 .89 1.07 1 .16';
+  const back = 'M0 .38 C.28 .57 .67 .28 1 .16';
+  return <div aria-hidden="true" className={styles.zip}>
+    <svg viewBox="0 0 1 1" preserveAspectRatio="none">
+      <clipPath id={lip} clipPathUnits="objectBoundingBox">
+        <path d={front + ' V1 H0Z'} />
+      </clipPath>
+      <path d={back + front} fillRule="evenodd" fill="var(--zip-tape)" />
+      <path d={back} className={styles.teeth} />
+    </svg>
+    <span className={styles.lip} style={{ clipPath: `url(#${lip})` }} />
+    <svg className={styles.track} viewBox="0 0 1 1" preserveAspectRatio="none">
+      <path d={front} vectorEffect="non-scaling-stroke" fill="none" stroke="var(--zip-tape)" strokeWidth="6" />
+      <path d={front} className={styles.teeth} />
+    </svg>
+    <svg className={styles.pull} viewBox="0 0 32 28" fill="var(--zip-metal)" stroke="var(--zip-tape)">
+      <rect x="16" y="1" width="15" height="9" rx="3" />
+      <path fillRule="evenodd" d="M22 5q3 0 2 3L10 26q-2 2-4 0l-4-4q-2-2 0-4L20 6Zm-9 9-8 6 3 3 6-8Z" />
+      <path d="m20 9 6-5" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  </div>;
 }
 
 type PocketProps = Omit<ComponentProps<typeof Action>, 'children' | 'material'> & {
