@@ -31,29 +31,24 @@ export function StorageCase({ header, children, pocket, sample = false, dialogRe
   </Surface>;
 }
 
-/** The paper sits between the two edges. Keep the pull at its actual size on wide screens. */
+/** The leather overlaps just the foot of the paper. The coil keeps its gauge
+ * as the pocket widens, with the slider resting against the left stop. */
 function PocketZip() {
   const lip = useId().replace(/:/g, '');
-  const front = 'M0 .38 C.09 .95 .89 1.07 1 .16';
-  const back = 'M0 .38 C.28 .57 .67 .28 1 .16';
+  const fold = 'M0 .7 C.22 .73 .32 .83 .51 .82 S.87 .69 1 .66';
   return <div aria-hidden="true" className={styles.zip}>
     <svg viewBox="0 0 1 1" preserveAspectRatio="none">
       <clipPath id={lip} clipPathUnits="objectBoundingBox">
-        <path d={front + ' V1 H0Z'} />
+        <path d={fold + ' V1 H0Z'} />
       </clipPath>
-      <path d={back + front} fillRule="evenodd" fill="var(--zip-tape)" />
-      <path d={back} className={styles.teeth} />
+      <path className={styles.opening} d={fold + ' V.53 C.83 .55 .78 .59 .55 .58 S.19 .62 0 .6Z'} />
     </svg>
     <span className={styles.lip} style={{ clipPath: `url(#${lip})` }} />
-    <svg className={styles.track} viewBox="0 0 1 1" preserveAspectRatio="none">
-      <path d={front} vectorEffect="non-scaling-stroke" fill="none" stroke="var(--zip-tape)" strokeWidth="6" />
-      <path d={front} className={styles.teeth} />
+    <svg className={styles.track} viewBox="0 0 1 1" preserveAspectRatio="none" fill="none">
+      <path d={fold} stroke="var(--zip-tape)" strokeWidth="4" vectorEffect="non-scaling-stroke" />
+      <path d={fold} className={styles.coil} />
     </svg>
-    <svg className={styles.pull} viewBox="0 0 32 28" fill="var(--zip-metal)" stroke="var(--zip-tape)">
-      <rect x="16" y="1" width="15" height="9" rx="3" />
-      <path fillRule="evenodd" d="M22 5q3 0 2 3L10 26q-2 2-4 0l-4-4q-2-2 0-4L20 6Zm-9 9-8 6 3 3 6-8Z" />
-      <path d="m20 9 6-5" strokeWidth="2" strokeLinecap="round" />
-    </svg>
+    <span className={styles.pull} />
   </div>;
 }
 

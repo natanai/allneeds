@@ -155,17 +155,36 @@
 }
 .zip { display:none; }
 :global([data-theme-storage='leather']) .zip {
-  --zip-tape:color-mix(in srgb,var(--case-color) 24%,black);
-  --zip-metal:color-mix(in srgb,var(--lining) 72%,var(--case-edge));
-  display:block; position:absolute; inset:0 max(7%,26px); pointer-events:none;
+  --zip-tape:color-mix(in srgb,var(--case-color) 36%,black);
+  --zip-metal:color-mix(in srgb,var(--lining) 58%,var(--case-edge));
+  display:block; position:absolute; inset:0 6%; pointer-events:none;
 }
 .zip svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
-.teeth {
-  vector-effect:non-scaling-stroke; fill:none; stroke:var(--zip-metal); stroke-width:2; stroke-dasharray:1.5 2; opacity:.67;
+.opening { fill:var(--zip-tape); stroke:var(--case-edge); stroke-width:2; vector-effect:non-scaling-stroke; }
+.zip::after {
+  content:''; position:absolute; z-index:2; right:-3px; top:calc(58% - 7px); width:6px; height:14px;
+  border-radius:1px; transform:rotate(-4deg); background:var(--case-color);
+  box-shadow:-1px 0 2px rgb(0 0 0 / .55), inset 1px 0 1px rgb(255 255 255 / .14), 1px 1px 1px var(--case-edge);
 }
 .zip .lip { position:absolute; inset:0; z-index:2; }
 .zip .track { z-index:2; }
-.zip .pull { z-index:2; width:32px; height:28px; inset:calc(38% - 5px) auto auto -23px; }
+.coil {
+  vector-effect:non-scaling-stroke; stroke:var(--zip-metal); stroke-width:1.5; stroke-dasharray:1 1.5; opacity:.48;
+}
+.pull, .pull::before {
+  position:absolute; border-radius:2px;
+  background:linear-gradient(var(--zip-metal),var(--case-edge) 65%,var(--zip-metal));
+  box-shadow:0 1px 2px rgb(0 0 0 / .5);
+}
+.pull { z-index:2; top:calc(65% - 4px); left:-2px; width:12px; height:8px; }
+.pull::before {
+  content:''; left:3px; top:1px; width:21px; height:6px;
+  transform:rotate(-21deg); transform-origin:3px center;
+}
+.pull::after {
+  content:''; position:absolute; top:-3px; left:16px; width:6px; height:2px;
+  border-radius:1px; background:var(--zip-tape); transform:rotate(-21deg);
+}
 /* When large type fills the opening, keep the whole zip behind the label. */
 @container (width < 15rem) { .zip { z-index:0; } }
 @media (forced-colors:active) { :global([data-theme-storage='leather']) .zip { display:none; } }
