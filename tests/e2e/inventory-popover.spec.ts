@@ -390,7 +390,7 @@ test('a card saved from a need is the same stock in the bag and removal updates 
   await expect(filed.getByRole('heading')).toHaveText(title);
   await expect(pocket.locator('[data-ui-owner="StrategyDeck"]')).toBeVisible();
   await expect(page).toHaveURL(/\/inventory$/);
-  await expect(pocket.getByRole('link')).toHaveAttribute('href', '/needs/connection');
+  await expect(pocket.getByRole('link', { name: 'Close bag and open Connection need details' })).toHaveAttribute('href', '/needs/connection');
   await pocket.getByRole('button', { name: 'Close Connection strategies' }).click();
   await openInventoryOptions(page);
   await page.getByRole('radio', { name: 'All strategies', exact: true }).click();
@@ -480,9 +480,13 @@ test('satchel art uses its live count and fixed size in both Play states', async
   const size = await trigger.evaluate(node => [node.clientWidth, node.clientHeight]);
   await expect(mark).toHaveAttribute('data-satchel-frame', '0');
   await expect(mark.locator('[data-satchel-pins]')).toHaveText('0');
-  await board.getByRole('switch').click();
+  const play = board.getByRole('switch');
+  const track = board.locator('[data-ui-role="switchTrack"]');
+  await track.click();
+  await expect(play).not.toBeChecked();
   expect(await trigger.evaluate(node => [node.clientWidth, node.clientHeight])).toEqual(size);
-  await board.getByRole('switch').click();
+  await track.click();
+  await expect(play).toBeChecked();
   expect(await trigger.evaluate(node => [node.clientWidth, node.clientHeight])).toEqual(size);
 });
 

@@ -16,7 +16,7 @@
   width:100%; min-height:44px; display:flex; align-items:center; justify-content:center;
   gap:.35rem; touch-action:none; text-decoration:none; color:inherit;
 }
-.flapGrip { width:2.5rem; height:5px; border-radius:5px; background:color-mix(in srgb,var(--lining-ink) 45%,transparent); box-shadow:0 1px 0 rgb(255 255 255 / .35); }
+.flapGrip { width:2.5rem; height:5px; border-radius:5px; background:color-mix(in srgb,currentColor 45%,transparent); box-shadow:0 1px 0 rgb(255 255 255 / .35); }
 .closeGlyph { width:.9rem; height:.9rem; }
 .desktopClose { display:none; }
 .bagTitle { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
