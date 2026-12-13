@@ -172,7 +172,8 @@ function AppShellContent({ inventoryOpen = false, navigationType, editor, openCu
     return () => window.removeEventListener(REQUEST_ACCOUNT_MENU_EVENT, request);
   }, []);
   const profileReview = useProfileReview();
-  const inventoryCount = useInventory().length;
+  const inventory = useInventory();
+  const inventoryCount = inventory.length;
   const [navSettings, setNavSettings] = useState(readNavSettings);
   const navBoardWrapperRef = useRef<HTMLDivElement>(null);
   const closeMenu = useCallback(() => { setMenuOpen(false); setAccountMenu(false); }, []);
@@ -333,14 +334,14 @@ function AppShellContent({ inventoryOpen = false, navigationType, editor, openCu
         label: 'Inventory',
         to: '/inventory',
         kind: 'nav',
-        graphic: <SatchelMark count={inventoryCount} open={inventoryOpen || satchelOpening} animateDeposits />,
+        graphic: <SatchelMark inventory={inventory} open={inventoryOpen || satchelOpening} animateDeposits />,
         onGraphicLinkActivate: openSatchel,
         ariaHasPopup: 'dialog',
         ariaLabel: `Inventory, ${inventoryCount} ${inventoryCount === 1 ? 'strategy' : 'strategies'}`,
       },
     ];
     return items.filter((item) => !item.setting || navSettings[item.setting] || (item.id === 'nav-check-in' && suspendedCheckIn));
-  }, [inventoryCount, inventoryOpen, satchelOpening, openSatchel, navSettings, openCustomizer, suspendedCheckIn]);
+  }, [inventory, inventoryCount, inventoryOpen, satchelOpening, openSatchel, navSettings, openCustomizer, suspendedCheckIn]);
 
   navItems.forEach((item) => {
     item.active = false;

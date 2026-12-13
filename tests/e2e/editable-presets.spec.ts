@@ -424,8 +424,14 @@ test('inventory artwork follows the material across presets, custom edits and Jo
     await panel.getByLabel('Preset', { exact: true }).selectOption(name);
     for (const icon of [mark, sample]) {
       await expect(icon).toHaveAttribute('data-satchel-material', material);
-      await expect(icon.locator('image')).toHaveCount(material === 'leather' ? 1 : 0);
-      await expect(icon.locator('[data-satchel-pins] rect').first()).toHaveAttribute('rx', material === 'tray' ? '0' : '10');
+      await expect(icon.locator('[data-satchel-cover]')).toHaveCount(material === 'leather' ? 1 : 0);
+      const label = icon.locator('[data-satchel-pins]');
+      if (material === 'leather') {
+        await expect(label).toHaveAttribute('transform', /rotate\(/);
+        await expect(label.locator('rect')).toBeVisible();
+      } else {
+        await expect(label.locator('rect').first()).toHaveAttribute('rx', material === 'tray' ? '0' : '10');
+      }
     }
     await expect(mark.locator('[data-satchel-pins]')).toHaveText('1');
     expect(await size()).toEqual(initial);

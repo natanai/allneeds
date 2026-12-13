@@ -1,41 +1,128 @@
-import { useEffect, useId, useLayoutEffect, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useState, type ReactNode } from 'react';
 import { useSiteTheme } from '../../ui/PageFrame';
-import { INVENTORY_ADDED_EVENT } from '../../features/inventory/inventoryRepository';
-import satchelSprite from '../../assets/satchel-frames.webp';
+import { INVENTORY_ADDED_EVENT, type InventoryStrategy } from '../../features/inventory/inventoryRepository';
+import { inventoryFolders, visibleFolders } from '../../features/inventory/useInventory';
+import { readInventoryDraft } from '../../persistence/workflowDrafts';
+import { CaseSnaps, pocketFold } from './StorageCase';
+import grain from '../../assets/leather-grain.webp';
 import styles from './StorageCase.module.css';
 
-const leatherFrames = [
-  { pin: [66.4, 29.6], lining: '' },
-  { pin: [63.8, 25.1], lining: '' },
-  { pin: [67.1, 15.5], lining: '12,20 21,16 39,19 59,24 57,32 16,34' },
-  { pin: [61.2, 10.1], lining: '12,12 25,8 48,9 65,16 70,27 61,30 16,32' },
-] as const;
 const frameStepMs = 45;
+const openFrame = 3;
 export const satchelOpenPreviewMs = 170;
 
-function LeatherSatchel({ id, frame }: { id: string; frame: number }) {
-  const activeFrame = leatherFrames[frame] ?? leatherFrames[0];
-  const art = <image href={satchelSprite} x={-frame * 84} y="0" width="336" height="72" />;
-  return <>
-    <defs>
-      <clipPath id={id+'-frame'}><rect width="84" height="72" /></clipPath>
-      <clipPath id={id+'-lining'}><polygon points={activeFrame.lining} /></clipPath>
-      <filter id={id+'-leather'} x="0%" y="0%" width="100%" height="100%" colorInterpolationFilters="sRGB">
-        <feFlood floodColor="var(--case-color)" result="pigment" />
-        <feBlend in="pigment" in2="SourceGraphic" mode="color" result="tinted" />
-        <feComposite in="tinted" in2="SourceGraphic" operator="in" />
-      </filter>
-      <filter id={id+'-cloth'} x="0%" y="0%" width="100%" height="100%" colorInterpolationFilters="sRGB">
-        <feFlood floodColor="var(--lining)" result="pigment" />
-        <feBlend in="pigment" in2="SourceGraphic" mode="color" result="tinted" />
-        <feComposite in="tinted" in2="SourceGraphic" operator="in" />
-      </filter>
-    </defs>
-    <g clipPath={`url(#${id}-frame)`}>
-      <g filter={`url(#${id}-leather)`}>{art}</g>
-      {activeFrame.lining && <g clipPath={`url(#${id}-lining)`}><g filter={`url(#${id}-cloth)`}>{art}</g></g>}
+/** Use the same saved filter and stocked-first order as the compartment. Only
+ * the first four tabs fit at magnet scale. Card edges mark stocked folders. */
+function RisingFolders({ inventory }: { inventory: readonly InventoryStrategy[] }) {
+  const [filter] = useState(() => readInventoryDraft()?.coverageFilter ?? 'all');
+  const folders = useMemo(() => visibleFolders(inventoryFolders(inventory),
+    filter === 'hidden' ? 'all' : filter).slice(0, 4), [inventory, filter]);
+  return <g className={styles.miniFolders}>
+    {folders.map(({ need, matching }, index) => (
+      <g key={need.slug} data-satchel-folder={need.slug} transform={`translate(4 ${(index - folders.length) * 7.3})`}>
+        <g className={styles.miniFolder}>
+          <path d="M0 5V2.5H16L18 0H39L41 2.5V13H0Z" fill="var(--folder-back)" stroke="var(--folder-edge)" strokeWidth=".55"/>
+          {matching.length > 0 && <rect x="1" y="1.9" width="39" height="7" fill="var(--positive)" />}
+          <path d="M0 13V3L2 1H25L27 3H40L41 4V13Z" fill="var(--folder-paper)" stroke="var(--folder-edge)" strokeWidth=".55" />
+          <path d={`M4 5.2h.4M8 5.2h${Math.min(20, need.title.length * 1.3)}`} stroke="var(--folder-ink)" strokeWidth="1.2" opacity=".55"/>
+        </g>
+      </g>
+    ))}
+  </g>;
+}
+
+/** The white card hangs diagonally from the reel, independent of the fold. */
+function CountBadge({ digits }: { digits: string }) {
+  const width = Math.min(39, 16 + (digits.length - 1) * 7);
+  const center = (16 - width) * .4;
+  const left = center - width / 2;
+  return <g transform={`translate(46 -4.7) rotate(${digits.length < 3 ? 27 : 15})`} data-satchel-pins={digits}>
+    <g className={styles.badge}>
+      <path d="M0 0v5m-2-1h4" fill="none" stroke="var(--badge-edge)" strokeWidth="1.9"/>
+      <rect x={left} y="3.5" width={width} height="20" rx="1.3" fill="var(--badge-paper)" stroke="var(--badge-edge)" strokeWidth="1"/>
+      <path d={`M${left + 1.5} 6.5h${width - 3}m0 15h-${width - 3}`} stroke="var(--badge-edge)" opacity=".58" />
+      <path d="M-2.5 5h5" stroke="var(--badge-ink)" strokeWidth=".85"/>
+      <text x={center} y="19.1" textAnchor="middle" fill="var(--badge-ink)" fontFamily="system-ui,sans-serif" fontWeight="800"
+        fontSize={digits.length > 2 ? 13 : 14.8} textLength={digits.length > 1 ? width - 4 : undefined}
+        lengthAdjust="spacingAndGlyphs">{digits}</text>
     </g>
-  </>;
+  </g>;
+}
+
+// Coordinates are relative to the hinge at the top left of the pocket. The
+// shoulder pad rests to its left, with the loose strap doubling back under it.
+const strap = 'M1 1C12 0 14-5 13-13C13-17 10-16 3-16S-12-14-14-18';
+const sling = 'M-13-19C-9-25 1-27 8-25.3S17-22 26-24.4S35-26 37-17S41-6 49-.6';
+const cover = 'M.3 0C14 1.5 30 .8 47-.9Q49-1.3 49 1C48 19 52 27 52 35Q52 39.5 47 39C30 37.5 19 40 5 41.7Q-.5 42 .1 36C1 19 .5 8 .3 0Z';
+const pocket = 'M.6 .2C10 .5 17 3 24 6Q26 7 30 5.4C39 2 44 1 49.5-.2C47 16 50 27 51 36Q52 40 47 40.5C28 41.7 16 41 2 40.5Q-1 40-.4 36C0 25 2 12 .6 .2Z';
+
+function LeatherSatchel({ id, frame, digits, inventory, children }: {
+  id: string; frame: number; digits: string; inventory?: readonly InventoryStrategy[]; children: ReactNode;
+}) {
+  const leather = `url(#${id}-hide)`;
+  const texture = `url(#${id}-grain)`;
+  return <g className={styles.leatherBag}>
+    <defs>
+      <pattern id={id+'-grain'} width="28" height="28" patternUnits="userSpaceOnUse">
+        <image href={grain} width="28" height="28" preserveAspectRatio="none"/>
+      </pattern>
+      <linearGradient id={id+'-hide'} x1="0" y1=".3" x2="1" y2=".1">
+        <stop stopColor="var(--case-lit)"/><stop offset=".05" stopColor="var(--case-color)"/>
+        <stop offset=".22" stopColor="var(--case-shade)"/><stop offset=".5" stopColor="var(--case-color)"/>
+        <stop offset=".78" stopColor="var(--case-lit)"/><stop offset=".94" stopColor="var(--case-color)"/>
+        <stop offset="1" stopColor="var(--case-lit)"/>
+      </linearGradient>
+      <linearGradient id={id+'-fold'} x2="0" y2="1">
+        <stop stopColor="white" stopOpacity=".22"/><stop offset=".12" stopColor="white" stopOpacity="0"/>
+        <stop offset=".76" stopOpacity="0"/><stop offset=".94" stopOpacity=".32"/><stop offset="1" stopOpacity=".08"/>
+      </linearGradient>
+      <linearGradient id={id+'-cloth'} x2=".3" y2="1">
+        <stop stopColor="var(--folder-paper)"/><stop offset=".65" stopColor="var(--lining)"/>
+        <stop offset="1" stopColor="var(--zip-metal)"/>
+      </linearGradient>
+    </defs>
+    <g fill="none" stroke="var(--case-edge)">
+      <path d={strap} strokeWidth="2.1"/><path d={strap} stroke="var(--case-lit)" strokeWidth="1.45"/>
+      <path d={sling} strokeWidth="3.3"/><path d={sling} stroke={leather} strokeWidth="2.4"/>
+      <path d={sling} stroke="var(--case-thread)" strokeDasharray=".5 .9" strokeWidth=".32" transform="translate(0 -.9)"/>
+      <path d="M-6-25Q0-27 6-25L7-22Q1-23-5-20Z" fill={leather} strokeWidth=".7"/>
+      <path d="M-12-20l-3 2M-1 0l1 3M48-1l5 2-4 1" stroke="var(--zip-metal)" strokeWidth="1.4"/>
+      <path d="M-12-20.3l-3 2M49-1l4 2" stroke="var(--snap)" strokeWidth=".48"/>
+    </g>
+    <circle cx="46" cy="-4.7" r="2.45" fill="var(--badge-ink)" stroke="var(--badge-edge)" strokeWidth=".85"/>
+    <g className={styles.innerFlap} data-satchel-lining="">
+      <path d="M0 3V-40Q0-45 4-45L44-46Q49-46 49-41L50 4Z" fill={leather} stroke="var(--case-edge)"/>
+      <path d="M1.5-38L47.5-39L48.5 4H1.4Z" fill={`url(#${id}-cloth)`}/>
+      <path d="M1.5-38L47.5-39L48.5 4H1.4Z" fill={texture} className={styles.grain}/>
+      <path d="M1-2V-40Q1-44 4-44L44-45Q48-45 48-41L49-1" className={styles.stitching}/>
+      <CaseSnaps y={-42.5} />
+    </g>
+    <path d="M0 0Q25 4 50 0L51 37Q53 42 46 42H4Q-2 42-1 37Z" fill="var(--zip-tape)"/>
+    {frame > 0 && inventory && <RisingFolders inventory={inventory} />}
+    {children}
+    <g data-satchel-pocket="">
+      <path d="M16 7V2L32 1.5L34 9" fill="var(--badge-paper)" stroke="var(--folder-edge)" strokeWidth=".5"/>
+      <path d={pocket} fill={leather} stroke="var(--case-edge)" />
+      <path d={pocket} fill={texture} className={styles.grain}/>
+      <path d={pocket} fill={`url(#${id}-fold)`}/>
+      <path d="M2 1Q2 14 1 36Q1 39 4 39H46Q50 39 49.5 36Q46 19 48 1" className={styles.stitching}/>
+      <g transform="translate(5 -5) scale(40 15)">
+        <path d={pocketFold} stroke="var(--zip-tape)" strokeWidth=".077" fill="none"/>
+        <path d={pocketFold} stroke="var(--zip-metal)" strokeWidth=".038" strokeDasharray=".009 .02" fill="none"/>
+      </g>
+      <path d="M6 5.6L2 7.1" stroke="var(--zip-metal)" strokeWidth="1.3"/>
+      <CaseSnaps y={34.5} />
+    </g>
+    <g className={styles.outerFlap} data-satchel-cover="">
+      <path d={cover} fill={leather} stroke="var(--case-edge)" />
+      <path d={cover} fill={texture} className={styles.grain}/>
+      <path d={cover} fill={`url(#${id}-fold)`}/>
+      <path d="M24 38Q26 35 25 27L26 20C26 35 25 35 39 38Q26 36 24 38Z" fill="var(--case-edge)" opacity=".18"/>
+      <path d="M26 23C28 31 25 33 39 37Q25 35 26 34Z" fill="var(--case-lit)" opacity=".27"/>
+      <path d="M1.2 .8Q2 20 1 36Q.7 41 5 40.6C24 38.2 31 36.8 47 38Q51 38.6 51 35Q47 14 48 0" className={styles.stitching}/>
+    </g>
+    <CountBadge digits={digits} />
+  </g>;
 }
 
 /** The back and tabbed dividers fan up behind the fixed front pocket. */
@@ -86,10 +173,11 @@ function PartsTray({ frame }: { frame: number }) {
 }
 
 /** Only the illustration changes frame. The board always measures the same box. */
-export function SatchelMark({ count, className = '', open = false, animateDeposits = false }: {
-  count?: number; className?: string; open?: boolean; animateDeposits?: boolean;
-}) {
+export function SatchelMark({ inventory, count = inventory?.length, open = false, animateDeposits = false }: {
+  open?: boolean; animateDeposits?: boolean;
+} & ({ inventory: readonly InventoryStrategy[]; count?: never } | { count: number; inventory?: never })) {
   const storage = useSiteTheme().options.storage;
+  const leather = storage === 'leather';
   const id = useId().replace(/:/g, '');
   const [deposit, setDeposit] = useState<'idle' | 'opening' | 'paper' | 'closing'>('idle');
   useEffect(() => {
@@ -102,15 +190,16 @@ export function SatchelMark({ count, className = '', open = false, animateDeposi
       clear();
       if (motion.matches) { setDeposit('idle'); return; }
       setDeposit('opening');
-      timers = [window.setTimeout(() => setDeposit('paper'), 185),
-        window.setTimeout(() => setDeposit('closing'), 500),
-        window.setTimeout(() => setDeposit('idle'), 685)];
+      const lift = leather ? 220 : 185;
+      timers = [window.setTimeout(() => setDeposit('paper'), lift),
+        window.setTimeout(() => setDeposit('closing'), lift + 315),
+        window.setTimeout(() => setDeposit('idle'), lift * 2 + 315)];
     };
     window.addEventListener(INVENTORY_ADDED_EVENT, add);
     motion.addEventListener('change', cancel);
     return () => { clear(); window.removeEventListener(INVENTORY_ADDED_EVENT, add); motion.removeEventListener('change', cancel); };
-  }, [animateDeposits, open]);
-  const target = open || deposit === 'opening' || deposit === 'paper' ? leatherFrames.length - 1 : 0;
+  }, [animateDeposits, open, leather]);
+  const target = open || deposit === 'opening' || deposit === 'paper' ? openFrame : 0;
   const [frame, setFrame] = useState(target);
   useLayoutEffect(() => {
     if (frame === target) return;
@@ -119,35 +208,41 @@ export function SatchelMark({ count, className = '', open = false, animateDeposi
       setFrame(target);
       return;
     }
-    const timer = window.setTimeout(() => setFrame(current => current + Math.sign(target - current)), frameStepMs);
+    // Begin turning on the activation paint. Leave time for the tabs to
+    // settle before the existing navigation deadline, even on a short tap.
+    const preview = leather && open;
+    if (preview && frame === 0) {
+      setFrame(1);
+      return;
+    }
+    const timer = window.setTimeout(() => setFrame(current => current + Math.sign(target - current)), preview ? 32 : frameStepMs);
     const settle = () => { if (reduced.matches) setFrame(target); };
     reduced.addEventListener('change', settle);
     return () => {
       window.clearTimeout(timer);
       reduced.removeEventListener('change', settle);
     };
-  }, [frame, target]);
+  }, [frame, target, open, leather]);
 
   const digits = String(count ?? 0);
   const tray = storage === 'tray';
   const width = Math.min(42, Math.max(tray ? 32 : 22, digits.length * 11 + 9));
-  const [pinX, pinY] = storage === 'leather' ? (leatherFrames[frame] ?? leatherFrames[0]).pin : [42, 50];
-  const x = Math.min(pinX, 83 - width / 2);
-  const y = Math.max(11, pinY);
   const radius = tray ? 0 : 10;
-  return <svg viewBox="0 0 84 72" className={`${styles.satchelMark} ${className}`} data-satchel-mark={count !== undefined ? "" : undefined} data-satchel-icon={count === undefined ? "" : undefined}
-    data-satchel-material={storage} data-satchel-frame={frame} data-satchel-deposit={animateDeposits ? deposit : undefined} aria-hidden="true" focusable="false" strokeLinejoin="round" strokeLinecap="round">
-    <defs>
-      <clipPath id={id+'-deposit'}><rect x="23" y="0" width="34" height={storage === 'leather' ? 33 : 35} /></clipPath>
-    </defs>
-    {storage === 'leather' ? <LeatherSatchel id={id} frame={frame} /> : tray ? <PartsTray frame={frame} /> : <CardFile frame={frame} />}
-    {deposit === 'paper' && <g clipPath={`url(#${id}-deposit)`} data-satchel-deposit-paper="">
+  const paper = deposit === 'paper' && <g transform={leather ? 'translate(-16 -45)' : undefined} data-satchel-deposit-paper="">
+    <clipPath id={id+'-deposit'}><rect x="23" width="34" height={leather ? 52 : 35} /></clipPath>
+    <g clipPath={`url(#${id}-deposit)`}>
       <g className={styles.depositPaper}>
         <rect x="31" y="3" width="20" height="25" rx="1" fill="var(--folder-paper)" stroke="var(--folder-ink)" strokeWidth=".65" />
         <path d="M35 9h12m-12 5h10m-10 5h12" stroke="var(--folder-ink)" strokeWidth=".8" opacity=".75" />
       </g>
-    </g>}
-    {count !== undefined && <g transform={`translate(${x} ${y})`} data-satchel-pins={digits}>
+    </g>
+  </g>;
+  return <svg viewBox="0 0 84 72" className={styles.satchelMark} data-satchel-mark=""
+    data-satchel-material={storage} data-satchel-frame={frame} data-satchel-deposit={animateDeposits ? deposit : undefined} aria-hidden="true" focusable="false" strokeLinejoin="round" strokeLinecap="round">
+    {leather ? <LeatherSatchel id={id} frame={frame} digits={digits} inventory={inventory}>{paper}</LeatherSatchel>
+      : tray ? <PartsTray frame={frame} /> : <CardFile frame={frame} />}
+    {!leather && paper}
+    {!leather && <g transform="translate(42 50)" data-satchel-pins={digits}>
       <rect x={-width/2} y="-9" width={width} height="21" rx={radius} fill="var(--case-shade)" />
       <rect x={-width/2} y="-11" width={width} height="21" rx={radius} className={styles.numberPin} strokeWidth="1.2" />
       <text textAnchor="middle" y="5.9" fill={tray ? 'var(--caption-ink)' : 'var(--lining-ink)'} fontFamily="system-ui, sans-serif" fontWeight="800"

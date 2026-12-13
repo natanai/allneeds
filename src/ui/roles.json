@@ -53,7 +53,7 @@
     "src/ui/StrategyDeck.tsx": "card deck gestures, stack and navigation",
     "src/ui/PageTurnSurface.tsx": "page turn gestures and keyboard navigation",
     "src/components/materials/StorageCase.tsx": "inventory case and counted pocket, shared by Inventory and the material sample",
-    "src/components/materials/SatchelMark.tsx": "physical satchel magnet, movable flap and saved-count pin"
+    "src/components/materials/SatchelMark.tsx": "physical satchel magnet, hinged flap, rising folders and count badge"
   },
   "paintOwners": [
     "src/components/materials/materialSurfaces.css",

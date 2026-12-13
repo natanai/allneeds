@@ -519,6 +519,67 @@ test('only the inventory magnet changes frame, and closes back on its board', as
   await expect(trigger).toBeFocused();
 });
 
+test('leather flap stays upright behind the same overlapping folders as the open inventory', async ({ page }) => {
+  await page.setViewportSize({ width: 393, height: 852 });
+  await page.addInitScript(savedAt => {
+    localStorage.setItem('allneeds.v2.inventory', JSON.stringify({
+      schemaVersion: 1, savedAt, data: { items: [
+        { id: 'one', title: 'One card', description:'', tags:[], needSlug: 'freedom', needSlugs: ['freedom', 'autonomy'], createdAt: savedAt },
+      ] },
+    }));
+  }, savedAt);
+  await page.goto('/needs');
+  const trigger = page.locator('[data-magnet-id="nav-inventory"]');
+  const mark = trigger.locator('[data-satchel-mark]');
+  const badge = mark.locator('[data-satchel-pins]');
+  const cover = mark.locator('[data-satchel-cover]');
+  const lining = mark.locator('[data-satchel-lining]');
+  const folders = mark.locator('[data-satchel-folder]');
+  const bag = page.locator('[data-open-satchel]');
+  const size = () => mark.evaluate(el => [el.clientWidth, el.clientHeight]);
+  await expect(trigger).toHaveAccessibleName('Inventory, 1 strategy');
+  await expect(badge).toHaveText('1');
+  await expect(cover).toBeVisible();
+  const closed = await size();
+  const front = (await cover.boundingBox())!;
+  const card = (await badge.boundingBox())!;
+  expect(card.x).toBeGreaterThan(front.x + front.width / 2);
+  expect(card.y).toBeLessThan(front.y);
+  expect(card.y + card.height).toBeGreaterThan(front.y);
+  await trigger.click();
+  await expect(bag).toBeVisible();
+  await expect(mark).toHaveAttribute('data-satchel-frame', '3');
+  await expect(cover).toBeHidden();
+  await expect(folders).toHaveCount(4);
+  const slugs = () => folders.evaluateAll(tabs => tabs.map(tab => tab.getAttribute('data-satchel-folder')));
+  const actual = await bag.locator('[data-folder-deck] button').evaluateAll(buttons =>
+    buttons.slice(0, 4).map(button => button.id.replace('inventory-need-', '')));
+  expect(actual.slice(0, 2)).toEqual(['autonomy', 'freedom']);
+  expect(await slugs()).toEqual(actual);
+  expect(await size()).toEqual(closed);
+  const flap = (await lining.boundingBox())!;
+  const pocket = (await mark.locator('[data-satchel-pocket]').boundingBox())!;
+  expect(flap.height).toBeGreaterThanOrEqual(pocket.height);
+  expect(flap.y).toBeLessThan(pocket.y - pocket.height * .9);
+  const tabs = await folders.evaluateAll(els => els.map(el => el.getBoundingClientRect().top));
+  expect(tabs[0]).toBeGreaterThan(flap.y);
+  expect(tabs[3]).toBeLessThan(pocket.y);
+  for (let i = 1; i < tabs.length; i++) expect(tabs[i]).toBeGreaterThan(tabs[i - 1]!);
+
+  await openInventoryOptions(page);
+  await page.getByRole('radio', { name: 'With strategies', exact: true }).click();
+  await bag.getByRole('button', { name: 'Close strategy inventory' }).click();
+  await expect(mark).toHaveAttribute('data-satchel-frame', '0');
+  await expect(folders).toHaveCount(0);
+  await expect(lining).toBeHidden();
+  await expect(cover).toBeVisible();
+  await trigger.press('Enter');
+  await expect(bag).toBeVisible();
+  await expect(folders).toHaveCount(2);
+  expect(await slugs()).toEqual(['autonomy', 'freedom']);
+  await expect(bag.locator('[data-folder-deck] button')).toHaveCount(2);
+});
+
 test('the flap has a touch close gesture and the paper stays at the front of the bag', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/inventory');

@@ -114,11 +114,15 @@ export const retiredPresets: readonly ThemePreset[] = [
   },
 ];
 
-export function presetBeforeSharedBackdrop(name: string, values: ThemeValues, roundness: number, options: AppearanceOptions, beforeStorage: boolean) {
+export function previousStoragePreset(name: string, values: ThemeValues, roundness: number, options: AppearanceOptions, beforeStorage: boolean) {
   // An edited appearance loses its built-in name. Keep custom blur amounts,
   // including zero, and refresh only exact matches for an earlier recipe.
   return themePresets.find(recipe => {
     if (recipe.name !== name || recipe.roundness !== roundness || !themeKeys.every(key => recipe.values[key] === values[key])) return false;
+    if (!beforeStorage && name === 'Default') {
+      const earlierLeather = { ...recipe.options, casecolor: '#573327', caselining: '#D9CAAD' } as const;
+      if (sameAppearance(earlierLeather, options) || sameAppearance({ ...earlierLeather, blur: 0 }, options)) return true;
+    }
     const previous = beforeStorage ? { ...recipe.options, ...cardFileOptions } : recipe.options;
     if (beforeStorage && sameAppearance(previous, options)) return true;
     return (name === 'Default' || name === 'Win95') && sameAppearance({ ...previous, blur: 0 }, options);
