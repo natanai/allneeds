@@ -405,7 +405,10 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
         // Present the paper without activating the iOS keyboard.
         paperTabRef.current?.focus({ preventScroll: true });
       } else {
-        document.getElementById('inventory-form')?.scrollIntoView({ behavior: 'instant', block: 'start' });
+        const paper = document.getElementById('inventory-form');
+        const folderBody = paper?.closest<HTMLElement>('[data-open-folder-body]');
+        if (folderBody) folderBody.scrollTop = 0;
+        else paper?.scrollIntoView({ behavior: 'instant', block: 'start' });
         document.getElementById('inventory-title')?.focus({ preventScroll: true });
       }
     });
