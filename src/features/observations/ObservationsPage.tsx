@@ -50,10 +50,10 @@ const practicePairs = guide.sections.find(section => section.id === 'examples')?
   .find(block => block.type === 'examples')?.items;
 const practiceExample = practicePairs?.[1];
 
-function focusGuideSource(sourceId: string) {
+function focusGuideSource(sourceId: string, block: ScrollLogicalPosition = 'nearest') {
   const source = document.getElementById(sourceId);
   source?.focus({ preventScroll: true });
-  source?.scrollIntoView({ block: 'nearest' });
+  source?.scrollIntoView({ block });
 }
 
 export function GuideText({ text, onReference }: { text: string; onReference?:(id:string, link:HTMLAnchorElement)=>void }) {
@@ -324,9 +324,10 @@ export function ObservationsPage() {
       <div className={styles.tools}>
         <ExpandAction material="text" onClick={() => setShowExample(open => !open)} aria-expanded={showExample}>Example</ExpandAction>
         <Action material="text" onClick={() => setHelpTopic('why')}>{guide.overview.title}</Action>
-        <Action material="text" onClick={() => {
+        <Action material="text" aria-controls="observation-guide" onClick={() => {
           setGuideOpen(true);
-          window.requestAnimationFrame(() => focusGuideSource('observation-research-toggle'));
+          // Leave room for the passage below the heading, even on repeat visits.
+          window.requestAnimationFrame(() => focusGuideSource('observation-research-toggle', 'start'));
         }} aria-label="Research &amp; sources">Research</Action>
       </div>
       {showExample && <Surface material="paper" className={styles.example}>

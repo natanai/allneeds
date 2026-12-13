@@ -188,7 +188,13 @@ test('a study citation opens the matching reference without nested accordions', 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/observations');
   const guide = page.locator('#observation-guide');
-  await guide.locator(':scope > summary').click();
+  const shortcut = page.getByRole('button', { name: 'Research & sources' });
+  for (const visit of ['closed', 'already open']) {
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await shortcut.click();
+    await expect(guide.locator(':scope > summary'), visit).toBeFocused();
+    await expect(guide.locator('header p').first(), visit).toBeInViewport();
+  }
 
   const citation = guide.getByRole('link', { name: 'Reference 1: Nock & Kurtz' }).first();
   await citation.click();
