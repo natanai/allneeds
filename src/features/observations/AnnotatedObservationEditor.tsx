@@ -8,7 +8,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { Action, ActionLink, Surface, WritingArea, EditableText, WritingPlaceholder, DisclosurePanel, PrintedRow, PrintedNote, SectionHeading, CloseAction, ExpandAction, writingHighlightNames, applyWritingHighlights, type WritingHighlightName } from '../../ui';
+import { FieldCaption, Action, ActionLink, Surface, WritingArea, EditableText, WritingPlaceholder, DisclosurePanel, PrintedRow, PrintedNote, SectionHeading, CloseAction, ExpandAction, writingHighlightNames, applyWritingHighlights, type WritingHighlightName } from '../../ui';
 
 import { annotationDescriptions } from '../../domain/observationInference';
 import type {
@@ -21,6 +21,7 @@ import styles from './AnnotatedObservationEditor.module.css';
 type AnnotatedObservationEditorProps = {
   id: string;
   labelledBy: string;
+  highlights: boolean;
   value: string;
   analysis: ObservationAnalysis;
   onChange: (value: string) => void;
@@ -195,6 +196,7 @@ function annotationAtCaretBoundary(annotations: ObservationAnnotation[], offset:
 export function AnnotatedObservationEditor({
   id,
   labelledBy,
+  highlights,
   value,
   analysis,
   onChange,
@@ -204,6 +206,7 @@ export function AnnotatedObservationEditor({
   const composingRef = useRef(false);
   const [activeAnnotationId, setActiveAnnotationId] = useState<string | null>(null);
   const [ledgerOpen, setLedgerOpen] = useState(false);
+  useLayoutEffect(() => { setActiveAnnotationId(null); }, [value, highlights]);
   const activeAnnotation = analysis.annotations.find((annotation) => annotation.id === activeAnnotationId) ?? null;
   const inspectableAnnotations = analysis.annotations
     .map((annotation) => ({ annotation, descriptions: annotationDescriptions(annotation) }))
@@ -228,7 +231,7 @@ export function AnnotatedObservationEditor({
 
   useLayoutEffect(() => {
     const editor = editorRef.current;
-    if (!editor || typeof CSS === 'undefined' || !CSS.highlights || typeof Highlight === 'undefined') return undefined;
+    if (!highlights || !editor || typeof CSS === 'undefined' || !CSS.highlights || typeof Highlight === 'undefined') return undefined;
     const buckets = new Map<WritingHighlightName, Range[]>();
     writingHighlightNames.forEach((name) => buckets.set(name, []));
     analysis.annotations.forEach((annotation) => {
@@ -237,9 +240,10 @@ export function AnnotatedObservationEditor({
       if (annotation.id === activeAnnotationId) buckets.get('observation-active')?.push(range);
     });
     return applyWritingHighlights(buckets);
-  }, [activeAnnotationId, analysis]);
+  }, [activeAnnotationId, analysis, highlights]);
 
   const inspectCaret = () => {
+    if (!highlights) return;
     const editor = editorRef.current;
     if (!editor) return;
     const offset = selectionOffset(editor);
@@ -318,9 +322,11 @@ export function AnnotatedObservationEditor({
 
   return (
     <Surface className={styles.shell} data-observation-editor="single-surface" material="writingSurface">
-      {inspectableAnnotations.length ? (
-        <div className={styles.annotationTools}>
+      <div className={styles.annotationTools}>
+        <FieldCaption id={labelledBy} variant="section">What did you notice?</FieldCaption>
+        {inspectableAnnotations.length > 0 && <>
           <ExpandAction
+            material="key"
             type="button"
             aria-expanded={ledgerOpen}
             aria-controls={ledgerId}
@@ -359,8 +365,8 @@ export function AnnotatedObservationEditor({
               </div>
             </DisclosurePanel>
           ) : null}
-        </div>
-      ) : null}
+        </>}
+      </div>
 
       <WritingArea className={styles.root} data-empty={!value}>
         {placeholder && !value ? <WritingPlaceholder className={styles.placeholder}>{placeholder}</WritingPlaceholder> : null}
@@ -369,6 +375,7 @@ export function AnnotatedObservationEditor({
           id={id}
           className={styles.surface}
           aria-labelledby={labelledBy}
+          aria-describedby="observation-hint"
           data-annotation-count={analysis.annotations.length}
           suppressContentEditableWarning
           spellCheck

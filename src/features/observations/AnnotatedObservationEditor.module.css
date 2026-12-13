@@ -22,7 +22,11 @@
   position: relative;
   z-index: 10;
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--control-min);
+  gap: var(--space-1);
+  flex-wrap: wrap;
 }
 
 .annotationLedger {
@@ -90,6 +94,8 @@
 
 @media (max-width: 640px) {
   .shell { gap: var(--space-1); }
+  .annotationTools > [data-ui-owner="FieldCaption"] { flex:1; min-width:min(6rem,100%); }
+  .annotationTools > button { padding-inline:.45rem; max-width:100%; }
   .root { min-height: 11.4rem; }
   .surface { min-height: 11.4rem; padding: .82rem .86rem; }
   .placeholder { margin: .82rem .86rem; }

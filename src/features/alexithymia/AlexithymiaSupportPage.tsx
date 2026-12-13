@@ -262,7 +262,7 @@ export function AlexithymiaSupportPage() {
     .filter((term): term is SupportTerm => Boolean(term))
     .filter((term) => draft.decisions[term.id] === 'fits' || draft.decisions[term.id] === 'maybe');
   const observationMatches = useMemo(
-    () => selectExactObservationEntities(analyzeObservation(draft.observation)),
+    () => selectExactObservationEntities(analyzeObservation(draft.observation, 'unmet', { includeSuggestions: false })),
     [draft.observation],
   );
   const observationTermIds = new Set(draft.observationSuggestions?.termIds ?? []);
@@ -270,7 +270,8 @@ export function AlexithymiaSupportPage() {
     const term = termIndex.get(id);
     return term && draft.decisions[id] !== 'not-this-time' ? [term] : [];
   });
-  const observationSource = draft.observationSuggestions?.text === draft.observation.trim()
+  const observationSource = draft.observationSuggestions?.generalOnly ? 'General starting words'
+    : draft.observationSuggestions?.text === draft.observation.trim()
     ? 'From your observation' : 'From your earlier observation';
   const observationNeeds = [...new Set([
     ...(draft.observationSuggestions?.needSlugs ?? []),
@@ -916,7 +917,7 @@ export function AlexithymiaSupportPage() {
                 /> : <PrintedNote size="caption">No Need suggestions from these choices. You can still browse all Needs.</PrintedNote>}
               </Surface>
               {observationNeeds.length ? (
-                <Surface material="printedSection" className={styles.wordsAlreadyUsed} aria-label="Needs from your observation"><FieldCaption>{draft.observationSuggestions ? observationSource : 'Words you already used'}</FieldCaption>{observationNeeds.map((need) => <Action key={need.slug} type="button" aria-label={`Add ${need.title}`} onClick={() => toggleNeed(need.slug)}>{need.title}<span aria-hidden="true">+</span></Action>)}</Surface>
+                <Surface material="printedSection" className={styles.wordsAlreadyUsed} aria-label={draft.observationSuggestions?.generalOnly ? 'General starting Needs' : 'Needs from your observation'}><FieldCaption>{draft.observationSuggestions ? observationSource : 'Words you already used'}</FieldCaption>{observationNeeds.map((need) => <Action key={need.slug} type="button" aria-label={`Add ${need.title}`} onClick={() => toggleNeed(need.slug)}>{need.title}<span aria-hidden="true">+</span></Action>)}</Surface>
               ) : null}
             </div>
             <aside className={styles.needSidebar} aria-label="Your Need choices">

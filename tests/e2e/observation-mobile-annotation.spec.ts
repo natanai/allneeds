@@ -63,5 +63,6 @@ test('retrieval explanations expose the actual matched terms', async ({ page }) 
   await page.getByRole('button', { name: 'Explore possible feelings and needs' }).click();
   await page.getByText('Why these?', { exact: true }).click();
 
-  await expect(page.getByText(/word: understand/i)).toBeVisible();
+  await expect(page.getByText(/catalog matched.*“understand”/i)).toBeVisible();
+  await expect(page.getByText(/starter:|word:|need:/i)).toHaveCount(0);
 });

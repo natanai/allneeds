@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { PrintedNote, CommandCopy, PageHeading, SectionHeading, Action, ActionLink, InfoAction, SelectField, Surface, Notice, ReferenceLink, DisclosureTrigger, Disclosure, CheckStatusRow, ExpandAction, FieldCaption, PrintedRow } from '../../ui';
+import { PrintedNote, CommandCopy, PageHeading, SectionHeading, Action, ActionLink, InfoAction, SelectField, Surface, Notice, ReferenceLink, DisclosureTrigger, Disclosure, CheckStatusRow, RadioChoice, UndoNotice, ExpandAction, FieldCaption, PrintedRow } from '../../ui';
 
 import { DisclosureRow } from '../../components/disclosure/DisclosureRow';
 import { OverlayShell } from '../../components/overlays/OverlayShell';
@@ -39,13 +39,16 @@ type GuideData = {
 };
 
 const slotDefinitions = [
-  { id: 'time', label: 'When?', missing: 'Add a time' },
-  { id: 'context', label: 'Where or with whom?', missing: 'Add context' },
-  { id: 'sensory', label: 'What did you see or hear?', missing: 'Add a detail' },
-  { id: 'measure', label: 'Number or exact words', missing: 'Optional' },
+  { id: 'time', label: 'When?' },
+  { id: 'context', label: 'Where or with whom?' },
+  { id: 'sensory', label: 'What did you see or hear?' },
+  { id: 'measure', label: 'Number or exact words' },
 ] as const;
 
 const guide = observationGuide as unknown as GuideData;
+const practicePairs = guide.sections.find(section => section.id === 'examples')?.content
+  .find(block => block.type === 'examples')?.items;
+const practiceExample = practicePairs?.[1];
 
 function focusGuideSource(sourceId: string) {
   const source = document.getElementById(sourceId);
@@ -53,7 +56,7 @@ function focusGuideSource(sourceId: string) {
   source?.scrollIntoView({ block: 'nearest' });
 }
 
-export function GuideText({ text, onReference }: { text: string; onReference?:(id:string)=>void }) {
+export function GuideText({ text, onReference }: { text: string; onReference?:(id:string, link:HTMLAnchorElement)=>void }) {
   return text.split(/(\[\d+(?:,\d+)*\])/g).map((part, index) => {
     const match = /^\[(\d+(?:,\d+)*)\]$/.exec(part);
     const numbers = match?.[1];
@@ -61,12 +64,12 @@ export function GuideText({ text, onReference }: { text: string; onReference?:(i
     return <span key={index} className={styles.guideCitations}>{numbers.split(',').map((number) => {
       const source = guide.sources[Number(number) - 1];
       if (!source) throw new Error(`Unknown Observation guide reference: ${number}`);
-      return <ReferenceLink numbered key={number} href={`#observation-guide-source-${source.id}`} onClick={onReference ? event=>{if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();onReference(`observation-guide-source-${source.id}`);} : undefined} aria-label={`Reference ${number}: ${source.authors}`}>[{number}]</ReferenceLink>;
+      return <ReferenceLink numbered key={number} href={`#observation-guide-source-${source.id}`} onClick={onReference ? event=>{if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();onReference(`observation-guide-source-${source.id}`,event.currentTarget);} : undefined} aria-label={`Reference ${number}: ${source.authors}`}>[{number}]</ReferenceLink>;
     })}</span>;
   });
 }
 
-export function GuideContent({ blocks, onReference }: { blocks: GuideBlock[]; onReference?:(id:string)=>void }) {
+export function GuideContent({ blocks, onReference }: { blocks: GuideBlock[]; onReference?:(id:string, link:HTMLAnchorElement)=>void }) {
   return blocks.map((block, blockIndex) => {
     if (block.type === 'paragraph') return <PrintedNote size="body" key={blockIndex}><GuideText text={block.text} onReference={onReference} /></PrintedNote>;
     return <div key={blockIndex} className={styles.guideExamples}>{block.items.map((item, itemIndex) => <Surface as="article" material="printedSection" key={itemIndex}><PrintedNote><strong>Starting wording:</strong> {item.evaluation}</PrintedNote><PrintedNote><strong>Added event detail:</strong> {item.observation}</PrintedNote></Surface>)}</div>;
@@ -74,13 +77,23 @@ export function GuideContent({ blocks, onReference }: { blocks: GuideBlock[]; on
 }
 
 export function ObservationHelpContent({ topic }: { topic: string }) {
-  if (topic === 'slots') return <PrintedNote>Quick Check shows which details the app noticed in your writing. “Found” means a pattern was detected, not that your account is correct or complete. You can keep your feelings and interpretations alongside the concrete details.</PrintedNote>;
+  if (topic === 'why') return <>
+    {guide.overview.paragraphs.map(paragraph => <PrintedNote key={paragraph}>{paragraph}</PrintedNote>)}
+    <PrintedNote>Once you recognize a need, you can explore ways to tend to it and keep the strategies you want to try in your bag.</PrintedNote>
+  </>;
+  if (topic === 'slots') return <PrintedNote>These are optional prompts. A filled dot marks wording the tool recognized. It can miss details or highlight something you meant differently.</PrintedNote>;
   if (topic === 'time') return <><PrintedNote>Add a day, date, or general time so the moment is easier to place.</PrintedNote><PrintedNote><strong>For example:</strong> Yesterday at 3 p.m. · On Monday around noon.</PrintedNote></>;
   if (topic === 'context') return <><PrintedNote>Name the place or people if that helps someone picture the moment.</PrintedNote><PrintedNote><strong>For example:</strong> In the conference room with Alex · With my kids in the kitchen.</PrintedNote></>;
   if (topic === 'sensory') return <><PrintedNote>Describe a visible action or the words you heard. Your own feelings can stay in the text too.</PrintedNote><PrintedNote><strong>For example:</strong> They closed the laptop. · I heard “Please wrap this up.”</PrintedNote></>;
   if (topic === 'measure') return <><PrintedNote>A number, duration, or exact quote can make the moment easier to revisit. This detail is optional.</PrintedNote><PrintedNote><strong>For example:</strong> They called three times. · She said “I’ll handle it tomorrow.”</PrintedNote></>;
-  if (topic === 'matching') return <><PrintedNote>This page searches a fixed local vocabulary built from the site's Feelings, Needs, Faux Feelings, and authored Observation relationships. Your text is not sent anywhere.</PrintedNote><PrintedNote>Words you name directly and specific event matches rank highest. Broader keyword relationships can also bring possible Needs into view, and the selected Needs are used to find Feeling words for the Met or Unmet view.</PrintedNote><PrintedNote>If the wording does not strongly match the index, the page still offers broader catalog starting points. These are words to consider, not conclusions about what you feel or need.</PrintedNote></>;
-  return <><PrintedNote>An observation is a description of what happened: what someone could see, hear, quote, or count.</PrintedNote><PrintedNote>You can write in your own words. Quick Check only suggests details that may help another person picture the same moment. It does not decide whether your interpretation is true.</PrintedNote></>;
+  if (topic === 'matching') return <>
+    <PrintedNote>Matching runs on this device. It looks for words and phrases in your writing and compares them with the catalog.</PrintedNote>
+    <PrintedNote>It can miss context, including who said or felt something. When it finds little to go on, it offers general starting words. You decide what fits.</PrintedNote>
+  </>;
+  return <>
+    <PrintedNote>What did someone say or do that led you to your interpretation? Try describing that moment alongside what you thought or felt.</PrintedNote>
+    <PrintedNote>Use the details you remember. Estimates are fine. You can describe harm directly.</PrintedNote>
+  </>;
 }
 
 function entityRoute(entityType: 'feeling' | 'need' | 'fauxFeeling', slug: string) {
@@ -103,12 +116,15 @@ export function ObservationsPage() {
   const updatingCheckIn = Boolean(checkInContext?.id && checkInAtEntry?.checkInId === checkInContext.id);
   const [initialDraft] = useState(readObservationDraft);
   const [text, setText] = useState(initialDraft?.text ?? '');
+  const [highlights, setHighlights] = useState(true);
   const [showSuggestions, setShowSuggestions] = useState(initialDraft?.showSuggestions ?? false);
   const [showExample, setShowExample] = useState(initialDraft?.showExample ?? false);
   const [feelingsMode, setFeelingsMode] = useState<'unmet' | 'met'>(initialDraft?.feelingsMode ?? 'unmet');
+  const [undo, setUndo] = useState<{ draft: ObservationDraft; message: string } | null>(null);
   const [helpTopic, setHelpTopic] = useState<string | null>(null);
   const [guideOpen, setGuideOpen] = useState(false);
   const [guideSection, setGuideSection] = useState(guide.sections[0]?.id ?? 'methods');
+  const [citation, setCitation] = useState<{ source: string; topic: string; index: number } | null>(null);
   const pendingSourceRef = useRef<string | null>(null);
   const [handoffConflict, setHandoffConflict] = useState<{ checkIn: AlexithymiaDraft } | 'journal' | null>(null);
   const [storageError, setStorageError] = useState('');
@@ -128,20 +144,19 @@ export function ObservationsPage() {
     return () => window.cancelAnimationFrame(frame);
   }, [guideOpen, guideSection]);
 
-  function openGuideSource(sourceId:string) {
+  function openGuideSource(sourceId: string, link: HTMLAnchorElement) {
+    const index = Array.from(document.querySelectorAll('#observation-guide a[data-reference-numbered]')).indexOf(link);
+    setCitation({ source: sourceId, topic: guideSection, index });
     if(guideSection==='references') {
       pendingSourceRef.current=null;
       window.requestAnimationFrame(()=>focusGuideSource(sourceId));
     } else { pendingSourceRef.current=sourceId; setGuideSection('references'); }
   }
 
-  const analysis = useMemo(() => analyzeObservation(text, feelingsMode), [feelingsMode, text]);
   const canLoad = Boolean(text.trim());
   const resultsOpen = showSuggestions && canLoad;
+  const analysis = useMemo(() => analyzeObservation(text, feelingsMode, { includeSuggestions: resultsOpen }), [feelingsMode, resultsOpen, text]);
   const hasSuggestions = analysis.suggestions.feelings.length > 0 || analysis.suggestions.needs.length > 0;
-  const concreteSlotCount = slotDefinitions.filter((slot) => analysis.slots[slot.id].satisfied).length;
-  const hasConcreteObservation = concreteSlotCount >= 3
-    && (analysis.slots.sensory.satisfied || analysis.slots.measure.satisfied);
   const detectedEntities = useMemo(() => {
     const unique = new Map<string, (typeof analysis.entities)[number]>();
     analysis.entities.forEach((entity) => unique.set(`${entity.entityType}:${entity.slug}`, entity));
@@ -196,7 +211,19 @@ export function ObservationsPage() {
     };
   }, []);
 
+  const undoReplacement = () => {
+    if (!undo) return;
+    const previous = undo.draft;
+    setText(previous.text);
+    setFeelingsMode(previous.feelingsMode);
+    setShowSuggestions(previous.showSuggestions);
+    setShowExample(previous.showExample);
+    setUndo(null);
+    window.requestAnimationFrame(focusEditorAtEnd);
+  };
+
   const clear = () => {
+    if (text) setUndo({ draft: draftRef.current, message: 'Observation cleared.' });
     draftRef.current = { text: '', feelingsMode: 'unmet', showSuggestions: false, showExample: false };
     try { clearObservationDraft(); } catch { /* The cleared editor still remains cleared in memory. */ }
     setText('');
@@ -205,7 +232,7 @@ export function ObservationsPage() {
     setShowExample(false);
   };
 
-  const focusEditorAtEnd = () => {
+  function focusEditorAtEnd() {
     const editor = document.getElementById('observation-text');
     if (!(editor instanceof HTMLElement)) return;
     editor.focus();
@@ -216,7 +243,7 @@ export function ObservationsPage() {
     range.collapse(false);
     selection.removeAllRanges();
     selection.addRange(range);
-  };
+  }
 
   const reviseObservation = () => {
     setShowSuggestions(false);
@@ -224,6 +251,7 @@ export function ObservationsPage() {
   };
 
   const updateText = (nextText: string) => {
+    setUndo(null);
     setText(nextText);
     if (showSuggestions) setShowSuggestions(false);
   };
@@ -288,133 +316,149 @@ export function ObservationsPage() {
       <header className={styles.header}>
         <div>
           <PageHeading>Observations</PageHeading>
-          <PrintedNote className={styles.intro}>Write what happened in your own words. This page can point out concrete details and offer Feelings and Needs you may want to consider.</PrintedNote>
+          <PrintedNote className={styles.intro}>Practice separating what you saw or heard from what you think it meant. You can write about both.</PrintedNote>
         </div>
         <InfoAction onClick={() => setHelpTopic('basics')} aria-label="Observation basics" />
       </header>
 
-      <Surface as="section" className={styles.editor} material="sheetBody" aria-label="Observation editor">
-        <Surface className={styles.editorCard} material="sheetBody">
-          <div className={styles.editorGrid}>
-            <div className={styles.field} data-testid="observation-workspace-main">
-              <FieldCaption id="observation-text-label" variant="section">What did you notice?</FieldCaption>
-              <AnnotatedObservationEditor
-                id="observation-text"
-                labelledBy="observation-text-label"
-                value={text}
-                analysis={analysis}
-                onChange={updateText}
-                placeholder={<><span>• When did it happen?</span><span>• Where were you, and who was there?</span><span>• What did you see or hear?</span><span>• Can you add a number or exact quote?</span></>}
-              />
-
-              <section className={styles.suggestions} aria-live="polite" data-mode={resultsOpen ? 'results' : 'editing'}>
-                {!resultsOpen ? (
-                  <div className={styles.actionRow}>
-                    <Action intent="attention" disabled={!canLoad} onClick={() => setShowSuggestions(true)} aria-label="Explore possible feelings and needs">Explore</Action>
-                    <Action type="button" material="text" onClick={clear} aria-label="Clear observation">Clear</Action>
-                  </div>
-                ) : (
-                  <>
-                    {hasSuggestions ? (
-                      <>
-                        <header className={styles.resultsHeader}>
-                          <div><SectionHeading aria-label="Feelings and Needs to explore">Feelings &amp; Needs</SectionHeading><PrintedNote size="caption" className={styles.resultIntro}>Possibilities to consider — you decide what fits.</PrintedNote></div>
-                          <div className={styles.resultActions}><Action type="button"  onClick={reviseObservation} aria-label="Revise observation">Revise</Action><Action type="button" material="text" onClick={clear} aria-label="Clear observation">Clear</Action></div>
-                        </header>
-
-                        <div className={styles.resultPanels}>
-                          <Surface as="section" material="printedSection" className={styles.resultPanel} data-testid="observation-needs">
-                            <SectionHeading as="h3">Needs that may be alive in you</SectionHeading>
-                            {analysis.suggestions.needs.length ? <div className={styles.chips}>{analysis.suggestions.needs.map((need) => <ActionLink key={need.slug} to={`/needs/${need.slug}`}>{need.title}</ActionLink>)}</div> : <PrintedNote className={styles.emptySuggestion}>No specific Need suggestions from this wording yet.</PrintedNote>}
-                          </Surface>
-                          <Surface as="section" material="printedSection" className={styles.resultPanel} data-testid="observation-feelings">
-                            <SectionHeading as="h3">Possible Feelings</SectionHeading>
-                            {analysis.suggestions.feelings.length ? <div className={styles.chips}>{analysis.suggestions.feelings.map((feeling) => <ActionLink key={feeling.slug} to={`/feelings/${feeling.slug}`}>{feeling.title}</ActionLink>)}</div> : <PrintedNote className={styles.emptySuggestion}>No specific Feeling suggestions from this wording yet.</PrintedNote>}
-                            <Surface material="printedSection" className={styles.modeControl}>
-                              <FieldCaption>If these Needs are</FieldCaption>
-                              <div className={styles.modeToggle} role="radiogroup" aria-label="Need status">
-                                <Action type="button" role="radio" aria-checked={feelingsMode === 'unmet'} onClick={() => setFeelingsMode('unmet')}>Unmet</Action>
-                                <Action type="button" role="radio" aria-checked={feelingsMode === 'met'} onClick={() => setFeelingsMode('met')}>Met</Action>
-                              </div>
-                              <PrintedNote size="caption" className={styles.modeHelp}>Changes Feeling possibilities only.</PrintedNote>
-                            </Surface>
-                          </Surface>
-                        </div>
-                        <DisclosureRow title="Why these?" description="How these were chosen" bodyClassName={styles.basis}>
-                            <div><PrintedNote>{suggestionBasisSummary(analysis.suggestions)}</PrintedNote><InfoAction onClick={() => setHelpTopic('matching')} aria-label="How matching works" /></div>
-                            {eventEvidence.slice(0, 2).map((entry) => <PrintedNote key={entry.id}>{entry.explanation}</PrintedNote>)}
-                            {evidenceText.length ? <PrintedNote>Text that contributed: {evidenceText.map((entry) => `“${entry}”`).join(', ')}.</PrintedNote> : null}
-                        </DisclosureRow>
-                      </>
-                    ) : (
-                      <Surface as="section" material="printedSection" className={styles.noResults} data-testid="observation-no-suggestions">
-                        {hasConcreteObservation ? <><SectionHeading>No specific Feeling or Need matches yet</SectionHeading><PrintedNote className={styles.noResultNote}>Your observation already includes useful concrete details. I couldn't connect its wording with specific Feeling or Need possibilities yet.</PrintedNote></> : <><SectionHeading>Not enough information yet</SectionHeading><PrintedNote className={styles.noResultNote}>I couldn't connect this wording with specific Feelings or Needs yet. Add a little more about what happened, who was involved, or what was said.</PrintedNote></>}
-                        <div className={styles.noResultActions}><Action type="button"  onClick={reviseObservation}>Add more detail</Action><Action type="button" material="text" onClick={clear} aria-label="Clear observation">Clear</Action></div>
-                      </Surface>
-                    )}
-
-                    <p className={styles.browse}><ActionLink material="text" to="/feelings">Browse Feelings</ActionLink><span aria-hidden="true">•</span><ActionLink material="text" to="/needs">Browse Needs</ActionLink></p>
-                  </>
-                )}
-              </section>
-
-              {detectedEntities.length ? (
-                <DisclosureRow title="Recognized words" description={`${detectedEntities.length} ${detectedEntities.length === 1 ? 'word' : 'words'}`}>
-                    <div className={styles.detectedLinks}>{detectedEntities.map((entity) => <ActionLink key={`${entity.entityType}:${entity.slug}`} to={entityRoute(entity.entityType, entity.slug)}><CommandCopy title={entity.text} description={entityTypeLabel(entity.entityType)+' · '+entity.title} /></ActionLink>)}</div>
-                    {detectedEntities.some((entity) => entity.entityType === 'fauxFeeling') ? <PrintedNote className={styles.termHelp}>A Faux Feeling may combine an emotion with an interpretation of what happened. The label does not mean the event was unreal.</PrintedNote> : null}
-                </DisclosureRow>
-              ) : null}
-            </div>
-
-            <aside className={styles.supportRail} aria-label="Observation writing support">
-              <Surface as="section" className={styles.quickCheck} material="printedSection">
-                <div className={styles.slotHeader}>
-                  <FieldCaption>Quick Check</FieldCaption>
-                  <InfoAction onClick={() => setHelpTopic('slots')} aria-label="How the observation checklist works" />
-                </div>
-                <div className={styles.slots} role="list" aria-label="Observation slots">
-                  {slotDefinitions.map((slot) => {
-                    const satisfied = analysis.slots[slot.id].satisfied;
-                    return (
-                      <CheckStatusRow key={slot.id} complete={satisfied} label={slot.label} description={satisfied ? 'Found' : slot.missing} onHelp={()=>setHelpTopic(slot.id)} />
-                    );
-                  })}
-                </div>
-              </Surface>
-
-              <Surface material="printedSection" className={styles.example}>
-                <ExpandAction material="command" onClick={() => setShowExample((current) => !current)} aria-expanded={showExample}><CommandCopy purpose="disclosure" title={showExample ? 'Hide example sentence' : 'Show an example sentence'} description="Writing example" /></ExpandAction>
-                {showExample ? <div><PrintedNote>“{EXAMPLE}”</PrintedNote><Action type="button" onClick={() => updateText(EXAMPLE)}>Insert this example</Action></div> : null}
-              </Surface>
-
-            </aside>
-          </div>
-
-          <footer className={styles.footer}>
-            <span className="visually-hidden" aria-live="polite">{resultsOpen ? hasSuggestions ? 'Possibilities loaded and updating.' : 'No specific Feeling or Need matches are available from this wording yet.' : canLoad ? 'Ready to explore feelings and needs.' : 'Enter an observation to explore feelings and needs.'}</span>
-            {storageError || draftError ? <Notice tone="error">{storageError || draftError}</Notice> : null}
-            {canLoad ? <Surface as="section" material="printedSection" className={styles.journalHandoff} aria-labelledby="journal-handoff-title">
-              <div className={styles.handoffCopy}><SectionHeading as="h3" id="journal-handoff-title">Continue your reflection</SectionHeading><PrintedNote>Take this observation and its possibilities into the check-in, then review and save in Journal.</PrintedNote></div>
-              <div className={styles.handoffActions}>
-                <Action intent="primary" onClick={continueCheckIn}>{updatingCheckIn ? 'Use in this check-in' : 'Continue with check-in'}</Action>
-                <Action type="button" material="text" onClick={convertToJournal}>Write directly in Journal</Action>
-              </div>
-            </Surface> : null}
-          </footer>
-        </Surface>
-      </Surface>
-
-      <Surface as="section" className={styles.overview} material="printedSection">
-        <DisclosureRow variant="section" title={guide.overview.title} description="Research behind the writing approach" bodyClassName={styles.overviewBody}>
-          {guide.overview.paragraphs.map((paragraph, index) => <PrintedNote size="body" key={index}>{paragraph}</PrintedNote>)}
+      <div className={styles.tools}>
+        <ExpandAction material="text" onClick={() => setShowExample(open => !open)} aria-expanded={showExample}>Example</ExpandAction>
+        <Action material="text" onClick={() => setHelpTopic('why')}>{guide.overview.title}</Action>
+        <Action material="text" onClick={() => {
+          setGuideOpen(true);
+          window.requestAnimationFrame(() => focusGuideSource('observation-research-toggle'));
+        }} aria-label="Research &amp; sources">Research</Action>
+      </div>
+      {showExample && <Surface material="paper" className={styles.example}>
+        {practiceExample && <>
+          <PrintedNote><strong>First thought</strong> {practiceExample.evaluation}</PrintedNote>
+          <PrintedNote><strong>With the observation</strong> {practiceExample.observation}</PrintedNote>
+        </>}
+        <DisclosureRow title="Longer example">
+          <PrintedNote>“{EXAMPLE}”</PrintedNote>
+          <Action onClick={() => {
+            setUndo({ draft: draftRef.current, message: 'Example inserted.' });
+            setText(EXAMPLE);
+            setShowSuggestions(false);
+            setShowExample(false);
+            window.requestAnimationFrame(focusEditorAtEnd);
+          }}>{text ? 'Replace my text with this example' : 'Insert this example'}</Action>
         </DisclosureRow>
+      </Surface>}
+
+      <Surface as="section" className={styles.editorGrid} material="sheetBody" aria-label="Observation editor">
+        <div className={styles.field} data-testid="observation-workspace-main">
+          <AnnotatedObservationEditor
+            id="observation-text"
+            labelledBy="observation-text-label"
+            value={text}
+            analysis={analysis}
+            highlights={highlights}
+            onChange={updateText}
+            placeholder={<span>Think of one moment. What did you see or hear?</span>}
+          />
+          <span className="visually-hidden" id="observation-hint">Highlights are optional writing cues. They can miss things.</span>
+          <div className={styles.actionRow}>
+            {resultsOpen
+              ? <Action material="key" onClick={reviseObservation} aria-label="Revise observation">Revise</Action>
+              : <Action material="key" disabled={!canLoad} onClick={() => {
+                  setShowSuggestions(true);
+                  window.requestAnimationFrame(() => {
+                    const results = document.getElementById('observation-results');
+                    results?.focus({ preventScroll: true });
+                    results?.scrollIntoView({ block: 'nearest' });
+                  });
+                }} aria-label="Explore possible feelings and needs">Explore</Action>}
+            <Action material="text" onClick={clear} disabled={!text} aria-label="Clear observation">Clear</Action>
+            {typeof CSS !== 'undefined' && CSS.highlights && typeof Highlight !== 'undefined' &&
+              <Action material="text" className={styles.toggle} onClick={() => setHighlights(value => !value)}>
+                {highlights ? 'Hide highlights' : 'Show highlights'}
+              </Action>}
+          </div>
+          {undo && <UndoNotice onUndo={undoReplacement}>{undo.message}</UndoNotice>}
+          {storageError || draftError ? <Notice tone="error">{storageError || draftError}</Notice> : null}
+          {canLoad && <div className={styles.handoffActions} role="group" aria-label="Continue writing">
+            <Action onClick={continueCheckIn}>{updatingCheckIn ? 'Use in this check-in' : 'Continue with check-in'}</Action>
+            <Action material="text" onClick={convertToJournal}>Write directly in Journal</Action>
+          </div>}
+        </div>
+
+        {resultsOpen && <section id="observation-results" tabIndex={-1} aria-label="Suggestions" className={styles.suggestions} data-mode="results">
+          {hasSuggestions ? (
+            <>
+              <header className={styles.resultsHeader}>
+                <SectionHeading aria-label="Feelings and Needs to explore">Feelings &amp; Needs</SectionHeading>
+                {analysis.suggestions.basis === 'exploratory' && <PrintedNote>These are general starting words. You decide what fits.</PrintedNote>}
+              </header>
+
+              <div className={styles.resultPanels}>
+                <Surface as="section" material="printedSection" className={styles.resultPanel} data-testid="observation-needs">
+                  <SectionHeading as="h3">Possible Needs</SectionHeading>
+                  {analysis.suggestions.needs.length ? <div className={styles.chips}>{analysis.suggestions.needs.map((need) => <ActionLink key={need.slug} to={`/needs/${need.slug}`}>{need.title}</ActionLink>)}</div> : <PrintedNote className={styles.emptySuggestion}>No specific Need suggestions from this wording yet.</PrintedNote>}
+                </Surface>
+                <Surface as="section" material="printedSection" className={styles.resultPanel} data-testid="observation-feelings">
+                  <SectionHeading as="h3">Possible Feelings</SectionHeading>
+                  {analysis.suggestions.feelings.length ? <div className={styles.chips}>{analysis.suggestions.feelings.map((feeling) => <ActionLink key={feeling.slug} to={`/feelings/${feeling.slug}`}>{feeling.title}</ActionLink>)}</div> : <PrintedNote className={styles.emptySuggestion}>No specific Feeling suggestions from this wording yet.</PrintedNote>}
+                  <Surface material="printedSection" className={styles.modeControl}>
+                    <FieldCaption>If these Needs are</FieldCaption>
+                    <div className={styles.modeToggle} role="radiogroup" aria-label="Need status">
+                      {(['unmet', 'met'] as const).map(mode => (
+                        <RadioChoice key={mode} name="need-status" label={mode === 'met' ? 'Met' : 'Unmet'}
+                          checked={feelingsMode === mode} onChange={() => setFeelingsMode(mode)} />
+                      ))}
+                    </div>
+                    <PrintedNote size="caption" className={styles.modeHelp}>Changes Feeling possibilities only.</PrintedNote>
+                  </Surface>
+                </Surface>
+              </div>
+              <DisclosureRow title="Why these?" bodyClassName={styles.basis}>
+                  <div><PrintedNote>{suggestionBasisSummary(analysis.suggestions, text)}</PrintedNote><InfoAction onClick={() => setHelpTopic('matching')} aria-label="How matching works" /></div>
+                  {eventEvidence.slice(0, 2).map((entry) => <PrintedNote key={entry.id}>{entry.explanation}</PrintedNote>)}
+                  {evidenceText.length ? <PrintedNote>Text that contributed: {evidenceText.map((entry) => `“${entry}”`).join(', ')}.</PrintedNote> : null}
+              </DisclosureRow>
+            </>
+          ) : (
+            <Surface as="section" material="printedSection" data-testid="observation-no-suggestions">
+              <SectionHeading>No matching words</SectionHeading>
+              <PrintedNote>Try different wording or browse the catalogs.</PrintedNote>
+            </Surface>
+          )}
+
+          <p className={styles.browse}><ActionLink material="text" to="/feelings">Browse Feelings</ActionLink><span aria-hidden="true">•</span><ActionLink material="text" to="/needs">Browse Needs</ActionLink></p>
+        </section>}
+
+        <div className={styles.recognized}>
+          {detectedEntities.length ? (
+            <DisclosureRow title="Recognized words" description={`${detectedEntities.length} ${detectedEntities.length === 1 ? 'word' : 'words'}`}>
+                <div className={styles.detectedLinks}>{detectedEntities.map((entity) => <ActionLink key={`${entity.entityType}:${entity.slug}`} to={entityRoute(entity.entityType, entity.slug)}><CommandCopy title={entity.text} description={entityTypeLabel(entity.entityType)+' · '+entity.title} /></ActionLink>)}</div>
+                {detectedEntities.some((entity) => entity.entityType === 'fauxFeeling') ? <PrintedNote className={styles.termHelp}>A Faux Feeling may combine an emotion with an interpretation of what happened. The label does not mean the event was unreal.</PrintedNote> : null}
+            </DisclosureRow>
+          ) : null}
+        </div>
+
+        <aside className={styles.supportRail} aria-label="Observation writing support">
+          <Surface as="section" className={styles.quickCheck} material="printedSection">
+            <div className={styles.slotHeader}>
+              <FieldCaption>Observation details</FieldCaption>
+              <InfoAction onClick={() => setHelpTopic('slots')} aria-label="About observation details" />
+            </div>
+            <div className={styles.slots} role="list" aria-label="Observation slots">
+              {slotDefinitions.map((slot) => {
+                const satisfied = analysis.slots[slot.id].satisfied;
+                return (
+                  <CheckStatusRow key={slot.id} complete={satisfied} label={slot.label} onHelp={() => setHelpTopic(slot.id)} />
+                );
+              })}
+            </div>
+          </Surface>
+        </aside>
       </Surface>
 
       <Disclosure edge="block" id="observation-guide" className={styles.guide} open={guideOpen} onToggle={(event) => setGuideOpen(event.currentTarget.open)}>
-        <DisclosureTrigger variant="row"><strong>Research behind observations</strong></DisclosureTrigger>
+        <DisclosureTrigger id="observation-research-toggle" variant="row"><strong>Research behind observations</strong></DisclosureTrigger>
         {guideOpen ? <div className={styles.guideCard}>
           <header className={styles.guideIntro}>
-            <SectionHeading>{guide.intro.title}</SectionHeading>
+            <SectionHeading className="visually-hidden">{guide.intro.title}</SectionHeading>
             {guide.intro.paragraphs.map((paragraph, index) => <PrintedNote size="body" key={index}><GuideText text={paragraph} onReference={openGuideSource} /></PrintedNote>)}
           </header>
           <div className={styles.guideNavigation}>
@@ -436,6 +480,15 @@ export function ObservationsPage() {
             {activeGuideSection.id === 'references' ? <ol className={styles.guideSources}>
               {guide.sources.map((source, index) => <PrintedRow as="li" targetable key={source.id} id={`observation-guide-source-${source.id}`} tabIndex={-1}>
                 <PrintedNote>[{index + 1}] {source.citation}</PrintedNote>
+                {citation?.source === `observation-guide-source-${source.id}` && <Action material="text" onClick={() => {
+                  setGuideSection(citation.topic);
+                  setCitation(null);
+                  window.requestAnimationFrame(() => {
+                    const link = document.querySelectorAll<HTMLAnchorElement>('#observation-guide a[data-reference-numbered]')[citation.index];
+                    link?.focus();
+                    link?.scrollIntoView({ block: 'center' });
+                  });
+                }}>Back to passage</Action>}
                 <ReferenceLink href={source.url} target="_blank" rel="noopener noreferrer">{source.url}</ReferenceLink>
               </PrintedRow>)}
             </ol> : null}
@@ -464,7 +517,7 @@ export function ObservationsPage() {
 
       <OverlayShell
         open={Boolean(helpTopic)}
-        title={slotDefinitions.find((slot) => slot.id === helpTopic)?.label ?? 'Observation help'}
+        title={helpTopic === 'why' ? guide.overview.title : slotDefinitions.find((slot) => slot.id === helpTopic)?.label ?? 'Observation help'}
         titleId="observation-help-title"
         onClose={() => setHelpTopic(null)}
         closeInitialFocus
