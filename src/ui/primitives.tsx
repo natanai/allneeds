@@ -1,4 +1,4 @@
-import { createElement, useRef, type ComponentPropsWithRef, type ReactNode } from 'react';
+import { createElement, useImperativeHandle, useLayoutEffect, useRef, type ComponentPropsWithRef, type ReactNode } from 'react';
 import { normalizeHex } from '../features/customizer/colorDrag';
 import { Link, type LinkProps } from 'react-router';
 import roles from './roles.json';
@@ -15,11 +15,13 @@ type SurfaceProps<T extends SurfaceTag> = Omit<ComponentPropsWithRef<T>, 'as' | 
 export function Surface<T extends SurfaceTag = 'div'>({ as, material, ...props }: SurfaceProps<T>) {
   return createElement(as ?? 'div', { ...props, 'data-material-role': roles.surface[material], 'data-ui-owner': 'Surface', 'data-ui-role': material });
 }
-type ActionStyle = { material?: ActionRole; intent?: 'primary' | 'ordinary' | 'attention'; selectionTone?: 'selection' | 'action' | 'positive'; size?: 'normal' | 'icon' };
-type ActionProps = ComponentPropsWithRef<'button'> & ActionStyle;
+type ActionStyle = { material?: ActionRole; intent?: 'primary' | 'ordinary' | 'attention'; selectionTone?: 'selection' | 'action' | 'positive'; size?: 'normal' | 'icon' | 'caption' };
+type ActionProps = ComponentPropsWithRef<'button'> & ActionStyle & { filterActive?: boolean };
 function actionClass(material: ActionRole) { return material === 'command' ? styles.command : material === 'text' ? styles.textAction : material === 'quiet' ? styles.quietAction : styles.action; }
-export function Action({ material = 'word', intent = 'ordinary', selectionTone = 'selection', size = 'normal', type = 'button', className, ...props }: ActionProps) {
-  return <button {...props} className={[actionClass(material),className].filter(Boolean).join(' ')} type={type} data-ui-size={size} data-material-role={roles.action[material]} data-ui-owner="Action" data-ui-role={material} data-ui-intent={intent} data-ui-selection-tone={selectionTone} />;
+export function Action({ material = 'word', intent = 'ordinary', selectionTone = 'selection', size = 'normal', type = 'button', className, filterActive, ...props }: ActionProps) {
+  return <button {...props} data-filter-active={filterActive || undefined}
+    aria-description={props['aria-description'] ?? (filterActive ? 'Filter active' : undefined)}
+    className={[actionClass(material),className].filter(Boolean).join(' ')} type={type} data-ui-size={size} data-material-role={roles.action[material]} data-ui-owner="Action" data-ui-role={material} data-ui-intent={intent} data-ui-selection-tone={selectionTone} />;
 }
 export function ActionLink({ material = 'word', intent = 'ordinary', selectionTone = 'selection', size = 'normal', className, ...props }: LinkProps & ActionStyle) {
   return <Link {...props} className={[actionClass(material),className].filter(Boolean).join(' ')} data-material-role={roles.action[material]} data-ui-owner="ActionLink" data-ui-role={material} data-ui-intent={intent} data-ui-size={size} data-ui-selection-tone={selectionTone} />;
@@ -28,8 +30,34 @@ type FieldProps<T extends 'input' | 'textarea' | 'select'> = ComponentPropsWithR
 export function Field({ material = 'recess', className, ...props }: FieldProps<'input'>) {
   return <input {...props} className={[material === 'writing' ? styles.writing : styles.field,className].filter(Boolean).join(' ')} data-material-role={roles.field[material]} data-ui-owner="Field" data-ui-role={material} />;
 }
-export function WritingField({ material = 'writing', className, ...props }: FieldProps<'textarea'>) {
-  return <textarea {...props} className={[styles.writing,className].filter(Boolean).join(' ')} data-material-role={roles.field[material]} data-ui-owner="WritingField" data-ui-role={material} />;
+export function WritingField({ material = 'writing', className, autoGrow = false, ref, ...props }: FieldProps<'textarea'> & { autoGrow?: boolean }) {
+  const field = useRef<HTMLTextAreaElement>(null);
+  useImperativeHandle(ref, () => field.current!, []);
+  // Grow writing paper on edits, draft restoration and changes in available width.
+  useLayoutEffect(() => {
+    const input = field.current;
+    if (!autoGrow || !input) return;
+    const size = () => {
+      if (!input.clientWidth) return;
+      // Measure intrinsic text height rather than the stretched card body.
+      input.style.flex = 'none';
+      input.style.height = '0px';
+      input.style.minHeight = '0px';
+      const height = input.scrollHeight + input.offsetHeight - input.clientHeight;
+      input.style.removeProperty('height');
+      input.style.removeProperty('flex');
+      input.style.minHeight = `${Math.max(128, height)}px`;
+    };
+    size();
+    let previousWidth = input.clientWidth;
+    const observer = new ResizeObserver(() => {
+      if (input.clientWidth !== previousWidth) { previousWidth = input.clientWidth; size(); }
+    });
+    observer.observe(input);
+    return () => observer.disconnect();
+  }, [autoGrow, props.value]);
+
+  return <textarea {...props} ref={field} className={[styles.writing,className].filter(Boolean).join(' ')} data-material-role={roles.field[material]} data-ui-owner="WritingField" data-ui-role={material} />;
 }
 export function SelectField({ material = 'recess', className, ...props }: FieldProps<'select'>) {
   return <select {...props} className={[styles.field,className].filter(Boolean).join(' ')} data-material-role={roles.field[material]} data-ui-owner="SelectField" data-ui-role={material} />;

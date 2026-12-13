@@ -221,8 +221,8 @@ test('direct Edit links prefill the exact strategy search and use the strategy p
   const expectedRGB = styles.strategyColor.slice(1).match(/../g)!.map((channel) => parseInt(channel, 16));
   expect(styles.cardBackground).toBe(`rgb(${expectedRGB.join(', ')})`);
   expect(styles.textareaOwner).toBe('WritingField');
-  expect(styles.textareaEdges).toEqual(['0px', '0px', '0px']);
-  expect(parseFloat(styles.textareaRule)).toBeGreaterThan(0);
+  expect(styles.textareaEdges).toEqual(['1px', '1px', '1px']);
+  expect(styles.textareaRule).toBe('1px');
   expect(styles.textareaDisplay).toBe('block');
 });
 
@@ -428,6 +428,8 @@ test('a phone opens directly to folders with search and add in reach', async ({ 
   await outside.click();
   await expect(page.getByRole('radiogroup', { name: 'View', exact: true })).toBeHidden();
   await expect(page.locator('#inventory-folder-deck')).toBeHidden();
+  // Empty folders offer the paper automatically. Put it back before opening it by hand.
+  await page.getByRole('button', { name: 'Close editor', exact: true }).click();
   await page.getByRole('button', { name: 'Add strategy', exact: true }).click();
   await expect(page.getByLabel('Strategy name')).toBeFocused();
 });

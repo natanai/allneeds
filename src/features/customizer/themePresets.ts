@@ -37,7 +37,7 @@ export const themePresets: readonly ThemePreset[] = [
     options: {
       ...previousClassicOptions, ...iconShortcutOptions, storage: 'tray', casecolor: 'quiet', caselining: 'white', canvas: 'solid', desktop: '#008080', board: 'quiet', chrome: '#008080', tint: 0,
       mount: 'canvas', doors: 'icons', stock: 'quiet', paperTone: 100, grain: 0, edges: 1, depth: 0,
-      caption: 'primary', field: 'white', bevel: 100, focus: 'dot', dock: 'bottom', menu: 'desktop', blur: 0, switch: 'print',
+      caption: 'primary', field: 'white', bevel: 100, focus: 'dot', dock: 'bottom', menu: 'desktop', switch: 'print',
       bodytype: 'system', type: 'system', headings: 'system', navtype: 'system', navcase: 'original',
       navweight: 400, weight: 400, track: 0, titles: 'natural', artwork: 'stamp', feelingInk: 100, needInk: 75,
     },
@@ -114,11 +114,15 @@ export const retiredPresets: readonly ThemePreset[] = [
   },
 ];
 
-// Only exact, named pre-case recipes adopt the new built-in storage material.
-export function presetBeforeStorage(name: string, values: ThemeValues, roundness: number, options: AppearanceOptions) {
-  return themePresets.find(recipe => recipe.name === name && recipe.roundness === roundness
-    && themeKeys.every(key => recipe.values[key] === values[key])
-    && sameAppearance({ ...recipe.options, ...cardFileOptions }, options));
+export function presetBeforeSharedBackdrop(name: string, values: ThemeValues, roundness: number, options: AppearanceOptions, beforeStorage: boolean) {
+  // An edited appearance loses its built-in name. Keep custom blur amounts,
+  // including zero, and refresh only exact matches for an earlier recipe.
+  return themePresets.find(recipe => {
+    if (recipe.name !== name || recipe.roundness !== roundness || !themeKeys.every(key => recipe.values[key] === values[key])) return false;
+    const previous = beforeStorage ? { ...recipe.options, ...cardFileOptions } : recipe.options;
+    if (beforeStorage && sameAppearance(previous, options)) return true;
+    return (name === 'Default' || name === 'Win95') && sameAppearance({ ...previous, blur: 0 }, options);
+  });
 }
 
 // Recognize records saved before these two palettes and material recipes changed.

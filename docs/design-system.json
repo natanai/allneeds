@@ -189,7 +189,7 @@
     },
     {
       "id": "storage-case",
-      "job": "Satchel graphic, case, lining and counted need folders in Inventory and the global Customizer",
+      "job": "Satchel graphic, case, lining, flap, writing pocket and counted need folders in Inventory and the global Customizer",
       "status": "shared",
       "owner": "src/components/materials/StorageCase.tsx",
       "support": [
@@ -227,11 +227,13 @@
     },
     {
       "id": "overlay-shell",
-      "job": "Modal frame, focus, close, sheet dismissal; not permission to cover navigation",
+      "job": "Modal frame, focus, close, grip and reversible drag for mobile sheets and the docked case",
       "status": "shared-with-coverage-audit",
       "owner": "src/components/overlays/OverlayShell.tsx",
       "support": [
         "src/components/overlays/OverlayShell.module.css",
+        "src/ui/ModalBackdrop.tsx",
+        "src/ui/ModalBackdrop.module.css",
         "src/app/useDialogFocus.ts",
         "src/components/overlays/sheetGesture.ts"
       ],
@@ -382,6 +384,8 @@
       "status": "shared",
       "owner": "src/components/materials/materialSurfaces.css",
       "support": [
+        "src/ui/primitives.tsx",
+        "src/ui/primitives.module.css",
         "src/features/customizer/material.ts",
         "src/features/customizer/appearanceOptions.ts",
         "src/features/customizer/customizerSettings.ts"
@@ -1080,9 +1084,10 @@
             "| Catalogue search and browse controls | `CatalogToolbar` | Search is the dominant field; adjacent utilities use the shared control height and do not introduce a second toolbar language. |",
             "| Shuffle | `ShuffleButton` | One crossed-arrows icon, accessible name, shared tactile surface, and shared target size everywhere. |",
             "| Need selection | `NeedCatalogPicker` | One searchable Need vocabulary and selection state. Full-screen support flows may change layout, not the Need data or selection meaning. |",
+            "| Writing on paper | `Field` and `WritingField` | The Inventory writing fields supply the inset, border and type treatment. Strategy descriptions grow with their contents. Check-in and Journal use the same controls at the height available in each tool. |",
             "| Strategy composition | `StrategyForm` | One field order, validation path, persistence path, and signed-in sharing extension. |",
             "| Add to bag | `SaveControl` | Compact reversible paper-and-bag control; storage and backup belong to Account & data. |",
-            "| Dialog, sheet, or full-screen task | `OverlayShell` | Shared backdrop, close action, focus trap and Escape behavior. The strategy satchel uses its own case and lining as the full-screen frame. App navigation, the nonmodal Customizer, and explicitly browser-native profile replacement confirmations are intentional shell-level exceptions. |",
+            "| Dialog, sheet, or full-screen task | `OverlayShell` | The shared grip and drag behavior let users pull a sheet down, return it or release it to close. The strategy satchel uses its own case and lining. Both use the Customizer backdrop blur. Keep the close action, focus trap and Escape behavior. App navigation, the nonmodal Customizer, and explicitly browser-native profile replacement confirmations are intentional shell-level exceptions. |",
             "| Expandable supporting content | `DisclosureRow` | One summary-row rhythm, chevron, target size, and open-state treatment. Native semantic `details` behavior remains intact. |",
             "| Browser data backup | `browserBackup` | Menu and Journal call one capture/download/restore implementation with one version and transient-key policy. |",
             "| Strategy result card | Shared strategy tokens | `Positive` surface, strong `Outline`, `radius-3xl`, `shadow-small`, content-first hierarchy, and compact utilities across Need, Inventory, and Feed. |",

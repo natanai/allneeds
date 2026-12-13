@@ -1,6 +1,5 @@
-import { useSatchelDrag } from './useSatchelDrag';
 import { useInventory } from './useInventory';
-import { PrintedNote, PageHeading, MagnetRow, CatalogMagnet, StrategyCard, StrategyCardTitle, StrategyDeck, StrategyDeckCard, StrategyDeckToolbar, SaveControl, ReferenceLink, Action, ActionLink, ActionAnchor, Field, SearchField, WritingField, Surface, Notice, EmptyState, DisclosureTrigger, Disclosure, VisibilityMark, DisclosurePanel, FieldCaption, LineIcon, RadioChoice } from '../../ui';
+import { PrintedNote, MagnetRow, CatalogMagnet, StrategyCard, StrategyCardTitle, StrategyDeck, StrategyDeckCard, StrategyDeckToolbar, SaveControl, ReferenceLink, Action, ActionLink, ActionAnchor, Field, SearchField, WritingField, Surface, Notice, EmptyState, DisclosureTrigger, Disclosure, VisibilityMark, DisclosurePanel, FieldCaption, LineIcon, RadioChoice } from '../../ui';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent, PointerEvent as ReactPointerEvent, ReactNode } from 'react';
 import { createPortal } from 'react-dom';
@@ -24,7 +23,7 @@ import {
   writeInventory,
 } from './inventoryRepository';
 import type { InventoryStrategy } from './inventoryRepository';
-import { StorageCase, StoragePocket, StorageFolderTab } from '../../components/materials/StorageCase';
+import { StorageCase, StorageFlap, StorageFolderList, StoragePocket, StorageFolderTab, StoragePaper } from '../../components/materials/StorageCase';
 import {
   downloadStrategyForNat,
   personalStrategiesEmailHref,
@@ -34,7 +33,6 @@ import { StrategyForm } from './StrategyForm';
 import strategyFormStyles from './StrategyForm.module.css';
 import { StrategySharingFields } from './StrategySharingFields';
 import styles from './InventoryPage.module.css';
-import popoverStyles from './NeedStrategyPopover.module.css';
 
 type CoverageFilter = 'all' | 'missing' | 'covered';
 type InventoryView = 'needs' | 'strategies';
@@ -314,7 +312,6 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
     else onClose();
   } });
 
-  const flap = useSatchelDrag(dialogRef, onClose);
 
   useEffect(() => {
     if (!optionsOpen || editor) return;
@@ -534,36 +531,26 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
   };
 
   const writingPaper = (
-    <div className={styles.formShell} id="inventory-form-shell" data-present-paper={presentPaper || undefined} hidden={!addFormOpen}>
-      <div className={styles.formBody}>
-        <StrategyForm
-          id="inventory-form"
-          fit
-          titleInputId="inventory-title"
-          needsLabelId="inventory-needs-label"
-          draft={addDraft}
-          signedIn={Boolean(session)}
-          initialVisibility={addVisibility ?? 'private'}
-          onVisibilityChange={setAddVisibility}
-          onDraftChange={setAddDraft}
-          onSubmit={handleAdd}
-        />
-      </div>
-    </div>
+    <StoragePaper id="inventory-form-shell" present={presentPaper} hidden={!addFormOpen}>
+      <StrategyForm
+        id="inventory-form"
+        fit
+        titleInputId="inventory-title"
+        needsLabelId="inventory-needs-label"
+        draft={addDraft}
+        signedIn={Boolean(session)}
+        initialVisibility={addVisibility ?? 'private'}
+        onVisibilityChange={setAddVisibility}
+        onDraftChange={setAddDraft}
+        onSubmit={handleAdd}
+      />
+    </StoragePaper>
   );
 
   return createPortal(
-    <ModalBackdrop variant="fullscreen" className={styles.satchelBackdrop} onDismiss={onClose}>
+    <ModalBackdrop variant="docked" onDismiss={onClose}>
       <StorageCase dialogRef={dialogRef} header={
-        <header className={styles.header} {...flap.header}>
-          <Action material="text" className={styles.closeFlap} aria-label="Close strategy inventory"
-            data-satchel-swipe-handle onClick={flap.onClick}>
-            <span className={styles.flapGrip} aria-hidden="true" />
-            <LineIcon name="down" className={styles.closeGlyph} />
-            <span className={styles.desktopClose}>Close bag</span>
-          </Action>
-          <PageHeading id="satchel-title" tabIndex={-1} data-dialog-initial-focus className={styles.bagTitle}>Strategy inventory</PageHeading>
-        </header>
+        <StorageFlap dialogRef={dialogRef} onClose={onClose} />
       } pocket={
         <Action ref={paperTabRef} material="command" className={styles.paperTab} aria-label={addFormOpen ? "Close editor" : "Add strategy"} aria-controls="inventory-form-shell" aria-expanded={addFormOpen}
           onPointerDown={event => { if (addFormOpen) startCloseSwipe(event); else suppressCloseClick.current = false; }}
@@ -580,7 +567,7 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
         <div data-case-contents="" className={styles.page} data-browsing={view === 'needs' && (!addFormOpen || Boolean(currentFolder)) || undefined} data-composing={addFormOpen || undefined} data-open-folder={view === 'needs' && Boolean(currentFolder) || undefined}>
           {!addFormOpen && !currentFolder && (!session || backupPending && inventory.length > 0) && <div className={styles.backupNote}>
             <PrintedNote as="span" size="caption">{session ? 'Bag backup pending.' : 'Saved in this browser.'}</PrintedNote>
-            <Action material="text" onClick={() => { window.dispatchEvent(new Event(REQUEST_ACCOUNT_MENU_EVENT)); onClose(); }}>
+            <Action material="text" size="caption" onClick={() => { window.dispatchEvent(new Event(REQUEST_ACCOUNT_MENU_EVENT)); onClose(); }}>
               {session ? 'Account & data' : 'Sign in to back up your bag'}
             </Action>
           </div>}
@@ -591,8 +578,8 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
               : <SearchField className={styles.search} label="Search saved strategies" placeholder="Find a strategy" value={strategySearch}
                 onChange={event => setStrategySearch(event.target.value)} />}
             <div className={styles.optionsAnchor} ref={optionsRef}>
-              <Action ref={optionsButton} material="key" size="icon" className={styles.optionsButton} aria-label="Inventory options" title={filterActive ? "Inventory options (filter active)" : "Inventory options"}
-                data-filter-active={filterActive || undefined} aria-description={filterActive ? "Filter active" : undefined}
+              <Action ref={optionsButton} material="key" size="icon" aria-label="Inventory options" title={filterActive ? "Inventory options (filter active)" : "Inventory options"}
+                filterActive={filterActive}
                 aria-expanded={optionsOpen} aria-controls="inventory-options"
                 onClick={() => { setExpandedNeed(null); setOptionsOpen(!optionsOpen); }}>
                 <LineIcon name="filter" />
@@ -639,14 +626,12 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
                   {query ? 'No needs match this search and filter.' : coverageFilter === 'covered' ? 'No folders with strategies.' : 'No empty folders.'}
                 </EmptyState>}
                 <div className={styles.folderCompartment} hidden={Boolean(currentFolder)} data-filing-wheel={visibleCoverage.length > 1 || undefined}>
-                <ul id="inventory-folder-deck" ref={folderDeck} className={popoverStyles.coverageList} aria-label="Need folders"
-                  data-folder-deck="">
+                <StorageFolderList id="inventory-folder-deck" ref={folderDeck} aria-label="Need folders">
                   {visibleCoverage.map(({ need, matching }) => {
                     const expanded = expandedNeed === need.slug;
                     const popoverId = `inventory-need-popover-${need.slug}`;
                     return (
-                      <li key={need.slug}
-                        className={popoverStyles.needRow} data-popover-open={expanded || undefined}>
+                      <li key={need.slug} data-popover-open={expanded || undefined}>
                         <StoragePocket
                           id={`inventory-need-${need.slug}`}
                           need={need} count={matching.length} firstTitle={matching[0]?.title}
@@ -659,7 +644,7 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
                       </li>
                     );
                   })}
-                </ul>
+                </StorageFolderList>
                 {visibleCoverage.length > 1 && <div className={styles.filingRail}>
                   <Field ref={filingWheel} type="range" className={styles.filingWheel} min={0} max={1000} step={1}
                     defaultValue={0}
@@ -685,7 +670,7 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
             ) : (
               <Surface as="section" id="inventory-strategies-panel" className={styles.viewPanel} material="collection" role="region" aria-label="Strategies">
                 {selectedStrategyNeed ? (
-                  <Surface className={popoverStyles.strategyContext} material="paper">
+                  <Surface className={styles.strategyContext} material="paper">
                     <span>Showing strategies for <strong>{selectedStrategyNeed.title}</strong></span>
                     <Action type="button" onClick={() => setStrategyNeedFilter(null)}>Show all</Action>
                   </Surface>
@@ -712,7 +697,7 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
                       {editDraft?.id === entry.id ? (
                         <form className={styles.editForm} onSubmit={(event) => void updateEntry(event, entry)}>
                           <label className={strategyFormStyles.formField}><FieldCaption>Strategy name</FieldCaption><Field material="writing" value={editDraft.title} onChange={(event) => setEditDraft({ ...editDraft, title: event.target.value })} required /></label>
-                          <label className={strategyFormStyles.formField}><FieldCaption>Description</FieldCaption><WritingField value={editDraft.description} onChange={(event) => setEditDraft({ ...editDraft, description: event.target.value })} rows={4} required /></label>
+                          <label className={strategyFormStyles.formField}><FieldCaption>Description</FieldCaption><WritingField autoGrow value={editDraft.description} onChange={(event) => setEditDraft({ ...editDraft, description: event.target.value })} rows={4} required /></label>
                           <div className={`${strategyFormStyles.formField} ${strategyFormStyles.needsFormField}`}>
                             <FieldCaption id={`inventory-edit-needs-${entry.id}`}>Needs</FieldCaption>
                             <span className={strategyFormStyles.inputCard}>

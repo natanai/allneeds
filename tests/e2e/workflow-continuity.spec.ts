@@ -192,6 +192,8 @@ test('a downloaded device backup restores removed Inventory data through the vis
   await inventoryForm.getByRole('button', { name: 'Add to bag', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Backup restoration walk' })).toBeVisible();
 
+  // Saving opens the selected folder. Return to the folder list before backing up that view.
+  await page.getByRole('button', { name: 'Close Peace strategies', exact: true }).click();
   await page.getByRole('button', { name: 'Close strategy inventory' }).click();
   await page.getByRole('button', { name: 'Open menu' }).click();
   let menu = page.getByRole('dialog', { name: 'allneeds.app menu' });

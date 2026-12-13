@@ -180,6 +180,22 @@
       "scope": "All 33 remaining reviews match Inventory findings on the base commit. Review satchel motion, folder and backdrop styles separately from genuine local overrides such as the StrategyForm writing-field chrome and backup button type size. No exceptions added."
     }
   },
+  "inventorySharedControls": {
+    "branch": "refine/inventory-to-shared-ui",
+    "base": "d5954ef9d2e7015ff820b2dc52b31fa76f664e47",
+    "direction": "The working Inventory is the reference for the shared controls. Preserve the physical layout of the case.",
+    "changes": [
+      "Field and WritingField share the writing paper used to add a strategy. Editing a saved strategy, Check-in and Journal use it too. Both strategy descriptions grow with the text. Observation annotations retain their distinct editing surface.",
+      "Action owns the active filter cue, compact caption action and expanded command outline. DisclosurePanel owns option dividers. StorageCase owns the flap, folder stack and paper. The empty-folder paper respects reduced motion.",
+      "The Inventory flap, Check-in sheets and Journal pickers use the same grip and reversible drag. Keep the bag's existing release distance and the sheets' short flick option. ModalBackdrop reads the Customizer blur in every case. Built-in presets start at 4px. Personal settings, including zero, stay editable."
+    ],
+    "verification": [
+      "The existing source audit fell from 33 open findings to zero, with no changes to the checks or their exceptions. The build, 455 unit tests and offline upgrade and reconnect checks passed.",
+      "Compared settled screenshots of the bag, options and Add strategy at 320, 393 and 1280 CSS pixels for Default and at 390 for Classic and Win95. All 15 matched the baseline. Checked field styling and editing across all three Default sizes, restored a long draft and verified pull and return with journal focus and draft preservation. Verified blur values of 0, 4 and 8 and previous preset handling.",
+      "The full Chromium run passed 338 of 347 cases. The research and draft timeouts passed on rerun. The backup flow passed after its existing test returned to the folder list before backup. All 16 focused cases passed. Six previously failing cases remain, five in Check-in and one for warm route timing."
+    ],
+    "limits": "Chromium with mobile and desktop layouts. Physical iPhone Safari remains unverified."
+  },
   "inventorySatchel": {
     "branch": "feature/inventory-satchel",
     "base": "5cf1d9d7db417a3bf5a67e20114764a6ef7a3ea6",

@@ -4,12 +4,30 @@
   inset: 0;
   display: grid;
   background: color-mix(in srgb, var(--outline) 34%, transparent);
-  backdrop-filter: blur(var(--overlay-blur));
+  -webkit-backdrop-filter:blur(var(--overlay-blur)); backdrop-filter:blur(var(--overlay-blur));
 }
 .dialogBackdrop, .alertBackdrop { padding: 1rem; place-items: center; }
-.sheetBackdrop { align-items: end; justify-items: center; }
-.fullscreenBackdrop { background: transparent; backdrop-filter: none; }
-
+.sheetBackdrop, .dockedBackdrop {
+  align-items:end; justify-items:center;
+  background:color-mix(in srgb,var(--outline) 12%,transparent);
+}
+.fullscreenBackdrop { background:transparent; -webkit-backdrop-filter:none; backdrop-filter:none; }
 
 .menuBackdrop { display:block; z-index:500; background:color-mix(in srgb,var(--outline) 14%,transparent); }
 @media(min-width:720px){.sheetBackdrop { align-items:center; padding:1.5rem; }}
+
+.dockedBackdrop {
+  overflow:clip;
+  --sheet-reveal:calc(env(safe-area-inset-top) + clamp(1.35rem,4dvh,2.35rem));
+  padding:var(--sheet-reveal) 0 0;
+  -webkit-backdrop-filter:none; backdrop-filter:none;
+}
+/* Keep a small blur while browsing. Expand it once per pull behind the moving panel. */
+.dockedBackdrop::before {
+  content:''; position:absolute; inset:0 0 auto; height:var(--sheet-reveal);
+  pointer-events:none; -webkit-backdrop-filter:blur(var(--overlay-blur)); backdrop-filter:blur(var(--overlay-blur));
+}
+.dockedBackdrop:has(> [data-sheet-dragging])::before { height:100%; }
+@media (min-width:768px) {
+  .dockedBackdrop { --sheet-reveal:calc(env(safe-area-inset-top) + 1.5rem); padding:var(--sheet-reveal) 2vw 1.5rem; }
+}

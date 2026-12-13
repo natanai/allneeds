@@ -1,51 +1,11 @@
 .page { display:grid; gap:.36rem; min-width:0; }
-.satchelBackdrop[data-ui-role='modalSurround'] {
-  align-items:end; justify-items:center; overflow:clip;
-  --satchel-reveal:calc(env(safe-area-inset-top) + clamp(1.35rem,4dvh,2.35rem));
-  padding:var(--satchel-reveal) 0 0;
-  background:color-mix(in srgb,var(--outline) 12%,transparent);
-  -webkit-backdrop-filter:none; backdrop-filter:none;
-}
-/* Keep a small blur while browsing. Expand it once per pull behind the moving case. */
-.satchelBackdrop[data-ui-role='modalSurround']::before {
-  content:''; position:absolute; inset:0 0 auto; height:var(--satchel-reveal);
-  pointer-events:none; -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px);
-}
-/* Even a near-zero CSS transition can lag a frame behind the pointer. */
-.satchelBackdrop > [data-open-satchel] { z-index:1; transition-property:none; }
-.satchelBackdrop:has(> [data-pulling])::before { height:100%; }
-.header { touch-action:none; user-select:none; -webkit-user-select:none; position:relative; min-height:44px; display:grid; align-items:center; max-width:78rem; margin-inline:auto; }
-.closeFlap[data-ui-role='text'] {
-  width:100%; min-height:44px; display:flex; align-items:center; justify-content:center;
-  gap:.35rem; touch-action:none; text-decoration:none; color:inherit;
-}
-.flapGrip { width:2.5rem; height:5px; border-radius:5px; background:color-mix(in srgb,currentColor 45%,transparent); box-shadow:0 1px 0 rgb(255 255 255 / .35); }
-.closeGlyph { width:.9rem; height:.9rem; }
-.desktopClose { display:none; }
-/* The heading announces the dialog on entry. Only the controls take Tab focus. */
-.bagTitle:focus { outline:none; }
-.bagTitle { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
-@media (min-width:768px) {
-  .satchelBackdrop[data-ui-role='modalSurround'] { --satchel-reveal:calc(env(safe-area-inset-top) + 1.5rem); padding:var(--satchel-reveal) 2vw 1.5rem; }
-  .header { grid-template-columns:minmax(0,1fr) auto; }
-  .bagTitle { position:static; width:auto; height:auto; margin:0; clip-path:none; white-space:normal; grid-column:1; grid-row:1; }
-  .closeFlap[data-ui-role='text'] { width:auto; grid-column:2; grid-row:1; justify-self:end; }
-  .desktopClose { display:inline; }
-  .flapGrip { display:none; }
-}
 .paperTab[data-ui-role='command'] {
   position:relative; z-index:1; width:max-content; max-width:100%; min-height:44px; padding:.4rem .85rem .8rem;
 }
 .paperWriting { display:flex; align-items:center; gap:.4rem; }
-.paperTab[data-ui-role='command'][aria-expanded='true'] { outline:1px solid var(--case-edge); outline-offset:0; }
+.paperTab[data-ui-role='command'][aria-expanded='true'] { touch-action:none; }
 .optionGroup { display:grid; gap:0; min-width:0; }
-.optionGroup + .optionGroup, .customizeOption { border-block-start:1px solid var(--outline); padding-block-start:.35rem; }
 .optionGroup > [data-ui-role='fieldCaption'] { margin-inline:.25rem; }
-.optionsButton { position:relative; }
-.optionsButton[data-filter-active='true']::after {
-  content:''; position:absolute; inset-block-start:.25rem; inset-inline-end:.25rem;
-  width:.45rem; height:.45rem; border-radius:50%; background:currentColor;
-}
 .customizeOption[data-ui-role='command'] { width:100%; display:flex; align-items:center; justify-content:start; gap:.55rem; }
 .customizeOption > span { flex:1; text-align:start; }
 .optionsAnchor { position:relative; }
@@ -76,10 +36,6 @@
 .savedCard form label { display: grid; gap: var(--space-1); }
 .savedCard .editActions { display: flex; justify-content: flex-end; gap: var(--space-2); }
 
-.formShell { overflow: hidden; }
-.formShell[hidden] { display:none; }
-.formShell > summary { padding:.68rem .8rem; }
-.formBody { padding: 0 .8rem .85rem; }
 .formNote { margin:.75rem 0 0; }
 
 @media (max-width:640px) {
@@ -106,7 +62,6 @@
 /* Keep the manila tab and its navigation outside the writing scroll area. */
 .page[data-composing='true'][data-open-folder='true'] .folderDetail { overflow:hidden; }
 .folderBody[data-writing-open='true'] { flex:1 1 0; overflow:auto; overscroll-behavior:contain; }
-.folderBody[data-writing-open='true'] .formBody { padding-inline:.15rem; }
 @container (max-width:20rem) {
   .folderHeader { grid-template-columns:minmax(0,1fr); }
   .folderKeys { grid-column:1; grid-row:1; justify-self:end; }
@@ -118,27 +73,5 @@
 }
 
 .backupNote { display:flex; align-items:baseline; justify-content:center; flex-wrap:wrap; gap:0 .35rem; }
-.backupNote button { font-size:var(--text-xs); min-height:32px; }
-
-.formShell { overflow:visible; }
-.formBody { padding:0 .15rem .4rem; }
-
 .page[data-composing='true'] { min-height:100%; display:flex; flex-direction:column; }
-.page[data-composing='true'] .formShell:not([hidden]), .formBody { flex:1 0 auto; display:flex; flex-direction:column; }
-/* The desktop writing paper has the same nominal footprint as the reading card. */
-.formBody > form { flex:0 0 auto; }
-@media(max-width:640px) { .formBody > form { flex:1 0 auto; } }
-
-/* Only the offered paper moves, never the bag or the folder. The front tab
-   stays a stable control and the existing form remains the only composer. */
-.paperTab[data-ui-role='command'][aria-expanded='true'] { touch-action:none; }
-.formShell[data-present-paper='true']:not([hidden]) .formBody {
-  animation:presentStrategyPaper 280ms cubic-bezier(.2,.75,.25,1);
-}
-@keyframes presentStrategyPaper {
-  from { transform:translateY(min(38svh, 16rem)); }
-  to { transform:translateY(0); }
-}
-@media(prefers-reduced-motion:reduce) {
-  .formShell[data-present-paper='true'] .formBody { animation:none; }
-}
+.strategyContext { display:flex; gap:var(--space-2); justify-content:space-between; align-items:center; flex-wrap:wrap; padding:.48rem .62rem; }

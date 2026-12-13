@@ -509,7 +509,7 @@
   .reviewOutcome,
   .clueSummary { gap: var(--space-2); }
 
-  .observationField textarea { min-height: 7.2rem; padding: .72rem; }
+  .observationField textarea { min-height: 7.2rem; }
 
   .stageOne:has(.observationField textarea:focus) .stageHeader { display: none; }
   /* The writing keys move above the display while typing, but retain their own
