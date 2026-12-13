@@ -1,3 +1,4 @@
+import { useSatchelDrag } from './useSatchelDrag';
 import { useInventory } from './useInventory';
 import { PrintedNote, PageHeading, StrategyCard, StrategyCardTitle, StrategyDeck, StrategyDeckCard, StrategyDeckToolbar, SaveControl, ReferenceLink, Action, ActionLink, ActionAnchor, Field, SearchField, WritingField, Surface, Notice, EmptyState, DisclosureTrigger, Disclosure, VisibilityMark, DisclosurePanel, FieldCaption, LineIcon, RadioChoice } from '../../ui';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -174,7 +175,7 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
     try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* capture is best effort */ }
   }
 
-  function finishCloseSwipe(event: ReactPointerEvent<HTMLButtonElement>, close: () => void = onClose) {
+  function finishCloseSwipe(event: ReactPointerEvent<HTMLButtonElement>, close: () => void) {
     const start = swipeStart.current;
     swipeStart.current = null;
     if (!start || start.pointer !== event.pointerId) return;
@@ -312,6 +313,8 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
     else if (expandedNeed) closePocket();
     else onClose();
   } });
+
+  const flap = useSatchelDrag(dialogRef, onClose);
 
   useEffect(() => {
     if (!optionsOpen || editor) return;
@@ -552,12 +555,9 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
   return createPortal(
     <ModalBackdrop variant="fullscreen" className={styles.satchelBackdrop} onDismiss={onClose}>
       <StorageCase dialogRef={dialogRef} header={
-        <header className={styles.header}>
+        <header className={styles.header} {...flap.header}>
           <Action material="text" className={styles.closeFlap} aria-label="Close strategy inventory"
-            data-satchel-swipe-handle
-            onPointerDown={startCloseSwipe} onPointerUp={event => finishCloseSwipe(event)}
-            onPointerCancel={() => { swipeStart.current = null; suppressCloseClick.current = true; }}
-            onClick={event => { if (event.detail === 0 || !suppressCloseClick.current) onClose(); suppressCloseClick.current = false; }}>
+            data-satchel-swipe-handle onClick={flap.onClick}>
             <span className={styles.flapGrip} aria-hidden="true" />
             <LineIcon name="down" className={styles.closeGlyph} />
             <span className={styles.desktopClose}>Close bag</span>

@@ -1,6 +1,6 @@
 .page { display:grid; gap:.36rem; min-width:0; }
 .satchelBackdrop[data-ui-role='modalSurround'] {
-  align-items:end; justify-items:center;
+  align-items:end; justify-items:center; overflow:clip;
   --satchel-reveal:calc(env(safe-area-inset-top) + clamp(1.35rem,4dvh,2.35rem));
   padding:var(--satchel-reveal) 0 0;
   background:color-mix(in srgb,var(--outline) 12%,transparent);
@@ -11,7 +11,10 @@
   content:''; position:absolute; inset:0 0 auto; height:var(--satchel-reveal);
   pointer-events:none; -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px);
 }
-.header { position:relative; min-height:44px; display:grid; align-items:center; max-width:78rem; margin-inline:auto; }
+/* Even a near-zero CSS transition can lag a frame behind the pointer. */
+.satchelBackdrop > [data-open-satchel] { transition-property:none; }
+.satchelBackdrop:has(> [data-pulling])::before { content:none; }
+.header { touch-action:none; user-select:none; -webkit-user-select:none; position:relative; min-height:44px; display:grid; align-items:center; max-width:78rem; margin-inline:auto; }
 .closeFlap[data-ui-role='text'] {
   width:100%; min-height:44px; display:flex; align-items:center; justify-content:center;
   gap:.35rem; touch-action:none; text-decoration:none; color:inherit;
