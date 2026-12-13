@@ -503,24 +503,19 @@ test('only the inventory magnet changes frame, and closes back on its board', as
   await page.evaluate(() => {
     const mark = document.querySelector('[data-magnet-id="nav-inventory"] [data-satchel-mark]')!;
     const poses = new Set<string>();
-    // Inspect the pocket in SVG coordinates, independent of board drag,
-    // responsive sizing or the overlay's position on the page.
-    const svg = mark as SVGSVGElement;
-    const pocketPose = () => {
-      const pocket = svg.querySelector<SVGGElement>('[data-satchel-pocket]')!;
-      const matrix = svg.getCTM()!.inverse().multiply(pocket.getCTM()!);
-      return [matrix.a, matrix.b, matrix.c, matrix.d, matrix.e, matrix.f];
-    };
-    const initial = pocketPose();
-    sessionStorage.setItem('satchel-oblique-pose', String(Math.abs(initial[1]!) > .05 && Math.abs(initial[2]!) > .03));
+    const viewport = mark.querySelector<SVGSVGElement>('[data-satchel-viewport]')!;
+    const geometry = () => [viewport.x.baseVal.value, viewport.y.baseVal.value,
+      viewport.width.baseVal.value, viewport.height.baseVal.value,
+      viewport.viewBox.baseVal.width, viewport.viewBox.baseVal.height];
+    const initial = geometry();
     const observer = new MutationObserver(() => {
-      if (pocketPose().some((value, i) => Math.abs(value - initial[i]!) > .001)) {
+      if (geometry().some((value, i) => value !== initial[i])) {
         sessionStorage.setItem('satchel-body-moved', 'true');
       }
       const frame = mark.getAttribute('data-satchel-frame');
       if (frame !== '0' && frame !== '3') sessionStorage.setItem('satchel-intermediate-frame', 'true');
       const pose = mark.getAttribute('data-satchel-pose');
-      if (pose && pose !== '0' && pose !== '36') {
+      if (pose && pose !== '0' && pose !== '15') {
         poses.add(pose);
         sessionStorage.setItem('satchel-distinct-poses', String(poses.size));
       }
@@ -532,13 +527,12 @@ test('only the inventory magnet changes frame, and closes back on its board', as
   await expect(bag).toBeVisible();
   expect(await page.evaluate(() => sessionStorage.getItem('satchel-intermediate-frame'))).toBe('true');
   await expect(mark).toHaveAttribute('data-satchel-frame', '3');
-  await expect(mark).toHaveAttribute('data-satchel-pose', '36');
+  await expect(mark).toHaveAttribute('data-satchel-pose', '15');
   expect(await page.evaluate(() => Number(sessionStorage.getItem('satchel-distinct-poses')))).toBeGreaterThanOrEqual(5);
   await bag.getByRole('button', { name: 'Close strategy inventory' }).click();
   await expect(bag).toHaveCount(0);
   await expect(mark).toHaveAttribute('data-satchel-frame', '0');
   await expect(trigger).toBeFocused();
-  expect(await page.evaluate(() => sessionStorage.getItem('satchel-oblique-pose'))).toBe('true');
   expect(await page.evaluate(() => sessionStorage.getItem('satchel-body-moved'))).toBeNull();
 });
 
@@ -563,24 +557,24 @@ test('leather flap stays upright behind the same overlapping folders as the open
   await expect(trigger).toHaveAccessibleName('Inventory, 1 strategy');
   await expect(badge).toHaveText('1');
   await expect(cover).toBeVisible();
-  const photosDecode = async () => mark.locator('image').evaluateAll(images =>
-    Promise.all(images.map(async node => {
-      const image = new Image();
-      image.src = node.getAttribute('href') ?? '';
-      try { await image.decode(); return image.naturalWidth > 0; } catch { return false; }
-    })));
-  expect(await photosDecode()).toEqual([true, true]);
+  const atlasDecode = async () => mark.locator('image').first().evaluate(async node => {
+    const image = new Image();
+    image.src = node.getAttribute('href') ?? '';
+    await image.decode();
+    return [image.naturalWidth, image.naturalHeight];
+  });
+  expect(await atlasDecode()).toEqual([672, 2304]);
   const closed = await size();
-  const front = (await cover.boundingBox())!;
-  const card = (await badge.boundingBox())!;
-  expect(card.x).toBeGreaterThan(front.x + front.width / 2);
-  expect(card.y).toBeLessThan(front.y);
-  expect(card.y + card.height).toBeGreaterThan(front.y);
+  const viewport = mark.locator('[data-satchel-viewport]');
+  await expect(viewport).toHaveAttribute('viewBox', '0 0 168 144');
+  await expect(viewport).toHaveAttribute('overflow', 'hidden');
+  await expect(badge).toBeVisible();
   await trigger.click();
   await expect(bag).toBeVisible();
   await expect(mark).toHaveAttribute('data-satchel-frame', '3');
   await expect(cover).toBeHidden();
-  expect(await photosDecode()).toEqual([true, true]);
+  expect(await atlasDecode()).toEqual([672, 2304]);
+  await expect(mark.locator('[data-satchel-body]')).toHaveAttribute('data-satchel-art-frame', '15');
   await expect(folders).toHaveCount(4);
   const slugs = () => folders.evaluateAll(tabs => tabs.map(tab => tab.getAttribute('data-satchel-folder')));
   const actual = await bag.locator('[data-folder-deck] button').evaluateAll(buttons =>
@@ -588,13 +582,8 @@ test('leather flap stays upright behind the same overlapping folders as the open
   expect(actual.slice(0, 2)).toEqual(['autonomy', 'freedom']);
   expect(await slugs()).toEqual(actual);
   expect(await size()).toEqual(closed);
-  const flap = (await lining.boundingBox())!;
-  const pocket = (await mark.locator('[data-satchel-pocket]').boundingBox())!;
-  expect(flap.height).toBeGreaterThanOrEqual(pocket.height);
-  expect(flap.y).toBeLessThan(pocket.y - pocket.height * .9);
+  await expect(lining).toBeVisible();
   const tabs = await folders.evaluateAll(els => els.map(el => el.getBoundingClientRect().top));
-  expect(tabs[0]).toBeGreaterThan(flap.y);
-  expect(tabs[3]).toBeLessThan(pocket.y);
   for (let i = 1; i < tabs.length; i++) expect(tabs[i]).toBeGreaterThan(tabs[i - 1]!);
 
   await openInventoryOptions(page);
@@ -607,6 +596,7 @@ test('leather flap stays upright behind the same overlapping folders as the open
   await trigger.press('Enter');
   await expect(bag).toBeVisible();
   await expect(folders).toHaveCount(2);
+  await expect(mark.locator('[data-satchel-body]')).toHaveAttribute('data-satchel-art-frame', '12');
   expect(await slugs()).toEqual(['autonomy', 'freedom']);
   await expect(bag.locator('[data-folder-deck] button')).toHaveCount(2);
 });

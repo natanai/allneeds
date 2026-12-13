@@ -3,184 +3,109 @@ import { useSiteTheme } from '../../ui/PageFrame';
 import { INVENTORY_ADDED_EVENT, type InventoryStrategy } from '../../features/inventory/inventoryRepository';
 import { inventoryFolders, visibleFolders } from '../../features/inventory/useInventory';
 import { readInventoryDraft } from '../../persistence/workflowDrafts';
-import { CaseSnaps, pocketFold } from './StorageCase';
-import { facePhoto, liningPhoto, pocketPhoto } from './satchelPhoto';
+import satchelAtlas from '../../assets/satchel-registered-atlas.webp';
 import styles from './StorageCase.module.css';
 
 const frameStepMs = 45;
 const openFrame = 3;
 export const satchelOpenPreviewMs = 170;
-const leatherTurnMs = 420;
+const leatherTurnMs = 840;
+const leatherPoseCount = 16;
 export const leatherSatchelOpenPreviewMs = leatherTurnMs + 24;
 const clamp01 = (n: number) => Math.max(0, Math.min(1, n));
-const ease = (n: number) => n * n * (3 - 2 * n);
 
-/** Use the same saved filter and stocked-first order as the compartment. Only
- * the first four tabs fit at magnet scale. Card edges mark stocked folders. */
-function RisingFolders({ inventory, progress }: { inventory: readonly InventoryStrategy[]; progress: number }) {
-  const [filter] = useState(() => readInventoryDraft()?.coverageFilter ?? 'all');
-  const folders = useMemo(() => visibleFolders(inventoryFolders(inventory),
-    filter === 'hidden' ? 'all' : filter).slice(0, 4), [inventory, filter]);
-  return <g className={styles.miniFolders}>
-    {folders.map(({ need, matching }, index) => (
-      <g key={need.slug} data-satchel-folder={need.slug} transform={`translate(4 ${(index - folders.length) * 7.3})`}>
-        <g className={styles.miniFolder} transform={`translate(0 ${34 * (1 - ease(clamp01((progress - .55 - index * .035) / .32)))})`}>
-          <path d="M0 5V2.5H16L18 0H39L41 2.5V13H0Z" fill="var(--folder-back)" stroke="var(--folder-edge)" strokeWidth=".55"/>
-          {matching.length > 0 && <rect x="1" y="1.9" width="39" height="7" fill="var(--positive)" />}
-          <path d="M0 13V3L2 1H25L27 3H40L41 4V13Z" fill="var(--folder-paper)" stroke="var(--folder-edge)" strokeWidth=".55" />
-          <path d={`M4 5.2h.4M8 5.2h${Math.min(20, need.title.length * 1.3)}`} stroke="var(--folder-ink)" strokeWidth="1.2" opacity=".55"/>
-        </g>
-      </g>
-    ))}
-  </g>;
-}
-
-/** The white card hangs diagonally from the reel, independent of the fold. */
-function CountBadge({ digits, progress }: { digits: string; progress: number }) {
-  const width = Math.min(39, 16 + (digits.length - 1) * 7);
-  const center = (16 - width) * .4;
-  const left = center - width / 2;
-  return <g transform={`translate(46 -4.7) rotate(${digits.length < 3 ? 27 : 15})`} data-satchel-pins={digits}>
-    <g className={styles.badge} opacity={1 - ease(clamp01((progress - .12) / .25))} visibility={progress >= .37 ? "hidden" : "visible"}>
-      <path d="M0 0v5m-2-1h4" fill="none" stroke="var(--badge-edge)" strokeWidth="1.9"/>
-      <rect x={left} y="3.5" width={width} height="20" rx="1.3" fill="var(--badge-paper)" stroke="var(--badge-edge)" strokeWidth="1"/>
-      <path d={`M${left + 1.5} 6.5h${width - 3}m0 15h-${width - 3}`} stroke="var(--badge-edge)" opacity=".58" />
-      <path d="M-2.5 5h5" stroke="var(--badge-ink)" strokeWidth=".85"/>
-      <text x={center} y="19.1" textAnchor="middle" fill="var(--badge-ink)" fontFamily="system-ui,sans-serif" fontWeight="800"
-        fontSize={digits.length > 2 ? 13 : 14.8} textLength={digits.length > 1 ? width - 4 : undefined}
-        lengthAdjust="spacingAndGlyphs">{digits}</text>
-    </g>
-  </g>;
-}
-
-// Coordinates are relative to the hinge at the top left of the pocket. The
-// shoulder pad rests to its left, with the loose strap doubling back under it.
-const strap = 'M1 1C12 0 14-5 13-13C13-17 10-16 3-16S-12-14-14-18';
-const sling = 'M-13-19C-9-25 1-27 8-25.3S17-22 26-24.4S35-26 37-17S41-6 49-.6';
-const cover = 'M.3 0C14 1.5 30 .8 47-.9Q49-1.3 49 1C48 19 52 27 52 35Q52 39.5 47 39C30 37.5 19 40 5 41.7Q-.5 42 .1 36C1 19 .5 8 .3 0Z';
-const pocket = 'M.6 .2C10 .5 17 3 24 6Q26 7 30 5.4C39 2 44 1 49.5-.2C47 16 50 27 51 36Q52 40 47 40.5C28 41.7 16 41 2 40.5Q-1 40-.4 36C0 25 2 12 .6 .2Z';
-
-// A two-sided flexible flap. Each strip shares the same hinge and follows
-// the tangent of the leather; the free edge leads the turn. The endpoints
-// use the complete artwork so there are no seams in either resting pose.
-function FlapSurface({ id, lining, progress, children }: {
-  id: string; lining: boolean; progress: number; children: ReactNode;
-}) {
-  const endpoint = progress === 0 || progress === 1;
-  const visible = lining ? progress > 0 : progress < 1;
-  const n = 12;
-  const length = lining ? 46 : 42;
-  const sign = lining ? -1 : 1;
-  let projected = 0;
-  const strips = Array.from({ length: n }, (_, i) => {
-    const fraction = (i + .5) / n;
-    const angle = Math.PI * progress + Math.sin(Math.PI * progress) * (fraction - .5) * 1.15;
-    const delta = (42 + progress * 4) / n * Math.cos(angle);
-    const from = sign * length * i / n;
-    const to = sign * length * (i + 1) / n;
-    const scale = delta / (to - from);
-    const offset = projected - scale * from;
-    projected += delta;
-    return { from, to, scale, offset, visible: lining ? delta < -.025 : delta > .025 };
-  });
-  const surface = id + (lining ? '-inner' : '-outer');
-  return <g data-satchel-cover={lining ? undefined : ''} data-satchel-lining={lining ? '' : undefined}
-    visibility={visible ? 'visible' : 'hidden'}>
-    {endpoint ? (visible ? children : null) : <>
-      <defs>
-        <g id={surface}>{children}</g>
-        {strips.map(({ from, to }, i) => <clipPath key={i} id={surface + '-strip-' + i}>
-          <rect x="-3" width="58" y={Math.min(from, to) - .18} height={Math.abs(to - from) + .36}/>
-        </clipPath>)}
-      </defs>
-      {strips.map(({ scale, offset, visible: stripVisible }, i) => stripVisible &&
-        <g key={i} transform={`matrix(1 0 0 ${scale} 0 ${offset})`} clipPath={`url(#${surface}-strip-${i})`}>
-          <use href={`#${surface}`}/>
-        </g>)}
-    </>}
-  </g>;
-}
+// Each cell is a complete, independently illustrated, registered pose.
+// The four stacked atlas sections are the artwork, leather, cloth and paper.
+// The fixed viewport and common origin never move or scale during the turn.
+const cellWidth = 168;
+const cellHeight = 144;
+const atlasWidth = cellWidth * 4;
+const atlasHeight = cellHeight * 16;
+const badgePositions = [
+  [61.8, 41.7, 12], [61.8, 41.2, 12], [61.8, 40.4, -3],
+  [65.7, 39.3, -8], [64.3, 37.0, -12], [63.2, 34.7, -10],
+] as const;
+const lastFolderPose = [8, 10, 12, 14, 15] as const;
 
 function LeatherSatchel({ id, progress, digits, inventory, children }: {
   id: string; progress: number; digits: string; inventory?: readonly InventoryStrategy[]; children: ReactNode;
 }) {
-  const leather = `url(#${id}-hide)`;
-  return <g className={styles.leatherBag} data-satchel-body="" transform="matrix(.94 -.12 .085 .78 19 41)">
-    {/* One fixed oblique projection for the strap, body and both flap faces.
-        The raised lining fits in the existing magnet without a camera move. */}
+  const { options } = useSiteTheme();
+  const opening = progress > 0;
+  const filter = useMemo(() => opening ? readInventoryDraft()?.coverageFilter ?? 'all' : 'all', [opening]);
+  const folders = useMemo(() => inventory ? visibleFolders(inventoryFolders(inventory),
+    filter === 'hidden' ? 'all' : filter).slice(0, 4) : [], [inventory, filter]);
+  const pose = Math.round(progress * (leatherPoseCount - 1));
+  // The last eight drawings share the same open body and show the folder
+  // stack rising. A restrictive coverage filter limits the illustrated rise.
+  const lastPose = inventory ? lastFolderPose[folders.length]! : 15;
+  const artPose = pose <= 8 ? pose : 8 + Math.round((pose - 8) * (lastPose - 8) / 7);
+  const x = -(artPose % 4) * cellWidth;
+  const y = -Math.floor(artPose / 4) * cellHeight;
+  const badge = badgePositions[artPose];
+  const [badgeX, badgeY, badgeAngle] = badge ?? badgePositions[0];
+  const grain = clamp01(options.casegrain / 100);
+  const flatten = Math.max(0, (65 - options.casegrain) / 65);
+  const contrast = 1 + Math.max(0, grain - .65);
+  const materials = [
+    { color: '--case-color', custom: options.casecolor.toUpperCase() !== '#71372D', texture: true },
+    { color: '--lining', custom: options.caselining.toUpperCase() !== '#D7BC8F', texture: true },
+    { color: '--folder-paper', custom: options.casefolder !== 'auto', texture: false },
+  ] as const;
+  const draw = (layer: number, effect?: string) => <image href={satchelAtlas}
+    x={x} y={y - layer * cellHeight * 4} width={atlasWidth} height={atlasHeight}
+    preserveAspectRatio="none" filter={effect ? `url(#${effect})` : undefined}/>;
+
+  return <g className={styles.leatherBag} data-satchel-body="" data-satchel-art-frame={artPose}>
     <defs>
-      <clipPath id={id+'-face-photo'}><path d={cover}/></clipPath>
-      <clipPath id={id+'-pocket-photo'}><path d={pocket}/></clipPath>
-      <clipPath id={id+'-lining-photo'}><path d="M1.5-38L47.5-39L48.5 4H1.4Z"/></clipPath>
-      {(['case-color', 'lining'] as const).map(color => <filter key={color} id={id+'-photo-'+color}
-        x="0%" y="0%" width="100%" height="100%" colorInterpolationFilters="sRGB">
-        <feFlood floodColor={`var(--${color})`} result="pigment"/>
-        <feBlend in="pigment" in2="SourceGraphic" mode="color" result="tinted"/>
-        <feComposite in="tinted" in2="SourceGraphic" operator="in"/>
-      </filter>)}
-      <linearGradient id={id+'-hide'} x1="0" y1=".3" x2="1" y2=".1">
-        <stop stopColor="var(--case-lit)"/><stop offset=".05" stopColor="var(--case-color)"/>
-        <stop offset=".22" stopColor="var(--case-shade)"/><stop offset=".5" stopColor="var(--case-color)"/>
-        <stop offset=".78" stopColor="var(--case-lit)"/><stop offset=".94" stopColor="var(--case-color)"/>
-        <stop offset="1" stopColor="var(--case-lit)"/>
-      </linearGradient>
-      <linearGradient id={id+'-fold'} x2="0" y2="1">
-        <stop stopColor="white" stopOpacity=".22"/><stop offset=".12" stopColor="white" stopOpacity="0"/>
-        <stop offset=".76" stopOpacity="0"/><stop offset=".94" stopOpacity=".32"/><stop offset="1" stopOpacity=".08"/>
-      </linearGradient>
-      <linearGradient id={id+'-cloth'} x2=".3" y2="1">
-        <stop stopColor="var(--folder-paper)"/><stop offset=".65" stopColor="var(--lining)"/>
-        <stop offset="1" stopColor="var(--zip-metal)"/>
-      </linearGradient>
+      {materials.map(({ color, custom, texture }, i) => {
+        if (!custom && (!texture || options.casegrain === 65)) return null;
+        const tint = id + '-satchel-material-' + i;
+        return <filter key={color} id={tint} x="0%" y="0%" width="100%" height="100%" colorInterpolationFilters="sRGB">
+          {custom && <>
+            <feFlood floodColor={`var(${color})`} result="pigment"/>
+            <feBlend in="pigment" in2="SourceGraphic" mode="color" result="colored"/>
+            <feComposite in="colored" in2="SourceGraphic" operator="in" result="tinted"/>
+          </>}
+          {texture && <>
+            <feComponentTransfer in={custom ? 'tinted' : 'SourceGraphic'} result="detailed">
+              <feFuncR type="linear" slope={contrast} intercept={(1 - contrast) / 2}/>
+              <feFuncG type="linear" slope={contrast} intercept={(1 - contrast) / 2}/>
+              <feFuncB type="linear" slope={contrast} intercept={(1 - contrast) / 2}/>
+            </feComponentTransfer>
+            <feFlood floodColor={`var(${color})`} floodOpacity={flatten} result="flatColor"/>
+            <feComposite in="flatColor" in2="SourceGraphic" operator="in" result="flat"/>
+            <feBlend in="flat" in2="detailed" mode="normal"/>
+          </>}
+        </filter>;
+      })}
     </defs>
-    <g fill="none" stroke="var(--case-edge)">
-      <path d={strap} strokeWidth="2.1"/><path d={strap} stroke="var(--case-lit)" strokeWidth="1.45"/>
-      <path d={sling} strokeWidth="3.3"/><path d={sling} stroke={leather} strokeWidth="2.4"/>
-      <path d={sling} stroke="var(--case-thread)" strokeDasharray=".5 .9" strokeWidth=".32" transform="translate(0 -.9)"/>
-      <path d="M-6-25Q0-27 6-25L7-22Q1-23-5-20Z" fill={leather} strokeWidth=".7"/>
-      <path d="M-12-20l-3 2M-1 0l1 3M48-1l5 2-4 1" stroke="var(--zip-metal)" strokeWidth="1.4"/>
-      <path d="M-12-20.3l-3 2M49-1l4 2" stroke="var(--snap)" strokeWidth=".48"/>
-    </g>
-    <circle cx="46" cy="-4.7" r="2.45" fill="var(--badge-ink)" stroke="var(--badge-edge)" strokeWidth=".85"/>
-    <FlapSurface id={id} lining progress={progress}>
-      <path d="M0 3V-40Q0-45 4-45L44-46Q49-46 49-41L50 4Z" fill={leather} stroke="var(--case-edge)"/>
-      <path d="M1.5-38L47.5-39L48.5 4H1.4Z" fill={`url(#${id}-cloth)`}/>
-      <image href={liningPhoto} x="1" y="-39" width="48" height="44" preserveAspectRatio="none" clipPath={`url(#${id}-lining-photo)`} filter={`url(#${id}-photo-lining)`} className={styles.photo}/>
-      <path d="M1-2V-40Q1-44 4-44L44-45Q48-45 48-41L49-1" className={styles.stitching}/>
-      <CaseSnaps y={-42.5} />
-    </FlapSurface>
-    {/* The near-side gusset and bottom seam give the angled bag real depth.
-        They stay behind the pocket and the turning cover in every pose. */}
-    <path d="M.6 .2Q-3.8 .1-4 4L-4.7 34Q-5.3 40.8-.6 43.1Q18 45 45.5 42.9L49.6 39.9L1 37Z"
-      fill="var(--case-shade)" stroke="var(--case-edge)" strokeWidth=".65"/>
-    <path d="M-2.7 3Q-3 18-3.4 34Q-3.8 39.7 .4 41.5L7 42.2" fill="none"
-      stroke="var(--case-lit)" strokeWidth=".65" opacity=".8"/>
-    <path d="M-1.9 5L-2.5 34Q-2.8 39.3 1.2 40.9" className={styles.stitching}/>
-    <path d="M0 0Q25 4 50 0L51 37Q53 42 46 42H4Q-2 42-1 37Z" fill="var(--zip-tape)"/>
-    {progress > 0 && inventory && <RisingFolders inventory={inventory} progress={progress} />}
-    {children}
-    <g data-satchel-pocket="">
-      <path d="M16 7V2L32 1.5L34 9" fill="var(--badge-paper)" stroke="var(--folder-edge)" strokeWidth=".5"/>
-      <path d={pocket} fill={leather} stroke="var(--case-edge)" />
-      <image href={pocketPhoto} x="-1" y="0" width="53" height="42" preserveAspectRatio="none" clipPath={`url(#${id}-pocket-photo)`} filter={`url(#${id}-photo-case-color)`} className={styles.photo}/>
-      <path d={pocket} fill={`url(#${id}-fold)`}/>
-      <path d="M2 1Q2 14 1 36Q1 39 4 39H46Q50 39 49.5 36Q46 19 48 1" className={styles.stitching}/>
-      <g transform="translate(5 -5) scale(40 15)">
-        <path d={pocketFold} stroke="var(--zip-tape)" strokeWidth=".077" fill="none"/>
-        <path d={pocketFold} stroke="var(--zip-metal)" strokeWidth=".038" strokeDasharray=".009 .02" fill="none"/>
+    <svg data-satchel-viewport="" data-satchel-cover={pose < 6 ? '' : undefined}
+      data-satchel-lining={pose >= 6 ? '' : undefined} x="0" y="0" width="84" height="72"
+      viewBox="0 0 168 144" overflow="hidden">
+      {draw(0)}
+      {materials.map(({ color, custom, texture }, i) =>
+        (custom || (texture && options.casegrain !== 65)) &&
+        <g key={color}>{draw(i + 1, id + '-satchel-material-' + i)}</g>)}
+    </svg>
+    {/* The illustrated tabs stay in the approved artwork. Small live print
+        marks identify the same filtered folders in the same order. */}
+    {pose === 15 && folders.map(({ need }, i) => (
+      <g key={need.slug} data-satchel-folder={need.slug} transform={`translate(43 ${43 - (folders.length - i) * 3.2})`}>
+        <title>{need.title}</title>
+        <path d={`M0 0h${Math.min(6, 1.1 + need.title.length * .28)}`}
+          stroke="var(--folder-ink)" strokeWidth=".45" opacity=".45"/>
       </g>
-      <path d="M6 5.6L2 7.1" stroke="var(--zip-metal)" strokeWidth="1.3"/>
-      <CaseSnaps y={34.5} />
+    ))}
+    {children}
+    {/* The card is part of the painting, only its actual number is live.
+        Keep the value available to the link even when the card turns away. */}
+    <g data-satchel-pins={digits} visibility={badge ? 'visible' : 'hidden'}
+      transform={`translate(${badgeX} ${badgeY}) rotate(${badgeAngle})`}>
+      <text textAnchor="middle" dominantBaseline="central" fill="var(--badge-ink)"
+        fontFamily="system-ui,sans-serif" fontWeight="800" fontSize={digits.length > 2 ? 4.8 : 6.7}
+        textLength={digits.length > 2 ? 5.7 : undefined} lengthAdjust="spacingAndGlyphs">{digits}</text>
     </g>
-    <FlapSurface id={id} lining={false} progress={progress}>
-      <path d={cover} fill={leather} stroke="var(--case-edge)" />
-      <image href={facePhoto} x="-1" y="-1" width="53" height="43" preserveAspectRatio="none" clipPath={`url(#${id}-face-photo)`} filter={`url(#${id}-photo-case-color)`} className={styles.photo}/>
-      <path d={cover} fill={`url(#${id}-fold)`}/>
-      <path d="M24 38Q26 35 25 27L26 20C26 35 25 35 39 38Q26 36 24 38Z" fill="var(--case-edge)" opacity=".18"/>
-      <path d="M26 23C28 31 25 33 39 37Q25 35 26 34Z" fill="var(--case-lit)" opacity=".27"/>
-      <path d="M1.2 .8Q2 20 1 36Q.7 41 5 40.6C24 38.2 31 36.8 47 38Q51 38.6 51 35Q47 14 48 0" className={styles.stitching}/>
-    </FlapSurface>
-    <CountBadge digits={digits} progress={progress} />
   </g>;
 }
 
@@ -276,7 +201,7 @@ export function SatchelMark({ inventory, count = inventory?.length, open = false
       const duration = leatherTurnMs * Math.abs(target - start) / openFrame;
       const tick = (now: number) => {
         const time = clamp01((now - began) / duration);
-        update(time === 1 ? target : start + (target - start) * ease(time));
+        update(time === 1 ? target : start + (target - start) * time);
         if (time < 1) request = window.requestAnimationFrame(tick);
       };
       request = window.requestAnimationFrame(tick);
@@ -299,8 +224,8 @@ export function SatchelMark({ inventory, count = inventory?.length, open = false
   const tray = storage === 'tray';
   const width = Math.min(42, Math.max(tray ? 32 : 22, digits.length * 11 + 9));
   const radius = tray ? 0 : 10;
-  const paper = deposit === 'paper' && <g transform={leather ? 'translate(-16 -45)' : undefined} data-satchel-deposit-paper="">
-    <clipPath id={id+'-deposit'}><rect x="23" width="34" height={leather ? 52 : 35} /></clipPath>
+  const paper = deposit === 'paper' && <g transform={leather ? 'translate(0 6)' : undefined} data-satchel-deposit-paper="">
+    <clipPath id={id+'-deposit'}><rect x="23" width="34" height={leather ? 42 : 35} /></clipPath>
     <g clipPath={`url(#${id}-deposit)`}>
       <g className={styles.depositPaper}>
         <rect x="31" y="3" width="20" height="25" rx="1" fill="var(--folder-paper)" stroke="var(--folder-ink)" strokeWidth=".65" />
@@ -309,7 +234,7 @@ export function SatchelMark({ inventory, count = inventory?.length, open = false
     </g>
   </g>;
   return <svg viewBox="0 0 84 72" className={styles.satchelMark} data-satchel-mark=""
-    data-satchel-material={storage} data-satchel-frame={frame} data-satchel-pose={leather ? Math.round(progress * 36) : undefined} data-satchel-deposit={animateDeposits ? deposit : undefined} aria-hidden="true" focusable="false" strokeLinejoin="round" strokeLinecap="round">
+    data-satchel-material={storage} data-satchel-frame={frame} data-satchel-pose={leather ? Math.round(progress * (leatherPoseCount - 1)) : undefined} data-satchel-deposit={animateDeposits ? deposit : undefined} aria-hidden="true" focusable="false" strokeLinejoin="round" strokeLinecap="round">
     {leather ? <LeatherSatchel id={id} progress={progress} digits={digits} inventory={inventory}>{paper}</LeatherSatchel>
       : tray ? <PartsTray frame={frame} /> : <CardFile frame={frame} />}
     {!leather && paper}
