@@ -1,6 +1,6 @@
 import { useSatchelDrag } from './useSatchelDrag';
 import { useInventory } from './useInventory';
-import { PrintedNote, PageHeading, MagnetRow, NeedMagnetButton, StrategyCard, StrategyCardTitle, StrategyDeck, StrategyDeckCard, StrategyDeckToolbar, SaveControl, ReferenceLink, Action, ActionLink, ActionAnchor, Field, SearchField, WritingField, Surface, Notice, EmptyState, DisclosureTrigger, Disclosure, VisibilityMark, DisclosurePanel, FieldCaption, LineIcon, RadioChoice } from '../../ui';
+import { PrintedNote, PageHeading, MagnetRow, CatalogMagnet, StrategyCard, StrategyCardTitle, StrategyDeck, StrategyDeckCard, StrategyDeckToolbar, SaveControl, ReferenceLink, Action, ActionLink, ActionAnchor, Field, SearchField, WritingField, Surface, Notice, EmptyState, DisclosureTrigger, Disclosure, VisibilityMark, DisclosurePanel, FieldCaption, LineIcon, RadioChoice } from '../../ui';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent, PointerEvent as ReactPointerEvent, ReactNode } from 'react';
 import { createPortal } from 'react-dom';
@@ -755,7 +755,7 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
                           <MagnetRow>{entry.needSlugs.map(slug => {
                             const need = needsBySlug.get(slug);
                             return need
-                              ? <NeedMagnetButton key={slug} need={need} label={`Open ${need.title} folder`} onActivate={() => openPocketForCard(slug)} />
+                              ? <CatalogMagnet key={slug} kind="need" word={need} ariaLabel={`Open ${need.title} folder`} onActivate={() => openPocketForCard(slug)} />
                               : <PrintedNote key={slug} as="span" size="caption">{slug}</PrintedNote>;
                           })}</MagnetRow>
                           <div className={styles.cardMeta}>

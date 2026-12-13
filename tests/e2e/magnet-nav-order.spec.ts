@@ -1,5 +1,6 @@
 import type { Locator } from '@playwright/test';
 
+import { NAV_REST_PACKING } from '../../src/components/magnets/magnetMath';
 import { expect, test } from './fixtures';
 
 type PositionedMagnet = {
@@ -93,8 +94,9 @@ test('nav Play order becomes the compact grid order and survives reload', async 
   await playToggle.press('Space');
   await expect(board).toHaveAttribute('data-active', 'false');
   await expect.poll(() => visualOrder(board)).toEqual(arrangedOrder);
-  const compactBox = await board.boundingBox();
-  expect(compactBox?.height).toBeLessThanOrEqual(82);
+  // At desktop text size the satchel sets the height of one packed row.
+  const satchelHeight = await board.locator('[data-magnet-id="nav-inventory"]').evaluate(el => (el as HTMLElement).offsetHeight);
+  await expect(board).toHaveCSS('height', `${satchelHeight + 2 * NAV_REST_PACKING.padding}px`);
 
   await page.reload();
   await expect(board).toHaveAttribute('data-ready', 'true');

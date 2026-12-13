@@ -1,9 +1,7 @@
-import { LineIcon, SectionHeading, Action, SearchField, SelectField, Surface, CueRating, Readout, DisclosureTrigger, ReferenceLink, Disclosure, TextRouteLink, PointScale, WordLabel, Notice, SelectionMark, FieldCaption, PrintedNote } from '../../ui';
+import { LineIcon, SectionHeading, Action, SearchField, SelectField, Surface, CueRating, Readout, DisclosureTrigger, ReferenceLink, Disclosure, TextRouteLink, PointScale, WordLabel, Notice, SelectionMark, FieldCaption, PrintedNote, MagnetBoard, catalogMagnetItem, type MagnetBoardItem } from '../../ui';
 import { useEffect, useRef, useState } from 'react';
 
 import { DisclosureRow } from '../../components/disclosure/DisclosureRow';
-import { MagnetBoard } from '../../components/magnets/MagnetBoard';
-import type { MagnetBoardItem } from '../../components/magnets/MagnetBoard';
 import { OverlayShell } from '../../components/overlays/OverlayShell';
 import { IntensitySlider, formatIntensityRating } from '../../components/intensity/IntensitySlider';
 import { needs } from '../../data/catalog';
@@ -357,12 +355,9 @@ export function NeedCatalogSheet({
   const visibleNeeds = normalized
     ? needs.filter((need) => need.title.toLocaleLowerCase().includes(normalized))
     : needs;
-  const items: MagnetBoardItem[] = visibleNeeds.map((need) => ({
+  const items: MagnetBoardItem[] = visibleNeeds.map(need => catalogMagnetItem('need', need, {
     id: `alex-need-${need.slug}`,
-    label: need.title,
-    kind: 'need',
     tone: selected.includes(need.slug) ? 'positive' : 'selection',
-    needSlug: need.slug,
     selected: selected.includes(need.slug),
     ariaLabel: `${need.title}${selected.includes(need.slug) ? ', selected' : ''}`,
     onActivate: () => onSelectedChange(selected.includes(need.slug)

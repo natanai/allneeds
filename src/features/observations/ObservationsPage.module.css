@@ -1,4 +1,4 @@
-.page, .field, .suggestions, .supportRail, .example, .basis {
+.page, .field, .followUp, .suggestions, .supportRail, .example, .basis {
   display:grid;
   grid-template-columns:minmax(0,1fr);
   min-width:0;
@@ -7,7 +7,7 @@
   overflow-wrap:anywhere;
 }
 
-.header, .basis > div {
+.header, .basis > div, .resultPanel > header {
   display:flex;
   align-items:center;
   justify-content:space-between;
@@ -15,21 +15,19 @@
 }
 
 .header > :first-child, .resultPanel, .slots { min-width:0; }
-.tools, .actionRow, .handoffActions, .browse, .chips, .detectedLinks, .modeControl {
+.tools, .actionRow, .handoffActions, .modeControl {
   display:flex;
   align-items:center;
   flex-wrap:wrap;
   gap:var(--space-2);
 }
-.tools, .browse { margin:0; column-gap:var(--space-4); }
 .tools { column-gap:var(--space-3); }
 .tools > button { gap:var(--space-1); }
 .toggle { margin-inline-start:auto; }
-.resultsHeader { display:grid; gap:var(--space-1); }
 .example { padding:var(--space-3); }
 .actionRow > button:first-child { min-width:min(100%,7rem); }
 .handoffActions { column-gap:var(--space-3); }
-.handoffActions > button, .tools > button, .chips a, .detectedLinks a {
+.handoffActions > button, .tools > button, .resultPanel > header > * {
   min-width:0;
   max-width:100%;
   white-space:normal;
@@ -42,21 +40,19 @@
   align-items:start;
 }
 .recognized:empty { display:none; }
-.recognized, .suggestions { grid-column:1 / -1; min-width:0; }
+.recognized, .suggestions, .suggestions + .followUp { grid-column:1 / -1; min-width:0; }
 .resultPanels {
   display:grid;
   grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));
-  gap:var(--space-3);
+  column-gap:var(--space-3);
+  row-gap:var(--space-2);
 }
-.resultPanel { padding-block:var(--space-2); }
-.chips { margin-top:var(--space-2); gap:var(--space-1); }
-.modeControl { margin-top:var(--space-3); }
+.resultPanel > header { flex-wrap:wrap; row-gap:0; }
+.modeControl { margin-top:var(--space-2); }
 .modeToggle { display:flex; flex:0 1 9rem; min-width:0; flex-wrap:wrap; gap:var(--space-1); }
 .modeToggle > label { flex:1 1 auto; min-width:0; }
-.modeHelp { flex-basis:100%; }
 .basis > div p { flex:1; }
-.detectedLinks a { display:grid; align-content:center; }
-.termHelp, .emptySuggestion { margin-top:var(--space-2); }
+.termHelp { margin-top:var(--space-2); }
 .handoffDialog { display:grid; gap:var(--space-3); }
 .handoffDialog p { margin:0; }
 .handoffDialog blockquote { max-height:7rem; overflow:auto; overflow-wrap:anywhere; }
@@ -161,6 +157,7 @@
     grid-template-columns:minmax(0, 1.8fr) minmax(0,1fr);
     column-gap:var(--space-4);
   }
-  .supportRail { grid-row:1; grid-column:2; }
+  .supportRail { grid-row:1 / span 2; grid-column:2; }
+  .suggestions ~ .supportRail { grid-row:1; }
   .guideExamples { grid-template-columns:repeat(2, minmax(0,1fr)); }
 }

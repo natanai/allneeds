@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { PrintedNote, CommandCopy, PageHeading, SectionHeading, Action, ActionLink, InfoAction, SelectField, Surface, Notice, ReferenceLink, DisclosureTrigger, Disclosure, CheckStatusRow, RadioChoice, UndoNotice, ExpandAction, FieldCaption, PrintedRow } from '../../ui';
+import { PrintedNote, CatalogMagnet, MagnetRow, PageHeading, SectionHeading, Action, ActionLink, InfoAction, SelectField, Surface, Notice, ReferenceLink, DisclosureTrigger, Disclosure, CheckStatusRow, RadioChoice, UndoNotice, ExpandAction, FieldCaption, PrintedRow } from '../../ui';
 
 import { DisclosureRow } from '../../components/disclosure/DisclosureRow';
 import { OverlayShell } from '../../components/overlays/OverlayShell';
@@ -95,12 +95,6 @@ export function ObservationHelpContent({ topic }: { topic: string }) {
     <PrintedNote>What did someone say or do that led you to your interpretation? Try describing that moment alongside what you thought or felt.</PrintedNote>
     <PrintedNote>Use the details you remember. Estimates are fine. You can describe harm directly.</PrintedNote>
   </>;
-}
-
-function entityRoute(entityType: 'feeling' | 'need' | 'fauxFeeling', slug: string) {
-  if (entityType === 'feeling') return `/feelings/${slug}`;
-  if (entityType === 'need') return `/needs/${slug}`;
-  return `/faux-feelings/${slug}`;
 }
 
 function entityTypeLabel(entityType: 'feeling' | 'need' | 'fauxFeeling') {
@@ -352,6 +346,66 @@ export function ObservationsPage() {
           </div>}
           {undo && <UndoNotice onUndo={undoReplacement}>{undo.message}</UndoNotice>}
           {storageError || draftError ? <Notice tone="error">{storageError || draftError}</Notice> : null}
+        </div>
+
+        {resultsOpen && <section id="observation-results" tabIndex={-1} aria-label="Suggestions" className={styles.suggestions} data-mode="results">
+          {hasSuggestions ? (
+            <>
+              <SectionHeading className="visually-hidden">Feelings and Needs to explore</SectionHeading>
+              {analysis.suggestions.basis === 'exploratory' && <PrintedNote>These are general starting words. You decide what fits.</PrintedNote>}
+              <div className={styles.resultPanels}>
+                <Surface as="section" material="printedSection" className={styles.resultPanel}>
+                  <header>
+                    <SectionHeading as="h3">Possible Needs</SectionHeading>
+                    <ActionLink material="text" to="/needs" aria-label="Browse all Needs">Browse all</ActionLink>
+                  </header>
+                  <div data-testid="observation-needs">
+                    {analysis.suggestions.needs.length ? <MagnetRow>
+                      {analysis.suggestions.needs.map(need => <CatalogMagnet key={need.slug} kind="need" word={need} />)}
+                    </MagnetRow> : <PrintedNote>No specific Need suggestions from this wording yet.</PrintedNote>}
+                  </div>
+                </Surface>
+                <Surface as="section" material="printedSection" className={styles.resultPanel}>
+                  <header>
+                    <SectionHeading as="h3">Possible Feelings</SectionHeading>
+                    <ActionLink material="text" to="/feelings" aria-label="Browse all Feelings">Browse all</ActionLink>
+                  </header>
+                  <div data-testid="observation-feelings" aria-live="polite" aria-atomic="true">
+                    {analysis.suggestions.feelings.length ? <MagnetRow>
+                      {analysis.suggestions.feelings.map(feeling => <CatalogMagnet key={feeling.slug} kind="feeling" word={feeling} />)}
+                    </MagnetRow> : <PrintedNote>No specific Feeling suggestions from this wording yet.</PrintedNote>}
+                  </div>
+                  <div className={styles.modeControl}>
+                    <FieldCaption>If these Needs are</FieldCaption>
+                    <div className={styles.modeToggle} role="radiogroup" aria-label="Need status" aria-describedby="observation-mode-help">
+                      {(['unmet', 'met'] as const).map(mode => (
+                        <RadioChoice key={mode} name="need-status" label={mode === 'met' ? 'Met' : 'Unmet'}
+                          checked={feelingsMode === mode} onChange={() => setFeelingsMode(mode)} />
+                      ))}
+                    </div>
+                  </div>
+                </Surface>
+              </div>
+              <DisclosureRow title="Why these?" bodyClassName={styles.basis}>
+                <div><PrintedNote>{suggestionBasisSummary(analysis.suggestions, text)}</PrintedNote><InfoAction onClick={() => setHelpTopic('matching')} aria-label="How matching works" /></div>
+                <PrintedNote id="observation-mode-help">Met and Unmet change only the suggested Feelings.</PrintedNote>
+                {eventEvidence.slice(0, 2).map((entry) => <PrintedNote key={entry.id}>{entry.explanation}</PrintedNote>)}
+                {evidenceText.length ? <PrintedNote>Text that contributed: {evidenceText.map((entry) => `“${entry}”`).join(', ')}.</PrintedNote> : null}
+              </DisclosureRow>
+            </>
+          ) : (
+            <Surface as="section" material="printedSection" data-testid="observation-no-suggestions">
+              <SectionHeading>No matching words</SectionHeading>
+              <PrintedNote>Try different wording or browse the catalogs.</PrintedNote>
+              <div className={styles.tools}>
+                <ActionLink material="text" to="/needs">Browse Needs</ActionLink>
+                <ActionLink material="text" to="/feelings">Browse Feelings</ActionLink>
+              </div>
+            </Surface>
+          )}
+        </section>}
+
+        <div className={styles.followUp}>
           {canLoad && <div className={styles.handoffActions} role="group" aria-label="Continue writing">
             <Action onClick={continueCheckIn}>{updatingCheckIn ? 'Use in this check-in' : 'Continue with check-in'}</Action>
             <Action material="text" onClick={convertToJournal}>Write directly in Journal</Action>
@@ -382,55 +436,15 @@ export function ObservationsPage() {
           </Surface>}
         </div>
 
-        {resultsOpen && <section id="observation-results" tabIndex={-1} aria-label="Suggestions" className={styles.suggestions} data-mode="results">
-          {hasSuggestions ? (
-            <>
-              <header className={styles.resultsHeader}>
-                <SectionHeading aria-label="Feelings and Needs to explore">Feelings &amp; Needs</SectionHeading>
-                {analysis.suggestions.basis === 'exploratory' && <PrintedNote>These are general starting words. You decide what fits.</PrintedNote>}
-              </header>
-
-              <div className={styles.resultPanels}>
-                <Surface as="section" material="printedSection" className={styles.resultPanel} data-testid="observation-needs">
-                  <SectionHeading as="h3">Possible Needs</SectionHeading>
-                  {analysis.suggestions.needs.length ? <div className={styles.chips}>{analysis.suggestions.needs.map((need) => <ActionLink key={need.slug} to={`/needs/${need.slug}`}>{need.title}</ActionLink>)}</div> : <PrintedNote className={styles.emptySuggestion}>No specific Need suggestions from this wording yet.</PrintedNote>}
-                </Surface>
-                <Surface as="section" material="printedSection" className={styles.resultPanel} data-testid="observation-feelings">
-                  <SectionHeading as="h3">Possible Feelings</SectionHeading>
-                  {analysis.suggestions.feelings.length ? <div className={styles.chips}>{analysis.suggestions.feelings.map((feeling) => <ActionLink key={feeling.slug} to={`/feelings/${feeling.slug}`}>{feeling.title}</ActionLink>)}</div> : <PrintedNote className={styles.emptySuggestion}>No specific Feeling suggestions from this wording yet.</PrintedNote>}
-                  <Surface material="printedSection" className={styles.modeControl}>
-                    <FieldCaption>If these Needs are</FieldCaption>
-                    <div className={styles.modeToggle} role="radiogroup" aria-label="Need status">
-                      {(['unmet', 'met'] as const).map(mode => (
-                        <RadioChoice key={mode} name="need-status" label={mode === 'met' ? 'Met' : 'Unmet'}
-                          checked={feelingsMode === mode} onChange={() => setFeelingsMode(mode)} />
-                      ))}
-                    </div>
-                    <PrintedNote size="caption" className={styles.modeHelp}>Changes Feeling possibilities only.</PrintedNote>
-                  </Surface>
-                </Surface>
-              </div>
-              <DisclosureRow title="Why these?" bodyClassName={styles.basis}>
-                  <div><PrintedNote>{suggestionBasisSummary(analysis.suggestions, text)}</PrintedNote><InfoAction onClick={() => setHelpTopic('matching')} aria-label="How matching works" /></div>
-                  {eventEvidence.slice(0, 2).map((entry) => <PrintedNote key={entry.id}>{entry.explanation}</PrintedNote>)}
-                  {evidenceText.length ? <PrintedNote>Text that contributed: {evidenceText.map((entry) => `“${entry}”`).join(', ')}.</PrintedNote> : null}
-              </DisclosureRow>
-            </>
-          ) : (
-            <Surface as="section" material="printedSection" data-testid="observation-no-suggestions">
-              <SectionHeading>No matching words</SectionHeading>
-              <PrintedNote>Try different wording or browse the catalogs.</PrintedNote>
-            </Surface>
-          )}
-
-          <p className={styles.browse}><ActionLink material="text" to="/feelings">Browse Feelings</ActionLink><span aria-hidden="true">•</span><ActionLink material="text" to="/needs">Browse Needs</ActionLink></p>
-        </section>}
-
         <div className={styles.recognized}>
           {detectedEntities.length ? (
-            <DisclosureRow title="Recognized words" description={`${detectedEntities.length} ${detectedEntities.length === 1 ? 'word' : 'words'}`}>
-                <div className={styles.detectedLinks}>{detectedEntities.map((entity) => <ActionLink key={`${entity.entityType}:${entity.slug}`} to={entityRoute(entity.entityType, entity.slug)}><CommandCopy title={entity.text} description={entityTypeLabel(entity.entityType)+' · '+entity.title} /></ActionLink>)}</div>
-                {detectedEntities.some((entity) => entity.entityType === 'fauxFeeling') ? <PrintedNote className={styles.termHelp}>A Faux Feeling may combine an emotion with an interpretation of what happened. The label does not mean the event was unreal.</PrintedNote> : null}
+            <DisclosureRow title={`Recognized words (${detectedEntities.length})`}>
+              <MagnetRow>{detectedEntities.map(entity => (
+                <CatalogMagnet key={`${entity.entityType}:${entity.slug}`} kind={entity.entityType} word={entity}
+                  badge={entityTypeLabel(entity.entityType)}
+                  detail={entity.text.toLowerCase() === entity.title.toLowerCase() ? undefined : `“${entity.text}”`} />
+              ))}</MagnetRow>
+              {detectedEntities.some((entity) => entity.entityType === 'fauxFeeling') ? <PrintedNote className={styles.termHelp}>A Faux Feeling may combine an emotion with an interpretation of what happened. The label does not mean the event was unreal.</PrintedNote> : null}
             </DisclosureRow>
           ) : null}
         </div>

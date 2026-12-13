@@ -1,6 +1,6 @@
 import { useId, useState } from 'react';
-import { assetPath } from '../../data/catalog';
-import { Action, Field, IntensitySlider, SelectField, Surface, RadioChoice, Readout, Notice, DisclosureTrigger, Disclosure, MagnetBoardSample, MagnetSpecimen, PrintedNote, FieldCaption } from '../../ui';
+import { feelingsBySlug, needsBySlug } from '../../data/catalog';
+import { Action, Field, IntensitySlider, SelectField, Surface, RadioChoice, Readout, Notice, DisclosureTrigger, Disclosure, MagnetBoardSample, MagnetSpecimen, catalogMagnetItem, PrintedNote, FieldCaption } from '../../ui';
 
 import { appearanceChoices, appearanceRanges, controlGroups, isColor, isRange, letteringTargets, shortcutTargets, type AppearanceKey, type AppearanceOptions, type RangeKey } from './appearanceOptions';
 import { AppearanceColorField } from './AppearanceColorField';
@@ -18,6 +18,10 @@ type Props = {
   onChange: (key: AppearanceKey, value: string | number) => void;
   onSave: (name: string) => string;
 };
+
+const sampleNeed = catalogMagnetItem('need', needsBySlug.get('belonging')!);
+const sampleRest = catalogMagnetItem('need', needsBySlug.get('rest')!);
+const sampleFeeling = catalogMagnetItem('feeling', feelingsBySlug.get('hopeful')!);
 
 function rangeText(key: RangeKey, value: number) {
   if (key === 'sheen') return value === 0 ? 'Matte' : `${value < 0 ? 'Brushed' : 'Satin'} ${Math.abs(value)}%`;
@@ -95,7 +99,7 @@ export function AdvancedAppearance({ options, values, savedNames, onChange, onSa
           {sections.map(item => <option key={item} value={item}>{sectionNames[item]}</option>)}
         </SelectField>
       </div>
-      {section === 'Board' && <MagnetBoardSample label="Board finish preview" play className={styles.materialSample}><MagnetSpecimen item={{id:'board-preview',label:'belonging',tone:'selection',kind:'need',needSlug:'belonging'}}/></MagnetBoardSample>}
+      {section === 'Board' && <MagnetBoardSample label="Board finish preview" play className={styles.materialSample}><MagnetSpecimen item={sampleNeed}/></MagnetBoardSample>}
       {section === 'Materials' && options.surfaces === 'panels' && <PrintedNote size="caption">Shared page materials are available in Layout. Home instrument settings remain editable here.</PrintedNote>}
       {section === 'Storage' && <StorageCase sample header={<SatchelMark count={3} />}>
         <StoragePocket sample need={{ slug: 'connection', title: 'Connection' }} count={3} firstTitle="Call a friend" />
@@ -110,10 +114,10 @@ export function AdvancedAppearance({ options, values, savedNames, onChange, onSa
         {shortcutTargets[shortcutTarget].map(control)}
       </> : section === 'Lettering' ? <>
         <TargetPicker label="Lettering for" targets={textTargets} value={textTarget} onChange={setTextTarget} />
-        {textTarget==='Words'&&<MagnetBoardSample label="Word lettering preview" className={styles.materialSample}><MagnetSpecimen item={{id:'lettering-preview',label:'belonging',tone:'selection',kind:'need',needSlug:'belonging'}}/></MagnetBoardSample>}
+        {textTarget==='Words'&&<MagnetBoardSample label="Word lettering preview" className={styles.materialSample}><MagnetSpecimen item={sampleNeed}/></MagnetBoardSample>}
         {letteringTargets[textTarget].map(control)}
       </> : section === 'Magnets' ? <>
-        <MagnetBoardSample label="Magnet preview" className={styles.materialSample}><MagnetSpecimen item={artTarget==='Needs'?{id:'need-preview',label:'belonging',tone:'selection',kind:'need',needSlug:'belonging'}:{id:'feeling-preview',label:'hopeful',tone:'selection',kind:'feeling',iconUrl:assetPath('icons/feelings/hopeful.svg')}}/><MagnetSpecimen item={{id:'spacing-preview',label:'rest',tone:'quiet'}}/></MagnetBoardSample>
+        <MagnetBoardSample label="Magnet preview" className={styles.materialSample}><MagnetSpecimen item={artTarget === 'Needs' ? sampleNeed : sampleFeeling}/><MagnetSpecimen item={sampleRest}/></MagnetBoardSample>
         {control('magnetgap')}{control('shape')}{control('stock')}{control('saturation')}{control('backing')}
         <TargetPicker label="Artwork for" targets={['Feelings', 'Needs'] as const} value={artTarget} onChange={setArtTarget} />
         {artTarget === 'Feelings' ? <>{control('artwork')}{control('feelingInk')}</> : control('needInk')}

@@ -173,7 +173,6 @@
   margin: .28rem 0 0;
 }
 
-.detectedTerms > div,
 .clueTray > div,
 .wordTray > div {
   margin-top: .55rem;
@@ -182,13 +181,7 @@
   gap: var(--space-2);
 }
 
-.detectedTerms > div {
-  overflow-x: auto;
-  overscroll-behavior-inline: contain;
-  scrollbar-width: none;
-}
-
-.detectedTerms > div::-webkit-scrollbar { display: none; }
+.detectedTerms > div { margin-top:var(--space-2); }
 .wordTray > div { flex-wrap: wrap; }
 .wordTray > div > span { min-width: 0; max-width: 100%; flex-wrap: wrap; overflow-wrap: anywhere; }
 
@@ -324,15 +317,10 @@
 
 .wordsAlreadyUsed {
   padding: .5rem;
-  display: flex;
-  align-items: center;
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
   gap: var(--space-1);
-  overflow-x: auto;
 }
-
-.wordsAlreadyUsed > [data-ui-owner="FieldCaption"] { flex: 0 0 auto; }
-
-.wordsAlreadyUsed button { flex:0 0 auto; }
 
 .composer textarea { min-height: 8rem; }
 

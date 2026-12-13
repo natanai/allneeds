@@ -20,7 +20,6 @@
   gap: var(--space-1);
 }
 
-.root:focus-within .placeholder { visibility: hidden; }
 .practice { text-wrap: balance; flex: 1; min-width: min(12rem, 100%); margin: 0; }
 
 .annotationTools {

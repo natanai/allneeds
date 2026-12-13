@@ -1,9 +1,7 @@
-import { PageHeading, SectionHeading, Surface, ActionLink, ReferenceLink, PrintedNote } from '../../ui';
+import { PageHeading, SectionHeading, Surface, ActionLink, ReferenceLink, PrintedNote, MagnetBoard, catalogMagnetItem } from '../../ui';
 import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router';
 
-import { MagnetBoard } from '../../components/magnets/MagnetBoard';
-import type { MagnetBoardItem } from '../../components/magnets/MagnetBoard';
 import { ShuffleButton } from '../../components/forms/ShuffleButton';
 import { feelingsBySlug } from '../../data/catalog';
 import reverseInferenceJson from '../../data/reverse-inference.json';
@@ -23,14 +21,7 @@ export function FeelingDetailPage() {
     setPlayMode(readMagnetPlayPreference(storageKey));
   }, [storageKey]);
 
-  const needs = useMemo<MagnetBoardItem[]>(() => (feeling?.needs ?? []).map((need) => ({
-    id: `needs-${need.slug}`,
-    label: need.title,
-    to: `/needs/${need.slug}`,
-    kind: 'need',
-    tone: 'selection',
-    needSlug: need.slug,
-  })), [feeling]);
+  const needs = useMemo(() => (feeling?.needs ?? []).map(word => catalogMagnetItem('need', word)), [feeling]);
   const inference = useMemo(
     () => resolveFeelingInference(reverseInferenceJson as ReverseInferenceIndex, slug),
     [slug],

@@ -47,18 +47,26 @@ test('mobile keeps observation actions compact and results ahead of secondary co
   await explore.click();
 
   const resultsHeading = page.getByRole('heading', { name: 'Feelings and Needs to explore' });
-  await expect(resultsHeading).toHaveText('Feelings & Needs');
+  await expect(resultsHeading).toHaveCount(1);
   await expect(page.getByRole('heading', { name: 'Possible Needs' })).toBeVisible();
   await expect(page.getByText('If these Needs are')).toHaveAttribute('data-ui-owner','FieldCaption');
-  await expect(page.getByText('Changes Feeling possibilities only.')).toHaveAttribute('data-ui-owner','PrintedNote');
+  await expect(page.getByRole('link', { name: 'Browse all Needs' })).toHaveAttribute('href', '/needs');
+  await expect(page.getByRole('link', { name: 'Browse all Feelings' })).toHaveAttribute('href', '/feelings');
   await expect(page.getByRole('group', { name: 'Continue writing' })).toBeVisible();
 
   const firstNeed = page.getByTestId('observation-needs').locator('a').first();
   const firstFeeling = page.getByTestId('observation-feelings').locator('a').first();
   const needState = page.getByRole('radiogroup', { name: 'Need status' });
-  await expect(firstNeed).toBeVisible();
-  await expect(firstFeeling).toBeVisible();
+  for (const magnet of [firstNeed, firstFeeling]) {
+    await expect(magnet).toBeVisible();
+    await expect(magnet).toHaveAttribute('data-ui-owner', 'MagnetBoard');
+    await expect(magnet).toHaveAttribute('data-ui-role', 'wordMagnet');
+    await expect(magnet).toHaveAttribute('draggable', 'false');
+    const href = await magnet.getAttribute('href');
+    expect(await magnet.evaluate(el => getComputedStyle(el).getPropertyValue('--magnet-icon'))).toContain(`icons${href}.svg`);
+  }
   await expect(needState).toBeVisible();
+  await expect(needState).toHaveAccessibleDescription('Met and Unmet change only the suggested Feelings.');
 
   const needBox = await firstNeed.boundingBox();
   const feelingBox = await firstFeeling.boundingBox();

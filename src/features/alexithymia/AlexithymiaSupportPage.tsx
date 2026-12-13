@@ -1,9 +1,7 @@
-import { PrintedRow, PrintedNote, LineIcon, PageHeading, SectionHeading, Action, TextRouteLink, SearchField, StepProgress, Notice, Surface, DisclosureTrigger, ReferenceLink, WritingField, TaskChoice, PageFrame, PageFrameBar, PageFrameDisplay, PageCustomizerAction, WordLabel, UndoNotice, Disclosure, Readout, NumberedGuide, FieldCaption } from '../../ui';
+import { PrintedRow, PrintedNote, LineIcon, PageHeading, SectionHeading, Action, TextRouteLink, SearchField, StepProgress, Notice, Surface, DisclosureTrigger, ReferenceLink, WritingField, TaskChoice, PageFrame, PageFrameBar, PageFrameDisplay, PageCustomizerAction, WordLabel, UndoNotice, Disclosure, Readout, NumberedGuide, FieldCaption, MagnetBoard, catalogMagnetItem, type MagnetBoardItem, CatalogMagnet, MagnetRow } from '../../ui';
 import { type MouseEvent, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 
-import { MagnetBoard } from '../../components/magnets/MagnetBoard';
-import type { MagnetBoardItem } from '../../components/magnets/MagnetBoard';
 import { OverlayShell } from '../../components/overlays/OverlayShell';
 import { IntensitySlider, formatIntensityRating } from '../../components/intensity/IntensitySlider';
 import bodyRegionsRaw from '../../data/body-regions.json';
@@ -94,7 +92,7 @@ function wordDecisionLabel(decision?: AlexithymiaDraft['decisions'][string]) {
 
 
 
-function keepTextareaFocus(event: MouseEvent<HTMLButtonElement>) {
+function keepTextareaFocus(event: MouseEvent<HTMLElement>) {
   if (document.activeElement instanceof HTMLTextAreaElement) event.preventDefault();
 }
 
@@ -385,17 +383,14 @@ export function AlexithymiaSupportPage() {
     : null;
   const selectedNeedItems: MagnetBoardItem[] = draft.selectedNeeds.flatMap((slug) => {
     const need = needsBySlug.get(slug);
-    return need ? [{
+    return need ? [catalogMagnetItem('need', need, {
       id: `alex-selected-need-${slug}`,
-      label: need.title,
       detail: 'Open ways to support this Need',
       badge: 'Need',
-      kind: 'need' as const,
-      tone: 'positive' as const,
-      needSlug: slug,
+      tone: 'positive',
       onActivate: () => openReference(`/needs/${slug}`),
       ariaLabel: `${need.title}, selected Need, open ways to support it`,
-    }] : [];
+    })] : [];
   });
   const selectedWordItems: MagnetBoardItem[] = selectedTerms.map((term) => {
     const decision = draft.decisions[term.id];
@@ -403,39 +398,35 @@ export function AlexithymiaSupportPage() {
     const detail = decision === 'fits'
       ? `Fits${intensity === undefined ? '' : ` · Intensity ${intensity}/10`}`
       : 'Maybe';
-    return {
+    const options = {
       id: `alex-selected-word-${term.id}`,
-      label: term.label,
       detail,
       badge: term.roleLabel,
-      kind: term.role === 'feeling' ? 'feeling' : 'default',
       tone: roleTone(term, decision),
-      ...(term.role === 'feeling' && term.catalogSlug
-        ? { iconUrl: assetPath(`icons/feelings/${term.catalogSlug}.svg`) } : {}),
       ariaLabel: `${term.label}, ${term.roleLabel}, ${detail}, show description`,
-      ariaHasPopup: 'dialog',
+      ariaHasPopup: 'dialog' as const,
       onActivate: () => {
         setActiveTermId(term.id);
         setSheet('candidate');
       },
     };
+    return term.role === 'feeling' && term.catalogSlug
+      ? catalogMagnetItem('feeling', { slug: term.catalogSlug, title: term.label }, options)
+      : { ...options, label: term.label, kind: term.role === 'feeling' ? 'feeling' : 'default' };
   });
   const suggestedNeedItems: MagnetBoardItem[] = suggestedNeedsForTerms(selectedTerms, draft.decisions)
     .map(({ need, fromFeelings }) => {
       const selected = draft.selectedNeeds.includes(need.slug);
       const source = `From ${fromFeelings.map((feeling) => feeling.title).join(', ')}`;
-      return {
+      return catalogMagnetItem('need', need, {
         id: `alex-suggested-need-${need.slug}`,
-        label: need.title,
-        kind: 'need',
         badge: 'Need',
         detail: source,
         tone: selected ? 'positive' : 'selection',
         selected,
-        needSlug: need.slug,
         ariaLabel: `${need.title}, possible Need, ${source}${selected ? ', selected' : ''}`,
         onActivate: () => toggleNeed(need.slug),
-      };
+      });
     });
 
   function toggleNeed(slug: string) {
@@ -723,12 +714,14 @@ export function AlexithymiaSupportPage() {
               {(observationMatches.feelings.length || observationMatches.needs.length || observationMatches.fauxFeelings.length) ? (
                 <Surface as="section" material="printedSection" className={styles.detectedTerms} aria-label="Words found in what you wrote">
                   <SectionHeading className="visually-hidden" purpose="group">Words in what you wrote</SectionHeading>
-                  
-                  <div>
-                    {observationMatches.feelings.map((item) => <Action type="button" key={`feeling-${item.slug}`} onMouseDown={keepTextareaFocus} onClick={() => previewWord(`/feelings/${item.slug}`)}>{item.title}<FieldCaption>Feeling</FieldCaption></Action>)}
-                    {observationMatches.needs.map((item) => <Action type="button" key={`need-${item.slug}`} onMouseDown={keepTextareaFocus} onClick={() => { setPreviewNeed(item.slug); setSheet('need-preview'); }}>{item.title}<FieldCaption>Need</FieldCaption></Action>)}
-                    {observationMatches.fauxFeelings.map((item) => <Action type="button" key={`faux-${item.slug}`} onMouseDown={keepTextareaFocus} onClick={() => previewWord(`/faux-feelings/${item.slug}`)}>{item.title}<FieldCaption>Faux Feeling</FieldCaption></Action>)}
-                  </div>
+                  <MagnetRow onMouseDown={keepTextareaFocus}>
+                    {observationMatches.feelings.map(item => <CatalogMagnet key={`feeling-${item.slug}`} word={item} kind="feeling"
+                      badge="Feeling" ariaHasPopup="dialog" onActivate={() => previewWord(`/feelings/${item.slug}`)} />)}
+                    {observationMatches.needs.map(item => <CatalogMagnet key={`need-${item.slug}`} word={item} kind="need"
+                      badge="Need" ariaHasPopup="dialog" onActivate={() => { setPreviewNeed(item.slug); setSheet('need-preview'); }} />)}
+                    {observationMatches.fauxFeelings.map(item => <CatalogMagnet key={`faux-${item.slug}`} word={item} kind="fauxFeeling"
+                      badge="Faux Feeling" ariaHasPopup="dialog" onActivate={() => previewWord(`/faux-feelings/${item.slug}`)} />)}
+                  </MagnetRow>
                   {observationMatches.needs.length ? <PrintedNote size="caption">A Need means something that matters, such as rest, safety, connection, or understanding.</PrintedNote> : null}
                   {observationMatches.fauxFeelings.length ? <PrintedNote size="caption">A Faux Feeling may combine an emotion with an interpretation of what happened. The label does not mean the event was unreal.</PrintedNote> : null}
                 </Surface>
@@ -917,7 +910,11 @@ export function AlexithymiaSupportPage() {
                 /> : <PrintedNote size="caption">No Need suggestions from these choices. You can still browse all Needs.</PrintedNote>}
               </Surface>
               {observationNeeds.length ? (
-                <Surface material="printedSection" className={styles.wordsAlreadyUsed} aria-label={draft.observationSuggestions?.generalOnly ? 'General starting Needs' : 'Needs from your observation'}><FieldCaption>{draft.observationSuggestions ? observationSource : 'Words you already used'}</FieldCaption>{observationNeeds.map((need) => <Action key={need.slug} type="button" aria-label={`Add ${need.title}`} onClick={() => toggleNeed(need.slug)}>{need.title}<span aria-hidden="true">+</span></Action>)}</Surface>
+                <Surface material="printedSection" className={styles.wordsAlreadyUsed} aria-label={draft.observationSuggestions?.generalOnly ? 'General starting Needs' : 'Needs from your observation'}>
+                  <FieldCaption>{draft.observationSuggestions ? observationSource : 'Words you already used'}</FieldCaption>
+                  <MagnetRow>{observationNeeds.map(need => <CatalogMagnet key={need.slug} word={need} kind="need"
+                    ariaLabel={`Add ${need.title}`} badge="+" onActivate={() => toggleNeed(need.slug)} />)}</MagnetRow>
+                </Surface>
               ) : null}
             </div>
             <aside className={styles.needSidebar} aria-label="Your Need choices">

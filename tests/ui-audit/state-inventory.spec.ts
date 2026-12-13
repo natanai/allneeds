@@ -352,7 +352,7 @@ for(const preset of selected)for(const viewport of manifest.viewports)for(const 
    await expect(editor).toHaveAttribute('data-annotation-count',/[1-9]\d*/);
    await capture('observations.annotated',editor);
    await page.getByRole('button',{name:'Explore possible feelings and needs'}).click();
-   await capture('observations.results',page.getByRole('heading',{name:'Feelings and Needs to explore'}));
+   await capture('observations.results',page.getByRole('region',{name:'Suggestions',exact:true}));
    await page.getByText('Research behind observations',{exact:true}).click();
    const guide=page.locator('#observation-guide');
    const researchPicker=guide.getByRole('combobox',{name:'Research topic',exact:true});

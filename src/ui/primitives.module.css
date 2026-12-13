@@ -146,6 +146,7 @@
   cursor:text;
 }
 .writingPlaceholder { color:var(--writing-placeholder-ink,var(--secondary)); pointer-events:none; }
+.writingArea:focus-within .writingPlaceholder { visibility:hidden; }
 :global(html:not([data-theme-surfaces='panels'])) .writing[data-ui-owner]::placeholder { color:var(--secondary); }
 :global([data-theme-bevel='on']) .writingArea { box-shadow:var(--bevel-inset); }
 @media (max-width:720px), (any-pointer:coarse) { .editableText { font-size:max(16px,var(--text-base)); } }
