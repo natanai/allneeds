@@ -108,6 +108,7 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
   const [shareEmailReadyFor, setShareEmailReadyFor] = useState<string | null>(null);
   const paperTabRef = useRef<HTMLButtonElement>(null);
   const [addFormOpen, setAddFormOpen] = useState(false);
+  const [presentPaper, setPresentPaper] = useState(false);
   const filingWheel = useRef<HTMLInputElement>(null);
   const folderDeck = useRef<HTMLUListElement>(null);
   const folderReturn = useRef<{ slug: string; top: number } | null>(null);
@@ -274,9 +275,14 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
     setExpandedNeed(null);
   }, [expandedNeed]);
 
-  function selectPocket(slug: string) {
+  function selectPocket(slug: string, offerWriting = false) {
     folderReturn.current = { slug, top: folderDeck.current?.scrollTop ?? 0 };
     setExpandedNeed(slug);
+    // Only an intentional visit offers a blank paper. Dismissing it or
+    // withdrawing the last card must not trigger another automatic opening.
+    if (offerWriting && coverage.some(folder => folder.need.slug === slug && !folder.matching.length)) {
+      openAddForm(slug, true);
+    }
   }
 
   function closeOptions() {
@@ -299,7 +305,7 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
     const picker = dialogRef.current?.querySelector<HTMLButtonElement>('[aria-haspopup="dialog"][aria-expanded="true"]');
     if (picker) { picker.click(); picker.focus({ preventScroll: true }); }
     else if (optionsOpen) closeOptions();
-    else if (addFormOpen) { setAddFormOpen(false); paperTabRef.current?.focus({ preventScroll: true }); }
+    else if (addFormOpen) putPaperBack();
     else if (expandedNeed) closePocket();
     else onClose();
   } });
@@ -379,14 +385,34 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
     setView('needs');
   };
 
-  const openAddForm = (needSlug?: string) => {
-    if (needSlug) setAddDraft((current) => current.selectedNeeds.length ? current : ({ ...current, selectedNeeds: [needSlug] }));
+  function openAddForm(needSlug?: string, automatically = false) {
+    if (needSlug) setAddDraft(current => {
+      // An unused paper follows the folder. Keep meaningful writing and
+      // deliberately selected multiple needs intact when revisiting a draft.
+      const hasWriting = [current.title, current.description, current.firstName, current.location].some(value => value.trim());
+      if (!current.selectedNeeds.length || (!hasWriting && current.selectedNeeds.length === 1)) {
+        return { ...current, selectedNeeds: [needSlug] };
+      }
+      return current;
+    });
+    setPresentPaper(automatically);
     setAddFormOpen(true);
     window.requestAnimationFrame(() => {
-      document.getElementById('inventory-form')?.scrollIntoView({ behavior: 'instant', block: 'start' });
-      document.getElementById('inventory-title')?.focus({ preventScroll: true });
+      if (automatically) {
+        // Present the paper without activating the iOS keyboard.
+        paperTabRef.current?.focus({ preventScroll: true });
+      } else {
+        document.getElementById('inventory-form')?.scrollIntoView({ behavior: 'instant', block: 'start' });
+        document.getElementById('inventory-title')?.focus({ preventScroll: true });
+      }
     });
-  };
+  }
+
+  function putPaperBack() {
+    setPresentPaper(false);
+    setAddFormOpen(false);
+    paperTabRef.current?.focus({ preventScroll: true });
+  }
 
   const handleAdd = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -423,6 +449,7 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
     const emptyAdd = { ...EMPTY_ADD_DRAFT, selectedNeeds: [] };
     workflowDraftRef.current = { ...workflowDraftRef.current, add: emptyAdd };
     setAddDraft(emptyAdd);
+    setPresentPaper(false);
     setAddFormOpen(false);
     setStrategyNeedFilter(null);
     if (primaryNeed) openPocketForCard(primaryNeed.slug);
@@ -512,7 +539,15 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
           <PageHeading id="satchel-title" tabIndex={-1} data-dialog-initial-focus className={styles.bagTitle}>Strategy inventory</PageHeading>
         </header>
       } pocket={
-        <Action ref={paperTabRef} material="command" className={styles.paperTab} aria-label={addFormOpen ? "Put paper back" : "Add strategy"} aria-controls="inventory-form-shell" aria-expanded={addFormOpen} onClick={() => { if (addFormOpen) { setAddFormOpen(false); paperTabRef.current?.focus({ preventScroll: true }); } else openAddForm(currentFolder?.need.slug); }}>
+        <Action ref={paperTabRef} material="command" className={styles.paperTab} aria-label={addFormOpen ? "Put paper back" : "Add strategy"} aria-controls="inventory-form-shell" aria-expanded={addFormOpen}
+          onPointerDown={event => { if (addFormOpen) startCloseSwipe(event); else suppressCloseClick.current = false; }}
+          onPointerUp={addFormOpen ? event => finishCloseSwipe(event, putPaperBack) : undefined}
+          onPointerCancel={() => { swipeStart.current = null; suppressCloseClick.current = true; }}
+          onClick={event => {
+            if (event.detail !== 0 && suppressCloseClick.current) { suppressCloseClick.current = false; return; }
+            suppressCloseClick.current = false;
+            if (addFormOpen) putPaperBack(); else openAddForm(currentFolder?.need.slug);
+          }}>
           <span className={styles.paperWriting}><LineIcon name={addFormOpen ? 'down' : 'edit'} /> {addFormOpen ? 'Put paper back' : 'Add a strategy'}</span>
         </Action>
       }>
@@ -592,7 +627,7 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
                           aria-expanded={expanded}
                           aria-controls={expanded ? popoverId : undefined}
                           aria-label={`${need.title}, ${matching.length ? `${matching.length} saved ${matching.length === 1 ? 'strategy' : 'strategies'}` : 'no saved strategies'}. ${expanded ? 'Close' : 'Open'} strategies.`}
-                          onClick={() => selectPocket(need.slug)}
+                          onClick={() => selectPocket(need.slug, true)}
                         />
 
                       </li>
@@ -615,10 +650,6 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
                       onClick={event => { if (event.detail === 0 || !suppressCloseClick.current) closePocket(); suppressCloseClick.current = false; }} />}
                     details={<ActionLink material="key" size="icon" to={`/needs/${currentFolder.need.slug}`}
                       aria-label={`Close bag and open ${currentFolder.need.title} need details`} title="Need details"><LineIcon name="info" /></ActionLink>}
-                    empty={<div className={styles.emptyFolder}>
-                      <PrintedNote>Add something that reliably helps you care for {currentFolder.need.title.toLocaleLowerCase()}.</PrintedNote>
-                      <Action intent="primary" onClick={() => openAddForm(currentFolder.need.slug)}>Add a strategy</Action>
-                    </div>}
                     withdrawnId={withdrawn?.needSlug === currentFolder.need.slug ? withdrawn.entry.id : undefined}
                     onRemove={entry => withdrawCard(entry, currentFolder.need.slug)}
                     onManage={entry => openStrategiesForNeed(currentFolder.need.slug, entry.id)} />
@@ -715,7 +746,7 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
             )}
           </Surface>
 
-          <div className={styles.formShell} id="inventory-form-shell" hidden={!addFormOpen}>
+          <div className={styles.formShell} id="inventory-form-shell" data-present-paper={presentPaper || undefined} hidden={!addFormOpen}>
             <div className={styles.formBody}>
               <StrategyForm
                 id="inventory-form"
@@ -738,7 +769,7 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
 
 /** Saved records supply the exact same card face and deck as Need pages.
  * Management is the only inventory-specific card action. */
-function FiledStrategyDeck({ entries, tab, details, empty, onManage, onRemove, withdrawnId }: { entries: InventoryStrategy[]; tab: ReactNode; details: ReactNode; empty: ReactNode; onManage: (entry: InventoryStrategy) => void; onRemove: (entry: InventoryStrategy) => void; withdrawnId?: string | undefined }) {
+function FiledStrategyDeck({ entries, tab, details, onManage, onRemove, withdrawnId }: { entries: InventoryStrategy[]; tab: ReactNode; details: ReactNode; onManage: (entry: InventoryStrategy) => void; onRemove: (entry: InventoryStrategy) => void; withdrawnId?: string | undefined }) {
   const [order, setOrder] = useState<string[]>([]);
   const [activeIndex, setActiveIndex] = useState(0);
   const [showAll, setList] = useState(false);
@@ -777,7 +808,7 @@ function FiledStrategyDeck({ entries, tab, details, empty, onManage, onRemove, w
           {withdrawnId !== entry.id && <Action material="text" aria-label={`Open ${entry.title} in Strategies`} onClick={() => onManage(entry)}>Manage</Action>}
         </StrategyDeckCard>;
       })}
-    </StrategyDeck> : empty}
+    </StrategyDeck> : null}
     </div>
   </>;
 }

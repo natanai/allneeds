@@ -249,6 +249,7 @@ test('the vertical folder stack and open folder fit at 320 pixels', async ({ pag
     });
     expect(lines, name).toBeGreaterThanOrEqual(1);
     await row.click();
+    await page.getByRole('button', {name:'Put paper back', exact:true}).click();
     const detail = page.getByRole('region', { name: name + ' strategies' });
     const bounds = await detail.boundingBox();
     expect(bounds!.x).toBeGreaterThanOrEqual(0);
@@ -257,6 +258,7 @@ test('the vertical folder stack and open folder fit at 320 pixels', async ({ pag
     await expect(row).toBeFocused();
   }
   await page.locator('#inventory-need-acceptance').click();
+  await page.getByRole('button', {name:'Put paper back', exact:true}).click();
   await page.getByRole('link', { name: 'Close bag and open Acceptance need details' }).click();
   await expect(page).toHaveURL(/\/needs\/acceptance$/);
   await expect(page.getByRole('dialog', { name: 'Strategy inventory' })).toHaveCount(0);
@@ -278,7 +280,6 @@ test('search and the coverage filters lead directly to the selected need and its
   await page.getByRole('radio', { name: 'Empty folders', exact: true }).click();
   await pockets.getByRole('button', { name: /^Acceptance, no saved/ }).click();
   const details = page.getByRole('region', { name: 'Acceptance strategies' });
-  await details.getByRole('button', { name: 'Add a strategy' }).click();
   await expect(page.locator('#inventory-form-shell')).toBeVisible();
   const form = page.locator('#inventory-form-shell');
   await expect(form.getByRole('button', { name: 'Needs', exact: true })).toContainText('Acceptance');
@@ -728,7 +729,9 @@ test('short phone folder shows full strategy text without an inner clipped readi
   expect(await body.evaluate(node => node.scrollHeight - node.clientHeight)).toBeLessThanOrEqual(1);
   await expect(folder.getByRole('button',{name:'Remove from bag'})).toBeEnabled();
   await folder.getByRole('button',{name:'Remove from bag'}).click();
-  await expect(folder.getByText(/Add something that reliably helps/)).toBeVisible();
+  await expect(folder.locator('[data-strategy-card]')).toHaveCount(0);
+  await expect(bag.getByRole('button', {name:'Add strategy', exact:true})).toBeVisible();
+  await expect(bag.locator('#inventory-form-shell')).toBeHidden();
 });
 
 test('older saved catalog card is filed on both the live Need and feed without rewriting the profile', async ({page}) => {
@@ -791,4 +794,42 @@ test('desktop folder paper keeps the same footprint as the Need page', async ({ 
   const writing = bag.locator('#inventory-form');
   await expect(writing).toBeVisible();
   expect(Math.abs((await geometry(writing)).width-before.width)).toBeLessThanOrEqual(1);
+});
+
+
+test('empty folders offer the same writing paper once per visit without opening the keyboard', async ({page}) => {
+  await page.setViewportSize({width:390,height:844});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('/inventory');
+  const bag = page.getByRole('dialog', {name:'Strategy inventory'});
+  const shell = bag.locator('#inventory-form-shell');
+  const paper = bag.locator('#inventory-form');
+  const title = paper.getByLabel('Strategy name');
+  const back = bag.getByRole('button', {name:'Put paper back', exact:true});
+  const add = bag.getByRole('button', {name:'Add strategy', exact:true});
+  await bag.getByRole('button', {name:/^Acceptance, no saved/}).click();
+  await expect(shell).toBeVisible();
+  await expect(back).toBeFocused();
+  await expect(title).not.toBeFocused();
+  await expect(paper.getByRole('button', {name:'Needs', exact:true})).toContainText('Acceptance');
+  expect(await shell.locator('div').first().evaluate(node=>getComputedStyle(node).animationName)).toBe('none');
+  await back.click();
+  const folder = bag.getByRole('region', {name:'Acceptance strategies'});
+  await expect(folder).toBeVisible();
+  await expect(shell).toBeHidden();
+  await expect(folder.locator('[data-open-folder-body]')).toBeEmpty();
+  await expect(add).toBeVisible();
+  await folder.getByRole('button', {name:'Close Acceptance strategies'}).click();
+  await bag.getByRole('button', {name:/^Accomplishment, no saved/}).click();
+  await expect(paper.getByRole('button', {name:'Needs', exact:true})).toContainText('Accomplishment');
+  await title.fill('Practice a small skill');
+  await back.dispatchEvent('pointerdown',{pointerId:77,pointerType:'touch',isPrimary:true,clientX:100,clientY:500,bubbles:true});
+  await back.dispatchEvent('pointerup',{pointerId:77,pointerType:'touch',isPrimary:true,clientX:100,clientY:600,bubbles:true});
+  await expect(shell).toBeHidden();
+  await expect(bag.getByRole('region',{name:'Accomplishment strategies'})).toBeVisible();
+  await add.click();
+  await expect(title).toHaveValue('Practice a small skill');
+  await page.keyboard.press('Escape');
+  await expect(shell).toBeHidden();
+  await expect(add).toBeVisible();
 });
