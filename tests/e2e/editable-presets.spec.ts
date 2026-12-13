@@ -392,7 +392,7 @@ test('global case controls reproduce the Inventory material on another page and 
   const folder = bag.getByRole('button', { name: /^Acceptance, no saved/ });
   await folder.click();
   const jacket = bag.getByRole('region', { name: 'Acceptance strategies' });
-  await expect(jacket).toHaveCSS('background-color', 'rgb(104, 75, 116)');
+  await expect(jacket.locator('[data-open-folder-body]')).toHaveCSS('background-color', 'rgb(104, 75, 116)');
   await jacket.getByRole('button', { name: 'Close Acceptance strategies' }).click();
   await openInventoryOptions(page);
   await bag.getByRole('button', { name: 'Open customizer' }).click();
@@ -403,4 +403,42 @@ test('global case controls reproduce the Inventory material on another page and 
   await page.keyboard.press('Escape');
   await expect(bag).toBeVisible();
   await expect(bag.getByRole('button', { name: 'Open customizer' })).toBeFocused();
+});
+
+test('inventory artwork follows the material across presets, custom edits and Journal', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/needs/connection');
+  const card = page.locator('[data-strategy-card][data-position="active"]').first();
+  await card.getByRole('button', { name: 'Add to bag' }).click();
+  const nav = page.getByLabel('Primary navigation magnets');
+  const mark = nav.locator('[data-satchel-mark]');
+  await expect(mark).toHaveAttribute('data-satchel-deposit', 'idle');
+  const size = () => mark.evaluate(el => [el.clientWidth, el.clientHeight]);
+  const initial = await size();
+  await nav.getByRole('button', { name: 'Customizer' }).click();
+  const panel = page.getByRole('dialog', { name: 'Customizer' });
+  await panel.locator('summary:text-is("Advanced")').click();
+  await panel.getByLabel('Edit appearance', { exact: true }).selectOption('Storage');
+  const sample = panel.locator('[data-case-sample] [data-satchel-mark]');
+  for (const [name, material] of [['Classic', 'paper'], ['Win95', 'tray'], ['Default', 'leather']] as const) {
+    await panel.getByLabel('Preset', { exact: true }).selectOption(name);
+    for (const icon of [mark, sample]) {
+      await expect(icon).toHaveAttribute('data-satchel-material', material);
+      await expect(icon.locator('image')).toHaveCount(material === 'leather' ? 1 : 0);
+      await expect(icon.locator('[data-satchel-pins] rect').first()).toHaveAttribute('rx', material === 'tray' ? '0' : '10');
+    }
+    await expect(mark.locator('[data-satchel-pins]')).toHaveText('1');
+    expect(await size()).toEqual(initial);
+  }
+  await panel.getByRole('radio', { name: 'Card file' }).check();
+  await expect(sample).toHaveAttribute('data-satchel-material', 'paper');
+  await panel.getByRole('button', { name: 'Close customizer' }).click();
+  await nav.getByRole('link', { name: 'Inventory, 1 strategy' }).press('Enter');
+  await expect(mark).toHaveAttribute('data-satchel-frame', '3');
+  await page.getByRole('button', { name: 'Close strategy inventory' }).click();
+  await expect(mark).toHaveAttribute('data-satchel-frame', '0');
+  await page.goto('/inventory/journal?compose=new');
+  const journal = page.getByRole('dialog', { name: 'Journal', exact: true });
+  await expect(journal.locator('[data-satchel-mark]')).toHaveAttribute('data-satchel-material', 'paper');
+  await expect(journal.locator('[data-satchel-pins]')).toHaveText('1');
 });
