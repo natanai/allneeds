@@ -324,35 +324,3 @@
 @media (forced-colors:active) {
   .openFolderTab[data-ui-role='text'] { border:1px solid ButtonText; border-block-end:0; background:ButtonFace; }
 }
-
-/* The extended stock exists only while the user is holding the object.
-   The room clips the excess under the pocket and above the flap. */
-.case[data-open-satchel] .flap[data-pulling='flap']::before {
-  inset:-100dvh -5px 2px; border:0; border-inline:5px solid var(--case-color);
-  background:inherit; z-index:-1;
-}
-:global([data-theme-storage='leather']) .case[data-open-satchel] .frontPocket > [data-ui-role='command'] {
-  touch-action:none; cursor:grab; user-select:none; -webkit-user-select:none;
-  color:var(--material-card-ink); background-color:var(--positive);
-}
-.frontPocket [data-pulling='paper']::after {
-  content:''; position:absolute; pointer-events:none; inset:100% -1px auto;
-  height:var(--pull-length); background:inherit; border-inline:inherit;
-}
-:global([data-theme-storage='leather']) [data-folder-deck] .folderLabel .quantity {
-  position:relative; min-width:2rem; touch-action:none; cursor:grab;
-  user-select:none; -webkit-user-select:none;
-}
-:global([data-theme-storage='leather']) [data-folder-deck] .quantity::before {
-  content:''; position:absolute; width:44px; height:44px; left:50%; top:50%; transform:translate(-50%,-50%);
-}
-:global([data-theme-storage='leather']) [data-folder-deck] .quantity::after {
-  content:''; position:absolute; width:1.15rem; height:2px; left:50%; margin-left:-.575rem;
-  top:calc(100% + .22rem); border-block:1px solid currentColor; opacity:.55;
-}
-[data-folder-deck] .pocket[data-pulling='folder'] {
-  z-index:2; cursor:grabbing;
-}
-[data-folder-deck] .pocket[data-pulling='folder'] .folderFace::before {
-  bottom:calc(-1 * var(--pull-length));
-}

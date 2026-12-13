@@ -15,7 +15,7 @@ type StorageCaseProps = {
 /** The case, live material sample and individual folders share their stock. */
 export function StorageCase({ header, children, pocket, sample = false, dialogRef }: StorageCaseProps) {
   const contents = <>
-    <div className={styles.flap} data-case-flap="">{header}</div>
+    <div className={styles.flap}>{header}</div>
     <div className={styles.lining} data-case-lining="">
       {children}
     </div>
@@ -53,7 +53,7 @@ export function StorageFolderLabel({ need, count }: { need: { slug: string; titl
       <FeatureMark variant="heading" iconUrl={assetPath(`icons/needs/${need.slug}.svg`)} />
       <span className={styles.folderTitle}>{need.title}</span>
     </span>
-    {count !== undefined && <Readout variant="compact" className={styles.quantity} data-folder-grip="">{count}</Readout>}
+    {count !== undefined && <Readout variant="compact" className={styles.quantity}>{count}</Readout>}
   </span>;
 }
 
