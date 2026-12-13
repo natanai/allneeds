@@ -603,8 +603,21 @@ test('the phone bag fills the compartment and leaves a blurred strip of the prev
   expect(d!.height).toBeGreaterThan(b!.height * .65);
   expect(r!.width).toBeLessThanOrEqual(30);
   expect(f!.height).toBeLessThan(60);
-  const blur = await bag.locator('xpath=..').evaluate(node => getComputedStyle(node, '::before').backdropFilter);
-  expect(blur).toContain('blur');
+  const backdrop = () => bag.locator('xpath=..').evaluate(node => {
+    const layer = getComputedStyle(node, '::before');
+    return { filter: layer.backdropFilter, height: parseFloat(layer.height) };
+  });
+  const docked = await backdrop();
+  expect(docked.filter).toContain('blur');
+  await page.mouse.move(f!.x + f!.width / 2, f!.y + f!.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(195, 300);
+  const pulled = await backdrop();
+  expect(pulled.filter).toBe(docked.filter);
+  expect(pulled.height).toBeGreaterThanOrEqual((await bag.boundingBox())!.y);
+  await page.mouse.move(195, f!.y + f!.height / 2);
+  await page.mouse.up();
+  await expect.poll(backdrop).toEqual(docked);
 });
 
 test('desktop shows compact folder columns and no filing wheel', async ({ page }) => {

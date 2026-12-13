@@ -6,14 +6,14 @@
   background:color-mix(in srgb,var(--outline) 12%,transparent);
   -webkit-backdrop-filter:none; backdrop-filter:none;
 }
-/* Blur only the exposed strip, not the entire scrolling bag's backdrop. */
+/* Keep a small blur while browsing. Expand it once per pull behind the moving case. */
 .satchelBackdrop[data-ui-role='modalSurround']::before {
   content:''; position:absolute; inset:0 0 auto; height:var(--satchel-reveal);
   pointer-events:none; -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px);
 }
 /* Even a near-zero CSS transition can lag a frame behind the pointer. */
-.satchelBackdrop > [data-open-satchel] { transition-property:none; }
-.satchelBackdrop:has(> [data-pulling])::before { content:none; }
+.satchelBackdrop > [data-open-satchel] { z-index:1; transition-property:none; }
+.satchelBackdrop:has(> [data-pulling])::before { height:100%; }
 .header { touch-action:none; user-select:none; -webkit-user-select:none; position:relative; min-height:44px; display:grid; align-items:center; max-width:78rem; margin-inline:auto; }
 .closeFlap[data-ui-role='text'] {
   width:100%; min-height:44px; display:flex; align-items:center; justify-content:center;

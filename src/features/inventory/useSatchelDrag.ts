@@ -55,6 +55,8 @@ export function useSatchelDrag(dialog: RefObject<HTMLElement | null>, close: () 
     // A drag can return precisely to its starting point and still generate a click.
     moved.current ||= cancelled || Math.hypot(dx, dy) >= 5;
     const dismiss = !cancelled && dy >= 65 && dy > dx * 1.25;
+    // A fast swipe can release before the first move event.
+    if (dismiss && !bag.hasAttribute('data-pulling')) bag.setAttribute('data-pulling', '');
     const from = bag.style.transform || translate(0);
     const to = dismiss ? translate(window.innerHeight) : translate(0);
     bag.style.transform = dismiss ? to : '';
