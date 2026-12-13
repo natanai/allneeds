@@ -23,7 +23,7 @@ import {
   writeInventory,
 } from './inventoryRepository';
 import type { InventoryStrategy } from './inventoryRepository';
-import { StorageCase, StoragePocket, StorageFolderLabel } from '../../components/materials/StorageCase';
+import { StorageCase, StoragePocket, StorageFolderTab } from '../../components/materials/StorageCase';
 import {
   downloadStrategyForNat,
   personalStrategiesEmailHref,
@@ -606,24 +606,22 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
                 </div>}
                 </div>
                 {currentFolder && <DisclosurePanel id={`inventory-need-popover-${currentFolder.need.slug}`} stock="folder"
-                  className={styles.folderDetail} role="region" aria-label={`${currentFolder.need.title} strategies`}>
-                  <div className={styles.folderHeader}>
-                    <Action ref={folderCloseButton} material="text" className={styles.folderTab} aria-label={`Close ${currentFolder.need.title} strategies`}
+                  className={styles.folderDetail} data-open-folder-jacket="" role="region" aria-label={`${currentFolder.need.title} strategies`}>
+                  <FiledStrategyDeck key={currentFolder.need.slug} entries={filedEntries}
+                    tab={<StorageFolderTab ref={folderCloseButton} need={currentFolder.need} count={currentFolder.matching.length}
+                      aria-label={`Close ${currentFolder.need.title} strategies`}
                       data-folder-swipe-handle onPointerDown={startCloseSwipe} onPointerUp={event => finishCloseSwipe(event, closePocket)}
                       onPointerCancel={() => { swipeStart.current = null; suppressCloseClick.current = true; }}
-                      onClick={event => { if (event.detail === 0 || !suppressCloseClick.current) closePocket(); suppressCloseClick.current = false; }}>
-                      <LineIcon name="back" /> <StorageFolderLabel need={currentFolder.need} count={currentFolder.matching.length} />
-                    </Action>
-                    <ActionLink material="text" to={`/needs/${currentFolder.need.slug}`} aria-label={`Close bag and open ${currentFolder.need.title} need details`}>Need details</ActionLink>
-                  </div>
-                  {filedEntries.length ? <FiledStrategyDeck key={currentFolder.need.slug} entries={filedEntries}
-                    withdrawnId={withdrawn?.needSlug === currentFolder.need.slug ? withdrawn.entry.id : undefined}
-                    onRemove={entry => withdrawCard(entry, currentFolder.need.slug)}
-                    onManage={entry => openStrategiesForNeed(currentFolder.need.slug, entry.id)} />
-                    : <div className={styles.emptyFolder}>
+                      onClick={event => { if (event.detail === 0 || !suppressCloseClick.current) closePocket(); suppressCloseClick.current = false; }} />}
+                    details={<ActionLink material="key" size="icon" to={`/needs/${currentFolder.need.slug}`}
+                      aria-label={`Close bag and open ${currentFolder.need.title} need details`} title="Need details"><LineIcon name="info" /></ActionLink>}
+                    empty={<div className={styles.emptyFolder}>
                       <PrintedNote>Add something that reliably helps you care for {currentFolder.need.title.toLocaleLowerCase()}.</PrintedNote>
                       <Action intent="primary" onClick={() => openAddForm(currentFolder.need.slug)}>Add a strategy</Action>
                     </div>}
+                    withdrawnId={withdrawn?.needSlug === currentFolder.need.slug ? withdrawn.entry.id : undefined}
+                    onRemove={entry => withdrawCard(entry, currentFolder.need.slug)}
+                    onManage={entry => openStrategiesForNeed(currentFolder.need.slug, entry.id)} />
                 </DisclosurePanel>}
               </Surface>
             ) : (
@@ -740,7 +738,7 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
 
 /** Saved records supply the exact same card face and deck as Need pages.
  * Management is the only inventory-specific card action. */
-function FiledStrategyDeck({ entries, onManage, onRemove, withdrawnId }: { entries: InventoryStrategy[]; onManage: (entry: InventoryStrategy) => void; onRemove: (entry: InventoryStrategy) => void; withdrawnId?: string | undefined }) {
+function FiledStrategyDeck({ entries, tab, details, empty, onManage, onRemove, withdrawnId }: { entries: InventoryStrategy[]; tab: ReactNode; details: ReactNode; empty: ReactNode; onManage: (entry: InventoryStrategy) => void; onRemove: (entry: InventoryStrategy) => void; withdrawnId?: string | undefined }) {
   const [order, setOrder] = useState<string[]>([]);
   const [activeIndex, setActiveIndex] = useState(0);
   const [showAll, setList] = useState(false);
@@ -751,15 +749,22 @@ function FiledStrategyDeck({ entries, onManage, onRemove, withdrawnId }: { entri
   const list = showAll && count > 1;
   const index = count ? activeIndex % count : 0;
   return <>
-    {count > 1 && <StrategyDeckToolbar list={list} onToggle={() => setList(value => !value)} onShuffle={() => {
-      const ids = cards.map(card => card.id);
-      for (let i = ids.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [ids[i], ids[j]] = [ids[j]!, ids[i]!];
-      }
-      setOrder(ids); setActiveIndex(0);
-    }} />}
-    <StrategyDeck fit list={list} count={count} activeIndex={index} onMove={offset => setActiveIndex(current => (current + offset + count) % count)}>
+    <div className={styles.folderHeader}>
+      {tab}
+      <div className={styles.folderKeys}>
+        {details}
+        {count > 1 && <StrategyDeckToolbar compact list={list} onToggle={() => setList(value => !value)} onShuffle={() => {
+          const ids = cards.map(card => card.id);
+          for (let i = ids.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [ids[i], ids[j]] = [ids[j]!, ids[i]!];
+          }
+          setOrder(ids); setActiveIndex(0);
+        }} />}
+      </div>
+    </div>
+    <div className={styles.folderBody} data-open-folder-body="">
+    {count > 0 ? <StrategyDeck fit list={list} count={count} activeIndex={index} onMove={offset => setActiveIndex(current => (current + offset + count) % count)}>
       {cards.map((entry, i) => {
         const contributor = [entry.contributor?.name ?? entry.firstName, entry.contributor?.location ?? entry.location].filter(Boolean).join(' • ');
         const source = entry.strategySlug ? strategiesBySlug.get(entry.strategySlug) : undefined;
@@ -772,6 +777,7 @@ function FiledStrategyDeck({ entries, onManage, onRemove, withdrawnId }: { entri
           {withdrawnId !== entry.id && <Action material="text" aria-label={`Open ${entry.title} in Strategies`} onClick={() => onManage(entry)}>Manage</Action>}
         </StrategyDeckCard>;
       })}
-    </StrategyDeck>
+    </StrategyDeck> : empty}
+    </div>
   </>;
 }

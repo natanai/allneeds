@@ -304,11 +304,12 @@ export function StrategyDeckCard({ title, description, contributor, citation, ch
   </StrategyCard>;
 }
 
-export function StrategyDeckToolbar({ list, onShuffle, onToggle }: { list: boolean; onShuffle: () => void; onToggle: () => void }) {
-  return <div className={styles.deckHeader} aria-label="Strategy browsing controls">
+export function StrategyDeckToolbar({ list, onShuffle, onToggle, compact = false }: { list: boolean; onShuffle: () => void; onToggle: () => void; compact?: boolean }) {
+  const viewLabel = list ? 'View one at a time' : 'View all';
+  return <div className={styles.deckHeader} data-compact={compact || undefined} aria-label="Strategy browsing controls">
     <ShuffleButton label="Shuffle strategy cards" onClick={onShuffle} />
-    <Action type="button" aria-pressed={list} onClick={onToggle}>
-      <LineIcon name={list ? 'stack' : 'list'} />{list ? 'View one at a time' : 'View all'}
+    <Action type="button" material={compact ? 'key' : undefined} size={compact ? 'icon' : undefined} aria-label={viewLabel} title={compact ? viewLabel : undefined} aria-pressed={list} onClick={onToggle}>
+      <LineIcon name={list ? 'stack' : 'list'} />{!compact && viewLabel}
     </Action>
   </div>;
 }

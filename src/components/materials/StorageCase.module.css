@@ -3,6 +3,8 @@
   --case-thread: color-mix(in srgb, var(--case-color) 75%, var(--case-ink));
   --case-veil: color-mix(in srgb, var(--case-color) calc(100% - var(--case-texture) * 54%), transparent);
   --case-curve:calc(.44rem + var(--material-sheet-radius));
+  --folder-shoulder:.3rem;
+  --folder-edge:color-mix(in srgb,var(--folder-ink) 48%,var(--folder-paper));
   --case-skin: linear-gradient(118deg, rgb(255 255 255 / .17), transparent 33%, rgb(0 0 0 / .09) 70%, transparent),
     linear-gradient(var(--case-veil),var(--case-veil)), url('../../assets/leather-grain.webp');
   min-width:0;
@@ -151,7 +153,7 @@
 }
 .fileBack, .cardEdges, .folderFace::before {
   position:absolute; pointer-events:none;
-  --folder-cut:polygon(0 .58rem,.32rem .58rem,.61rem .04rem,.8rem 0,63% 0,calc(63% + .3rem) .35rem,calc(100% - .24rem) .35rem,100% .57rem,100% 100%,0 100%);
+  --folder-cut:polygon(0 .58rem,.32rem .58rem,.61rem .04rem,.8rem 0,63% 0,calc(63% + var(--folder-shoulder)) .35rem,calc(100% - .24rem) .35rem,100% .57rem,100% 100%,0 100%);
   clip-path:var(--folder-cut);
 }
 .fileBack {
@@ -190,7 +192,7 @@
 .pocket:is(:focus-visible,[aria-expanded='true']) { outline:2px solid var(--lining-ink); outline-offset:1px; }
 .pocket[aria-expanded='true'] .folderFace::before { border-bottom:3px solid var(--folder-ink); }
 .case [data-paper-stock='folder'] {
-  border:1px solid color-mix(in srgb,var(--folder-ink) 48%,var(--folder-paper));
+  border:1px solid var(--folder-edge);
   border-block-start:3px double currentColor; border-radius:0 0 var(--case-curve) var(--case-curve);
 }
 @media (hover:hover) { button.pocket:hover .folderTitle { text-decoration:underline; text-underline-offset:.15em; } }
@@ -279,3 +281,35 @@
   to { transform:translateY(32px) rotate(0); transform-origin:41px 15px; }
 }
 @media (prefers-reduced-motion:reduce) { .depositPaper { animation:none; visibility:hidden; } }
+
+/* The jacket is a single cut sheet. Its tab grows out of the body, while
+   the recessed space beside it exposes the case lining and the tool keys. */
+.case [data-paper-stock='folder'][data-open-folder-jacket] {
+  background:transparent; border:0; box-shadow:none; border-radius:0;
+}
+.case [data-open-folder-body] {
+  background:var(--folder-paper); background-image:var(--paper-grain);
+  border:1px solid var(--folder-edge); border-radius:0 0 var(--case-curve) var(--case-curve);
+}
+.openFolderTab[data-ui-role='text'] {
+  --tab-cut:polygon(0 .3rem,.3rem 0,calc(100% - var(--folder-shoulder) - .3rem) 0,calc(100% - var(--folder-shoulder)) .3rem,100% 100%,0 100%);
+  position:relative; isolation:isolate; z-index:1;
+  display:flex; align-items:center; justify-content:flex-start; gap:.3rem;
+  width:max-content; max-width:100%; min-width:0; min-height:var(--control-min);
+  margin-block-end:-1px; padding:.4rem calc(.6rem + var(--folder-shoulder)) .4rem .45rem;
+  background:none; border:0; box-shadow:none; color:var(--folder-ink); text-decoration:none; touch-action:none;
+}
+.openFolderTab::before,.openFolderTab::after {
+  content:''; position:absolute; pointer-events:none; z-index:-1; clip-path:var(--tab-cut);
+}
+.openFolderTab::before { inset:0; background:var(--folder-edge); }
+.openFolderTab::after { inset:1px 1px 0; background:var(--folder-paper); background-image:var(--paper-grain); }
+.openFolderTab > svg { flex:none; }
+.openFolderTab .folderLabel { width:auto; }
+.openFolderTab .folderIdentity { flex:0 1 auto; align-items:center; gap:.35rem; }
+.openFolderTab .folderIdentity [data-feature-mark] { align-self:center; margin:0; }
+.openFolderTab .folderTitle { flex:0 1 auto; text-align:start; }
+.openFolderTab:focus-visible { outline:2px solid var(--folder-ink); outline-offset:-3px; }
+@media (forced-colors:active) {
+  .openFolderTab[data-ui-role='text'] { border:1px solid ButtonText; border-block-end:0; background:ButtonFace; }
+}
