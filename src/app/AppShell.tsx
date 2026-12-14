@@ -26,6 +26,7 @@ import {
   type NavItemId,
 } from '../features/customizer/customizerSettings';
 import { SatchelMark, satchelOpenPreviewMs, leatherSatchelOpenPreviewMs } from '../components/materials/SatchelMark';
+import { satchelSheetEnterMs } from '../components/materials/satchelTiming';
 import { JournalMark } from '../ui/NavigationChrome';
 import { readMagnetPlayPreference } from '../persistence/magnetLayoutStore';
 import { BreadcrumbTrail, SkipLink, FloatingCustomizerAction, TaskDock, DockAction } from '../ui/NavigationChrome';
@@ -148,7 +149,7 @@ function AppShellContent({ inventoryOpen = false, navigationType, editor, openCu
     satchelTimer.current = window.setTimeout(() => {
       satchelTimer.current = null;
       void navigate('/inventory');
-    }, siteTheme.options.storage === 'leather' ? leatherSatchelOpenPreviewMs : satchelOpenPreviewMs);
+    }, Math.max(satchelOpenPreviewMs / 2, (siteTheme.options.storage === 'leather' ? leatherSatchelOpenPreviewMs : satchelOpenPreviewMs) - satchelSheetEnterMs));
   }, [navigate, siteTheme.options.storage]);
   const suspendedCheckIn = checkInResumeState(useCheckInReturnContext());
   const presentation = routePresentation(pathname, search);

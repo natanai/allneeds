@@ -4,17 +4,19 @@ import { Action, ActionSample, LineIcon, PageHeading, Readout, Surface } from '.
 import { SheetGrip, useSheetDrag } from '../overlays/OverlayShell';
 import { FeatureMark } from './ShortcutVisual';
 import styles from './StorageCase.module.css';
+import { satchelSheetEnterMs } from './satchelTiming';
 
 type StorageCaseProps = {
   header: ReactNode;
   children: ReactNode;
   pocket?: ReactNode;
   sample?: boolean;
+  animateEntrance?: boolean;
   dialogRef?: Ref<HTMLElement>;
 };
 
 /** The case, live material sample and individual folders share their stock. */
-export function StorageCase({ header, children, pocket, sample = false, dialogRef }: StorageCaseProps) {
+export function StorageCase({ header, children, pocket, sample = false, animateEntrance = false, dialogRef }: StorageCaseProps) {
   const contents = <>
     <div className={styles.flap}>{!sample && <CaseSnaps />}{header}</div>
     <div className={styles.lining} data-case-lining="">
@@ -28,6 +30,8 @@ export function StorageCase({ header, children, pocket, sample = false, dialogRe
   </>;
   return <Surface as="section" ref={dialogRef} material="storageCase" className={styles.case}
     data-case-sample={sample || undefined} data-open-satchel={dialogRef ? '' : undefined}
+    data-satchel-entrance={dialogRef && animateEntrance ? '' : undefined}
+    style={dialogRef && animateEntrance ? { animationDuration: `${satchelSheetEnterMs}ms` } : undefined}
     {...(dialogRef ? { id: 'strategy-satchel', role: 'dialog', 'aria-modal': true, 'aria-labelledby': 'satchel-title', tabIndex: -1 } : {})}>
     {dialogRef ? <main className={styles.room} aria-label="Inventory">{contents}</main> : contents}
   </Surface>;

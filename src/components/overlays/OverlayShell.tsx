@@ -111,13 +111,17 @@ export function useSheetDrag(dialog: RefObject<HTMLElement | null>, close: () =>
       || target.closest('button, a, input, select, textarea, summary'))) return;
     // Pick up a returning panel wherever it is, without jumping back to the top.
     let offset = 0;
-    if (settling.current) {
+    const entering = mode === 'docked' && panel.hasAttribute('data-satchel-entrance') &&
+      panel.getAnimations().some(animation => 'animationName' in animation && animation.playState === 'running');
+    if (settling.current || entering) {
       const top = panel.getBoundingClientRect().top;
-      settling.current.cancel();
+      settling.current?.cancel();
       settling.current = null;
+      if (entering) panel.setAttribute('data-sheet-entry-interrupted', '');
       panel.style.transform = '';
       offset = Math.max(0, top - panel.getBoundingClientRect().top);
       panel.style.transform = translate(offset);
+      if (offset > 0) panel.setAttribute('data-sheet-dragging', 'true');
     }
     start.current = {
       pointer: event.pointerId, x: event.clientX, y: event.clientY, offset,
