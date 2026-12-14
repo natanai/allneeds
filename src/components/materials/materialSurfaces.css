@@ -174,7 +174,7 @@ html[data-theme-surfaces='panels'] [data-strategy-sheet-tab] {
 html[data-theme-storage='leather']:not([data-theme-surfaces='panels']) :is([data-material-role='cardstock'],[data-strategy-sheet-tab]) {
   --strategy-paper-veil:color-mix(in srgb,var(--positive) max(0%,calc(100% - var(--case-texture) * 110%)),transparent);
   background-image:var(--paper-grain),linear-gradient(var(--strategy-paper-veil),var(--strategy-paper-veil)),url('../../assets/satchel-paper.webp');
-  background-size:auto,auto,18rem 2.2rem; background-blend-mode:normal,normal,overlay;
+  background-size:auto,auto,100% 100%; background-blend-mode:normal,normal,soft-light;
 }
 [data-ui-owner='StrategyCardTitle'] {
   margin:0; min-width:0; max-width:100%; overflow-wrap:anywhere;
