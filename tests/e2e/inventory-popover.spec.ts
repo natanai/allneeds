@@ -535,11 +535,13 @@ for (const count of [1, 43, 143, 1243]) {
       return { width: label.getComputedTextLength(), weight: style.fontWeight,
         size: Number(label.getAttribute('font-size')), font: style.fontFamily };
     });
-    expect(metrics.width).toBeLessThanOrEqual(5);
-    expect(metrics.weight).toBe('500');
-    expect(metrics.font).toContain('Courier');
-    expect(metrics.size).toBeCloseTo(Math.min(5.2, 4.8 / (.62 * String(count).length)));
-    await expect(number).not.toHaveAttribute('textLength', /.+/);
+    expect(metrics.width).toBeLessThanOrEqual(6);
+    expect(metrics.weight).toBe('700');
+    expect(metrics.font).toContain('Arial');
+    const length = String(count).length;
+    expect(metrics.size).toBeCloseTo(length <= 2 ? 6.4 : Math.max(3.6, 6.4 - (length - 2) * .8));
+    if (length > 1) await expect(number).toHaveAttribute('textLength', '5.8');
+    else await expect(number).not.toHaveAttribute('textLength', /.+/);
   });
 }
 

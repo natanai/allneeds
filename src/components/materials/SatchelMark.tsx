@@ -44,10 +44,9 @@ function LeatherSatchel({ id, progress, digits, inventory, children }: {
   const y = -Math.floor(artPose / 4) * cellHeight;
   const badge = badgePositions[artPose];
   const [badgeX, badgeY, badgeAngle] = badge ?? badgePositions[0];
-  // The painted card is fixed. Reserve an inset print area, and shrink
-  // the whole typeface proportionally rather than squeezing its glyphs.
-  // Courier's nominal advance is .6 em; .62 leaves a fallback margin.
-  const badgeFontSize = Math.min(5.2, 4.8 / (.62 * Math.max(1, digits.length)));
+  // Preserve cap height for common counts at actual magnet scale.
+  // Use a narrow print face and fit its advance inside the painted card.
+  const badgeFontSize = digits.length <= 2 ? 6.4 : Math.max(3.6, 6.4 - (digits.length - 2) * .8);
   const grain = clamp01(options.casegrain / 100);
   const flatten = Math.max(0, (65 - options.casegrain) / 65);
   const contrast = 1 + Math.max(0, grain - .65);
@@ -107,7 +106,8 @@ function LeatherSatchel({ id, progress, digits, inventory, children }: {
     <g data-satchel-pins={digits} visibility={badge ? 'visible' : 'hidden'}
       transform={`translate(${badgeX} ${badgeY}) rotate(${badgeAngle})`}>
       <text textAnchor="middle" dominantBaseline="central" fill="var(--badge-ink)"
-        fontFamily="var(--font-print)" fontWeight="500" fontSize={badgeFontSize}
+        fontFamily="Arial Narrow, Arial, sans-serif" fontWeight="700" fontSize={badgeFontSize}
+        textLength={digits.length > 1 ? 5.8 : undefined} lengthAdjust="spacingAndGlyphs"
         style={{ fontVariantNumeric: 'tabular-nums', letterSpacing: '0' }}>{digits}</text>
     </g>
   </g>;
