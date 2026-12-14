@@ -102,7 +102,7 @@
 }
 /* The registered sprite retains one fixed view for all sixteen poses. */
 .leatherBag {
-  --badge-ink:color-mix(in srgb,var(--outline) 36%,black);
+  --badge-ink:color-mix(in srgb,var(--outline) 65%,#51473f);
   --deposit-depth:42px;
 }
 .numberPin { fill:var(--lining); stroke:var(--case-lit); }
