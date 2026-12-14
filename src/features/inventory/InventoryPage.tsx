@@ -66,10 +66,11 @@ type InventoryPageProps = {
   onClose: () => void;
   onCustomize: () => void;
   editor: ReactNode;
+  animateEntrance?: boolean;
 };
 const coverageFilters = [['all', 'All folders'], ['covered', 'With strategies'], ['missing', 'Empty folders']] as const;
 
-export function InventoryPage({ onClose, onCustomize, editor }: InventoryPageProps) {
+export function InventoryPage({ onClose, onCustomize, editor, animateEntrance = false }: InventoryPageProps) {
   const session = useBlueskySession();
   const inventory = useInventory();
   const [backupPending, setBackupPending] = useState(false);
@@ -532,7 +533,7 @@ export function InventoryPage({ onClose, onCustomize, editor }: InventoryPagePro
 
   return createPortal(
     <ModalBackdrop variant="docked" onDismiss={onClose}>
-      <StorageCase dialogRef={dialogRef} header={
+      <StorageCase dialogRef={dialogRef} animateEntrance={animateEntrance} header={
         <StorageFlap dialogRef={dialogRef} onClose={onClose} />
       } pocket={
         <Action ref={paperTabRef} material="command" data-strategy-sheet-tab="" className={styles.paperTab} aria-label={addFormOpen ? "Close editor" : "Add strategy"} aria-controls="inventory-form-shell" aria-expanded={addFormOpen}

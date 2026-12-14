@@ -120,7 +120,7 @@ export function App() {
       </Routes>
     </div>
     {inventoryLocation && <Routes location={inventoryLocation}><Route path="inventory" element={<InventoryPage
-      editor={open ? editor : null} onCustomize={() => setEditorFor('satchel')}
+      editor={open ? editor : null} animateEntrance={navigationType === 'PUSH'} onCustomize={() => setEditorFor('satchel')}
       onClose={() => {
         if (!open || closeRequested.current) return;
         closeRequested.current = true;

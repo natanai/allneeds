@@ -435,12 +435,20 @@ test('a phone opens directly to folders with search and add in reach', async ({ 
 });
 
 for (const reducedMotion of ['no-preference', 'reduce'] as const) {
-  test(`the satchel opens and closes without animation (${reducedMotion})`, async ({ page }) => {
+  test(`the satchel entrance settles and history and reduced motion remain immediate (${reducedMotion})`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion });
     await page.goto('/needs');
     const trigger = page.getByRole('link', { name: /^Inventory,/ });
     await expect(trigger).toBeVisible();
     await page.evaluate(() => {
+      document.addEventListener('animationstart', event => {
+        if (event.target instanceof HTMLElement && event.target.matches('[data-open-satchel]')) {
+          const count = Number(sessionStorage.getItem('satchel-entrances') ?? '0');
+          sessionStorage.setItem('satchel-entrances', String(count + 1));
+          const pose = document.querySelector('[data-magnet-id="nav-inventory"] [data-satchel-mark]')?.getAttribute('data-satchel-pose');
+          sessionStorage.setItem('satchel-entry-pose', pose ?? '');
+        }
+      });
       const animate = Element.prototype.animate;
       Element.prototype.animate = function (frames, options) {
         if (this.closest('[data-open-satchel]')) sessionStorage.setItem('unexpected-satchel-animation', 'true');
@@ -451,23 +459,31 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
     const assertOpen = async () => {
       await expect(bag.getByRole('list', { name: 'Need folders' })).toBeVisible();
       await expect(bag.locator('[data-case-fold]')).toHaveCount(0);
-      expect(await bag.evaluate(node => [node, node.querySelector('main')!].map(element => {
+      await expect.poll(() => bag.evaluate(node => [node, node.querySelector('main')!].map(element => {
         const style = getComputedStyle(element);
         return [style.transform, style.opacity, element.getAnimations().length];
       }))).toEqual([['none', '1', 0], ['none', '1', 0]]);
     };
+    const entrances = () => page.evaluate(() => Number(sessionStorage.getItem('satchel-entrances') ?? '0'));
     await trigger.click();
     await assertOpen();
+    expect(await entrances()).toBe(reducedMotion === 'reduce' ? 0 : 1);
+    if (reducedMotion !== 'reduce') {
+      const pose = await page.evaluate(() => Number(sessionStorage.getItem('satchel-entry-pose')));
+      expect(pose).toBeGreaterThan(0);
+    }
     await page.goBack();
     await expect(bag).toHaveCount(0);
     await page.goForward();
     await assertOpen();
+    expect(await entrances()).toBe(reducedMotion === 'reduce' ? 0 : 1);
     await bag.getByRole('button', { name: 'Close strategy inventory' }).click();
     await expect(page).toHaveURL(/\/needs$/);
     await expect(bag).toHaveCount(0);
     await expect(trigger).toBeFocused();
     await trigger.click();
     await assertOpen();
+    expect(await entrances()).toBe(reducedMotion === 'reduce' ? 0 : 2);
     await page.keyboard.press('Escape');
     await expect(bag).toHaveCount(0);
     await expect(trigger).toBeFocused();
@@ -684,6 +700,7 @@ test('the phone bag fills the compartment and leaves a blurred strip of the prev
   const flap = bag.getByRole('button', { name: 'Close strategy inventory' });
   await expect(bag).toBeVisible();
   await expect(bag.getByText('Swipe down to close', { exact: true })).toHaveCount(0);
+  await expect.poll(() => bag.evaluate(node => getComputedStyle(node).transform)).toBe('none');
   const [b, d, r, f] = await Promise.all([bag.boundingBox(), deck.boundingBox(), rail.boundingBox(), flap.boundingBox()]);
   expect(b!.y).toBeGreaterThan(12);
   expect(d!.height).toBeGreaterThan(b!.height * .65);
