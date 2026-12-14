@@ -25,6 +25,16 @@ const badgePositions = [
   [61.8, 41.7, 12], [61.8, 41.2, 12], [61.8, 40.4, -3],
   [65.7, 39.3, -8], [64.3, 37.0, -12], [63.2, 34.7, -10],
 ] as const;
+// Hand-registered card outlines in the original 168 × 144 artwork cells.
+ // The first edge is the hanging edge; scale around its midpoint.
+const badgeOutlines = [
+  [[118,70],[133,74],[130,97],[115,93]],
+  [[117,70],[132,74],[129,97],[114,93]],
+  [[117,69],[134,73],[133,94],[117,90]],
+  [[123,68],[138,72],[142,89],[126,87]],
+  [[120,66],[135,70],[139,85],[123,82]],
+  [[117,62],[133,64],[138,80],[121,77]],
+] as const;
 const lastFolderPose = [8, 10, 12, 14, 15] as const;
 
 function LeatherSatchel({ id, progress, digits, inventory, children }: {
@@ -44,9 +54,13 @@ function LeatherSatchel({ id, progress, digits, inventory, children }: {
   const y = -Math.floor(artPose / 4) * cellHeight;
   const badge = badgePositions[artPose];
   const [badgeX, badgeY, badgeAngle] = badge ?? badgePositions[0];
-  // Preserve cap height for common counts at actual magnet scale.
-  // Use a narrow print face and fit its advance inside the painted card.
-  const badgeFontSize = digits.length <= 2 ? 6.4 : Math.max(3.6, 6.4 - (digits.length - 2) * .8);
+  const badgeScale = digits.length <= 1 ? 1 : digits.length === 2 ? 1.2 : 1.25;
+  const outline = badgeOutlines[artPose];
+  const hangingX = outline ? (outline[0][0] + outline[1][0]) / 4 : badgeX;
+  const hangingY = outline ? (outline[0][1] + outline[1][1]) / 4 : badgeY;
+  const badgeFontSize = digits.length === 1 ? 6.4 : digits.length === 2 ? 6.6 :
+    Math.max(3.6, 5.8 - (digits.length - 3) * .8);
+  const badgeClip = id + '-count-card';
   const grain = clamp01(options.casegrain / 100);
   const flatten = Math.max(0, (65 - options.casegrain) / 65);
   const contrast = 1 + Math.max(0, grain - .65);
@@ -101,14 +115,26 @@ function LeatherSatchel({ id, progress, digits, inventory, children }: {
       </g>
     ))}
     {children}
-    {/* The card is part of the painting, only its actual number is live.
-        Keep the value available to the link even when the card turns away. */}
-    <g data-satchel-pins={digits} visibility={badge ? 'visible' : 'hidden'}
-      transform={`translate(${badgeX} ${badgeY}) rotate(${badgeAngle})`}>
-      <text textAnchor="middle" dominantBaseline="central" fill="var(--badge-ink)"
-        fontFamily="Arial Narrow, Arial, sans-serif" fontWeight="700" fontSize={badgeFontSize}
-        textLength={digits.length > 1 ? 5.8 : undefined} lengthAdjust="spacingAndGlyphs"
-        style={{ fontVariantNumeric: 'tabular-nums', letterSpacing: '0' }}>{digits}</text>
+    {/* Enlarge the original painted card and its live print together.
+        The full satchel and its measured box never scale. */}
+    <g data-satchel-pins={digits} data-satchel-badge-scale={badgeScale}
+      visibility={badge ? 'visible' : 'hidden'}
+      transform={`translate(${hangingX} ${hangingY}) scale(${badgeScale}) translate(${-hangingX} ${-hangingY})`}>
+      {outline && badgeScale > 1 && <>
+        <defs><clipPath id={badgeClip} clipPathUnits="userSpaceOnUse">
+          <polygon points={outline.map(([px, py]) => `${px / 2},${py / 2}`).join(' ')}/>
+        </clipPath></defs>
+        <g data-satchel-enlarged-card="" clipPath={`url(#${badgeClip})`}>
+          <image href={satchelAtlas} x={x / 2} y={y / 2} width={atlasWidth / 2}
+            height={atlasHeight / 2} preserveAspectRatio="none"/>
+        </g>
+      </>}
+      <g transform={`translate(${badgeX} ${badgeY}) rotate(${badgeAngle})`}>
+        <text textAnchor="middle" dominantBaseline="central" fill="var(--badge-ink)"
+          fontFamily="Arial Narrow, Arial, sans-serif" fontWeight="700" fontSize={badgeFontSize}
+          textLength={digits.length > 1 ? 6 : undefined} lengthAdjust="spacingAndGlyphs"
+          style={{ fontVariantNumeric: 'tabular-nums', letterSpacing: '0' }}>{digits}</text>
+      </g>
     </g>
   </g>;
 }
