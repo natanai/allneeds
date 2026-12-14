@@ -511,7 +511,7 @@ test('satchel art uses its live count and fixed size in both Play states', async
 });
 
 for (const count of [1, 43, 143, 1243]) {
-  test(`leather badge prints ${count} within its fixed card margins`, async ({ page }) => {
+  test(`leather badge prints ${count} with a count-sized card and fixed magnet footprint`, async ({ page }) => {
     await page.setViewportSize({ width: 393, height: 852 });
     await page.addInitScript(({ count, savedAt }) => {
       localStorage.setItem('allneeds.v2.inventory', JSON.stringify({
@@ -535,13 +535,26 @@ for (const count of [1, 43, 143, 1243]) {
       return { width: label.getComputedTextLength(), weight: style.fontWeight,
         size: Number(label.getAttribute('font-size')), font: style.fontFamily };
     });
-    expect(metrics.width).toBeLessThanOrEqual(6);
+    expect(metrics.width).toBeLessThanOrEqual(6.1);
     expect(metrics.weight).toBe('700');
     expect(metrics.font).toContain('Arial');
     const length = String(count).length;
-    expect(metrics.size).toBeCloseTo(length <= 2 ? 6.4 : Math.max(3.6, 6.4 - (length - 2) * .8));
-    if (length > 1) await expect(number).toHaveAttribute('textLength', '5.8');
-    else await expect(number).not.toHaveAttribute('textLength', /.+/);
+    const scale = length === 1 ? 1 : length === 2 ? 1.2 : 1.25;
+    const badge = mark.locator('[data-satchel-pins]');
+    await expect(badge).toHaveAttribute('data-satchel-badge-scale', String(scale));
+    await expect(badge.locator('[data-satchel-enlarged-card] image')).toHaveCount(length === 1 ? 0 : 1);
+    const transform = await badge.evaluate(node => {
+      const matrix = (node as SVGGElement).transform.baseVal.consolidate()!.matrix;
+      return { scale: matrix.a, anchorX: matrix.a === 1 ? 0 : matrix.e / (1 - matrix.a),
+        anchorY: matrix.d === 1 ? 0 : matrix.f / (1 - matrix.d) };
+    });
+    expect(transform.scale).toBeCloseTo(scale);
+    if (length > 1) {
+      expect(transform.anchorX).toBeCloseTo(62.75);
+      expect(transform.anchorY).toBeCloseTo(36);
+      await expect(number).toHaveAttribute('textLength', '6');
+    } else await expect(number).not.toHaveAttribute('textLength', /.+/);
+    expect(metrics.size).toBeCloseTo(length === 1 ? 6.4 : length === 2 ? 6.6 : Math.max(3.6, 5.8 - (length - 3) * .8));
   });
 }
 
