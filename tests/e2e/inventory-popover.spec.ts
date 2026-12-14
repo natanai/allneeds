@@ -510,6 +510,39 @@ test('satchel art uses its live count and fixed size in both Play states', async
   expect(await trigger.evaluate(node => [node.clientWidth, node.clientHeight])).toEqual(size);
 });
 
+for (const count of [1, 43, 143, 1243]) {
+  test(`leather badge prints ${count} within its fixed card margins`, async ({ page }) => {
+    await page.setViewportSize({ width: 393, height: 852 });
+    await page.addInitScript(({ count, savedAt }) => {
+      localStorage.setItem('allneeds.v2.inventory', JSON.stringify({
+        schemaVersion: 1, savedAt, data: { items: Array.from({ length: count }, (_, i) => ({
+          id: 'badge-' + i, title: 'Card ' + i, description: '', tags: [],
+          needSlug: 'freedom', needSlugs: ['freedom'], createdAt: savedAt,
+        })) },
+      }));
+    }, { count, savedAt });
+    await page.goto('/needs');
+    const trigger = page.getByRole('link', { name: `Inventory, ${count} ${count === 1 ? 'strategy' : 'strategies'}` });
+    const mark = trigger.locator('[data-satchel-mark]');
+    await expect(mark).toHaveAttribute('data-satchel-material', 'leather');
+    await expect(mark).toHaveAttribute('viewBox', '0 0 84 72');
+    const number = mark.locator('[data-satchel-pins] text');
+    await expect(number).toHaveText(String(count));
+    await page.evaluate(() => document.fonts.ready);
+    const metrics = await number.evaluate(node => {
+      const label = node as SVGTextElement;
+      const style = getComputedStyle(label);
+      return { width: label.getComputedTextLength(), weight: style.fontWeight,
+        size: Number(label.getAttribute('font-size')), font: style.fontFamily };
+    });
+    expect(metrics.width).toBeLessThanOrEqual(5);
+    expect(metrics.weight).toBe('500');
+    expect(metrics.font).toContain('Courier');
+    expect(metrics.size).toBeCloseTo(Math.min(5.2, 4.8 / (.62 * String(count).length)));
+    await expect(number).not.toHaveAttribute('textLength', /.+/);
+  });
+}
+
 test('only the inventory magnet changes frame, and closes back on its board', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/needs');
