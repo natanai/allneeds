@@ -37,8 +37,8 @@ For every full Need audit, read the current versions on the working base branch 
 
 Also inspect, rather than merely assume:
 
-- the current canonical entry for the target Need in `src/data/editorialCatalog.json`, if one exists;
-- the target Need's current record and strategy associations in `src/data/generated/legacyData.json`, while remembering that legacy is historical evidence rather than an authoring authority;
+- the complete target Need, its relationships and system strategy records in `src/data/editorialCatalog.json`
+- its current compiled page and the distinction between inherited and reviewed content
 - `src/data/userStrategies.json` for protected repository-resident user strategies;
 - relevant neighboring Need pages when conceptual overlap is a real risk.
 
@@ -133,7 +133,7 @@ Research-facing production content does not change until the user explicitly app
 
 ### H17 · Canonical ownership and legacy retirement
 
-Implementation after approval must obey Bedrock: **one canonical source → one deterministic compiler/owner → final production asset**. `legacyData.json` is a historical migration source, not an authoring surface. Move complete ownership first, verify the compiler consumes the canonical source, add regression coverage, and only then remove the superseded legacy entity or association. Never add a runtime repair layer to recreate deleted legacy data.
+Implementation after approval must obey Bedrock. Keep the complete entity in its canonical source and verify that the deterministic compiler produces the intended page. Retain history in Git and remove superseded associations at the source.
 
 ### H18 · Proposal and verification boundary
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import legacyData from './generated/legacyData.json';
+import editorial from './editorialCatalog.json';
 import { needs, needsBySlug, strategiesBySlug } from './catalog';
 
 const approvedSources = [
@@ -52,14 +52,9 @@ describe('approved Honesty audit package', () => {
     ]);
   });
 
-  it('restores Honesty at its canonical catalog position without shifting legacy-owned Needs', () => {
-    const legacySlugs = legacyData.needs.map((need) => need.slug);
-
-    expect(legacySlugs).not.toContain('honesty');
+  it('keeps Honesty at its canonical catalog position', () => {
+    expect(editorial.needs.honesty.catalogOrder).toBe(19);
     expect(needs[19]?.slug).toBe('honesty');
-    expect(
-      needs.filter((need) => legacySlugs.includes(need.slug)).map((need) => need.slug),
-    ).toEqual(legacySlugs);
   });
 
   it('gives each approved system strategy its approved human-facing source', () => {
@@ -86,10 +81,9 @@ describe('approved Honesty audit package', () => {
     });
   });
 
-  it('physically retires superseded Honesty legacy ownership and global-discard strategies', () => {
-    expect(legacyData.needs.some((need) => need.slug === 'honesty')).toBe(false);
+  it('keeps discarded Honesty strategies out of the source and the runtime catalog', () => {
     for (const slug of ['write-three-sentences', 'observation-only', 'self-check-scale']) {
-      expect(legacyData.strategies.some((strategy) => strategy.slug === slug)).toBe(false);
+      expect(editorial.strategies.some((strategy) => strategy.slug === slug)).toBe(false);
       expect(strategiesBySlug.has(slug)).toBe(false);
     }
     expect(strategiesBySlug.get('name-a-want-a-don-t')?.supportedNeeds.map((need) => need.slug)).toEqual([

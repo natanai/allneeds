@@ -2,12 +2,11 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { compileFeelingCatalog } from '../src/data/compileFeelingCatalog.mjs';
+import { compileCatalog } from '../src/data/compileCatalog.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const sourcePath = resolve(root, 'src/data/observationInference/source.json');
 const outputPath = resolve(root, 'src/data/generated/observationInference.ts');
-const legacyCatalogPath = resolve(root, 'src/data/generated/legacyData.json');
 const editorialCatalogPath = resolve(root, 'src/data/editorialCatalog.json');
 const expectedSlotIds = ['time', 'context', 'sensory', 'measure'];
 const allowedFlags = /^[imsu]*$/;
@@ -209,77 +208,25 @@ function validateSource(source) {
   });
 }
 
-function compileCatalogLexicon(legacyCatalog, editorialCatalog) {
-  const legacy = requireObject(legacyCatalog, 'legacy catalog');
-  const editorial = requireObject(editorialCatalog, 'editorial catalog');
-  const feelings = compileFeelingCatalog(editorial.feelings).map(({ slug, title, needSatisfaction }) => ({
-    slug, title, needSatisfaction,
-  }));
-  const referenceSlugs = (references, label) => requireArray(references ?? [], label).map((reference, index) => {
-    const item = requireObject(reference, `${label}[${index}]`);
-    return requireSlug(item.slug, `${label}[${index}].slug`);
-  });
-
-  const editorialNeeds = Object.entries(requireObject(editorial.needs, 'editorial catalog needs'))
-    .filter(([, need]) => {
-      const item = requireObject(need, 'editorial Need');
-      return typeof item.title === 'string'
-        && Number.isInteger(item.catalogOrder)
-        && Array.isArray(item.feelings)
-        && Array.isArray(item.fauxFeelings);
-    });
-  const editorialNeedSlugs = new Set(editorialNeeds.map(([slug]) => slug));
-  const remainingLegacyNeeds = requireArray(legacy.needs, 'legacy catalog needs')
-    .filter((need) => !editorialNeedSlugs.has(need.slug));
-  const totalNeedCount = remainingLegacyNeeds.length + editorialNeeds.length;
-  const editorialByOrder = new Map();
-  editorialNeeds.forEach(([slug, rawNeed]) => {
-    const need = requireObject(rawNeed, `editorial Need ${slug}`);
-    requireSlug(slug, `editorial Need ${slug} slug`);
-    if (need.catalogOrder < 0 || need.catalogOrder >= totalNeedCount || editorialByOrder.has(need.catalogOrder)) {
-      fail(`editorial Need ${slug} has an invalid or duplicate catalogOrder.`);
-    }
-    editorialByOrder.set(need.catalogOrder, { slug, need });
-  });
-
-  let legacyNeedIndex = 0;
-  const needs = Array.from({ length: totalNeedCount }, (_, catalogOrder) => {
-    const canonical = editorialByOrder.get(catalogOrder);
-    if (canonical) {
-      return {
-        slug: canonical.slug,
-        title: requireString(canonical.need.title, `editorial Need ${canonical.slug}.title`),
-        category: typeof canonical.need.category === 'string' ? canonical.need.category : '',
-        feelingSlugs: referenceSlugs(canonical.need.feelings, `editorial Need ${canonical.slug}.feelings`),
-        fauxFeelingSlugs: referenceSlugs(canonical.need.fauxFeelings, `editorial Need ${canonical.slug}.fauxFeelings`),
-      };
-    }
-    const rawNeed = remainingLegacyNeeds[legacyNeedIndex];
-    if (!rawNeed) fail(`no Need is available for catalogOrder ${catalogOrder}.`);
-    legacyNeedIndex += 1;
-    const need = requireObject(rawNeed, `legacy Need at order ${catalogOrder}`);
-    return {
-      slug: requireSlug(need.slug, `legacy Need at order ${catalogOrder}.slug`),
-      title: requireString(need.title, `legacy Need at order ${catalogOrder}.title`),
-      category: typeof need.category === 'string' ? need.category : '',
-      feelingSlugs: referenceSlugs(need.feelings, `legacy Need at order ${catalogOrder}.feelings`),
-      fauxFeelingSlugs: referenceSlugs(need.fauxFeelings, `legacy Need at order ${catalogOrder}.fauxFeelings`),
-    };
-  });
-  if (legacyNeedIndex !== remainingLegacyNeeds.length) fail('not all legacy Needs were placed in the catalog lexicon.');
-
-  const fauxFeelings = requireArray(legacy.fauxFeelings, 'legacy catalog faux feelings').map((fauxFeeling, index) => {
-    const item = requireObject(fauxFeeling, `legacy catalog faux feelings[${index}]`);
-    const slug = requireSlug(item.slug, `legacy catalog faux feelings[${index}].slug`);
-    return {
-      slug,
-      title: requireString(item.title, `legacy catalog faux feelings[${index}].title`),
-      feelingSlugs: referenceSlugs(item.feelings, `legacy catalog faux feelings[${index}].feelings`),
-      needSlugs: needs.filter((need) => need.fauxFeelingSlugs.includes(slug)).map((need) => need.slug),
-    };
-  });
-
-  return { feelings, needs, fauxFeelings };
+function compileCatalogLexicon(editorial) {
+  const catalog = compileCatalog(editorial);
+  const referenceSlugs = (references) => references.map(({ slug }) => requireSlug(slug, 'catalog reference'));
+  return {
+    feelings: catalog.feelings.map(({ slug, title, needSatisfaction }) => ({ slug, title, needSatisfaction })),
+    needs: catalog.needs.map((need) => ({
+      slug: requireSlug(need.slug, 'Need slug'),
+      title: requireString(need.title, `Need ${need.slug}.title`),
+      category: need.category ?? '',
+      feelingSlugs: referenceSlugs(need.feelings),
+      fauxFeelingSlugs: referenceSlugs(need.fauxFeelings),
+    })),
+    fauxFeelings: catalog.fauxFeelings.map((item) => ({
+      slug: requireSlug(item.slug, 'Faux Feeling slug'),
+      title: requireString(item.title, `Faux Feeling ${item.slug}.title`),
+      feelingSlugs: referenceSlugs(item.feelings),
+      needSlugs: referenceSlugs(item.needs),
+    })),
+  };
 }
 
 function validateCatalogLexicon(catalog, source) {
@@ -464,11 +411,7 @@ const rawSource = await readFile(sourcePath, 'utf8');
 const parsedSource = JSON.parse(rawSource);
 validateSource(parsedSource);
 const checksum = gitBlobChecksum(rawSource);
-const [rawLegacyCatalog, rawEditorialCatalog] = await Promise.all([
-  readFile(legacyCatalogPath, 'utf8'),
-  readFile(editorialCatalogPath, 'utf8'),
-]);
-const catalog = compileCatalogLexicon(JSON.parse(rawLegacyCatalog), JSON.parse(rawEditorialCatalog));
+const catalog = compileCatalogLexicon(JSON.parse(await readFile(editorialCatalogPath, 'utf8')));
 validateCatalogLexicon(catalog, parsedSource);
 const catalogChecksum = createHash('sha256')
   .update(JSON.stringify(catalog))

@@ -8,269 +8,36 @@ import postcss from 'postcss';
 import react from '@vitejs/plugin-react';
 import { buildSync } from 'esbuild';
 import { defineConfig, type Plugin } from 'vite';
-import { compileFeelingCatalog } from './src/data/compileFeelingCatalog.mjs';
-
-type EntityRef = { slug: string; title: string };
-type SupportingSourceKind = 'scholarly' | 'clinical-guidance' | 'official-resource';
-type EvidenceSource = { url: string; description?: string; kind?: SupportingSourceKind };
-type EvidenceLens = {
-  id: string;
-  title: string;
-  recognitionCue?: string;
-  summary: string;
-  narrative?: string;
-  sources: EvidenceSource[];
-};
-type StrategyProvenance = 'system' | 'user';
-type CatalogStrategySource = {
-  title: string;
-  slug: string;
-  summary?: string;
-  description?: string;
-  needs?: EntityRef[];
-  contributor?: { name?: string; location?: string };
-  contributorName?: string;
-  contributorLocation?: string;
-  provenance?: StrategyProvenance;
-  evidence?: EvidenceSource;
-};
-type LegacyCatalog = {
-  needs: Array<{
-    title: string;
-    slug: string;
-    category?: string;
-    description?: string;
-    originalClaim?: string;
-    rewrittenClaim?: string;
-    supportingSources?: EvidenceSource[];
-    feelings?: EntityRef[];
-    fauxFeelings?: EntityRef[];
-    strategies?: EntityRef[];
-  }>;
-  fauxFeelings: Array<{
-    title: string;
-    slug: string;
-    feelings?: EntityRef[];
-    needs?: EntityRef[];
-  }>;
-  strategies: CatalogStrategySource[];
-};
-type EditorialNeed = {
-  title?: string;
-  category?: string;
-  catalogOrder?: number;
-  feelings?: EntityRef[];
-  fauxFeelings?: EntityRef[];
-  summary: string;
-  narrative: string;
-  sources: EvidenceSource[];
-  strategies: EntityRef[];
-  lenses?: EvidenceLens[];
-};
-type CanonicalEditorialNeed = EditorialNeed & {
-  title: string;
-  catalogOrder: number;
-  feelings: EntityRef[];
-  fauxFeelings: EntityRef[];
-};
-type EditorialCatalog = {
-  feelings: unknown;
-  needs: Record<string, EditorialNeed>;
-  strategies: CatalogStrategySource[];
-  strategyProvenance?: Record<string, StrategyProvenance>;
-  discardedStrategySlugs?: string[];
-  strategyNeedRemovals?: Record<string, string[]>;
-};
+import { compileCatalog } from './src/data/compileCatalog.mjs';
 
 const runtimeCatalogId = 'virtual:allneeds-runtime-catalog';
 const resolvedRuntimeCatalogId = `\0${runtimeCatalogId}`;
-const legacyCatalogPath = resolve('src/data/generated/legacyData.json');
 const editorialCatalogPath = resolve('src/data/editorialCatalog.json');
 const userStrategiesPath = resolve('src/data/userStrategies.json');
 
-function normalizedContributor(strategy: CatalogStrategySource) {
-  const name = strategy.contributor?.name?.trim() || strategy.contributorName?.trim() || undefined;
-  const location = strategy.contributor?.location?.trim() || strategy.contributorLocation?.trim() || undefined;
-  return name || location ? { name, location } : undefined;
-}
-
-function addStrategyReferences(
-  strategies: CatalogStrategySource[],
-  referencesByNeed: Map<string, EntityRef[]>,
-) {
-  strategies.forEach((strategy) => {
-    const reference = { slug: strategy.slug, title: strategy.title };
-    (strategy.needs ?? []).forEach((need) => {
-      const references = referencesByNeed.get(need.slug) ?? [];
-      if (!references.some((candidate) => candidate.slug === reference.slug)) {
-        references.push(reference);
-      }
-      referencesByNeed.set(need.slug, references);
-    });
-  });
-}
-
-function editorialNeedOwnsEntity(need: EditorialNeed): need is CanonicalEditorialNeed {
-  return typeof need.title === 'string'
-    && typeof need.catalogOrder === 'number'
-    && Array.isArray(need.feelings)
-    && Array.isArray(need.fauxFeelings);
-}
-
 function runtimeCatalogSource() {
-  const legacy = JSON.parse(readFileSync(legacyCatalogPath, 'utf8')) as LegacyCatalog;
-  const editorial = JSON.parse(readFileSync(editorialCatalogPath, 'utf8')) as EditorialCatalog;
-  const userStrategies = JSON.parse(readFileSync(userStrategiesPath, 'utf8')) as CatalogStrategySource[];
-  const discardedStrategySlugs = new Set(editorial.discardedStrategySlugs ?? []);
-  const removedNeedsByStrategy = new Map(
-    Object.entries(editorial.strategyNeedRemovals ?? {}).map(([strategySlug, needSlugs]) => [
-      strategySlug,
-      new Set(needSlugs),
-    ]),
+  const catalog = compileCatalog(
+    JSON.parse(readFileSync(editorialCatalogPath, 'utf8')),
+    JSON.parse(readFileSync(userStrategiesPath, 'utf8')),
   );
-  const strategyAllowedForNeed = (strategySlug: string, needSlug: string) => (
-    !discardedStrategySlugs.has(strategySlug)
-    && !removedNeedsByStrategy.get(strategySlug)?.has(needSlug)
-  );
-
-  const addedStrategyRefsByNeed = new Map<string, EntityRef[]>();
-  addStrategyReferences(editorial.strategies, addedStrategyRefsByNeed);
-  addStrategyReferences(userStrategies, addedStrategyRefsByNeed);
-
-  const feelings = compileFeelingCatalog(editorial.feelings);
-
-  const canonicalEditorialNeeds = Object.entries(editorial.needs)
-    .filter(([, need]) => editorialNeedOwnsEntity(need))
-    .map(([slug, need]) => [slug, need] as [string, CanonicalEditorialNeed]);
-  const canonicalEditorialNeedSlugs = new Set(canonicalEditorialNeeds.map(([slug]) => slug));
-  const strategyReferencesForNeed = (needSlug: string, baseReferences: EntityRef[]) => {
-    const strategies = [...baseReferences]
-      .filter((reference) => strategyAllowedForNeed(reference.slug, needSlug));
-    (addedStrategyRefsByNeed.get(needSlug) ?? []).forEach((reference) => {
-      if (strategyAllowedForNeed(reference.slug, needSlug)
-        && !strategies.some((candidate) => candidate.slug === reference.slug)) {
-        strategies.push(reference);
-      }
-    });
-    return strategies;
-  };
-  const compileLegacyNeed = (need: LegacyCatalog['needs'][number]) => {
-    const override = editorial.needs[need.slug];
-    return {
-      slug: need.slug,
-      title: need.title,
-      category: need.category,
-      summary: override?.summary ?? need.description ?? need.originalClaim ?? '',
-      feelings: need.feelings ?? [],
-      fauxFeelings: need.fauxFeelings ?? [],
-      strategies: strategyReferencesForNeed(
-        need.slug,
-        override?.strategies ?? need.strategies ?? [],
-      ),
-      evidence: {
-        claimSummary: override?.summary ?? need.originalClaim,
-        narrative: override?.narrative ?? need.rewrittenClaim,
-        sources: override?.sources ?? need.supportingSources ?? [],
-        ...(override?.lenses?.length ? { lenses: override.lenses } : {}),
-      },
-    };
-  };
-  const compileEditorialNeed = (slug: string, need: CanonicalEditorialNeed) => ({
-    slug,
-    title: need.title,
-    category: need.category,
-    summary: need.summary,
-    feelings: need.feelings,
-    fauxFeelings: need.fauxFeelings,
-    strategies: strategyReferencesForNeed(slug, need.strategies),
-    evidence: {
-      claimSummary: need.summary,
-      narrative: need.narrative,
-      sources: need.sources,
-      ...(need.lenses?.length ? { lenses: need.lenses } : {}),
-    },
-  });
-
-  const remainingLegacyNeeds = legacy.needs
-    .filter((need) => !canonicalEditorialNeedSlugs.has(need.slug));
-  const totalNeedCount = remainingLegacyNeeds.length + canonicalEditorialNeeds.length;
-  const canonicalNeedByOrder = new Map<number, [string, CanonicalEditorialNeed]>();
-  canonicalEditorialNeeds.forEach(([slug, need]) => {
-    if (!Number.isInteger(need.catalogOrder)
-      || need.catalogOrder < 0
-      || need.catalogOrder >= totalNeedCount) {
-      throw new Error(`Canonical Need ${slug} has invalid catalogOrder ${need.catalogOrder}.`);
+  // Emit repeated word references as shared constants. No lookup table,
+  // parsing or second normalization pass is needed in the browser.
+  const references = new Map<string, string>();
+  function literal(value: unknown): string {
+    if (Array.isArray(value)) return '[' + value.map(literal).join(',') + ']';
+    if (!value || typeof value !== 'object') return JSON.stringify(value);
+    const entries = Object.entries(value).filter(([, field]) => field !== undefined);
+    if (entries.length === 2 && 'slug' in value && 'title' in value) {
+      const key = JSON.stringify(value);
+      const name = references.get(key) ?? `word${references.size}`;
+      references.set(key, name);
+      return name;
     }
-    if (canonicalNeedByOrder.has(need.catalogOrder)) {
-      throw new Error(`Multiple canonical Needs claim catalogOrder ${need.catalogOrder}.`);
-    }
-    canonicalNeedByOrder.set(need.catalogOrder, [slug, need]);
-  });
-
-  let legacyNeedIndex = 0;
-  const needs = Array.from({ length: totalNeedCount }, (_, catalogOrder) => {
-    const canonical = canonicalNeedByOrder.get(catalogOrder);
-    if (canonical) return compileEditorialNeed(...canonical);
-
-    const legacyNeed = remainingLegacyNeeds[legacyNeedIndex];
-    if (!legacyNeed) {
-      throw new Error(`No legacy Need available for catalogOrder ${catalogOrder}.`);
-    }
-    legacyNeedIndex += 1;
-    return compileLegacyNeed(legacyNeed);
-  });
-  if (legacyNeedIndex !== remainingLegacyNeeds.length) {
-    throw new Error('Not all legacy Needs were placed in the runtime catalog.');
+    return '{' + entries.map(([key, field]) => JSON.stringify(key) + ':' + literal(field)).join(',') + '}';
   }
-
-  const fauxFeelings = legacy.fauxFeelings.map((feeling) => ({
-    slug: feeling.slug,
-    title: feeling.title,
-    feelings: feeling.feelings ?? [],
-    needs: needs
-      .filter((need) => need.fauxFeelings.some((reference) => reference.slug === feeling.slug))
-      .map((need) => ({ slug: need.slug, title: need.title })),
-  }));
-
-  const userStrategySlugs = new Set(userStrategies.map((strategy) => strategy.slug));
-  const strategySources = new Map<string, CatalogStrategySource>();
-  legacy.strategies.forEach((strategy) => {
-    if (!discardedStrategySlugs.has(strategy.slug)) strategySources.set(strategy.slug, strategy);
-  });
-  editorial.strategies.forEach((strategy) => {
-    if (!discardedStrategySlugs.has(strategy.slug)) strategySources.set(strategy.slug, strategy);
-  });
-  userStrategies.forEach((strategy) => {
-    if (!discardedStrategySlugs.has(strategy.slug)) strategySources.set(strategy.slug, strategy);
-  });
-
-  const strategies = [...strategySources.values()].map((strategy) => {
-    const contributor = normalizedContributor(strategy);
-    const provenance = userStrategySlugs.has(strategy.slug)
-      ? 'user'
-      : strategy.provenance
-        ?? editorial.strategyProvenance?.[strategy.slug]
-        ?? (contributor ? 'user' : 'system');
-    const supportedNeeds = (strategy.needs ?? [])
-      .filter((need) => strategyAllowedForNeed(strategy.slug, need.slug));
-
-    return {
-      slug: strategy.slug,
-      title: strategy.title,
-      summary: strategy.summary || strategy.description || '',
-      supportedNeeds,
-      provenance,
-      ...(contributor ? { contributor } : {}),
-      ...(strategy.evidence ? { evidence: strategy.evidence } : {}),
-    };
-  });
-
-  return [
-    `export const feelings = ${JSON.stringify(feelings)};`,
-    `export const needs = ${JSON.stringify(needs)};`,
-    `export const fauxFeelings = ${JSON.stringify(fauxFeelings)};`,
-    `export const strategies = ${JSON.stringify(strategies)};`,
-  ].join('\n');
+  const exports = Object.entries(catalog).map(([name, data]) => `export const ${name} = ${literal(data)};`);
+  const declarations = [...references].map(([value, name]) => `const ${name} = ${value};`);
+  return [...declarations, ...exports].join('\n');
 }
 
 function runtimeCatalogPlugin(): Plugin {
@@ -281,7 +48,6 @@ function runtimeCatalogPlugin(): Plugin {
     },
     load(id) {
       if (id !== resolvedRuntimeCatalogId) return null;
-      this.addWatchFile(legacyCatalogPath);
       this.addWatchFile(editorialCatalogPath);
       this.addWatchFile(userStrategiesPath);
       return runtimeCatalogSource();

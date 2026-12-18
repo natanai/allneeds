@@ -13,7 +13,7 @@ A central editorial goal is to help readers understand why a need-related motiva
 ## Non-negotiable workflow
 
 1. Retrieve the exact current production copy first.
-2. Identify the canonical authoring surface before editing. Reviewed V2 editorial changes belong in `src/data/editorialCatalog.json`; `src/data/generated/legacyData.json` is an imported historical snapshot, not the preferred hand-edit surface.
+2. Identify the canonical authoring surface before editing. Reviewed content belongs in `src/data/editorialCatalog.json`. The inherited entries in the same file still require review.
 3. Audit one small unit at a time, usually one need plus its strategies.
 4. Distinguish definition/framework language, empirical description, causal claim, association, theory, clinical guidance, and editorial framing.
 5. Check source-to-claim fit. A citation must support the proposition being made, not merely the broad topic.
@@ -854,11 +854,11 @@ Do not reconstruct Understanding from the older `generated/legacyData.json` clai
 ## Implementation notes / handoff
 
 - Reviewed V2 content belongs in `src/data/editorialCatalog.json`.
-- `vite.config.ts` merges the reviewed editorial source with the imported snapshot and the curated static `userStrategies.json` lane at build time.
+- `src/data/compileCatalog.mjs` compiles the editorial catalog and protected submissions for Vite. The upload importer and Observation lexicon use the same compiler.
 - `src/data/userStrategies.json` is the canonical registry for repository-resident published user strategies. Nat's profile-owned strategies live in D1/profile storage and must not be duplicated in repository catalog data, fixtures, migration artifacts, or static audit lists.
 - Strategy provenance is explicit (`system` or `user`). Supporting-source metadata may distinguish `scholarly`, `clinical-guidance`, and `official-resource`.
 - Need strategy cards visibly use `Supporting source ↗` for system sources and human contributor metadata for user strategies.
-- `src/data/generated/legacyData.json` is migration evidence only for entities that do not yet have canonical ownership. Every reviewed Need in `src/data/editorialCatalog.json` must have complete entity ownership and be physically absent from the legacy `needs` array. Reverse Need references inside still-legacy-owned Feeling or Faux Feeling entities remain until those entity families migrate. Approved global discards remain barred from the live catalog.
+- The historical catalog is archived in Git. Each Need owns its complete entity and relationships. The compiler derives the reverse Need references for Faux Feelings.
 - Function-lens content, when approved, belongs in the same canonical editorial Need record and must pass through the deterministic catalog compiler. Do not create a second runtime repair path.
 - Do not revise an approved need package without a new explicit review/approval cycle.
 - Understanding's next step after content deployment is its live Design Lab magnet review. Do not mark Understanding fully audited until that approved magnet is promoted.

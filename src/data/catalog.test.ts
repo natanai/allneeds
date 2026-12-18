@@ -13,7 +13,6 @@ import {
 } from './catalog';
 import editorialCatalog from './editorialCatalog.json';
 import userStrategies from './userStrategies.json';
-import legacyData from './generated/legacyData.json';
 
 function expectUniqueSlugs(entries: Array<{ slug: string }>) {
   expect(new Set(entries.map((entry) => entry.slug)).size).toBe(entries.length);
@@ -62,7 +61,14 @@ describe('production catalog snapshot', () => {
   });
 
   it('keeps canonical editorial citation URLs raw and human-facing', () => {
-    const editorialUrls = collectUrls(editorialCatalog);
+    // The mechanical migration also carries inherited sources awaiting review.
+    // Keep the editorial URL policy scoped to reviewed packages.
+    const editorialUrls = collectUrls({
+      feelings: editorialCatalog.feelings,
+      needs: Object.fromEntries(Object.entries(editorialCatalog.needs)
+        .filter(([, need]) => !('reviewStatus' in need && need.reviewStatus === 'inherited'))),
+      strategies: editorialCatalog.strategies,
+    });
     expect(editorialUrls.length).toBeGreaterThan(0);
     editorialUrls.forEach(expectHumanFacingRawUrl);
   });
@@ -72,19 +78,17 @@ describe('production catalog snapshot', () => {
     expect(needs).toHaveLength(67);
     expect(fauxFeelings).toHaveLength(56);
 
-    const discardedStrategySlugs = new Set(editorialCatalog.discardedStrategySlugs ?? []);
     const expectedStrategySlugs = new Set([
-      ...legacyData.strategies.map((strategy) => strategy.slug),
       ...editorialCatalog.strategies.map((strategy) => strategy.slug),
       ...userStrategies.map((strategy) => strategy.slug),
-    ].filter((slug) => !discardedStrategySlugs.has(slug)));
+    ]);
 
     expect(strategies.map((strategy) => strategy.slug).sort()).toEqual([...expectedStrategySlugs].sort());
     [feelings, needs, fauxFeelings, strategies].forEach(expectUniqueSlugs);
   });
 
   it('keeps profile-owned Nat strategies out of repository catalog data', () => {
-    const repositoryProfileStrategies = legacyData.strategies.filter((strategy: unknown) => {
+    const repositoryProfileStrategies = [...editorialCatalog.strategies, ...userStrategies].filter((strategy: unknown) => {
       const candidate = strategy as {
         contributorName?: string;
         contributorLocation?: string;

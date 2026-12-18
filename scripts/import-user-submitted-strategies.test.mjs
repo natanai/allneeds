@@ -1,3 +1,7 @@
+import { execFileSync } from 'node:child_process';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -11,6 +15,31 @@ const validNeeds = new Map([
 ]);
 
 describe('user submitted strategy importer', () => {
+  it('imports all current Needs and skips a duplicate from the reviewed catalog', () => {
+    const root = mkdtempSync(join(tmpdir(), 'allneeds-import-'));
+    try {
+      const uploads = join(root, 'data/user-strategy-uploads');
+      const published = join(root, 'src/data/userStrategies.json');
+      const source = 'src/data/editorialCatalog.json';
+      const catalog = JSON.parse(readFileSync(source, 'utf8'));
+      const needSlugs = Object.keys(catalog.needs).sort();
+      const existing = catalog.strategies.find(strategy => strategy.evidence && strategy.needs.length);
+      mkdirSync(uploads, { recursive: true });
+      mkdirSync(join(root, 'src/data'), { recursive: true });
+      copyFileSync(source, join(root, source));
+      writeFileSync(published, '[]');
+      writeFileSync(join(uploads, 'sample.json'), JSON.stringify([
+        { title: 'Test idea', summary: 'For the importer only', needSlugs }, existing,
+      ]));
+      execFileSync(process.execPath, [resolve('scripts/import-user-submitted-strategies.mjs')], { cwd: root });
+      const result = JSON.parse(readFileSync(published, 'utf8'));
+      expect(result).toHaveLength(1);
+      expect(result[0].needs).toEqual(needSlugs.map(slug => ({ slug, title: catalog.needs[slug].title })));
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
   it('normalizes the exported personal strategy shape', () => {
     expect(normalizeSubmittedStrategy({
       title: '  Take a quiet walk  ',

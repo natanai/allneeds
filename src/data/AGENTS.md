@@ -6,7 +6,7 @@ This file supplements the root `AGENTS.md` for work under `src/data/`.
 
 ## Canonical Feeling ownership
 
-All 48 Feeling entities are owned by `editorialCatalog.json` after the approved 2026-10-28 description repair. `compileFeelingCatalog.mjs` is their shared build-time compiler for the runtime catalog, Alexithymia candidate validation, and the Observation lexicon. Do not restore Feeling entities or summary fallbacks in `generated/legacyData.json`. Preserve the existing Feeling-to-Need references when changing copy; the check-in uses these same links as selectable possibilities, never automatic Need choices. Per-entry sources travel with the summary; source roles and access limits are recorded in `docs/content-evidence-review.md`.
+All 48 Feeling entities are owned by `editorialCatalog.json` after the approved 2026-10-28 description repair. `compileFeelingCatalog.mjs` is their shared build-time compiler for the runtime catalog, Alexithymia candidate validation, and the Observation lexicon. Keep historical Feeling snapshots out of the build. Preserve the existing Feeling-to-Need references when changing copy; the check-in uses these same links as selectable possibilities, never automatic Need choices. Per-entry sources travel with the summary; source roles and access limits are recorded in `docs/content-evidence-review.md`.
 
 ## Mandatory Need audit handshake
 
@@ -48,13 +48,13 @@ Function lenses are optional and must earn their place through three requirement
 
 When lenses are approved, they remain part of one canonical Need. Their content must be owned by canonical editorial data and rendered generically through the deterministic catalog pipeline. Do not create slug-specific page conditionals or runtime repair layers for a lensed Need.
 
-## Canonical Need legacy retirement
+## Canonical Need ownership
 
-`src/data/editorialCatalog.json` is the reviewed current Need lane. Once a Need package is approved for implementation, it must receive complete canonical entity ownership there, including its title, catalog position, Feeling relationships, and Faux Feeling relationships, before its superseded Need entity is physically removed from `src/data/generated/legacyData.json`. The approved implementation must complete both steps; do not ship a reviewed Need as a partial editorial override that still depends on its own legacy Need record.
+`src/data/editorialCatalog.json` owns all Needs, their catalog positions, ordered strategy decks, Feeling relationships and Faux Feeling relationships. It also owns Faux Feelings and system strategies. `compileCatalog.mjs` derives reverse Faux Feeling references and adds protected submissions in their display order.
 
-Every Need present in `editorialCatalog.json` must therefore be absent from the legacy `needs` array. Reverse Need references inside still-legacy-owned Feeling or Faux Feeling entities are cross-entity relationships owned by those entity families and remain until those families receive their own canonical migration. They are not duplicate Need ownership.
+The mechanical migration to this source preserved the published text. A Need or strategy marked `reviewStatus: inherited` still awaits editorial review. Preserve the distinction between an empty summary and its separate claim. Only a separately approved package changes the review status or content.
 
-Regression coverage must enforce this generically so future audited Needs cannot drift back into legacy ownership. Do not hand-edit the generated snapshot to achieve retirement; use the deterministic migration/compiler ownership path required by the root Bedrock rule.
+The app, Observation index and upload importer use this same catalog compiler. The retired snapshot remains available in Git history.
 
 ## Protected user strategy registry
 
@@ -62,7 +62,7 @@ Regression coverage must enforce this generically so future audited Needs cannot
 
 Do not rewrite, rename, delete, reattribute, add system evidence to, or change Need associations for a published user strategy unless the user explicitly authorizes that specific change. The upload workflow is expected to add more protected entries over time, so tests and runtime code must not hard-code a fixed contributor count or assume Autumn is the only repository-resident contributor.
 
-Older user submissions may also exist in `generated/legacyData.json`. When a legacy submission is represented in `userStrategies.json`, the user-strategy registry is authoritative and its exact wording/provenance must win. A contributor field in the legacy snapshot by itself is not sufficient authority to create a new current static user submission. Nat's profile-owned strategies remain separate in profile/D1 storage and must not be reconstructed from legacy data.
+The registry controls the wording, attribution and Need associations of each published submission. The editorial catalog records display positions for interleaved submissions only. Keep profile-owned strategies in profile/D1 storage.
 
 Regression coverage should enforce the boundary generically: the runtime set of static `user` strategies must match the published user-strategy registry, and each published strategy must retain its title, wording, Need associations, and contributor metadata.
 
