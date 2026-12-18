@@ -96,11 +96,12 @@ export function startUxMetrics() {
     const destination = new URL(target.href, window.location.href);
     const current = new URL(window.location.href);
     if (destination.origin !== current.origin
-      || destination.pathname === current.pathname && destination.search === current.search
-      || destination.hash && destination.pathname === current.pathname && destination.search === current.search) return;
+      || (destination.pathname === current.pathname && destination.search === current.search)) return;
     lcpFrozen = true;
     metrics.cumulativeLayoutShift = 0;
+    metrics.lastRouteResponseMs = null;
     pendingRouteIntent = performance.now();
+    publish();
     pendingRouteExpiry = pendingRouteIntent + 2_000;
   }, true);
 
@@ -121,7 +122,7 @@ export function markRouteReady() {
   const intent = pendingRouteIntent;
   pendingRouteIntent = null;
   window.requestAnimationFrame(() => {
-    if (performance.now() > pendingRouteExpiry) return;
+    if (pendingRouteIntent !== null || performance.now() > pendingRouteExpiry) return;
     const response = round(performance.now() - intent);
     metrics.lastRouteResponseMs = response;
     metrics.maxRouteResponseMs = Math.max(metrics.maxRouteResponseMs, response);

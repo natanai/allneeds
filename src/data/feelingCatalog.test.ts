@@ -1,15 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
 import editorial from './editorialCatalog.json';
-import legacy from './generated/legacyData.json';
 import { feelings } from './catalog';
 import { compileFeelingCatalog } from './compileFeelingCatalog.mjs';
 import { catalogOnlyTerms, profileTerms } from '../features/alexithymia/alexithymiaTerms';
 import { observationInferenceIndex } from './generated/observationInference';
 
 describe('canonical Feeling ownership', () => {
-  it('retires every legacy Feeling and compiles the complete reviewed family in its catalog order', () => {
-    expect(legacy.feelings).toEqual([]);
+  it('compiles the complete reviewed family in its catalog order', () => {
     expect(Object.keys(editorial.feelings)).toHaveLength(48);
     const compiled = compileFeelingCatalog(editorial.feelings);
     expect(feelings).toEqual(compiled);

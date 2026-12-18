@@ -3,10 +3,12 @@ import { readdir, readFile, unlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
+import { compileCatalog } from '../src/data/compileCatalog.mjs';
+
 const ROOT = process.cwd();
 const UPLOAD_DIR = join(ROOT, 'data/user-strategy-uploads');
 const PUBLISHED_PATH = join(ROOT, 'src/data/userStrategies.json');
-const LEGACY_CATALOG_PATH = join(ROOT, 'src/data/generated/legacyData.json');
+const CATALOG_PATH = join(ROOT, 'src/data/editorialCatalog.json');
 
 function text(value) {
   return typeof value === 'string' ? value.trim() : '';
@@ -102,8 +104,8 @@ async function readJson(path) {
 }
 
 export async function importUserSubmittedStrategies() {
-  const [legacyCatalog, publishedStrategies, directoryEntries] = await Promise.all([
-    readJson(LEGACY_CATALOG_PATH),
+  const [editorial, publishedStrategies, directoryEntries] = await Promise.all([
+    readJson(CATALOG_PATH),
     readJson(PUBLISHED_PATH),
     readdir(UPLOAD_DIR, { withFileTypes: true }),
   ]);
@@ -117,26 +119,15 @@ export async function importUserSubmittedStrategies() {
     console.log('No user-submitted strategy JSON files found.');
     return { added: 0, duplicates: 0, files: 0 };
   }
-  if (!Array.isArray(legacyCatalog.needs) || !Array.isArray(legacyCatalog.strategies)) {
-    throw new Error('Legacy catalog is missing needs or strategies.');
-  }
   if (!Array.isArray(publishedStrategies)) {
     throw new Error('src/data/userStrategies.json must be an array.');
   }
 
-  const validNeeds = new Map(
-    legacyCatalog.needs
-      .map((need) => [text(need.slug), text(need.title)])
-      .filter(([slug, title]) => slug && title),
-  );
-  const existingKeys = new Set([
-    ...legacyCatalog.strategies.map(strategyKey),
-    ...publishedStrategies.map(strategyKey),
-  ]);
-  const usedSlugs = new Set([
-    ...legacyCatalog.strategies.map((strategy) => text(strategy.slug)).filter(Boolean),
-    ...publishedStrategies.map((strategy) => text(strategy.slug)).filter(Boolean),
-  ]);
+  const catalog = compileCatalog(editorial, publishedStrategies);
+  const validNeeds = new Map(catalog.needs.map(({ slug, title }) => [slug, title]));
+  const existingKeys = new Set(catalog.strategies.map(({ title, summary, supportedNeeds }) =>
+    strategyKey({ title, summary, needs: supportedNeeds })));
+  const usedSlugs = new Set(catalog.strategies.map(({ slug }) => slug));
 
   const validatedFiles = [];
   for (const fileName of files) {

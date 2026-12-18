@@ -273,6 +273,8 @@ function evidenceKey(evidence: ObservationEvidence) {
 export function annotateObservation(text: string) {
   const quoteRanges = findQuoteRanges(text);
   const { tokens, clauses } = tokenizeObservation(text, quoteRanges);
+  // Empty editors have no ranges. Avoid running the detector library on mount.
+  if (!text) return { annotations: [] as ObservationAnnotation[], tokens, clauses, quoteRanges };
   const annotationMap = new Map<string, Omit<ObservationAnnotation, 'id'>>();
   const exactEntityTokenMatches = new Set<number>();
 

@@ -746,6 +746,6 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 
     await assertChrome(5);
     await expect(page.getByText('These are the words that fit for this moment.', { exact: false })).toHaveCount(0);
     await page.getByRole('button', { name: 'Build sentence', exact: true }).click();
-    await expect(page.getByRole('textbox', { name: 'Your statement', exact: true })).toHaveValue(/A note to keep/);
+    await expect(page.getByRole('textbox', { name: 'Your statement', exact: true })).toHaveValue(/^When a note to keep, /);
   });
 }

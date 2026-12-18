@@ -32,6 +32,14 @@ async function expectWordControlsInsideMainPane(page: Page) {
 test('desktop word filters never run underneath the Your words sidebar', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await openWordStep(page);
+  const choices = page.getByRole('complementary', { name: 'Your word choices' });
+  await expect(choices).toBeHidden();
+  await page.getByRole('searchbox', { name: 'Search feelings and other emotion words' }).fill('Fear');
+  await page.getByRole('button', { name: /^Fear, Feeling/ }).click();
+  const detail = page.getByRole('dialog', { name: 'Fear', exact: true });
+  await detail.getByRole('slider', { name: 'Fear intensity' }).fill('7');
+  await detail.getByRole('button', { name: 'Close Fear', exact: true }).click();
+  await expect(choices).toContainText('Fear');
   await expectWordControlsInsideMainPane(page);
 
   await page.setViewportSize({ width: 1024, height: 900 });

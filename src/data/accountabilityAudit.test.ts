@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import legacyData from './generated/legacyData.json';
+import editorial from './editorialCatalog.json';
 import userStrategies from './userStrategies.json';
-import { feelings, needs, needsBySlug, strategiesBySlug } from './catalog';
+import { fauxFeelings, feelings, needs, needsBySlug, strategiesBySlug } from './catalog';
 
 const approvedSources = [
   {
@@ -40,14 +40,9 @@ describe('approved Accountability audit package', () => {
     ]);
   });
 
-  it('restores Accountability at its canonical catalog position without shifting legacy-owned Needs', () => {
-    const legacySlugs = legacyData.needs.map((need) => need.slug);
-
-    expect(legacySlugs).not.toContain('accountability');
+  it('keeps Accountability at its canonical catalog position', () => {
+    expect(editorial.needs.accountability.catalogOrder).toBe(23);
     expect(needs[23]?.slug).toBe('accountability');
-    expect(
-      needs.filter((need) => legacySlugs.includes(need.slug)).map((need) => need.slug),
-    ).toEqual(legacySlugs);
   });
 
   it('gives each approved system strategy its approved human-facing source', () => {
@@ -67,12 +62,11 @@ describe('approved Accountability audit package', () => {
     });
   });
 
-  it('physically retires superseded Accountability legacy ownership while preserving reverse references', () => {
-    expect(legacyData.needs.some((need) => need.slug === 'accountability')).toBe(false);
+  it('preserves reverse references to Accountability', () => {
 
     const reverseReferences = [
       ...feelings.flatMap((feeling) => feeling.needs),
-      ...legacyData.fauxFeelings.flatMap((feeling) => feeling.needs ?? []),
+      ...fauxFeelings.flatMap((feeling) => feeling.needs ?? []),
     ].filter((need) => need.slug === 'accountability');
 
     expect(reverseReferences.length).toBeGreaterThan(0);

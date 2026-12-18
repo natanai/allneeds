@@ -108,7 +108,9 @@ a {
     scroll-behavior: auto !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    /* A nonzero duration creates transitions even on otherwise static grids.
+       The check-in measures those tracks to choose its scroll mode. */
+    transition: none !important;
   }
 }
 

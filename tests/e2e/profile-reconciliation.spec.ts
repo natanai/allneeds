@@ -129,8 +129,12 @@ test('different edits to one entry are treated as local content at risk and pres
 });
 
 test('failed profile fetch leaves the phone entry available and offers a retry', async ({ page }) => {
-  respondToDialogs(page, [false, false]);
+  const dialogs = respondToDialogs(page, [false, false]);
   await signInReturn(page, snapshot([entry('phone', 'My protected entry')]), snapshot([]));
+  // Let the successful sign-in reconciliation finish before failing the
+  // separate manual load. Otherwise the 503 can hit the sign-in request.
+  await expect.poll(() => dialogs.length).toBe(2);
+  await expect(page.getByRole('alertdialog')).toHaveCount(0);
   await page.route('https://backend.allneeds.app/api/user-settings', (route) => route.fulfill({ status: 503, body: '{}' }));
   await page.getByRole('button', { name: 'Open menu' }).click();
   const menu = page.getByRole('dialog', { name: 'allneeds.app menu' });

@@ -1,4 +1,4 @@
-# Canonical UI on the migration branch
+# Canonical UI review
 
 Start with the route you are changing. Open it, change a real Customizer setting, and follow the affected element back to its owner. Inspect its computed style and exercise its primary action. A role attribute alone cannot establish which stylesheet wins. The architecture lives in the application. The local checks below help identify regressions during ordinary development.
 

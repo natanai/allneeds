@@ -200,7 +200,11 @@ test('desktop uses a two-pane clue workspace and centered dialog without documen
   await skipObservation(page);
 
   const sourceArea = page.locator('[class*="clueSourceArea"]');
-  const summary = page.locator('[class*="clueSummary"]');
+  const summary = page.getByRole('region', { name: 'Your clues' });
+  await expect(sourceArea).toBeVisible();
+  await expect(summary).toHaveCount(0);
+  await addTwoBodyCues(page);
+  await expect(summary).toBeVisible();
   await expect.poll(async () => {
     const [sourceBox, summaryBox] = await Promise.all([sourceArea.boundingBox(), summary.boundingBox()]);
     return Boolean(sourceBox && summaryBox && summaryBox.x > sourceBox.x + sourceBox.width - 2);

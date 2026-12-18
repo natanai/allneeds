@@ -283,3 +283,14 @@ it('keeps case and lining ink legible for custom dyes, including when the two sw
     }
   }
 });
+
+it('chooses both lining inks against the rendered material at each texture level', () => {
+  for (const preset of themePresets) for (const casegrain of [0, 65, 100]) {
+    const css = themeCssValues({ ...preset, options: { ...preset.options, casegrain } });
+    const background = css['--lining-stock']!;
+    if (!casegrain || preset.options.storage !== 'leather') expect(background).toBe(css['--lining']);
+    for (const ink of ['--lining-ink', '--lining-secondary']) {
+      expect(contrast(css[ink]!, background), preset.name + ' ' + ink).toBeGreaterThanOrEqual(4.5);
+    }
+  }
+});

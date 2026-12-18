@@ -314,8 +314,16 @@ export function themeCssValues(theme: ThemePresentation) {
   css['--case-color'] = caseColor;
   css['--case-ink'] = contrastForeground(caseColor, css['--text']);
   css['--lining'] = lining;
-  css['--lining-ink'] = contrastForeground(lining, css['--text']);
-  css['--lining-secondary'] = contrastForeground(lining, css['--secondary']);
+  // The textured leather recess is darker than its dye swatch. Use the same
+  // pigment for the lining surface and both of its foreground contrast checks.
+  const caseEdge = mixColor(caseColor, '#000000', .30);
+  const liningStock = settings.storage === 'leather'
+    ? mixColor(lining, caseEdge, settings.casegrain / 100 * .36)
+    : lining;
+  css['--case-edge'] = caseEdge;
+  css['--lining-stock'] = liningStock;
+  css['--lining-ink'] = contrastForeground(liningStock, css['--text']);
+  css['--lining-secondary'] = contrastForeground(liningStock, css['--secondary']);
   const folder = surfaceColor('casefolder', settings, theme.values);
   css['--folder-paper'] = folder;
   css['--folder-ink'] = contrastForeground(folder, css['--text']);

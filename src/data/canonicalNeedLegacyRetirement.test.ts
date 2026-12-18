@@ -1,35 +1,44 @@
+import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-import editorialCatalog from './editorialCatalog.json';
-import legacyData from './generated/legacyData.json';
+import { fauxFeelings, needs, strategies } from './catalog';
+import { compileCatalog } from './compileCatalog.mjs';
+import editorial from './editorialCatalog.json';
+import { observationInferenceIndex } from './generated/observationInference';
+import users from './userStrategies.json';
 
-type CanonicalNeedCandidate = {
-  title?: unknown;
-  catalogOrder?: unknown;
-  feelings?: unknown;
-  fauxFeelings?: unknown;
-};
-
-function hasCompleteCanonicalOwnership(need: CanonicalNeedCandidate) {
-  return typeof need.title === 'string'
-    && Number.isInteger(need.catalogOrder)
-    && Array.isArray(need.feelings)
-    && Array.isArray(need.fauxFeelings);
-}
-
-describe('canonical Need legacy retirement', () => {
-  it('requires every reviewed editorial Need to own its complete entity record', () => {
-    for (const [slug, need] of Object.entries(editorialCatalog.needs)) {
-      expect(hasCompleteCanonicalOwnership(need), `${slug} must have complete canonical entity ownership`).toBe(true);
+describe('canonical catalog ownership', () => {
+  it('uses the same complete, ordered Need and Faux Feeling families in the app and Observations', () => {
+    expect(existsSync('src/data/generated/legacyData.json')).toBe(false);
+    expect(needs).toHaveLength(Object.keys(editorial.needs).length);
+    for (const [slug, source] of Object.entries(editorial.needs)) {
+      const { catalogOrder, title, feelings, fauxFeelings: refs, narrative, sources } = source;
+      expect(needs[catalogOrder]).toMatchObject({
+        slug, title, feelings, fauxFeelings: refs, evidence: { narrative, sources },
+      });
+    }
+    const lexicon = observationInferenceIndex.catalog;
+    expect(lexicon.needs.map(({ slug }) => slug)).toEqual(needs.map(({ slug }) => slug));
+    expect(lexicon.fauxFeelings.map(({ slug }) => slug)).toEqual(fauxFeelings.map(({ slug }) => slug));
+    for (const item of fauxFeelings) {
+      expect(item.needs).toEqual(needs.filter(need => need.fauxFeelings.some(ref => ref.slug === item.slug))
+        .map(({ slug, title }) => ({ slug, title })));
     }
   });
 
-  it('keeps every complete canonical Need physically out of legacyData.json', () => {
-    const legacyNeedSlugs = new Set(legacyData.needs.map((need) => need.slug));
-
-    for (const [slug, need] of Object.entries(editorialCatalog.needs)) {
-      if (!hasCompleteCanonicalOwnership(need)) continue;
-      expect(legacyNeedSlugs.has(slug), `${slug} must be physically retired from legacyData.json`).toBe(false);
+  it('keeps inherited claims separate from blank summaries without promoting them to reviewed copy', () => {
+    for (const [slug, source] of Object.entries(editorial.needs)) {
+      if (!('reviewStatus' in source) || source.reviewStatus !== 'inherited') continue;
+      expect(needs[source.catalogOrder]).toMatchObject({
+        slug, summary: source.summary, evidence: { claimSummary: source.claimSummary },
+      });
     }
+  });
+
+  it('rejects duplicate positions and strategy identities across the two owners', () => {
+    const duplicate = { ...editorial.needs, duplicate: editorial.needs.safety };
+    expect(() => compileCatalog({ ...editorial, needs: duplicate })).toThrow(/catalogOrder/);
+    expect(() => compileCatalog(editorial, [...users, editorial.strategies[0]])).toThrow(/Duplicate strategy/);
+    expect(strategies).toHaveLength(editorial.strategies.length + users.length);
   });
 });

@@ -605,7 +605,9 @@ export function MagnetBoard({
         run(true);
       });
     });
-    themeObserver?.observe(document.documentElement, { attributes: true });
+    themeObserver.observe(document.documentElement, {
+      attributes: true, attributeFilter: ['style', 'data-theme-doorcomposition'],
+    });
     if (boardRef.current) {
       observer.observe(boardRef.current);
       if (variant === 'home') boardRef.current.querySelectorAll<HTMLElement>('[data-home-print]').forEach(element => {
@@ -620,7 +622,7 @@ export function MagnetBoard({
       cancelled = true;
       cancelAnimationFrame(resizeFrame);
       observer.disconnect();
-      themeObserver?.disconnect();
+      themeObserver.disconnect();
     };
   }, [layout, playMode, variant]);
 
@@ -695,20 +697,30 @@ export function MagnetBoard({
 
     let frame = 0;
     let previousTime = performance.now();
+    let settledLayout: typeof magnetsRef.current | undefined;
     const tick = (time: number) => {
       const dt = Math.min(Math.max((time - previousTime) / 1000, 0), 0.034);
       previousTime = time;
+      const pointer = pointerFieldRef.current;
+      const tilt = tiltFieldRef.current;
+      // A relayout replaces the map. Until then a settled board needs no layout
+      // reads, pairwise contact checks or style writes unless a force returns.
+      if (settledLayout === magnetsRef.current && !motionDirtyRef.current
+        && !pointer.active && !dragRef.current && !tilt.x && !tilt.y && !dropWavesRef.current.length) {
+        frame = window.requestAnimationFrame(tick);
+        return;
+      }
+      const width = board.clientWidth;
       // The resize observer restores the matching layout on the next frame.
       // Until then these positions belong to the previous board dimensions.
-      if (!readyRef.current || board.clientWidth !== lastLayoutWidthRef.current) {
+      if (!readyRef.current || width !== lastLayoutWidthRef.current) {
         frame = window.requestAnimationFrame(tick);
         return;
       }
       const magnets = [...magnetsRef.current.values()];
       const stepCount = Math.max(1, Math.min(4, Math.ceil(dt / (1 / 100))));
       const step = dt / stepCount;
-      const pointer = pointerFieldRef.current;
-      const tilt = tiltFieldRef.current;
+      const height = board.clientHeight;
       let layoutChanged = false;
 
       for (let substep = 0; substep < stepCount; substep += 1) {
@@ -805,8 +817,8 @@ export function MagnetBoard({
               magnet.y += magnet.vy * step;
             }
 
-            const maxX = Math.max(board.clientWidth - magnet.width, 0);
-            const maxY = Math.max(board.clientHeight - magnet.height, 0);
+            const maxX = Math.max(width - magnet.width, 0);
+            const maxY = Math.max(height - magnet.height, 0);
             if (magnet.x < 0 || magnet.x > maxX) {
               magnet.x = clamp(magnet.x, 0, maxX);
               magnet.vx *= -(variant === 'home' ? HOME_MOTION.edgeRestitution : EDGE_RESTITUTION);
@@ -828,7 +840,7 @@ export function MagnetBoard({
           }
         });
 
-        const boardDiagonal = Math.hypot(board.clientWidth, board.clientHeight);
+        const boardDiagonal = Math.hypot(width, height);
         dropWavesRef.current.forEach((wave) => {
           const waveAge = Math.max((time - wave.startedAt) / 1000, 0);
           const waveRadius = waveAge * DROP_WAVE_SPEED;
@@ -985,8 +997,8 @@ export function MagnetBoard({
         // home panel before painting, not one frame outside followed by a rebound.
         if (variant === 'home') for (const magnet of magnets) {
           if (magnet.dragging) continue;
-          magnet.x = clamp(magnet.x, 0, Math.max(0, board.clientWidth - magnet.width));
-          magnet.y = clamp(magnet.y, 0, Math.max(0, board.clientHeight - magnet.height));
+          magnet.x = clamp(magnet.x, 0, Math.max(0, width - magnet.width));
+          magnet.y = clamp(magnet.y, 0, Math.max(0, height - magnet.height));
         }
       }
 
@@ -1011,12 +1023,10 @@ export function MagnetBoard({
         }
       });
 
-      if (layoutChanged) {
-        motionDirtyRef.current = true;
-        settledSinceRef.current = 0;
-      }
-
-      if (isMoving) {
+      settledLayout = !layoutChanged && magnets.every(magnet =>
+        !magnet.dragging && !magnet.vx && !magnet.vy && !magnet.wobble && !magnet.wobbleVelocity)
+        ? magnetsRef.current : undefined;
+      if (layoutChanged || isMoving) {
         motionDirtyRef.current = true;
         settledSinceRef.current = 0;
       } else if (motionDirtyRef.current) {

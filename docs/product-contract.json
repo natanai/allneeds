@@ -120,7 +120,7 @@
           "heading": "## Product and visual contract",
           "lines": [
             "",
-            "- For canonical UI work, read `docs/canonical-ui-handoff.json` and the page-by-page owner guide in `docs/canonical-ui-audit.md`. Work on `migration/canonical-ui`. The December 2 production rollback requires fresh user approval before merging or deploying. Verify a change on the real page, including its cascade and interactions. Preserve content, specialist geometry and personal data. Use the local owner check and focused browser tests. Record any outstanding issue in the handoff.",
+            "- For canonical UI work, read `docs/canonical-ui-handoff.json` and the page-by-page owner guide in `docs/canonical-ui-audit.md`. The original `migration/canonical-ui` work is in `main`. Base follow-ups on current `main` using a dedicated branch. The December 2 production rollback requires fresh user approval before merging or deploying. Verify a change on the real page, including its cascade and interactions. Preserve content, specialist geometry and personal data. Use the local owner check and focused browser tests. Record any outstanding issue in the handoff.",
             "- V2 began as an implementation rewrite. Deliberately approved redesigns supersede its reference appearance; otherwise preserve the existing visual language, wording, proportions, tactile magnet treatment, and information architecture unless the user explicitly requests a design change.",
             "- Reuse the canonical component or shared native-control style for every recurring UI job. The registry in `docs/design-system.json` distinguishes actual shared owners from known duplication. A token alone does not constitute component reuse. Feature CSS owns layout, not duplicate control chrome. Modify the shared owner once; migrate existing duplicates and remove superseded implementations. A new owner or exception requires a distinct purpose, recorded approval, and cross-route tests.",
             "- **Before UI/design work, read `docs/design-language.md`.** Reuse accepted patterns recorded there before inventing a new treatment for the same job. When the user explicitly approves a new or superseding visual decision, update that document in the same PR.",
@@ -189,11 +189,11 @@
             "Legacy data is a temporary migration source, not a permanent second source of truth.",
             "",
             "- Follow the Bedrock ownership rule: **one canonical source → one deterministic compiler/owner → the final production asset.** Do not keep a legacy record as a shadow fallback once current ownership has moved elsewhere.",
-            "- `src/data/generated/legacyData.json` is an imported historical snapshot. Do not author, rewrite, repair, or improve current production content inside it. Reviewed Need content belongs in the current canonical editorial source and genuine repository-resident user strategies belong in their protected canonical registry.",
-            "- The prohibition on authoring in legacy does **not** prohibit migration cleanup. Once an entity has a complete approved canonical owner outside legacy, and the deterministic compiler no longer requires the legacy copy to construct or identify that entity, delete the superseded legacy record and obsolete legacy references rather than merely hiding them forever.",
-            "- Never delete a legacy record first and rely on a runtime repair layer to recreate it. Move ownership first, make the compiler consume the canonical source directly, add regression coverage for the ownership boundary, then remove the obsolete legacy input.",
-            "- A user-approved global strategy discard is eligible for physical deletion from legacy after confirming no protected user content or surviving canonical association depends on it. A Need-specific strategy rejection removes only that association unless a separate global discard is approved.",
-            "- Protected user-authored content remains protected during legacy retirement. If a legacy user submission is represented in `src/data/userStrategies.json`, that registry is authoritative; if profile-owned content has moved to D1/profile storage, do not reconstruct it from legacy.",
+            "- The static catalog uses `src/data/editorialCatalog.json` and the protected `src/data/userStrategies.json` registry. `src/data/compileCatalog.mjs` supplies the app, Observation lexicon and strategy importer. Historical snapshots remain in Git.",
+            "- Moving records into the canonical catalog does not establish editorial approval. Records marked `reviewStatus: inherited` still need their own review. Preserve the distinction between a blank summary and an inherited claim.",
+            "- Preserve catalog order, relationships, citations, and provenance during mechanical maintenance. The user strategy registry owns submitted text and contributor metadata.",
+            "- A Need-specific strategy rejection removes only that association unless a separate global discard is approved.",
+            "- Profile-owned content stays in D1/profile storage. Do not reconstruct it from historical data.",
             "- The intended end state is **no production dependency on legacy content**. As migrations are completed safely, legacy files should shrink toward empty and then be removed when nothing legitimately consumes them.",
             ""
           ]
@@ -1726,8 +1726,8 @@
             "",
             "Also inspect, rather than merely assume:",
             "",
-            "- the current canonical entry for the target Need in `src/data/editorialCatalog.json`, if one exists;",
-            "- the target Need's current record and strategy associations in `src/data/generated/legacyData.json`, while remembering that legacy is historical evidence rather than an authoring authority;",
+            "- the complete target Need, its relationships and system strategy records in `src/data/editorialCatalog.json`",
+            "- its current compiled page and the distinction between inherited and reviewed content",
             "- `src/data/userStrategies.json` for protected repository-resident user strategies;",
             "- relevant neighboring Need pages when conceptual overlap is a real risk.",
             "",
@@ -1898,7 +1898,7 @@
           "heading": "### H17 · Canonical ownership and legacy retirement",
           "lines": [
             "",
-            "Implementation after approval must obey Bedrock: **one canonical source → one deterministic compiler/owner → final production asset**. `legacyData.json` is a historical migration source, not an authoring surface. Move complete ownership first, verify the compiler consumes the canonical source, add regression coverage, and only then remove the superseded legacy entity or association. Never add a runtime repair layer to recreate deleted legacy data.",
+            "Implementation after approval must obey Bedrock. Keep the complete entity in its canonical source and verify that the deterministic compiler produces the intended page. Retain history in Git and remove superseded associations at the source.",
             ""
           ]
         },
@@ -2244,7 +2244,7 @@
           "heading": "## Canonical Feeling ownership",
           "lines": [
             "",
-            "All 48 Feeling entities are owned by `editorialCatalog.json` after the approved 2026-10-28 description repair. `compileFeelingCatalog.mjs` is their shared build-time compiler for the runtime catalog, Alexithymia candidate validation, and the Observation lexicon. Do not restore Feeling entities or summary fallbacks in `generated/legacyData.json`. Preserve the existing Feeling-to-Need references when changing copy; the check-in uses these same links as selectable possibilities, never automatic Need choices. Per-entry sources travel with the summary; source roles and access limits are recorded in `docs/content-evidence-review.md`.",
+            "All 48 Feeling entities are owned by `editorialCatalog.json` after the approved 2026-10-28 description repair. `compileFeelingCatalog.mjs` is their shared build-time compiler for the runtime catalog, Alexithymia candidate validation, and the Observation lexicon. Keep historical Feeling snapshots out of the build. Preserve the existing Feeling-to-Need references when changing copy; the check-in uses these same links as selectable possibilities, never automatic Need choices. Per-entry sources travel with the summary; source roles and access limits are recorded in `docs/content-evidence-review.md`.",
             ""
           ]
         },
@@ -2317,14 +2317,14 @@
           ]
         },
         {
-          "heading": "## Canonical Need legacy retirement",
+          "heading": "## Canonical Need ownership",
           "lines": [
             "",
-            "`src/data/editorialCatalog.json` is the reviewed current Need lane. Once a Need package is approved for implementation, it must receive complete canonical entity ownership there, including its title, catalog position, Feeling relationships, and Faux Feeling relationships, before its superseded Need entity is physically removed from `src/data/generated/legacyData.json`. The approved implementation must complete both steps; do not ship a reviewed Need as a partial editorial override that still depends on its own legacy Need record.",
+            "`src/data/editorialCatalog.json` owns all Needs, their catalog positions, ordered strategy decks, Feeling relationships and Faux Feeling relationships. It also owns Faux Feelings and system strategies. `compileCatalog.mjs` derives reverse Faux Feeling references and adds protected submissions in their display order.",
             "",
-            "Every Need present in `editorialCatalog.json` must therefore be absent from the legacy `needs` array. Reverse Need references inside still-legacy-owned Feeling or Faux Feeling entities are cross-entity relationships owned by those entity families and remain until those families receive their own canonical migration. They are not duplicate Need ownership.",
+            "The mechanical migration to this source preserved the published text. A Need or strategy marked `reviewStatus: inherited` still awaits editorial review. Preserve the distinction between an empty summary and its separate claim. Only a separately approved package changes the review status or content.",
             "",
-            "Regression coverage must enforce this generically so future audited Needs cannot drift back into legacy ownership. Do not hand-edit the generated snapshot to achieve retirement; use the deterministic migration/compiler ownership path required by the root Bedrock rule.",
+            "The app, Observation index and upload importer use this same catalog compiler. The retired snapshot remains available in Git history.",
             ""
           ]
         },
@@ -2336,7 +2336,7 @@
             "",
             "Do not rewrite, rename, delete, reattribute, add system evidence to, or change Need associations for a published user strategy unless the user explicitly authorizes that specific change. The upload workflow is expected to add more protected entries over time, so tests and runtime code must not hard-code a fixed contributor count or assume Autumn is the only repository-resident contributor.",
             "",
-            "Older user submissions may also exist in `generated/legacyData.json`. When a legacy submission is represented in `userStrategies.json`, the user-strategy registry is authoritative and its exact wording/provenance must win. A contributor field in the legacy snapshot by itself is not sufficient authority to create a new current static user submission. Nat's profile-owned strategies remain separate in profile/D1 storage and must not be reconstructed from legacy data.",
+            "The registry controls the wording, attribution and Need associations of each published submission. The editorial catalog records display positions for interleaved submissions only. Keep profile-owned strategies in profile/D1 storage.",
             "",
             "Regression coverage should enforce the boundary generically: the runtime set of static `user` strategies must match the published user-strategy registry, and each published strategy must retain its title, wording, Need associations, and contributor metadata.",
             ""

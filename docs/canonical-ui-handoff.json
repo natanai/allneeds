@@ -1,12 +1,12 @@
 {
   "schemaVersion": 2,
   "repository": "natanai/allneeds",
-  "branch": "migration/canonical-ui",
-  "updatedOn": "2026-12-13",
-  "published": false,
-  "productionBaseline": "e07d55400a0c26928e209afc6d36f1b698895763",
-  "status": "Completed on the migration branch and ready for user review.",
-  "releasePolicy": "The initial migration was merged into main on December 3. The mobile layout and Classic follow-up is on the migration branch for review.",
+  "branch": "main",
+  "updatedOn": "2026-12-18",
+  "published": true,
+  "productionBaseline": "75627a7641326c130856981e73af94aa98b77952",
+  "status": "Canonical UI is on main. The mobile and Classic follow-up merged in 48a0532. The December 3 verification below describes the original migration.",
+  "releasePolicy": "Use a dedicated branch from current main. Verify release status against the Pages run for the merge commit.",
   "direction": [
     "One site-wide Customizer and one store for material values. Navigation magnet switches are immediately below presets.",
     "Built-in presets are Default, Classic and win95. Read older profiles and keep personal presets.",
@@ -143,7 +143,7 @@
       "Shared preset-controlled ordinary magnet packing; Default 4, Classic and Win95 12.",
       "Intrinsic-width home doorway captions, centered by existing home packer."
     ],
-    "verification": "Added unit and saved-theme migration regression coverage; local build, browser and physical iPhone verification outstanding. Existing verification records above refer to the prior candidate.",
+    "verification": "Merged in bac062e. The December 18 browser run covered saved layouts, positioning and default navigation spacing.",
     "limitations": "Saved play layouts remain user-owned and are restored on entry; a new packing setting, Shuffle or returning navigation to rest produces the tighter arrangement."
   },
   "homeDeviceGripFollowUp": {
@@ -152,16 +152,16 @@
       "Device-only stronger damping, reduced release momentum and static grip dead zone in the existing solver. Caption and other magnet tuning unchanged.",
       "Added focused Home release/settling browser regression; shared molding and press lifecycle untouched."
     ],
-    "verification": "Source edits and contract mirrors prepared; local pnpm checks, real-page cascade and pointer/touch browser validation not run in connector-only environment.",
-    "status": "Pending validation and review; not deployed."
+    "verification": "The Chromium regressions for grip after release, chain contact and movement across the panel passed on December 18.",
+    "status": "Merged in 5103ef0."
   },
   "observationNotesFollowUp": {
     "branch": "fix/observation-notes-clipping",
     "changes": [
       "Notes panel now sizes against its writing column instead of the viewport. Removed fixed header-height deduction; the paper panel scrolls as a whole and wraps its contents."
     ],
-    "verification": "Added focused Playwright regression at 320, 390, 768, 1024 and 1280 CSS pixels. Local browser, build and owner checks not run in connector-only environment.",
-    "status": "Pending validation and review."
+    "verification": "The Chromium text-notes layout checks passed at 320, 390, 768, 1024 and 1280 CSS pixels on December 18.",
+    "status": "Merged in 5cf1d9d."
   },
   "exploreCatalogMagnets": {
     "branch": "refine/explore-catalog-magnets",
@@ -235,6 +235,94 @@
       "The theme and Customizer route audit passed for all 16 route templates in each preset at 390 and 1280 CSS pixels.",
       "The Default catalog sweep visited 187 routes at each of those widths, following the visible magnets and returning through browser history. The production build, offline upgrade and shared UI ownership checks passed locally.",
       "WebKit layout checks covered 320, 390, 430, 820 and 1280 CSS pixels in each preset. Runtime regressions for counts, navigation, drafts, shared card faces, customizer and focus live in tests/e2e/inventory-popover.spec.ts and tests/e2e/editable-presets.spec.ts."
+    ]
+  },
+  "maintenance": {
+    "date": "2026-12-18",
+    "pullRequest": 276,
+    "productionCode": "2b36836c00696f596e7b2d229be592608a2f87f0",
+    "changes": [
+      "Reduced motion no longer starts a layout transition when the check-in keyboard loses focus. Tests exercise empty and populated clue and word panels.",
+      "The Customizer calculates lining ink against the shaded stock. The sheet and full satchel turn overlap. The badge test measures the printed numeral inside its scaled card.",
+      "The first offline cache takes control before catalog icons warm. Returning clients can use the current cache during updates. Need masks reuse their icons and settled boards skip contact checks until a force or layout change.",
+      "Native controls use src/ui/primitives.tsx and src/ui/primitives.module.css. Page layout uses the AppShell and PageFrame components."
+    ],
+    "catalog": {
+      "sha256": "fd38e4dbc38a6c9f92bd5a2b589531bf73799afc6b872430dfe8b7fb300cd262",
+      "records": 276,
+      "comparison": "JSON.stringify of the module namespace, before and after. Every byte matched. The protected user registry is unchanged.",
+      "chunkBytesBefore": 297218,
+      "chunkBytesAfter": 236404,
+      "precacheBytesBefore": 2374004,
+      "precacheBytesAfter": 2313662,
+      "gzipPrecacheBytesBefore": 1228631,
+      "gzipPrecacheBytesAfter": 1225414,
+      "productionExportSha256": "abc0f3c4e15d0da0de18e2d35641c48b50690e7cf7886e78b81729653b0b69b9"
+    },
+    "verification": {
+      "unitPassed": 458,
+      "unitFiles": 73,
+      "ownership": {
+        "sourceFiles": 189,
+        "jsxOccurrences": 2347,
+        "cssRules": 1951,
+        "open": 0,
+        "missingOwners": 0,
+        "staleExceptions": 0
+      },
+      "chromium": {
+        "baselinePassed": 343,
+        "baselineFailed": 10,
+        "passedAcrossRuns": 353,
+        "scope": "350 of 352 passed in the broad run. After fixing the waits in two tests, both passed twice. All 16 focused cases passed on the final app build. The separate warm route test passed three times with no repeated icon requests and the original 250 ms threshold."
+      },
+      "webkit": {
+        "routeTemplates": 16,
+        "presets": [
+          "Default",
+          "Classic",
+          "Win95"
+        ],
+        "widths": [
+          390,
+          1280
+        ],
+        "scope": "All six combinations passed across runs. Default timed out under concurrent load and passed in isolation."
+      },
+      "offline": "Cache upgrade, new offline client, deep links, restart and reconnection passed on the final app build.",
+      "localTimings": {
+        "unit": "ms",
+        "pairedRuns": 3,
+        "mediansBefore": {
+          "boot": 800.7,
+          "Needs": 209,
+          "Inventory": 282.6,
+          "iconRequests": 69
+        },
+        "mediansAfter": {
+          "boot": 1119.5,
+          "Needs": 99,
+          "Inventory": 193.7,
+          "iconRequests": 0
+        },
+        "additionalRuns": 7,
+        "additionalMedians": {
+          "boot": 1005.4,
+          "Needs": 96.4,
+          "Inventory": 160.8,
+          "iconRequests": 0
+        },
+        "inventoryRange": [
+          151.6,
+          178.9
+        ],
+        "repeatStartupMedian": 806.2,
+        "limits": "Local headless Chromium with a synthetic public feed. One paired Inventory response was 326.3 ms and one extra run with service workers blocked took 257.8 ms on Needs. Startup includes the first offline install. These are samples, not device guarantees."
+      }
+    },
+    "limits": [
+      "The tests use Chromium 152 and software WebKit 26.5. A physical iPhone and live account sign-in were outside this run.",
+      "Inherited content was carried over without editorial review. The Hike association is still one-way and 21 static strategies still have no associated Need."
     ]
   }
 }
