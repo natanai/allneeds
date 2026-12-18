@@ -36,7 +36,7 @@ if (!root) {
 const appRoot = root;
 const diagnosticsEnabled = new URLSearchParams(window.location.search).get('diagnostics') === '1';
 if (diagnosticsEnabled) startUxMetrics();
-registerServiceWorker();
+const firstController = registerServiceWorker();
 
 const basename = import.meta.env.BASE_URL === '/' ? undefined : import.meta.env.BASE_URL;
 const bootStartedAt = Number((window as Window & {
@@ -69,7 +69,7 @@ async function mountApp() {
   document.documentElement.dataset.appState = 'loading';
 
   const localPreparation = Promise.all([
-    preloadAppAssets(),
+    preloadAppAssets(firstController),
     document.fonts?.ready ?? Promise.resolve(),
   ]).then(() => {
     document.documentElement.dataset.appPreload = 'ready';

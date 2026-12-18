@@ -6,8 +6,14 @@ const coreImages = [
   'icons/feature-feelings.svg',
   'icons/feature-needs.svg',
   'icons/alexithymia-8bit.svg',
+];
+
+const catalogIcons = [
   ...feelings.map((feeling) => `icons/feelings/${feeling.slug}.svg`),
   ...needs.map((need) => `icons/needs/${need.slug}.svg`),
+  // These two magnets also print a second icon beside the standard one.
+  'icons/needs/clarity-compass.svg',
+  'icons/needs/understanding-perspective.svg',
 ];
 
 function preloadImage(path: string) {
@@ -23,9 +29,12 @@ function preloadImage(path: string) {
   });
 }
 
-export async function preloadAppAssets() {
+export async function preloadAppAssets(firstController: Promise<void>) {
   await Promise.all([
     warmAppResources(),
     ...coreImages.map(preloadImage),
+    // The first controller takes over after it caches the catalog. Images
+    // loaded before that change would be requested again on first navigation.
+    firstController.then(() => Promise.all(catalogIcons.map(preloadImage))),
   ]);
 }

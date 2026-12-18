@@ -82,8 +82,15 @@ test.describe('need strategy deck mobile containment and stack cue', () => {
     const nextButton = page.getByRole('button', { name: 'Next strategy' });
 
     for (let index = 0; index < strategyCount; index += 1) {
+      const active = deck.locator('[data-position="active"]');
+      const previous = await active.getAttribute('data-strategy-slug');
+      expect(previous).toBeTruthy();
       await nextButton.click();
-      await page.waitForTimeout(220);
+      await expect(active).not.toHaveAttribute('data-strategy-slug', previous!);
+      // The deck uses a 250 ms transition. Measure the final stack even when
+      // frames arrive late or the OS requests reduced motion.
+      await expect.poll(() => deck.locator('[data-strategy-card]').evaluateAll(cards =>
+        cards.every(card => card.getAnimations().length === 0))).toBe(true);
       await expectNoHorizontalOverflow(page, `Safety strategy ${index + 1}`);
       await expectVisibleContainedStack(page, `Safety strategy ${index + 1}`);
     }
