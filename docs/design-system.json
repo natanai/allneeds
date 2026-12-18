@@ -118,9 +118,10 @@
     {
       "id": "native-controls",
       "job": "Ordinary native buttons, text fields, selects and utility icon controls",
-      "status": "migration-in-progress",
-      "owner": "src/components/forms/NativeControls.module.css",
+      "status": "shared",
+      "owner": "src/ui/primitives.tsx",
       "support": [
+        "src/ui/primitives.module.css",
         "src/styles/windowControls.css",
         "src/styles/global.css"
       ],
@@ -131,8 +132,7 @@
       ],
       "tests": [
         "tests/e2e/journal-history.spec.ts"
-      ],
-      "remaining": "Migrate common control paint from AppMenu, Customizer, catalogue/search controls, Inventory/Feed, JournalBook, Need/Feeling detail and check-in/Observation/Body Cues feature CSS. Preserve approved semantic variants and geometry; do not equate specialized input compositions with ordinary native fields. The shared owner also provides paper/quiet utility icon actions and reusable task-choice rows; migrate other instances only when their semantic job matches."
+      ]
     },
     {
       "id": "catalog-toolbar",
@@ -316,12 +316,17 @@
     {
       "id": "route-shell",
       "job": "Page structure, route titles, breadcrumbs and ordinary task hierarchy",
-      "status": "migration-required",
+      "status": "shared",
       "owner": "src/app/AppShell.tsx",
       "support": [
-        "src/app/AppShell.module.css"
+        "src/app/AppShell.module.css",
+        "src/ui/PageFrame.tsx",
+        "src/app/routeMaterials.ts"
       ],
-      "remaining": "Audit repeated route headings, utility action groups, form rows, cards, status messages, and empty states; centralize genuinely identical semantic jobs and remove old CSS. Do not introduce a second navigation system."
+      "tests": [
+        "tests/e2e/route-shell.spec.ts",
+        "tests/e2e/startup-nav-readiness.spec.ts"
+      ]
     },
     {
       "id": "eink-display",

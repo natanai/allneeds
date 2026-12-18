@@ -57,7 +57,6 @@
   },
   "paintOwners": [
     "src/components/materials/materialSurfaces.css",
-    "src/components/forms/NativeControls.module.css",
     "src/styles/tokens.css",
     "src/styles/global.css",
     "src/styles/windowControls.css",
