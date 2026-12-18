@@ -35,9 +35,6 @@
   gap: var(--space-2);
 }
 
-
-
-
 .entryActions {
   display: flex;
   flex-wrap: wrap;
@@ -49,13 +46,6 @@
   max-width: 38rem;
   margin: 0;
 }
-
-
-
-
-
-
-
 
 .iconButton svg,
 .composerActions svg {
@@ -69,8 +59,6 @@
   display: grid;
   gap: 0;
   overflow: clip;
-
-
 
 }
 
@@ -86,8 +74,6 @@
   gap: var(--space-1);
 
 }
-
-
 
 .stage {
   min-width: 0;
@@ -110,11 +96,7 @@
   gap: var(--space-1);
 }
 
-
-
 .stageHeader:has(> :global(.visually-hidden)):not(:has(> p)) { display: contents; }
-
-.sectionLabel { margin: 0; }
 
 .observationWorkspace,
 .clueWorkspace,
@@ -140,7 +122,6 @@
 .clueSummary,
 .wordSidebar { min-width: 0; }
 
-
 .chosenNeedList { margin: 0; padding: 0; display: grid; list-style: none; }
 .chosenNeedList li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
 .chosenNeedList .iconButton { flex: 0 0 auto; }
@@ -162,10 +143,7 @@
   min-width: 0;
   padding: .75rem;
 
-
 }
-
-
 
 .detectedTerms > p,
 .clueTray > p,
@@ -193,16 +171,12 @@
   overflow-wrap: anywhere;
 }
 
-
-
-
 .helperLink { margin: 0; }
 
 .observationHelp { display: grid; gap: var(--space-3); }
 
 .observationReference { padding-top: var(--space-2); display: grid; gap: var(--space-1); }
 .observationReference a { min-height: var(--control-min); max-width: 100%; display: inline-flex; align-items: center; justify-self: start; }
-
 
 .workflowKeys {
   position: sticky;
@@ -217,7 +191,6 @@
 .forwardKey > span {min-width:0;overflow-wrap:anywhere;}
 .entryActions > button > svg {width:1.1rem;height:1.1rem;flex:none;}
 
-
 .clueCards {
   display:grid;
   grid-template-columns: minmax(0,1fr);
@@ -227,32 +200,21 @@
 }
 .clueCards > button { min-width:0; min-height:60px; overflow-wrap:anywhere; }
 
-
-
 .wordToolbar {
   min-width: 0;
   display: grid;
   gap: var(--space-2);
 }
 
-
-
 .segmented { min-width:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(5rem,100%),1fr)); gap:var(--space-1); }
 
 .segmented button { min-width:0; padding-inline:.24rem; overflow-wrap:anywhere; }
-
-
-
 
 .wordMain,
 .wordSidebar,
 .reviewSelections,
 .reviewOutcome { grid-auto-rows: max-content; }
 .recapBoard { min-height: 7rem; }
-
-
-
-
 
 .otherWords { min-width: 0; }
 .otherWords > .wordBoard { margin-block-start: var(--space-1); }
@@ -302,8 +264,6 @@
   gap: .68rem;
 }
 
-
-
 .selectionSection header p,
 .composer header p {
   margin-top: .2rem;
@@ -338,14 +298,9 @@
   align-content: center;
   gap: var(--space-1);
 
-
-
-  
-
 }
 
 .composerActions svg { width: 1.2rem; height: 1.2rem; }
-
 
 .sheetIntro { margin: 0 0 .72rem; }
 
@@ -362,10 +317,7 @@
 .sheetFooterSplit > :first-child { margin-right: auto; }
 
 .bodySheetLayout { min-width: 0; display: grid; gap: var(--space-3); }
-.regionPanel,
 .bodyRegionSheet { min-width: 0; }
-.regionPickerLabel,
-.regionEyebrow { margin: 0; }
 
 .bodyRegionSheet > header p { margin: 0; }
 .bodyRegionSheet > header h3 { margin-top: .24rem; }
@@ -390,10 +342,8 @@
 
 .matchDetails dd { margin: 0; }
 
-
 .decisionButtons { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(7rem, 100%), 1fr)); gap: var(--space-1); }
 .decisionButtons button { flex-wrap:wrap; }
-
 
 .feelingIntensity {
   margin-top: var(--space-2);
@@ -402,10 +352,7 @@
   gap: var(--space-2);
 }
 
-
-
 .feelingIntensityValue { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); }
-
 
 @media (min-width: 720px) {
   .entry { grid-template-columns: minmax(0,1fr); }
@@ -440,14 +387,6 @@
   .entryMain { gap: var(--space-3); }
   .entryDisplay > header { gap: var(--space-1); }
 
-  
-
-
-
-
-  
-  
-
   .page {
     position: fixed;
     z-index: 72;
@@ -470,8 +409,6 @@
     grid-template-columns: minmax(0, 1fr) 44px 44px;
   }
 
-  
-
   .stage {
     grid-area: display;
     min-height: 0;
@@ -491,8 +428,6 @@
   }
 
   .stageHeader { gap: var(--space-1); }
-
-  
 
   .observationWorkspace,
   .clueWorkspace,
@@ -561,7 +496,6 @@
 .helpButton { justify-self:start; text-align:start; }
 .separateTool { margin-top: var(--space-3); }
 
-
 :global([data-theme-layout='ruled']) .entry { min-height: 0; grid-template-columns: minmax(0, 1fr); max-width: 42rem; }
 
 /* Only the immersive header needs another launcher for the same + popup. */
@@ -571,7 +505,6 @@
 @media (max-width:370px) {
   .appBar:has([data-page-customizer]) { grid-template-columns:minmax(0,1fr) repeat(3,40px); }
 }
-
 
 :global([data-page-material='device']) .entryActions {padding:.35rem;}
 

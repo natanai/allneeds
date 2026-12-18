@@ -13,6 +13,9 @@ const coreImages = [
 function preloadImage(path: string) {
   return new Promise<void>((resolve) => {
     const image = new Image();
+    // CSS masks use anonymous CORS. A plain image request warms a different
+    // cache entry and makes the Needs board fetch every icon again.
+    if (path.startsWith('icons/needs/')) image.crossOrigin = 'anonymous';
     image.decoding = 'async';
     image.addEventListener('load', () => resolve(), { once: true });
     image.addEventListener('error', () => resolve(), { once: true });

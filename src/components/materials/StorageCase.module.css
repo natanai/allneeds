@@ -1,5 +1,4 @@
 .case, .satchelMark {
-  --case-edge: color-mix(in srgb, var(--case-color) 70%, black);
   --case-thread: color-mix(in srgb, var(--case-color) 75%, var(--case-ink));
   --snap:color-mix(in srgb,var(--lining) 55%,var(--folder-paper));
   --zip-tape:color-mix(in srgb,var(--case-color) 36%,black);
@@ -48,9 +47,6 @@
      luminance preserves the editable pigments instead of baking in a hue. */
   --skin-size:auto,auto,cover;
   --case-thread:color-mix(in srgb,var(--lining) 43%,var(--case-color));
-  /* Cloth in the recess is darker than the flat manila stock. At zero
-     texture retain the exact selected lining pigment. */
-  --lining-stock:color-mix(in srgb,var(--lining),var(--case-edge) calc(var(--case-texture) * 36%));
   --paper-veil:color-mix(in srgb,var(--folder-paper) calc(100% - var(--case-texture) * 80%),transparent);
   --folder-stock:linear-gradient(var(--paper-veil),var(--paper-veil)),var(--manila-tile) center / 16rem auto var(--folder-paper);
   --cloth-veil:color-mix(in srgb,var(--lining-stock) max(0%,calc(100% - var(--case-texture) * 110%)),transparent);

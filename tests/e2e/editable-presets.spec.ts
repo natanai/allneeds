@@ -427,7 +427,7 @@ test('inventory artwork follows the material across presets, custom edits and Jo
       await expect(icon.locator('[data-satchel-cover]')).toHaveCount(material === 'leather' ? 1 : 0);
       const label = icon.locator('[data-satchel-pins]');
       if (material === 'leather') {
-        await expect(label).toHaveAttribute('transform', /rotate\(/);
+        await expect(label.locator('g:has(> text)')).toHaveAttribute('transform', /rotate\(/);
         await expect(label.locator('text')).toBeVisible();
       } else {
         await expect(label.locator('rect').first()).toHaveAttribute('rx', material === 'tray' ? '0' : '10');

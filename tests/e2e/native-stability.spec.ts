@@ -338,6 +338,13 @@ test('warm primary routes render directly without replacement loaders', async ({
   const nav = page.getByLabel('Primary navigation magnets');
   await expect(nav).toHaveAttribute('data-ready', 'true');
 
+  await expect(page.locator('html')).toHaveAttribute('data-app-preload', 'ready');
+  const repeatedIcons: string[] = [];
+  page.on('request', (request) => {
+    const { pathname } = new URL(request.url());
+    if (/^\/icons\/needs\/[^/]+\.svg$/.test(pathname)) repeatedIcons.push(pathname);
+  });
+
   const followRoute = async (name: string, path: string, mainLabel: string) => {
     await nav.getByRole('link', { name, exact: name !== 'Inventory' }).click();
     await expect(page).toHaveURL(new RegExp(`${path.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`));
@@ -345,13 +352,12 @@ test('warm primary routes render directly without replacement loaders', async ({
     await expect(page.getByRole('main')).toHaveAttribute('aria-label', mainLabel);
     await expect(page.getByText('Loading page…', { exact: true })).toHaveCount(0);
     await expect(page.getByText('Loading guide…', { exact: true })).toHaveCount(0);
-    const routeMs = await expect.poll(async () => {
+    await expect.poll(async () => {
       const serialized = await page.locator('html').getAttribute('data-ux-metrics');
       return serialized ? (JSON.parse(serialized) as { lastRouteResponseMs: number | null }).lastRouteResponseMs : null;
     }).not.toBeNull();
-    void routeMs;
     const serialized = await page.locator('html').getAttribute('data-ux-metrics');
-    expect((JSON.parse(serialized!) as { lastRouteResponseMs: number }).lastRouteResponseMs).toBeLessThan(250);
+    expect((JSON.parse(serialized!) as { lastRouteResponseMs: number }).lastRouteResponseMs, path).toBeLessThan(250);
   };
 
   await followRoute('Feelings', '/feelings', 'Feelings');
@@ -362,6 +368,7 @@ test('warm primary routes render directly without replacement loaders', async ({
   await followRoute('Needs', '/needs', 'Needs');
   await followRoute('Observations', '/observations', 'Observations');
   await followRoute('Inventory', '/inventory', 'Inventory');
+  expect(repeatedIcons).toEqual([]);
   expect(runtimeProblems).toEqual([]);
 });
 
