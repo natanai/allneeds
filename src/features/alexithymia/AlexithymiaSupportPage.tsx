@@ -46,7 +46,7 @@ import {
   type SupportTerm,
 } from './alexithymiaTerms';
 import { checkInVisit, type CheckInLocationState } from './checkInNavigation';
-import { createCheckInDraft as emptyDraft, journalDraftFromCheckIn, withWordChoice } from './checkInDraft';
+import { createCheckInDraft as emptyDraft, journalDraftFromCheckIn, withReviewStatement, withWordChoice } from './checkInDraft';
 import { shapeWithJournalMood } from './shapeCoordinates';
 import { checkInSteps as stageSteps, CHECK_IN_STAGE_COUNT } from './checkInStages';
 import styles from './AlexithymiaSupportPage.module.css';
@@ -123,10 +123,9 @@ export function AlexithymiaSupportPage() {
   const [savedAtEntry] = useState(() => readAlexithymiaDraft());
   const [initialDraft] = useState(() => {
     const saved = savedAtEntry ?? emptyDraft();
-    return { ...saved, checkInId: saved.checkInId ?? crypto.randomUUID(),
+    return withReviewStatement({ ...saved, checkInId: saved.checkInId ?? crypto.randomUUID(),
       statementBasis: saved.statementBasis ?? supportStatementBasis(saved),
-      statement: saved.statement.trim() && !saved.statementEdited ? statementFromDraft(saved) : saved.statement,
-    };
+    });
   });
   const [draft, setDraft] = useState<AlexithymiaDraft>(initialDraft);
   const [entryVisible, setEntryVisible] = useState(!(routeState?.visit === checkInVisit && routeState.id === initialDraft.checkInId));
@@ -195,7 +194,7 @@ export function AlexithymiaSupportPage() {
     setSheet(null);
     if (state?.visit === checkInVisit && state.id === draftRef.current.checkInId) {
       setEntryVisible(false);
-      setDraft((current) => current.stage === state.stage ? current : { ...current, stage: state.stage });
+      setDraft((current) => current.stage === state.stage ? current : withReviewStatement({ ...current, stage: state.stage }));
     } else setEntryVisible(true);
   }, [location.key, location.state, draftRef]);
 
@@ -438,15 +437,7 @@ export function AlexithymiaSupportPage() {
 
   function updateDraft(update: (current: AlexithymiaDraft) => AlexithymiaDraft) {
     setUndo(null);
-    setDraft((current) => {
-      const next = { ...update(current), updatedAt: new Date().toISOString() };
-      if (current.statement.trim() && !current.statementEdited && !next.statementEdited
-        && supportStatementBasis(current) !== supportStatementBasis(next)) {
-        next.statement = statementFromDraft(next);
-        next.statementBasis = supportStatementBasis(next);
-      }
-      return next;
-    });
+    setDraft((current) => withReviewStatement({ ...update(current), updatedAt: new Date().toISOString() }));
   }
 
   function clearWithUndo(update: (current: AlexithymiaDraft) => AlexithymiaDraft, message: string) {
@@ -944,6 +935,43 @@ export function AlexithymiaSupportPage() {
             
           </header>
           <div className={styles.reviewWorkspace}>
+            <div className={styles.reviewOutcome}>
+              <Surface as="section" material="printedSection" className={styles.composer} aria-labelledby="composer-title">
+                <SectionHeading className="visually-hidden" id="composer-title">Put it into your words</SectionHeading>
+                <label>
+                  <span className="visually-hidden">Your statement</span>
+                  <WritingField autoGrow rows={4} value={draft.statement} placeholder="Write in your own words." onChange={(event) => {
+                    const statement = event.currentTarget.value;
+                    updateDraft((current) => ({ ...current, statement, statementEdited: true, statementBasis: supportStatementBasis(current) }));
+                  }} />
+                </label>
+                {draft.statementEdited || !draft.statement.trim() ? (
+                  <Action type="button" className={styles.buildButton} onClick={() => buildSentence()}>
+                    {draft.statement.trim() ? 'Update draft' : 'Build sentence'}
+                  </Action>
+                ) : null}
+                <div className={styles.composerActions}>
+                  <Action type="button" size="icon" aria-label="Copy" title="Copy" onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(draft.statement);
+                      setStatus('Statement copied.');
+                    } catch {
+                      setStatus('Copy was unavailable. Select the statement to copy it.');
+                    }
+                  }} disabled={!draft.statement.trim()}><LineIcon name="copy" /></Action>
+                  <Action type="button" size="icon" aria-label={reading ? 'Stop reading' : 'Read aloud'}
+                    title={reading ? 'Stop reading' : 'Read aloud'} onClick={toggleReadAloud} disabled={!reading && !draft.statement.trim()}>
+                    <LineIcon name={reading ? 'stop' : 'speak'} />
+                  </Action>
+                  <Action type="button" className={styles.restart} onClick={() => resetCheckIn()}>Start over</Action>
+                </div>
+                {draft.statementEdited && draft.statementBasis && draft.statementBasis !== supportStatementBasis(draft) ? <Notice tone="warning">Your choices changed. Your wording is kept; you can update the draft or keep your own statement.</Notice> : null}
+                <PrintedNote size="caption" className={styles.helperLink}>Journal opens a draft for you to review and save.</PrintedNote>
+                {journalConflict ? <Action type="button" intent="primary" className={styles.primaryButton} onClick={() => openReference('/inventory/journal?compose=new')}>Open unfinished Journal</Action> : null}
+                {status ? <PrintedNote size="caption" role="status">{status}</PrintedNote> : null}
+              </Surface>
+            </div>
+
             <div className={styles.reviewSelections}>
               <Surface as="section" material="printedSection" className={styles.selectionSection} aria-labelledby="selected-feelings-title">
                 <header><SectionHeading className="visually-hidden" id="selected-feelings-title">Your feeling words</SectionHeading><Action type="button" className={styles.editChoiceButton} onClick={() => goToStage(3)}>Edit feelings</Action></header>
@@ -972,33 +1000,6 @@ export function AlexithymiaSupportPage() {
                   />
                 ) : <PrintedNote size="caption">No Needs selected. You can continue without choosing one.</PrintedNote>}
               </Surface>
-            </div>
-
-            <div className={styles.reviewOutcome}>
-              <Surface as="section" material="printedSection" className={styles.composer} aria-labelledby="composer-title">
-                <SectionHeading className="visually-hidden" id="composer-title">Put it into your words</SectionHeading>
-                <Action type="button" className={styles.buildButton} onClick={() => buildSentence()}>{draft.statement.trim() ? 'Update draft' : 'Build sentence'}</Action>
-                <label>
-                  <span className="visually-hidden">Your statement</span>
-                  <WritingField rows={6} value={draft.statement} placeholder="Your words will appear here." onChange={(event) => { const statement=event.currentTarget.value; updateDraft((current) => ({ ...current, statement, statementEdited: true, statementBasis: supportStatementBasis(current) })); }} />
-                </label>
-                <div className={styles.composerActions}>
-                  <Action type="button" onClick={async () => {
-                    try {
-                      await navigator.clipboard.writeText(draft.statement);
-                      setStatus('Statement copied.');
-                    } catch {
-                      setStatus('Copy was unavailable. Select the statement to copy it.');
-                    }
-                  }} disabled={!draft.statement.trim()}><LineIcon name="copy" /><span>Copy</span></Action>
-                  <Action type="button" onClick={toggleReadAloud} disabled={!reading && !draft.statement.trim()}>{reading ? <LineIcon name="stop" /> : <LineIcon name="speak" />}<span>{reading ? 'Stop reading' : 'Read aloud'}</span></Action>
-                  <Action type="button" onClick={() => resetCheckIn()}><LineIcon name="reset" /><span>Start over</span></Action>
-                </div>
-                {draft.statementEdited && draft.statementBasis && draft.statementBasis !== supportStatementBasis(draft) ? <Notice tone="warning">Your choices changed. Your wording is kept; you can update the draft or keep your own statement.</Notice> : null}
-                <PrintedNote size="caption" className={styles.helperLink}>Journal opens a draft for you to review and save.</PrintedNote>
-                {journalConflict ? <Action type="button" intent="primary" className={styles.primaryButton} onClick={() => openReference('/inventory/journal?compose=new')}>Open unfinished Journal</Action> : null}
-                <PrintedNote size="caption" role="status">{status}</PrintedNote>
-                </Surface>
             </div>
           </div>
 

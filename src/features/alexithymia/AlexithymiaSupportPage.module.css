@@ -47,8 +47,7 @@
   margin: 0;
 }
 
-.iconButton svg,
-.composerActions svg {
+.iconButton svg {
   width: 100%;
   height: 100%;
 }
@@ -131,8 +130,7 @@
   gap: var(--space-3);
 }
 
-.observationField textarea,
-.composer textarea { min-height:9rem; }
+.observationField textarea { min-height:9rem; }
 
 .detectedTerms,
 .clueTray,
@@ -285,22 +283,13 @@
 .composer textarea { min-height: 8rem; }
 
 .composerActions {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-1);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
 }
 
-.composerActions button {
-  min-height: 54px;
-  padding: .42rem .22rem;
-  display: grid;
-  place-items: center;
-  align-content: center;
-  gap: var(--space-1);
-
-}
-
-.composerActions svg { width: 1.2rem; height: 1.2rem; }
+.restart { margin-inline-start: auto; overflow-wrap: anywhere; }
 
 .sheetIntro { margin: 0 0 .72rem; }
 
@@ -334,20 +323,29 @@
 
 .shapeMap { min-width: 0; margin-top: var(--space-3); }
 
-.termHeading { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.termDetails { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+.termHeading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.termDetails .sheetFooterSplit { margin-top: 0; padding-top: 0; gap: var(--space-1); }
 
 .fauxNotice { padding:.65rem; }
-.matchDetails { padding:.62rem; }
-.matchDetails dl { margin: .55rem 0 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .35rem .58rem; }
+.matchDetails dl { margin: .55rem 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: .35rem .58rem; overflow-wrap: anywhere; }
 
 .matchDetails dd { margin: 0; }
 
-.decisionButtons { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(7rem, 100%), 1fr)); gap: var(--space-1); }
-.decisionButtons button { flex-wrap:wrap; }
+.decisionButtons { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(7rem, 100%), 1fr)); gap: var(--space-2); }
+/* Keep the reserved tick beside the label. A hidden tick must never wrap
+   onto a line of its own, even if the label needs a second line. */
+.decisionButtons button {
+  display: grid;
+  grid-template-columns: minmax(.85em, 1fr) minmax(0, max-content) minmax(0, 1fr);
+  gap: 0;
+  padding-inline: .24rem;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
 
 .feelingIntensity {
-  margin-top: var(--space-2);
-  padding: .75rem 0 .18rem;
+  padding: .65rem 0 0;
   display: grid;
   gap: var(--space-2);
 }
@@ -362,7 +360,7 @@
   .clueWorkspace { grid-template-columns: minmax(0, 1.45fr) minmax(16rem, .55fr); align-items: start; }
   .wordWorkspace { grid-template-columns: minmax(0, 1fr) minmax(16rem, 18rem); align-items: start; }
   .needWorkspace { grid-template-columns: minmax(0, 1fr) minmax(16rem, 18rem); align-items: start; }
-  .reviewWorkspace { grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); align-items: start; }
+  .reviewWorkspace { grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); align-items: start; }
 
   .guideRail,
   .clueSummary,
@@ -457,7 +455,18 @@
   .clueTray,
   .wordTray { padding: .6rem; }
 
-  .workflowKeys { grid-area: keys; position: static; width:100%; }
+  .workflowKeys {
+    grid-area: keys;
+    position: static;
+    width: 100%;
+    padding-inline: max(16px, env(safe-area-inset-left) + .65rem) max(16px, env(safe-area-inset-right) + .65rem);
+    padding-bottom: max(16px, env(safe-area-inset-bottom) + .55rem);
+  }
+  :global(html[data-home-screen]) .workflowKeys {
+    padding-bottom: max(32px, env(safe-area-inset-bottom) + .55rem);
+  }
+  /* While typing, the controls sit above the display instead of at the edge. */
+  .page:has(.observationField textarea:focus) .workflowKeys { padding-bottom: .55rem; }
 
   .wordToolbar {
     padding: .35rem 0;

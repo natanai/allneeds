@@ -164,7 +164,7 @@ test('sending a check-in to Journal never overwrites an unfinished writing page'
   await page.getByRole('button', { name: 'Continue to words' }).click();
   await page.getByRole('button', { name: 'Continue without a word' }).click();
   await openCheckInReview(page);
-  await page.getByRole('button', { name: 'Build sentence' }).click();
+  await expect(page.getByRole('button', { name: 'Build sentence', exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'Continue in Journal' }).click();
   await expect(page).toHaveURL(/\/alexithymia-support$/);
   await expect(page.getByText(/Journal has an unfinished page/)).toBeVisible();

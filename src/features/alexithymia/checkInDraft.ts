@@ -39,6 +39,17 @@ export function withWordChoice(
     noWordYet: selected ? false : draft.stage === CHECK_IN_STAGE_COUNT && !termOrder.length ? true : draft.noWordYet };
 }
 
+/** Review starts a sentence automatically. An empty, uncertainty-only check-in
+ * can still go straight to Journal without putting words in someone's mouth. */
+export function withReviewStatement(draft: AlexithymiaDraft): AlexithymiaDraft {
+  if (draft.statementEdited) return draft;
+  if (!draft.statement.trim()) {
+    if (draft.stage !== CHECK_IN_STAGE_COUNT) return draft;
+    if (!draft.observation.trim() && !draft.termOrder.length && !draft.selectedNeeds.length) return draft;
+  }
+  return { ...draft, statement: statementFromDraft(draft), statementBasis: supportStatementBasis(draft) };
+}
+
 /** Copy the practice into the same working flow without endorsing its suggestions. */
 export function checkInWithObservation(
   text: string,
@@ -68,11 +79,7 @@ export function checkInWithObservation(
       ])],
     },
   };
-  if (next.statement.trim() && !next.statementEdited) {
-    next.statement = statementFromDraft(next);
-    next.statementBasis = supportStatementBasis(next);
-  }
-  return next;
+  return withReviewStatement(next);
 }
 
 /** Both continuations use one transfer owner and only the person's kept choices. */
@@ -85,7 +92,8 @@ export function journalDraftFromCheckIn(draft: AlexithymiaDraft) {
       return term && (draft.decisions[id] === 'fits' || draft.decisions[id] === 'maybe') ? [term] : [];
     }),
     needSlugs: draft.selectedNeeds,
-    statement: draft.statement,
+    statement: withReviewStatement(draft).statement,
+    statementEdited: draft.statementEdited,
     mood: shapeToJournalMood(draft.shape, draft.overallMood),
     bodyClues: Object.entries(draft.selectedCues).flatMap(([id, intensity]) => {
       const option = bodyOptions.get(id);

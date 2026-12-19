@@ -90,7 +90,7 @@ for (const viewport of [
     await expect(page.getByRole('button', { name: /^Move .* (earlier|later)$/ })).toHaveCount(0);
     await page.getByRole('article').evaluate((element) => { element.scrollTop = 0; window.scrollTo(0, 0); });
     await page.screenshot({ path: `test-results/check-in-recap-${viewport.width}${viewport.largeText ? '-large' : ''}.png` });
-    await page.getByRole('button', { name: 'Build sentence', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Build sentence', exact: true })).toHaveCount(0);
     const statement = page.getByRole('textbox', { name: 'Your statement', exact: true });
     await expect(statement).toHaveValue('I feel calm, I feel tired, and I feel gratitude because I need rest and understanding.');
     await statement.fill('These are my own words.');

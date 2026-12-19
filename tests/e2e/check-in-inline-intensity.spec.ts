@@ -151,11 +151,12 @@ test('manual Maybe stays tentative, while direct rating transfers to Journal wit
   await magnet.getByRole('slider').fill('4');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await page.getByRole('button', { name: 'Continue to your words', exact: true }).click();
-  await page.getByRole('button', { name: 'Build sentence', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Build sentence', exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'Continue in Journal', exact: true }).click();
   const journal = page.getByRole('dialog', { name: 'Journal', exact: true });
   await journal.getByRole('button', { name: 'Save', exact: true }).click();
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('allneeds.v2.journal') ?? 'null')?.data?.entries?.[0]);
+  expect(saved.notes).toBe('I feel anxiety.');
   expect(saved.feelings).toEqual([{ feeling: 'Anxiety', intensity: 4 }]);
   expect(saved.guidedSupport.terms).toEqual([{ label: 'Anxiety', role: 'feeling', decision: 'fits' }]);
 });
