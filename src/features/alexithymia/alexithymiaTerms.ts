@@ -150,6 +150,8 @@ export function buildSupportStatement({
   noWordYet: boolean;
   decisions?: Record<string, string>;
 }) {
+  // Skipping both choices leaves the person's observation as their reflection.
+  if (!terms.length && !needSlugs.length && observation.trim()) return observation.trim();
   const cleanObservation = observation.trim().replace(/[,.!?]+$/, '').trimEnd();
   const observationClause = cleanObservation
     ? /^when\b/i.test(cleanObservation)

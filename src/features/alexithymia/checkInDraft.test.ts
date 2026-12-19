@@ -38,6 +38,9 @@ describe('automatic check-in reflection', () => {
     const unsure = { ...createCheckInDraft(), stage: 5, noWordYet: true };
     expect(withReviewStatement(unsure).statement).toBe('');
     expect(journalDraftFromCheckIn(unsure).notes).toBe('');
+    const observation = 'The call ended. I took a break.';
+    expect(withReviewStatement({ ...unsure, observation }).statement).toBe(observation);
+    expect(journalDraftFromCheckIn({ ...unsure, observation }).notes).toBe(observation);
     expect(withReviewStatement({ ...unsure, selectedNeeds: ['rest'] }).statement).toBe('I need rest.');
   });
 });
@@ -143,7 +146,7 @@ describe('Observations into the existing check-in', () => {
     writeAlexithymiaDraftAgainst(first, null, storage);
     const expected = readAlexithymiaDraft(storage);
     const next = checkInWithObservation('They closed the laptop.', 'unmet', first);
-    expect(next.statement).toContain('they closed the laptop');
+    expect(next.statement).toBe('They closed the laptop.');
     const newer = { ...first, observation: 'Work from another tab.' };
     writeAlexithymiaDraftAgainst(newer, expected, storage);
     expect(() => writeAlexithymiaDraftAgainst(next, expected, storage)).toThrow(/another tab/);
