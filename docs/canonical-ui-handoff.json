@@ -4,7 +4,7 @@
   "branch": "main",
   "updatedOn": "2026-12-19",
   "published": true,
-  "productionBaseline": "cd6a5e43cbea765d74789bc3193fff03302c8774",
+  "productionBaseline": "6556ad17bef220874b2ef058f977f3d97d84ecf7",
   "status": "Canonical UI is on main. The mobile and Classic follow-up merged in 48a0532. The December 3 verification below describes the original migration.",
   "releasePolicy": "Use a dedicated branch from current main. Verify release status against the Pages run for the merge commit.",
   "direction": [
@@ -351,6 +351,25 @@
     },
     "limits": [
       "The Chromium suite was interrupted and resumed. The final change received focused reruns. Mobile WebKit was emulated. Physical iPhone corner spacing remains a hands-on check."
+    ]
+  },
+  "communityStrategies": {
+    "date": "2026-12-19",
+    "pullRequest": 278,
+    "productionCode": "4e0372729cf543029217a0519043a6bfc52d7596",
+    "changes": [
+      "The owner retired all 102 system cards, including Hike and the 21 unlinked records mentioned in the December 18 maintenance notes. No retired card needs relinking.",
+      "The community feed and the protected submission registry supply Need decks. Writing remains available without a feed. Saved Inventory entries keep their own text and ownership. The evidence standard remains available for future proposals."
+    ],
+    "verification": {
+      "unitPassed": 454,
+      "unitFiles": 73,
+      "catalog": "Compared the production bundle with the prior release. All Need content except retired card links, all Feelings and Faux Feelings, and every contributor submission matched. The system list is empty.",
+      "mobileWebKit": "Nine cases passed. An additional upgrade check saved a card on the previous release and reopened it in the new Inventory with identical stored data.",
+      "ui": "Strict ownership check and strategy state checks passed at 390 and 1280 CSS pixels. Offline upgrade and reconnect passed."
+    },
+    "limits": [
+      "Public feed coverage can change. Verification used synthetic local inventories and public data. No signed-in account or physical phone was used."
     ]
   }
 }
