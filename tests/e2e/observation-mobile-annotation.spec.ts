@@ -3,6 +3,7 @@ import { expect, test } from './fixtures';
 test('mobile exposes active annotations in a notes ledger while preserving tap-to-explain', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/observations');
+  await expect(page.locator('html')).toHaveAttribute('data-app-state', 'ready');
 
   const editor = page.getByRole('textbox', { name: 'What did you notice?' });
   const observation = 'My partner is confusing and sometimes just won’t talk to me.';
@@ -57,6 +58,7 @@ test('mobile exposes active annotations in a notes ledger while preserving tap-t
 test('retrieval explanations expose the actual matched terms', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/observations');
+  await expect(page.locator('html')).toHaveAttribute('data-app-state', 'ready');
 
   const editor = page.getByRole('textbox', { name: 'What did you notice?' });
   await editor.fill('Sometimes my partner just stops talking to me and I don’t really understand why.');

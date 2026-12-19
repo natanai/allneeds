@@ -107,6 +107,7 @@ test('filtered browse state and exact scroll position survive Back and Forward',
   const runtimeProblems = collectRuntimeProblems(page);
   await page.setViewportSize({ width: 1280, height: 600 });
   await page.goto('/feelings');
+  await expect(page.locator('html')).toHaveAttribute('data-app-state', 'ready');
   const search = page.getByPlaceholder('Search feelings');
   const board = page.getByLabel('Feelings magnet board');
   await search.fill('a');

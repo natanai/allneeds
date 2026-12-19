@@ -17,6 +17,7 @@ test('an Observation draft survives routes and reload, then copies safely into d
   const runtimeProblems = collectRuntimeProblems(page);
   const observation = 'Tuesday at 3 p.m. in the kitchen, I heard “Please wait” twice.';
   await page.goto('/observations');
+  await expect(page.locator('html')).toHaveAttribute('data-app-state', 'ready');
   const editor = page.getByLabel('What did you notice?');
   await editor.fill(observation);
   const loadMatches = page.getByRole('button', { name: 'Explore possible feelings and needs' });

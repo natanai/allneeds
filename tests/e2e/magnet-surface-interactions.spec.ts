@@ -26,6 +26,7 @@ async function ensurePhysicsOn(board: Locator) {
 
 async function showOnlyAcceptance(page: Page) {
   await page.goto('/needs');
+  await expect(page.locator('html')).toHaveAttribute('data-app-state', 'ready');
   await page.getByRole('searchbox', { name: 'Search needs' }).fill('Acceptance');
   const board = page.getByLabel('Needs magnet board');
   await expect(board).toHaveAttribute('data-ready', 'true');

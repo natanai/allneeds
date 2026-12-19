@@ -13,6 +13,7 @@ for (const catalog of [
 ] as const) {
   test(`${catalog.path} search remains stationary as results contract`, async ({ page }) => {
     await page.goto(catalog.path);
+    await expect(page.locator('html')).toHaveAttribute('data-app-state', 'ready');
     const search = page.getByPlaceholder(catalog.search);
     await search.evaluate((input) => {
       const documentTop = input.getBoundingClientRect().top + window.scrollY;

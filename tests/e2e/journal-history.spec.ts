@@ -323,6 +323,7 @@ test('backdated journal experiences keep their plotted day while showing the ori
 test('desktop trackpad-style zoom changes the history window without scaling its mood axis', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await seed(page); await page.goto('/inventory/journal');
+  await expect(page.locator('html')).toHaveAttribute('data-app-state', 'ready');
   const chart = page.getByTestId('history-chart');
   const plot = chart.locator('svg');
   await plot.scrollIntoViewIfNeeded();

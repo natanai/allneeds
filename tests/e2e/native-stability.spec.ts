@@ -375,6 +375,7 @@ test('warm primary routes render directly without replacement loaders', async ({
 test('content magnet locations survive reload and stay independent across viewport classes', async ({ page }) => {
   const runtimeProblems = collectRuntimeProblems(page);
   await page.goto('/feelings');
+  await expect(page.locator('html')).toHaveAttribute('data-app-state', 'ready');
   const board = page.getByLabel('Feelings magnet board');
   await expect(board).toHaveAttribute('data-ready', 'true');
   const playToggle = board.getByRole('switch');
@@ -438,6 +439,7 @@ test('a saved magnet at the edge stays there when its viewport is restored', asy
 test('a held magnet pushes nearby magnets before the drop restores contact', async ({ page }) => {
   const runtimeProblems = collectRuntimeProblems(page);
   await page.goto('/feelings');
+  await expect(page.locator('html')).toHaveAttribute('data-app-state', 'ready');
   const board = page.getByLabel('Feelings magnet board');
   await expect(board).toHaveAttribute('data-ready', 'true');
   const playToggle = board.getByRole('switch');
@@ -531,6 +533,7 @@ test.describe('mobile native-shell contracts', () => {
   test('Play mode keeps a touch drag on the magnet instead of scrolling the page', async ({ page }) => {
     const runtimeProblems = collectRuntimeProblems(page);
     await page.goto('/feelings');
+    await expect(page.locator('html')).toHaveAttribute('data-app-state', 'ready');
     const board = page.getByLabel('Feelings magnet board');
     await expect(board).toHaveAttribute('data-ready', 'true');
     const playToggle = board.getByRole('switch');

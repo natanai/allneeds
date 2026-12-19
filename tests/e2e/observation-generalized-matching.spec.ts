@@ -2,6 +2,7 @@ import { expect, test } from './fixtures';
 
 test('ordinary quoted wording with a postposed recipient yields evidence-backed possibilities', async ({ page }) => {
   await page.goto('/observations');
+  await expect(page.locator('html')).toHaveAttribute('data-app-state', 'ready');
   const editor = page.getByRole('textbox', { name: 'What did you notice?' });
 
   await editor.fill('I got in a fight with my partner. They said “you are stupid” to me.');
@@ -18,6 +19,7 @@ test('ordinary quoted wording with a postposed recipient yields evidence-backed 
 
 test('a negative trait word about an object inside a quote stays out of the personal-evaluation family', async ({ page }) => {
   await page.goto('/observations');
+  await expect(page.locator('html')).toHaveAttribute('data-app-state', 'ready');
   const editor = page.getByRole('textbox', { name: 'What did you notice?' });
 
   await editor.fill('My coworker said “the computer is stupid” to me.');

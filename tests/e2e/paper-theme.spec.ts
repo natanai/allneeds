@@ -5,6 +5,7 @@ for (const width of [320, 390, 1280]) {
   test(`molded shortcuts share a baseline, captions and native destinations at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 850 });
     await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('data-app-state', 'ready');
     const main = page.locator('main');
     await expect(page.locator('html')).toHaveAttribute('data-theme-canvas', 'solid');
     const menu = page.getByLabel('Primary navigation magnets');
@@ -106,6 +107,7 @@ test('switching materials remeasures resting magnets and preserves usable placem
 test('the whole shortcut and caption activate the same key and independent material edits survive prepaint', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-app-state', 'ready');
   const main = page.getByRole('main');
   const link = main.getByRole('link', { name: 'Feelings', exact: true });
   const face = link.locator('[data-shortcut-face]');
@@ -151,6 +153,7 @@ test('the whole shortcut and caption activate the same key and independent mater
 test('shortcut holds a single press through release and cancels an abandoned pointer', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-app-state', 'ready');
   const link = page.getByRole('main').getByRole('link', { name: 'Feelings', exact: true });
   const face = link.locator('[data-shortcut-face]');
   const key = link.locator('[data-shortcut-key]');
@@ -255,6 +258,7 @@ test('non-default presets share independent home magnets and the editable instru
 test('spaced columns retain the same independent movement, destination and reset lifecycle', async ({page})=>{
   await page.setViewportSize({width:1280,height:900});
   await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-app-state', 'ready');
   const trigger=page.getByLabel('Primary navigation magnets').getByRole('button',{name:'Customizer',exact:true});
   await trigger.focus();await trigger.press('Enter');
   const panel=page.getByRole('dialog',{name:'Customizer'});
@@ -285,6 +289,7 @@ test('spaced columns retain the same independent movement, destination and reset
 test('home objects are independent, never activate on drag and reset on return', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-app-state', 'ready');
   const board = page.getByLabel('Home shortcuts', { exact: true });
   await expect(board).toHaveAttribute('data-ready', 'true');
   await expect(board.locator('[data-magnet-id]')).toHaveCount(6);
@@ -313,6 +318,7 @@ test('home objects are independent, never activate on drag and reset on return',
 test('empty home surface can push a word magnet with the shared solver', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-app-state', 'ready');
   const board = page.getByLabel('Home shortcuts', { exact: true });
   await expect(board).toHaveAttribute('data-ready', 'true');
   const caption = board.locator('[data-magnet-id="home-caption-feelings"]');
@@ -333,6 +339,7 @@ test('empty home surface can push a word magnet with the shared solver', async (
 test('home magnets slide over the printed prompt and support link to all panel edges', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-app-state', 'ready');
   const panel = page.getByRole('main');
   const board = page.getByLabel('Home shortcuts', { exact: true });
   await expect(board).toHaveAttribute('data-ready', 'true');
@@ -373,6 +380,7 @@ test('home magnets slide over the printed prompt and support link to all panel e
 test('home devices bump and push a chain without overlapping during a fast drag or release', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-app-state', 'ready');
   const board = page.getByLabel('Home shortcuts', { exact: true });
   await expect(board).toHaveAttribute('data-ready', 'true');
   const read = () => board.locator('[data-home-part="device"]').evaluateAll(els => els.map(el => {
@@ -410,6 +418,7 @@ test('home devices bump and push a chain without overlapping during a fast drag 
 test('home device grips the board after a quick unobstructed release', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-app-state', 'ready');
   const board = page.getByLabel('Home shortcuts', { exact: true });
   await expect(board).toHaveAttribute('data-ready', 'true');
   const device = board.locator('[data-magnet-id="home-device-observations"]');
@@ -461,6 +470,7 @@ test('a separated home caption can retreat without displacing its stationary dev
   await page.setViewportSize({width:390,height:844});
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-app-state', 'ready');
   const board=page.getByLabel('Home shortcuts',{exact:true});
   await expect(board).toHaveAttribute('data-ready','true');
   const caption=board.getByRole('link',{name:'Feelings word magnet',exact:true});
@@ -483,6 +493,7 @@ test('immediate Back restores every moved home object even when the outgoing rou
   await page.setViewportSize({width:390,height:844});
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-app-state', 'ready');
   const board=page.getByLabel('Home shortcuts',{exact:true});
   await expect(board).toHaveAttribute('data-ready','true');
   const positions=()=>board.locator('[data-home-part]').evaluateAll(els=>els.map(el=>({id:el.getAttribute('data-magnet-id'),x:(el as HTMLElement).style.getPropertyValue('--magnet-x'),y:(el as HTMLElement).style.getPropertyValue('--magnet-y')})));

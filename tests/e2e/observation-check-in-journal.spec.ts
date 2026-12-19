@@ -11,6 +11,7 @@ async function readDraft(page: Page) {
 }
 async function writeObservation(page: Page, text = observation) {
   await page.goto('/observations');
+  await expect(page.locator('html')).toHaveAttribute('data-app-state', 'ready');
   await page.getByRole('textbox', { name: 'What did you notice?' }).fill(text);
 }
 async function seedCheckIn(page: Page) {
@@ -136,6 +137,7 @@ test('can continue without Explore, skip optional clues, and save without endors
 test('entry choice fits a narrow phone with enlarged text and Escape restores its trigger', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('/inventory/journal');
+  await expect(page.locator('html')).toHaveAttribute('data-app-state', 'ready');
   await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
   const trigger = page.getByRole('button', { name: 'New entry', exact: true });
   await trigger.focus(); await trigger.press('Enter');

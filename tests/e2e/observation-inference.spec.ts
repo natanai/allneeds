@@ -31,6 +31,7 @@ test('the shared local analysis powers highlights, Quick Check, and guaranteed e
   });
 
   await page.goto('/observations');
+  await expect(page.locator('html')).toHaveAttribute('data-app-state', 'ready');
   const editor = page.getByRole('textbox', { name: 'What did you notice?' });
   await expect(editor).toHaveAttribute('contenteditable', 'true');
   await expect(page.locator('[data-observation-editor="single-surface"] textarea')).toHaveCount(0);
@@ -93,6 +94,7 @@ test('the shared local analysis powers highlights, Quick Check, and guaranteed e
 
 test('concrete observations still receive vocabulary when no specific event family matches', async ({ page }) => {
   await page.goto('/observations');
+  await expect(page.locator('html')).toHaveAttribute('data-app-state', 'ready');
   const editor = page.getByRole('textbox', { name: 'What did you notice?' });
   const concrete = 'Tuesday at 3 p.m. in the kitchen, I heard “Please wait” twice.';
 
@@ -111,6 +113,7 @@ test('concrete observations still receive vocabulary when no specific event fami
 
 test('Met keeps the same Need exploration available and projects usable Feeling words', async ({ page }) => {
   await page.goto('/observations');
+  await expect(page.locator('html')).toHaveAttribute('data-app-state', 'ready');
   const editor = page.getByRole('textbox', { name: 'What did you notice?' });
   await editor.fill('We agreed to meet at 7 and then they canceled.');
   await page.getByRole('button', { name: 'Explore possible feelings and needs' }).click();
@@ -127,6 +130,7 @@ test('Met keeps the same Need exploration available and projects usable Feeling 
 
 test('observable event-family matches explain themselves without becoming direct self-report', async ({ page }) => {
   await page.goto('/observations');
+  await expect(page.locator('html')).toHaveAttribute('data-app-state', 'ready');
   const editor = page.getByRole('textbox', { name: 'What did you notice?' });
 
   await editor.fill('My coworker interrupted me while I was speaking.');
@@ -140,6 +144,7 @@ test('observable event-family matches explain themselves without becoming direct
 test('plain-text editing, line breaks, explanations, and highlight ranges stay on one surface', async ({ page }) => {
   const runtimeProblems = collectRuntimeProblems(page);
   await page.goto('/observations');
+  await expect(page.locator('html')).toHaveAttribute('data-app-state', 'ready');
   const editor = page.getByRole('textbox', { name: 'What did you notice?' });
 
   await editor.fill('I feel anxious.');
@@ -194,6 +199,7 @@ test('plain-text editing, line breaks, explanations, and highlight ranges stay o
 
 test('unclassified and identity wording stay unhighlighted while exploration remains available', async ({ page }) => {
   await page.goto('/observations');
+  await expect(page.locator('html')).toHaveAttribute('data-app-state', 'ready');
   const editor = page.getByRole('textbox', { name: 'What did you notice?' });
 
   await editor.fill('Guilt');

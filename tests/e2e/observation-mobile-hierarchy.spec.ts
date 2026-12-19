@@ -5,6 +5,7 @@ import refrigeratorTheme from '../../src/features/customizer/refrigeratorTheme.j
 test('the empty writing surface contains a single prompt at enlarged phone text size', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('/observations');
+  await expect(page.locator('html')).toHaveAttribute('data-app-state', 'ready');
   await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
   const editor = page.getByRole('textbox', { name: 'What did you notice?' });
   const prompts = page.locator('[data-ui-owner="WritingPlaceholder"]');
@@ -27,6 +28,7 @@ test('the empty writing surface contains a single prompt at enlarged phone text 
 test('mobile keeps observation actions compact and results ahead of secondary controls', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/observations');
+  await expect(page.locator('html')).toHaveAttribute('data-app-state', 'ready');
 
   const editor = page.getByRole('textbox', { name: 'What did you notice?' });
   await expect(editor).toHaveAttribute('data-ui-owner','EditableText');
