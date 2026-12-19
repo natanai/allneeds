@@ -61,6 +61,7 @@ test('nav Play order becomes the compact grid order and survives reload', async 
   });
 
   await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-app-state', 'ready');
   const board = page.getByLabel('Primary navigation magnets');
   await expect(board).toHaveAttribute('data-ready', 'true');
   const playToggle = board.getByRole('switch');

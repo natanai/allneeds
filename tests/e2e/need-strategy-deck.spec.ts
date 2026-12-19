@@ -4,6 +4,7 @@ test.describe('need strategy deck', () => {
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/needs/support');
+    await expect(page.locator('html')).toHaveAttribute('data-app-state', 'ready');
   });
 
   test('supports keyboard and horizontal swipe navigation', async ({ page }) => {

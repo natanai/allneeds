@@ -17,6 +17,7 @@ test('an Observation draft survives routes and reload, then copies safely into d
   const runtimeProblems = collectRuntimeProblems(page);
   const observation = 'Tuesday at 3 p.m. in the kitchen, I heard “Please wait” twice.';
   await page.goto('/observations');
+  await expect(page.locator('html')).toHaveAttribute('data-app-state', 'ready');
   const editor = page.getByLabel('What did you notice?');
   await editor.fill(observation);
   const loadMatches = page.getByRole('button', { name: 'Explore possible feelings and needs' });
@@ -295,7 +296,7 @@ test('A Journal save completes the matching Alexithymia check-in, not the unfini
   await page.getByRole('button', { name: 'Continue to words' }).click();
   await page.getByRole('button', { name: 'Continue without a word', exact: true }).click();
   await openCheckInReview(page);
-  await page.getByRole('button', { name: 'Build sentence' }).click();
+  await expect(page.getByRole('button', { name: 'Build sentence', exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'Continue in Journal' }).click();
   const journalDialog = page.getByRole('dialog', { name: 'Journal' });
   await expect(journalDialog.getByLabel('Reflection')).toHaveValue(/I heard the meeting move to tomorrow/);

@@ -11,6 +11,7 @@ async function readDraft(page: Page) {
 }
 async function writeObservation(page: Page, text = observation) {
   await page.goto('/observations');
+  await expect(page.locator('html')).toHaveAttribute('data-app-state', 'ready');
   await page.getByRole('textbox', { name: 'What did you notice?' }).fill(text);
 }
 async function seedCheckIn(page: Page) {
@@ -60,11 +61,11 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 
       const suggestedNeeds = page.getByLabel('Needs from your observation', { exact: true });
       await suggestedNeeds.getByRole('button', { name: 'Add Support', exact: true }).click();
       await openCheckInReview(page);
-      await page.getByRole('button', { name: 'Build sentence', exact: true }).click();
-      await expect(page.getByRole('textbox', { name: 'Your statement', exact: true })).toHaveValue(/I might feel anxiety/);
+      await expect(page.getByRole('button', { name: 'Build sentence', exact: true })).toHaveCount(0);
+      await expect(page.getByRole('textbox', { name: 'Your statement', exact: true })).toHaveValue(/I might have felt anxiety because I was needing support/);
       await page.getByRole('button', { name: 'Continue in Journal', exact: true }).click();
       const journal = page.getByRole('dialog', { name: 'Journal', exact: true });
-      await expect(journal.getByRole('textbox', { name: 'Reflection', exact: true })).toHaveValue(/I might feel anxiety/);
+      await expect(journal.getByRole('textbox', { name: 'Reflection', exact: true })).toHaveValue(/I might have felt anxiety because I was needing support/);
       await journal.getByRole('button', { name: 'Save', exact: true }).click();
       await expect(journal).toHaveCount(0);
       const entries = await page.evaluate(() => JSON.parse(localStorage.getItem('allneeds.v2.journal')!).data.entries);
@@ -136,6 +137,7 @@ test('can continue without Explore, skip optional clues, and save without endors
 test('entry choice fits a narrow phone with enlarged text and Escape restores its trigger', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('/inventory/journal');
+  await expect(page.locator('html')).toHaveAttribute('data-app-state', 'ready');
   await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
   const trigger = page.getByRole('button', { name: 'New entry', exact: true });
   await trigger.focus(); await trigger.press('Enter');

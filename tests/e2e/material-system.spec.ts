@@ -95,6 +95,7 @@ test('one display color reaches the home device, feed fields and journal graph a
 for(const width of [390,1280])test('wheel icon and categorical plot share actual palette and readable ink at '+width+'px',async({page})=>{
   await page.setViewportSize({width,height:844});
   await page.goto('/feelings');
+  await expect(page.locator('html')).toHaveAttribute('data-app-state', 'ready');
   const trigger=page.getByLabel('Primary navigation magnets').getByRole('button',{name:'Customizer',exact:true});
   await trigger.focus();await trigger.press('Enter');
   const panel=page.getByRole('dialog',{name:'Customizer'});

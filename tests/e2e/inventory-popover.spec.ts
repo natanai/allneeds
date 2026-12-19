@@ -702,6 +702,7 @@ test('the flap has a touch close gesture and the paper stays at the front of the
 test('filing wheel seeks to both absolute ends and follows vertical rummaging', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/inventory');
+  await expect(page.locator('html')).toHaveAttribute('data-app-state', 'ready');
   const bag = page.getByRole('dialog', { name: 'Strategy inventory' });
   const deck = bag.getByRole('list', { name: 'Need folders' });
   const wheel = bag.getByRole('slider', { name: 'Rummage through folders' });

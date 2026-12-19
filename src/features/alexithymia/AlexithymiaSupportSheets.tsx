@@ -258,7 +258,7 @@ export function CandidateSheet({
   return (
     <SupportSheet open={Boolean(term)} title={term?.label ?? 'Word details'} titleId="alex-candidate-sheet-title" onClose={onClose}>
       {term ? (
-        <>
+        <div className={styles.termDetails}>
           <div className={styles.termHeading}>
             <WordLabel>{term.roleLabel}</WordLabel>
             {match !== null ? <Readout>{match}% {matchLabel}</Readout> : null}
@@ -291,8 +291,9 @@ export function CandidateSheet({
           </div> : null}
 
           {!previewOnly && term.role !== 'faux-feeling' && term.candidate ? (
-            <Disclosure stock="paper" className={styles.matchDetails}>
+            <Disclosure edge="block" className={styles.matchDetails}>
               <DisclosureTrigger variant="row">How this was compared</DisclosureTrigger>
+              {hasReviewedScore ? <PrintedNote size="caption">This percentage shows how closely the word matches the clues you chose. It cannot tell you what you feel; you decide what fits.</PrintedNote> : null}
               {score?.usedChannels.length ? (
                 <dl>
                   {score.body ? <><dt><FieldCaption>Body clues</FieldCaption></dt><dd><PrintedNote size="caption">{percentLine(score.body.match)} from {score.body.cueCount} {score.body.cueCount === 1 ? 'cue' : 'cues'}{cueLabels.length ? `: ${cueLabels.join(', ')}` : ''}</PrintedNote></dd></> : null}
@@ -306,9 +307,7 @@ export function CandidateSheet({
 
           {!previewOnly && (term.role === 'faux-feeling' ? (
             <PrintedNote size="caption">Faux Feelings are not compared with clues. You can keep this word if it helps describe your experience.</PrintedNote>
-          ) : hasReviewedScore ? (
-            <PrintedNote size="caption">This percentage shows how closely the word matches the clues you chose. It cannot tell you what you feel; you decide what fits.</PrintedNote>
-          ) : (
+          ) : hasReviewedScore ? null : (
             <PrintedNote size="caption">{term.candidate ? 'No comparison is available from these clues.' : 'This word is not compared with clues.'} You can still decide whether it fits.</PrintedNote>
           ))}
 
@@ -323,7 +322,7 @@ export function CandidateSheet({
               ) : null}
             </div>
           ) : null}
-        </>
+        </div>
       ) : null}
     </SupportSheet>
   );

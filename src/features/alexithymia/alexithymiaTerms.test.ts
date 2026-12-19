@@ -87,7 +87,7 @@ describe('Alexithymia Support statement builder', () => {
       terms: [customWorkingTerm('mixed up')],
       needSlugs: ['understanding'],
       noWordYet: false,
-    })).toBe('When we stopped talking after dinner, I feel mixed up because I need understanding.');
+    })).toBe('When we stopped talking after dinner, I felt mixed up because I was needing understanding.');
   });
 
   it('never inserts a fallback Need or a generated request', () => {
@@ -105,7 +105,7 @@ describe('Alexithymia Support statement builder', () => {
       terms: [customWorkingTerm('uneasy')],
       needSlugs: [],
       noWordYet: false,
-    })).toBe('When I heard the door close, I feel uneasy.');
+    })).toBe('When I heard the door close, I felt uneasy.');
   });
 
   it('preserves a selected Faux Feeling in the person’s language', () => {

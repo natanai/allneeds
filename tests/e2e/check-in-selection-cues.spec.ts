@@ -200,6 +200,7 @@ for (const scenario of scenarios) {
 test('Observation provenance is not a selected word; partial comparisons and custom words still show the actual decision', async ({ page }) => {
   await seedTheme(page, flatLight);
   await page.goto('/observations');
+  await expect(page.locator('html')).toHaveAttribute('data-app-state', 'ready');
   await page.getByRole('textbox', { name: 'What did you notice?' }).fill('I felt anxiety when I asked for support.');
   await page.getByRole('button', { name: 'Continue with check-in', exact: true }).click();
   await page.getByRole('button', { name: 'Continue', exact: true }).click();

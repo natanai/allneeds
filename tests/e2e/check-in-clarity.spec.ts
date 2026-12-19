@@ -120,6 +120,7 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 1280, height: 900 
     const separateObservation = 'The window was open when I arrived.';
     const checkInObservation = 'The clock showed 3 p.m. when the meeting ended.';
     await page.goto('/observations');
+    await expect(page.locator('html')).toHaveAttribute('data-app-state', 'ready');
     await page.getByRole('textbox', { name: 'What did you notice?' }).fill(separateObservation);
     await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('allneeds.v2.observation.draft') ?? 'null')?.data?.text)).toBe(separateObservation);
     await start(page, checkInObservation);
@@ -171,13 +172,72 @@ test('mobile body-area chooser and all-cues view never leave the check-in; expli
   await expect(page.getByRole('button', { name: 'Body clues 2 cues selected.', exact: true })).toBeVisible();
 });
 
+test('installed phone check-in keeps controls clear and opens with a complete editable reflection', async ({ page }) => {
+  await page.setViewportSize({ width: 393, height: 793 });
+  await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }));
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const checkKeys = async (stage: number) => {
+    const footer = page.locator(`[data-workflow-stage="${stage}"] > footer`);
+    await expect(footer).toBeVisible();
+    for (const key of await footer.getByRole('button').all()) {
+      const box = (await key.boundingBox())!;
+      expect(box.x).toBeGreaterThanOrEqual(16);
+      expect(box.x + box.width).toBeLessThanOrEqual(393 - 16);
+      expect(box.height).toBeGreaterThanOrEqual(44);
+      expect(box.y + box.height).toBeLessThanOrEqual(793 - 32);
+    }
+  };
+  await start(page, 'The call ended.');
+  await page.getByRole('textbox', { name: 'What happened?', exact: true }).blur();
+  await checkKeys(1);
+  await clues(page);
+  await checkKeys(2);
+  await words(page);
+  await checkKeys(3);
+  await page.getByRole('searchbox', { name: 'Search feelings and other emotion words' }).fill('Sad');
+  await page.getByRole('button', { name: 'Options for Sad', exact: true }).click();
+  const sheet = page.getByRole('dialog', { name: 'Sad', exact: true });
+  await sheet.getByRole('slider', { name: 'Sad intensity' }).fill('6');
+  const maybe = (await sheet.getByRole('button', { name: 'Maybe', exact: true }).boundingBox())!;
+  const dismiss = (await sheet.getByRole('button', { name: 'Not this time', exact: true }).boundingBox())!;
+  expect(maybe.height).toBeGreaterThanOrEqual(44);
+  expect(maybe.height).toBeLessThan(54);
+  expect(dismiss.y).toBe(maybe.y);
+  expect(dismiss.height).toBe(maybe.height);
+  const comparison = sheet.getByText('How this was compared', { exact: true });
+  expect((await comparison.boundingBox())!.y).toBeGreaterThan(dismiss.y + dismiss.height);
+  await sheet.getByRole('button', { name: 'Close Sad', exact: true }).click();
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await checkKeys(4);
+  await page.getByRole('button', { name: 'Add Needs', exact: true }).click();
+  const picker = page.getByRole('dialog', { name: 'What matters to you here?', exact: true });
+  await picker.getByRole('searchbox').fill('Understanding');
+  await picker.getByRole('button', { name: 'Understanding', exact: true }).click();
+  const done = picker.getByRole('button', { name: 'Done', exact: true });
+  const bounds = (await done.boundingBox())!;
+  expect(bounds.y + bounds.height).toBeLessThanOrEqual(793 - 32);
+  await done.click();
+  await openCheckInReview(page);
+  await checkKeys(5);
+  const statement = page.getByRole('textbox', { name: 'Your statement', exact: true });
+  const sentence = 'When the call ended, I felt sad because I was needing understanding.';
+  await expect(statement).toHaveValue(sentence);
+  await expect(statement).toBeInViewport({ ratio: 1 });
+  await expect(statement).toBeEditable();
+  await page.reload();
+  await page.getByRole('button', { name: 'Continue previous check-in', exact: true }).click();
+  await expect(statement).toHaveValue(sentence);
+  await page.getByRole('button', { name: 'Continue in Journal', exact: true }).click();
+  await expect(page.getByRole('textbox', { name: 'Reflection', exact: true })).toHaveValue(sentence);
+});
+
 test('Maybe, generated updates, personal edits, Need clearing, and replacement undo stay coherent', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await start(page); await clues(page); await words(page); await maybeFear(page);
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await openCheckInReview(page);
   const statement = page.getByRole('textbox', { name: 'Your statement', exact: true });
-  await page.getByRole('button', { name: 'Build sentence', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Build sentence', exact: true })).toHaveCount(0);
   await expect(statement).toHaveValue('I might feel fear.');
   await page.getByRole('button', { name: 'Edit Needs', exact: true }).click();
   await page.getByRole('button', { name: 'Add Needs', exact: true }).click();
@@ -745,7 +805,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 
     await page.getByRole('button', { name: 'Continue to your words', exact: true }).click();
     await assertChrome(5);
     await expect(page.getByText('These are the words that fit for this moment.', { exact: false })).toHaveCount(0);
-    await page.getByRole('button', { name: 'Build sentence', exact: true }).click();
-    await expect(page.getByRole('textbox', { name: 'Your statement', exact: true })).toHaveValue(/^When a note to keep, /);
+    await expect(page.getByRole('button', { name: 'Build sentence', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('textbox', { name: 'Your statement', exact: true })).toHaveValue('A note to keep.');
   });
 }

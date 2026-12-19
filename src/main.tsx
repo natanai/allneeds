@@ -8,7 +8,7 @@ import { waitForAppShellVisualReady } from './app/bootReadiness';
 import { preloadAppAssets } from './app/preloadAppAssets';
 import { registerServiceWorker } from './app/registerServiceWorker';
 import { markAppReady, startUxMetrics } from './app/uxMetrics';
-import { initializeBlueskyForCurrentPage } from './features/account/blueskyAccount';
+import { initializeBlueskyForCurrentPage, isInstalledHomeScreenApp } from './features/account/blueskyAccount';
 import { applyThemeToRoot, readTheme, THEME_CHANGED_EVENT, THEME_KEY } from './features/customizer/customizerSettings';
 import './styles/fonts.css';
 import './styles/tokens.css';
@@ -17,6 +17,7 @@ import './styles/windowControls.css';
 import './components/materials/materialSurfaces.css';
 
 const applyStoredTheme = () => applyThemeToRoot(readTheme());
+document.documentElement.toggleAttribute('data-home-screen', isInstalledHomeScreenApp());
 applyStoredTheme();
 // writeTheme applies locally, including when browser storage is unavailable.
 // A profile import can also announce a change without a payload.

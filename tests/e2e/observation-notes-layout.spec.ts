@@ -4,6 +4,7 @@ for (const width of [320, 390, 768, 1024, 1280]) {
   test(`observation text notes stay within the writing column at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/observations');
+    await expect(page.locator('html')).toHaveAttribute('data-app-state', 'ready');
     const editor = page.locator('#observation-text');
     await editor.fill('Today');
     const toggle = page.getByRole('button', { name: /notes \(1\)/i });

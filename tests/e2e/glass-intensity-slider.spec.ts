@@ -2,6 +2,7 @@ import { expect, test } from './fixtures';
 
 test('shared intensity slider changes from solid thumb to glass during pointer interaction', async ({ page }) => {
   await page.goto('/feelings/body-cues');
+  await expect(page.locator('html')).toHaveAttribute('data-app-state', 'ready');
   const slider = page.getByRole('slider', { name: 'Tight or constricted intensity' });
   await slider.scrollIntoViewIfNeeded();
 

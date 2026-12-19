@@ -150,24 +150,29 @@ export function buildSupportStatement({
   noWordYet: boolean;
   decisions?: Record<string, string>;
 }) {
-  const cleanObservation = observation.trim().replace(/[.!?]+$/, '');
+  // Skipping both choices leaves the person's observation as their reflection.
+  if (!terms.length && !needSlugs.length && observation.trim()) return observation.trim();
+  const cleanObservation = observation.trim().replace(/[,.!?]+$/, '').trimEnd();
   const observationClause = cleanObservation
     ? /^when\b/i.test(cleanObservation)
-      ? cleanObservation
+      ? cleanObservation.replace(/^when\b/i, 'When')
       : `When ${sentenceCase(cleanObservation)}`
     : '';
+  const feeling = observationClause ? 'I felt' : 'I feel';
+  const possibleFeeling = observationClause ? 'I might have felt' : 'I might feel';
   const feelingsClause = terms.length
-    ? joinWords(terms.map((term) => `${decisions?.[term.id] === 'maybe' ? 'I might feel' : 'I feel'} ${term.label.toLocaleLowerCase()}`))
+    ? joinWords(terms.map((term) => `${decisions?.[term.id] === 'maybe' ? possibleFeeling : feeling} ${term.label.toLocaleLowerCase()}`))
     : noWordYet
       ? 'I’m not sure what I feel yet'
       : '';
   const needTitles = needSlugs
     .map((slug) => needsBySlug.get(slug)?.title)
     .filter((title): title is string => Boolean(title));
-  const needsClause = needTitles.length ? `I need ${joinWords(needTitles.map((title) => title.toLocaleLowerCase()))}` : '';
+  const need = observationClause ? 'I was needing' : 'I need';
+  const needsClause = needTitles.length ? `${need} ${joinWords(needTitles.map((title) => title.toLocaleLowerCase()))}` : '';
 
   let experience = feelingsClause;
-  if (feelingsClause && needsClause) experience = `${feelingsClause} because ${needsClause}`;
+  if (terms.length && needsClause) experience = `${feelingsClause} because ${needsClause}`;
   else if (needsClause) experience = needsClause;
 
   const sentence = [observationClause, experience].filter(Boolean).join(observationClause && experience ? ', ' : '');
@@ -179,6 +184,7 @@ export function createSupportJournalDraft({
   terms,
   needSlugs,
   statement,
+  statementEdited,
   mood,
   bodyClues,
   overallRatings,
@@ -192,6 +198,7 @@ export function createSupportJournalDraft({
   terms: SupportTerm[];
   needSlugs: string[];
   statement: string;
+  statementEdited?: boolean;
   mood?: JournalMood;
   bodyClues?: JournalGuidedSupport['bodyClues'];
   overallRatings?: JournalGuidedSupport['overallRatings'];
@@ -206,7 +213,7 @@ export function createSupportJournalDraft({
   const cleanStatement = statement.trim();
   // The finished statement is the person's Reflection. Keep the original
   // observation in guidedSupport without appending a second copy to their text.
-  const notes = cleanStatement || cleanObservation || (terms.length
+  const notes = statementEdited ? cleanStatement : cleanStatement || cleanObservation || (terms.length
     ? `Words you chose: ${terms.map((term) => `${term.label} (${term.roleLabel})`).join(', ')}`
     : '');
   return {

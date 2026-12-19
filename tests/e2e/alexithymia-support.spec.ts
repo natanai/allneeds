@@ -89,9 +89,9 @@ test('combined clues, word roles, user-selected Needs, and Journal handoff stay 
   await expect(selectedNeeds).toBeVisible();
   await expect(selectedNeeds.getByRole('button', { name: /Understanding, selected Need, open ways to support it/ })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Build sentence' }).click();
+  await expect(page.getByRole('button', { name: 'Build sentence', exact: true })).toHaveCount(0);
   const statement = page.getByLabel('Your statement');
-  await expect(statement).toHaveValue(/I feel anxiety, I might feel guilt, and I might feel blamed because I need understanding/);
+  await expect(statement).toHaveValue(/I felt anxiety, I might have felt guilt, and I might have felt blamed because I was needing understanding/);
   await expect(statement).not.toHaveValue(/request|should/i);
   const finishedStatement = await statement.inputValue();
   await page.getByRole('button', { name: /Continue in Journal/ }).click();

@@ -2,6 +2,7 @@ import { expect, test } from './fixtures';
 
 test('desktop navigation magnets stay crisp and steady until an actual drag begins', async ({ page }) => {
   await page.goto('/needs');
+  await expect(page.locator('html')).toHaveAttribute('data-app-state', 'ready');
 
   const board = page.getByLabel('Primary navigation magnets');
   await expect(board).toHaveAttribute('data-ready', 'true');

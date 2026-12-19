@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkInWithObservation, createCheckInDraft, journalDraftFromCheckIn, withWordChoice } from './checkInDraft';
+import { checkInWithObservation, createCheckInDraft, journalDraftFromCheckIn, withReviewStatement, withWordChoice } from './checkInDraft';
 import { createSupportJournalDraft, statementFromDraft, supportTermIndex, customWorkingTerm } from './alexithymiaTerms';
 import { readAlexithymiaDraft, writeAlexithymiaDraftAgainst } from '../../persistence/workflowDrafts';
 import type { StorageDriver } from '../../persistence/storage';
@@ -8,6 +8,42 @@ const memory = (): StorageDriver => {
   const values = new Map<string, string>();
   return { getItem: (key) => values.get(key) ?? null, setItem: (key, value) => { values.set(key, value); }, removeItem: (key) => { values.delete(key); } };
 };
+
+describe('automatic check-in reflection', () => {
+  const sad = supportTermIndex().get('candidate:sadness')!;
+  const words = withWordChoice({ ...createCheckInDraft(), observation: 'When the call ended,', stage: 4 }, sad, 'fits', 6);
+  const review = { ...words, stage: 5, selectedNeeds: ['understanding'] };
+  const sentence = 'When the call ended, I felt sad because I was needing understanding.';
+
+  it('starts on review and sends the same sentence once, even from an old empty review', () => {
+    expect(withReviewStatement(words).statement).toBe('');
+    expect(withReviewStatement(review).statement).toBe(sentence);
+    expect(journalDraftFromCheckIn(review)).toMatchObject({
+      notes: sentence, guidedSupport: { observation: 'When the call ended,', statement: sentence },
+    });
+  });
+
+  it('refreshes tentative and removed choices without filling a deliberately cleared field', () => {
+    const generated = withReviewStatement(review);
+    const possible = withWordChoice(generated, sad, 'maybe');
+    expect(withReviewStatement(possible).statement).toBe('When the call ended, I might have felt sad because I was needing understanding.');
+    const noNeeds = withReviewStatement({ ...generated, selectedNeeds: [] });
+    expect(noNeeds.statement).toBe('When the call ended, I felt sad.');
+    const cleared = { ...noNeeds, statementEdited: true, statement: '' };
+    expect(withReviewStatement(cleared).statement).toBe('');
+    expect(journalDraftFromCheckIn(cleared).notes).toBe('');
+  });
+
+  it('leaves uncertainty alone and never makes a Need the cause of uncertainty', () => {
+    const unsure = { ...createCheckInDraft(), stage: 5, noWordYet: true };
+    expect(withReviewStatement(unsure).statement).toBe('');
+    expect(journalDraftFromCheckIn(unsure).notes).toBe('');
+    const observation = 'The call ended. I took a break.';
+    expect(withReviewStatement({ ...unsure, observation }).statement).toBe(observation);
+    expect(journalDraftFromCheckIn({ ...unsure, observation }).notes).toBe(observation);
+    expect(withReviewStatement({ ...unsure, selectedNeeds: ['rest'] }).statement).toBe('I need rest.');
+  });
+});
 
 describe('direct word ratings', () => {
   const feeling = supportTermIndex().get('candidate:anxiety')!;
@@ -110,7 +146,7 @@ describe('Observations into the existing check-in', () => {
     writeAlexithymiaDraftAgainst(first, null, storage);
     const expected = readAlexithymiaDraft(storage);
     const next = checkInWithObservation('They closed the laptop.', 'unmet', first);
-    expect(next.statement).toContain('they closed the laptop');
+    expect(next.statement).toBe('They closed the laptop.');
     const newer = { ...first, observation: 'Work from another tab.' };
     writeAlexithymiaDraftAgainst(newer, expected, storage);
     expect(() => writeAlexithymiaDraftAgainst(next, expected, storage)).toThrow(/another tab/);
