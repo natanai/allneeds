@@ -2,9 +2,9 @@
   "schemaVersion": 2,
   "repository": "natanai/allneeds",
   "branch": "main",
-  "updatedOn": "2026-12-18",
+  "updatedOn": "2026-12-19",
   "published": true,
-  "productionBaseline": "75627a7641326c130856981e73af94aa98b77952",
+  "productionBaseline": "cd6a5e43cbea765d74789bc3193fff03302c8774",
   "status": "Canonical UI is on main. The mobile and Classic follow-up merged in 48a0532. The December 3 verification below describes the original migration.",
   "releasePolicy": "Use a dedicated branch from current main. Verify release status against the Pages run for the merge commit.",
   "direction": [
@@ -323,6 +323,34 @@
     "limits": [
       "The tests use Chromium 152 and software WebKit 26.5. A physical iPhone and live account sign-in were outside this run.",
       "Inherited content was carried over without editorial review. The Hike association is still one-way and 21 static strategies still have no associated Need."
+    ]
+  },
+  "checkInReflection": {
+    "date": "2026-12-19",
+    "pullRequest": 277,
+    "productionCode": "53d4be742d9bea7d536d38279fb4238eddec9791",
+    "changes": [
+      "Review displays the editable reflection first. Selecting a feeling and a Need with an observation yields the past-tense sentence. An observation alone keeps its exact wording. Personal edits and deliberate clearing survive the transfer to Journal.",
+      "The feeling detail sheet keeps decision labels aligned. Installed phones reserve at least 32 CSS pixels under the Check-in keys and shared mobile sheets account for the lower corners."
+    ],
+    "verification": {
+      "unitPassed": 461,
+      "unitFiles": 73,
+      "build": "passed",
+      "offlineReconnect": "passed",
+      "ownership": {
+        "sourceFiles": 189,
+        "jsxOccurrences": 2343,
+        "cssRules": 1954,
+        "open": 0,
+        "missingOwners": 0,
+        "staleExceptions": 0
+      },
+      "chromium": "All 354 cases passed across runs and focused retries. Some tests had interacted before startup released the inactive UI. They now wait for app readiness. The observation-only handoff was corrected and retested.",
+      "mobileWebKit": "Six scenarios passed across runs, including installed phone layout, Review, personal edits and Journal handoff. Default, Classic and Win95 sheets were checked at 393 by 793 CSS pixels."
+    },
+    "limits": [
+      "The Chromium suite was interrupted and resumed. The final change received focused reruns. Mobile WebKit was emulated. Physical iPhone corner spacing remains a hands-on check."
     ]
   }
 }
