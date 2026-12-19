@@ -30,8 +30,9 @@ function preloadImage(path: string) {
 }
 
 export async function preloadAppAssets(firstController: Promise<void>) {
+  // Start discovery immediately, but never block local tools on the optional feed.
+  void warmAppResources();
   await Promise.all([
-    warmAppResources(),
     ...coreImages.map(preloadImage),
     // The first controller takes over after it caches the catalog. Images
     // loaded before that change would be requested again on first navigation.

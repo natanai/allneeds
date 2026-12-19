@@ -5,11 +5,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useParams } from 'react-router';
 
-import {
-  loadSharedFeedResources,
-  readSharedFeedResources,
-} from '../../app/appResources';
-import type { SharedFeedResources, SharedFeedStrategy } from '../../app/appResources';
+import type { SharedFeedStrategy } from '../../app/appResources';
+import { useStrategyFeed } from '../feed/useStrategyFeed';
+import { MoreStrategies } from '../feed/MoreStrategies';
 import { SaveControl } from '../../components/forms/SaveControl';
 import { assetPath, needsBySlug, strategiesBySlug } from '../../data/catalog';
 import type { Strategy } from '../../domain/models';
@@ -51,7 +49,6 @@ import { NeedFunctionLenses } from './NeedFunctionLenses';
 import styles from './NeedDetailPage.module.css';
 
 type Feedback = { kind: 'success' | 'warning' | 'error'; message: string } | null;
-const EMPTY_SHARED_FEED: SharedFeedResources = { strategies: [], error: '' };
 
 function shuffled<T>(values: T[]) {
   const copy = [...values];
@@ -95,9 +92,7 @@ export function NeedDetailPage() {
   const session = useBlueskySession();
   const { slug = '' } = useParams();
   const need = needsBySlug.get(slug);
-  const [publicFeed, setPublicFeed] = useState<SharedFeedResources>(
-    () => readSharedFeedResources('public', 'recent') ?? EMPTY_SHARED_FEED,
-  );
+  const { feed: publicFeed, loading, load, more } = useStrategyFeed('public', need?.slug);
   const canonicalStrategies = useMemo(
     () => need?.strategies
       .map((reference) => strategiesBySlug.get(reference.slug))
@@ -151,16 +146,6 @@ export function NeedDetailPage() {
   const formDraftRef = useWorkflowDraftPersistence(formDraft, writeCurrentDraft);
 
   useEffect(() => {
-    let cancelled = false;
-    const cached = readSharedFeedResources('public', 'recent');
-    if (cached) setPublicFeed(cached);
-    void loadSharedFeedResources('public', 'recent').then((next) => {
-      if (!cancelled) setPublicFeed(next);
-    });
-    return () => { cancelled = true; };
-  }, [slug]);
-
-  useEffect(() => {
     shuffledRef.current = false;
     setActiveIndex(0);
     setShowAll(false);
@@ -171,8 +156,9 @@ export function NeedDetailPage() {
   useEffect(() => {
     const activeSlug = strategyOrder[activeIndex] ?? '';
     const existing = strategyOrder.filter((strategySlug) => strategyMap.has(strategySlug));
+    const retained = new Set(existing);
     const next = shuffledRef.current
-      ? [...existing, ...defaultStrategyOrder.filter((strategySlug) => !existing.includes(strategySlug))]
+      ? [...existing, ...defaultStrategyOrder.filter((strategySlug) => !retained.has(strategySlug))]
       : defaultStrategyOrder;
     if (!sameOrder(strategyOrder, next)) setStrategyOrder(next);
     if (activeSlug) {
@@ -400,7 +386,16 @@ export function NeedDetailPage() {
                 })}
             </StrategyDeck>
           </>
-        ) : <PrintedNote>No shared strategies have been added for this need yet.</PrintedNote>}
+        ) : !publicFeed.error ? (
+          <PrintedNote>{loading ? 'Loading shared strategies…' : 'No shared strategies have been added for this need yet.'}</PrintedNote>
+        ) : null}
+        {publicFeed.error && !publicFeed.nextCursor ? (
+          <>
+            <Notice role="status">{publicFeed.error}</Notice>
+            <Action type="button" onClick={() => void load()}>Try again</Action>
+          </>
+        ) : null}
+        <MoreStrategies feed={publicFeed} loading={loading} onMore={more} />
 
         {feedback ? <Notice tone={feedback.kind} role="status">{feedback.message}</Notice> : null}
       </section>
