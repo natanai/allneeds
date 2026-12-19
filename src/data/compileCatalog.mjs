@@ -38,15 +38,11 @@ export function compileCatalog(editorial, users = []) {
   }));
   const seen = new Set(strategies.map(({ slug }) => slug));
   const needsBySlug = new Map(needs.map((need) => [need.slug, need]));
-  const positions = editorial.userStrategyPositions;
-  const position = ({ slug }) => positions[slug] ?? Number.MAX_SAFE_INTEGER;
-  // Two protected submissions already occupied positions within the original deck.
-  // Only their positions belong here. The registry owns every word and association.
-  for (const user of [...users].sort((a, b) => position(a) - position(b))) {
+  for (const user of users) {
     const { slug, title, summary, contributor } = user;
     if (seen.has(slug)) throw new Error(`Duplicate strategy slug: ${slug}.`);
     seen.add(slug);
-    strategies.splice(position(user), 0, {
+    strategies.push({
       slug, title, summary, supportedNeeds: user.needs, provenance: 'user',
       ...(contributor ? { contributor } : {}),
     });

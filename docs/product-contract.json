@@ -163,7 +163,7 @@
             "- A failed public-feed request must not be stored as the successful feed cache. Later Need-page opens or explicit refreshes must be able to retry. If the boot request is still pending when the interface opens, feature consumers should join that same in-flight request rather than duplicate it.",
             "- Bluesky/OAuth network work is allowed only when required by an explicit sign-in/OAuth return, an explicitly requested profile action, or a genuinely remembered active account/session that must be restored.",
             "- The verified browser session is intentionally persistent across browser and installed-iOS app restarts. Its secure HttpOnly cookie lifetime and its D1 session lifetime share one canonical duration; sign-out must expire the cookie immediately.",
-            "- Shared/public strategy data may be opportunistically warmed during boot, but it must remain an optional enhancement: local/system strategies and basic navigation must work without Cloudflare.",
+            "- The public feed is optional. Imported community submissions, saved Inventory entries and basic navigation must work without Cloudflare.",
             "- Local assets/data fetched from the app origin are part of the eager local-runtime preload contract and are distinct from remote account/feed work.",
             ""
           ]
@@ -327,7 +327,7 @@
             "",
             "Bluesky is used for authentication/identity; the strategy itself is stored by allneeds. Browsing public strategies, using need pages, saving to the device, and contributing through the export/email workflow do not require Bluesky sign-in.",
             "",
-            "On need pages, user-made strategies are preferred in the default deck order: named community contributions first, then other user-made strategies, then system/editorial strategies. Pressing **Shuffle** intentionally replaces that provenance-based ordering with a shuffled deck.",
+            "Need pages show community strategies. Named contributors come first, followed by other submissions. **Shuffle** changes that order. A person can still write a strategy when there are no shared cards.",
             "",
             "The importer and **Upload user submitted strategies** workflow are a supported production path, not a legacy fallback. Changes to community strategy architecture must preserve that workflow unless the repository contract is deliberately revised.",
             ""
@@ -1106,10 +1106,10 @@
           "heading": "### System/editorial strategies",
           "lines": [
             "",
-            "- Maintained in the repository.",
-            "- `provenance: \"system\"`.",
-            "- Not owned by an end-user account.",
-            "- May include editorial evidence/source metadata.",
+            "On December 19, 2026, the owner retired all 102 system strategies and their Need associations. Earlier strategy decks in audit records are historical. Existing Inventory copies remain with the people who saved them.",
+            "",
+            "The system strategy evidence standard remains available for future approved cards.",
+
             ""
           ]
         },
@@ -1149,15 +1149,13 @@
             "",
             "The need page combines:",
             "",
-            "1. public account-owned community strategies that support the need;",
-            "2. repository-imported community strategies that support the need;",
-            "3. system/editorial strategies that support the need.",
+            "1. Public account-owned community strategies that support the Need.",
+            "2. Imported community strategies that support the Need.",
             "",
             "Before a user presses **Shuffle**, the deck priority is:",
             "",
-            "1. user-made strategies with a named contributor;",
-            "2. other user-made strategies;",
-            "3. system strategies.",
+            "1. Submissions with a named contributor.",
+            "2. Other submissions.",
             "",
             "Source order remains stable inside a priority tier. Live records that duplicate an already-published repository community strategy by title/body/needs are deduplicated so migrations do not produce two visible cards.",
             "",
@@ -2320,7 +2318,7 @@
           "heading": "## Canonical Need ownership",
           "lines": [
             "",
-            "`src/data/editorialCatalog.json` owns all Needs, their catalog positions, ordered strategy decks, Feeling relationships and Faux Feeling relationships. It also owns Faux Feelings and system strategies. `compileCatalog.mjs` derives reverse Faux Feeling references and adds protected submissions in their display order.",
+            "`src/data/editorialCatalog.json` owns Needs, their catalog positions, Feeling relationships and Faux Feelings. Its system strategy list and per-Need strategy references are empty following the December 2026 removal. `compileCatalog.mjs` derives reverse Faux Feeling references and adds protected submissions from the registry.",
             "",
             "The mechanical migration to this source preserved the published text. A Need or strategy marked `reviewStatus: inherited` still awaits editorial review. Preserve the distinction between an empty summary and its separate claim. Only a separately approved package changes the review status or content.",
             "",
@@ -2336,7 +2334,7 @@
             "",
             "Do not rewrite, rename, delete, reattribute, add system evidence to, or change Need associations for a published user strategy unless the user explicitly authorizes that specific change. The upload workflow is expected to add more protected entries over time, so tests and runtime code must not hard-code a fixed contributor count or assume Autumn is the only repository-resident contributor.",
             "",
-            "The registry controls the wording, attribution and Need associations of each published submission. The editorial catalog records display positions for interleaved submissions only. Keep profile-owned strategies in profile/D1 storage.",
+            "The registry controls the wording, attribution, order and Need associations of each published submission. Keep profile-owned strategies in profile/D1 storage.",
             "",
             "Regression coverage should enforce the boundary generically: the runtime set of static `user` strategies must match the published user-strategy registry, and each published strategy must retain its title, wording, Need associations, and contributor metadata.",
             ""
@@ -3288,7 +3286,7 @@
           "heading": "## Free-tier discipline",
           "lines": [
             "",
-            "The Worker is only the dynamic API layer. Static application assets, bundled system strategies, icons, CSS, and JavaScript remain on GitHub Pages. The frontend resolves one public community-strategy snapshot during its existing boot overlay and reuses it in browser persistence and memory; it must still open normally if the Worker is slow or unavailable.",
+            "The Worker is only the dynamic API layer. Static application assets, imported community strategies, icons, CSS, and JavaScript remain on GitHub Pages. The frontend resolves one public community-strategy snapshot during its existing boot overlay and reuses it in browser persistence and memory; it must still open normally if the Worker is slow or unavailable.",
             "",
             "The browser persists a successfully checked Public/Most recent snapshot for one hour, while an explicit Shared Strategies refresh bypasses that freshness window. Public feed requests do not resolve the signed-in session because their result is identical for every viewer, avoiding an unnecessary D1 session-row read on cache misses. The public response also carries a one-hour browser-private cache header as a fallback when application storage is unavailable.",
             "",

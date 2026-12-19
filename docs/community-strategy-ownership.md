@@ -16,10 +16,9 @@ Bluesky provides authentication/identity. The strategy records themselves are al
 
 ### System/editorial strategies
 
-- Maintained in the repository.
-- `provenance: "system"`.
-- Not owned by an end-user account.
-- May include editorial evidence/source metadata.
+On December 19, 2026, the owner retired all 102 system strategies and their Need associations. Earlier strategy decks in audit records are historical. Existing Inventory copies remain with the people who saved them.
+
+The system strategy evidence standard remains available for future approved cards.
 
 ### Imported community strategies without an account owner
 
@@ -47,15 +46,13 @@ The public snapshot is an enhancement, not a startup dependency. The existing ma
 
 The need page combines:
 
-1. public account-owned community strategies that support the need;
-2. repository-imported community strategies that support the need;
-3. system/editorial strategies that support the need.
+1. Public account-owned community strategies that support the Need.
+2. Imported community strategies that support the Need.
 
 Before a user presses **Shuffle**, the deck priority is:
 
-1. user-made strategies with a named contributor;
-2. other user-made strategies;
-3. system strategies.
+1. Submissions with a named contributor.
+2. Other submissions.
 
 Source order remains stable inside a priority tier. Live records that duplicate an already-published repository community strategy by title/body/needs are deduplicated so migrations do not produce two visible cards.
 

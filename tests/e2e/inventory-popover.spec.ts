@@ -365,6 +365,7 @@ test('a direct satchel link closes to Home and respects reduced motion', async (
 });
 
 test('a card saved from a need is the same stock in the bag and removal updates the open need', async ({ page }) => {
+  await routeReviewedSharedStrategies(page);
   await page.goto('/needs/connection');
   const original = page.locator('[data-strategy-card][data-position="active"]').first();
   const face = (element: Element) => {
@@ -824,6 +825,7 @@ test('filing wheel stays synchronized during rapid native scrolling without repl
 
 test('an open folder uses the entire bag compartment with the shared card stack', async ({ page }) => {
   await page.setViewportSize({ width:390,height:844 });
+  await routeReviewedSharedStrategies(page);
   await page.goto('/needs/connection');
   await page.locator('[data-strategy-card][data-position="active"]').first().getByRole('button', { name:'Add to bag',exact:true }).click();
   await page.getByRole('link', { name:'Inventory, 1 strategy' }).click();
@@ -845,6 +847,7 @@ test('an open folder uses the entire bag compartment with the shared card stack'
 
 test('add to bag gives one local save and animates the existing navigation satchel', async ({ page }) => {
   await page.emulateMedia({ reducedMotion:'no-preference' });
+  await routeReviewedSharedStrategies(page);
   await page.goto('/needs/connection');
   const card = page.locator('[data-strategy-card][data-position="active"]').first();
   const mark = page.locator('[data-magnet-id="nav-inventory"] [data-satchel-mark]');
@@ -872,6 +875,7 @@ test('add to bag gives one local save and animates the existing navigation satch
 
 test('reduced motion still files a card without the deposit animation', async ({ page }) => {
   await page.emulateMedia({ reducedMotion:'reduce' });
+  await routeReviewedSharedStrategies(page);
   await page.goto('/needs/connection');
   const mark = page.locator('[data-magnet-id="nav-inventory"] [data-satchel-mark]');
   await page.locator('[data-strategy-card][data-position="active"]').first().getByRole('button',{name:'Add to bag',exact:true}).click();
@@ -881,6 +885,7 @@ test('reduced motion still files a card without the deposit animation', async ({
 });
 
 test('paper toggle files and withdraws the same card without a duplicate', async ({ page }) => {
+  await routeReviewedSharedStrategies(page);
   await page.goto('/needs/connection');
   const card = page.locator('[data-strategy-card][data-position="active"]').first();
   const button = card.locator('[data-save-target="bag"]');
@@ -898,6 +903,7 @@ test('paper toggle files and withdraws the same card without a duplicate', async
 
 test('short phone folder shows full strategy text without an inner clipped reading area', async ({ page }) => {
   await page.setViewportSize({ width:390,height:640 });
+  await routeReviewedSharedStrategies(page);
   await page.goto('/needs/connection');
   await page.locator('[data-strategy-card][data-position="active"]').first().getByRole('button',{name:'Add to bag',exact:true}).click();
   await page.getByRole('link',{name:'Inventory, 1 strategy'}).click();
@@ -946,6 +952,7 @@ test('older saved catalog card is filed on both the live Need and feed without r
 
 test('folder paper keeps the same footprint as the Need page on desktop and mobile', async ({ page }) => {
   await page.setViewportSize({ width:1440, height:1000 });
+  await routeReviewedSharedStrategies(page);
   await page.goto('/needs/connection');
   const original = page.locator('[data-strategy-deck] [data-position="active"]').first();
   const geometry = (card: typeof original) => card.evaluate(node => {

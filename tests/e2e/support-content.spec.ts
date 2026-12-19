@@ -26,18 +26,14 @@ test.describe('Support reviewed content', () => {
     await expect(citationList).not.toContainText('Limitation:');
   });
 
-  test('shows exactly the approved six Support strategies with parallel provenance', async ({ page }) => {
+  test('shows only shared Support strategies with contributor attribution', async ({ page }) => {
     const deck = page.locator('[data-strategy-deck]');
-    await expect(deck.locator('article')).toHaveCount(6);
+    await expect(deck.locator('article')).toHaveCount(2);
     await page.getByRole('button', { name: 'View all' }).click();
 
     for (const title of [
       'Call a friend',
       'Call a parent',
-      'Map your support',
-      'Prepare one request for help',
-      'Call or text 988',
-      'Call 116 123',
     ]) {
       await expect(deck.getByRole('heading', { name: title })).toHaveCount(1);
     }
@@ -45,30 +41,5 @@ test.describe('Support reviewed content', () => {
     const friendCard = deck.locator('article').filter({ has: page.getByRole('heading', { name: 'Call a friend' }) });
     await expect(friendCard).toContainText('Nat');
     await expect(friendCard.getByText('Supporting source ↗')).toHaveCount(0);
-
-    const mappingCard = deck.locator('article').filter({ has: page.getByRole('heading', { name: 'Map your support' }) });
-    await expect(mappingCard.getByText('Supporting source ↗')).toHaveAttribute(
-      'href',
-      'https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0233535',
-    );
-
-    const requestCard = deck.locator('article').filter({ has: page.getByRole('heading', { name: 'Prepare one request for help' }) });
-    await expect(requestCard.getByText('Supporting source ↗')).toHaveAttribute(
-      'href',
-      'https://pubmed.ncbi.nlm.nih.gov/36067802/',
-    );
-
-    const usCard = deck.locator('article').filter({ has: page.getByRole('heading', { name: 'Call or text 988' }) });
-    await expect(usCard.getByText('Supporting source ↗')).toHaveAttribute('href', 'https://988lifeline.org/');
-
-    const euCard = deck.locator('article').filter({ has: page.getByRole('heading', { name: 'Call 116 123' }) });
-    await expect(euCard.getByText('Supporting source ↗')).toHaveAttribute(
-      'href',
-      'https://europa.eu/youreurope/citizens/travel/security-and-emergencies/emergency/faq/index_en.htm',
-    );
-
-    for (const title of ['Floor starfish', 'Pillow nest', 'Name support options', 'Name one help to ask']) {
-      await expect(deck.getByRole('heading', { name: title })).toHaveCount(0);
-    }
   });
 });

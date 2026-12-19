@@ -1,9 +1,10 @@
+import type { SharedFeedStrategy } from '../../src/app/appResources';
 import { attachUiAudit } from './uiAuditCapture';
 import { themeCssValues, THEME_KEY, type ThemeState } from '../../src/features/customizer/customizerSettings';
 import { appearanceAttributes, type AppearanceKey } from '../../src/features/customizer/appearanceOptions';
 import { expect, test as base, type Locator, type Page } from '@playwright/test';
 
-const reviewedSharedStrategies = [
+const reviewedSharedStrategies: SharedFeedStrategy[] = [
   { id: 37, title: 'Read a character driven novel', body: 'Read a story whose characters feel meaningful.', needIds: ['connection'], visibility: 'public', contributor: { name: 'Nat', location: 'Missouri' } },
   { id: 36, title: 'Play a social video game', body: 'Play with other people or spend time with familiar characters.', needIds: ['connection'], visibility: 'public', contributor: { name: 'Nat', location: 'Missouri' } },
   { id: 16, title: 'Call a parent', body: 'Call a parent you trust and let yourself hear their care.', needIds: ['support'], visibility: 'public', contributor: { name: 'Nat', location: 'Missouri' } },
@@ -17,7 +18,14 @@ function feedHeaders(origin='http://127.0.0.1:4191',requestedHeaders='cache-cont
     'access-control-allow-methods':'GET, OPTIONS','access-control-allow-headers':requestedHeaders,
     'cache-control':'no-store','vary':'Origin'};
 }
-export async function routeReviewedSharedStrategies(page: Page) {
+export async function routeSafetyStack(page: Page) {
+  // Unattributed feed entries follow the named submission in the deck.
+  return routeReviewedSharedStrategies(page, [1, 2, 3, 4].map(id => ({
+    id, title: `Shared example ${id}`, body: `Test card ${id}`, needIds: ['safety'], visibility: 'public',
+  })));
+}
+
+export async function routeReviewedSharedStrategies(page: Page, strategies = reviewedSharedStrategies) {
   const requests:{method:string;fulfilled:boolean}[]=[];
   await page.unroute(feedPattern);
   await page.route(feedPattern, async route=>{
@@ -27,7 +35,7 @@ export async function routeReviewedSharedStrategies(page: Page) {
     requests.push(entry);
     const cors=feedHeaders(headers.origin??'http://127.0.0.1:4191',headers['access-control-request-headers']);
     if(request.method()==='OPTIONS')await route.fulfill({status:204,headers:cors});
-    else await route.fulfill({status:200,contentType:'application/json',headers:cors,body:JSON.stringify({status:'ok',strategies:reviewedSharedStrategies})});
+    else await route.fulfill({status:200,contentType:'application/json',headers:cors,body:JSON.stringify({status:'ok',strategies})});
     entry.fulfilled=true;
   });
   return requests;

@@ -143,7 +143,7 @@ New/privileged endpoints include:
 
 ## Free-tier discipline
 
-The Worker is only the dynamic API layer. Static application assets, bundled system strategies, icons, CSS, and JavaScript remain on GitHub Pages. The frontend resolves one public community-strategy snapshot during its existing boot overlay and reuses it in browser persistence and memory; it must still open normally if the Worker is slow or unavailable.
+The Worker is only the dynamic API layer. Static application assets, imported community strategies, icons, CSS, and JavaScript remain on GitHub Pages. The frontend resolves one public community-strategy snapshot during its existing boot overlay and reuses it in browser persistence and memory; it must still open normally if the Worker is slow or unavailable.
 
 The browser persists a successfully checked Public/Most recent snapshot for one hour, while an explicit Shared Strategies refresh bypasses that freshness window. Public feed requests do not resolve the signed-in session because their result is identical for every viewer, avoiding an unnecessary D1 session-row read on cache misses. The public response also carries a one-hour browser-private cache header as a fallback when application storage is unavailable.
 

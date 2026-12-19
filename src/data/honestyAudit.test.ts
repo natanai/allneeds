@@ -35,7 +35,7 @@ const approvedSources = [
 ];
 
 describe('approved Honesty audit package', () => {
-  it('ships the approved one-paragraph Evidence copy, sources, and three-card deck', () => {
+  it('ships the approved one-paragraph Evidence copy and sources', () => {
     const honesty = needsBySlug.get('honesty');
 
     expect(honesty?.summary).toBe(
@@ -45,11 +45,6 @@ describe('approved Honesty audit package', () => {
       url: source.url,
       description: source.description,
     }))).toEqual(approvedSources);
-    expect(honesty?.strategies).toEqual([
-      { title: 'Sort what you know', slug: 'sort-what-you-know' },
-      { title: 'Practice saying what you mean', slug: 'practice-saying-what-you-mean' },
-      { title: 'Rehearse what you wish you had said', slug: 'rehearse-what-you-wish-you-had-said' },
-    ]);
   });
 
   it('keeps Honesty at its canonical catalog position', () => {
@@ -57,38 +52,10 @@ describe('approved Honesty audit package', () => {
     expect(needs[19]?.slug).toBe('honesty');
   });
 
-  it('gives each approved system strategy its approved human-facing source', () => {
-    expect(strategiesBySlug.get('sort-what-you-know')).toMatchObject({
-      provenance: 'system',
-      evidence: {
-        kind: 'clinical-guidance',
-        url: 'https://www.nhs.uk/every-mind-matters/mental-wellbeing-tips/self-help-cbt-techniques/thought-record/',
-      },
-    });
-    expect(strategiesBySlug.get('practice-saying-what-you-mean')).toMatchObject({
-      provenance: 'system',
-      evidence: {
-        kind: 'scholarly',
-        url: 'https://onlinelibrary.wiley.com/doi/10.1111/cpsp.12216',
-      },
-    });
-    expect(strategiesBySlug.get('rehearse-what-you-wish-you-had-said')).toMatchObject({
-      provenance: 'system',
-      evidence: {
-        kind: 'scholarly',
-        url: 'https://pubmed.ncbi.nlm.nih.gov/512017/',
-      },
-    });
-  });
-
-  it('keeps discarded Honesty strategies out of the source and the runtime catalog', () => {
+  it('keeps discarded Honesty strategies out of the runtime catalog', () => {
     for (const slug of ['write-three-sentences', 'observation-only', 'self-check-scale']) {
-      expect(editorial.strategies.some((strategy) => strategy.slug === slug)).toBe(false);
       expect(strategiesBySlug.has(slug)).toBe(false);
     }
-    expect(strategiesBySlug.get('name-a-want-a-don-t')?.supportedNeeds.map((need) => need.slug)).toEqual([
-      'autonomy',
-    ]);
   });
 
   it('keeps approved Honesty URLs clean and human-facing', () => {

@@ -24,7 +24,7 @@ const approvedSources = [
 ];
 
 describe('approved Accountability audit package', () => {
-  it('ships the approved Evidence copy, sources, and two-card deck', () => {
+  it('ships the approved Evidence copy and sources', () => {
     const accountability = needsBySlug.get('accountability');
 
     expect(accountability?.summary).toBe(
@@ -34,32 +34,11 @@ describe('approved Accountability audit package', () => {
       url: source.url,
       description: source.description,
     }))).toEqual(approvedSources);
-    expect(accountability?.strategies).toEqual([
-      { title: 'Map the responsibility', slug: 'map-the-responsibility' },
-      { title: 'Draft a repair', slug: 'draft-a-repair' },
-    ]);
   });
 
   it('keeps Accountability at its canonical catalog position', () => {
     expect(editorial.needs.accountability.catalogOrder).toBe(23);
     expect(needs[23]?.slug).toBe('accountability');
-  });
-
-  it('gives each approved system strategy its approved human-facing source', () => {
-    expect(strategiesBySlug.get('map-the-responsibility')).toMatchObject({
-      provenance: 'system',
-      evidence: {
-        kind: 'scholarly',
-        url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7853755/',
-      },
-    });
-    expect(strategiesBySlug.get('draft-a-repair')).toMatchObject({
-      provenance: 'system',
-      evidence: {
-        kind: 'scholarly',
-        url: 'https://www.tandfonline.com/doi/full/10.1080/15298861003669565',
-      },
-    });
   });
 
   it('preserves reverse references to Accountability', () => {
@@ -76,7 +55,8 @@ describe('approved Accountability audit package', () => {
     const protectedAccountability = userStrategies.filter((strategy) =>
       strategy.needs.some((need) => need.slug === 'accountability'),
     );
-    expect(protectedAccountability).toEqual([]);
+    expect(needsBySlug.get('accountability')?.strategies)
+      .toEqual(protectedAccountability.map(({ slug, title }) => ({ slug, title })));
   });
 
   it('keeps approved Accountability URLs clean and human-facing', () => {

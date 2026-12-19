@@ -4293,24 +4293,7 @@
           "description": "Holt-Lunstad, J., Smith, T. B., & Layton, J. B. (2010). Social relationships and mortality risk: A meta-analytic review. PLOS Medicine, 7(7), e1000316."
         }
       ],
-      "strategies": [
-        {
-          "title": "Write a letter",
-          "slug": "write-a-letter-for-connection"
-        },
-        {
-          "title": "Remember a connected moment",
-          "slug": "remember-a-connected-moment"
-        },
-        {
-          "title": "Map your connection options",
-          "slug": "map-your-connection-options"
-        },
-        {
-          "title": "Notice where you are",
-          "slug": "notice-where-you-are"
-        }
-      ]
+      "strategies": []
     },
     "belonging": {
       "title": "Belonging",
@@ -4418,12 +4401,7 @@
           "description": "Review summarizing belonging as vital for health and longevity"
         }
       ],
-      "strategies": [
-        {
-          "title": "Ambient Postcard",
-          "slug": "ambient-postcard"
-        }
-      ]
+      "strategies": []
     },
     "support": {
       "title": "Support",
@@ -4517,24 +4495,7 @@
           "description": "Yeo, G., Lansford, J. E., & Rudolph, K. D. (2025). How does perceived social support relate to human thriving? A systematic review with meta-analyses. Psychological Bulletin, 151(9), 1089–1124."
         }
       ],
-      "strategies": [
-        {
-          "title": "Map your support",
-          "slug": "map-your-support"
-        },
-        {
-          "title": "Prepare one request for help",
-          "slug": "prepare-one-request-for-help"
-        },
-        {
-          "title": "Call or text 988",
-          "slug": "call-or-text-988"
-        },
-        {
-          "title": "Call 116 123",
-          "slug": "call-116-123"
-        }
-      ]
+      "strategies": []
     },
     "consideration": {
       "title": "Consideration",
@@ -4690,20 +4651,7 @@
           "description": "Peer-reviewed analysis of respectful care improving patient experiences"
         }
       ],
-      "strategies": [
-        {
-          "title": "Ask for a pause",
-          "slug": "ask-for-a-pause"
-        },
-        {
-          "title": "Ask for channel shift",
-          "slug": "ask-for-channel-shift"
-        },
-        {
-          "title": "Three breaths before reply",
-          "slug": "three-breaths-before-reply"
-        }
-      ]
+      "strategies": []
     },
     "need-for-all-living-things-to-flourish": {
       "title": "Need for all living things to flourish",
@@ -4951,12 +4899,7 @@
           "description": "public health analysis showing mutual aid and strong community ties improve resilience and wellbeing"
         }
       ],
-      "strategies": [
-        {
-          "title": "Kind comment online",
-          "slug": "kind-comment-online"
-        }
-      ]
+      "strategies": []
     },
     "safety": {
       "title": "Safety",
@@ -5082,28 +5025,7 @@
           "description": "Cooper, S. E., van Dis, E. A. M., Hagenaars, M. A., et al. (2022). A meta-analysis of conditioned fear generalization in anxiety-related disorders."
         }
       ],
-      "strategies": [
-        {
-          "title": "Comfy gaming",
-          "slug": "comfy-gaming"
-        },
-        {
-          "title": "Orient with 5-4-3-2-1",
-          "slug": "5-4-3-2-1-check"
-        },
-        {
-          "title": "Slow your breathing",
-          "slug": "slow-breathing-safety"
-        },
-        {
-          "title": "Call or text 988",
-          "slug": "call-or-text-988"
-        },
-        {
-          "title": "Call 116 123",
-          "slug": "call-116-123"
-        }
-      ]
+      "strategies": []
     },
     "contribution": {
       "title": "Contribution",
@@ -5151,16 +5073,7 @@
           "description": "longitudinal study showing that regular volunteering increases life satisfaction and sense of purpose"
         }
       ],
-      "strategies": [
-        {
-          "title": "Kind comment online",
-          "slug": "kind-comment-online"
-        },
-        {
-          "title": "Name one help to ask",
-          "slug": "name-one-help-to-ask"
-        }
-      ]
+      "strategies": []
     },
     "peer-respect": {
       "title": "Peer Respect",
@@ -5356,24 +5269,7 @@
           "description": "research: feeling respected in a group is associated with fewer interpersonal conflicts and greater commitment to group goals"
         }
       ],
-      "strategies": [
-        {
-          "title": "Name a limit kindly",
-          "slug": "name-a-limit-kindly"
-        },
-        {
-          "title": "Mirror kindness",
-          "slug": "mirror-kindness"
-        },
-        {
-          "title": "Choose a gentler word",
-          "slug": "choose-a-gentler-word"
-        },
-        {
-          "title": "Micro boundary",
-          "slug": "micro-boundary"
-        }
-      ]
+      "strategies": []
     },
     "autonomy": {
       "title": "Autonomy",
@@ -5529,56 +5425,7 @@
           "description": "Deci & Ryan, 2000 – seminal paper on autonomy’s role in motivation"
         }
       ],
-      "strategies": [
-        {
-          "title": "Translate a “should”",
-          "slug": "translate-a-should"
-        },
-        {
-          "title": "Micro-request to self",
-          "slug": "micro-request-to-self"
-        },
-        {
-          "title": "Needs → strategies map",
-          "slug": "needs-strategies-map"
-        },
-        {
-          "title": "Name a limit kindly",
-          "slug": "name-a-limit-kindly"
-        },
-        {
-          "title": "Ask for channel shift",
-          "slug": "ask-for-channel-shift"
-        },
-        {
-          "title": "Turn on Do Not Disturb",
-          "slug": "turn-on-do-not-disturb"
-        },
-        {
-          "title": "Phone face-down",
-          "slug": "phone-face-down"
-        },
-        {
-          "title": "One thing off today",
-          "slug": "one-thing-off-today"
-        },
-        {
-          "title": "Name what’s within control",
-          "slug": "name-what-s-within-control"
-        },
-        {
-          "title": "Future-walk sketch",
-          "slug": "future-walk-sketch"
-        },
-        {
-          "title": "Micro boundary",
-          "slug": "micro-boundary"
-        },
-        {
-          "title": "Name a want & a don’t",
-          "slug": "name-a-want-a-don-t"
-        }
-      ]
+      "strategies": []
     },
     "to-be-seen": {
       "title": "To be seen",
@@ -5906,24 +5753,7 @@
           "description": "cross-cultural research showing gratitude practices strengthen trust and social connection"
         }
       ],
-      "strategies": [
-        {
-          "title": "Five gratitudes by need",
-          "slug": "five-gratitudes-by-need"
-        },
-        {
-          "title": "Ambient Postcard",
-          "slug": "ambient-postcard"
-        },
-        {
-          "title": "Scent Caption",
-          "slug": "scent-caption"
-        },
-        {
-          "title": "Window Quarter",
-          "slug": "window-quarter"
-        }
-      ]
+      "strategies": []
     },
     "trust": {
       "title": "Trust",
@@ -6208,20 +6038,7 @@
           "kind": "scholarly"
         }
       ],
-      "strategies": [
-        {
-          "title": "Sort what you know",
-          "slug": "sort-what-you-know"
-        },
-        {
-          "title": "Practice saying what you mean",
-          "slug": "practice-saying-what-you-mean"
-        },
-        {
-          "title": "Rehearse what you wish you had said",
-          "slug": "rehearse-what-you-wish-you-had-said"
-        }
-      ]
+      "strategies": []
     },
     "honor": {
       "title": "Honor",
@@ -6438,20 +6255,7 @@
           ]
         }
       ],
-      "strategies": [
-        {
-          "title": "Name what you know and what is still uncertain",
-          "slug": "name-what-you-know-and-what-is-still-uncertain"
-        },
-        {
-          "title": "Separate what happened from what you think it means",
-          "slug": "separate-event-from-meaning"
-        },
-        {
-          "title": "Name what matters here",
-          "slug": "name-what-matters-here"
-        }
-      ]
+      "strategies": []
     },
     "accountability": {
       "title": "Accountability",
@@ -6545,16 +6349,7 @@
           "kind": "scholarly"
         }
       ],
-      "strategies": [
-        {
-          "title": "Map the responsibility",
-          "slug": "map-the-responsibility"
-        },
-        {
-          "title": "Draft a repair",
-          "slug": "draft-a-repair"
-        }
-      ]
+      "strategies": []
     },
     "causality": {
       "title": "Causality",
@@ -6862,20 +6657,7 @@
           "description": "study on choice and perceived control contributing to stress reduction and flexibility"
         }
       ],
-      "strategies": [
-        {
-          "title": "Needs → strategies map",
-          "slug": "needs-strategies-map"
-        },
-        {
-          "title": "Light adjust",
-          "slug": "light-adjust"
-        },
-        {
-          "title": "Name support options",
-          "slug": "name-support-options"
-        }
-      ]
+      "strategies": []
     },
     "freedom": {
       "title": "Freedom",
@@ -6971,12 +6753,7 @@
           "description": "study in educational settings: freedom to explore improves problem-solving skills and innovation among students"
         }
       ],
-      "strategies": [
-        {
-          "title": "Shake for 30 seconds",
-          "slug": "shake-for-30-seconds"
-        }
-      ]
+      "strategies": []
     },
     "reliability": {
       "title": "Reliability",
@@ -7265,20 +7042,7 @@
           ]
         }
       ],
-      "strategies": [
-        {
-          "title": "Turn the gap into a question",
-          "slug": "turn-gap-into-question"
-        },
-        {
-          "title": "Explain it in your own words",
-          "slug": "explain-in-your-own-words"
-        },
-        {
-          "title": "Reflect and check",
-          "slug": "reflect-and-check"
-        }
-      ]
+      "strategies": []
     },
     "recognition": {
       "title": "Recognition",
@@ -7370,20 +7134,7 @@
           "description": "study showing that when people’s positive actions are recognized by others, it increases their intrinsic motivation and commitment"
         }
       ],
-      "strategies": [
-        {
-          "title": "Unsended appreciation",
-          "slug": "unsended-appreciation"
-        },
-        {
-          "title": "Mirror kindness",
-          "slug": "mirror-kindness"
-        },
-        {
-          "title": "Micro-celebration",
-          "slug": "micro-celebration"
-        }
-      ]
+      "strategies": []
     },
     "non-judgmental-communication": {
       "title": "Non-judgmental Communication",
@@ -7631,20 +7382,7 @@
           "description": "research on cognitive load: giving people “mental space” (time with no tasks) improved clarity of thinking and decision quality"
         }
       ],
-      "strategies": [
-        {
-          "title": "Ask for a pause",
-          "slug": "ask-for-a-pause"
-        },
-        {
-          "title": "Phone face-down",
-          "slug": "phone-face-down"
-        },
-        {
-          "title": "Seat Press",
-          "slug": "seat-press"
-        }
-      ]
+      "strategies": []
     },
     "peace": {
       "title": "Peace",
@@ -7708,76 +7446,7 @@
           "description": "Tay et al. (2022) The Lancet Public Health: analysis of the mental health needs of displaced people exposed to armed conflict"
         }
       ],
-      "strategies": [
-        {
-          "title": "Butterfly taps",
-          "slug": "butterfly-taps"
-        },
-        {
-          "title": "Hand on heart breaths",
-          "slug": "hand-on-heart-breaths"
-        },
-        {
-          "title": "Box breathing",
-          "slug": "box-breathing"
-        },
-        {
-          "title": "4-7-8 breathing",
-          "slug": "4-7-8-breathing"
-        },
-        {
-          "title": "Count 20 exhalations",
-          "slug": "count-20-exhalations"
-        },
-        {
-          "title": "Soft-gaze minute",
-          "slug": "soft-gaze-minute"
-        },
-        {
-          "title": "Sky glance",
-          "slug": "sky-glance"
-        },
-        {
-          "title": "Turn on Do Not Disturb",
-          "slug": "turn-on-do-not-disturb"
-        },
-        {
-          "title": "Slow-walk 60 seconds",
-          "slug": "slow-walk-60-seconds"
-        },
-        {
-          "title": "Body scan (30 sec)",
-          "slug": "body-scan-30-sec"
-        },
-        {
-          "title": "Breath with steps",
-          "slug": "breath-with-steps"
-        },
-        {
-          "title": "Name what’s outside control",
-          "slug": "name-what-s-outside-control"
-        },
-        {
-          "title": "Three breaths before reply",
-          "slug": "three-breaths-before-reply"
-        },
-        {
-          "title": "Align x3",
-          "slug": "align-x3"
-        },
-        {
-          "title": "Grain Trace",
-          "slug": "grain-trace"
-        },
-        {
-          "title": "Shadow Line",
-          "slug": "shadow-line"
-        },
-        {
-          "title": "Corner Count",
-          "slug": "corner-count"
-        }
-      ]
+      "strategies": []
     },
     "serenity": {
       "title": "Serenity",
@@ -7821,12 +7490,7 @@
           "description": "psych research: being in a peaceful environment improved participants’ complex decision-making and empathy compared to being in a hectic environment"
         }
       ],
-      "strategies": [
-        {
-          "title": "Grain Trace",
-          "slug": "grain-trace"
-        }
-      ]
+      "strategies": []
     },
     "do-things-at-my-own-pace-and-in-my-own-way": {
       "title": "Do things at my own pace and in my own way",
@@ -7930,36 +7594,7 @@
           "description": "review on stress recovery and its effects on cognitive function and health"
         }
       ],
-      "strategies": [
-        {
-          "title": "Grain Trace",
-          "slug": "grain-trace"
-        },
-        {
-          "title": "Corner Count",
-          "slug": "corner-count"
-        },
-        {
-          "title": "Exit Count",
-          "slug": "exit-count"
-        },
-        {
-          "title": "Align x3",
-          "slug": "align-x3"
-        },
-        {
-          "title": "Shadow Line",
-          "slug": "shadow-line"
-        },
-        {
-          "title": "Window Quarter",
-          "slug": "window-quarter"
-        },
-        {
-          "title": "Seat Press",
-          "slug": "seat-press"
-        }
-      ]
+      "strategies": []
     },
     "participation": {
       "title": "Participation",
@@ -8423,32 +8058,7 @@
           "description": "CDC: adequate sleep improves mood, cognitive performance, and reduces health risks"
         }
       ],
-      "strategies": [
-        {
-          "title": "4-7-8 breathing",
-          "slug": "4-7-8-breathing"
-        },
-        {
-          "title": "Legs up the wall",
-          "slug": "legs-up-the-wall"
-        },
-        {
-          "title": "Floor starfish",
-          "slug": "floor-starfish"
-        },
-        {
-          "title": "Two-minute eye rest",
-          "slug": "two-minute-eye-rest"
-        },
-        {
-          "title": "Wrap in a blanket",
-          "slug": "wrap-in-a-blanket"
-        },
-        {
-          "title": "Pillow nest",
-          "slug": "pillow-nest"
-        }
-      ]
+      "strategies": []
     },
     "mutuality": {
       "title": "Mutuality",
@@ -8508,16 +8118,7 @@
           "description": "social exchange theory: relationships with balanced exchange of support have greater stability and equity"
         }
       ],
-      "strategies": [
-        {
-          "title": "Ask for a pause",
-          "slug": "ask-for-a-pause"
-        },
-        {
-          "title": "Name one help to ask",
-          "slug": "name-one-help-to-ask"
-        }
-      ]
+      "strategies": []
     },
     "relaxation": {
       "title": "Relaxation",
@@ -8685,20 +8286,7 @@
           "description": "research documenting how creative expression enhances insight and communication"
         }
       ],
-      "strategies": [
-        {
-          "title": "Inanimate Interview",
-          "slug": "inanimate-interview"
-        },
-        {
-          "title": "Scent Caption",
-          "slug": "scent-caption"
-        },
-        {
-          "title": "Ambient Postcard",
-          "slug": "ambient-postcard"
-        }
-      ]
+      "strategies": []
     },
     "integrity": {
       "title": "Integrity",
@@ -8738,20 +8326,7 @@
           "description": "open-access study showing ethical leadership builds follower trust and cohesive, high-performing teams"
         }
       ],
-      "strategies": [
-        {
-          "title": "Translate a “should”",
-          "slug": "translate-a-should"
-        },
-        {
-          "title": "Micro boundary",
-          "slug": "micro-boundary"
-        },
-        {
-          "title": "Value compass card",
-          "slug": "value-compass-card"
-        }
-      ]
+      "strategies": []
     },
     "empathy": {
       "title": "Empathy",
@@ -8799,12 +8374,7 @@
           "description": "review on how empathy supports prosocial responses that reduce conflict and misunderstanding in relationships"
         }
       ],
-      "strategies": [
-        {
-          "title": "Inanimate Interview",
-          "slug": "inanimate-interview"
-        }
-      ]
+      "strategies": []
     },
     "privacy": {
       "title": "Privacy",
@@ -8870,40 +8440,7 @@
           "description": "Vohs et al., 2013: tidy environments promote healthier, more self-controlled decisions relative to disorder"
         }
       ],
-      "strategies": [
-        {
-          "title": "Parking-lot note",
-          "slug": "parking-lot-note"
-        },
-        {
-          "title": "Calendar one thing",
-          "slug": "calendar-one-thing"
-        },
-        {
-          "title": "Mark a date on a calendar",
-          "slug": "mark-a-date-on-a-calendar"
-        },
-        {
-          "title": "Put it on paper",
-          "slug": "put-it-on-paper"
-        },
-        {
-          "title": "Align x3",
-          "slug": "align-x3"
-        },
-        {
-          "title": "Shadow Line",
-          "slug": "shadow-line"
-        },
-        {
-          "title": "Corner Count",
-          "slug": "corner-count"
-        },
-        {
-          "title": "Nearest Job",
-          "slug": "nearest-job"
-        }
-      ]
+      "strategies": []
     },
     "beauty": {
       "title": "Beauty",
@@ -8925,32 +8462,7 @@
           "description": "study linking exposure to aesthetically pleasing natural environments with cognitive benefits and stress reduction"
         }
       ],
-      "strategies": [
-        {
-          "title": "Trace an object",
-          "slug": "trace-an-object"
-        },
-        {
-          "title": "Open the blinds",
-          "slug": "open-the-blinds"
-        },
-        {
-          "title": "Shadow Line",
-          "slug": "shadow-line"
-        },
-        {
-          "title": "Window Quarter",
-          "slug": "window-quarter"
-        },
-        {
-          "title": "Scent Caption",
-          "slug": "scent-caption"
-        },
-        {
-          "title": "Grain Trace",
-          "slug": "grain-trace"
-        }
-      ]
+      "strategies": []
     },
     "control": {
       "title": "Control",
@@ -9004,16 +8516,7 @@
           "description": "Self-efficacy (control over action) → motivation and change: foundational theory paper demonstrating that beliefs about one’s control over actions regulate motivation, affect, and behavior change"
         }
       ],
-      "strategies": [
-        {
-          "title": "Align x3",
-          "slug": "align-x3"
-        },
-        {
-          "title": "Exit Count",
-          "slug": "exit-count"
-        }
-      ]
+      "strategies": []
     },
     "predictability": {
       "title": "Predictability",
@@ -9035,20 +8538,7 @@
           "description": "stress physiology review showing predictable schedules calm anxiety and support focus"
         }
       ],
-      "strategies": [
-        {
-          "title": "Calendar one thing",
-          "slug": "calendar-one-thing"
-        },
-        {
-          "title": "Exit Count",
-          "slug": "exit-count"
-        },
-        {
-          "title": "Corner Count",
-          "slug": "corner-count"
-        }
-      ]
+      "strategies": []
     },
     "accomplishment": {
       "title": "Accomplishment",
@@ -9145,16 +8635,7 @@
           "description": "review detailing how social exclusion and loneliness harm psychological and physical health"
         }
       ],
-      "strategies": [
-        {
-          "title": "Unsended appreciation",
-          "slug": "unsended-appreciation"
-        },
-        {
-          "title": "Name what’s outside control",
-          "slug": "name-what-s-outside-control"
-        }
-      ]
+      "strategies": []
     },
     "growth": {
       "title": "Growth",
@@ -9202,12 +8683,7 @@
           "description": "Vision Research review on adaptation, perceptual learning, and neural plasticity"
         }
       ],
-      "strategies": [
-        {
-          "title": "Read one paragraph",
-          "slug": "read-one-paragraph"
-        }
-      ]
+      "strategies": []
     },
     "security": {
       "title": "Security",
@@ -9279,16 +8755,7 @@
           "description": "research: when basic security needs are met, individuals are more likely to pursue self-actualization goals like creativity and personal growth – consistent with Maslow’s hierarchy"
         }
       ],
-      "strategies": [
-        {
-          "title": "Exit Count",
-          "slug": "exit-count"
-        },
-        {
-          "title": "Seat Press",
-          "slug": "seat-press"
-        }
-      ]
+      "strategies": []
     }
   },
   "fauxFeelings": [
@@ -10417,1491 +9884,5 @@
       ]
     }
   ],
-  "strategies": [
-    {
-      "title": "Shoulder rolls",
-      "slug": "shoulder-rolls",
-      "summary": "Roll shoulders forward ten times, then back ten times, noticing any change.",
-      "needs": [],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Shake for 30 seconds",
-      "slug": "shake-for-30-seconds",
-      "summary": "Set a timer and gently shake arms, hands, and legs to discharge tension.",
-      "needs": [
-        {
-          "title": "Freedom",
-          "slug": "freedom"
-        }
-      ],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Wall push-ups",
-      "slug": "wall-push-ups",
-      "summary": "Do five slow wall push-ups; feel your strength and breathing.",
-      "needs": [],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Back to wall lean",
-      "slug": "back-to-wall-lean",
-      "summary": "Press your spine to a wall and breathe into your back for 5 breaths.",
-      "needs": [],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Butterfly taps",
-      "slug": "butterfly-taps",
-      "summary": "Cross arms over chest and tap alternately left/right for 60 seconds.",
-      "needs": [
-        {
-          "title": "Peace",
-          "slug": "peace"
-        }
-      ],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Hand on heart breaths",
-      "slug": "hand-on-heart-breaths",
-      "summary": "Place a palm on your chest; inhale for 4, exhale for 6, five times.",
-      "needs": [
-        {
-          "title": "Peace",
-          "slug": "peace"
-        }
-      ],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Box breathing",
-      "slug": "box-breathing",
-      "summary": "Trace a square with your finger: inhale 4, hold 4, exhale 4, hold 4 (4 rounds).",
-      "needs": [
-        {
-          "title": "Peace",
-          "slug": "peace"
-        }
-      ],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "4-7-8 breathing",
-      "slug": "4-7-8-breathing",
-      "summary": "Inhale 4, hold 7, exhale 8 (four cycles).",
-      "needs": [
-        {
-          "title": "Peace",
-          "slug": "peace"
-        },
-        {
-          "title": "Rest",
-          "slug": "rest"
-        }
-      ],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Count 20 exhalations",
-      "slug": "count-20-exhalations",
-      "summary": "Silently count only the out-breaths from 1 to 20. If you lose count, restart.",
-      "needs": [
-        {
-          "title": "Peace",
-          "slug": "peace"
-        }
-      ],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Legs up the wall",
-      "slug": "legs-up-the-wall",
-      "summary": "Lay with calves on a chair or wall for two minutes.",
-      "needs": [
-        {
-          "title": "Rest",
-          "slug": "rest"
-        }
-      ],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Floor starfish",
-      "slug": "floor-starfish",
-      "summary": "Lay flat, arms and legs wide, and let the floor hold you for one minute.",
-      "needs": [
-        {
-          "title": "Rest",
-          "slug": "rest"
-        }
-      ],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Soft-gaze minute",
-      "slug": "soft-gaze-minute",
-      "summary": "Choose one spot and rest your gaze there for 60 seconds.",
-      "needs": [
-        {
-          "title": "Peace",
-          "slug": "peace"
-        }
-      ],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Orient with 5-4-3-2-1",
-      "slug": "5-4-3-2-1-check",
-      "summary": "If immediate physical action is not needed, look around and name 5 things you can see, 4 things you can feel or touch, 3 things you can hear, 2 things you can smell, and 1 thing you can taste. Go slowly and bring your attention to what is actually around you right now.",
-      "needs": [
-        {
-          "title": "Safety",
-          "slug": "safety"
-        }
-      ],
-      "provenance": "system",
-      "evidence": {
-        "url": "https://www.fhft.nhs.uk/patients-and-visitors/patient-information-library/anxiety-information-pack",
-        "description": "Frimley Health NHS Foundation Trust. Anxiety information pack: 5-4-3-2-1 grounding technique.",
-        "kind": "clinical-guidance"
-      }
-    },
-    {
-      "title": "Color hunt",
-      "slug": "color-hunt",
-      "summary": "Pick one color and find five items of that color around you.",
-      "needs": [],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Feel your feet",
-      "slug": "feel-your-feet",
-      "summary": "Place both feet flat; press toes, heels, edges; notice contact.",
-      "needs": [],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Barefoot on grass",
-      "slug": "barefoot-on-grass",
-      "summary": "If available, stand barefoot on grass or carpet for 30 seconds.",
-      "needs": [],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Sky glance",
-      "slug": "sky-glance",
-      "summary": "Look up at the sky and track one cloud or patch of blue for 30 seconds.",
-      "needs": [
-        {
-          "title": "Peace",
-          "slug": "peace"
-        }
-      ],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Trace an object",
-      "slug": "trace-an-object",
-      "summary": "With your finger, trace the outline of any object slowly.",
-      "needs": [
-        {
-          "title": "Beauty",
-          "slug": "beauty"
-        }
-      ],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "One-minute doodle",
-      "slug": "one-minute-doodle",
-      "summary": "Draw lines, dots, or shapes continuously for 60 seconds.",
-      "needs": [],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Haiku in a minute",
-      "slug": "haiku-in-a-minute",
-      "summary": "Write a 5-7-5 poem about what you notice.",
-      "needs": [],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Translate a “should”",
-      "slug": "translate-a-should",
-      "summary": "Rewrite one “I should…” as “I choose to… because I value…”.",
-      "needs": [
-        {
-          "title": "Autonomy",
-          "slug": "autonomy"
-        },
-        {
-          "title": "Integrity",
-          "slug": "integrity"
-        }
-      ],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Micro-request to self",
-      "slug": "micro-request-to-self",
-      "summary": "Write one tiny, do-now request you can meet in 2 minutes.",
-      "needs": [
-        {
-          "title": "Autonomy",
-          "slug": "autonomy"
-        }
-      ],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Unsended appreciation",
-      "slug": "unsended-appreciation",
-      "summary": "Write a 2-sentence appreciation to yourself; keep it.",
-      "needs": [
-        {
-          "title": "Acceptance",
-          "slug": "acceptance"
-        },
-        {
-          "title": "Recognition",
-          "slug": "recognition"
-        }
-      ],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Needs → strategies map",
-      "slug": "needs-strategies-map",
-      "summary": "List one need and brainstorm three different strategies for it.",
-      "needs": [
-        {
-          "title": "Choice",
-          "slug": "choice"
-        },
-        {
-          "title": "Autonomy",
-          "slug": "autonomy"
-        }
-      ],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Name a limit kindly",
-      "slug": "name-a-limit-kindly",
-      "summary": "Say aloud: “I’m not ready to decide yet.”",
-      "needs": [
-        {
-          "title": "Autonomy",
-          "slug": "autonomy"
-        },
-        {
-          "title": "Respect",
-          "slug": "respect"
-        }
-      ],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Ask for a pause",
-      "slug": "ask-for-a-pause",
-      "summary": "Say: “Could we take a 5-minute pause and return at :15?”",
-      "needs": [
-        {
-          "title": "Mutuality",
-          "slug": "mutuality"
-        },
-        {
-          "title": "Consideration",
-          "slug": "consideration"
-        },
-        {
-          "title": "Space",
-          "slug": "space"
-        }
-      ],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Ask for channel shift",
-      "slug": "ask-for-channel-shift",
-      "summary": "Say: “Could we move this to text so I can think?”",
-      "needs": [
-        {
-          "title": "Autonomy",
-          "slug": "autonomy"
-        },
-        {
-          "title": "Consideration",
-          "slug": "consideration"
-        }
-      ],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Turn on Do Not Disturb",
-      "slug": "turn-on-do-not-disturb",
-      "summary": "Set DND for 10 minutes; return when the timer ends.",
-      "needs": [
-        {
-          "title": "Peace",
-          "slug": "peace"
-        },
-        {
-          "title": "Autonomy",
-          "slug": "autonomy"
-        }
-      ],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Phone face-down",
-      "slug": "phone-face-down",
-      "summary": "Place phone face-down/out of reach for five minutes.",
-      "needs": [
-        {
-          "title": "Autonomy",
-          "slug": "autonomy"
-        },
-        {
-          "title": "Space",
-          "slug": "space"
-        }
-      ],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "One thing off today",
-      "slug": "one-thing-off-today",
-      "summary": "Choose one nonessential thing you will not do today.",
-      "needs": [
-        {
-          "title": "Autonomy",
-          "slug": "autonomy"
-        }
-      ],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Two-minute eye rest",
-      "slug": "two-minute-eye-rest",
-      "summary": "Close eyes or look at a far point for two minutes.",
-      "needs": [
-        {
-          "title": "Rest",
-          "slug": "rest"
-        }
-      ],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Jaw unclench",
-      "slug": "jaw-unclench",
-      "summary": "Place tongue on the floor of your mouth; relax jaw for 10 breaths.",
-      "needs": [],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Peripheral vision soften",
-      "slug": "peripheral-vision-soften",
-      "summary": "Widen your visual field to the edges for 30 seconds.",
-      "needs": [],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Gentle sway",
-      "slug": "gentle-sway",
-      "summary": "Stand or sit and sway side-to-side with your breath.",
-      "needs": [],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Slow-walk 60 seconds",
-      "slug": "slow-walk-60-seconds",
-      "summary": "Walk deliberately slowly for one minute, feeling each step.",
-      "needs": [
-        {
-          "title": "Peace",
-          "slug": "peace"
-        }
-      ],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Texture touch",
-      "slug": "texture-touch",
-      "summary": "Touch wood, fabric, or stone; describe the texture to yourself.",
-      "needs": [],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Wrap in a blanket",
-      "slug": "wrap-in-a-blanket",
-      "summary": "Wrap shoulders and torso; notice warmth and weight.",
-      "needs": [
-        {
-          "title": "Rest",
-          "slug": "rest"
-        }
-      ],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Pillow nest",
-      "slug": "pillow-nest",
-      "summary": "Create a quick cushion “nest” behind your back or under knees.",
-      "needs": [
-        {
-          "title": "Rest",
-          "slug": "rest"
-        }
-      ],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Light adjust",
-      "slug": "light-adjust",
-      "summary": "Increase or dim the light to suit your body right now.",
-      "needs": [
-        {
-          "title": "Choice",
-          "slug": "choice"
-        }
-      ],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Open the blinds",
-      "slug": "open-the-blinds",
-      "summary": "Let natural light in and look outside for 30 seconds.",
-      "needs": [
-        {
-          "title": "Beauty",
-          "slug": "beauty"
-        }
-      ],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Fresh socks",
-      "slug": "fresh-socks",
-      "summary": "Change into clean or cozy socks for a reset.",
-      "needs": [],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Kind comment online",
-      "slug": "kind-comment-online",
-      "summary": "Leave a brief, sincere encouragement on a post.",
-      "needs": [
-        {
-          "title": "Contribution",
-          "slug": "contribution"
-        },
-        {
-          "title": "Community",
-          "slug": "community"
-        }
-      ],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Mirror kindness",
-      "slug": "mirror-kindness",
-      "summary": "Look in a mirror and say one thing you appreciate about your effort today.",
-      "needs": [
-        {
-          "title": "Recognition",
-          "slug": "recognition"
-        },
-        {
-          "title": "Respect",
-          "slug": "respect"
-        }
-      ],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Five gratitudes by need",
-      "slug": "five-gratitudes-by-need",
-      "summary": "List five gratitudes and tag each with the need it tended.",
-      "needs": [
-        {
-          "title": "Appreciation",
-          "slug": "appreciation"
-        }
-      ],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Parking-lot note",
-      "slug": "parking-lot-note",
-      "summary": "Make a note titled “Parking Lot” and park one worry there.",
-      "needs": [
-        {
-          "title": "Order",
-          "slug": "order"
-        }
-      ],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "One next tiny step",
-      "slug": "one-next-tiny-step",
-      "summary": "Choose the smallest next step on something and do only that.",
-      "needs": [],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Calendar one thing",
-      "slug": "calendar-one-thing",
-      "summary": "Add just one gentle, specific item to your calendar.",
-      "needs": [
-        {
-          "title": "Predictability",
-          "slug": "predictability"
-        },
-        {
-          "title": "Order",
-          "slug": "order"
-        }
-      ],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Mark a date on a calendar",
-      "slug": "mark-a-date-on-a-calendar",
-      "summary": "Circle a meaningful upcoming date (rest day, call, walk).",
-      "needs": [
-        {
-          "title": "Order",
-          "slug": "order"
-        }
-      ],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Name support options",
-      "slug": "name-support-options",
-      "summary": "List three people or places you could ask for support when ready.",
-      "needs": [
-        {
-          "title": "Choice",
-          "slug": "choice"
-        }
-      ],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Body scan (30 sec)",
-      "slug": "body-scan-30-sec",
-      "summary": "Scan from toes to head naming neutral sensations only.",
-      "needs": [
-        {
-          "title": "Peace",
-          "slug": "peace"
-        }
-      ],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Three shapes doodle",
-      "slug": "three-shapes-doodle",
-      "summary": "Draw one circle, one triangle, one square repeatedly for a minute.",
-      "needs": [],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "One-foot balance",
-      "slug": "one-foot-balance",
-      "summary": "Stand on one foot near support for 20–30 seconds.",
-      "needs": [],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Breath with steps",
-      "slug": "breath-with-steps",
-      "summary": "Take ten steps; inhale for two steps, exhale for three.",
-      "needs": [
-        {
-          "title": "Peace",
-          "slug": "peace"
-        }
-      ],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Name what’s within control",
-      "slug": "name-what-s-within-control",
-      "summary": "List three things within your influence today.",
-      "needs": [
-        {
-          "title": "Autonomy",
-          "slug": "autonomy"
-        }
-      ],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Name what’s outside control",
-      "slug": "name-what-s-outside-control",
-      "summary": "List three things outside your influence today.",
-      "needs": [
-        {
-          "title": "Acceptance",
-          "slug": "acceptance"
-        },
-        {
-          "title": "Peace",
-          "slug": "peace"
-        }
-      ],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Choose a gentler word",
-      "slug": "choose-a-gentler-word",
-      "summary": "Replace one harsh word in your self-talk with a kinder one.",
-      "needs": [
-        {
-          "title": "Respect",
-          "slug": "respect"
-        }
-      ],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Future-walk sketch",
-      "slug": "future-walk-sketch",
-      "summary": "Pick a nearby block on a map and sketch a simple future walking loop.",
-      "needs": [
-        {
-          "title": "Autonomy",
-          "slug": "autonomy"
-        }
-      ],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Micro boundary",
-      "slug": "micro-boundary",
-      "summary": "Say “No, thank you” to one low-stakes ask today.",
-      "needs": [
-        {
-          "title": "Autonomy",
-          "slug": "autonomy"
-        },
-        {
-          "title": "Respect",
-          "slug": "respect"
-        },
-        {
-          "title": "Integrity",
-          "slug": "integrity"
-        }
-      ],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Value compass card",
-      "slug": "value-compass-card",
-      "summary": "Write five values/needs on a card/note you can glance at.",
-      "needs": [
-        {
-          "title": "Integrity",
-          "slug": "integrity"
-        }
-      ],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Two-sentence story",
-      "slug": "two-sentence-story",
-      "summary": "Write a two-sentence story about today from your own point of view.",
-      "needs": [],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Read one paragraph",
-      "slug": "read-one-paragraph",
-      "summary": "Read one paragraph from any nonfiction page you have nearby.",
-      "needs": [
-        {
-          "title": "Growth",
-          "slug": "growth"
-        }
-      ],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "One gentle stretch chain",
-      "slug": "one-gentle-stretch-chain",
-      "summary": "Reach up, fold forward, roll up—three times, slowly.",
-      "needs": [],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Senses first aid kit",
-      "slug": "senses-first-aid-kit",
-      "summary": "List one favorite sight, sound, taste, touch, and smell you can access easily.",
-      "needs": [],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Name a want & a don’t",
-      "slug": "name-a-want-a-don-t",
-      "summary": "Complete: “I want __ and I don’t want __ because I value __.”",
-      "needs": [
-        {
-          "title": "Autonomy",
-          "slug": "autonomy"
-        }
-      ],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Three breaths before reply",
-      "slug": "three-breaths-before-reply",
-      "summary": "Take three breaths before sending your next message.",
-      "needs": [
-        {
-          "title": "Consideration",
-          "slug": "consideration"
-        },
-        {
-          "title": "Peace",
-          "slug": "peace"
-        }
-      ],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Put it on paper",
-      "slug": "put-it-on-paper",
-      "summary": "Write a worry on paper and place it in an envelope or book.",
-      "needs": [
-        {
-          "title": "Order",
-          "slug": "order"
-        }
-      ],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Choose a supportive spot",
-      "slug": "choose-a-supportive-spot",
-      "summary": "Move to a seat with back support or softer light.",
-      "needs": [],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Micro-celebration",
-      "slug": "micro-celebration",
-      "summary": "Clap once or do a tiny fist-pump after finishing a task.",
-      "needs": [
-        {
-          "title": "Recognition",
-          "slug": "recognition"
-        }
-      ],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Name one help to ask",
-      "slug": "name-one-help-to-ask",
-      "summary": "Write a concrete, doable request you could ask someone this week.",
-      "needs": [
-        {
-          "title": "Mutuality",
-          "slug": "mutuality"
-        },
-        {
-          "title": "Contribution",
-          "slug": "contribution"
-        }
-      ],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Return to body cue",
-      "slug": "return-to-body-cue",
-      "summary": "Set a simple cue (e.g., every doorframe = one deep breath) for today only.",
-      "needs": [],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Inanimate Interview",
-      "slug": "inanimate-interview",
-      "summary": "Pick a nearby object and ask it one question (\"what's your job here?\"). Answer in its voice in one sentence. Smile at whatever comes out.",
-      "needs": [
-        {
-          "title": "Self expression",
-          "slug": "self-expression"
-        },
-        {
-          "title": "Empathy",
-          "slug": "empathy"
-        }
-      ],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Ambient Postcard",
-      "slug": "ambient-postcard",
-      "summary": "On your phone, record a 10-15-second clip of your current space (audio or short video) and save it with a single line about your \"right now\"; optionally send it to one person.",
-      "needs": [
-        {
-          "title": "Belonging",
-          "slug": "belonging"
-        },
-        {
-          "title": "Self expression",
-          "slug": "self-expression"
-        },
-        {
-          "title": "Appreciation",
-          "slug": "appreciation"
-        }
-      ],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Align x3",
-      "slug": "align-x3",
-      "summary": "Choose any three nearby items and apply one simple rule: align one edge, sort big-to-small, or make a clean line. Arrange them once, then stop to register the order you created.",
-      "needs": [
-        {
-          "title": "Order",
-          "slug": "order"
-        },
-        {
-          "title": "Peace",
-          "slug": "peace"
-        },
-        {
-          "title": "Calm",
-          "slug": "calm"
-        },
-        {
-          "title": "Control",
-          "slug": "control"
-        }
-      ],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Shadow Line",
-      "slug": "shadow-line",
-      "summary": "Rotate a nearby object until its shadow makes a clean line or pleasing shape, then pause to take in the look you created.",
-      "needs": [
-        {
-          "title": "Beauty",
-          "slug": "beauty"
-        },
-        {
-          "title": "Order",
-          "slug": "order"
-        },
-        {
-          "title": "Calm",
-          "slug": "calm"
-        },
-        {
-          "title": "Peace",
-          "slug": "peace"
-        }
-      ],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Exit Count",
-      "slug": "exit-count",
-      "summary": "Pick your preferred exit or safe spot and count the exact number of steps from where you are to there; keep that number in mind.",
-      "needs": [
-        {
-          "title": "Security",
-          "slug": "security"
-        },
-        {
-          "title": "Calm",
-          "slug": "calm"
-        },
-        {
-          "title": "Control",
-          "slug": "control"
-        },
-        {
-          "title": "Predictability",
-          "slug": "predictability"
-        }
-      ],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Grain Trace",
-      "slug": "grain-trace",
-      "summary": "Run a fingertip along a visible line (wood grain, tile grout, fabric seam, etc.) until it ends, and let that completion register.",
-      "needs": [
-        {
-          "title": "Calm",
-          "slug": "calm"
-        },
-        {
-          "title": "Peace",
-          "slug": "peace"
-        },
-        {
-          "title": "Serenity",
-          "slug": "serenity"
-        },
-        {
-          "title": "Beauty",
-          "slug": "beauty"
-        }
-      ],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Window Quarter",
-      "slug": "window-quarter",
-      "summary": "Use the window frame to pick one small quadrant of the view and give it a one-line title you like; hold that title for a moment.",
-      "needs": [
-        {
-          "title": "Beauty",
-          "slug": "beauty"
-        },
-        {
-          "title": "Calm",
-          "slug": "calm"
-        },
-        {
-          "title": "Appreciation",
-          "slug": "appreciation"
-        }
-      ],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Scent Caption",
-      "slug": "scent-caption",
-      "summary": "Open a spice, soap, or leaf, take one brief sniff, and write a one-word caption for the scent before closing it.",
-      "needs": [
-        {
-          "title": "Beauty",
-          "slug": "beauty"
-        },
-        {
-          "title": "Self expression",
-          "slug": "self-expression"
-        },
-        {
-          "title": "Appreciation",
-          "slug": "appreciation"
-        }
-      ],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Corner Count",
-      "slug": "corner-count",
-      "summary": "Pick any rectangle in view (screen, book, ceiling tile) and count its corners clockwise until you return to the start; let the tidy loop register.",
-      "needs": [
-        {
-          "title": "Order",
-          "slug": "order"
-        },
-        {
-          "title": "Calm",
-          "slug": "calm"
-        },
-        {
-          "title": "Predictability",
-          "slug": "predictability"
-        },
-        {
-          "title": "Peace",
-          "slug": "peace"
-        }
-      ],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Seat Press",
-      "slug": "seat-press",
-      "summary": "Press the surface you're on (chair, floor, bed) firmly once with your palm or thigh and say \"held\" quietly; note the contact, then stop.",
-      "needs": [
-        {
-          "title": "Space",
-          "slug": "space"
-        },
-        {
-          "title": "Security",
-          "slug": "security"
-        },
-        {
-          "title": "Calm",
-          "slug": "calm"
-        }
-      ],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Nearest Job",
-      "slug": "nearest-job",
-      "summary": "Pick the nearest object and state its job in two words (e.g., \"mug—holds\", \"pen—marks\"); enjoy the tidy accuracy and you're done.",
-      "needs": [
-        {
-          "title": "Order",
-          "slug": "order"
-        }
-      ],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Hike",
-      "slug": "hike",
-      "summary": "go hiking",
-      "needs": [
-        {
-          "title": "Physical Fitness",
-          "slug": "physical-fitness"
-        }
-      ],
-      "provenance": "system",
-      "reviewStatus": "inherited"
-    },
-    {
-      "title": "Write a letter",
-      "slug": "write-a-letter-for-connection",
-      "summary": "Set a five-minute timer. Choose someone you trust, miss, or would like to feel closer to. Write what has been happening in your life and one thing you wish they knew. Sending it is optional.",
-      "needs": [
-        {
-          "title": "Connection",
-          "slug": "connection"
-        }
-      ],
-      "provenance": "system",
-      "evidence": {
-        "url": "https://pubmed.ncbi.nlm.nih.gov/40643373/",
-        "description": "Communicating messages of care and positivity to peers with SCI/D improves loneliness in volunteer letter writers",
-        "kind": "scholarly"
-      }
-    },
-    {
-      "title": "Remember a connected moment",
-      "slug": "remember-a-connected-moment",
-      "summary": "Recall one moment when you felt connected to a person, animal, place, group, or activity. Write where you were, what was happening, one detail that made the moment feel connected, and one part of the experience you could recreate.",
-      "needs": [
-        {
-          "title": "Connection",
-          "slug": "connection"
-        }
-      ],
-      "provenance": "system",
-      "evidence": {
-        "url": "https://pubmed.ncbi.nlm.nih.gov/26751632/",
-        "description": "Nostalgia fosters self-continuity: Uncovering the mechanism (social connectedness) and consequence (eudaimonic well-being)",
-        "kind": "scholarly"
-      }
-    },
-    {
-      "title": "Map your connection options",
-      "slug": "map-your-connection-options",
-      "summary": "On paper, make three headings: People, Places, Groups. List any person, place, or group where you have felt even slightly more connected. Leave a heading blank if needed. Circle the easiest option to move toward and write one specific next step.",
-      "needs": [
-        {
-          "title": "Connection",
-          "slug": "connection"
-        }
-      ],
-      "provenance": "system",
-      "evidence": {
-        "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0233535",
-        "description": "The Community Navigator Study: Results from a feasibility randomised controlled trial of a programme to reduce loneliness for people with complex anxiety or depression",
-        "kind": "scholarly"
-      }
-    },
-    {
-      "title": "Notice where you are",
-      "slug": "notice-where-you-are",
-      "summary": "Stop for one minute. Notice one thing you can see, one sound you can hear, one physical sensation, and one detail that makes the place distinct. Write it down, photograph it, or simply spend a few seconds with it.",
-      "needs": [
-        {
-          "title": "Connection",
-          "slug": "connection"
-        }
-      ],
-      "provenance": "system",
-      "evidence": {
-        "url": "https://www.sciencedirect.com/science/article/pii/S0272494409000620",
-        "description": "Defining place attachment: A tripartite organizing framework",
-        "kind": "scholarly"
-      }
-    },
-    {
-      "title": "Slow your breathing",
-      "slug": "slow-breathing-safety",
-      "summary": "If immediate physical action is not needed and your body is still on high alert, spend about five minutes breathing slowly at a comfortable depth. Keep the breath gentle rather than forcing it. If counting helps, count steadily as you breathe in and out.",
-      "needs": [
-        {
-          "title": "Safety",
-          "slug": "safety"
-        }
-      ],
-      "provenance": "system",
-      "evidence": {
-        "url": "https://pubmed.ncbi.nlm.nih.gov/38137060/",
-        "description": "Breathing Practices for Stress and Anxiety Reduction: Conceptual Framework of Implementation Guidelines Based on a Systematic Review of the Published Literature",
-        "kind": "scholarly"
-      }
-    },
-    {
-      "title": "Map your support",
-      "slug": "map-your-support",
-      "summary": "Set a five-minute timer. Write down any people, groups, services, or places you could turn to. Next to each, write what kind of help it could realistically offer, such as listening or practical help. Leave anything blank if no option comes to mind.",
-      "needs": [
-        {
-          "title": "Support",
-          "slug": "support"
-        }
-      ],
-      "provenance": "system",
-      "evidence": {
-        "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0233535",
-        "description": "The Community Navigator Study: Results from a feasibility randomised controlled trial of a programme to reduce loneliness for people with complex anxiety or depression",
-        "kind": "scholarly"
-      }
-    },
-    {
-      "title": "Prepare one request for help",
-      "slug": "prepare-one-request-for-help",
-      "summary": "Choose one thing that would be easier with help. Write the smallest concrete request that would make a difference. Add a person, group, or service you could ask if one comes to mind. You do not have to send it.",
-      "needs": [
-        {
-          "title": "Support",
-          "slug": "support"
-        }
-      ],
-      "provenance": "system",
-      "evidence": {
-        "url": "https://pubmed.ncbi.nlm.nih.gov/36067802/",
-        "description": "Surprisingly Happy to Have Helped: Underestimating Prosociality Creates a Misplaced Barrier to Asking for Help",
-        "kind": "scholarly"
-      }
-    },
-    {
-      "title": "Call or text 988",
-      "slug": "call-or-text-988",
-      "summary": "If you are in the United States and need immediate emotional or crisis support, call or text 988 to reach a 988 Lifeline counselor. The service is available 24/7/365, and conversations are free and confidential.",
-      "needs": [
-        {
-          "title": "Support",
-          "slug": "support"
-        },
-        {
-          "title": "Safety",
-          "slug": "safety"
-        }
-      ],
-      "provenance": "system",
-      "evidence": {
-        "url": "https://988lifeline.org/",
-        "description": "988 Suicide & Crisis Lifeline",
-        "kind": "official-resource"
-      }
-    },
-    {
-      "title": "Call 116 123",
-      "slug": "call-116-123",
-      "summary": "If you are in an EU country where 116 123 is available, call 116 123 for an emotional support helpline. The number is free and usable in most EU countries, although coverage is not yet EU-wide.",
-      "needs": [
-        {
-          "title": "Support",
-          "slug": "support"
-        },
-        {
-          "title": "Safety",
-          "slug": "safety"
-        }
-      ],
-      "provenance": "system",
-      "evidence": {
-        "url": "https://europa.eu/youreurope/citizens/travel/security-and-emergencies/emergency/faq/index_en.htm",
-        "description": "116 123 — Emotional support helplines",
-        "kind": "official-resource"
-      }
-    },
-    {
-      "title": "Turn the gap into a question",
-      "slug": "turn-gap-into-question",
-      "summary": "Write one sentence about what you are trying to understand. Then finish: “The part I still do not understand is ___.” Turn that gap into one question you could investigate.",
-      "needs": [
-        {
-          "title": "Understanding",
-          "slug": "understanding"
-        }
-      ],
-      "provenance": "system",
-      "evidence": {
-        "url": "https://journals.sagepub.com/doi/10.3102/00346543066002181",
-        "description": "Rosenshine, B., Meister, C., & Chapman, S. (1996). Teaching Students to Generate Questions: A Review of the Intervention Studies. Review of Educational Research, 66(2), 181–221.",
-        "kind": "scholarly"
-      }
-    },
-    {
-      "title": "Explain it in your own words",
-      "slug": "explain-in-your-own-words",
-      "summary": "Choose the idea or situation you are trying to understand. Explain your current understanding in plain language without checking the source. Notice the first place your explanation becomes vague, then look back or gather information there.",
-      "needs": [
-        {
-          "title": "Understanding",
-          "slug": "understanding"
-        }
-      ],
-      "provenance": "system",
-      "evidence": {
-        "url": "https://link.springer.com/article/10.1007/s10648-018-9434-x",
-        "description": "Bisra, K., Liu, Q., Nesbit, J. C., Salimi, F., & Winne, P. H. (2018). Inducing Self-Explanation: a Meta-Analysis. Educational Psychology Review, 30, 703–725.",
-        "kind": "scholarly"
-      }
-    },
-    {
-      "title": "Reflect and check",
-      "slug": "reflect-and-check",
-      "summary": "In a conversation, briefly say what you think the other person means, then ask whether you got it right. If not, let them correct the part you missed before you respond.",
-      "needs": [
-        {
-          "title": "Understanding",
-          "slug": "understanding"
-        }
-      ],
-      "provenance": "system",
-      "evidence": {
-        "url": "https://doi.org/10.1080/10904018.2013.813234",
-        "description": "Weger, H., Jr., Castle Bell, G., Minei, E. M., & Robinson, M. C. (2014). The Relative Effectiveness of Active Listening in Initial Interactions. International Journal of Listening, 28(1), 13–31.",
-        "kind": "scholarly"
-      }
-    },
-    {
-      "title": "Name what you know and what is still uncertain",
-      "slug": "name-what-you-know-and-what-is-still-uncertain",
-      "summary": "Van der Bles and colleagues reviewed ways of making uncertainty explicit without requiring it to be resolved. Choose one situation that feels unclear. Write two headings: “What I know” and “What is still uncertain.” Put each relevant point under the heading that fits best. You do not need to fill the second side with answers. The goal is to make the boundary between what you know and what you do not yet know easier to see.",
-      "needs": [
-        {
-          "title": "Clarity",
-          "slug": "clarity"
-        }
-      ],
-      "provenance": "system",
-      "evidence": {
-        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6549952/",
-        "description": "van der Bles, A. M., et al. (2019). Communicating uncertainty about facts, numbers and science.",
-        "kind": "scholarly"
-      }
-    },
-    {
-      "title": "Separate what happened from what you think it means",
-      "slug": "separate-event-from-meaning",
-      "summary": "One exercise used in cognitive behavioral therapy asks people to describe what happened, then separately write down the thoughts or interpretations that came up about it. You do not need to decide that your interpretation is wrong to make that distinction. Try two lines, mentally or in a note: “What happened:” and “What I think it means:”. Give each its own answer.",
-      "needs": [
-        {
-          "title": "Clarity",
-          "slug": "clarity"
-        }
-      ],
-      "provenance": "system",
-      "evidence": {
-        "url": "https://www.nhs.uk/every-mind-matters/mental-wellbeing-tips/self-help-cbt-techniques/thought-record/",
-        "description": "NHS Every Mind Matters. Thought record.",
-        "kind": "clinical-guidance"
-      }
-    },
-    {
-      "title": "Name what matters here",
-      "slug": "name-what-matters-here",
-      "summary": "A systematic review and meta-analysis by Witteman and colleagues found that explicit values-clarification methods modestly reduced decisional conflict and choices that did not match participants' stated values in health decisions. Think of a decision or tension that is present for you. Name what matters to you in it. If two things matter, notice whether they point in the same direction or pull against each other.",
-      "needs": [
-        {
-          "title": "Clarity",
-          "slug": "clarity"
-        }
-      ],
-      "provenance": "system",
-      "evidence": {
-        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8482297/",
-        "description": "Witteman, H. O., et al. (2021). Clarifying Values: An Updated and Expanded Systematic Review and Meta-Analysis.",
-        "kind": "scholarly"
-      }
-    },
-    {
-      "title": "Sort what you know",
-      "slug": "sort-what-you-know",
-      "summary": "Write down what happened. Then write what you think it means. Look at what evidence you actually have for that interpretation and what you still do not know.\n\nFor example: “They ended the conversation when I asked.” “I think they were avoiding the question.” “I don't actually know why they ended it.”\n\nIf you do not know yet, you can leave it at “I don't know yet.”",
-      "needs": [
-        {
-          "title": "Honesty",
-          "slug": "honesty"
-        }
-      ],
-      "provenance": "system",
-      "evidence": {
-        "url": "https://www.nhs.uk/every-mind-matters/mental-wellbeing-tips/self-help-cbt-techniques/thought-record/",
-        "description": "NHS Every Mind Matters, Thought record",
-        "kind": "clinical-guidance"
-      }
-    },
-    {
-      "title": "Practice saying what you mean",
-      "slug": "practice-saying-what-you-mean",
-      "summary": "Put what you genuinely want to communicate into one clear, direct sentence, then practice saying it privately. You do not have to contact anyone.\n\nFor example: “I said I was fine, but I was actually hurt.” Or: “I don't feel like I know the whole story, and honesty about what happened matters to me.”",
-      "needs": [
-        {
-          "title": "Honesty",
-          "slug": "honesty"
-        }
-      ],
-      "provenance": "system",
-      "evidence": {
-        "url": "https://onlinelibrary.wiley.com/doi/10.1111/cpsp.12216",
-        "description": "Speed, Goldstein, and Goldfried (2018), Assertiveness Training: A Forgotten Evidence-Based Treatment",
-        "kind": "scholarly"
-      }
-    },
-    {
-      "title": "Rehearse what you wish you had said",
-      "slug": "rehearse-what-you-wish-you-had-said",
-      "summary": "Think back to something you said that did not represent what you really meant. Practice a version that does. This is rehearsal, not a commitment to reopen the conversation.\n\nFor example: “I said I didn't care. What I meant was that I cared and didn't feel able to keep talking.” Or: “I said I was sure, but I'm actually uncertain.”",
-      "needs": [
-        {
-          "title": "Honesty",
-          "slug": "honesty"
-        }
-      ],
-      "provenance": "system",
-      "evidence": {
-        "url": "https://pubmed.ncbi.nlm.nih.gov/512017/",
-        "description": "Zielinski and Williams (1979), Covert modeling vs. Behavior rehearsal in the training and generalization of assertive behaviors: a crossover design",
-        "kind": "scholarly"
-      }
-    },
-    {
-      "title": "Map the responsibility",
-      "slug": "map-the-responsibility",
-      "summary": "Choose one outcome you want to understand more clearly. List the people and factors that contributed to what happened, including your own actions. Then consider how responsibility is distributed among them. Write the part you believe was yours without taking responsibility for what was outside your control.",
-      "needs": [
-        {
-          "title": "Accountability",
-          "slug": "accountability"
-        }
-      ],
-      "provenance": "system",
-      "evidence": {
-        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7853755/",
-        "description": "Murray, H., & Ehlers, A. (2021). Cognitive therapy for moral injury in post-traumatic stress disorder.",
-        "kind": "scholarly"
-      }
-    },
-    {
-      "title": "Draft a repair",
-      "slug": "draft-a-repair",
-      "summary": "If there is something you believe is yours to address, privately write one repair you could choose to make. It could be an apology or another form of amends. You do not have to send it or contact anyone. The first step is only to identify a repair that fits what you believe you are responsible for.",
-      "needs": [
-        {
-          "title": "Accountability",
-          "slug": "accountability"
-        }
-      ],
-      "provenance": "system",
-      "evidence": {
-        "url": "https://www.tandfonline.com/doi/full/10.1080/15298861003669565",
-        "description": "Exline, J. J., Root, B. L., Yadavalli, S., Martin, A. M., & Fisher, M. L. (2011). Reparative Behaviors and Self-forgiveness: Effects of a Laboratory-based Exercise.",
-        "kind": "scholarly"
-      }
-    }
-  ],
-  "userStrategyPositions": {
-    "dance": 81,
-    "yoga": 82
-  }
+  "strategies": []
 }

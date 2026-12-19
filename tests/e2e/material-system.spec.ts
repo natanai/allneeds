@@ -1,8 +1,9 @@
-import { test, expect } from './fixtures';
+import { test, expect, routeReviewedSharedStrategies } from './fixtures';
 import { themeRoleMetadata } from '../../src/features/customizer/customizerSettings';
 
 test('shared material recipe reaches paper, cards, controls and display without replacing navigation', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
+  await routeReviewedSharedStrategies(page);
   await page.goto('/needs/connection');
   const nav = page.getByLabel('Primary navigation magnets');
   await expect(nav).toBeVisible();

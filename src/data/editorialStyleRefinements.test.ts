@@ -16,7 +16,6 @@ type EditorialCatalog = {
     understanding: NeedEntry;
     [slug: string]: NeedEntry;
   };
-  strategies: Array<{ slug: string; summary: string }>;
 };
 
 const catalog = JSON.parse(
@@ -48,12 +47,5 @@ describe('approved human editorial refinements', () => {
     expect(combinedNarrative).not.toContain('instrumental payoff');
     expect(combinedNarrative).not.toContain('It should remain explicitly labeled as a theory.');
     expect(combinedNarrative).toContain('a research term for knowledge team members hold in common about their work');
-  });
-
-  it('keeps the approved Map your support wording', () => {
-    const strategy = catalog.strategies.find((item) => item.slug === 'map-your-support');
-    expect(strategy?.summary).toBe(
-      'Set a five-minute timer. Write down any people, groups, services, or places you could turn to. Next to each, write what kind of help it could realistically offer, such as listening or practical help. Leave anything blank if no option comes to mind.',
-    );
   });
 });

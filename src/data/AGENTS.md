@@ -50,7 +50,7 @@ When lenses are approved, they remain part of one canonical Need. Their content 
 
 ## Canonical Need ownership
 
-`src/data/editorialCatalog.json` owns all Needs, their catalog positions, ordered strategy decks, Feeling relationships and Faux Feeling relationships. It also owns Faux Feelings and system strategies. `compileCatalog.mjs` derives reverse Faux Feeling references and adds protected submissions in their display order.
+`src/data/editorialCatalog.json` owns Needs, their catalog positions, Feeling relationships and Faux Feelings. Its system strategy list and per-Need strategy references are empty following the December 2026 removal. `compileCatalog.mjs` derives reverse Faux Feeling references and adds protected submissions from the registry.
 
 The mechanical migration to this source preserved the published text. A Need or strategy marked `reviewStatus: inherited` still awaits editorial review. Preserve the distinction between an empty summary and its separate claim. Only a separately approved package changes the review status or content.
 
@@ -62,7 +62,7 @@ The app, Observation index and upload importer use this same catalog compiler. T
 
 Do not rewrite, rename, delete, reattribute, add system evidence to, or change Need associations for a published user strategy unless the user explicitly authorizes that specific change. The upload workflow is expected to add more protected entries over time, so tests and runtime code must not hard-code a fixed contributor count or assume Autumn is the only repository-resident contributor.
 
-The registry controls the wording, attribution and Need associations of each published submission. The editorial catalog records display positions for interleaved submissions only. Keep profile-owned strategies in profile/D1 storage.
+The registry controls the wording, attribution, order and Need associations of each published submission. Keep profile-owned strategies in profile/D1 storage.
 
 Regression coverage should enforce the boundary generically: the runtime set of static `user` strategies must match the published user-strategy registry, and each published strategy must retain its title, wording, Need associations, and contributor metadata.
 

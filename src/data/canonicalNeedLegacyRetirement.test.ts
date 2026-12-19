@@ -38,7 +38,7 @@ describe('canonical catalog ownership', () => {
   it('rejects duplicate positions and strategy identities across the two owners', () => {
     const duplicate = { ...editorial.needs, duplicate: editorial.needs.safety };
     expect(() => compileCatalog({ ...editorial, needs: duplicate })).toThrow(/catalogOrder/);
-    expect(() => compileCatalog(editorial, [...users, editorial.strategies[0]])).toThrow(/Duplicate strategy/);
+    expect(() => compileCatalog({ ...editorial, strategies: [{ slug: 'example', needs: [] }] }, [{ slug: 'example' }])).toThrow(/Duplicate strategy/);
     expect(strategies).toHaveLength(editorial.strategies.length + users.length);
   });
 });

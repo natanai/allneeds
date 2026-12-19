@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { needsBySlug, strategiesBySlug } from './catalog';
 
 describe('approved Clarity audit', () => {
-  it('ships the approved umbrella, lenses, citations, and final three-card deck', () => {
+  it('ships the approved umbrella, lenses, and citations', () => {
     const clarity = needsBySlug.get('clarity');
 
     expect(clarity?.summary).toBe(
@@ -41,34 +41,6 @@ describe('approved Clarity audit', () => {
       },
     ]);
 
-    expect(clarity?.strategies).toEqual([
-      { title: 'Name what you know and what is still uncertain', slug: 'name-what-you-know-and-what-is-still-uncertain' },
-      { title: 'Separate what happened from what you think it means', slug: 'separate-event-from-meaning' },
-      { title: 'Name what matters here', slug: 'name-what-matters-here' },
-    ]);
-
-    expect(strategiesBySlug.get('name-what-you-know-and-what-is-still-uncertain')).toMatchObject({
-      summary: 'Van der Bles and colleagues reviewed ways of making uncertainty explicit without requiring it to be resolved. Choose one situation that feels unclear. Write two headings: “What I know” and “What is still uncertain.” Put each relevant point under the heading that fits best. You do not need to fill the second side with answers. The goal is to make the boundary between what you know and what you do not yet know easier to see.',
-      provenance: 'system',
-      evidence: {
-        kind: 'scholarly',
-        url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6549952/',
-      },
-    });
-    expect(strategiesBySlug.get('separate-event-from-meaning')).toMatchObject({
-      provenance: 'system',
-      evidence: {
-        kind: 'clinical-guidance',
-        url: 'https://www.nhs.uk/every-mind-matters/mental-wellbeing-tips/self-help-cbt-techniques/thought-record/',
-      },
-    });
-    expect(strategiesBySlug.get('name-what-matters-here')).toMatchObject({
-      provenance: 'system',
-      evidence: {
-        kind: 'scholarly',
-        url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8482297/',
-      },
-    });
     expect(strategiesBySlug.has('bring-the-pieces-together')).toBe(false);
   });
 
@@ -82,25 +54,5 @@ describe('approved Clarity audit', () => {
       'name-need-link',
       'trace-your-hand',
     ].forEach((slug) => expect(strategiesBySlug.has(slug)).toBe(false));
-  });
-
-  it('removes only the Clarity association from shared legacy strategies and preserves their remaining needs', () => {
-    const expectedRemainingNeeds: Record<string, string[]> = {
-      '5-4-3-2-1-check': ['safety'],
-      'micro-request-to-self': ['autonomy'],
-      'ask-for-channel-shift': ['autonomy', 'consideration'],
-      'calendar-one-thing': ['order', 'predictability'],
-      'name-what-s-within-control': ['autonomy'],
-      'value-compass-card': ['integrity'],
-      'name-a-want-a-don-t': ['autonomy'],
-      'window-quarter': ['appreciation', 'beauty', 'calm'],
-      'nearest-job': ['order'],
-    };
-
-    Object.entries(expectedRemainingNeeds).forEach(([slug, expectedNeeds]) => {
-      const strategy = strategiesBySlug.get(slug);
-      expect(strategy, `${slug} should remain available outside Clarity`).toBeDefined();
-      expect(strategy?.supportedNeeds.map((need) => need.slug).sort()).toEqual([...expectedNeeds].sort());
-    });
   });
 });

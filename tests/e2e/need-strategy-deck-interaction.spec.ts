@@ -1,12 +1,13 @@
-import { expect, test } from './fixtures';
+import { expect, test, routeSafetyStack } from './fixtures';
 
 test.describe('need strategy deck visual and gesture contract', () => {
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
+    await routeSafetyStack(page);
     await page.goto('/needs/safety');
   });
 
-  test('fresh deck prioritizes a named user strategy ahead of system strategies', async ({ page }) => {
+  test('fresh deck prioritizes a named user strategy ahead of anonymous submissions', async ({ page }) => {
     const active = page.locator('[data-strategy-deck] [data-position="active"]');
     await expect(active.getByRole('heading', { level: 3 })).toHaveText('Comfy gaming');
     await expect(active.getByLabel('Strategy contributor')).toContainText('Autumn');

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import type { Locator,Page } from '@playwright/test';
-import { openInventoryOptions, test,expect,revealWordControl,seedReviewedSharedFeed } from '../e2e/fixtures';
+import { openInventoryOptions, test,expect,revealWordControl,seedReviewedSharedFeed,routeReviewedSharedStrategies } from '../e2e/fixtures';
 import { controlGroups,letteringTargets,shortcutTargets,appearanceChoices,appearanceRanges,appearanceColors,isRange,isColor,type AppearanceKey,type AppearanceOptions } from '../../src/features/customizer/appearanceOptions';
 import { themePresets } from '../../src/features/customizer/themePresets';
 
@@ -70,6 +70,7 @@ for(const preset of selected)for(const viewport of manifest.viewports)for(const 
    reached.add(id);
  };
  try{
+   if(group.id==='strategy')await routeReviewedSharedStrategies(page);
    await visit(page,'/');
    await nav.getByRole('button',{name:'Customizer',exact:true}).click();
    let panel=page.getByRole('dialog',{name:'Customizer'});

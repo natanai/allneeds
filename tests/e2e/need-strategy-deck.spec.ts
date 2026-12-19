@@ -1,8 +1,9 @@
-import { expect, test } from './fixtures';
+import { expect, test, routeReviewedSharedStrategies } from './fixtures';
 
 test.describe('need strategy deck', () => {
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
+    await routeReviewedSharedStrategies(page);
     await page.goto('/needs/support');
     await expect(page.locator('html')).toHaveAttribute('data-app-state', 'ready');
   });
