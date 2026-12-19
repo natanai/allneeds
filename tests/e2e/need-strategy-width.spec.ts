@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, test } from './fixtures';
+import { expect, test, routeSafetyStack } from './fixtures';
 
 async function expectNoHorizontalOverflow(page: Page, context: string) {
   const widths = await page.evaluate(() => ({
@@ -71,6 +71,7 @@ test.describe('need strategy deck mobile containment and stack cue', () => {
   });
 
   test('Safety stays contained and visibly stacked while every strategy card becomes active', async ({ page }) => {
+    await routeSafetyStack(page);
     await page.goto('/needs/safety');
 
     const deck = page.locator('[data-strategy-deck]');

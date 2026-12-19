@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { needsBySlug, strategiesBySlug } from './catalog';
+import { needsBySlug } from './catalog';
 
 describe('approved Understanding audit package', () => {
   it('ships the approved umbrella copy and two evidence lenses', () => {
@@ -55,38 +55,5 @@ describe('approved Understanding audit package', () => {
     const allUrls = lenses.flatMap((lens) => lens.sources.map((source) => source.url));
     expect(new Set(allUrls).size).toBe(allUrls.length);
     expect(allUrls.every((url) => url.startsWith('https://'))).toBe(true);
-  });
-
-  it('ships the three approved system strategies with supporting sources', () => {
-    const understanding = needsBySlug.get('understanding');
-    const approvedStrategySlugs = [
-      'turn-gap-into-question',
-      'explain-in-your-own-words',
-      'reflect-and-check',
-    ];
-
-    expect(understanding?.strategies.map((strategy) => strategy.slug)).toEqual(approvedStrategySlugs);
-
-    for (const slug of approvedStrategySlugs) {
-      expect(strategiesBySlug.get(slug)?.provenance).toBe('system');
-      expect(strategiesBySlug.get(slug)?.evidence?.kind).toBe('scholarly');
-      expect(strategiesBySlug.get(slug)?.evidence?.url).toMatch(/^https:\/\//);
-      expect(strategiesBySlug.get(slug)?.supportedNeeds).toContainEqual({
-        title: 'Understanding',
-        slug: 'understanding',
-      });
-    }
-  });
-
-  it('removes only the legacy Understanding associations under review', () => {
-    expect(strategiesBySlug.get('inanimate-interview')?.supportedNeeds)
-      .not.toContainEqual({ title: 'Understanding', slug: 'understanding' });
-    expect(strategiesBySlug.get('nearest-job')?.supportedNeeds)
-      .not.toContainEqual({ title: 'Understanding', slug: 'understanding' });
-
-    expect(strategiesBySlug.get('inanimate-interview')?.supportedNeeds.map((need) => need.slug))
-      .toEqual(expect.arrayContaining(['self-expression', 'empathy']));
-    expect(strategiesBySlug.get('nearest-job')?.supportedNeeds.map((need) => need.slug))
-      .toEqual(['order']);
   });
 });

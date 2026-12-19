@@ -78,12 +78,12 @@ describe('production catalog snapshot', () => {
     expect(needs).toHaveLength(67);
     expect(fauxFeelings).toHaveLength(56);
 
-    const expectedStrategySlugs = new Set([
-      ...editorialCatalog.strategies.map((strategy) => strategy.slug),
-      ...userStrategies.map((strategy) => strategy.slug),
-    ]);
-
-    expect(strategies.map((strategy) => strategy.slug).sort()).toEqual([...expectedStrategySlugs].sort());
+    expect(editorialCatalog.strategies).toEqual([]);
+    expect(strategies.map(({ slug }) => slug)).toEqual(userStrategies.map(({ slug }) => slug));
+    for (const need of needs) {
+      const submitted = userStrategies.filter((entry) => entry.needs.some((ref) => ref.slug === need.slug));
+      expect(need.strategies).toEqual(submitted.map(({ slug, title }) => ({ slug, title })));
+    }
     [feelings, needs, fauxFeelings, strategies].forEach(expectUniqueSlugs);
   });
 
@@ -117,71 +117,20 @@ describe('production catalog snapshot', () => {
     });
   });
 
-  it('ships the approved Connection copy, citations, strategies, provenance, and removals', () => {
+  it('ships the approved Connection copy and citations', () => {
     const connection = needsBySlug.get('connection');
     expect(connection?.summary).toBe(
       'As a highly social species, humans appear to have evolved strong motivations to maintain connection with others. Across human evolutionary history, social bonds supported protection, caregiving, cooperation, and group living, making social connection consequential for survival and reproduction across generations. This need may drive us to seek others, maintain relationships, repair social ruptures, and coordinate with the people around us. Evolutionary accounts propose that even the discomfort of disconnection may help motivate behavior directed toward restoring socially important bonds.',
     );
     expect(connection?.evidence?.sources).toHaveLength(6);
-    expect(connection?.strategies).toEqual([
-      { title: 'Write a letter', slug: 'write-a-letter-for-connection' },
-      { title: 'Remember a connected moment', slug: 'remember-a-connected-moment' },
-      { title: 'Map your connection options', slug: 'map-your-connection-options' },
-      { title: 'Notice where you are', slug: 'notice-where-you-are' },
-    ]);
-
-    ['write-a-letter-for-connection', 'remember-a-connected-moment', 'map-your-connection-options', 'notice-where-you-are'].forEach((slug) => {
-      const strategy = strategiesBySlug.get(slug);
-      expect(strategy?.provenance).toBe('system');
-      expect(strategy?.evidence?.kind).toBe('scholarly');
-      expect(strategy?.evidence?.url).toMatch(/^https:\/\//);
-    });
-    expect(strategiesBySlug.has('one-kind-text')).toBe(false);
-    expect(strategiesBySlug.has('specific-thank-you')).toBe(false);
-    expect(needsBySlug.get('connection')?.strategies.some((strategy) => strategy.slug === 'ambient-postcard')).toBe(false);
   });
 
-  it('ships the approved Support copy, citations, strategies, provenance, and removals', () => {
+  it('ships the approved Support copy and citations', () => {
     const support = needsBySlug.get('support');
     expect(support?.summary).toBe(
       'Across human evolutionary history, survival often depended on sharing food, care, information, labor, and risk rather than meeting every demand alone. This need may motivate us to seek help, make our needs visible, notice when others need assistance, and offer or accept emotional, informational, or practical support. Tending to support can distribute burdens, preserve capacity during hardship, and make difficult circumstances more manageable than they would be alone.',
     );
     expect(support?.evidence?.sources).toHaveLength(8);
-    expect(support?.strategies).toEqual([
-      { title: 'Map your support', slug: 'map-your-support' },
-      { title: 'Prepare one request for help', slug: 'prepare-one-request-for-help' },
-      { title: 'Call or text 988', slug: 'call-or-text-988' },
-      { title: 'Call 116 123', slug: 'call-116-123' },
-    ]);
-
-    ['map-your-support', 'prepare-one-request-for-help'].forEach((slug) => {
-      const strategy = strategiesBySlug.get(slug);
-      expect(strategy?.provenance).toBe('system');
-      expect(strategy?.evidence?.kind).toBe('scholarly');
-      expect(strategy?.evidence?.url).toMatch(/^https:\/\//);
-    });
-    ['call-or-text-988', 'call-116-123'].forEach((slug) => {
-      const strategy = strategiesBySlug.get(slug);
-      expect(strategy?.provenance).toBe('system');
-      expect(strategy?.evidence?.kind).toBe('official-resource');
-      expect(strategy?.supportedNeeds.map((need) => need.slug)).toEqual(expect.arrayContaining(['support', 'safety']));
-    });
-    ['floor-starfish', 'pillow-nest', 'name-support-options', 'name-one-help-to-ask'].forEach((slug) => {
-      expect(strategiesBySlug.get(slug)?.supportedNeeds.some((need) => need.slug === 'support')).toBe(false);
-    });
-  });
-
-  it('keeps profile-owned strategies out of the approved Safety static deck', () => {
-    const safety = needsBySlug.get('safety');
-    expect(safety?.strategies.map((strategy) => strategy.slug)).toEqual([
-      'comfy-gaming',
-      '5-4-3-2-1-check',
-      'slow-breathing-safety',
-      'call-or-text-988',
-      'call-116-123',
-    ]);
-    expect(strategiesBySlug.get('5-4-3-2-1-check')?.evidence?.kind).toBe('clinical-guidance');
-    expect(strategiesBySlug.get('slow-breathing-safety')?.evidence?.kind).toBe('scholarly');
   });
 
   it('keeps every catalog relationship pointed at an existing public record', () => {

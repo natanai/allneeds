@@ -55,7 +55,7 @@ Signing in with Bluesky is optional. It gives allneeds a stable DID to associate
 
 Bluesky is used for authentication/identity; the strategy itself is stored by allneeds. Browsing public strategies, using need pages, saving to the device, and contributing through the export/email workflow do not require Bluesky sign-in.
 
-On need pages, user-made strategies are preferred in the default deck order: named community contributions first, then other user-made strategies, then system/editorial strategies. Pressing **Shuffle** intentionally replaces that provenance-based ordering with a shuffled deck.
+Need pages show community strategies. Named contributors come first, followed by other submissions. **Shuffle** changes that order. A person can still write a strategy when there are no shared cards.
 
 The importer and **Upload user submitted strategies** workflow are a supported production path, not a legacy fallback. Changes to community strategy architecture must preserve that workflow unless the repository contract is deliberately revised.
 

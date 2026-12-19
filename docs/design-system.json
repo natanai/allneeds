@@ -1000,7 +1000,7 @@
             "- The shared StrategyDeck uses the open Inventory folder as the reference for mobile paper width and minimum height. The same strategy should fit the same paper on a Need page. Use the stable viewport so browser controls do not resize the paper while scrolling. Let the active card grow to fit long descriptions.",
             "- In one-at-a-time mode, keep the deck metaphor visibly legible and legacy-inspired: when enough cards exist, the two rear cards should peek beneath **and slightly to opposite sides** of the active card with small opposing rotations. Create the side peeks inside an inset deck gutter and horizontally clip the stack so the transforms can never widen the page or create horizontal scrolling.",
             "- Stacked cards should not each cast a large downward shadow. Use borders, offsets, and the physical rear-card layers for depth; repeated shadow bands make the stack look artificially thick.",
-            "- Before Shuffle, default strategy order favors human contributions over system-generated strategies. Named user contributors come first, then other user-made strategies, then system strategies, while preserving the source order within each tier. Once the user presses Shuffle, keep the shuffled order until the deck is reinitialized; do not silently re-prioritize it.",
+            "- Need pages display community strategies. Named contributors appear first. Preserve the original order within each group until the user presses Shuffle, then keep the shuffled order until the deck is reinitialized.",
             "- Shuffle uses the canonical Shuffle control above.",
             "- View-all/view-one icons follow the destination-arrangement rule above.",
             "- All existing save, profile, shuffle, view-mode, previous/next, swipe, and keyboard functionality must remain present during visual cleanup.",
@@ -1287,7 +1287,7 @@
             "- Need-detail one-at-a-time strategy decks use legacy-inspired opposing side peeks/rotation inside a clipped inset gutter so the deck feels playful without reintroducing horizontal page overflow.",
             "- Strategy-card evidence links were demoted to compact underlined `Supporting source ↗` references so evidence does not compete with the strategy itself.",
             "- Stacked strategy decks use the rear cards themselves for depth rather than repeated heavy drop shadows; View All retains only a subtle card lift.",
-            "- Fresh strategy decks prioritize named human submissions, then other user-made strategies, then system strategies; explicit Shuffle temporarily overrides that ordering.",
+            "- Fresh strategy decks prioritize named contributors. Shuffle temporarily overrides that ordering.",
             ""
           ]
         },

@@ -2,7 +2,7 @@ import type { Locator } from '@playwright/test';
 import { appearanceChoices, appearanceColors, appearanceRanges, controlGroups, isColor, isRange, letteringTargets, shortcutTargets, type AppearanceKey, type AppearanceOptions } from '../../src/features/customizer/appearanceOptions';
 import { themeRoleMetadata, type ThemeValues } from '../../src/features/customizer/customizerSettings';
 import { themePresets } from '../../src/features/customizer/themePresets';
-import { openInventoryOptions, expect, test } from './fixtures';
+import { openInventoryOptions, expect, test, routeReviewedSharedStrategies } from './fixtures';
 
 test('navigation stays below presets and a hand-built preset survives reload before React mounts', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -407,6 +407,7 @@ test('global case controls reproduce the Inventory material on another page and 
 
 test('inventory artwork follows the material across presets, custom edits and Journal', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
+  await routeReviewedSharedStrategies(page);
   await page.goto('/needs/connection');
   const card = page.locator('[data-strategy-card][data-position="active"]').first();
   await card.getByRole('button', { name: 'Add to bag' }).click();

@@ -2,7 +2,9 @@
 
 > Status: living document. Start here before changing explanatory, psychological, behavioral, health, strategy, or research-facing copy in allneeds.
 >
-> Last updated: 2026-10-28.
+> Last updated: 2026-12-19.
+>
+> On December 19, 2026, the owner retired all system strategies across all Needs. The earlier strategy approvals below and in individual Need audits document past decisions. The current catalog contains only community submissions. Need descriptions, evidence and citations are unchanged.
 
 ## Purpose
 

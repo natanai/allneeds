@@ -15,7 +15,7 @@ const validNeeds = new Map([
 ]);
 
 describe('user submitted strategy importer', () => {
-  it('imports all current Needs and skips a duplicate from the reviewed catalog', () => {
+  it('imports all current Needs and skips a duplicate from a previously published submission', () => {
     const root = mkdtempSync(join(tmpdir(), 'allneeds-import-'));
     try {
       const uploads = join(root, 'data/user-strategy-uploads');
@@ -23,18 +23,19 @@ describe('user submitted strategy importer', () => {
       const source = 'src/data/editorialCatalog.json';
       const catalog = JSON.parse(readFileSync(source, 'utf8'));
       const needSlugs = Object.keys(catalog.needs).sort();
-      const existing = catalog.strategies.find(strategy => strategy.evidence && strategy.needs.length);
+      const existing = { slug: 'existing', title: 'Existing', summary: 'Previously submitted', needs: [{ slug: 'rest', title: 'Rest' }] };
       mkdirSync(uploads, { recursive: true });
       mkdirSync(join(root, 'src/data'), { recursive: true });
       copyFileSync(source, join(root, source));
-      writeFileSync(published, '[]');
+      writeFileSync(published, JSON.stringify([existing]));
       writeFileSync(join(uploads, 'sample.json'), JSON.stringify([
         { title: 'Test idea', summary: 'For the importer only', needSlugs }, existing,
       ]));
       execFileSync(process.execPath, [resolve('scripts/import-user-submitted-strategies.mjs')], { cwd: root });
       const result = JSON.parse(readFileSync(published, 'utf8'));
-      expect(result).toHaveLength(1);
-      expect(result[0].needs).toEqual(needSlugs.map(slug => ({ slug, title: catalog.needs[slug].title })));
+      expect(result).toHaveLength(2);
+      expect(result[0]).toEqual(existing);
+      expect(result[1].needs).toEqual(needSlugs.map(slug => ({ slug, title: catalog.needs[slug].title })));
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
