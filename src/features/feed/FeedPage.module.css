@@ -15,10 +15,6 @@
   gap: var(--space-1);
 }
 
-
-
-
-
 .controls { margin-inline:.72rem; padding:.42rem; display:grid; gap:var(--space-1); }
 
 .controlRow {
@@ -38,20 +34,6 @@
   padding-inline: .08rem;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 .controlMeta {
   min-height: 1rem;
   display: flex;
@@ -63,11 +45,6 @@
 
 .authHint {
   margin: 0;
-}
-
-
-
-.authHint {
 }
 
 .adminReviewLabel {
@@ -97,11 +74,6 @@
   gap: var(--space-2);
 }
 
-
-
-.body {
-}
-
 .body p {
   margin: 0;
   white-space: pre-wrap;
@@ -125,27 +97,16 @@
   position: relative;
 }
 
-
-
-
-
-
 .needsPanel { position:absolute; z-index:5; left:0; top:calc(100% + .2rem); min-width:10rem; padding:.5rem .55rem .5rem 1.35rem; }
 .needsPanel ul { margin:0; padding:0; }
 
-
-
 .feedSave { margin-left: auto; }
-
 
 .adminMenu {
   margin-left: 0;
 }
 
-
 .adminMenuPopover { position:absolute; z-index:6; right:0; top:calc(100% + .2rem); min-width:12rem; padding:.3rem; }
-
-
 
 .authorMeta {
   max-width: 100%;
@@ -168,8 +129,6 @@
     padding-inline: .72rem;
   }
 
-
-
   .controls {
     margin-inline: .62rem;
   }
@@ -184,18 +143,10 @@
     gap: var(--space-2);
   }
 
-
-
-  .body {
-  }
-
   .postActions {
     flex-wrap: wrap;
     gap: var(--space-1);
   }
-}
-
-@media (max-width: 390px) {
 }
 
 @media (max-width: 340px) {

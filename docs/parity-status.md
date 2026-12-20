@@ -24,12 +24,12 @@ Local workspace: `C:\allneedsV2` (independent comparison and publishing worktree
 | `/feed/` | Live public/following feeds, local saving, and shared add-count updates |
 | `/alexithymia-support/` | Approved four-stage present-moment Alexithymia support check-in with optional Body and Overall feeling clues, tactile word comparison, user-selected Needs, editable statement, and shared Journal handoff; no lane-local care recommendations |
 
-## Canonical snapshot checks
+## Historical reference snapshot checks
 
 - 48 feelings
 - 67 needs
 - 56 faux feelings
-- 136 strategies
+- 136 strategies in the original comparison. Current ownership and publication are documented in [Community strategies](community-strategy-ownership.md).
 - all entity slugs unique
 - every catalog relationship resolves to a current public record
 - all 142 production icon files copied with matching SHA-256 hashes

@@ -28,6 +28,7 @@ const PAGE_SIZE = 100;
 const unavailable = 'Unable to load shared strategies right now.';
 let snapshot: SharedFeedResources | null = null;
 let fetchedAt = 0;
+let invalidated = false;
 let startup: Promise<SharedFeedResources> | null = null;
 let needPages = new Map<string, Promise<SharedFeedResources>>();
 
@@ -46,6 +47,7 @@ function hydratePersistedPublicFeed() {
 
 function saveSnapshot(page: SharedFeedResources) {
   snapshot = page;
+  invalidated = false;
   fetchedAt = Date.now();
   needPages = new Map();
   try {
@@ -59,6 +61,7 @@ if (typeof window !== 'undefined') hydratePersistedPublicFeed();
 
 export function clearSharedFeedSnapshot() {
   snapshot = null;
+  invalidated = true;
   fetchedAt = 0;
   startup = null;
   needPages = new Map();
@@ -106,7 +109,7 @@ export function loadSharedFeedResources(scope: string, sort: string, refresh = f
   if (!refresh && snapshot && fetchedAt && age >= 0 && age < SHARED_FEED_FRESH_MS) {
     return Promise.resolve(snapshot);
   }
-  const pending = requestPage(scope, sort, refresh).then(page => {
+  const pending = requestPage(scope, sort, refresh || invalidated).then(page => {
     if (startup === pending) saveSnapshot(page);
     return page;
   }).catch(() => fallback(snapshot)).finally(() => {
