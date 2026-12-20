@@ -9,7 +9,7 @@ V2 should feel like one continuously available application, not a collection of 
 - A full browser entrance may show one branded preparation bar while fonts, route code, feature modules, core magnet icons, and local reference data warm up.
 - The `3.5s` preparation deadline begins in inline HTML before the eager module graph loads, so import/parse time counts toward the same navigation-wide budget. If warming fails or exceeds that budget, the usable shell mounts with background/degraded state instead of remaining trapped behind the entrance bar.
 - After the app appears, primary route changes must not show a loading fallback or fetch another route UI bundle.
-- The navigation magnet surface stays in the persistent app shell and appears first on normal app routes, but scrolls normally with the document so it never consumes the mobile working viewport. The production-parity emotions-wheel route deliberately presents its standalone wheel shell without the navigation surface.
+- The persistent navigation magnet surface appears first on every routed page, including the emotions wheel, and scrolls with the document. Approved immersive surfaces preserve the underlying board.
 - A magnet board remains inline-hidden under React-owned readiness until fonts, a usable container width, non-zero magnet measurements, and applied coordinates are all available. Users must never see magnets fan out from `(0, 0)`, including before class-based styles become authoritative.
 - Settled magnet locations save on drop, after collision settling, on page exit, and when the document becomes hidden.
 - Compact and wide magnet arrangements are stored independently. Returning to one layout must not inherit the other layout's coordinates.

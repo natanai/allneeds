@@ -40,9 +40,9 @@ This is the correct model for contributions such as the existing Autumn strategy
 
 ## Need-page deck composition
 
-During the branded startup preload, allneeds starts one best-effort request for the recent public shared-strategy snapshot so community strategies can already be available when a Need page opens. The request shares the same in-memory cache and in-flight promise used by the Need pages; a successful boot request therefore does not create another network request for every Need the person visits.
+The app begins one best-effort request for recent public strategies at startup. All Need pages share it. If the first page covers the public feed, the app filters the cards locally. When the server indicates more results, the app requests the selected Need and reuses that result for the lifetime of the snapshot.
 
-The public snapshot is an enhancement, not a startup dependency. The existing maximum boot deadline still releases the interface even if Cloudflare is slow or unavailable. A failed shared-feed request is not stored as the feed cache, so a later Need-page open or explicit refresh can retry. If the boot request is merely still in flight when the interface opens, the Need page joins that same promise instead of starting a duplicate request.
+Local tools become available without waiting for the public feed. A failed request keeps available cards readable and allows retry. Imported submissions, writing and Inventory work offline.
 
 The need page combines:
 
@@ -85,23 +85,7 @@ D1 profile storage is their only current source. They must not be restored to th
 
 ## Moderation boundary
 
-Global community moderation must be authorized by the backend. A React-only admin check is not sufficient.
-
-The desired backend model is approximately:
-
-```text
-id
-ownerDid
-createdAt
-updatedAt
-title
-body
-needIds
-visibility
-moderationStatus
-```
-
-Recommended moderation semantics:
+The Worker requires a verified administrator for moderation. The strategy retains a stable ID, author DID, client key and sharing setting across edits and moderation.
 
 - `moderationStatus = visible | hidden`
 - **Hide from community** removes the strategy from public/follower discovery.
@@ -109,13 +93,13 @@ Recommended moderation semantics:
 - **Restore to community** reverses the moderation state.
 - Admin authorization is based on the verified authenticated DID on the server, not a client-visible flag alone.
 
-Once the backend exposes an authenticated moderation capability, public community cards can add the ellipsis moderation actions without changing the ownership model above.
+Administrators use the card menu to hide a strategy and Review hidden strategies to restore it. These actions invalidate the public snapshot.
 
-## Current backend scaling limitation
+## Discovering older community strategies
 
-The production feed API currently supports scope/sort/limit but no need-specific server filter. At the site's current scale, startup therefore requests one recent public snapshot at the backend maximum (`limit=100`) and Need pages filter that cached snapshot client-side. This minimizes Worker requests and makes community cards immediately available after boot.
+The Worker accepts scope, sort, limit (1–100), an optional Need slug in need and an optional cursor. When another page exists, pass nextCursor back unchanged with the same scope, sort and Need. Each page rechecks visibility and moderation. The final sort key is the stable record ID so tied records remain reachable.
 
-As the public catalog grows, the backend should support a need filter and/or pagination so older relevant strategies cannot fall outside the first snapshot. That scaling change should preserve the startup rule that Cloudflare is optional: local/system strategies must remain usable even when the shared service is unavailable.
+The app caches only the first public page on disk for one hour. Following and moderation results stay in their own view. Load more strategies appends unique records and preserves the current card and shuffled order. Refresh starts over. Most saved sorts the loaded cards locally.
 
 ## Import workflow compatibility
 

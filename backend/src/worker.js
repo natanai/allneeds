@@ -404,6 +404,23 @@ async function handleDeleteStrategy(request, env, id) {
   return jsonResponse(request, { status: 'ok', deleted: id });
 }
 
+// A cursor describes a position only. Every page applies the same visibility,
+// moderation and Need checks, independent of any caller-supplied position.
+function feedPosition(cursor, scope, sort, need) {
+  try {
+    const values = JSON.parse(cursor);
+    if (!Array.isArray(values) || values.length !== 6) return null;
+    const [view, order, filter, count, updated, id] = values;
+    if (view !== scope || order !== sort || filter !== need
+        || !Number.isSafeInteger(count) || count < 0
+        || typeof updated !== 'string' || !Number.isFinite(Date.parse(updated))
+        || !Number.isSafeInteger(id) || id < 1) return null;
+    return sort === 'popular' ? [count, updated, id] : [updated, id];
+  } catch {
+    return null;
+  }
+}
+
 async function handleStrategyFeed(request, env) {
   const url = new URL(request.url);
   const scope = url.searchParams.get('scope') === 'follows' ? 'follows' : 'public';
@@ -414,6 +431,10 @@ async function handleStrategyFeed(request, env) {
   const need = normalizeNeedId(url.searchParams.get('need'));
   const limitRaw = Number.parseInt(url.searchParams.get('limit') || '50', 10);
   const limit = Number.isFinite(limitRaw) ? Math.min(Math.max(limitRaw, 1), 100) : 50;
+
+  const cursor = url.searchParams.get('cursor');
+  const position = cursor === null ? null : feedPosition(cursor, scope, sort, need);
+  if (cursor !== null && !position) return errorResponse(request, 'invalid feed cursor', 400);
 
   const where = ["s.moderation_status = 'visible'"];
   const params = [];
@@ -433,8 +454,9 @@ async function handleStrategyFeed(request, env) {
     const clauses = ["s.visibility = 'public'", 's.author_did = ?'];
     params.push(session.did);
     if (followDids.length) {
-      clauses.push(`(s.visibility = 'followers' AND s.author_did IN (${followDids.map(() => '?').join(', ')}))`);
-      params.push(...followDids);
+      // Bind one list to leave room for the cursor and Need on a full follows page.
+      clauses.push("(s.visibility = 'followers' AND s.author_did IN (SELECT value FROM json_each(?)))");
+      params.push(JSON.stringify(followDids));
     }
     where.push(`(${clauses.join(' OR ')})`);
   }
@@ -445,22 +467,32 @@ async function handleStrategyFeed(request, env) {
     where.push('sn.need_id = ?');
     params.push(need);
   }
-  const order = sort === 'popular'
-    ? 'ORDER BY s.add_count DESC, s.updated_at DESC, s.id DESC'
-    : 'ORDER BY s.updated_at DESC, s.id DESC';
+  const columns = sort === 'popular'
+    ? ['COALESCE(s.add_count, 0)', 's.updated_at', 's.id']
+    : ['s.updated_at', 's.id'];
+  if (position) {
+    where.push(`(${columns.join(', ')}) < (${columns.map(() => '?').join(', ')})`);
+    params.push(...position);
+  }
   const result = await env.DB.prepare(
     `${STRATEGY_SELECT.replace('FROM strategies s', `FROM strategies s ${join}`)}
       WHERE ${where.join(' AND ')}
-      ${order}
+      ORDER BY ${columns.map(column => `${column} DESC`).join(', ')}
       LIMIT ?;`,
-  ).bind(...params, limit).all();
+  ).bind(...params, limit + 1).all();
+  const rows = result.results || [];
+  const last = rows[limit - 1];
+  const nextCursor = rows.length > limit
+    ? JSON.stringify([scope, sort, need, Number(last.add_count) || 0, last.updated_at, last.id])
+    : null;
   return jsonResponse(request, {
     status: 'ok',
     scope,
     sort,
     need: need || null,
     viewerDid: session?.did || null,
-    strategies: (result.results || []).map(mapStrategyRow),
+    nextCursor,
+    strategies: rows.slice(0, limit).map(mapStrategyRow),
   }, 200, {
     // This is a browser-private fallback cache. The application also owns a timestamped
     // persistent snapshot so reload loops can avoid an inbound Worker request entirely.

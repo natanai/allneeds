@@ -4,7 +4,7 @@
   "branch": "main",
   "updatedOn": "2026-12-19",
   "published": true,
-  "productionBaseline": "6556ad17bef220874b2ef058f977f3d97d84ecf7",
+  "productionBaseline": "aac9642574e313132e1d47990746516680a7379b",
   "status": "Canonical UI is on main. The mobile and Classic follow-up merged in 48a0532. The December 3 verification below describes the original migration.",
   "releasePolicy": "Use a dedicated branch from current main. Verify release status against the Pages run for the merge commit.",
   "direction": [
@@ -370,6 +370,48 @@
     },
     "limits": [
       "Public feed coverage can change. Verification used synthetic local inventories and public data. No signed-in account or physical phone was used."
+    ]
+  },
+  "communityDiscovery": {
+    "date": "2026-12-19",
+    "pullRequest": 279,
+    "candidate": "901fb47e4dc9bb10d42c99c8fded51a6ab3cde9f",
+    "changes": [
+      "Use a shared public snapshot. A truncated result triggers one filtered request for the selected Need. Load more strategies uses the Worker cursor, retains loaded cards after failure and keeps saved copies local. Following and hidden views stay separate.",
+      "Start discovery alongside local preparation. Opening Inventory now starts the sheet after a 30 ms preview while the illustrated magnet completes its turn."
+    ],
+    "verification": {
+      "unitPassed": 462,
+      "worker": "Dry run passed. SQLite exercised 206 synthetic cards, both orderings, ties, filter boundaries, owner operations, visibility, moderation and deletion.",
+      "browser": "359 Chromium cases across the broad run and targeted completions and retries. All 16 route templates passed with three presets at 390 and 1280 CSS pixels in WebKit. Strict UI ownership reported zero open findings. Offline upgrade and reconnect passed.",
+      "performance": {
+        "sample": "Median milliseconds from eleven paired local desktop Chromium sessions with an empty synthetic feed and a first offline installation.",
+        "before": {
+          "boot": 730.8,
+          "Feelings": 61.6,
+          "Body cues": 54.1,
+          "Needs": 81.8,
+          "Observations": 27.4,
+          "Inventory": 148.4
+        },
+        "after": {
+          "boot": 819,
+          "Feelings": 69.4,
+          "Body cues": 45.9,
+          "Needs": 78,
+          "Observations": 26.2,
+          "Inventory": 85.1
+        },
+        "fiveSecondFeedDelay": {
+          "sample": "One additional local session per build with a public request delayed by five seconds.",
+          "before": 3532.9,
+          "after": 1026.9
+        }
+      }
+    },
+    "limits": [
+      "The mobile WebKit feed fixture passed all four cases with service workers blocked. With the service worker active, later requests bypassed the test interception and encountered a TLS error. The offline suite uses a real service worker.",
+      "No physical iPhone or live account mutations. Browser timings vary with machine load."
     ]
   }
 }

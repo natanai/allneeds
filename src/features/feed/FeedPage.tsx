@@ -3,11 +3,9 @@ import { PageHeading, StrategyCard, StrategyCardTitle, Action, SelectField, Surf
 import { useEffect, useMemo, useState } from 'react';
 
 import { SaveControl } from '../../components/forms/SaveControl';
-import {
-  loadSharedFeedResources,
-  readSharedFeedResources,
-  readSharedFeedUpdatedAt,
-} from '../../app/appResources';
+import { clearSharedFeedSnapshot } from '../../app/appResources';
+import { useStrategyFeed } from './useStrategyFeed';
+import { MoreStrategies } from './MoreStrategies';
 import type { SharedFeedStrategy } from '../../app/appResources';
 import { notifySharedStrategyAdded, useBlueskySession } from '../account/blueskyAccount';
 import {
@@ -19,7 +17,6 @@ import {
 } from '../inventory/inventoryRepository';
 import {
   hideSharedStrategy,
-  loadHiddenSharedStrategies,
   restoreSharedStrategy,
 } from './sharedStrategyModeration';
 import {
@@ -48,63 +45,19 @@ function formatTime(value: string) {
   }).format(date);
 }
 
-function initialFeed(scope: string, sort: string) {
-  return readSharedFeedResources(scope, sort) ?? {
-    strategies: [],
-    error: '',
-  };
-}
-
 export function FeedPage() {
   const session = useBlueskySession();
   const [scope, setScope] = useState('public');
   const [sort, setSort] = useState('recent');
   const [reviewHidden, setReviewHidden] = useState(false);
-  const [feed, setFeed] = useState(() => initialFeed('public', 'recent'));
-  const [loading, setLoading] = useState(() => !readSharedFeedResources('public', 'recent'));
-  const [feedUpdatedAt, setFeedUpdatedAt] = useState(() => readSharedFeedUpdatedAt('public', 'recent'));
+  const activeScope = reviewHidden && session?.admin ? 'hidden' : session ? scope : 'public';
+  const { feed, loading, updatedAt: feedUpdatedAt, load, more } =
+    useStrategyFeed(activeScope, '', activeScope === 'public' ? '' : session?.did);
   const [statusOverride, setStatusOverride] = useState('');
   const inventory = useInventory();
 
   useEffect(() => {
-    let cancelled = false;
     setStatusOverride('');
-
-    if (reviewHidden) {
-      if (!session?.admin) {
-        setReviewHidden(false);
-        return () => { cancelled = true; };
-      }
-      setLoading(true);
-      void loadHiddenSharedStrategies().then((strategies) => {
-        if (cancelled) return;
-        setFeed({ strategies, error: '' });
-        setLoading(false);
-      }).catch((error: unknown) => {
-        if (cancelled) return;
-        setFeed({ strategies: [], error: error instanceof Error ? error.message : 'Unable to load hidden community strategies.' });
-        setLoading(false);
-      });
-      return () => { cancelled = true; };
-    }
-
-    const cached = readSharedFeedResources(scope, 'recent');
-    if (cached) {
-      setFeed(cached);
-      setLoading(false);
-    } else {
-      setLoading(true);
-    }
-    void loadSharedFeedResources(scope, 'recent').then((next) => {
-      if (cancelled) return;
-      setFeed(next);
-      setFeedUpdatedAt(readSharedFeedUpdatedAt(scope, 'recent'));
-      setLoading(false);
-    });
-    return () => { cancelled = true; };
-  }, [reviewHidden, scope, session?.admin]);
-
-  useEffect(() => {
     if (!session && scope === 'follows') setScope('public');
     if (!session?.admin && reviewHidden) setReviewHidden(false);
   }, [reviewHidden, scope, session]);
@@ -156,8 +109,8 @@ export function FeedPage() {
     setStatusOverride(`Hiding “${title}”…`);
     try {
       await hideSharedStrategy(strategy.id);
-      const next = await loadSharedFeedResources(scope, 'recent', true);
-      setFeed(next);
+      clearSharedFeedSnapshot();
+      await load(true);
       setStatusOverride(`“${title}” is hidden from community discovery.`);
     } catch (error) {
       setStatusOverride(error instanceof Error ? error.message : 'Unable to hide this strategy from the community.');
@@ -169,8 +122,8 @@ export function FeedPage() {
     setStatusOverride(`Restoring “${title}”…`);
     try {
       await restoreSharedStrategy(strategy.id);
-      const strategies = await loadHiddenSharedStrategies();
-      setFeed({ strategies, error: '' });
+      clearSharedFeedSnapshot();
+      await load(true);
       setStatusOverride(`“${title}” is available to the community again according to its sharing setting.`);
     } catch (error) {
       setStatusOverride(error instanceof Error ? error.message : 'Unable to restore this strategy to the community.');
@@ -178,13 +131,9 @@ export function FeedPage() {
   }
 
   async function refreshFeed() {
-    setLoading(true);
     setStatusOverride('Refreshing shared strategies…');
-    const next = await loadSharedFeedResources(scope, 'recent', true);
-    setFeed(next);
-    setFeedUpdatedAt(readSharedFeedUpdatedAt(scope, 'recent'));
-    setLoading(false);
-    setStatusOverride(next.error || `Shared strategies refreshed at ${formatTime(new Date().toISOString())}.`);
+    const next = await load(true);
+    if (next) setStatusOverride(next.error || `Shared strategies refreshed at ${formatTime(new Date().toISOString())}.`);
   }
 
   const displayedStrategies = useMemo(() => {
@@ -205,7 +154,7 @@ export function FeedPage() {
   const status = statusOverride
     || (loading
       ? 'Loading…'
-      : feed.error || (!feed.strategies.length
+      : (!feed.nextCursor && feed.error) || (!feed.strategies.length
         ? emptyMessage
         : !reviewHidden && feedUpdatedAt ? `Last refreshed at ${formatTime(feedUpdatedAt)}.` : ''));
 
@@ -254,6 +203,9 @@ export function FeedPage() {
         ) : null}
         <div className={styles.controlMeta}>
           {status ? <Notice>{status}</Notice> : null}
+          {feed.nextCursor && sort === 'popular' ? (
+            <PrintedNote size="caption">Sorted by saves among loaded strategies.</PrintedNote>
+          ) : null}
           {!reviewHidden ? (
             <PrintedNote size="caption" className={styles.authHint}>
               {session
@@ -288,7 +240,7 @@ export function FeedPage() {
               className={styles.card}
               key={strategy.id}
               aria-posinset={index + 1}
-              aria-setsize={displayedStrategies.length}
+              aria-setsize={feed.nextCursor ? -1 : displayedStrategies.length}
             >
               <div className={styles.content}>
                 <StrategyCardTitle>{strategyTitle}</StrategyCardTitle>
@@ -348,6 +300,7 @@ export function FeedPage() {
           );
         })}
       </section>
+      <MoreStrategies feed={feed} loading={loading} onMore={() => { setStatusOverride(''); void more(); }} />
     </div>
   );
 }

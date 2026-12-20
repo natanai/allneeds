@@ -82,7 +82,7 @@ Production now explicitly sets `ALLOW_LEGACY_AUTH=0` in `wrangler.jsonc`. This i
 
 The backend and frontend auth cutover must not be deployed in the wrong order.
 
-Steps 1-12 were completed on 2026-08-25. PR #64 remains draft while the feature-branch deployment is tested on the live site.
+Steps 1–12 were completed on 2026-08-25. This is a historical cutover record.
 
 1. Capture the current `allneeds-db` Time Travel bookmark and export the remote database before changing its schema.
 2. Apply `migrations/0001_strategy_ownership.sql`.

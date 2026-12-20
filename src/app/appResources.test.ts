@@ -143,3 +143,57 @@ describe('shared strategy resources', () => {
     expect(refreshed.strategies[0]?.title).toBe('New strategy');
   });
 });
+
+describe('community pagination', () => {
+  const result = (id: number, nextCursor: string | null = null) => ({
+    ok: true, json: async () => ({ status: 'ok', strategies: [{ id }], nextCursor }),
+  });
+
+  it('shares a filtered request, retries failed filters and discards old pages on refresh', async () => {
+    const request = vi.fn().mockResolvedValueOnce(result(3, 'more'))
+      .mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce(result(1))
+      .mockResolvedValueOnce(result(5));
+    vi.stubGlobal('fetch', request);
+    const resources = await import('./appResources');
+    const [a, b] = await Promise.all([resources.loadNeedStrategies('rest'), resources.loadNeedStrategies('rest')]);
+    expect(a).toBe(b);
+    expect(a.error).toBeTruthy();
+    expect(a.nextCursor).toBeUndefined();
+    expect(a.strategies).toEqual([{ id: 3 }]);
+    expect(request).toHaveBeenCalledTimes(2);
+    expect((await resources.loadNeedStrategies('rest')).strategies).toEqual([{ id: 1 }]);
+    await resources.loadNeedStrategies('rest');
+    expect(request).toHaveBeenCalledTimes(3);
+    await resources.loadSharedFeedResources('public', 'recent', true);
+    expect((await resources.loadNeedStrategies('rest')).strategies).toEqual([{ id: 5 }]);
+    expect(request).toHaveBeenCalledTimes(4);
+  });
+
+  it('keeps following results out of the shared snapshot and clears public pages after moderation', async () => {
+    const local = memoryStorage();
+    vi.stubGlobal('window', { localStorage: local.storage });
+    const request = vi.fn().mockResolvedValueOnce(result(1)).mockResolvedValueOnce(result(2))
+      .mockResolvedValueOnce(result(3));
+    vi.stubGlobal('fetch', request);
+    const resources = await import('./appResources');
+    await resources.warmAppResources();
+    await resources.loadSharedFeedResources('follows', 'recent');
+    expect(resources.readSharedFeedResources('follows', 'recent')).toBeNull();
+    expect(resources.readSharedFeedResources('public', 'recent')?.strategies).toEqual([{ id: 1 }]);
+    expect(JSON.parse([...local.values.values()][0]!).strategies).toEqual([{ id: 1 }]);
+    resources.clearSharedFeedSnapshot();
+    expect(local.values.size).toBe(0);
+    expect((await resources.loadNeedStrategies('rest')).strategies).toEqual([{ id: 3 }]);
+    expect(request.mock.calls.at(-1)?.[1]).toMatchObject({ cache: 'reload' });
+  });
+
+  it('rechecks the snapshot after an hour even without closing the app', async () => {
+    vi.useFakeTimers();
+    const request = vi.fn().mockResolvedValueOnce(result(1)).mockResolvedValueOnce(result(2));
+    vi.stubGlobal('fetch', request);
+    const resources = await import('./appResources');
+    await resources.warmAppResources();
+    vi.advanceTimersByTime(resources.SHARED_FEED_FRESH_MS + 1);
+    expect((await resources.loadNeedStrategies('rest')).strategies).toEqual([{ id: 2 }]);
+  });
+});
