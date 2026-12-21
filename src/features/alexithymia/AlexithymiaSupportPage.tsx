@@ -419,7 +419,6 @@ export function AlexithymiaSupportPage() {
       const source = `From ${fromFeelings.map((feeling) => feeling.title).join(', ')}`;
       return catalogMagnetItem('need', need, {
         id: `alex-suggested-need-${need.slug}`,
-        badge: 'Need',
         detail: source,
         tone: selected ? 'positive' : 'selection',
         selected,
@@ -890,7 +889,13 @@ export function AlexithymiaSupportPage() {
           <div className={styles.needWorkspace}>
             <div className={styles.needMain}>
               <Surface as="section" material="printedSection" className={styles.selectionSection} aria-labelledby="possible-needs-title">
-                <header><div><SectionHeading className="visually-hidden" id="possible-needs-title">Possible Needs</SectionHeading></div><Action type="button" className={styles.smallAction} onClick={() => setSheet('needs')}>Add Needs</Action></header>
+                <SectionHeading id="possible-needs-title" className={suggestedNeedItems.length ? undefined : 'visually-hidden'}>
+                  {suggestedNeedItems.length ? 'Tap any needs you connect with.' : 'Possible Needs'}
+                </SectionHeading>
+                <div className={styles.needActions}>
+                  <Readout variant="compact" aria-live="polite" active={draft.selectedNeeds.length > 0}>{draft.selectedNeeds.length} selected</Readout>
+                  <Action type="button" onClick={() => setSheet('needs')}>Add Needs</Action>
+                </div>
                 {suggestedNeedItems.length ? <MagnetBoard
                   mount="embedded"
                   items={suggestedNeedItems}
@@ -908,10 +913,10 @@ export function AlexithymiaSupportPage() {
                 </Surface>
               ) : null}
             </div>
-            <aside className={styles.needSidebar} aria-label="Your Need choices">
-              <Surface as="section" material="printedSection" className={styles.selectionSection} aria-labelledby="chosen-needs-title">
-                <header><SectionHeading className="visually-hidden" id="chosen-needs-title">Your Needs</SectionHeading><Readout aria-live="polite" active={draft.selectedNeeds.length>0}>{draft.selectedNeeds.length} selected</Readout></header>
-                {draft.selectedNeeds.length ? <>
+            {draft.selectedNeeds.length > 0 && (
+              <aside className={styles.needSidebar} aria-label="Your Need choices">
+                <Surface as="section" material="printedSection" className={styles.selectionSection} aria-labelledby="chosen-needs-title">
+                  <SectionHeading id="chosen-needs-title">Your Needs</SectionHeading>
                   <ul className={styles.chosenNeedList}>
                     {draft.selectedNeeds.flatMap((slug) => {
                       const need = needsBySlug.get(slug);
@@ -919,9 +924,9 @@ export function AlexithymiaSupportPage() {
                     })}
                   </ul>
                   <Action type="button" className={styles.textButton} onClick={() => clearWithUndo((current) => ({ ...current, selectedNeeds: [] }), 'Selected Needs cleared.')}>Clear selected Needs</Action>
-                </> : null}
-              </Surface>
-            </aside>
+                </Surface>
+              </aside>
+            )}
           </div>
         </PageFrameDisplay>
       ) : null}

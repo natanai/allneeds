@@ -26,7 +26,8 @@ async function start(page: Page) {
 }
 
 function check(control: Locator) {
-  return control.locator('[aria-hidden="true"]').filter({ hasText: '✓' });
+  return control.locator('[aria-hidden="true"]').filter({ hasText: '✓' })
+    .or(control.locator('[data-ui-owner="SelectionMark"] [data-glyph="check"]'));
 }
 
 async function size(control: Locator) {
@@ -165,6 +166,9 @@ for (const scenario of scenarios) {
     await expect(safety).toHaveAttribute('aria-pressed', 'false');
     const sharedMark = safety.locator('[data-ui-owner="SelectionMark"][data-selection-variant="magnet"]');
     await expect(sharedMark).toHaveAttribute('data-selected','false');
+    await expect(sharedMark).toBeVisible();
+    expect((await size(sharedMark)).width).toBeGreaterThanOrEqual(20);
+    const emptyBox = await sharedMark.evaluate(el => getComputedStyle(el).backgroundColor);
     await expect(check(safety)).toBeHidden();
     const before = await size(safety);
     const face = await safety.evaluate((element) => getComputedStyle(element).backgroundColor);
@@ -172,6 +176,8 @@ for (const scenario of scenarios) {
     await expect(safety).toHaveAttribute('aria-pressed', 'true');
     await expect(sharedMark).toHaveAttribute('data-selected','true');
     await expect(check(safety)).toBeVisible();
+    await expect(sharedMark).not.toHaveCSS('background-color', emptyBox);
+    expect(await sharedMark.evaluate(el => getComputedStyle(el).backgroundColor !== getComputedStyle(el.querySelector('svg')!).color)).toBe(true);
     expect(await size(safety)).toEqual(before);
     if (scenario.theme.name.startsWith('Equal')) await expect(safety).toHaveCSS('background-color', face);
     await expect(needs.getByText('1 Need selected', { exact: true })).toBeVisible();

@@ -42,22 +42,46 @@ for (const viewport of [
     await expect(page.getByRole('button', { name: 'Build sentence', exact: true })).toHaveCount(0);
     const suggestions = page.getByLabel('Possible Needs from your Feelings', { exact: true });
     await expect(suggestions.getByRole('button')).toHaveCount(8);
-    await expect(page.getByText('0 selected', { exact: true })).toBeVisible();
+    const prompt = page.getByRole('heading', { name: 'Tap any needs you connect with.', exact: true });
+    await expect(prompt).toBeInViewport();
+    const count = page.locator('output[aria-live="polite"]').filter({ hasText: /^\d+ selected$/ });
+    await expect(count).toHaveText('0 selected');
+    await expect(count).toHaveAttribute('data-ui-role', 'readout');
+    expect((await count.boundingBox())!.y).toBeLessThan((await suggestions.boundingBox())!.y);
     const rest = suggestions.getByRole('button', { name: 'Rest, possible Need, From Calm, Tired', exact: true });
     await expect(rest).toHaveAttribute('aria-pressed', 'false');
+    const restToggle = suggestions.getByRole('button', { name: /^Rest, possible Need,/ });
+    const box = restToggle.locator('[data-ui-owner="SelectionMark"]');
+    await expect(box).toBeVisible();
+    await expect(box).toHaveCSS('border-top-style', 'solid');
+    await expect(box.locator('svg')).toHaveCount(0);
+    const dimensions = () => restToggle.evaluate(el => [el.offsetWidth, el.offsetHeight]);
+    const before = await dimensions();
+    if (viewport.largeText) {
+      const labelWidth = await restToggle.locator('[data-magnet-label]').evaluate(el => el.offsetWidth);
+      expect(labelWidth).toBeGreaterThan(before[0]! * .6);
+    }
     await rest.click();
     await expect(suggestions.getByRole('button', { name: 'Rest, possible Need, From Calm, Tired, selected', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(count).toHaveText('1 selected');
+    await expect(box.locator('[data-glyph="check"]')).toBeVisible();
+    expect(await dimensions()).toEqual(before);
+    await box.click();
+    await expect(rest).toHaveAttribute('aria-pressed', 'false');
+    await expect(count).toHaveText('0 selected');
+    await expect(box.locator('svg')).toHaveCount(0);
+    await rest.press('Space');
+    await expect(count).toHaveText('1 selected');
     await page.getByRole('button', { name: 'Add Needs', exact: true }).click();
     const picker = page.getByRole('dialog', { name: 'What matters to you here?', exact: true });
     await picker.getByRole('searchbox').fill('Understanding');
     await picker.getByRole('button', { name: 'Understanding', exact: true }).click();
     await picker.getByRole('button', { name: 'Done', exact: true }).click();
-    await expect(page.getByText('2 selected', { exact: true })).toBeVisible();
+    await expect(count).toHaveText('2 selected');
     await expect(page.getByText('Choose any Needs that fit. You can add others or skip this step.')).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Skip', exact: true })).toHaveCount(0);
     const chosen = page.getByRole('region',{name:'Your Needs',exact:true});
     await expect(chosen.locator('[data-ui-owner="PrintedRow"]')).toHaveCount(2);
-    await expect(chosen.getByText('2 selected',{exact:true})).toHaveAttribute('data-ui-role','readout');
     await expect(page.getByRole('button', { name: 'Continue to your words', exact: true })).toBeInViewport();
     for (const name of ['Continue to your words']) {
       const bounds = await page.getByRole('button', { name, exact: true }).boundingBox();
@@ -114,6 +138,7 @@ test('Needs can be skipped with no word, without inventing a Need or losing hist
   await page.getByRole('button', { name: 'Continue without a word', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'What matters to you here?', exact: true })).toBeVisible();
   await expect(page.getByText('No Need suggestions from these choices.', { exact: false })).toBeVisible();
+  await expect(page.getByText('Tap any needs you connect with.')).toHaveCount(0);
   await page.getByRole('button', { name: 'Continue to your words', exact: true }).click();
   await page.getByRole('button', { name: 'Build sentence', exact: true }).click();
   await expect(page.getByRole('textbox', { name: 'Your statement', exact: true })).toHaveValue('I’m not sure what I feel yet.');

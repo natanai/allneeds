@@ -457,6 +457,19 @@
 :global([data-theme-stock='paper']) .selectionMark[data-selection-stock-ink='true'] { color:inherit; }
 .selectionMark[data-selection-variant='option'] { visibility:visible; width:1.25rem; height:1.25rem; display:inline-flex; align-items:center; justify-content:center; border:1px solid color-mix(in srgb,var(--outline) 38%,transparent); border-radius:var(--radius-sm); font-size:var(--text-xs); }
 .selectionMark[data-selection-variant='option'][data-selected='true'] { border-color:var(--outline); background:var(--positive); }
+.selectionMark[data-selection-boxed] {
+  visibility: visible;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.375rem;
+  height: 1.375rem;
+  border: 2px solid currentColor;
+  border-radius: var(--radius-xs);
+  color: inherit;
+}
+.selectionMark[data-selection-boxed][data-selected='true'] { background: currentColor; }
+.selectionMark[data-selection-boxed] .lineIcon { width: 100%; height: 100%; color: var(--positive); }
 
 /* Shared semantic writing marks retain distinct underline treatments for
    guidance, cues and interpretive words, independent of palette hue. */
