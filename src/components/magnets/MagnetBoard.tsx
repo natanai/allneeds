@@ -1663,7 +1663,8 @@ function magnetFace(item: MagnetBoardItem, variant: MagnetVariant) {
       {compound && item.annotation !== undefined ? <span className={styles.compoundAnnotation} aria-hidden="true">{item.annotation}</span> : null}
       {item.badge ? <span className={styles.badge}>{item.badge}</span> : null}
       {variant === 'content' && item.selected !== undefined ? (
-        <SelectionMark selected={item.selected} variant="magnet" compact={compound&&Boolean(item.controls)} stockInk={item.kind==='need'||item.kind==='feeling'} />
+        <SelectionMark selected={item.selected} variant="magnet" boxed={item.kind === 'need'}
+          compact={compound && Boolean(item.controls)} stockInk={item.kind === 'need' || item.kind === 'feeling'} />
       ) : null}
     </>
   );

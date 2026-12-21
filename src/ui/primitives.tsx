@@ -271,8 +271,14 @@ export function StatusMark({complete,shape='square'}:{complete:boolean;shape?:'s
 }
 /** Passive, dimension-stable confirmation. The containing control owns the
  * native choice semantics; the shared mark is never independently clickable. */
-export function SelectionMark({ selected, variant = 'decision', compact = false, stockInk = false }: { selected: boolean; variant?: 'decision' | 'magnet' | 'option'; compact?: boolean; stockInk?: boolean }) {
-  return <span className={styles.selectionMark} aria-hidden="true" data-ui-owner="SelectionMark" data-ui-role="selectionMark" data-selection-variant={variant} data-selection-compact={compact?'true':undefined} data-selection-stock-ink={stockInk?'true':undefined} data-selected={selected}>{variant==='option'&&!selected?'':'✓'}</span>;
+export function SelectionMark({ selected, variant = 'decision', compact = false, stockInk = false, boxed = false }: {
+  selected: boolean; variant?: 'decision' | 'magnet' | 'option'; compact?: boolean; stockInk?: boolean; boxed?: boolean;
+}) {
+  return <span className={styles.selectionMark} aria-hidden="true" data-ui-owner="SelectionMark" data-ui-role="selectionMark"
+    data-selection-variant={variant} data-selection-compact={compact || undefined} data-selection-stock-ink={stockInk || undefined}
+    data-selection-boxed={boxed || undefined} data-selected={selected}>
+    {boxed ? selected && <LineIcon name="check" /> : variant === 'option' && !selected ? null : '✓'}
+  </span>;
 }
 
 export function CheckStatusRow({ complete, label, onHelp }: { complete: boolean; label: string; onHelp: () => void }) {
@@ -308,6 +314,7 @@ export function WritingPlaceholder({ className, ...props }: ComponentPropsWithRe
  * Geometry is named, never copied into a feature-local SVG. Artwork and
  * data plots are distinct roles and do not use this renderer. */
 const lineGlyphs = {
+  check: <path d="m3.5 12 5.5 5.5 11.5-12" strokeWidth="3.5" />,
   add: <path d="M12 5v14M5 12h14" />,
   minus: <path d="M5 12h14" />,
   pulse: <path d="M2 12h4l3-6 4 12 3-6h6" />,

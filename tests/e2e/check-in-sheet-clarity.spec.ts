@@ -98,7 +98,7 @@ for (const viewport of [
     const choice = sheet.getByRole('button', { name: /^Safety(?:, selected)?$/ });
     await choice.click();
     await expect(choice).toHaveAttribute('aria-pressed', 'true');
-    await expect(choice.locator('[aria-hidden="true"]').filter({ hasText: '✓' })).toBeVisible();
+    await expect(choice.locator('[data-ui-owner="SelectionMark"] [data-glyph="check"]')).toBeVisible();
     const count=sheet.getByText('1 Need selected', { exact: true });
     await expect(count).toBeInViewport();
     await expect(count).toHaveAttribute('data-readout-variant','compact');
